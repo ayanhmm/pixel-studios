@@ -23,9 +23,9 @@ function wdModelsHtml(st) {
       <label>Faces <select class="wd-mf" data-f="turn">${["the camera", "its right", "away", "its left"].map((n, k) => `<option value="${k}" ${m.turn === k ? "selected" : ""}>${n}</option>`).join("")}</select></label>
       <label class="check" style="margin:0" data-tip="It walks from the path to the building, again and again (a flight records it once)"><input type="checkbox" class="wd-mf" data-f="walk" ${m.walk ? "checked" : ""}> Walks to the building</label>
       <button type="button" class="ghost small wd-mdel" aria-label="Take ${esc(m.name)} out">✕</button></div>`).join("");
-  return `${rows || `<div class="muted" style="font-size:12px">Nothing of yours in this land yet.</div>`}
-    <div class="row" style="gap:8px;margin-top:6px;align-items:end"><label style="margin:0">Add from your library <select class="wd-madd" aria-label="Add a 3D thing from the library"><option value="">Choose a 3D model…</option>${lib.map((x) => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("")}</select></label></div>
-    ${lib.length ? "" : `<div class="muted" style="font-size:12px;margin-top:4px">No 3D models in the library yet: import one (Workshop → Basic art → Overview → Import a 3D model) or build a character (Basic characters, Blocky characters).</div>`}`;
+  return `${rows || `<div class="muted" style="font-size:var(--size-small)">Nothing of yours in this land yet.</div>`}
+    <div class="row" style="gap:8px;margin-top:6px;align-items:end"><label style="margin:0">Add from your library <select class="wd-madd" aria-label="Add a 3D thing from the library"><option value="">Choose a 3D model…</option>${optionList(lib)}</select></label></div>
+    ${lib.length ? "" : `<div class="muted" style="font-size:var(--size-small);margin-top:4px">No 3D models in the library yet: import one (Workshop → Basic art → Overview → Import a 3D model) or build a character (Basic characters, Blocky characters).</div>`}`;
 }
 /** Make the list work. box: the element that holds it; st: the recipe (its models change); changed(): called after any change (draw again); redraw(): the list again (an entry added or taken out). */
 function wdModelsWire(box, st, changed) {

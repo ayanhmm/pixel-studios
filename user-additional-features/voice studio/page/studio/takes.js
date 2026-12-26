@@ -40,7 +40,7 @@ function vsTakes(root) {
   box.innerHTML = ps.length ? ps.map((p, i) => `<div class="vs-take ${i === VS.st.sel ? "sel" : ""}" data-i="${i}">
       <span class="vs-grip" draggable="true" data-tip="Drag to reorder" aria-label="Drag to reorder" role="img">⠿</span>
       <button type="button" class="small icon-only vs-tplay" data-tip="Listen to this one (its start to its end)" aria-label="Listen">▶</button>
-      <div class="vs-tmain"><div class="row" style="gap:6px"><input class="vs-tname" value="${esc(p.name || `Take ${i + 1}`)}" maxlength="40" aria-label="Its name"><span class="muted" style="font-size:12px;white-space:nowrap">${secs(p.duration)} s${p.piece ? "" : " · from the library"}</span>
+      <div class="vs-tmain"><div class="row" style="gap:6px"><input class="vs-tname" value="${esc(p.name || `Take ${i + 1}`)}" maxlength="40" aria-label="Its name"><span class="muted" style="font-size:var(--size-small);white-space:nowrap">${secs(p.duration)} s${p.piece ? "" : " · from the library"}</span>
           <button type="button" class="vs-tset ${i === VS.st.sel ? "on" : ""}" data-tip="Its own cleaning and voice: edit them below">${esc(vsSummary(p))}</button></div>
         <canvas class="vs-wave" height="44"></canvas>
         <div class="vs-tnums"><label>Starts <input type="number" class="vs-from" min="0" max="${secs(p.duration)}" step="any" value="${secs(p.from || 0)}"> s</label>

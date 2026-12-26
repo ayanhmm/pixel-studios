@@ -6,12 +6,25 @@
 const bareBadge = (x) => x.transparent === true ? `<span class="badge ready" data-tip="No background: it can be a prop (a scene's thing or character)">no background</span>` : x.transparent === false ? `<span class="badge" data-tip="It has a background: fine for a place, not for a prop">has background</span>` : "";
 // How many of a box's narrower filters are set (shown beside "More filters").
 const moreCount = (xs) => xs.filter(Boolean).length ? ` <span class="badge">${xs.filter(Boolean).length} set</span>` : "";
+// A search box's own frame and its parts. pre: the source's class prefix (oi, cm, lt…).
+const srcFrame = (pre, { title, about, site = "", body, results }) => `<div class="card" id="${pre}-box"><div class="row between"><div class="row" style="gap:6px"><h3>${title}</h3>${about}</div>
+      ${site}</div>
+    ${body}
+    <div class="${pre}-res">${results}</div></div>`;
+const srcQuery = (pre, q, eg, controls) => `<div class="row src-line"><input type="search" class="${pre}-q src-q" value="${esc(q)}" placeholder="${esc(eg)}" data-nodirty>
+      ${controls}
+      <button type="button" class="${pre}-go">Search</button></div>`;
+const srcPick = (cls, list, v, tip = "") => `<select class="${cls} src-pick"${tip ? ` data-tip="${esc(tip)}"` : ""}>${optionList(list, v)}</select>`;
+const srcTick = (cls, on, label, tip) => `<label class="check src-tick" data-tip="${esc(tip)}"><input type="checkbox" class="${cls}" ${on ? "checked" : ""}> ${label}</label>`;
+const srcMore = (set, grid, after = "") => `<details class="clip-prompt src-more"><summary>More filters${moreCount(set)}</summary>
+      <div class="src-grid">${grid}</div>${after}</details>`;
+const srcTags = (pre, tags) => `<div class="row src-line src-tagline"><span class="muted">Tags for what you save</span><div class="grow ${pre}-tags">${tagEditor(`${pre}_tags`, tags)}</div></div>`;
 const srcStates = (st, busy) => st.busy ? `<div class="muted" style="margin-top:10px">${busy}</div>`
   : st.error ? `<div class="err" style="margin-top:10px">${esc(st.error)}</div>`
-  : !st.results ? `<div class="muted" style="font-size:12px;margin-top:8px">Search to see results here.</div>` : "";
+  : !st.results ? `<div class="muted" style="font-size:var(--size-small);margin-top:8px">Search to see results here.</div>` : "";
 const srcLicence = (x, href, tip, label) => `<a class="badge ${x.safe ? "ready" : "waiting"}" href="${safeHref(href)}" target="_blank" rel="noopener" data-tip="${esc(tip)}">${esc(label)}</a>`;
 const srcSave = (saved, pre) => saved ? `<span class="badge ready">saved</span>` : `<button type="button" class="small ${pre}-save">Save</button>`;
-const srcRelated = (st, pre) => st.related ? `<div class="row" style="gap:8px;margin-top:8px"><span class="muted" style="font-size:12px">More like “${esc(st.related)}”</span><button type="button" class="ghost small ${pre}-back">← Back to the search</button></div>` : "";
+const srcRelated = (st, pre) => st.related ? `<div class="row" style="gap:8px;margin-top:8px"><span class="muted" style="font-size:var(--size-small)">More like “${esc(st.related)}”</span><button type="button" class="ghost small ${pre}-back">← Back to the search</button></div>` : "";
 const srcPager = (pre, prev, next, more) => `<div class="row" style="gap:6px;margin-top:8px">${prev ? `<button type="button" class="ghost small ${pre}-prev">← Previous</button>` : ""}${next ? `<button type="button" class="ghost small ${pre}-next">${more ? "More →" : "Next →"}</button>` : ""}</div>`;
 // o: { st, box, pre (class prefix), draw (the results' HTML), read (inputs → st), url, params(page or offset), take(d) → st,
 //   paging: "page" | [stack key, first], card: [selector, (card) → its result], like: { url, name, query: (x) → related query },

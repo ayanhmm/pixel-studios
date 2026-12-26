@@ -33,33 +33,33 @@ function renderProject(p) {
     </div>
     <div class="card nofold pj-pane" id="proj-ui" data-pj="instructions" ${PJ_TAB === "instructions" ? "" : "hidden"}>${projectInstructions(p)}</div>
     <div class="card nofold pj-pane" id="proj-crop" data-pj="crop" ${PJ_TAB === "crop" ? "" : "hidden"}>
-      <div class="row between"><h3>Branding</h3><span class="muted crop-sum" style="font-size:12px">${esc(cropsSummary(p.crop, p.crops))}</span></div>
+      <div class="row between"><h3>Branding</h3><span class="muted crop-sum" style="font-size:var(--size-small)">${esc(cropsSummary(p.crop, p.crops))}</span></div>
       <details class="pd-sec" id="pj-br-look" open><summary>Crops &amp; trims<span class="ep-hint">${esc(cropsSummary(p.crop, p.crops))} · ${esc(timesText(projectTimes(p)))}</span></summary>
         ${cropVersions(p.crop, p.crops || [], fmt, p.id)}
         <section class="lk-card pj-cuts"><h4>✂ Trims: parts cut out of every new clip</h4>
-          <div class="row" style="gap:6px"><span class="muted" style="font-size:12px">Parts of each clip with a mark on the whole picture, cut out when its video arrives: an intro, an end card, a flash in the middle. They start as ${esc(siteOf(p.site)?.name || "the site")}'s timed marks in Connections (↺ goes back to them).</span>
+          <div class="row" style="gap:6px"><span class="muted" style="font-size:var(--size-small)">Parts of each clip with a mark on the whole picture, cut out when its video arrives: an intro, an end card, a flash in the middle. They start as ${esc(siteOf(p.site)?.name || "the site")}'s timed marks in Connections (↺ goes back to them).</span>
             <button type="button" class="ghost small icon-only pd-trim-site" data-tip="Back to ${esc(siteOf(p.site)?.name || "the site")}'s timed marks from Connections" aria-label="Use the site's marks">↺</button></div>
           ${timesEditor(projectTimes(p), "pd-times")}</section>
         <div class="row" style="margin-top:12px"><button type="button" id="crop-save" data-save disabled>Save crops &amp; trims</button>
-          <span class="muted" style="font-size:12px">Clips are kept as downloaded and cropped when a video is built, so a saved change applies at the next <b>Build</b>.</span></div></details>
+          <span class="muted" style="font-size:var(--size-small)">Clips are kept as downloaded and cropped when a video is built, so a saved change applies at the next <b>Build</b>.</span></div></details>
       <details class="pd-sec" id="pj-br-wm"><summary>Watermarks<span class="ep-hint">${esc(brandSummary(p.brand))}</span></summary>
         <div class="lk-cards">
           <section class="lk-card lk-wm"><h4>💧 Watermarks</h4>${brandPanel(p.brand)}</section>
           ${installed("watermarks") ? `<section class="lk-card lk-mk" id="pj-wmmaker"><h4>✏️ Watermark maker</h4><div class="lk-maker-host"></div></section>` : ""}</div>
         <div class="row" style="margin-top:12px"><button type="button" id="crop-save2" data-save disabled>Save watermarks</button>
-          <span class="muted" style="font-size:12px">Applies at the next <b>Build</b>.</span></div></details>
+          <span class="muted" style="font-size:var(--size-small)">Applies at the next <b>Build</b>.</span></div></details>
       <details class="pd-sec" id="pj-br-thumbs"><summary>Thumbnails</summary>${thumbsBox(p)}</details>
     </div>
     ${defaultsCard(p).replace('<div class="card" id="proj-defaults">', `<div class="card nofold pj-pane" id="proj-defaults" data-pj="defaults" ${PJ_TAB === "defaults" ? "" : "hidden"}>`)}
-    ${isClipping(p) ? "" : `<div class="card nofold pj-pane" id="proj-media" data-pj="images" ${PJ_TAB === "images" ? "" : "hidden"}><details class="pd-sec" id="pj-imgs"><summary>Images</summary><div id="proj-story"><div class="row between"><h3>Images: characters, places &amp; things for every video</h3><span class="muted" style="font-size:12px">${(p.images || []).length || "none yet"}</span></div>
+    ${isClipping(p) ? "" : `<div class="card nofold pj-pane" id="proj-media" data-pj="images" ${PJ_TAB === "images" ? "" : "hidden"}><details class="pd-sec" id="pj-imgs"><summary>Images</summary><div id="proj-story"><div class="row between"><h3>Images: characters, places &amp; things for every video</h3><span class="muted" style="font-size:var(--size-small)">${(p.images || []).length || "none yet"}</span></div>
       <div class="row" style="gap:6px;margin-top:6px"><button type="button" class="ghost small pj-from-img" data-tip="Add one of your images (Catalog → Images) to this project: every video's scenes can then use it">＋ From your images</button>
-        <span class="muted" style="font-size:12px">Every video in this project can use these, next to its own (its Components → Images).</span></div>
+        <span class="muted" style="font-size:var(--size-small)">Every video in this project can use these, next to its own (its Components → Images).</span></div>
       ${cardsPanel("images", p.images || [], { project: true })}</div></details>
       <details class="pd-sec" id="pj-vids"><summary>Videos</summary>${cardsPanel("videos", Cards_videos(p), { project: true, id: "proj-vcards" })}</details>
       <details class="pd-sec" id="pj-auds"><summary>Audio</summary>${projectAudios(p)}</details>
       ${compElements(p, "projects")}</div>`}
     <div class="card nofold pj-pane" data-pj="videos" ${PJ_TAB === "videos" ? "" : "hidden"}>
-      <div class="row between"><h3>Videos in this project</h3><span class="muted" style="font-size:12px">${reels.length}</span></div>
+      <div class="row between"><h3>Videos in this project</h3><span class="muted" style="font-size:var(--size-small)">${reels.length}</span></div>
       ${reels.length ? (() => {
         const c = cardControls("proj" + p.id, PROJ_SORTS, FILTERS, reels, (r) => r.title + " " + (r.script || "").slice(0, 400), "", { filterLabel: "Status" });
         const key = "proj" + p.id, pg = pageOf(key, c.list), bar = pageBar(key, pg, c.list.length);
@@ -123,7 +123,7 @@ function newVideoDialog(p) {
     <textarea name="prompts" rows="4" placeholder="about 12:30–13:05: the booster lands&#10;timestamp: find it — the crowd cheering"></textarea>`
     : `<label>Clip ideas, one per line (each becomes one ${esc(site?.name || "site")} generation)</label>
     <textarea name="prompts" rows="4" placeholder="snow leopard stalking across a ridge&#10;close-up of its eyes&#10;leap towards camera"></textarea>`}
-    <div class="row" style="margin-top:16px;justify-content:flex-end;gap:8px">
+    <div class="row window-buttons">
       <button value="cancel" class="ghost" formnovalidate>Cancel</button>
       <button value="script" class="ghost" data-tip="Keeps the title, script and clip ideas without starting any videos">Save script for later</button>
       <button value="making">Create &amp; start making clips</button></div>`, async (fd) => {
@@ -159,7 +159,7 @@ function speedPick(kind, cls = "") {
   return `<span class="spd ${cls}" data-spd="${kind}"><button type="button" class="ghost small spd-btn" aria-haspopup="true" aria-expanded="false" data-tip="${esc(SPEED_TIP[kind])}" aria-label="${kind === "export" ? "Export speed" : "Preview speed"}">${kind === "preview" ? "▶ " : ""}${fmtSpeed(v)} ▾</button>
     <input type="hidden" class="${kind === "export" ? "ex-speed" : "pv-speed"}" value="${v}">
     <div class="spd-pop" hidden><div class="row" style="gap:4px;flex-wrap:wrap">${SPEED_PRESETS.map((p) => `<button type="button" class="tog small spd-pre" data-v="${p}" aria-pressed="${Math.abs(p - v) < 1e-9}">${fmtSpeed(p)}</button>`).join("")}</div>
-      <div class="row" style="gap:8px;margin-top:8px;align-items:center"><span class="muted" style="font-size:11px">0.25×</span><input type="range" class="spd-r" min="0.25" max="3" step="0.05" value="${v}" aria-label="Any speed"><span class="muted" style="font-size:11px">3×</span><b class="spd-v">${fmtSpeed(v)}</b></div></div></span>`;
+      <div class="row" style="gap:8px;margin-top:8px;align-items:center"><span class="muted" style="font-size:var(--size-tiny)">0.25×</span><input type="range" class="spd-r" min="0.25" max="3" step="0.05" value="${v}" aria-label="Any speed"><span class="muted" style="font-size:var(--size-tiny)">3×</span><b class="spd-v">${fmtSpeed(v)}</b></div></div></span>`;
 }
 const exportSpeedSel = (cls = "") => speedPick("export", cls);
 // every picker of a kind shows the speed picked; the preview's goes onto the editor's videos (their voices follow)
@@ -196,7 +196,7 @@ async function exportCopy(r, what, btn) {
   if (!d) return;
   if (!d.warning) return toast(`Saved a copy: ${d.name} (in user-data/work/exports/)`);
   modal(`<h2>⚠ Saved without a watermark</h2><div class="err">${esc(d.warning)}</div>
-    <div class="muted" style="font-size:13px;margin-top:8px">The copy is ${esc(d.name)} (in user-data/work/exports/).</div>
-    <div class="row" style="margin-top:14px;justify-content:flex-end"><button value="cancel" formnovalidate>OK</button></div>`, () => {}, { nodirty: true });
+    <div class="muted" style="font-size:var(--size-note);margin-top:8px">The copy is ${esc(d.name)} (in user-data/work/exports/).</div>
+    <div class="row window-buttons"><button value="cancel" formnovalidate>OK</button></div>`, () => {}, { nodirty: true });
 }
 

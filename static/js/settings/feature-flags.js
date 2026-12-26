@@ -41,7 +41,7 @@ function ffRowHtml(r) {
   const locked = !!ffWhyLocked(r), line = ffStateLine(r);
   return `<label class="ss-row ff-row" style="padding-left:${8 + 18 * (r.depth || 0)}px${!locked && !r.user_off && !r.on_next ? ";opacity:.55" : ""}" data-ff-row="${esc(r.id)}">
     <span>${r.depth ? `<span class="muted" aria-hidden="true">↳ </span>` : ""}<b>${esc(r.name || r.id)}</b>
-      ${line ? `<div class="muted ff-line" style="font-size:12px">${esc(line)}</div>` : ""}</span>
+      ${line ? `<div class="muted ff-line" style="font-size:var(--size-small)">${esc(line)}</div>` : ""}</span>
     <input type="checkbox" data-onoff data-ff="${esc(r.id)}" ${!locked && !r.user_off ? "checked" : ""} ${locked ? "disabled" : ""}></label>`;
 }
 // (2026-12-24, owner) an add-on with features inside it is a fold: its own switch on the heading, its features under it (closed at first)
@@ -50,7 +50,7 @@ function ffGroupHtml({ top, kids }) {
   const locked = !!ffWhyLocked(top), line = ffStateLine(top), on = kids.filter((k) => k.on_next).length;
   return `<details class="ff-group" data-ff-fold="${esc(top.id)}" ${FF.open.has(top.id) ? "open" : ""}>
     <summary class="ss-row ff-row" data-ff-row="${esc(top.id)}" style="${!locked && !top.user_off && !top.on_next ? "opacity:.55" : ""}">
-      <span><b>${esc(top.name || top.id)}</b> <span class="muted ff-line" style="font-size:12px">${kids.length} feature${kids.length === 1 ? "" : "s"}, ${on} on${line ? " · " + esc(line) : ""}</span></span>
+      <span><b>${esc(top.name || top.id)}</b> <span class="muted ff-line" style="font-size:var(--size-small)">${kids.length} feature${kids.length === 1 ? "" : "s"}, ${on} on${line ? " · " + esc(line) : ""}</span></span>
       <input type="checkbox" data-onoff data-ff="${esc(top.id)}" ${!locked && !top.user_off ? "checked" : ""} ${locked ? "disabled" : ""} aria-label="${esc(top.name || top.id)} on or off"></summary>
     ${kids.map(ffRowHtml).join("")}</details>`;
 }
@@ -58,11 +58,11 @@ function ffPanelHtml() {
   if (!FF.rows) return `<div class="muted">Loading…</div>`;
   const head = `<div class="row" style="gap:6px;align-items:center;margin:4px 0 8px"><b>Feature flags</b>${help(FF_HELP, { label: "What are feature flags?" })}</div>`;
   if (FF.failed) return head + `<div class="muted">${esc(FF.failed)}</div>`;
-  const note = FF.restart ? `<div class="card ff-restart" style="margin:0 0 8px;font-size:13px">Your changes take effect the next time the studio starts.</div>` : "";   // (the server now follows a switch at once: this stays for a studio that can't)
+  const note = FF.restart ? `<div class="card ff-restart" style="margin:0 0 8px;font-size:var(--size-note)">Your changes take effect the next time the studio starts.</div>` : "";   // (the server now follows a switch at once: this stays for a studio that can't)
   const groups = [];   // each add-on with the features after it (rows come parent first)
   FF.rows.forEach((r) => { if (!r.depth || !groups.length) groups.push({ top: r, kids: [] }); else groups.at(-1).kids.push(r); });
   // (2026-12-24) built-in features (FeatureFlags.BUILT_IN) after the add-ons; a row has no "present", so it counts as installed
-  const built = FF.features.length ? `<div class="muted ff-built" style="font-size:12px;margin:12px 0 4px">Built into the studio</div>`
+  const built = FF.features.length ? `<div class="muted ff-built" style="font-size:var(--size-small);margin:12px 0 4px">Built into the studio</div>`
     + FF.features.map((r) => ffRowHtml({ ...r, present: true })).join("") : "";
   return head + note + (groups.length ? groups.map(ffGroupHtml).join("") : `<div class="muted">No add-ons are installed.</div>`) + built;
 }

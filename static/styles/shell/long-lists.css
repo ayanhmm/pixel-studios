@@ -1,13 +1,13 @@
 /* Long lists show 10 rows at a time with a thin scroll bar (2026-12-21, owner). js/ui/long-lists.js sets the height. */
 .cap10 { overflow-y: auto; scrollbar-width: thin; overscroll-behavior: contain; }
 .cap10::-webkit-scrollbar { width: 6px; }
-.cap10::-webkit-scrollbar-thumb { background: var(--line); border-radius: 3px; }
+.cap10::-webkit-scrollbar-thumb { background: var(--line); border-radius: var(--round-small); }
 /* a marked list not yet on screen: about 10 rows until its rows can be measured */
 .cap-list.cap10:not([style*="max-height"]) { max-height: 22em; }
 .list-q { width: 100%; margin: 2px 0 6px; }
 /* (2026-12-21) Sort's extra orders under a small heading; Site Settings → Page menus rows (ui/menu-options.js, settings/menu-settings.js) */
-.sx-sep { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; padding: 6px 10px 2px; border-top: 1px solid var(--line); margin-top: 4px; }
-.ct-x { font-size: 12px; }
+.sx-sep { font-size: var(--size-tiny); text-transform: uppercase; letter-spacing: .04em; padding: 6px 10px 2px; border-top: 1px solid var(--line); margin-top: 4px; }
+.ct-x { font-size: var(--size-small); }
 .ms-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .ms-page { margin: 4px 0; }
 .ms-page > summary { cursor: pointer; padding: 4px 0; }

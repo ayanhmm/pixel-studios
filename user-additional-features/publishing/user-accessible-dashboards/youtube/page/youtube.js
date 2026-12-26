@@ -11,7 +11,7 @@
       <h2>Add a YouTube channel</h2>
       <div class="muted">A Google tab opens: choose the account (or brand account) that owns the channel, and allow. You come back here and the channel is added. Do this once per channel.</div>
       <label>Name in the studio (optional)</label><input name="name" placeholder="e.g. Nature channel">
-      <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Sign in with Google</button></div>`,
+      <div class="row window-buttons"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Sign in with Google</button></div>`,
     async (fd) => {
       const tab = tabNow();
       const r = await call("POST", "accounts/youtube", { name: fd.get("name") }).catch(() => null);
@@ -26,14 +26,14 @@
     modal(`
     <h2>Google app for YouTube</h2>
     <div class="muted">All your channels sign in through one free app you make in Google Cloud. Set it up once:</div>
-    <ol class="muted" style="font-size:12px;margin:8px 0 0 18px;padding:0">
+    <ol class="muted" style="font-size:var(--size-small);margin:8px 0 0 18px;padding:0">
       <li>At console.cloud.google.com make a project and turn on <b>YouTube Data API v3</b>.</li>
       <li><b>OAuth consent screen</b>: External, add your Google accounts as test users, then <b>Publish app</b> (in Testing, sign-ins expire every 7 days).</li>
       <li><b>Credentials → Create OAuth client ID → Desktop app</b>. Paste its client ID and secret here.</li></ol>
     <label>OAuth client ID</label><input name="client_id" value="${esc(c.client_id || "")}" placeholder="…apps.googleusercontent.com" required>
     <label>Client secret ${c.has_client ? "(saved; leave empty to keep it)" : ""}</label><input name="client_secret" type="password" autocomplete="off">
-    ${c.has_client && accountsOf("youtube").length ? `<div class="alert warn" style="margin-top:10px;font-size:12px">Changing to a <b>different</b> app means every channel must sign in again.</div>` : ""}
-    <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Save</button></div>`,
+    ${c.has_client && accountsOf("youtube").length ? `<div class="alert warn" style="margin-top:10px;font-size:var(--size-small)">Changing to a <b>different</b> app means every channel must sign in again.</div>` : ""}
+    <div class="row window-buttons"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Save</button></div>`,
     async (fd) => {
       const r = await call("POST", "youtube/client", Object.fromEntries(fd)).catch(() => null);
       if (!r) return false;
@@ -67,12 +67,12 @@
     <div class="row" style="gap:10px">${st.yt_thumb?.image ? `<img class="thumb-pre small" src="/user-data/${esc(st.yt_thumb.image)}" alt="">` : ""}
       <label class="small" style="margin:0;cursor:pointer;color:var(--accent)">${st.yt_thumb?.image ? "Change picture…" : "Choose a picture…"}<input type="file" id="tt-file" accept="image/png,image/jpeg,image/webp,image/heic" hidden></label>
       ${st.yt_thumb?.image ? `<button type="button" class="ghost small" id="tt-del">Remove</button>` : ""}
-      ${(S.images || []).length ? `<select name="tt_from" style="width:auto"><option value="">or one from your images…</option>${(S.images || []).map((x) => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("")}</select>` : ""}
-      <span class="muted" id="tt-note" style="font-size:12px"></span></div>
+      ${(S.images || []).length ? `<select name="tt_from" style="width:auto"><option value="">or one from your images…</option>${optionList((S.images || []))}</select>` : ""}
+      <span class="muted" id="tt-note" style="font-size:var(--size-small)"></span></div>
     <div class="row" style="gap:12px;margin-top:6px">
       <label class="b-range">Title colour <input type="color" name="tt_color" value="${esc(st.yt_thumb?.color || "#ffffff")}" style="width:44px;height:28px;padding:2px"></label>
       <label class="b-range">Title at <select name="tt_place">${["top", "middle", "bottom"].map((x) => `<option ${x === (st.yt_thumb?.place || "bottom") ? "selected" : ""}>${x}</option>`).join("")}</select></label>
-      <span class="muted" style="font-size:12px">Videos without a thumbnail of their own get: <b>${esc(TMODE_NAMES[thumbModeOf(st)])}</b> (the project's Branding → Thumbnails)</span>
+      <span class="muted" style="font-size:var(--size-small)">Videos without a thumbnail of their own get: <b>${esc(TMODE_NAMES[thumbModeOf(st)])}</b> (the project's Branding → Thumbnails)</span>
       ${p ? `<button type="button" class="ghost small" id="tt-mode" data-tip="Open this project's Branding → Thumbnails">Change it</button>` : ""}</div>
     <div class="row">
       <div><label>Visibility</label><select name="yt_privacy">${["public", "unlisted", "private"].map((v) => `<option ${v === (st.yt_privacy || "public") ? "selected" : ""}>${v}</option>`).join("")}</select></div>
@@ -120,7 +120,7 @@
     // the channel's card in the dashboard
     cardSummary: "Name, sign in again, test or remove", saveLabel: "Save name", focus: "#yt-resign",
     removeNote: "The sign-in is revoked at Google and deleted from this Mac.",
-    cardFields: (a) => `<div class="muted" style="font-size:12px;margin-top:6px">Channel: <b>${esc(a.channel_title || "–")}</b>${a.channel_id ? ` (${esc(a.channel_id)})` : ""}. "Sign in again" opens Google; choose this channel's account.</div>`,
+    cardFields: (a) => `<div class="muted" style="font-size:var(--size-small);margin-top:6px">Channel: <b>${esc(a.channel_title || "–")}</b>${a.channel_id ? ` (${esc(a.channel_id)})` : ""}. "Sign in again" opens Google; choose this channel's account.</div>`,
     cardButtons: () => `<button class="ghost" id="yt-resign">Sign in again</button>`,
     wireCard: (base) => $("#yt-resign")?.addEventListener("click", async () => {
       const tab = tabNow();

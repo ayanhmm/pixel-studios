@@ -10,7 +10,7 @@ function postInfo(r) {
   return `<div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap"><span class="badge">${p.use ? "✂ The edited one (post production)" : "The compiled one"}</span>
       ${p.use && r.final_compiled?.file ? `<button type="button" class="ghost small re-post-use" data-edited="0" data-tip="Make the compiled video (without the post-production edits) the Final video again; the edit is kept">↩ Use the compiled one</button>`
         : !p.use ? `<button type="button" class="ghost small re-post-use" data-edited="1" data-tip="Make the last post-production export the Final video">Use the edited one</button>` : ""}</div>
-    ${p.stale ? `<div class="muted" style="font-size:12px">${p.use ? "The edit changed since its export: export again from the film editor under the video." : "Compiled again since the edit was exported: export again from the film editor under the video to use it."}</div>` : ""}`;
+    ${p.stale ? `<div class="muted" style="font-size:var(--size-small)">${p.use ? "The edit changed since its export: export again from the film editor under the video." : "Compiled again since the edit was exported: export again from the film editor under the video to use it."}</div>` : ""}`;
 }
 function finalInfoBody(r) {
   if (!r.final) return `<div class="re-sec muted">Not built yet. Press <b>Build</b> once your clips are ready: they join in the order on the board.${postInfo(r)}</div>`;
@@ -18,19 +18,19 @@ function finalInfoBody(r) {
     <div class="muted">${esc(r.final_duration)} s · ${r.final_format === "landscape" ? "1920×1080" : "1080×1920"} · ${r.post?.use && r.final === r.post.file ? `edited ${esc(fmtDate(r.final_built))}` : `built ${esc(fmtDate(r.final_built))}`}</div>
     ${postInfo(r)}
     ${noMarkNote(r)}
-    ${(r.final_versions || []).length || (r.versions_missing || []).length ? `<h4 class="re-h4" style="margin-top:12px">Other versions</h4>${r.post?.use && r.final === r.post.file ? `<div class="muted" style="font-size:12px">These are compiled: the post-production edits are only in the main Final video.</div>` : ""}
+    ${(r.final_versions || []).length || (r.versions_missing || []).length ? `<h4 class="re-h4" style="margin-top:12px">Other versions</h4>${r.post?.use && r.final === r.post.file ? `<div class="muted" style="font-size:var(--size-small)">These are compiled: the post-production edits are only in the main Final video.</div>` : ""}
       ${(r.final_versions || []).map((v) => `<div class="row" style="margin-top:4px;gap:8px"><b>${esc(v.name)}</b><span class="badge">${esc(SHAPES[v.shape]?.[0] || (v.shape === "custom" ? "custom size" : v.shape))}</span>
         <a href="/${esc(v.file)}?b=${esc(v.built)}" target="_blank" rel="noopener">Open ↗</a>
         ${exportSpeedSel("small")}<button class="ghost small icon-only" data-export="${esc(v.id)}" data-tip="Export a copy to user-data/work/exports/ (shown in Finder), at the speed beside it" aria-label="Export">⬇</button></div>`).join("")}
-      ${(r.versions_missing || []).length ? `<div class="muted" style="font-size:12px;margin-top:4px">Not made yet: ${esc(r.versions_missing.join(", "))}. Press <b>Rebuild</b> to make ${r.versions_missing.length === 1 ? "it" : "them"}.</div>` : ""}` : ""}
+      ${(r.versions_missing || []).length ? `<div class="muted" style="font-size:var(--size-small);margin-top:4px">Not made yet: ${esc(r.versions_missing.join(", "))}. Press <b>Rebuild</b> to make ${r.versions_missing.length === 1 ? "it" : "them"}.</div>` : ""}` : ""}
     <div class="row" style="margin-top:12px;gap:6px">${exportSpeedSel()}<button class="ghost icon-only" data-export="final" data-tip="Export a copy without posting it: saved to user-data/work/exports/ and shown in Finder, at the speed beside it" aria-label="Export a copy">⬇</button>
       <button class="ghost icon-only" id="reveal" data-tip="Show in Finder" aria-label="Show in Finder">📂</button></div></div>`;
 }
 function publishInfo(r) {
   const byHand = `<div class="re-sec pub-hand"><h3 class="re-h">Posted by hand</h3>${r.posted
-    ? `<div class="row" style="gap:8px;flex-wrap:wrap"><span class="badge posted">✓ Marked as posted</span><span class="muted" style="font-size:12px">${esc(fmtDate(r.posted.at))}${r.posted.where ? ` · ${esc(r.posted.where)}` : ""}</span>${r.posted.url ? `<a href="${safeHref(r.posted.url)}" target="_blank" rel="noopener" style="font-size:12px">View ↗</a>` : ""}
+    ? `<div class="row" style="gap:8px;flex-wrap:wrap"><span class="badge posted">✓ Marked as posted</span><span class="muted" style="font-size:var(--size-small)">${esc(fmtDate(r.posted.at))}${r.posted.where ? ` · ${esc(r.posted.where)}` : ""}</span>${r.posted.url ? `<a href="${safeHref(r.posted.url)}" target="_blank" rel="noopener" style="font-size:var(--size-small)">View ↗</a>` : ""}
         <button type="button" class="ghost small pub-unmark">Mark as not posted</button></div>`
-    : `<div class="row" style="gap:8px;flex-wrap:wrap"><span class="muted" style="font-size:12px">Posted it yourself (another app, account or site)? Mark it, so lists and filters count it as posted.</span><button type="button" class="ghost small pub-mark">Mark as posted…</button></div>`}</div>`;
+    : `<div class="row" style="gap:8px;flex-wrap:wrap"><span class="muted" style="font-size:var(--size-small)">Posted it yourself (another app, account or site)? Mark it, so lists and filters count it as posted.</span><button type="button" class="ghost small pub-mark">Mark as posted…</button></div>`}</div>`;
   if (!r.final) return `<div class="re-sec muted">${pubThere() ? "Build the video first; then it can be posted from the dashboards." : NO_PUBLISH}</div>${byHand}`;
   return `${byHand}<div class="re-sec"><h3 class="re-h">Publish</h3>${noMarkNote(r)}${pubThere() ? "" : noPublish()}${PLATFORMS().map((pl) =>
     platformPage(pl) ? publishing().videoRows(r, pl) : pubThere(pl) ? "" : recordRows(r, pl)).join("")}</div>`;
@@ -41,13 +41,13 @@ function postRow(r, pl, acc, x, extra = "", note = "") {
   return `<div class="row" style="margin-top:6px">${platformIcon(pl, 16)} <b>${esc(accLabel(pl, acc))}</b>${stateBadge(x.state)}
       ${extra}
       ${x.state === "posted" ? `<button class="ghost small" data-mark="0" data-pl="${pl}" data-acc="${esc(acc)}" data-tip="${x.manual ? "It was marked by hand" : "Only if it's gone from there"}">Mark as not posted</button>` : ["uploading", "scheduled"].includes(x.state) ? "" : `<button class="ghost small" data-mark="1" data-pl="${pl}" data-acc="${esc(acc)}" data-tip="Posted it there yourself? Mark it as posted">Mark as posted</button>`}
-      ${x.permalink || x.url ? `<a href="${safeHref(x.permalink || x.url)}" target="_blank" rel="noopener" style="font-size:12px">View ↗</a>` : ""}</div>
+      ${x.permalink || x.url ? `<a href="${safeHref(x.permalink || x.url)}" target="_blank" rel="noopener" style="font-size:var(--size-small)">View ↗</a>` : ""}</div>
       ${note}`;
 }
 // A platform whose add-on isn't there: its accounts here as recorded, with why one failed.
 function recordRows(r, pl) {
-  return `<div class="row" style="margin-top:6px">${platformIcon(pl, 16)} <b>${PLAT[pl].name}</b>${pubThere() ? ` <span class="muted" style="font-size:12px">${NO_PUBLISH}</span>` : ""}</div>`
-    + recsOf(r, pl).map(([acc, x]) => postRow(r, pl, acc, x, "", x.error && x.state !== "posted" ? `<div class="err" style="font-size:12px">${esc(x.error)}</div>` : "")).join("");
+  return `<div class="row" style="margin-top:6px">${platformIcon(pl, 16)} <b>${PLAT[pl].name}</b>${pubThere() ? ` <span class="muted" style="font-size:var(--size-small)">${NO_PUBLISH}</span>` : ""}</div>`
+    + recsOf(r, pl).map(([acc, x]) => postRow(r, pl, acc, x, "", x.error && x.state !== "posted" ? `<div class="err" style="font-size:var(--size-small)">${esc(x.error)}</div>` : "")).join("");
 }
 // A video's or project's images (characters, places and things): a picture each (uploaded, or made on an image site), a name and notes.
 // A project keeps common ones (its page → Images); every video shows those (to tick on its clips) and has its own.
@@ -90,7 +90,7 @@ const CARD_KINDS = {
     delTip: "Remove the card (its video stays in the Catalog)",
     addCard: `<div class="story-card story-add"><input class="va-name" maxlength="60" placeholder="Name, e.g. Clouds over the sea"><button type="button" class="small va-go">Add</button>
         <button type="button" class="ghost small va-cat" data-tip="Pick one of your Catalog → Videos: the card gets its name, description and video, so you needn't describe it again">Add from catalog</button>
-        <span class="muted" style="font-size:11px">or 🎬 link a video, or ✨ generate one, after adding</span></div>`,
+        <span class="muted" style="font-size:var(--size-tiny)">or 🎬 link a video, or ✨ generate one, after adding</span></div>`,
     added: (box, name, whose) => [`Added the video card “${name}” to ${whose}`, { name }],
     renamed: (x) => `Renamed the video card “${x.name}”`,
     // a video card is taken off at once, and Undo puts it back
@@ -114,7 +114,7 @@ function clashChoice(name, kind) {
   const what = { images: "an image card", videos: "a video card", elements: "a BG element" }[kind] || "a card";
   return new Promise((resolve) => {
     let got = null;
-    modal(`<h2>The project already has “${esc(name)}”</h2><div class="muted" style="font-size:13px;margin-bottom:12px">The project has ${what} of the same name. What should happen to this video's one?</div>
+    modal(`<h2>The project already has “${esc(name)}”</h2><div class="muted" style="font-size:var(--size-note);margin-bottom:12px">The project has ${what} of the same name. What should happen to this video's one?</div>
       <div class="row" style="gap:8px;flex-wrap:wrap;justify-content:flex-end"><button type="submit" class="ghost" value="cancel">Cancel</button>
         <button type="submit" class="ghost" value="both" data-tip="Both go to the project's; this one becomes “${esc(name)} (2)”">Keep both</button>
         <button type="submit" value="use" data-tip="This video's scenes use the project's “${esc(name)}”; this video's goes to Recently deleted">Use the project's</button></div>`,

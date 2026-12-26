@@ -30,7 +30,7 @@ xbRegister({
     const o = [...(d.options || []), "", "", "", ""].slice(0, 4);
     return `<label>Question</label><input class="xbf-q" maxlength="160" value="${xbE(d.question || "")}" placeholder="Which planet is the largest?">
       ${o.map((x, k) => `<label>Option ${"ABCD"[k]}${k > 1 ? " (optional)" : ""}</label><span class="row" style="gap:6px"><input class="xbf-o" maxlength="80" value="${xbE(x)}"><label class="check" style="margin:0"><input type="radio" name="xbf-a" value="${k}" ${Number(d.answer || 0) === k ? "checked" : ""}> right</label></span>`).join("")}
-      <label>Countdown</label><span class="row" style="gap:6px"><input class="xbf-think" type="number" min="1" max="10" step="1" value="${xbE(d.think ?? 3)}" style="width:70px"><span class="muted" style="font-size:12px">seconds before the answer</span></span>`;
+      <label>Countdown</label><span class="row" style="gap:6px"><input class="xbf-think" type="number" min="1" max="10" step="1" value="${xbE(d.think ?? 3)}" style="width:70px"><span class="muted" style="font-size:var(--size-small)">seconds before the answer</span></span>`;
   },
   read(root) {
     const q = (s) => root.querySelector(s), opts = [...root.querySelectorAll(".xbf-o")].map((x) => x.value.trim());

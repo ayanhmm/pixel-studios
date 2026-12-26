@@ -21,7 +21,7 @@
     <label>Name in the studio (optional)</label><input name="name" placeholder="e.g. Main page">
     <label>Instagram user ID (number)</label><input name="ig_user_id" required>
     <label>Access token</label><input name="access_token" type="password" autocomplete="off" required>
-    <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Add &amp; test</button></div>`,
+    <div class="row window-buttons"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Add &amp; test</button></div>`,
     async (fd) => {
       const r = await call("POST", "accounts/instagram", Object.fromEntries(fd)).catch(() => null);
       if (!r) return false;
@@ -41,7 +41,7 @@
     removeNote: "The token is deleted from this Mac.",
     cardFields: (a) => `<label>Instagram user ID (number)</label><input id="ig-id" value="${esc(a.ig_user_id)}">
       <label>Access token ${a.connected ? "(saved; paste a new one to replace it)" : ""}</label><input id="ig-token" type="password" autocomplete="off" placeholder="${a.connected ? "••••••••" : "paste token"}">
-      <div class="muted" style="font-size:12px;margin-top:4px">Token: Graph API Explorer with <code>instagram_basic</code>, <code>instagram_content_publish</code>, <code>pages_show_list</code>, <code>pages_read_engagement</code>, <code>instagram_manage_insights</code>, then extended to 60 days (How to use → "Connect Instagram").</div>`,
+      <div class="muted" style="font-size:var(--size-small);margin-top:4px">Token: Graph API Explorer with <code>instagram_basic</code>, <code>instagram_content_publish</code>, <code>pages_show_list</code>, <code>pages_read_engagement</code>, <code>instagram_manage_insights</code>, then extended to 60 days (How to use → "Connect Instagram").</div>`,
     saveBody: (body) => { body.ig_user_id = $("#ig-id").value; if ($("#ig-token").value) body.access_token = $("#ig-token").value; },
     warning: (a) => a.connected && a.expires_soon ? `<div class="alert warn" style="margin:10px 0 0">
       <b>This token is ${a.token_age_days} days old.</b> Long-lived tokens stop working after about ${a.token_lifetime_days} days.
@@ -57,7 +57,7 @@
       info: st.insights_error ? " · views/reach need the <code>instagram_manage_insights</code> permission" : "",
       below: st.problem ? `<div class="err">Instagram: ${esc(st.problem)}</div>` : "",   // (code review 2026-12-08 #31) this post's own problem
     }),
-    scheduleChoice: () => `<span class="muted" style="font-size:12px">Instagram can't schedule through its API, so Pixel Studios posts it then: keep it running.</span>`,
+    scheduleChoice: () => `<span class="muted" style="font-size:var(--size-small)">Instagram can't schedule through its API, so Pixel Studios posts it then: keep it running.</span>`,
     uploadWhat: () => "public Reel",
     // Edit project
     projectDefaults: { caption_template: "{title}\n\n#aivideo" },

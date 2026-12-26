@@ -8,17 +8,17 @@ aside#sidebar { display: flex; flex-direction: column; width: 92px; padding: 10p
 body.guide-mode aside#sidebar { display: flex; }
 #rail-nav { display: flex; flex-direction: column; gap: 2px; }
 #rail-nav .style-item, .rail-btn { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 5px; width: 100%; padding: 9px 2px 8px;
-  border-radius: 12px; color: var(--muted); font-size: 12px; font-weight: 500; line-height: 1.2; text-align: center; text-decoration: none; background: transparent; border: 0; position: relative; }
+  border-radius: var(--round-card); color: var(--muted); font-size: var(--size-small); font-weight: 500; line-height: 1.2; text-align: center; text-decoration: none; background: transparent; border: 0; position: relative; }
 #rail-nav .style-item .avatar { width: 30px !important; height: 30px !important; }
 #rail-nav .style-item > div { min-width: 0; }
 #rail-nav .style-item:hover, .rail-btn:hover { background: var(--panel); color: var(--text); filter: none; }
 #rail-nav .style-item.active { color: var(--accent); font-weight: 600; background: radial-gradient(ellipse 70% 38% at 50% 100%, color-mix(in srgb, var(--accent) 34%, transparent), transparent 72%); }
-#rail-nav .style-item.active::after { content: ""; position: absolute; left: 22%; right: 22%; bottom: 1px; height: 2px; border-radius: 2px; background: var(--accent); }
+#rail-nav .style-item.active::after { content: ""; position: absolute; left: 22%; right: 22%; bottom: 1px; height: 2px; border-radius: var(--round-hair); background: var(--accent); }
 .rail-sep { height: 1px; background: var(--line); margin: 6px 14px; }
 .rail-foot { margin-top: auto; padding-top: 8px; display: flex; flex-direction: column; gap: 2px; border-top: 1px solid var(--line); }
 .rail-btn { cursor: pointer; }
-.rail-ic { font-size: 20px; line-height: 1; }
-.rail-btn .builds-n { font-size: 11px; }
+.rail-ic { font-size: var(--size-big); line-height: 1; }
+.rail-btn .builds-n { font-size: var(--size-tiny); }
 .rail-btn.save-btn:not(.ghost) { color: var(--accent); font-weight: 600; }
 .rail-btn.save-btn:not(:disabled) { background: none; border-color: transparent; min-width: 0; color: var(--accent); }
 .rail-btn:disabled { opacity: .7; cursor: default; }
@@ -28,15 +28,15 @@ body.guide-mode aside#sidebar { display: flex; }
 @media (max-width: 760px) {
   .layout, body.guide-mode .layout, body.side-hidden .layout { grid-template-columns: 72px minmax(0, 1fr); }
   aside#sidebar { width: 72px; top: 0; padding-inline: 3px; box-shadow: none; }
-  #rail-nav .style-item, .rail-btn { font-size: 11px; }
+  #rail-nav .style-item, .rail-btn { font-size: var(--size-tiny); }
   .menu { left: 80px; }
 }
 /* the Projects page: the tree that was in the menu, and the dashboards */
 #main.dragging-project .drop-top, #main.dragging-folder .drop-top { display: block; }   /* (2026-12-21) a folder can go to the top level too */
 .proj-tree .style-item { padding: 10px 12px; }
-.proj-tree .style-item > div { font-size: 14px; }
+.proj-tree .style-item > div { font-size: var(--size-body); }
 .dash-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
-.dash-card { display: flex; gap: 12px; align-items: center; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel2); color: var(--text); text-decoration: none; }
+.dash-card { display: flex; gap: 12px; align-items: center; padding: 14px; border: 1px solid var(--line); border-radius: var(--round-card); background: var(--panel2); color: var(--text); text-decoration: none; }
 .dash-card:hover { border-color: var(--accent); }
 /* with no top bar, what stuck below it sticks to the top of the window */
 .re-desk, .ap-list, .ap-side { top: 12px !important; }
@@ -51,41 +51,41 @@ body.guide-mode aside#sidebar { display: flex; }
 .rail-foot { flex-direction: row; flex-wrap: wrap; gap: 0; }
 .rail-foot > #top-back, .rail-foot > #btn-builds { flex: 0 0 100%; }
 .rail-foot > #btn-save, .rail-foot > .menu-wrap { flex: 1 1 50%; width: 50%; min-width: 0; }
-.rail-foot .rail-btn { font-size: 11px; padding-inline: 0; }
+.rail-foot .rail-btn { font-size: var(--size-tiny); padding-inline: 0; }
 /* (2026-12-17) Save and Settings are just their pictures; the name shows in the hover label and to screen readers. Save shows
    its words only while something is unsaved ("Save (3)"), so that can't be missed. */
 #btn-settings > span:not(.rail-ic), #btn-save .save-txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.rail-foot .rail-ic { font-size: 22px; }
+.rail-foot .rail-ic { font-size: var(--size-big); }
 /* line pictures (js/ui/line-icons.js) */
 .line-ic { display: block; }
 #rail-nav .style-item .line-ic { width: 28px; height: 28px; }
 .menu-ic { display: inline-grid; place-items: center; width: 18px; height: 18px; flex: none; align-self: center; color: var(--muted); }
 .menu button:hover .menu-ic { color: var(--accent); }
 /* a rail group (Concepts, Connections, Branding, Catalog) is a button that opens its pages in a small menu, like Settings */
-#rail-nav button.style-item { font: inherit; font-size: 12px; cursor: pointer; }
+#rail-nav button.style-item { font: inherit; font-size: var(--size-small); cursor: pointer; }
 .rail-fly { position: fixed; z-index: 30; min-width: 230px; right: auto; bottom: auto; padding: 6px; }
-.rail-fly .fly-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; color: var(--text); text-decoration: none; font-size: 14px; }
+.rail-fly .fly-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: var(--round-box); color: var(--text); text-decoration: none; font-size: var(--size-body); }
 .rail-fly .fly-item:hover, .rail-fly .fly-item:focus-visible { background: var(--panel2); }
 .rail-fly .fly-item.on { color: var(--accent); font-weight: 600; }
 .rail-fly .fly-l { flex: 1; }
 .rail-fly .line-ic { flex: none; color: var(--muted); }
 .rail-fly .fly-item.on .line-ic { color: var(--accent); }
-.rail-fly .fly-n { font-size: 12px; }
+.rail-fly .fly-n { font-size: var(--size-small); }
 /* the page's group name above its sections row (the old top tab row carried it) */
-.group-head { display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 700; margin: 2px 2px 10px; }
-.group-head .muted { font-size: 14px; font-weight: 500; }
+.group-head { display: flex; align-items: center; gap: 8px; font-size: var(--size-title); font-weight: 700; margin: 2px 2px 10px; }
+.group-head .muted { font-size: var(--size-body); font-weight: 500; }
 .sub-nav.re-tabs { flex-wrap: wrap; overflow: visible; }
 /* Videos and Auto-pilot: two pictures side by side, like Save and Settings */
 .rail-pair { display: flex; flex-wrap: wrap; }
-.rail-icon-btn { flex: 1 1 50%; display: grid; place-items: center; padding: 10px 0; min-height: 39px; border-radius: 10px; color: var(--muted); text-decoration: none; }
+.rail-icon-btn { flex: 1 1 50%; display: grid; place-items: center; padding: 10px 0; min-height: 39px; border-radius: var(--round-box); color: var(--muted); text-decoration: none; }
 .rail-icon-btn:hover { color: var(--text); background: var(--panel2); }
 .rail-icon-btn.active { color: var(--accent); }
 /* the top bar (2026-12-17): the page's name on the left, Projects and Dashboards as tabs on the right */
 .main-col { min-width: 0; display: flex; flex-direction: column; }
 #topbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 18px; background: var(--bg); border-bottom: 1px solid var(--line); min-height: 52px; }
-.tb-title { display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 700; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tb-title { display: flex; align-items: center; gap: 8px; font-size: var(--size-title); font-weight: 700; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tb-tabs { display: flex; gap: 4px; flex: none; }
-.tb-tab { padding: 6px 12px; border-radius: 8px; color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 600; }
+.tb-tab { padding: 6px 12px; border-radius: var(--round-box); color: var(--muted); text-decoration: none; font-size: var(--size-body); font-weight: 600; }
 .tb-tab:hover { color: var(--text); background: var(--panel2); }
 .tb-tab.on { color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
 body.guide-mode #topbar { display: none; }
@@ -94,14 +94,14 @@ body.guide-mode #topbar { display: none; }
 #main .tb-head { background: none; border: 0; box-shadow: none; padding: 0 2px; margin: 0 0 10px; }
 #main .tb-head > .row:not(:has(*:not(.tb-moved))) { display: none; }
 /* (2026-12-17) an info card: the page's description on top, and under it the "?", its count and its add button */
-#main .tb-head:has(> .tb-sub) { display: flex; flex-direction: column; align-items: stretch; gap: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; margin: 0 0 14px; }
-#main .tb-head > .tb-sub { margin: 0 !important; flex: none; min-width: 0; color: var(--muted); font-size: 13px; line-height: 1.5; display: block; }
+#main .tb-head:has(> .tb-sub) { display: flex; flex-direction: column; align-items: stretch; gap: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--round-box); padding: 10px 14px; margin: 0 0 14px; }
+#main .tb-head > .tb-sub { margin: 0 !important; flex: none; min-width: 0; color: var(--muted); font-size: var(--size-note); line-height: 1.5; display: block; }
 #main .tb-head:has(> .tb-sub) > .row { flex: none; margin-left: 0; justify-content: flex-start; gap: 10px; }
 #main .tb-head:has(> .tb-sub) > .row > .row, #main .tb-head:has(> .tb-sub) > .row > span.row { justify-content: flex-start; }
 /* …and its bare "＋" becomes a button that says what it adds (the name it already has for the screen reader) */
-#main .tb-head:has(> .tb-sub) .icon-only[aria-label] { font-size: 0; width: auto; min-width: 0; padding: 5px 12px !important; border-radius: 8px; display: inline-flex; align-items: center; gap: 6px; }
-#main .tb-head:has(> .tb-sub) .icon-only[aria-label]::before { content: "＋"; font-size: 14px; line-height: 1; }
-#main .tb-head:has(> .tb-sub) .icon-only[aria-label]::after { content: attr(aria-label); font-size: 13px; line-height: 1; }
+#main .tb-head:has(> .tb-sub) .icon-only[aria-label] { font-size: 0; width: auto; min-width: 0; padding: 5px 12px !important; border-radius: var(--round-box); display: inline-flex; align-items: center; gap: 6px; }
+#main .tb-head:has(> .tb-sub) .icon-only[aria-label]::before { content: "＋"; font-size: var(--size-body); line-height: 1; }
+#main .tb-head:has(> .tb-sub) .icon-only[aria-label]::after { content: attr(aria-label); font-size: var(--size-note); line-height: 1; }
 .tb-title .help-i { flex: none; }
 /* (2026-12-17) Parts of a page that stay in view while it scrolls stop below the top bar, not behind it (they were set
    for pages with no top bar). In a guide the bar is hidden. Pop-ups are outside #main, so they keep their own. */
@@ -115,19 +115,19 @@ body.guide-mode { --topbar-h: 0px; }
 /* (2026-12-17) Connections at the bottom of the rail: a line, a tiny caption, then their four pictures two by two, above the line over Saved and Settings */
 #rail-conn { margin-top: auto; }
 #rail-conn + .rail-foot { margin-top: 0; }
-.rail-cap { display: block; width: 100%; box-sizing: border-box; text-decoration: none; font: inherit; font-size: 11.5px; letter-spacing: -.01em; font-weight: 400; line-height: 1.2; color: var(--muted); text-align: center; margin: 0 0 4px; padding: 9px 2px 8px; white-space: nowrap; border-radius: 12px; background: none; border: 0; cursor: pointer; }
+.rail-cap { display: block; width: 100%; box-sizing: border-box; text-decoration: none; font: inherit; font-size: var(--size-small); letter-spacing: -.01em; font-weight: 400; line-height: 1.2; color: var(--muted); text-align: center; margin: 0 0 4px; padding: 9px 2px 8px; white-space: nowrap; border-radius: var(--round-card); background: none; border: 0; cursor: pointer; }
 .rail-cap:hover { color: var(--text); background: var(--panel); }
 .rail-cap.active { color: var(--accent); font-weight: 600; }
 
 /* (2026-12-17) the one-row toolbar (option 3): round chips on the left, search, sort and the labelled add button on the right */
 #main .tb-toolbar { flex-wrap: nowrap; gap: 8px; margin: 0 0 14px; align-items: center; }
 #main .tb-toolbar > .row { flex: 0 1 auto; flex-wrap: wrap; gap: 6px !important; }
-#main .tb-toolbar button.small { border-radius: 999px; border: 0; padding: 4px 12px; background: var(--panel2); color: var(--text); font-size: 12px; }
+#main .tb-toolbar button.small { border-radius: var(--round-full); border: 0; padding: 4px 12px; background: var(--panel2); color: var(--text); font-size: var(--size-small); }
 #main .tb-toolbar button.small.ghost { background: var(--panel); color: var(--muted); }
 #main .tb-toolbar button.small:not(.ghost) { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); }
-#main .tb-toolbar .f-q { width: 280px; flex: 0 1 280px; border-radius: 999px; padding-left: 14px; }
-#main .tb-toolbar select { border-radius: 8px; padding: 5px 10px; font-size: 12px; }
+#main .tb-toolbar .f-q { width: 280px; flex: 0 1 280px; border-radius: var(--round-full); padding-left: 14px; }
+#main .tb-toolbar select { border-radius: var(--round-box); padding: 5px 10px; font-size: var(--size-small); }
 #main .tb-toolbar .grow { flex: 1; }
-#main .tb-toolbar .icon-only[aria-label] { font-size: 0; width: auto; min-width: 0; padding: 5px 12px !important; border-radius: 8px; display: inline-flex; align-items: center; gap: 6px; }
-#main .tb-toolbar .icon-only[aria-label]::before { content: "＋"; font-size: 14px; line-height: 1; }
-#main .tb-toolbar .icon-only[aria-label]::after { content: attr(aria-label); font-size: 13px; line-height: 1; }
+#main .tb-toolbar .icon-only[aria-label] { font-size: 0; width: auto; min-width: 0; padding: 5px 12px !important; border-radius: var(--round-box); display: inline-flex; align-items: center; gap: 6px; }
+#main .tb-toolbar .icon-only[aria-label]::before { content: "＋"; font-size: var(--size-body); line-height: 1; }
+#main .tb-toolbar .icon-only[aria-label]::after { content: attr(aria-label); font-size: var(--size-note); line-height: 1; }

@@ -1,6 +1,6 @@
 /* Sound: each sound is an audio card */
 .sn-tracks { margin-top: 8px; }
-.sn-grid { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; align-items: center; font-size: 12px; margin-top: 4px; }
+.sn-grid { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; align-items: center; font-size: var(--size-small); margin-top: 4px; }
 .sn-grid label { margin: 0; color: var(--muted); }
 .sn-grid input[type=number] { padding: 2px 4px; }
 #snd-ed .snd-body { min-width: 0; }
@@ -18,13 +18,13 @@ dialog.xwide { width: min(1180px, 97vw); }
 
 /* Folders inside folders (left menu) */
 .side-folder.sub { margin-left: 10px; }
-.side-folder > summary.drop-into { outline: 2px dashed var(--accent); outline-offset: -2px; border-radius: 6px; background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.side-folder > summary.drop-into { outline: 2px dashed var(--accent); outline-offset: -2px; border-radius: var(--round-control); background: color-mix(in srgb, var(--accent) 12%, transparent); }
 
 /* User's instructions: cards with an on/off switch */
 .ui-card.off { opacity: .55; }
 .ui-card.off:hover { opacity: .85; }
-.ui-switch { width: 34px; height: 20px; padding: 0; border-radius: 99px; border: 0; background: #8a93a3; position: relative; cursor: pointer; flex: none; }
-.ui-switch i { position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: left .15s; }
+.ui-switch { width: 34px; height: 20px; padding: 0; border-radius: var(--round-full); border: 0; background: #8a93a3; position: relative; cursor: pointer; flex: none; }
+.ui-switch i { position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: var(--over-picture); transition: left .15s; }
 .ui-switch[aria-checked="true"] { background: var(--ok); }
 .ui-switch[aria-checked="true"] i { left: 17px; }
 

@@ -73,7 +73,7 @@ function spkWhy(kind, c) {
 }
 const SPK_RULE = "Only things you made yourself, or made with your own Auto-pilot or MCP tools, can go in a pack.";
 // A picture or shape drawn from its SVG, for the item cards of an open pack.
-const spkSvgImg = (svg, h = 220) => `<img alt="" style="max-width:100%;max-height:${h}px;background:#fff;border-radius:6px" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(String(svg).replace(/\{ID\}/g, "x"))}">`;
+const spkSvgImg = (svg, h = 220) => `<img alt="" style="max-width:100%;max-height:${h}px;background:#fff;border-radius:var(--round-control)" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(String(svg).replace(/\{ID\}/g, "x"))}">`;
 const SPK_ORDER = ["guides", "styles", "instructions", "captions", "shapes", "sounds", "images", "movements", "templates"];   // imported in this order: a template's movements first
 const spkLibHave = (kind, t) => (LIBS[kind]?.items() || []).some((x) => spkSame(x.title, t));
 if (typeof fetch === "function") fetch("/api/drawing-desk/packs").then((r) => r.json()).then((d) => { window.__spkShapes = (d.packs || []).flatMap((p) => [p.name, String(p.file || "").replace(/\.json$/, "")]).filter(Boolean); }).catch(() => {});

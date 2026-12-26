@@ -78,7 +78,7 @@ function createdPick(key, items, whenOf = lsWhen) {
   const p = createdPref(key);
   if (!p.r && !(items || []).some((x) => !isNaN(whenMs(whenOf(x))))) return "";
   const k = esc(key);
-  return `<select class="f-created" data-created="${k}" aria-label="Created" style="width:auto">${Object.entries(CREATED_RANGES).map(([v, l]) => `<option value="${v}" ${v === (p.r || "") ? "selected" : ""}>${l}</option>`).join("")}</select>`
+  return `<select class="f-created" data-created="${k}" aria-label="Created" style="width:auto">${optionList(Object.entries(CREATED_RANGES), p.r || "")}</select>`
     + (p.r === "custom" ? `<span class="f-created-range" data-created="${k}"><input type="date" class="f-created-d" data-end="from" value="${esc(p.from || "")}" aria-label="Created from"><span class="muted">to</span><input type="date" class="f-created-d" data-end="to" value="${esc(p.to || "")}" aria-label="Created up to"></span>` : "");
 }
 document.addEventListener("change", (e) => {

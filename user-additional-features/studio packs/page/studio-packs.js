@@ -60,7 +60,7 @@
     // (2026-12-24, owner) laid out like the other Workshop pages: search, Filters (how much you have), Sort, Contents, and a Create button
     const mk = (p) => `<div class="tp-card rm-pack" data-rm-open="${esc(p.id)}" tabindex="0" role="button" aria-label="Open the pack ${esc(p.name)}">
       <div class="tp-card-body"><div class="row between" style="gap:6px;align-items:flex-start"><b class="tp-name grow">${esc(p.name)}</b><span class="badge ${rmState(p) === "all" ? "ready" : ""}" data-ct="status">${STATE[rmState(p)]}</span></div>
-        ${p.theme ? `<div class="muted" style="font-size:12px" data-ct="theme">🗂 ${esc(p.theme)}</div>` : ""}
+        ${p.theme ? `<div class="muted" style="font-size:var(--size-small)" data-ct="theme">🗂 ${esc(p.theme)}</div>` : ""}
         <div class="muted tp-note" data-ct="desc">${esc(p.description || "")}</div>
         <div class="muted rm-counts" data-ct="counts">${esc(countsText(p))}</div>
         ${(p.tags || []).length ? `<div class="ct-wrap" data-ct="tags">${tagLine(p.tags)}</div>` : ""}
@@ -75,10 +75,10 @@
       empty: "No packs here yet: ＋ Create pack.", placeholder: "Search packs, tags, kinds…" });
     $("#main").innerHTML = `${rmTabs()}<div class="card nofold rm-home"><div class="row between"><h2 style="margin:0">📦 Studio packs</h2>
         <button type="button" id="rm-create" data-tip="Make a pack from your own cards">＋ Create pack</button></div>
-      <div class="muted" style="font-size:12px;margin:4px 0 8px">Pictures (with their accuracy scores), movements, templates, drawing-desk shapes, sounds, captions, guides, creation styles, agent instructions and Auto-pilot workflows made by the studio's authors, ready to use. Open a pack, tick what you want and import it: each one becomes your own card, tagged “studio pack”, to change or delete as you like. Nothing is overwritten, and what you already have is marked.</div>
+      <div class="muted" style="font-size:var(--size-small);margin:4px 0 8px">Pictures (with their accuracy scores), movements, templates, drawing-desk shapes, sounds, captions, guides, creation styles, agent instructions and Auto-pilot workflows made by the studio's authors, ready to use. Open a pack, tick what you want and import it: each one becomes your own card, tagged “studio pack”, to change or delete as you like. Nothing is overwritten, and what you already have is marked.</div>
       ${RM.err ? `<div class="err">${esc(RM.err)}</div>` : ""}
       ${RM.packs ? list.html : `<div class="muted">Loading…</div>`}
-      ${(RM.problems || []).map((t) => `<div class="muted" style="font-size:12px">${esc(t)}</div>`).join("")}</div>`;
+      ${(RM.problems || []).map((t) => `<div class="muted" style="font-size:var(--size-small)">${esc(t)}</div>`).join("")}</div>`;
     rmWireTabs();
     if (RM.packs) list.wire(rmBrowseDraw);
     $("#rm-create").onclick = () => rmGo("create");
@@ -104,22 +104,22 @@
       return `<div class="rm-text">${esc(clip(d.text, 170))}</div>`; };
     const row = ([it, i]) => { const have = spkHave(it.kind, it.title), off = SPK_KINDS[it.kind]?.blocked?.();
       return `<label class="rm-card ${have ? "have" : ""}"><input type="checkbox" data-rm-i="${i}" ${RM.pick.has(i) ? "checked" : ""} ${have || off ? "disabled" : ""} aria-label="Import ${esc(it.title)}">
-        ${shown(it)}<b>${esc(it.title)}</b>${it.group ? `<span class="muted" style="font-size:12px">${esc(it.group)}</span>` : ""}${(it.tags || []).length ? `<span>${tagLine((it.tags || []).slice(0, 3))}</span>` : ""}${have ? `<span class="badge">you have it</span>` : ""}</label>`; };
+        ${shown(it)}<b>${esc(it.title)}</b>${it.group ? `<span class="muted" style="font-size:var(--size-small)">${esc(it.group)}</span>` : ""}${(it.tags || []).length ? `<span>${tagLine((it.tags || []).slice(0, 3))}</span>` : ""}${have ? `<span class="badge">you have it</span>` : ""}</label>`; };
     const kindBox = (k) => { const xs = items.map((it, i) => [it, i]).filter(([it]) => it.kind === k); if (!xs.length) return "";
       const K = SPK_KINDS[k], newN = xs.filter(([it]) => !spkHave(k, it.title)).length, ticked = xs.filter(([, i]) => RM.pick.has(i)).length;
       return `<details class="rm-kind" data-k="${k}" ${RM.kopen[k] ? "open" : ""}><summary>${K.icon} ${esc(K.label)} <span class="muted">${xs.length} · ${newN} new${ticked ? ` · ${ticked} ticked` : ""}</span></summary>
-        ${K.blocked?.() ? `<div class="muted" style="font-size:12px;margin:6px 0">${esc(K.blocked())}</div>` : ""}
+        ${K.blocked?.() ? `<div class="muted" style="font-size:var(--size-small);margin:6px 0">${esc(K.blocked())}</div>` : ""}
         <div class="row" style="gap:6px;margin:6px 0"><button type="button" class="ghost small" data-rm-kt="${k}" ${newN && !K.blocked?.() ? "" : "disabled"}>Tick all new</button><button type="button" class="ghost small" data-rm-kc="${k}" ${ticked ? "" : "disabled"}>Clear</button></div>
         <div class="rm-grid">${xs.map(row).join("")}</div></details>`; };
     $("#main").innerHTML = `${rmTabs()}<div class="card nofold"><div class="row between"><div class="row" style="gap:8px;align-items:center"><button type="button" class="ghost small icon-only" id="rm-back" data-tip="Back to the showcase" aria-label="Back to the showcase">←</button><h2 style="margin:0" data-own-title>${esc(p.name)}</h2><span class="badge ${rmState(p) === "all" ? "ready" : ""}">${STATE[rmState(p)]}</span></div>
         <span class="muted">${esc(countsText(p))}</span></div>
       ${p.description ? `<p class="muted">${esc(p.description)}</p>` : ""}
-      <div class="muted" style="font-size:12px">${esc(p.licence || "")}${p.by ? ` · by ${esc(p.by)}` : ""}${p.credits ? ` · ${esc(p.credits)}` : ""}</div>
-      <div class="row" style="gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap"><span class="muted" style="font-size:12px">Tags:</span>${tagLine(p.tags) || `<span class="muted" style="font-size:12px">none</span>`}<button type="button" class="ghost small" id="rm-retag" data-tip="Change this pack's tags (they help you find it in the showcase)">✎ Edit tags</button></div>
+      <div class="muted" style="font-size:var(--size-small)">${esc(p.licence || "")}${p.by ? ` · by ${esc(p.by)}` : ""}${p.credits ? ` · ${esc(p.credits)}` : ""}</div>
+      <div class="row" style="gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap"><span class="muted" style="font-size:var(--size-small)">Tags:</span>${tagLine(p.tags) || `<span class="muted" style="font-size:var(--size-small)">none</span>`}<button type="button" class="ghost small" id="rm-retag" data-tip="Change this pack's tags (they help you find it in the showcase)">✎ Edit tags</button></div>
       ${SPK_ORDER.map(kindBox).join("")}
       <div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap"><button type="button" class="ghost" id="rm-all" ${fresh.length ? "" : "disabled"}>Tick all new</button>
         <button type="button" id="rm-go" ${RM.pick.size ? "" : "disabled"}>⤓ Import ${RM.pick.size || ""} ticked</button>
-        <span class="muted" style="font-size:12px;align-self:center">${fresh.length ? `${fresh.length} of ${items.length} are new to you.` : rmState(p) === "all" ? "You have all of these already." : "Nothing here can be imported now."} Agent instructions come in switched on, as with samples.</span></div></div>`;
+        <span class="muted" style="font-size:var(--size-small);align-self:center">${fresh.length ? `${fresh.length} of ${items.length} are new to you.` : rmState(p) === "all" ? "You have all of these already." : "Nothing here can be imported now."} Agent instructions come in switched on, as with samples.</span></div></div>`;
     rmWireTabs();
     $("#rm-back").onclick = () => rmGo("");
     $$("[data-rm-i]").forEach((c) => c.onchange = () => { c.checked ? RM.pick.add(+c.dataset.rmI) : RM.pick.delete(+c.dataset.rmI); rmOpenDraw(); });
@@ -159,7 +159,7 @@
         <label class="grow">Theme (e.g. History › Mughal India) <input id="rm-theme" maxlength="82" value="${esc(m.theme || "")}" placeholder="Theme › Sub-theme"></label>
         <label class="grow">Tags, separated by commas <input id="rm-tags" maxlength="200" value="${esc(m.tags)}" placeholder="e.g. mythology, starter"></label></div>
       ${SPK_ORDER.map((k) => { const xs = rmCards(k), K = SPK_KINDS[k]; return `<details class="rm-kind" ${m.open[k] ? "open" : ""} data-k="${k}"><summary>${K.icon} ${esc(K.label)} <span class="muted">${xs.filter((x) => m.pick.has(k + ":" + x.id)).length} of ${xs.length} ticked</span></summary>
-        ${rmNot(k) ? `<div class="muted" style="font-size:12px;margin:4px 0">${rmNot(k)} not listed: they are not your own work (from an online library, a sample or another pack), or they come with the studio. ${esc(SPK_RULE)}</div>` : ""}${xs.length ? `<div class="row" style="gap:6px;margin:4px 0"><button type="button" class="ghost small" data-rm-allk="${k}">Tick all</button><button type="button" class="ghost small" data-rm-nonek="${k}">Clear</button></div>${xs.map((x) => `<label class="rm-item"><input type="checkbox" data-rm-c="${k}:${esc(x.id)}" ${m.pick.has(k + ":" + x.id) ? "checked" : ""}> <span class="grow"><b>${esc(x.title)}</b> <span class="muted">${esc(x.group)}</span></span></label>`).join("")}` : `<div class="muted">You have none to share here.</div>`}</details>`; }).join("")}
+        ${rmNot(k) ? `<div class="muted" style="font-size:var(--size-small);margin:4px 0">${rmNot(k)} not listed: they are not your own work (from an online library, a sample or another pack), or they come with the studio. ${esc(SPK_RULE)}</div>` : ""}${xs.length ? `<div class="row" style="gap:6px;margin:4px 0"><button type="button" class="ghost small" data-rm-allk="${k}">Tick all</button><button type="button" class="ghost small" data-rm-nonek="${k}">Clear</button></div>${xs.map((x) => `<label class="rm-item"><input type="checkbox" data-rm-c="${k}:${esc(x.id)}" ${m.pick.has(k + ":" + x.id) ? "checked" : ""}> <span class="grow"><b>${esc(x.title)}</b> <span class="muted">${esc(x.group)}</span></span></label>`).join("")}` : `<div class="muted">You have none to share here.</div>`}</details>`; }).join("")}
       <label class="check" style="margin-top:12px"><input type="checkbox" id="rm-mine" ${m.mine ? "checked" : ""}> I made these myself, or with my own Auto-pilot or MCP tools, and I may share them.</label>
       <div class="row" style="gap:8px;margin-top:12px"><button type="button" id="rm-make" ${m.pick.size && m.name.trim() && m.mine && !m.busy ? "" : "disabled"}>📦 Create the pack (${m.pick.size} card${m.pick.size === 1 ? "" : "s"})</button></div></div>`;
     rmWireTabs();

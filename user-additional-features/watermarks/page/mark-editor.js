@@ -21,11 +21,11 @@ function renderMarkPage(id, host = null) {
   const SEGS = [["what", `<span>${lineIcon("watermark", 22)}</span> What it is`], ["place", `<span>${lineIcon("pin", 22)}</span> Where it sits`]];
   top.innerHTML = `<div class="wm-page ${WMED.dirty ? "dirty" : ""}">
     ${m ? `<div class="wm-toprow">${host ? "" : `<a href="/watermarks" class="re-back" data-tip="Back to the watermarks">←</a>`}<h2>Edit “${esc(m.name)}”</h2></div>` : host?.closest("#modal") ? "" : `<h2>Make a watermark ${help("Your own mark on your videos: a line of text, a picture, or a logo an image site draws for you. It is kept with your watermarks (Overview here, and Branding, Watermarks); add it to any project, video or clip.")}</h2>`}
-    ${ext ? `<div class="wm-ext card"><b style="font-size:13px">Create it on an image site</b>
+    ${ext ? `<div class="wm-ext card"><b style="font-size:var(--size-note)">Create it on an image site</b>
       <label>Describe it</label><textarea class="we-desc" rows="3" maxlength="400" placeholder="e.g. a minimal orange fox head, flat vector style">${esc(WMED.desc || "")}</textarea>
       <label>Site</label><select class="we-site" ${sites.length ? "" : "disabled"}>${sites.length ? byPlace(sites, (x) => `<option value="${esc(x.id)}" ${x.id === WMED.site ? "selected" : ""}>${esc(x.name)}${limitOf(x) ? ` (${esc(limitText(x))})` : ""}</option>`) : `<option>No image site yet (Connections)</option>`}</select>
       <label class="check"><input type="checkbox" class="we-see" ${WMED.see === false ? "" : "checked"}> Make white see-through (image sites rarely give a transparent background)</label>
-      <div class="muted" style="font-size:12px">The prompt is copied and the site opens. Make the picture there and download it: the first picture downloaded from that site becomes this watermark (it shows on Branding → Watermarks, then you can place it).</div>
+      <div class="muted" style="font-size:var(--size-small)">The prompt is copied and the site opens. Make the picture there and download it: the first picture downloaded from that site becomes this watermark (it shows on Branding → Watermarks, then you can place it).</div>
       <div class="row" style="justify-content:flex-end"><button type="button" class="we-go" ${sites.length ? "" : "disabled"}>Copy prompt &amp; open the site</button></div></div>`
     : `<div class="wm-body">
       <div class="wm-left mk-sided">${tabBar(SEGS, WMED.seg, { attr: "wmseg", cls: "mk-side", label: "Watermark settings" })}
@@ -41,7 +41,7 @@ function renderMarkPage(id, host = null) {
             <label>Picture</label>
             <div class="row" style="gap:8px;flex-wrap:wrap"><label class="ghost-btn we-choose">${m?.file || WMED.file ? "Replace the picture…" : "Choose a picture…"}<input type="file" class="we-file" accept="image/png,image/jpeg,image/webp,image/heic" hidden></label>
             </div>
-            <span class="muted we-file-name" style="font-size:12px">${WMED.file ? esc(WMED.file.name) : m?.file ? "" : "a PNG with a see-through background works best"}</span>
+            <span class="muted we-file-name" style="font-size:var(--size-small)">${WMED.file ? esc(WMED.file.name) : m?.file ? "" : "a PNG with a see-through background works best"}</span>
           </div>
         </div>
         <div class="wm-pane mk-pane card" data-pane="place" ${WMED.seg === "place" ? "" : "hidden"}>
@@ -50,7 +50,7 @@ function renderMarkPage(id, host = null) {
           <div class="we-rng"><span>Size</span>${rangeBox("we-size", 2, 60, 5, { label: "Size" })}</div>
           <div class="we-rng"><span>Opacity</span>${rangeBox("we-op", 5, 100, 80, { step: 5, label: "Opacity" })}</div>
           <label class="check"><input type="checkbox" class="we-own"> A place of its own in this shape</label>
-          <div class="muted we-for" style="font-size:12px"></div>
+          <div class="muted we-for" style="font-size:var(--size-small)"></div>
         </div>
       </div>
       <section class="re-stage wm-canvas">
@@ -62,7 +62,7 @@ function renderMarkPage(id, host = null) {
     ${detailsBoard({ name: st.name, nameCls: "we-name", nameMax: 40, namePlaceholder: "e.g. My logo",
       extra: `<div class="dt-f"><label>Folder</label><select class="we-folder" aria-label="Folder"><option value="">No folder</option>${(S.watermark_folders || []).map((f) => `<option ${f === st.folder ? "selected" : ""}>${esc(f)}</option>`).join("")}</select></div>
         ${m ? "" : `<div class="dt-f dt-wide"><label>Made from</label><div class="seg wm-ways" role="group" aria-label="How the watermark is made">${WAYS.map(([k, ic, l, tip]) => `<button type="button" class="seg-b wm-way ${k === WMED.way ? "on" : ""}" data-way="${k}" aria-pressed="${k === WMED.way}" data-tip="${esc(tip)}">${lineIcon(ic, 16)} ${l}</button>`).join("")}</div></div>`}`,
-      buttons: `<span class="muted we-state" style="font-size:12px">${WMED.dirty ? "not saved yet" : ""}</span>
+      buttons: `<span class="muted we-state" style="font-size:var(--size-small)">${WMED.dirty ? "not saved yet" : ""}</span>
         ${m ? `<button type="button" class="danger small icon-only we-del" data-tip="Delete it" aria-label="Delete">${lineIcon("trash", 16)}</button>` : ""}
         ${ext ? "" : `<button type="button" class="ghost we-cancel">${WMED.dirty ? "Discard changes" : m ? "Close" : "Start again"}</button><button type="button" class="we-save" data-tip="Keeps it with your watermarks, to add to any project or video">Save watermark</button>`}` })}
   </div>`;

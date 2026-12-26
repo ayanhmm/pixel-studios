@@ -73,13 +73,13 @@ function pickCard(r, { title = "Choose a card", kind = "", noneLabel = "" } = {}
   const card = (x, from) => `<button type="button" class="ip-card pc-card" data-pc="${esc(x.id)}" data-tip="${esc(`${x.name} (${x.kind}, ${from})${x.notes ? ": " + x.notes : ""}`)}">${storyPic(x) ? `<img src="${esc(storyPic(x))}" alt="" loading="lazy">` : `<span class="pc-none">${storyIcon(x)}<small>${x.gen ? "✨ generated at Compile" : "no picture yet"}</small></span>`}<span class="ip-name">${esc(x.name)}</span></button>`;
   return pickDialog({ title, key: "pc",
     body: () => `
-      <div class="row" style="gap:8px;margin-top:6px;flex-wrap:wrap"><span class="muted" style="font-size:12px">This video's and its project's cards: add more (and generate their pictures) in Components → Images or on the project's page.</span><span class="grow"></span>
+      <div class="row" style="gap:8px;margin-top:6px;flex-wrap:wrap"><span class="muted" style="font-size:var(--size-small)">This video's and its project's cards: add more (and generate their pictures) in Components → Images or on the project's page.</span><span class="grow"></span>
         <label class="check" style="margin:0" data-tip="Use its picture without its background (a prop): the card is switched to the copy without one, made now if needed"><input type="checkbox" id="pc-nobg" ${kind === "thing" || kind === "character" ? "checked" : ""}> Without its background</label>
         ${noneLabel ? `<button type="button" class="ghost small" id="pc-none" data-pk-none>${esc(noneLabel)}</button>` : ""}</div>
       ${own.length ? `<div class="im-sec">This video's</div><div class="ip-grid">${sorted(own).map((x) => card(x, "this video")).join("")}</div>` : ""}
       ${common.length ? `<div class="im-sec">The project's</div><div class="ip-grid">${sorted(common).map((x) => card(x, "the project")).join("")}</div>` : ""}
       ${own.length || common.length ? "" : `<div class="empty">No cards yet: add characters, places and things in Components → Images (or on the project's page), then pick them here.</div>`}`,
-    foot: `<div class="row" style="margin-top:12px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Close</button></div>`,
+    foot: `<div class="row window-buttons"><button value="cancel" class="ghost" formnovalidate>Close</button></div>`,
     pick: (id, e, ctx) => {
       const x = cardById(r, id), lib = x && mediaOf("images", x.library);
       if (!$("#pc-nobg").checked || !lib || lib.transparent === true || lib.kind !== "picture") return ctx.finish(id);
@@ -108,7 +108,7 @@ function genFields(s, medium, prop) {
     <label class="check" style="margin-top:8px"><input type="checkbox" class="gen-score-on" ${s.score ? "checked" : ""} ${scorers.length ? "" : "disabled"}> Score it, and keep it only at or above
       <input type="number" class="gen-thr" step="any" value="${s.score?.threshold ?? 0.25}" style="width:80px"> with <select class="gen-scorer" style="width:auto" data-about="gen-scorer-about">${opt(scorers, s.score?.via)}</select></label>
     <div class="gen-scorer-about">${s.score?.via ? connInfo(s.score.via) : ""}</div>
-    ${scorers.length ? "" : `<div class="muted" style="font-size:12px">Scoring needs a scorer on this Mac for ${medium === "video" ? "videos" : "pictures"} (Connections → ${medium === "video" ? "Video" : "Image"} based → Scoring → Locally hosted).</div>`}
+    ${scorers.length ? "" : `<div class="muted" style="font-size:var(--size-small)">Scoring needs a scorer on this Mac for ${medium === "video" ? "videos" : "pictures"} (Connections → ${medium === "video" ? "Video" : "Image"} based → Scoring → Locally hosted).</div>`}
     ${prop ? `<label class="check" style="margin-top:6px"><input type="checkbox" class="gen-cut-on" ${s.cutout ? "checked" : ""} ${cutters.length ? "" : "disabled"}> Remove its background with <select class="gen-cutter" style="width:auto" data-about="gen-cutter-about">${opt(cutters, s.cutout?.via)}</select></label><div class="gen-cutter-about">${s.cutout?.via ? connInfo(s.cutout.via) : ""}</div>` : ""}`;
 }
 // A source's own options (as its search pop-up has them: Commons' kind of file, shape, licence, quality…), from /state.
@@ -135,10 +135,10 @@ function cardGenDialog(path, x, medium) {
   const prop = medium === "image" && ["character", "thing"].includes(x.kind), res = x.gen?.result;
   const made = res && (medium === "video" ? vidOf(res.id) : mediaOf("images", res.id));
   modal(`<h2>✨ Generate “${esc(x.name)}”</h2>
-    <div class="muted" style="font-size:13px">Its ${medium === "video" ? "video" : "picture"} from a prompt: searched or made, ${prop ? "cut out, " : ""}scored if you like, then linked to this card, so every scene that names it uses it. Compile makes it only when the card has no ${medium === "video" ? "video" : "picture"} (one you picked or uploaded yourself is kept), or when these settings changed since it made the current one.</div>
+    <div class="muted" style="font-size:var(--size-note)">Its ${medium === "video" ? "video" : "picture"} from a prompt: searched or made, ${prop ? "cut out, " : ""}scored if you like, then linked to this card, so every scene that names it uses it. Compile makes it only when the card has no ${medium === "video" ? "video" : "picture"} (one you picked or uploaded yourself is kept), or when these settings changed since it made the current one.</div>
     <div class="gen-ed">${genFields(x.gen || { prompt: [x.name, x.notes].filter(Boolean).join(", ") }, medium, prop)}
       ${res ? `<div class="gen-res ${x.gen_due ? "due" : ""}">${x.gen_due ? "Settings changed since: made again at the next Compile (or Generate now). " : ""}Last made ${esc(fmtDate(res.at))}: <b>${esc(made?.name || "(removed)")}</b>${res.passed === false ? " (none passed: the last one kept)" : ""}${(res.attempts || []).length ? ` · tries: ${res.attempts.map((a) => `${esc(short(a.name || "?", 24))}${a.score != null ? ` ${+Number(a.score).toFixed(3)}` : ""}${a.ok ? " ✓" : " ✕"}${a.note ? ` (${esc(a.note)})` : ""}`).join(", ")}` : ""}</div>` : ""}
-      <span class="muted gen-note" style="font-size:12px;display:block;margin-top:6px"></span></div>
+      <span class="muted gen-note" style="font-size:var(--size-small);display:block;margin-top:6px"></span></div>
     <div class="row between" style="margin-top:14px"><span>${x.gen ? `<button type="button" class="ghost small gen-off">✕ Don't generate</button>` : ""}</span>
       <span class="row" style="gap:8px"><button value="cancel" class="ghost" formnovalidate>Close</button><button type="button" class="ghost gen-save">Save</button><button type="button" class="gen-now">Save &amp; generate now</button></span></div>`, () => {});
   const root = $("#modal-body"), box = $(".gen-ed", root), note = $(".gen-note", root);
@@ -174,9 +174,9 @@ function failedList() {
   const f = BUILDS.failed || [];
   if (!f.length) return `<div class="empty">Nothing has failed since the studio started.</div>`;
   return f.map((x) => { const p = projectOf(x.project); return `<div class="cq-job failed">${avatar(p, 32)}
-    <div class="grow"><div class="row" style="gap:8px"><a href="/${esc(x.project || "")}/${esc(x.video)}"><b>${esc(x.title || x.video)}</b></a><span class="badge error">failed</span>${x.stuck ? `<span class="badge waiting" data-tip="Nothing moved for too long, so the studio stopped it by itself">stuck</span>` : ""}<span class="muted" style="font-size:12px">${x.at ? esc(fmtDate(x.at)) : ""}</span></div>
-      ${x.step ? `<div style="font-size:13px;margin-top:4px">Stopped at: <b>${esc(x.step)}</b></div>` : ""}
-      <div class="muted err" style="font-size:12px;margin-top:2px">${esc(x.error || "No reason was given.")}</div></div>
+    <div class="grow"><div class="row" style="gap:8px"><a href="/${esc(x.project || "")}/${esc(x.video)}"><b>${esc(x.title || x.video)}</b></a><span class="badge error">failed</span>${x.stuck ? `<span class="badge waiting" data-tip="Nothing moved for too long, so the studio stopped it by itself">stuck</span>` : ""}<span class="muted" style="font-size:var(--size-small)">${x.at ? esc(fmtDate(x.at)) : ""}</span></div>
+      ${x.step ? `<div style="font-size:var(--size-note);margin-top:4px">Stopped at: <b>${esc(x.step)}</b></div>` : ""}
+      <div class="muted err" style="font-size:var(--size-small);margin-top:2px">${esc(x.error || "No reason was given.")}</div></div>
     <span class="row" style="gap:6px"><a class="ghost-btn small" href="/${esc(x.project || "")}/${esc(x.video)}">Open</a><button type="button" class="ghost small cq-forget" data-cq="${esc(x.video)}" data-tip="Take it off this list">✕</button></span></div>`; }).join("");
 }
 document.addEventListener("click", async (e) => {   // ✕ on a failed compile, and the two parts' tabs

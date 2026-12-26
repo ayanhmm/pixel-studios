@@ -1,16 +1,16 @@
 /* Alerts: error boxes that stay until closed */
 #alerts { display: grid; gap: 8px; padding: 0 18px; }
 #alerts:not(:empty) { padding-top: 10px; padding-bottom: 2px; }
-.alert { display: flex; gap: 10px; align-items: flex-start; border: 1px solid; border-radius: 8px; padding: 10px 12px; font-size: 13px; transition: opacity .4s, transform .4s; }
+.alert { display: flex; gap: 10px; align-items: flex-start; border: 1px solid; border-radius: var(--round-box); padding: 10px 12px; font-size: var(--size-note); transition: opacity .4s, transform .4s; }
 .alert.bad { background: var(--bad-bg); border-color: var(--bad-line); }
 .alert.warn { background: var(--warn-bg); border-color: var(--warn); }
-.alert .alert-icon { font-size: 16px; line-height: 1.2; }
+.alert .alert-icon { font-size: var(--size-lead); line-height: 1.2; }
 .alert button { flex: none; }
 .alert code { background: rgba(127,127,127,.18); }
 
 /* Brand (top left) */
 .brand { display: inline-flex; align-items: center; gap: 9px; color: var(--text); text-decoration: none; flex: none; }
-.brand img { border-radius: 6px; display: block; }
+.brand img { border-radius: var(--round-control); display: block; }
 
 /* The platforms' marks */
 .pf-icon { flex: none; display: inline-block; vertical-align: middle; }

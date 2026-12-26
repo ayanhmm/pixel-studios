@@ -40,7 +40,7 @@ function wireImageCard(card, x, path, save) {
     modal(`<h2>Make a picture of “${esc(x.name)}”</h2>
       <div class="muted">The prompt (from its name and description) is copied and the site opens. Make the picture there and download it: the next picture downloaded from that site is used.</div>
       <label>Site</label><select name="site">${byPlace(sites, (s) => `<option value="${esc(s.id)}">${esc(s.name)}${limitOf(s) ? ` (${esc(limitText(s))})` : ""}</option>`)}</select>
-      <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Copy prompt &amp; open the site</button></div>`,
+      <div class="row window-buttons"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Copy prompt &amp; open the site</button></div>`,
     async (fd) => {
       const s = siteOf(fd.get("site"));
       if (!okAtLimit(s)) return false;

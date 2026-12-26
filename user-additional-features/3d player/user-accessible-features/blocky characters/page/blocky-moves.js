@@ -129,13 +129,13 @@ async function bmSave(name, type, values = {}, { tags = [], about = "" } = {}) {
 
 function bmOpen() {
   const people = bmCharacters();
-  if (!people.length) { modal(`<h2>🏃 Blocky movements</h2><div>Build a blocky character first (Workshop → Blocky art → Characters): a movement is tried out on one.</div><div class="row" style="margin-top:12px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Close</button></div>`, () => {}); return; }
+  if (!people.length) { modal(`<h2>🏃 Blocky movements</h2><div>Build a blocky character first (Workshop → Blocky art → Characters): a movement is tried out on one.</div><div class="row window-buttons"><button value="cancel" class="ghost" formnovalidate>Close</button></div>`, () => {}); return; }
   const menu = BM_GROUPS.map((g) => `<optgroup label="${esc(g)}">${Object.entries(BM_KINDS).filter(([, k]) => k.group === g).map(([id, k]) => `<option value="${id}">${esc(k.label)}</option>`).join("")}</optgroup>`).join("");
   modal(`<h2>🏃 Blocky movements ${help("Pick a kind of movement, set its sliders and watch it on one of your blocky characters. 💾 keeps it as a 3D movement (Catalog → Templates → Movements) that scenes and templates can use. Drag the picture to turn the character. The movements are made for blocky bodies: the arms and legs swing from the shoulder and hip and bend at the elbow and knee.")}</h2>
     <div class="row" style="gap:10px;flex-wrap:wrap;align-items:end;margin:8px 0"><label>Try it on<br><select class="bm-model">${people.map((m, i) => `<option value="${i}">${esc(m.name || m.id)}</option>`).join("")}</select></label>
       <label>Kind<br><select class="bm-kind">${menu}</select></label></div>
-    <div class="muted bm-what" style="font-size:13px;margin:6px 0"></div><div class="bm-sliders"></div>
-    <div class="muted bm-state" style="font-size:12px;margin:8px 0"></div><div class="bm-view p3m-view" hidden></div>
+    <div class="muted bm-what" style="font-size:var(--size-note);margin:6px 0"></div><div class="bm-sliders"></div>
+    <div class="muted bm-state" style="font-size:var(--size-small);margin:8px 0"></div><div class="bm-view p3m-view" hidden></div>
     ${detailsBoard({ name: "", nameCls: "bm-name", tags: "", about: "", note: "“3d”, “made” and “blocky” are added to the tags by themselves.", buttons: `<button value="cancel" class="ghost" formnovalidate>Close</button><button type="button" class="bm-go" disabled data-tip="Keeps it with your 3D movements: scenes and templates can use it">💾 Save as a movement</button>` })}`, () => true, { cls: "wide", nodirty: true });
   const root = $("#modal-body"), q = (c) => root.querySelector(c), view = {};
   wireTagEditors(root);

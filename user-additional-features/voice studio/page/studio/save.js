@@ -54,9 +54,9 @@ function voiceEffectsDialog(card, done) {
     sel: 0, finish: { fade_in: 0, fade_out: 0, gain: 0 }, sfx: [] };
   VS.hist = []; VS.fut = []; VS.tab = "voice"; VS.preview = null; VS.naming = null;
   modal(`<div class="vs vs-fx"><h2>Effects for “${esc(card.name || "this voice")}”</h2>
-    <div class="muted" style="font-size:13px">Every voice this card makes is put through these as soon as it's made (then its words are timed): the same settings as the voice studio's, done on this Mac with ffmpeg. ${help("For example a narrator who is always a little deeper and warmer, cleaned and levelled; a character who always sounds like an old radio; a singer autotuned. A voice made before keeps how it was: make it again to get them.")}</div>
+    <div class="muted" style="font-size:var(--size-note)">Every voice this card makes is put through these as soon as it's made (then its words are timed): the same settings as the voice studio's, done on this Mac with ffmpeg. ${help("For example a narrator who is always a little deeper and warmer, cleaned and levelled; a character who always sounds like an old radio; a singer autotuned. A voice made before keeps how it was: make it again to get them.")}</div>
     <section class="card vs-polish"><div class="vs-ptabs" role="tablist"></div><div class="vs-pbody"></div></section>
-    <div class="row" style="margin-top:14px;justify-content:flex-end;gap:8px"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button type="button" class="ghost vs-fx-none">No effects</button><button value="save">Use these effects</button></div></div>`,
+    <div class="row window-buttons"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button type="button" class="ghost vs-fx-none">No effects</button><button value="save">Use these effects</button></div></div>`,
   () => { done(tidyEffects(VS.st.pieces[0])); }, { cls: "wide", onClose: () => { VS.fxOnly = false; } });
   const root = $("#modal-body");
   $(".vs-fx-none", root).onclick = () => { done(null); MODAL.dirty = false; $("#modal").close(); };

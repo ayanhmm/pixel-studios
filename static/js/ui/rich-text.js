@@ -58,7 +58,7 @@ function richEditor(id, html, placeholder) {
   return `<div class="rich" data-rich="${id}">
     <div class="rich-bar">
       <select data-cmd="font" title="Font (with nothing selected: the whole note)">${Object.entries(FONTS).map(([k, [l, stack]]) => `<option value="${k}" style="font-family:${esc(stack)}">${l}</option>`).join("")}</select>
-      <select data-cmd="size" title="Size (with nothing selected: the whole note)">${SIZES.map(([k, l]) => `<option value="${k}">${l}</option>`).join("")}</select>
+      <select data-cmd="size" title="Size (with nothing selected: the whole note)">${optionList(SIZES)}</select>
       <button type="button" data-cmd="bold" title="Bold (⌘B)"><b>B</b></button>
       <button type="button" data-cmd="italic" title="Italic (⌘I)"><i>I</i></button>
       <button type="button" data-cmd="underline" title="Underline (⌘U)"><u>U</u></button>

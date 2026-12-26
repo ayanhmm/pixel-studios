@@ -145,7 +145,7 @@ async function renderDocs(kind) {
         <div class="row" style="margin-top:10px;gap:8px"><button class="small" id="copy-handoff">Copy this message</button>
           <button class="ghost small" id="copy-guide">Copy the whole guide</button></div>`
       : `<div class="doc-search-row"><span class="doc-search-ic" aria-hidden="true">⌕</span><input id="doc-search" type="search" placeholder="Search this guide…" value="${esc(docQuery[kind])}" data-nodirty>
-        <span class="muted" style="font-size:12px" id="doc-count"></span></div>`}</div>
+        <span class="muted" style="font-size:var(--size-small)" id="doc-count"></span></div>`}</div>
     </div>
     ${kind === "agents" ? "" : `<div class="docs-layout">
       <nav class="doc-toc" id="doc-toc"></nav>
@@ -234,6 +234,9 @@ async function renderDocs(kind) {
 // A row of tabs: items [[key, label (html), extra attributes?]], `on` the current key; each tab carries data-<attr>=key.
 // cls: the bar's classes after re-tabs; label: its aria-label; navAttrs: more attributes on the bar; after: html at its end.
 const tabBar = (items, on, { attr, cls = "", label = "", navAttrs = "", after = "" }) => `<nav class="re-tabs${cls ? " " + cls : ""}" role="tablist"${label ? ` aria-label="${esc(label)}"` : ""}${navAttrs ? " " + navAttrs : ""}>${items.map(([k, l, extra]) => `<button type="button" role="tab" class="re-tab ${k === on ? "on" : ""}" data-${attr}="${esc(k)}" aria-selected="${k === on}"${extra ? " " + extra : ""}>${l}</button>`).join("")}${after}</nav>`;
+// The same row where each tab is a page of its own: items [[key, label (html), address, extra attributes?]].
+const linkTabs = (items, on, { cls = "", label = "" } = {}) => `<nav class="re-tabs sub-nav${cls ? " " + cls : ""}"${label ? ` aria-label="${esc(label)}"` : ""}>${items.map(([k, l, href, extra]) =>
+  `<a href="${href}" class="re-tab ${k === on ? "on" : ""}"${k === on ? ' aria-current="page"' : ""}${extra ? " " + extra : ""}>${l}</a>`).join("")}</nav>`;
 // Wires the tabs (data-<attr>) inside root: a click marks that tab (on, aria-selected), shows its pane if the tabs switch
 // panes (panes: [selector, the attribute naming a pane's tab], looked for in panesIn, else root) and calls onPick(key)
 // (which may draw everything again instead). Returns pick(key), to do the same from code.

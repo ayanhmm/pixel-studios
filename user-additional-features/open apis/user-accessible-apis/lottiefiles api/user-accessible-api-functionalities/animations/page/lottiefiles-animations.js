@@ -4,29 +4,21 @@
 // animation file, and plays as a scene's thing. Searched and saved by the studio (GET lottie/search, POST lottie/save).
 const LT = { q: "", sort: "best", ui: false, brands: false, tags: "", afters: [""], next: null, results: null, hidden: 0, busy: false, error: "", maxkb: "", minfps: "", creator: "" };
 function lottieBox() {
-  return `<div class="card" id="lt-box"><div class="row between"><div class="row" style="gap:6px"><h3>🎞 LottieFiles: free animations</h3>${help("LottieFiles holds thousands of small vector animations made by real animators: a walking elephant, a spinning planet, a launching rocket. Search it here and save what you need into your images: it's kept as a picture (its still) plus its animation, and plays as a scene's thing in previews and in videos made on this Mac. Free ones use the Lottie Simple License: free for commercial use and changes, credit not required (a credit line is kept anyway); the animation itself can't be resold. Hidden unless you ask: user-interface animations (loaders, buttons…) and ones that look like a brand, logo or famous character, since a file is only as safe as whoever uploaded it. Saving one of those asks first. Everything you save is tagged “lottiefiles” and “animated”. Search is fuzzy: only the first results are usually on-topic.")}</div>
-      ${outLink(S.config?.lottie_site)}</div>
-    <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap">
-      <input type="search" class="lt-q" value="${esc(LT.q)}" placeholder="e.g. tiger, rocket, atom, octopus" style="flex:1;min-width:200px" data-nodirty>
-      <select class="lt-sort" style="width:auto" data-tip="The order of the results on this page">${[["best", "Best match"], ["downloads", "Most downloaded"], ["likes", "Most liked"]].map(([k, l]) => `<option value="${k}" ${LT.sort === k ? "selected" : ""}>${l}</option>`).join("")}</select>
-      <label class="check" style="margin:0" data-tip="Also show user-interface animations: loaders, spinners, buttons, ticks, progress bars."><input type="checkbox" class="lt-ui" ${LT.ui ? "checked" : ""}> UI animations too</label>
-      <label class="check" style="margin:0" data-tip="Also show ones that look like a brand, logo or famous character. They're marked, and saving one asks first."><input type="checkbox" class="lt-brands" ${LT.brands ? "checked" : ""}> Brands too</label>
-      <button type="button" class="lt-go">Search</button></div>
-    <details class="clip-prompt src-more"><summary>More filters${moreCount([LT.maxkb, LT.minfps, LT.creator])}</summary>
-      <div class="src-grid">
-        <label>File size</label><select class="lt-max" style="width:auto" data-tip="Smaller files load and render faster">${[["", "Up to 3 MB"], ["1024", "Up to 1 MB"], ["300", "Up to 300 KB"], ["100", "Up to 100 KB"]].map(([k, l]) => `<option value="${k}" ${LT.maxkb === k ? "selected" : ""}>${l}</option>`).join("")}</select>
-        <label>Smoothness</label><select class="lt-fps" style="width:auto">${[["", "Any"], ["24", "24 frames a second or more"], ["30", "30 or more"], ["60", "60 (very smooth)"]].map(([k, l]) => `<option value="${k}" ${LT.minfps === k ? "selected" : ""}>${l}</option>`).join("")}</select>
-        <label>Animator</label><span class="row" style="gap:6px"><input class="lt-creator" placeholder="only this animator's (username), for one style" value="${esc(LT.creator)}" style="flex:1;min-width:180px"></span>
-      </div><div class="muted" style="font-size:11px;margin-top:4px">LottieFiles' search takes only words, so these are worked out by the studio from the results (fewer may be shown).</div></details>
-    <div class="row" style="gap:8px;margin-top:8px;align-items:flex-start"><span class="muted" style="font-size:12px;padding-top:6px;white-space:nowrap">Tags for what you save</span><div class="grow lt-tags">${tagEditor("lt_tags", LT.tags)}</div></div>
-    <div class="lt-res">${ltResults()}</div></div>`;
+  return srcFrame("lt", { title: "🎞 LottieFiles: free animations", about: help("LottieFiles holds thousands of small vector animations made by real animators: a walking elephant, a spinning planet, a launching rocket. Search it here and save what you need into your images: it's kept as a picture (its still) plus its animation, and plays as a scene's thing in previews and in videos made on this Mac. Free ones use the Lottie Simple License: free for commercial use and changes, credit not required (a credit line is kept anyway); the animation itself can't be resold. Hidden unless you ask: user-interface animations (loaders, buttons…) and ones that look like a brand, logo or famous character, since a file is only as safe as whoever uploaded it. Saving one of those asks first. Everything you save is tagged “lottiefiles” and “animated”. Search is fuzzy: only the first results are usually on-topic."), site: outLink(S.config?.lottie_site), results: ltResults(), body: `${srcQuery("lt", LT.q, "e.g. tiger, rocket, atom, octopus", `${srcPick("lt-sort", [["best", "Best match"], ["downloads", "Most downloaded"], ["likes", "Most liked"]], LT.sort, "The order of the results on this page")}
+      ${srcTick("lt-ui", LT.ui, "UI animations too", "Also show user-interface animations: loaders, spinners, buttons, ticks, progress bars.")}
+      ${srcTick("lt-brands", LT.brands, "Brands too", "Also show ones that look like a brand, logo or famous character. They're marked, and saving one asks first.")}`)}
+    ${srcMore([LT.maxkb, LT.minfps, LT.creator], `
+        <label>File size</label>${srcPick("lt-max", [["", "Up to 3 MB"], ["1024", "Up to 1 MB"], ["300", "Up to 300 KB"], ["100", "Up to 100 KB"]], LT.maxkb, "Smaller files load and render faster")}
+        <label>Smoothness</label>${srcPick("lt-fps", [["", "Any"], ["24", "24 frames a second or more"], ["30", "30 or more"], ["60", "60 (very smooth)"]], LT.minfps)}
+        <label>Animator</label><span class="row" style="gap:6px"><input class="lt-creator" placeholder="only this animator's (username), for one style" value="${esc(LT.creator)}" style="flex:1;min-width:180px"></span>`, `<div class="muted" style="font-size:var(--size-tiny);margin-top:4px">LottieFiles' search takes only words, so these are worked out by the studio from the results (fewer may be shown).</div>`)}
+    ${srcTags("lt", LT.tags)}` });
 }
 const kb = (n) => n > 1e6 ? `${(n / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1e3))} KB`;
 function ltResults() {
   const top = srcStates(LT, "Searching LottieFiles…");
   if (top) return top;
   const saved = new Set((S.images || []).map((x) => x.lottie_id).filter(Boolean).map(String));
-  return `<div class="muted" style="font-size:12px;margin:8px 0">${LT.results.length} shown${LT.hidden ? ` · ${LT.hidden} left out (user-interface, brands, or by the size, smoothness or animator filters)` : ""}</div>
+  return `<div class="muted" style="font-size:var(--size-small);margin:8px 0">${LT.results.length} shown${LT.hidden ? ` · ${LT.hidden} left out (user-interface, brands, or by the size, smoothness or animator filters)` : ""}</div>
     ${LT.results.length ? `<div class="cm-grid">${LT.results.map((x) => `<div class="cm-card" data-lt="${esc(String(x.id))}">
       <a href="${safeHref(x.landing)}" target="_blank" rel="noopener" class="cm-pic" data-tip="Open its page on LottieFiles"><img src="${esc(x.gif || x.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer"></a>
       <div class="cm-body"><div class="cm-name" data-tip="${esc(x.name)}">${esc(x.name)}</div>

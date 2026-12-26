@@ -129,10 +129,10 @@ async function characterSheet(x) {
     notes.push("its Side view was added as a variant");
   }
   const still = (look) => { const svg = doc(); if (look) setFace(svg, look); return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(svg)); };
-  const tile = (name, src, tip) => `<div class="vr-card" data-tip="${esc(tip)}"><div class="vr-pic"><img src="${esc(src)}" alt="" style="max-height:200px"></div><b style="font-size:13px">${esc(name)}</b></div>`;
+  const tile = (name, src, tip) => `<div class="vr-card" data-tip="${esc(tip)}"><div class="vr-pic"><img src="${esc(src)}" alt="" style="max-height:200px"></div><b style="font-size:var(--size-note)">${esc(name)}</b></div>`;
   modal(`<h2>🎭 ${esc(x.name)}: character sheet</h2>
     <div class="vr-grid" data-nodirty>${tile("As drawn", still(null), "Its default face")}${SHEET.map(([n, look, d]) => tile(n, still(look), d)).join("")}${side ? tile(SHEET_VIEW[0], deskUrl(side.url), SHEET_VIEW[1]) : ""}</div>
-    <div class="muted" style="font-size:13px;margin:10px 0">${notes.length ? `Done: ${esc(notes.join("; "))}. ` : ""}The expressions are parts of this one drawing, so they stay in step when you change it: show one in a scene with a face movement (Happy → Smile, Sad → Worried, Angry → Angry (face)) or as a cast action. ${side ? "The Side view is a variant (a different drawing): a card or scene can pick it, and a coin turn shows it." : "No Side view: its drawing isn't the studio's own body shape, so draw one as a variant called “Side view” on the desk."}</div>
+    <div class="muted" style="font-size:var(--size-note);margin:10px 0">${notes.length ? `Done: ${esc(notes.join("; "))}. ` : ""}The expressions are parts of this one drawing, so they stay in step when you change it: show one in a scene with a face movement (Happy → Smile, Sad → Worried, Angry → Angry (face)) or as a cast action. ${side ? "The Side view is a variant (a different drawing): a card or scene can pick it, and a coin turn shows it." : "No Side view: its drawing isn't the studio's own body shape, so draw one as a variant called “Side view” on the desk."}</div>
     <div class="row" style="justify-content:flex-end"><button value="cancel" class="small">Close</button></div>`, () => true, { cls: "wide", nodirty: true });
   return "";
 }
@@ -154,7 +154,7 @@ function deskPage(main) {
     filters: { all: ["All", () => true], ...Object.fromEntries(Object.entries(KINDS).map(([k, label]) => [k, [label, (x) => deskModeOf(x) === k]])) },
     textOf: (x) => [x.name, x.description, ...(x.tags || [])].filter(Boolean).join(" "), empty: "No drawings yet: build one from a skeleton, or draw one from scratch.", placeholder: "Search your drawings…" });
   main.innerHTML = `<div class="card"><div class="row between"><h2 style="margin:0">🎨 Drawing desk</h2><span class="row" style="gap:6px"><button type="button" class="dkp-new">＋ Make an SVG…</button></span></div>
-      <div class="muted" style="font-size:13px;margin-top:6px">Draw characters with moving parts (or build them from a skeleton), objects and scenes, layer by layer. Your drawings are kept in ${document.documentElement.classList.contains("alone") ? "this folder's user-data/ (open them here, ⬇ to save one as a file)" : "Library → Images"}.</div></div>
+      <div class="muted" style="font-size:var(--size-note);margin-top:6px">Draw characters with moving parts (or build them from a skeleton), objects and scenes, layer by layer. Your drawings are kept in ${document.documentElement.classList.contains("alone") ? "this folder's user-data/ (open them here, ⬇ to save one as a file)" : "Library → Images"}.</div></div>
     <div class="card">${list.html}</div>`;
   list.wire();
   $(".dkp-new", main).onclick = () => newSvgDialog();

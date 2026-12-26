@@ -30,7 +30,7 @@ function feBin() {
   const tabs = [...(FE.ctx.reel ? [["scenes", "🎬 Scenes"], ["voices", "🎙 Voices"]] : []), ["files", "📁 Files"], ["audio", "🔊 Sounds"], ["images", "🖼 Pictures"], ["videos", "🎞 Videos"]];
   const rows = (list) => list.length ? list.map((x) => `<div class="fe-bitem" draggable="true" data-src="${esc(JSON.stringify(x.src))}" data-tip="${esc(x.tip || "Drag it onto a track, or press ＋ to add it at the playhead")}">
       <span class="fe-bname">${esc(x.icon)} ${esc(x.name)}</span><span class="muted">${x.len ? `${+Number(x.len).toFixed(1)} s` : ""}</span>
-      <button type="button" class="ghost tiny icon-only fe-badd" aria-label="Add at the playhead" data-tip="Add at the playhead">＋</button></div>`).join("") : `<div class="muted" style="font-size:12px;padding:8px">Nothing here yet.</div>`;
+      <button type="button" class="ghost tiny icon-only fe-badd" aria-label="Add at the playhead" data-tip="Add at the playhead">＋</button></div>`).join("") : `<div class="muted" style="font-size:var(--size-small);padding:8px">Nothing here yet.</div>`;
   const q = (FE.binQ || "").toLowerCase(), hit = (n) => !q || String(n).toLowerCase().includes(q);
   let body = "";
   if (FE.binTab === "scenes") body = rows(Object.values(FE.scenes).filter((s) => hit(s.name)).map((s) => ({ src: { scene: s.id }, name: s.name, len: s.len, icon: "🎬",

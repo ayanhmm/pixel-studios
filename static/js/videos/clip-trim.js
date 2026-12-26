@@ -37,7 +37,7 @@ function editFields(c, withPlayer) {
   const e = c.edit || {};
   return `<div class="edit-fields" data-cid="${esc(c.id)}">
     <label class="ef">Start <input type="number" class="e-start" min="0" step="${tstep()}" value="${secs(e.start)}"> s</label>
-    <label class="ef">End <input type="number" class="e-end" min="0" step="${tstep()}" max="${secs(c.duration)}" value="${secs(Number(e.end) > 0 ? e.end : c.duration)}"> s <span class="muted" style="font-size:11px">of ${secs(c.duration)}</span></label>
+    <label class="ef">End <input type="number" class="e-end" min="0" step="${tstep()}" max="${secs(c.duration)}" value="${secs(Number(e.end) > 0 ? e.end : c.duration)}"> s <span class="muted" style="font-size:var(--size-tiny)">of ${secs(c.duration)}</span></label>
     ${withPlayer ? `<button type="button" class="ghost small icon-only e-from" data-k="start" data-tip="Start here: where the clip's player is now" aria-label="Start here">⇤</button>
       <button type="button" class="ghost small icon-only e-from" data-k="end" data-tip="End here: where the clip's player is now" aria-label="End here">⇥</button>
       <button type="button" class="ghost small e-copy" data-tip="Copy the player's time, to paste into Start or End">📋 <span class="e-now">${exactTime(0)}</span> s</button>` : ""}
@@ -47,7 +47,7 @@ function editFields(c, withPlayer) {
     ${Number(e.start) > 0 || (Number(e.end) > 0 && Number(e.end) < Number(c.duration) - 0.05) || (e.speed && Number(e.speed) !== 1) || e.mute || e.skip || (e.cuts || []).length ? `<button type="button" class="ghost small icon-only e-reset" data-tip="Reset: the whole clip, normal speed, with sound" aria-label="Reset">↺</button>` : ""}
     <div class="e-cuts">${(e.cuts || []).map((k) => cutRow(k.from, k.to)).join("")}
       <button type="button" class="ghost small e-cut" data-tip="Cut a part out: first the times the site's watermark shows (Defaults → Cuts), then${withPlayer ? " one where the clip's player is" : " one more"}">✂ Cut a part</button></div>
-    <span class="muted e-len" style="font-size:12px">${e.skip ? "not in the video" : `${secs(editLength(c))} s in the video`}</span>
+    <span class="muted e-len" style="font-size:var(--size-small)">${e.skip ? "not in the video" : `${secs(editLength(c))} s in the video`}</span>
   </div>`;
 }
 function wireEditFields(box, r, c, i) {

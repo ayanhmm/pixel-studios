@@ -16,7 +16,7 @@ function markTextCss(m) {
   return `font-family:'${f.css}';font-weight:${f.weight};color:${m.color || "#fff"};`
     + ({ outline: "-webkit-text-stroke:0.07em #000;paint-order:stroke fill;", box: "background:rgba(0,0,0,.5);padding:.15em .25em;", plain: "" }[st] ?? "text-shadow:0.06em 0.06em 0.08em rgba(0,0,0,.6);");
 }
-const markThumb = (m) => m.kind === "text" ? `<span class="b-thumb" style="${esc(markTextCss(m))};font-size:12px">Aa</span>`
+const markThumb = (m) => m.kind === "text" ? `<span class="b-thumb" style="${esc(markTextCss(m))};font-size:var(--size-small)">Aa</span>`
   : m.file || m._url ? `<img class="b-thumb" src="${esc(m._url || "/" + m.file)}" alt="">` : `<span class="b-thumb">?</span>`;
 // One watermark drawn on a picture: a picture as wide as `size` % of it, text as tall.
 function markEl(m, pl, draggable) {
@@ -74,7 +74,7 @@ const posGrid = () => `<div class="b-pos" aria-label="Place">${POSITIONS.map(([g
 // "+ Add a watermark…": the ones outside folders first, then one group per folder.
 function markPicker() {
   const folders = S.watermark_folders || [], opt = (m) => `<option value="${esc(m.id)}">${m.kind === "text" ? "Aa" : "🖼"} ${esc(m.name)}</option>`;
-  if (!marksList().length) return `<span class="muted" style="font-size:12px">No watermarks yet.</span>`;
+  if (!marksList().length) return `<span class="muted" style="font-size:var(--size-small)">No watermarks yet.</span>`;
   return `<select class="b-add" aria-label="Add a watermark"><option value="">+ Add a watermark…</option>
     ${marksList().filter((m) => !folders.includes(m.folder || "")).map(opt).join("")}
     ${folders.map((f) => { const xs = marksList().filter((m) => m.folder === f); return xs.length ? `<optgroup label="📁 ${esc(f)}">${xs.map(opt).join("")}</optgroup>` : ""; }).join("")}</select>`;
@@ -84,7 +84,7 @@ function markPicker() {
 function marksPanel(b, inheritLabel = "") {
   const mode = (b === undefined || b === null) && inheritLabel ? "inherit" : b?.off ? "off" : "own";
   return `<div class="brand-panel">
-    <div class="row" style="gap:8px;align-items:center"><b style="font-size:13px">Your watermarks</b>
+    <div class="row" style="gap:8px;align-items:center"><b style="font-size:var(--size-note)">Your watermarks</b>
       ${help("Watermarks you made in Resources → Watermarks, stamped on at Build, in this order. Add several if you like. Each starts at its own place for this shape (set in Resources → Watermarks); drag it on the picture, use the arrows, or change its size and opacity to place it differently here. ↺ puts it back at its own place.")}
       ${inheritLabel ? `<select class="b-mode" aria-label="Whose watermarks"><option value="inherit" ${mode === "inherit" ? "selected" : ""}>${esc(inheritLabel)}</option>
         <option value="own" ${mode === "own" ? "selected" : ""}>Its own</option><option value="off" ${mode === "off" ? "selected" : ""}>None</option></select>` : ""}</div>
@@ -111,23 +111,23 @@ function wireMarksPanel(panel, stageEd, initial, inherited, onChange = () => {})
     const pl = placeFor(it, m, shape()), own = PLACE_KEYS.some((k) => typeof it[k] === "number");
     const open = editable && i === sel;
     return `<div class="b-row ${open ? "on" : ""} ${editable ? "pickable" : ""}" data-i="${i}" ${editable && !open ? `data-tip="Click to edit it"` : ""}>${markThumb(m)}<span class="b-name">${esc(m.name)}</span>
-      ${editable && !open ? `<span class="muted" style="font-size:11px">${own ? "placed here" : "its own place"} · ${Math.round(pl.size)}%</span>
+      ${editable && !open ? `<span class="muted" style="font-size:var(--size-tiny)">${own ? "placed here" : "its own place"} · ${Math.round(pl.size)}%</span>
         <button type="button" class="mini-btn b-rm" data-tip="Take it off" aria-label="Take it off">${ICON.cross}</button>` : ""}
       ${open ? `<label class="b-range">Size <input type="range" class="b-size" min="2" max="60" step="1" value="${pl.size}"><span class="b-v">${Math.round(pl.size)}%</span></label>
         <label class="b-range">Opacity <input type="range" class="b-op" min="5" max="100" step="5" value="${pl.opacity}"><span class="b-v">${Math.round(pl.opacity)}%</span></label>
         ${posGrid()}
-        ${own ? `<button type="button" class="mini-btn b-back" data-tip="Back to its own place (Resources → Watermarks)" aria-label="Its own place">↺</button>` : `<span class="muted" style="font-size:11px">its own place</span>`}
+        ${own ? `<button type="button" class="mini-btn b-back" data-tip="Back to its own place (Resources → Watermarks)" aria-label="Its own place">↺</button>` : `<span class="muted" style="font-size:var(--size-tiny)">its own place</span>`}
         <button type="button" class="mini-btn b-rm" data-tip="Take it off" aria-label="Take it off">${ICON.cross}</button>`
-        : editable ? "" : `<span class="muted" style="font-size:11px">${Math.round(pl.size)}% · ${Math.round(pl.opacity)}% opaque</span>`}</div>`;
+        : editable ? "" : `<span class="muted" style="font-size:var(--size-tiny)">${Math.round(pl.size)}% · ${Math.round(pl.opacity)}% opaque</span>`}</div>`;
   };
   const pick = (i) => { sel = i; rows(); };
   const onMove = (i, x, y) => { Object.assign(items[i], { x, y }); touched = true; rows(false); onChange(); };
   const redraw = () => drawMarks(stageEd, mode === "own" ? { marks: items } : mode === "inherit" ? inherited : null, mode === "own", onMove, sel, pick);
   const rows = (draw = true) => {
     const show = mode === "own" ? items : mode === "inherit" ? brandItems(inherited) : [];
-    $(".b-list", panel).innerHTML = mode === "off" ? `<span class="muted" style="font-size:12px">No watermark.</span>`
+    $(".b-list", panel).innerHTML = mode === "off" ? `<span class="muted" style="font-size:var(--size-small)">No watermark.</span>`
       : show.some((x) => markOf(x.mark)) ? show.map((it, i) => row(it, i, mode === "own")).join("")
-      : `<span class="muted" style="font-size:12px">${mode === "inherit" ? "None there." : "None yet: add one below."}</span>`;
+      : `<span class="muted" style="font-size:var(--size-small)">${mode === "inherit" ? "None there." : "None yet: add one below."}</span>`;
     $(".b-addrow", panel).hidden = mode === "off" || (mode === "own" && items.length >= MAX_MARKS);
     if (draw) redraw();
   };

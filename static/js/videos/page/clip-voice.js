@@ -12,14 +12,14 @@ function voiceMoreBox(r, c, one) {
       <button type="button" class="mini-btn vm-play" data-tip="Listen" aria-label="Listen">▶</button><span class="grow"></span>
       <button type="button" class="mini-btn vm-del" data-tip="Take this piece off" aria-label="Take this piece off">${ICON.cross}</button></div>
       <div class="row" style="gap:6px;flex-wrap:wrap;align-items:center;margin-top:4px">
-      <label class="act-l">Starts <select class="vm-start" aria-label="When it starts"><optgroup label="This voice"><option value="after" ${after ? "selected" : ""}>When the one before ends</option></optgroup>${known ? "" : `<option value="${esc(x.start)}" selected>${esc(x.start)}</option>`}${groups.map(([g, xs]) => `<optgroup label="${esc(g)}">${xs.map(([w, l]) => `<option value="${esc(w)}" ${w === x.start ? "selected" : ""}>${esc(l)}</option>`).join("")}</optgroup>`).join("")}</select></label>
+      <label class="act-l">Starts <select class="vm-start" aria-label="When it starts"><optgroup label="This voice"><option value="after" ${after ? "selected" : ""}>When the one before ends</option></optgroup>${known ? "" : `<option value="${esc(x.start)}" selected>${esc(x.start)}</option>`}${groups.map(([g, xs]) => `<optgroup label="${esc(g)}">${optionList(xs, x.start)}</optgroup>`).join("")}</select></label>
       <label class="mo-n">${after ? "gap" : "plus"} <input type="number" class="vm-off" min="${after ? 0 : -5}" max="30" step="0.1" value="${x.offset ?? 0}" style="width:70px"> s</label></div>
       <input class="vm-text" maxlength="600" value="${esc(x.text || "")}" placeholder="What it says (for the captions; empty = the mouth only)" aria-label="What it says" style="margin-top:4px">
-      ${x.text && !x.words ? `<div class="muted" style="font-size:12px">Its words are spread over it (not timed).</div>` : ""}${w.pane}</div>`; };
-  const draft = VM_DRAFT[c.id], dw = draft ? vmWays(r, c, list.length, draft, true) : null, draftRow = draft ? `<div class="vm-row" data-k="${list.length}" data-draft="1">${dw.tabs}<div class="row" style="gap:6px;align-items:center;margin-top:8px"><span class="vm-n">${list.length + 2}</span><b class="grow" style="font-size:13px">New voice piece</b>
+      ${x.text && !x.words ? `<div class="muted" style="font-size:var(--size-small)">Its words are spread over it (not timed).</div>` : ""}${w.pane}</div>`; };
+  const draft = VM_DRAFT[c.id], dw = draft ? vmWays(r, c, list.length, draft, true) : null, draftRow = draft ? `<div class="vm-row" data-k="${list.length}" data-draft="1">${dw.tabs}<div class="row" style="gap:6px;align-items:center;margin-top:8px"><span class="vm-n">${list.length + 2}</span><b class="grow" style="font-size:var(--size-note)">New voice piece</b>
       <button type="button" class="mini-btn vm-undraft" data-tip="Don't add it" aria-label="Don't add it">${ICON.cross}</button></div>
       <input class="vm-text" maxlength="600" value="${esc(draft.text || "")}" placeholder="What it says (to make it from, and for the captions)" aria-label="What it says" style="margin-top:4px">
-      <div class="muted" style="font-size:12px;margin-top:2px">Give it its voice: make it, upload it or record it. It starts when the one before ends (change that once it's added).</div>${dw.pane}</div>` : "";
+      <div class="muted" style="font-size:var(--size-small);margin-top:2px">Give it its voice: make it, upload it or record it. It starts when the one before ends (change that once it's added).</div>${dw.pane}</div>` : "";
   // (2026-12-24, owner) the voices are cards down the left (five show, the rest scroll); the one picked has its ways along the top of the right side
   const first = typeof one === "string" ? { detail: one } : one, n = list.length + (draft ? 1 : 0) + 1, sel = Math.min(VO_SEL[c.id] ?? 0, n - 1);
   const card = (i, name, meta) => `<button type="button" class="vo-card ${i === sel ? "on" : ""}" data-i="${i}" aria-pressed="${i === sel}"><span class="vm-n">${i + 1}</span><span class="vo-cn"><b>${esc(name)}</b><span class="muted">${esc(meta)}</span></span></button>`;
@@ -113,9 +113,9 @@ function wireClipVoice(k) {
     staleReel(r.id); refresh(true);
   });
   $(".vo-useheard", el)?.addEventListener("click", () => {   // the narration made what the voice says (corrected first)
-    modal(`<h2>Use what it says as the narration</h2><div class="muted" style="font-size:13px">The subtitles show the narration, each word when it's said. Here's what the word timing heard (it can misspell, or write Hindi in another script): correct it, then save. The narration before is replaced.</div>
+    modal(`<h2>Use what it says as the narration</h2><div class="muted" style="font-size:var(--size-note)">The subtitles show the narration, each word when it's said. Here's what the word timing heard (it can misspell, or write Hindi in another script): correct it, then save. The narration before is replaced.</div>
       <label>Narration</label><textarea name="text" rows="5" maxlength="3000">${esc(c.voice?.heard || "")}</textarea>
-      <div class="row" style="margin-top:14px;justify-content:flex-end;gap:8px"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Use it</button></div>`,
+      <div class="row window-buttons"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Use it</button></div>`,
     async (fd) => {
       const text = String(fd.get("text") || "").trim();
       if (!text) { toast("Write the narration."); return false; }

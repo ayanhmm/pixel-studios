@@ -49,7 +49,7 @@ function pageTabs() {
   if (key === "catalog") {   // Connections: the three groups, then the sections of this one as sub-tabs
     const c = CONN_PAGE[pg], group = CONN_GROUPS.find(([g]) => g === c.group);
     const groupN = (subs) => subs.reduce((n, [p]) => n + connSites(p).length, 0);
-    $("#main").insertAdjacentHTML("afterbegin", `<nav class="re-tabs sub-nav" aria-label="${esc(c.groupLabel)}">${group[3].map(([p, , l, , , ic]) => `<a href="${addr(p)}" class="re-tab ${p === pg ? "on" : ""}" ${p === pg ? 'aria-current="page"' : ""}>${appIcon(ic, 14)} ${esc(l)} <span class="muted">${connSites(p).length}</span></a>`).join("")}</nav>`);
+    $("#main").insertAdjacentHTML("afterbegin", linkTabs(group[3].map(([p, , l, , , ic]) => [p, `${appIcon(ic, 14)} ${esc(l)} <span class="muted">${connSites(p).length}</span>`, addr(p)]), pg, { label: c.groupLabel }));
     prefs["conn_" + c.group] = pg; savePrefs();
     return;
   }
@@ -94,8 +94,7 @@ const VIDEO_TABS = [["all", "All videos"], ["compiling", "Compiling"]];
 function videosTabs() {
   const pg = view.page;
   if (($("#main > .sub-nav")) || !VIDEO_TABS.some(([k]) => k === pg)) return;
-  $("#main").insertAdjacentHTML("afterbegin", `<nav class="re-tabs sub-nav" aria-label="Videos">${VIDEO_TABS.map(([k, l]) =>
-    `<a href="${addr(k)}" data-nav="${k}" class="re-tab ${pg === k ? "on" : ""}" ${pg === k ? 'aria-current="page"' : ""}>${l}</a>`).join("")}</nav>`);
+  $("#main").insertAdjacentHTML("afterbegin", linkTabs(VIDEO_TABS.map(([k, l]) => [k, l, addr(k), `data-nav="${k}"`]), pg, { label: "Videos" }));
 }
 
 // (2026-12-17) The top bar: the name of the page you are on (what used to be each page's heading above its tabs), and the two

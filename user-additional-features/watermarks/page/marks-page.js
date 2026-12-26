@@ -11,7 +11,7 @@ function marksPage() {
   const folders = S.watermark_folders || [], ctl = cardControls("wm", WM_SORTS, WM_FILTERS, marksList(), (m) => [m.name, m.text, m.folder].join(" "));
   const list = ctl.list;
   const card = (m) => `<div class="wm-card" data-wm="${esc(m.id)}" draggable="true" data-tip="Click to edit; drag it into a folder or out of one">
-      <div class="wm-card-pic" data-ct="preview">${m.waiting ? `<span class="wm-wait">⏳</span>` : m.kind === "text" ? `<span style="${esc(markTextCss(m))};font-size:20px">${esc(m.text || m.name)}</span>`
+      <div class="wm-card-pic" data-ct="preview">${m.waiting ? `<span class="wm-wait">⏳</span>` : m.kind === "text" ? `<span style="${esc(markTextCss(m))};font-size:var(--size-big)">${esc(m.text || m.name)}</span>`
         : m.file ? `<img src="/${esc(m.file)}" alt="">` : `<span class="muted">no picture</span>`}</div>
       <div class="wm-card-name">${esc(m.name)}</div>
       <div class="muted wm-card-sub" data-ct="details">${m.waiting ? `waiting for ${esc(siteOf(m.waiting.site)?.name || m.waiting.site)} <button type="button" class="ghost small wm-cancel">Stop</button>`

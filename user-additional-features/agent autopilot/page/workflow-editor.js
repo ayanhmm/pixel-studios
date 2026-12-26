@@ -72,7 +72,7 @@
     modal(`<h2>Workflow details</h2><label>Name</label><input name="name" maxlength="80" required value="${esc(w.name)}">
       <label>Description</label><textarea name="description" rows="3" maxlength="2000">${esc(w.description || "")}</textarea>
       <label>Tags</label><input name="tags" value="${esc((w.tags || []).join(", "))}" placeholder="comma between">
-      <div class="row" style="margin-top:14px;justify-content:flex-end;gap:6px"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="ok">Save</button></div>`, (fd) => {
+      <div class="row window-buttons"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="ok">Save</button></div>`, (fd) => {
       wfChange(() => { w.name = String(fd.get("name")).trim(); w.description = String(fd.get("description")).trim(); w.tags = tagsOf(fd.get("tags")); }, { now: true });
       setTimeout(() => wfEditor(w.id, WF.tab), 0);
     });

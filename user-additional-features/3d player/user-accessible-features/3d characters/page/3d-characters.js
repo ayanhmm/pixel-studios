@@ -38,7 +38,7 @@ async function c3Builder(opts = {}) {
   const female = () => (spec.sliders.gender ?? 0.5) < 0.5;
   const worn = () => spec.clothes || [female() ? "female_casualsuit01" : "male_casualsuit01", "shoes01"].filter((id) => (cat.clothes || []).some((c) => c.id === id));
   const nice = (id) => id.replace(/^(toigo|elvs|wdg|mindfront)_/, "").replace(/_/g, " ").replace(/0(\d)/, " $1");
-  const pick = (key, label, list, auto) => `<label class="c3-pick"><span>${label}</span><select class="c3-sel" data-key="${key}">${auto ? `<option value="">${auto}</option>` : ""}${list.map(([v, l]) => `<option value="${esc(v)}" ${spec[key] === v ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></label>`;
+  const pick = (key, label, list, auto) => `<label class="c3-pick"><span>${label}</span><select class="c3-sel" data-key="${key}">${auto ? `<option value="">${auto}</option>` : ""}${optionList(list, spec[key])}</select></label>`;
   const looks = () => `<h4 style="margin:12px 0 4px">Body and skin</h4><div class="c3-picks">
       ${pick("body", "Body", [["light", "Lighter (fewer points)"], ["muscle", "Muscular shape"]].filter(([v]) => (cat.bodies || []).includes(v)), "Detailed (full mesh)")}
       ${pick("skin", "Skin", [...(cat.skins || []).map((k) => [k, nice(k)]), ["plain", "One plain colour"]], "Matches age, gender and origin")}
@@ -49,26 +49,26 @@ async function c3Builder(opts = {}) {
       ${pick("hair", "Hair", [...(cat.hair || []).map((k) => [k, nice(k)]), ["none", "No hair"]], "Usual for the gender")}
       ${pick("eyebrows", "Eyebrows", [...(cat.eyebrows || []).map((k) => [k, nice(k)]), ["none", "None"]], "Usual")}
       <label class="c3-pick" data-tip="White keeps the hair's own colour; a darker colour darkens it"><span>Hair tint</span><input type="color" class="c3-col" data-c="hair" value="${esc(spec.colors.hair || "#ffffff")}"></label></div>
-    <h4 style="margin:12px 0 4px">Clothes</h4><div class="muted" style="font-size:12px">The tint colours a piece (white: its own colour). With nothing covering the body, a plain shirt and shorts are put on.</div>
+    <h4 style="margin:12px 0 4px">Clothes</h4><div class="muted" style="font-size:var(--size-small)">The tint colours a piece (white: its own colour). With nothing covering the body, a plain shirt and shorts are put on.</div>
       ${(cat.clothes || []).map((c) => `<div class="row" style="gap:10px;margin:5px 0;align-items:center"><label class="check" style="margin:0;flex:1"><input type="checkbox" class="c3-cl" data-id="${esc(c.id)}" ${worn().includes(c.id) ? "checked" : ""}> ${esc(nice(c.id))} <span class="muted">(${esc(c.covers)})</span></label><input type="color" class="c3-tint" data-id="${esc(c.id)}" value="${esc(spec.tints?.[c.id] || "#ffffff")}" aria-label="Tint"></div>`).join("") || `<div class="muted">No clothes are downloaded: a plain shirt and shorts.</div>`}`;
   const body = () => ({
     basics: `${C3_BASICS.map(([k, l, lo, hi, st]) => sl(k, l, lo, hi, st, k === "age" ? 25 : 0.5)).join("")}
       <h4 style="margin:12px 0 4px">Where they come from <span class="muted" style="font-weight:400">(blended)</span></h4>
       ${[["african", "African"], ["asian", "Asian"], ["caucasian", "Caucasian"]].map(([k, l]) => sl(k, l, 0, 1, 0.01, k === "caucasian" ? 1 : 0)).join("")}
       ${looks()}`,
-    extra: `<h4 style="margin:0 0 4px">Pieces</h4><div class="muted" style="font-size:12px">Crowns, armbands and a belt, made from simple shapes on the skeleton: they move with the body.</div>
+    extra: `<h4 style="margin:0 0 4px">Pieces</h4><div class="muted" style="font-size:var(--size-small)">Crowns, armbands and a belt, made from simple shapes on the skeleton: they move with the body.</div>
       ${C3_PIECES.map(([k, l, c]) => { const p = spec.pieces.find((x) => x.piece === k); return `<div class="row" style="gap:10px;margin:6px 0"><label class="row" style="gap:6px;flex:1"><input type="checkbox" class="c3-pc" data-p="${k}" ${p ? "checked" : ""}> ${esc(l)}</label><input type="color" class="c3-pcol" data-p="${k}" value="${esc(p?.color || c)}"></div>`; }).join("")}
       <h4 style="margin:14px 0 4px">Try a face</h4><div class="row" style="gap:6px;flex-wrap:wrap">${C3_FACES.map((f) => `<button type="button" class="ghost small c3-face" data-f="${f}">${esc(f)}</button>`).join("")}<button type="button" class="ghost small c3-face" data-f="">Neutral</button></div>
-      <div class="row" style="gap:8px;margin-top:8px;align-items:center"><span style="font-size:12px">One shape</span><select class="c3-unit" style="width:auto"><option value="">Choose a face shape…</option></select></div>
-      <div class="muted" style="font-size:12px;margin-top:6px">These faces are saved with the character: a scene's expression movements use them.</div>`,
+      <div class="row" style="gap:8px;margin-top:8px;align-items:center"><span style="font-size:var(--size-small)">One shape</span><select class="c3-unit" style="width:auto"><option value="">Choose a face shape…</option></select></div>
+      <div class="muted" style="font-size:var(--size-small);margin-top:6px">These faces are saved with the character: a scene's expression movements use them.</div>`,
     details: `<div class="row" style="gap:8px;align-items:center;margin-bottom:6px"><select class="c3-group" style="width:auto">${groups.map((g) => `<option value="${esc(g)}" ${g === C3.group ? "selected" : ""}>${esc(g)}</option>`).join("")}</select><button type="button" class="ghost small c3-reset">Reset this part</button></div>
       ${cat.details.filter((d) => d.group === C3.group).map((d) => sl(d.key, d.label, d.kind === "range" ? -1 : 0, 1, 0.01, 0)).join("")}`,
     ornaments: c3oHtml(spec, orn),
   });
   const html = () => `<h2>${vr ? `${vr.id === "new" ? "🧍 Build" : "✎ Edit"} the variant “${esc(vr.name)}” of “${esc(editing.name)}”` : `${editing ? "✎ Edit" : "🧍 Build"} a 3D character`}</h2>
-    <div class="muted" style="font-size:12px;margin-bottom:6px">Based on MakeHuman's body data (CC0).</div>
+    <div class="muted" style="font-size:var(--size-small);margin-bottom:6px">Based on MakeHuman's body data (CC0).</div>
     <div class="row" style="gap:18px;align-items:flex-start;flex-wrap:wrap">
-      <div><div class="c3-view" style="width:230px;height:380px"></div><div class="muted c3-note" style="font-size:12px;margin-top:6px;max-width:230px"></div></div>
+      <div><div class="c3-view" style="width:230px;height:380px"></div><div class="muted c3-note" style="font-size:var(--size-small);margin-top:6px;max-width:230px"></div></div>
       <div style="flex:1;min-width:min(320px,100%);max-height:62vh;overflow:auto;padding-right:6px">
         ${tabBar([["basics", "Basics"], ["extra", "Additional settings"], ["details", "Fine shape"], ["ornaments", "Ornaments"]], C3.tab, { attr: "c3tab", cls: "imp-tabs", label: "Parts of the builder" })}
         <div class="c3-body">${body()[C3.tab]}</div></div></div>
@@ -155,7 +155,7 @@ function c3Page(main) {
   const list = workshopCards("3d-characters", mine, { card, fields: [["preview", "Picture"], ["actions", "Edit button"]],
     empty: "Nothing yet: 🧍 Build a 3D character.", placeholder: "Search your 3D characters…" });
   main.innerHTML = `<div class="card"><div class="row between"><h2 style="margin:0">🧍 Pixel Studios 3D character maker</h2><button type="button" class="c3-new">🧍 Build a 3D character</button></div>
-    <div class="muted" style="font-size:12px;margin-top:6px">Based on MakeHuman's body data (CC0).</div>
+    <div class="muted" style="font-size:var(--size-small);margin-top:6px">Based on MakeHuman's body data (CC0).</div>
     <div class="muted" style="margin-top:6px">Build a character from sliders (body, face, clothes and pieces), and put your saved 3D props on it as ornaments; it becomes a 3D model in Library → Images, played by the 3D player. Its skeleton and face shapes come with it, so a built character plays even without this add-on.</div></div>
     <div class="card">${list.html}</div>`;
   list.wire();

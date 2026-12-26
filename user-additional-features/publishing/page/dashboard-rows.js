@@ -2,17 +2,17 @@
 function statsLine(pl, x) {
   if (x.state !== "posted") return "";
   const st = x.stats || {}, P = platformPage(pl);
-  if (!st.fetched) return `<div class="muted" style="font-size:12px;margin-top:6px">No stats yet: press <b>Stats</b>.</div>`;
+  if (!st.fetched) return `<div class="muted" style="font-size:var(--size-small);margin-top:6px">No stats yet: press <b>Stats</b>.</div>`;
   const cells = P.stats.map(([k, l]) => `<div><b>${num(st[k])}</b> <span class="muted">${l}</span></div>`).join("");
   const more = P.statsMore?.(st) || {};
-  return `<div class="row" style="gap:14px;font-size:12px;margin-top:6px">${cells}${more.cell || ""}</div>
-    <div class="muted" style="font-size:11px;margin-top:2px">Updated ${esc(fmtDate(st.fetched))}${more.info || ""}</div>
+  return `<div class="row" style="gap:14px;font-size:var(--size-small);margin-top:6px">${cells}${more.cell || ""}</div>
+    <div class="muted" style="font-size:var(--size-tiny);margin-top:2px">Updated ${esc(fmtDate(st.fetched))}${more.info || ""}</div>
     ${more.below || ""}`;
 }
 
 function detailsEditor(pl, r) {
   const d = reelFull(r.id, openDetails.has(pl + r._x.account + r.id))?.publish?.[pl]?.[r._x.account]?.details;
-  if (!d) return `<div class="muted" style="font-size:12px;margin-top:6px">Loading…</div>`;
+  if (!d) return `<div class="muted" style="font-size:var(--size-small);margin-top:6px">Loading…</div>`;
   return platformPage(pl).editor(d);
 }
 
@@ -25,27 +25,27 @@ function dashRow(pl, acc, r) {
     <div class="grow">
       <div class="row between"><h3>${esc(r.title)}</h3>
         <span class="row">${r.phase === "ready" ? P.badge?.(r) || "" : ""}${stateBadge(x.state, x.state === "uploading" ? x.status : x.state)}</span></div>
-      <div class="muted" style="font-size:12px;margin-top:2px">${avatar(p, 16)}
+      <div class="muted" style="font-size:var(--size-small);margin-top:2px">${avatar(p, 16)}
         ${esc(p?.name || "?")} · ${esc(FORMATS[r.final_format || r.format])}${r.final_duration ? ` · ${esc(r.final_duration)} s` : ""}${x.posted_at ? ` · posted ${esc(fmtDate(x.posted_at))}` : ""}</div>
-      ${x.why_not ? `<div class="muted" style="font-size:12px;margin-top:4px">${esc(x.why_not)}</div>` : ""}
+      ${x.why_not ? `<div class="muted" style="font-size:var(--size-small);margin-top:4px">${esc(x.why_not)}</div>` : ""}
       ${x.state === "posted" ? "" : noMarkNote(r)}
-      ${x.state === "not ready" ? `<div class="muted" style="font-size:12px;margin-top:4px">${r.phase === "script" ? "Still a script." : r.no_watermark && installed("watermarks") ? "Rebuild it first." : r.final_stale ? "Clips changed since the last build." : `${ready} of ${r.clips.length} clips ready; not built yet.`}</div>` : ""}
-      ${x.state === "not linked" ? `<div class="muted" style="font-size:12px;margin-top:4px">Its project no longer publishes to ${esc(a?.label || "this account")}.</div>` : ""}
+      ${x.state === "not ready" ? `<div class="muted" style="font-size:var(--size-small);margin-top:4px">${r.phase === "script" ? "Still a script." : r.no_watermark && installed("watermarks") ? "Rebuild it first." : r.final_stale ? "Clips changed since the last build." : `${ready} of ${r.clips.length} clips ready; not built yet.`}</div>` : ""}
+      ${x.state === "not linked" ? `<div class="muted" style="font-size:var(--size-small);margin-top:4px">Its project no longer publishes to ${esc(a?.label || "this account")}.</div>` : ""}
       ${x.error && x.state !== "posted" ? `<div class="err">${esc(x.error)}</div>` : ""}
       ${a?.problem && ["ready", "failed"].includes(x.state) ? `<div class="err">${esc(a.label)} needs reconnecting before this can be uploaded. <a href="#" class="d-reconnect">Reconnect</a></div>` : ""}
       ${x.schedule && x.state === "scheduled" ? `<div class="sched-line">⏰ Scheduled for <b>${esc(whenText(x.schedule.at))}</b>. Pixel Studios posts it then, so keep it running (a post more than 15 minutes late is never sent).
         ${r.phase !== "ready" ? `<span class="err">Build it before then, or it won't go out.</span>` : ""} <a href="#" class="d-unsched">Cancel</a></div>` : ""}
       ${P.scheduleLine?.(x) || ""}
-      ${x.thumbnail_error ? `<div class="muted" style="font-size:12px">${esc(x.thumbnail_error)}</div>` : ""}
+      ${x.thumbnail_error ? `<div class="muted" style="font-size:var(--size-small)">${esc(x.thumbnail_error)}</div>` : ""}
       ${statsLine(pl, x)}
-      ${canEdit && x.state !== "not linked" ? `<details class="d-box" ${openDetails.has(key) ? "open" : ""}><summary style="cursor:pointer;font-size:12px;margin-top:8px">Edit ${P.editLabel} for this ${P.noun}</summary>
+      ${canEdit && x.state !== "not linked" ? `<details class="d-box" ${openDetails.has(key) ? "open" : ""}><summary style="cursor:pointer;font-size:var(--size-small);margin-top:8px">Edit ${P.editLabel} for this ${P.noun}</summary>
         ${detailsEditor(pl, r)}<button class="ghost small d-reset" style="margin-top:8px">Reset to the project's template</button></details>` : ""}
       <div class="row" style="margin-top:8px">
         ${["ready", "failed"].includes(x.state) ? `<button class="small d-upload">${x.state === "failed" ? "Try again" : `Upload to ${esc(a?.label || name)}`}</button>` : ""}
         ${["ready", "failed", "not ready"].includes(x.state) && r.phase !== "script" ? `<button class="ghost small d-sched">⏰ Schedule…</button>` : ""}
         ${x.state === "not ready" && r.phase !== "script" && ready ? `<button class="ghost small d-build">Build</button>` : ""}
         ${x.state === "posted" ? `<button class="ghost small d-stats">Stats</button>` : ""}
-        ${x.permalink || x.url ? `<a href="${safeHref(x.permalink || x.url)}" target="_blank" rel="noopener" style="font-size:12px">View on ${name} ↗</a>` : ""}
+        ${x.permalink || x.url ? `<a href="${safeHref(x.permalink || x.url)}" target="_blank" rel="noopener" style="font-size:var(--size-small)">View on ${name} ↗</a>` : ""}
         <button class="ghost small d-open">Open video</button>
         ${["ready", "failed", "not ready", "not suitable"].includes(x.state) ? `<button class="ghost small d-mark" data-tip="Posted it there yourself? Mark it as posted">Mark as posted</button>` : ""}
         ${x.state === "posted" ? `<button class="ghost small d-forget" title="If you deleted it on ${name}, or it was marked by mistake">${x.manual ? "Mark as not posted" : "Deleted there? Allow posting again"}</button>` : ""}

@@ -23,9 +23,9 @@
     if (!missing.length) return Promise.resolve(fill(vals));
     return new Promise((done) => {
       let sent = false;
-      modal(`<h2>/${esc(p.name)}</h2><div class="muted" style="font-size:12px;margin-bottom:8px">${esc(p.text)}</div>
+      modal(`<h2>/${esc(p.name)}</h2><div class="muted" style="font-size:var(--size-small);margin-bottom:8px">${esc(p.text)}</div>
         ${fields.map((f, i) => `<label for="sp-${i}">${esc(f)}</label><input id="sp-${i}" name="f${i}" value="${esc(vals[f] || "")}" required ${i === fields.indexOf(missing[0]) ? "autofocus" : ""}>`).join("")}
-        <div class="row" style="margin-top:14px;justify-content:flex-end;gap:6px"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="ok">Send</button></div>`,
+        <div class="row window-buttons"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="ok">Send</button></div>`,
         (fd) => { fields.forEach((f, i) => { vals[f] = String(fd.get(`f${i}`) || "").trim(); }); sent = true; done(fill(vals)); }, { nodirty: true, onClose: () => { if (!sent) done(null); } });
     });
   }

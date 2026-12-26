@@ -36,7 +36,7 @@ async function binDialog(keep = {}) {
   const m = $("#modal"), kinds = [...new Set(d.items.map((x) => x.kind))], picked = new Set((keep.picked || []).filter((id) => d.items.some((x) => x.id === id)));
   let kind = kinds.includes(keep.kind) ? keep.kind : "", q = keep.q || "", last = null;
   modal(`<div class="row between"><div class="row" style="gap:6px"><h2 style="margin:0">🗑 Recently deleted</h2>${help(`What you delete in the studio (projects, videos, scenes, images, audio, ideas, instructions, watermarks, your templates and blocks) comes here first, with its files, instead of being removed from your Mac. Restore puts it back where it was. Delete for good removes its files from this Mac, and can't be undone. Nothing leaves here by itself. Tick several (Shift-click ticks a run) to restore or delete them together. The files are kept in user-data/${d.folder}/.`)}</div>
-      <span class="muted" style="font-size:12px">${d.items.length} item${d.items.length === 1 ? "" : "s"} · ${fmtBytes(d.bytes)}</span></div>
+      <span class="muted" style="font-size:var(--size-small)">${d.items.length} item${d.items.length === 1 ? "" : "s"} · ${fmtBytes(d.bytes)}</span></div>
     ${d.items.length ? `<div class="row bin-bar">
       <label class="check" style="margin:0"><input type="checkbox" class="bin-all"> All</label>
       <input type="search" class="bin-q" placeholder="Search names" value="${esc(q)}" aria-label="Search deleted items">
@@ -46,9 +46,9 @@ async function binDialog(keep = {}) {
       <button type="button" class="ghost small danger bin-delete" disabled>✕ Delete for good</button></div>
     <div class="bin-list" role="list" data-pg-anchor="bin"></div>` : `<div class="empty" style="margin:16px 0">Nothing here. What you delete comes here first, so you can restore it.</div>`}
     <div class="bin-fail"></div>
-    <div class="row" style="margin-top:14px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Close</button></div>`, () => {}, { cls: "wide", nodirty: true });
+    <div class="row window-buttons"><button value="cancel" class="ghost" formnovalidate>Close</button></div>`, () => {}, { cls: "wide", nodirty: true });
   const root = $("#modal-body");
-  if (keep.failed?.length) $(".bin-fail", root).innerHTML = `<div class="alert warn" style="font-size:12px">${keep.failed.map((f) => `<div><b>${esc(f.name)}:</b> ${esc(f.error)}</div>`).join("")}</div>`;
+  if (keep.failed?.length) $(".bin-fail", root).innerHTML = `<div class="alert warn" style="font-size:var(--size-small)">${keep.failed.map((f) => `<div><b>${esc(f.name)}:</b> ${esc(f.error)}</div>`).join("")}</div>`;
   if (!d.items.length) return;
   const shown = () => d.items.filter((x) => (!kind || x.kind === kind) && wordsMatch(q, x.name));
   const row = (x) => { const [ic, label] = BIN_KIND[x.kind] || ["•", x.kind];
@@ -117,21 +117,21 @@ function backupDialog(tab = "export") {
     <div class="we-tabs">${[["export", "⬇ Export"], ["import", "⬆ Import"]].map(([k, l]) => `<button type="button" class="ghost small bk-tab ${k === tab ? "on" : ""}" data-bk="${k}">${l}</button>`).join("")}</div>
     <div class="bk-export" ${tab === "export" ? "" : "hidden"}>
       <div class="row" style="gap:6px"><b>Projects</b><label class="check" style="margin:0 0 0 auto"><input type="checkbox" class="bk-all" checked> All</label></div>
-      <div class="bk-projects">${folders.map((f) => `${f ? `<div class="muted" style="font-size:12px;margin-top:6px">📁 ${esc(f)}</div>` : ""}${S.projects.filter((x) => (x.folder || "") === f).map(projBox).join("")}`).join("") || `<span class="muted">No projects yet.</span>`}</div>
+      <div class="bk-projects">${folders.map((f) => `${f ? `<div class="muted" style="font-size:var(--size-small);margin-top:6px">📁 ${esc(f)}</div>` : ""}${S.projects.filter((x) => (x.folder || "") === f).map(projBox).join("")}`).join("") || `<span class="muted">No projects yet.</span>`}</div>
       <label class="check"><input type="checkbox" name="bk-media" checked> Videos and pictures too <span class="muted">(off = only the settings, scripts and texts: a small file)</span></label>
       <label class="check"><input type="checkbox" name="bk-extras" checked> The watermarks they use, your own sites, Captions &amp; hashtags, your templates and blocks, and your settings</label>
       <label class="check"><input type="checkbox" name="bk-conn" ${nAcc ? "" : "disabled"}> Sign-ins of every connection <span class="muted">(${nAcc} account${nAcc === 1 ? "" : "s"}${S.youtube_client?.has_client ? " and the Google app" : ""})</span></label>
       <div class="bk-pass" hidden>
-        <div class="alert warn" style="font-size:12px">The sign-ins let anyone with them post as you. They're sealed in the zip with a passphrase you choose (at least 8 characters). Without it they can't be read, and the studio can't get it back if you forget it.</div>
+        <div class="alert warn" style="font-size:var(--size-small)">The sign-ins let anyone with them post as you. They're sealed in the zip with a passphrase you choose (at least 8 characters). Without it they can't be read, and the studio can't get it back if you forget it.</div>
         <label>Passphrase</label><input type="password" name="bk-pw" autocomplete="new-password" minlength="8">
         <label>The same again</label><input type="password" name="bk-pw2" autocomplete="new-password" minlength="8"></div>
-      <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Close</button><button type="button" class="bk-go" data-save>Export</button></div>
+      <div class="row window-buttons"><button value="cancel" class="ghost" formnovalidate>Close</button><button type="button" class="bk-go" data-save>Export</button></div>
     </div>
     <div class="bk-import" ${tab === "import" ? "" : "hidden"}>
-      <div class="muted" style="font-size:13px">Pick a backup made by Pixel Studios. You see what's in it before anything is added. Importing only <b>adds</b>: projects, videos, watermarks, sites and sign-ins already here are skipped, never replaced.</div>
+      <div class="muted" style="font-size:var(--size-note)">Pick a backup made by Pixel Studios. You see what's in it before anything is added. Importing only <b>adds</b>: projects, videos, watermarks, sites and sign-ins already here are skipped, never replaced.</div>
       <label class="ghost-btn" style="cursor:pointer;margin-top:10px;display:inline-block">Choose a backup (.zip)…<input type="file" class="bk-file" accept=".zip,application/zip" hidden></label>
       <div class="bk-what"></div>
-      <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Close</button></div>
+      <div class="row window-buttons"><button value="cancel" class="ghost" formnovalidate>Close</button></div>
     </div>`, () => {}, { cls: "wide", nodirty: true });
   const root = $("#modal-body");
   $$(".bk-tab", root).forEach((b) => b.onclick = () => backupDialog(b.dataset.bk));
@@ -157,12 +157,12 @@ function backupDialog(tab = "export") {
     const d = await upload("backup/inspect", f).catch(() => null);
     if (!d) { $(".bk-what", root).innerHTML = ""; return; }
     const cc = d.connections_count || {};
-    $(".bk-what", root).innerHTML = `<div class="sp-sec"><div class="muted" style="font-size:12px">${d.scope === "videos" ? "One video's own file · " : ""}Made ${esc(fmtDate(d.made))} · ${d.videos} video${d.videos === 1 ? "" : "s"} · ${d.media ? "with videos and pictures" : "settings and texts only"}</div>
+    $(".bk-what", root).innerHTML = `<div class="sp-sec"><div class="muted" style="font-size:var(--size-small)">${d.scope === "videos" ? "One video's own file · " : ""}Made ${esc(fmtDate(d.made))} · ${d.videos} video${d.videos === 1 ? "" : "s"} · ${d.media ? "with videos and pictures" : "settings and texts only"}</div>
       <b style="display:block;margin-top:8px">Projects</b>
       ${(d.projects || []).map((x) => `<label class="check" style="margin:0"><input type="checkbox" name="bi-p" value="${esc(x.id)}" ${x.exists && !x.new_videos ? "disabled" : "checked"}> ${esc(x.name || x.id)}${x.exists ? ` <span class="muted">(already here: ${x.new_videos ? `only its ${x.new_videos} new video${x.new_videos === 1 ? "" : "s"} added` : "skipped"})</span>` : ""}</label>`).join("") || `<span class="muted">none</span>`}
       ${d.connections ? `<label class="check" style="margin-top:8px"><input type="checkbox" name="bi-conn"> Sign-ins: ${cc.instagram || 0} Instagram, ${cc.youtube || 0} YouTube${cc.google_app ? ", the Google app" : ""} <span class="muted">(only ones not here are added)</span></label>
         <div class="bi-pass" hidden><label>Its passphrase</label><input type="password" name="bi-pw" autocomplete="current-password"></div>` : ""}
-      <div class="row" style="margin-top:12px;justify-content:flex-end"><button type="button" class="bi-go">Import</button></div></div>`;
+      <div class="row window-buttons"><button type="button" class="bi-go">Import</button></div></div>`;
     $("[name=bi-conn]", root)?.addEventListener("change", (ev) => { $(".bi-pass", root).hidden = !ev.target.checked; });
     $(".bi-go", root).onclick = async (ev) => {
       const conn = !!$("[name=bi-conn]", root)?.checked, ids = $$("[name=bi-p]:checked", root).map((x) => x.value);

@@ -80,16 +80,16 @@ async function bkBuilder(opts = {}) {
     ${st.type === "person" ? `<div class="row" style="gap:14px;margin-top:6px;flex-wrap:wrap"><label class="check" style="margin:0"><input type="checkbox" class="bk-slim" ${st.slim ? "checked" : ""}> Slim arms</label>
       <label style="margin:0">Hair <select class="bk-hair">${["short", "long", "none"].map((h) => `<option value="${h}" ${st.hairStyle === h ? "selected" : ""}>${h}</option>`).join("")}</select></label></div>` : ""}
     ${st.type === "animal" ? `<label class="check"><input type="checkbox" class="bk-spots" ${st.spots ? "checked" : ""}> Spots</label>` : ""}
-    ${st.type === "person" ? `<h4>Or your own skin</h4><div class="muted" style="font-size:12px">A 64×64 picture in the usual blocky-world layout (an older 64×32 one works too). Use only skins you made or are allowed to use: the studio keeps none of anyone else's.</div>
+    ${st.type === "person" ? `<h4>Or your own skin</h4><div class="muted" style="font-size:var(--size-small)">A 64×64 picture in the usual blocky-world layout (an older 64×32 one works too). Use only skins you made or are allowed to use: the studio keeps none of anyone else's.</div>
       <div class="row" style="gap:8px;margin-top:6px;flex-wrap:wrap"><button type="button" class="ghost small bk-pick">⬆ Choose a skin picture</button><input type="file" class="bk-file" accept="image/png" hidden>${st.mode === "upload" && st.upload ? `<span class="badge ready">your skin is on</span><button type="button" class="ghost small bk-paint">Use a painted look instead</button>` : ""}</div>
       ${st.mode === "upload" && st.upload ? `<div class="row" style="gap:14px;margin-top:6px;flex-wrap:wrap"><label class="check" style="margin:0"><input type="checkbox" class="bk-outer" ${st.outer ? "checked" : ""}> Outer layer (hat, jacket…)</label>
         <label style="margin:0" data-tip="Which row of the face the eyes are on (1 is the top row), so blinking covers them">Eyes row <input type="number" class="bk-eye" min="1" max="5" value="${st.eyeRow}" style="width:60px"></label>
         <label style="margin:0" data-tip="Which row the mouth is on, so talking opens it">Mouth row <input type="number" class="bk-mouth" min="2" max="6" value="${st.mouthRow}" style="width:60px"></label></div>` : ""}` : ""}
     <div class="bk-dpart">${bkDecalsHtml(st)}</div>`;
   modal(`<h2>${editing ? "✎ Edit" : "🧱 Build"} a blocky character</h2>
-    <div class="muted" style="font-size:12px;margin-bottom:6px">Our own blocky designs, in the style of blocky-world videos. Not Mojang's models or skins.</div>
+    <div class="muted" style="font-size:var(--size-small);margin-bottom:6px">Our own blocky designs, in the style of blocky-world videos. Not Mojang's models or skins.</div>
     <div class="row" style="gap:18px;align-items:flex-start;flex-wrap:wrap">
-      <div><div class="bk-view" role="img" aria-label="Live 3D preview of the character" style="width:230px;height:380px"></div><div class="muted bk-note" role="status" aria-live="polite" style="font-size:12px;margin-top:6px;max-width:230px"></div>
+      <div><div class="bk-view" role="img" aria-label="Live 3D preview of the character" style="width:230px;height:380px"></div><div class="muted bk-note" role="status" aria-live="polite" style="font-size:var(--size-small);margin-top:6px;max-width:230px"></div>
         <div class="row" style="gap:6px;margin-top:6px"><button type="button" class="ghost small bk-try" data-f="blink">👁 Blink</button><button type="button" class="ghost small bk-try" data-f="mouthOpen">👄 Mouth</button><button type="button" class="ghost small bk-try" data-f="">Normal</button></div></div>
       <div style="flex:1;min-width:min(320px,100%);max-height:62vh;overflow:auto;padding-right:6px">
         <div class="bk-body">${body()}</div></div></div>
@@ -141,7 +141,7 @@ function bkPage(main) {
       <div class="row ws-acts" style="gap:4px" data-ct="actions"><button type="button" class="ghost small bk-edit" data-id="${esc(m.id)}">✎ Edit</button></div>${ctWhen(m)}</div>`;
   const list = workshopCards("blocky-characters", mine, { card, fields: [["preview", "Picture"], ["actions", "Edit button"]], empty: "Nothing yet: 🧱 Build a blocky character.", placeholder: "Search your blocky characters…" });
   main.innerHTML = `<div class="card"><div class="row between"><h2 style="margin:0">🧱 Blocky character maker</h2><button type="button" class="bk-new">🧱 Build a blocky character</button></div>
-    <div class="muted" style="font-size:12px;margin-top:6px">Our own blocky designs, in the style of blocky-world videos. Not Mojang's models or skins.</div>
+    <div class="muted" style="font-size:var(--size-small);margin-top:6px">Our own blocky designs, in the style of blocky-world videos. Not Mojang's models or skins.</div>
     <div class="muted" style="margin-top:6px">Build a person, a four-legged animal or a stalker from colours (give a person a skin of your own, or put your own pictures on the clothes and body). Each becomes a 3D model in Library → Images that the 3D player moves and makes talk and blink, like any 3D character.</div></div>
     <div class="card">${list.html}</div>`;
   list.wire();

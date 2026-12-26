@@ -1,11 +1,11 @@
 /* ---- The watermark editor page: form, a large canvas, its place */
 .wm-page { display: grid; gap: 10px; }
 .wm-toprow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.wm-lbl { font-size: 12px; color: var(--muted); }
+.wm-lbl { font-size: var(--size-small); color: var(--muted); }
 .wm-ways .seg-b { white-space: normal; text-align: left; }
 .wm-body { display: grid; grid-template-columns: minmax(340px, 440px) 1fr; gap: 10px; align-items: start; }
 .wm-ext { display: grid; gap: 6px; max-width: 560px; }
-.wm-maker-h { font-weight: 600; font-size: 15px; margin: 0 0 8px; }
+.wm-maker-h { font-weight: 600; font-size: var(--size-lead); margin: 0 0 8px; }
 .wm-canvas:not([hidden]) { display: flex !important; }
 .wm-canvas { flex-direction: column; align-items: center; gap: 8px; min-height: 420px; }
 .wm-canvas .we-stage-box { width: 100%; background: transparent; min-height: 380px; }
@@ -18,34 +18,34 @@
 .wm-pane { display: grid; gap: 10px; align-content: start; }
 .we-text, .we-pic { display: grid; gap: 6px; }
 .we-text > label, .we-pic > label:first-child { margin: 6px 0 0; }
-.we-h { font-size: 13px; }
+.we-h { font-size: var(--size-note); }
 .we-kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-#main .we-kind, #modal .we-kind { display: flex; align-items: center; justify-content: center; gap: 9px; margin: 0; padding: 11px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--muted); cursor: pointer; font-size: 13px; }
+#main .we-kind, #modal .we-kind { display: flex; align-items: center; justify-content: center; gap: 9px; margin: 0; padding: 11px; border: 1px solid var(--line); border-radius: var(--round-card); background: var(--panel); color: var(--muted); cursor: pointer; font-size: var(--size-note); }
 .we-kind input, .we-stl input { position: absolute; opacity: 0; width: 0; height: 0; padding: 0; }
 .we-kind:has(:checked), .we-stl:has(:checked) { border-color: var(--accent) !important; box-shadow: 0 0 0 1px var(--accent); color: var(--text) !important; }
 .we-kind:has(:focus-visible), .we-stl:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
-.we-aa { font-size: 19px; line-height: 1; }
+.we-aa { font-size: var(--size-title); line-height: 1; }
 .we-styles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-#main .we-stl, #modal .we-stl { display: grid; justify-items: center; gap: 4px; margin: 0; padding: 0 0 6px; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; font-size: 11.5px; color: var(--muted); cursor: pointer; }
-.we-stl-pv { width: 100%; height: 44px; display: grid; place-items: center; background: linear-gradient(135deg, #8fa3bd, #5d6f8c); font-size: 20px; line-height: 1; }
+#main .we-stl, #modal .we-stl { display: grid; justify-items: center; gap: 4px; margin: 0; padding: 0 0 6px; overflow: hidden; border: 1px solid var(--line); border-radius: var(--round-box); font-size: var(--size-small); color: var(--muted); cursor: pointer; }
+.we-stl-pv { width: 100%; height: 44px; display: grid; place-items: center; background: linear-gradient(135deg, #8fa3bd, #5d6f8c); font-size: var(--size-big); line-height: 1; }
 .we-cols { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .we-col { width: 26px; height: 26px; min-height: 0; padding: 0; border-radius: 50%; border: 2px solid var(--line); }
 .we-col.on { box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--accent); }
 .we-anycol { margin: 0 !important; }
-.we-choose { height: auto; justify-self: start; padding: 7px 12px; border-radius: 8px; font-weight: 600; font-size: 12.5px; }
-.wm-pane .b-pos { grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 6px; border-radius: 10px; background: var(--panel2); }
-.wm-pane .b-pos button { height: 34px; border-radius: 7px; }
+.we-choose { height: auto; justify-self: start; padding: 7px 12px; border-radius: var(--round-box); font-weight: 600; font-size: var(--size-small); }
+.wm-pane .b-pos { grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 6px; border-radius: var(--round-box); background: var(--panel2); }
+.wm-pane .b-pos button { height: 34px; border-radius: var(--round-control); }
 .wm-pane .b-pos button.on { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
-.wm-canvas.re-stage { padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel2); color: var(--text); --on-stage: var(--text); --on-stage-muted: var(--muted); }
+.wm-canvas.re-stage { padding: 14px; border: 1px solid var(--line); border-radius: var(--round-card); background: var(--panel2); color: var(--text); --on-stage: var(--text); --on-stage-muted: var(--muted); }
 .wm-canvas .we-tabs { justify-content: center; margin: 0; }
 .wm-canvas .we-tab { display: inline-flex; align-items: center; gap: 7px; }
-.wm-canvas .we-tab i { height: 13px; border: 1.5px solid currentColor; border-radius: 2px; }
+.wm-canvas .we-tab i { height: 13px; border: 1.5px solid currentColor; border-radius: var(--round-hair); }
 .wm-canvas .we-tab.on { background: var(--panel); color: var(--accent); }
 .wm-canvas .we-stage { background-size: cover; background-position: center bottom; box-shadow: 0 6px 22px rgba(0, 0, 0, .22); }
 .wm-canvas .we-stage[data-see="light"] { background: linear-gradient(160deg, #fdfdfb, #e4e8ee); }
 .wm-canvas .we-stage[data-see="dark"] { background: linear-gradient(160deg, #22262f, #0e1014); }
 .wm-canvas .we-stage[data-see="light"] .brand-mark { outline-color: rgba(0, 0, 0, .45); }
-.we-seebar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); }
+.we-seebar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: var(--size-small); color: var(--muted); }
 .we-see-on[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
 .wm-ways .seg-b { display: inline-flex; align-items: center; gap: 7px; }
 
@@ -54,20 +54,20 @@
 .re-eye { position: absolute; top: 8px; right: 8px; z-index: 3; }
 .re-stage.bare .crop-keep { box-shadow: none; outline-color: transparent; pointer-events: none; }
 .re-stage.bare .crop-keep .h, .re-stage.bare .brand-mark, .re-stage.bare .wm-layer { display: none; }
-.re-stage-note { color: #aaa; font-size: 11px; margin-top: 6px; text-align: center; }
+.re-stage-note { color: #aaa; font-size: var(--size-tiny); margin-top: 6px; text-align: center; }
 .re-stage > .crop-stage { position: relative; }
 .re-desk .re-pane-h .ghost { text-transform: none; letter-spacing: 0; font-weight: 500; }
-.split-parts { font-family: ui-monospace, Menlo, monospace; font-size: 12px; }
+.split-parts { font-family: ui-monospace, Menlo, monospace; font-size: var(--size-small); }
 .story-common { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
-.story-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px 2px 2px; border: 1px solid var(--line); border-radius: 99px; font-size: 12px; }
+.story-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px 2px 2px; border: 1px solid var(--line); border-radius: var(--round-full); font-size: var(--size-small); }
 .story-chip img { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; }
 #proj-story .re-sec { padding: 0; border: 0; }
 
 /* ---- a site's watermark per shape; a new project's basics */
 .mark-stage.inherited .mark-box { opacity: .45; border-style: dashed; pointer-events: none; }
 .m-tabs { margin-top: 0; }
-.ep-basics { margin-top: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; }
-.bk-projects { display: grid; gap: 4px; max-height: 240px; overflow: auto; margin: 6px 0 10px; padding: 8px; border: 1px solid var(--line); border-radius: 8px; }
+.ep-basics { margin-top: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--round-box); }
+.bk-projects { display: grid; gap: 4px; max-height: 240px; overflow: auto; margin: 6px 0 10px; padding: 8px; border: 1px solid var(--line); border-radius: var(--round-box); }
 .vcard-pic:not(:has(video)) { aspect-ratio: 16/7; }
 
 /* ---- Pop-ups: × at the top right; "Save your changes?" (2026-11-27) */
@@ -75,11 +75,11 @@
 /* (2026-12-20) as a pop-up it stays in the window: "relative" in the top layer became "absolute", so on a scrolled page (the
    clips editor) it opened that far up, its top out of sight. Open in a Workshop section, it stays relative. */
 #modal:modal { position: fixed; }
-.modal-x { position: absolute; top: 10px; right: 10px; z-index: 2; width: 30px; height: 30px; padding: 0; border-radius: 50%; font-size: 20px; line-height: 1;
+.modal-x { position: absolute; top: 10px; right: 10px; z-index: 2; width: 30px; height: 30px; padding: 0; border-radius: 50%; font-size: var(--size-big); line-height: 1;
   background: transparent; color: var(--muted); border: 1px solid transparent; display: grid; place-items: center; font-weight: 400; }
 .modal-x:hover { color: var(--text); border-color: var(--line); background: var(--panel2); filter: none; }
 #modal-body > h2:first-child, #modal-body > .site-pop:first-child { padding-right: 36px; }
 #ask-save { width: min(400px, 90vw); }
 
 
-.we-rng { display: grid; grid-template-columns: 56px minmax(0, 1fr); align-items: center; gap: 10px; font-size: 13px; }
+.we-rng { display: grid; grid-template-columns: 56px minmax(0, 1fr); align-items: center; gap: 10px; font-size: var(--size-note); }

@@ -14,7 +14,7 @@ function memberMoments(o, fix) {
 /** Every moment a member names. */
 const momentsOf = (o) => [...(o?.actions || []), ...(o?.part_times || []), ...PHASES_TIMED.map((ph) => o?.[ph]).filter((x) => x?.when)].map((x) => x.when);
 
-const momentOptions = (groups, v) => `${v && !groups.some(([, xs]) => xs.some(([w]) => w === v)) ? `<option value="${esc(v)}" selected>${esc(v)}</option>` : ""}${groups.map(([g, xs]) => `<optgroup label="${esc(g)}">${xs.map(([w, l]) => `<option value="${esc(w)}" ${v === w ? "selected" : ""}>${esc(l)}</option>`).join("")}</optgroup>`).join("")}`;
+const momentOptions = (groups, v) => `${v && !groups.some(([, xs]) => xs.some(([w]) => w === v)) ? `<option value="${esc(v)}" selected>${esc(v)}</option>` : ""}${groups.map(([g, xs]) => `<optgroup label="${esc(g)}">${optionList(xs, v)}</optgroup>`).join("")}`;
 /** The moments a way in, way out or path can start at (none of its own: it can't wait for itself). */
 const phaseMoments = (st, needs, ui, key) => actionMoments(st, needs, ui, key, 0).slice(1);
 /** "Starts on a moment" under a way in (en), way out (ex) or path (pa). */
@@ -31,11 +31,11 @@ function phaseMomentRead(box, cls, was) {
 /** The Parts section: each row a part that goes, or appears, at a moment. */
 function partTimesPart(o, parts, groups, d, ro) {
   const list = o.part_times || [], all = [...new Set([...parts, ...list.map((x) => x.part)])];
-  return `<div class="muted" style="font-size:12px;margin-bottom:6px">Parts of its picture that go, or appear, at a moment: a bow that is dropped, armour taken off. ${help("To hand a thing over: the giver's held part goes on a word, a thing with a path comes in on the same word and moves across, and the other one's held part appears when that path ends.")}</div>
+  return `<div class="muted" style="font-size:var(--size-small);margin-bottom:6px">Parts of its picture that go, or appear, at a moment: a bow that is dropped, armour taken off. ${help("To hand a thing over: the giver's held part goes on a word, a thing with a path comes in on the same word and moves across, and the other one's held part appears when that path ends.")}</div>
     ${list.map((x, k) => `<div class="act-row" data-k="${k}"><select class="pt-part" ${d} aria-label="Part">${all.map((p) => `<option ${p === x.part ? "selected" : ""}>${esc(p)}</option>`).join("")}</select>
       <select class="pt-show" ${d} aria-label="Goes or appears"><option value="" ${x.show ? "" : "selected"}>goes</option><option value="1" ${x.show ? "selected" : ""}>appears</option></select>
       <label class="act-l">at <select class="pt-when" ${d} aria-label="When">${momentOptions(groups, x.when)}</select></label>
-      <label class="mo-n">plus <input type="number" class="pt-off" min="-5" max="30" step="0.1" value="${x.offset ?? 0}" ${d}> s</label>${ro ? "" : `<button type="button" class="mini-btn pt-del" data-k="${k}" aria-label="Take it off">✕</button>`}</div>`).join("") || `<div class="muted" style="font-size:12px">${all.length ? "None." : "Its picture has no named parts."}</div>`}
+      <label class="mo-n">plus <input type="number" class="pt-off" min="-5" max="30" step="0.1" value="${x.offset ?? 0}" ${d}> s</label>${ro ? "" : `<button type="button" class="mini-btn pt-del" data-k="${k}" aria-label="Take it off">✕</button>`}</div>`).join("") || `<div class="muted" style="font-size:var(--size-small)">${all.length ? "None." : "Its picture has no named parts."}</div>`}
     ${ro || list.length >= 8 || !all.length ? "" : `<button type="button" class="ghost small pt-add" data-part="${esc(all.includes("held") ? "held" : all[0])}" style="margin-top:6px">＋ A part</button>`}`;
 }
 /** A click in the Parts section: true when it changed the member. */

@@ -12,7 +12,7 @@ function connLocalSection(kind) {
   return `<div class="side-title row" style="gap:8px;align-items:center">Locally hosted <span style="text-transform:none;letter-spacing:0">(on this Mac)</span>
       ${guideLink("help-local", "How to set up and add local models")}
       <button type="button" class="icon-only" id="add-local" data-tip="Add a locally hosted tool or model" aria-label="Add a locally hosted tool or model">＋</button></div>
-    <div class="muted no-local-models" style="font-size:12px;margin:6px 0 14px">${installed("locally-hosted-models") ? "Loading…" : NO_MODELS}</div>`;
+    <div class="muted no-local-models" style="font-size:var(--size-small);margin:6px 0 14px">${installed("locally-hosted-models") ? "Loading…" : NO_MODELS}</div>`;
 }
 function connWireLocal(kind) {
   const lm = localModels();

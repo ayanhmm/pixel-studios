@@ -13,7 +13,7 @@ function localSection(kind) {
       ${help("Tools and models running on your own Mac, at 127.0.0.1. A service (a voice, word timings, a renderer…) answers the studio's endpoints for its role; a page is a tool with its own web page. Put each model in its own folder (user-data/models/<name>/ is the place for them) with a small host and a pixel-host.json, then add it here: the studio starts it when needed, stops it when idle, and Test tries it. How to use → Local models explains it all, with the ones set up on this Mac as examples.")}
       ${guideLink("help-local", "How to set up and add local models")}
       <button type="button" class="icon-only" id="add-local" data-tip="Add a locally hosted tool or model" aria-label="Add a locally hosted tool or model">＋</button></div>
-    ${list.length ? `<div class="site-grid">${list.map(localTile).join("")}</div>` : `<div class="muted" style="font-size:12px;margin:6px 0 14px">None here yet. Press ＋ to add one (models go in <code>user-data/models/</code>).</div>`}`;
+    ${list.length ? `<div class="site-grid">${list.map(localTile).join("")}</div>` : `<div class="muted" style="font-size:var(--size-small);margin:6px 0 14px">None here yet. Press ＋ to add one (models go in <code>user-data/models/</code>).</div>`}`;
 }
 // A local model as a card like the sites': its role's icon, name, role and state; a click opens it in a pop-up (localCard).
 function localTile(x) {
@@ -45,11 +45,11 @@ function localCard(x) {
       ${up ? `<button type="button" class="ghost small lm-stop" ${x.started_here ? "" : `disabled data-tip="Started outside the studio: stop it where it was started"`}>⏹ Stop</button>` : `<button type="button" class="ghost small lm-start" ${x.start ? "" : `data-tip="No start command: start it yourself, then press Check"`}>${x.start ? "▶ Start" : "↻ Check"}</button>`}
       ${x.type === "page" ? `<button type="button" class="ghost small lm-open">Open ↗</button>` : ""}
       </div>
-      <div class="muted" style="font-size:12px;margin-top:8px">${x.idle_minutes ? `Stops by itself after ${x.idle_minutes} minutes idle.` : "Never stopped when idle."}</div>`)}
+      <div class="muted" style="font-size:var(--size-small);margin-top:8px">${x.idle_minutes ? `Stops by itself after ${x.idle_minutes} minutes idle.` : "Never stopped when idle."}</div>`)}
     ${pane("test", `<div class="row" style="gap:6px">
       <button type="button" class="small lm-test" data-tip="${x.type === "page" ? "Check its page answers" : `Try it with a tiny sample (${x.role === "voice" ? "speaks a line" : x.role === "timing" ? "times the words of a short recording" : x.role === "render" ? "renders a 2-second scene" : x.role === "embedder" ? "reads three short texts and checks the two alike ones come out closest" : "checks it answers"})`}">Test</button>
       </div>
-    ${t ? `<div class="lm-test-res ${t.ok ? "" : "bad"}"><div style="font-size:12px">${t.ok ? "✓" : "✗"} ${esc(t.message || "")} <span class="muted">· ${(t.ms / 1000).toFixed(1)} s</span></div>
+    ${t ? `<div class="lm-test-res ${t.ok ? "" : "bad"}"><div style="font-size:var(--size-small)">${t.ok ? "✓" : "✗"} ${esc(t.message || "")} <span class="muted">· ${(t.ms / 1000).toFixed(1)} s</span></div>
       ${t.kind === "audio" && t.file ? `<audio controls preload="none" src="/user-data/${esc(t.file)}?t=${esc(t.at)}"></audio>` : ""}
       ${t.kind === "video" && t.file ? `<video controls preload="none" muted playsinline src="/user-data/${esc(t.file)}?t=${esc(t.at)}" style="max-height:220px"></video>` : ""}
       ${t.kind === "image" && t.file ? `<div class="lm-cut"><img src="/user-data/${esc(t.file)}?t=${esc(t.at)}" alt="The cut-out sample"></div>` : ""}
@@ -60,8 +60,8 @@ function localCard(x) {
         <button type="button" class="small lm-edit">Edit its settings…</button>
         <button type="button" class="ghost small lm-folder" ${x.folder_path ? "" : "disabled"}>Copy its folder's path</button>
         ${x.role === "render" ? `<button type="button" class="ghost small lm-marks">Watermark areas &amp; times…</button>` : ""}</div>
-      <div class="muted" style="font-size:12px;margin-top:8px">Its name, role, port, folder, start command, health check and idle time.</div>`)}
-    ${pane("remove", `<div class="muted" style="font-size:13px">Take it out of Connections. It's stopped if the studio started it; its folder and model files stay where they are.</div>
+      <div class="muted" style="font-size:var(--size-small);margin-top:8px">Its name, role, port, folder, start command, health check and idle time.</div>`)}
+    ${pane("remove", `<div class="muted" style="font-size:var(--size-note)">Take it out of Connections. It's stopped if the studio started it; its folder and model files stay where they are.</div>
       <button type="button" class="danger small lm-del" style="margin-top:10px">Remove from Connections</button>`)}
   </div>`;
 }
@@ -76,7 +76,7 @@ function openLocal(id, kind) {
   const x = (S.local_models || []).find((y) => y.id === id);
   if (!x) return;
   LM_POP = id; LM_TAB = "overview";   // a model opens on its Overview
-  modal(`<div class="lm-pop">${localCard(x)}</div><div class="row" style="margin-top:12px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Close</button></div>`, () => {}, { cls: "wide", nodirty: true, onClose: () => { LM_POP = ""; } });
+  modal(`<div class="lm-pop">${localCard(x)}</div><div class="row window-buttons"><button value="cancel" class="ghost" formnovalidate>Close</button></div>`, () => {}, { cls: "wide", nodirty: true, onClose: () => { LM_POP = ""; } });
   wireLocalCard($("#modal-body .lm-card"), x, kind);
 }
 function wireLocalCard(card, x, kind) {
@@ -105,10 +105,10 @@ function voiceTestDialog(x, go) {
   const langs = (x.languages || []).length ? x.languages : ["en"];
   modal(`<h2>Try “${esc(x.name)}”</h2>
     <label>Text</label><textarea name="text" rows="3" placeholder="Leave empty for a sample line">${esc(prefs.lmLine || "")}</textarea>
-    <div class="muted" style="font-size:12px">Hindi in Devanagari, English in English letters.</div>
+    <div class="muted" style="font-size:var(--size-small)">Hindi in Devanagari, English in English letters.</div>
     <div class="row" style="gap:10px"><div><label>Language</label><select name="language">${langs.map((l) => `<option value="${esc(l)}">${esc(langName(l) || l)}</option>`).join("")}</select></div>
       <div><label>Voice</label><select name="voice"><option value="">Its default</option>${(x.voices || []).map((v) => `<option>${esc(v)}</option>`).join("")}</select></div></div>
-    <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Speak</button></div>`,
+    <div class="row window-buttons"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Speak</button></div>`,
   (fd) => { prefs.lmLine = String(fd.get("text") || ""); savePrefs(); go({ text: prefs.lmLine, language: String(fd.get("language")), voice: String(fd.get("voice") || "") }); });
 }
 // Add or change a locally hosted entry. "Read pixel-host.json" fills the fields from the model's folder.
@@ -118,7 +118,7 @@ function localDialog(x, kind) {
   modal(`<h2>${x ? `Edit “${esc(x.name)}”` : "Add a locally hosted tool or model"}</h2>
     <label>Folder <span class="muted" style="font-weight:400">(its own folder: a path, or a name inside user-data/models/)</span></label>
     <div class="row" style="gap:6px"><input name="folder" value="${esc(st.folder || "")}" placeholder="e.g. goonj-voice  or  ~/my-models/piper" style="flex:1"><button type="button" class="ghost small lm-pick" data-tip="Choose the folder in a Finder window">📂 Choose…</button><button type="button" class="ghost small lm-read" data-tip="Read pixel-host.json in this folder and fill in the fields below">Autofill</button></div>
-    <div class="muted lm-read-note" style="font-size:12px"></div>
+    <div class="muted lm-read-note" style="font-size:var(--size-small)"></div>
     <label>Name</label><input name="name" maxlength="60" required value="${esc(st.name)}">
     <div class="row" style="gap:10px;flex-wrap:wrap">
       <div><label>Role ${help("What it does. This also decides where it's shown in Connections: voices and music in Audio, word timing in Captions, image makers in Images, scorers in Scoring, embedders in AI agents → Semantic index, renderers and others in Video.")}</label><select name="role">${Object.entries(LM_ROLES).map(([k, [ic, l]]) => `<option value="${k}" ${k === st.role ? "selected" : ""}>${ic} ${l} · in ${esc(KIND_INFO[LM_SECTION(k)][0])}</option>`).join("")}</select></div>
@@ -135,8 +135,8 @@ function localDialog(x, kind) {
     <div class="row" style="gap:10px"><div class="grow"><label>Languages</label><input name="languages" value="${esc((st.languages || []).join(", "))}" placeholder="e.g. hi, en, hinglish"></div>
       <div class="grow"><label>Voices</label><input name="voices" value="${esc((st.voices || []).join(", "))}" placeholder="e.g. hi_meera, en_priya"></div></div>
     <label>Note</label><input name="note" maxlength="500" value="${esc(st.note || "")}">
-    <div class="alert warn" style="font-size:12px;margin-top:10px">Only add commands you trust: the studio runs the start command on your Mac. It only ever connects to 127.0.0.1.</div>
-    <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">${x ? "Save" : "Add"}</button></div>`,
+    <div class="alert warn" style="font-size:var(--size-small);margin-top:10px">Only add commands you trust: the studio runs the start command on your Mac. It only ever connects to 127.0.0.1.</div>
+    <div class="row window-buttons"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">${x ? "Save" : "Add"}</button></div>`,
   async (fd) => {
     const b = Object.fromEntries([...fd]);
     ["port", "idle_minutes", "start_timeout"].forEach((k) => { b[k] = Number(b[k]); });

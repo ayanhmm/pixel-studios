@@ -16,10 +16,10 @@ async function renderDesign(r, d, cv) {
 function strip(r, box) {
   if (!box) return;
   const all = [r.cover ? { d: r.cover, n: "Main cover", k: 0 } : null, ...(r.covers || []).map((d, i) => ({ d, n: d.name, k: i + 1 }))].filter(Boolean);
-  box.innerHTML = `<b style="font-size:13px">Covers made with the cover maker</b>` + (all.length ? `<div class="row" style="gap:10px;flex-wrap:wrap;margin-top:6px">${all.map((x) => `<div class="th-cv" data-k="${x.k}" style="display:grid;gap:4px;width:170px"><canvas class="th-cv-pv" style="max-width:170px;max-height:110px;width:auto;height:auto;justify-self:start;background:#1b1f2a;border-radius:6px" aria-label="${esc(x.n)}"></canvas>
-      <span style="font-size:12px"><b>${esc(short(x.n, 22))}</b> <span class="muted">${okSize(x.d.size).w}×${okSize(x.d.size).h}</span></span>
+  box.innerHTML = `<b style="font-size:var(--size-note)">Covers made with the cover maker</b>` + (all.length ? `<div class="row" style="gap:10px;flex-wrap:wrap;margin-top:6px">${all.map((x) => `<div class="th-cv" data-k="${x.k}" style="display:grid;gap:4px;width:170px"><canvas class="th-cv-pv" style="max-width:170px;max-height:110px;width:auto;height:auto;justify-self:start;background:#1b1f2a;border-radius:var(--round-control)" aria-label="${esc(x.n)}"></canvas>
+      <span style="font-size:var(--size-small)"><b>${esc(short(x.n, 22))}</b> <span class="muted">${okSize(x.d.size).w}×${okSize(x.d.size).h}</span></span>
       <span class="row" style="gap:4px"><button type="button" class="small th-cv-use" data-tip="Make this cover the video's thumbnail">Use</button><button type="button" class="ghost small th-cv-edit">✎ Edit</button></span></div>`).join("")}</div>`
-    : `<div class="muted" style="font-size:12px">None yet: make one below and keep its design here.</div>`);
+    : `<div class="muted" style="font-size:var(--size-small)">None yet: make one below and keep its design here.</div>`);
   box.querySelectorAll(".th-cv").forEach((el) => {
     const x = all.find((a) => a.k === Number(el.dataset.k)), cv = $(".th-cv-pv", el);
     renderDesign(r, x.d, cv).catch(() => {});
@@ -77,8 +77,8 @@ function drawCoverDesk(main) {
   const fromFile = (f) => f ? loadImg(URL.createObjectURL(f)) : Promise.resolve(null);
   const charRows = () => {   // each character place of the template, named by where it stands (left, middle, right); none: says so
     const cs = st.layout.chars || [];
-    $(".cvm-chars", main).innerHTML = cs.length ? cs.map((c, i) => pickRow(i, placeLabel(c, i), files.chars[i])).join("") + `<div class="muted" style="font-size:12px">A PNG with a see-through background works best.</div>`
-      : `<div class="muted" style="font-size:12px">This template has no characters.</div>`;
+    $(".cvm-chars", main).innerHTML = cs.length ? cs.map((c, i) => pickRow(i, placeLabel(c, i), files.chars[i])).join("") + `<div class="muted" style="font-size:var(--size-small)">A PNG with a see-through background works best.</div>`
+      : `<div class="muted" style="font-size:var(--size-small)">This template has no characters.</div>`;
   };
   // what is still empty, shown on the cover itself as places to press (never part of the picture that is saved)
   const empties = () => {

@@ -1,5 +1,5 @@
 /* Cards that fold like dropdowns (foldCards in app.js) */
-.card.fold > .fold-head { cursor: pointer; user-select: none; border-radius: 6px; }
+.card.fold > .fold-head { cursor: pointer; user-select: none; border-radius: var(--round-control); }
 .card.fold > .fold-head:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .card.fold > .fold-head .chev { display: inline-block; line-height: 1; color: var(--accent); transition: transform .15s; vertical-align: -1px; }
 .card.fold:not(.folded) > .fold-head { margin-bottom: 8px; }

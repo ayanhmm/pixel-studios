@@ -709,6 +709,7 @@
     "static/js/ui/popup-urls.js": {"how": "named", "groups": ["page_checks"], "why": "page files: the page checks run them"},
     "static/js/ui/rail-flyout.js": {"how": "named", "groups": ["page_checks"], "why": "page files: the page checks run them"},
     "static/js/ui/rich-text.js": {"how": "named", "groups": ["page_checks"], "why": "page files: the page checks run them"},
+    "static/js/ui/searched-list.js": {"how": "named", "groups": ["page_checks"], "why": "page files: the page checks run them"},
     "static/js/ui/tab-symbol-pictures.js": {"how": "named", "groups": ["page_checks"], "why": "page files: the page checks run them"},
     "static/js/ui/tab-symbols.js": {"how": "named", "groups": ["page_checks"], "why": "page files: the page checks run them"},
     "static/js/ui/tooltips.js": {"how": "named", "groups": ["page_checks"], "why": "page files: the page checks run them"},

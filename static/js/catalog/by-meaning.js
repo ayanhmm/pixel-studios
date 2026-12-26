@@ -25,7 +25,7 @@ async function meaningAsk(key, q) {
 }
 // A card's "how close" badge while searching by meaning.
 const meaningBadge = (key, id) => { const m = MEANING[key], h = m?.on && m.q && m.hits?.get(id); return h ? `<span class="badge ${h.close ? "ready" : ""}" data-tip="${h.close ? "A close match: close enough to use as it is" : "How close it comes in meaning (0 to 1)"}">🧭 ${Number(h.score).toFixed(2)}</span>` : ""; };
-const meaningNote = (key) => { const m = MEANING[key]; return m?.on && m.note && String(SEARCH[key] || "").trim() ? `<div class="muted" style="font-size:12px">${esc(m.note)}</div>` : ""; };
+const meaningNote = (key) => { const m = MEANING[key]; return m?.on && m.note && String(SEARCH[key] || "").trim() ? `<div class="muted" style="font-size:var(--size-small)">${esc(m.note)}</div>` : ""; };
 function wireMeaning(key, redraw) {
   const b = $(`.f-meaning[data-meaning="${CSS.escape(key)}"]`);
   if (!b) return;
@@ -36,8 +36,8 @@ function wireMeaning(key, redraw) {
       if (!installed("semantic-search")) { needAddOn("semantic-search"); return; }
       if (!meaningReady()) {
         modal(`<h2>Search by meaning has no embedder yet</h2>
-          <div class="muted" style="font-size:13px;margin:8px 0">Choose an embedder in Connections → AI agents → Semantic index: it reads your pictures, sounds and videos, then searches find things by what they mean.</div>
-          <div class="row" style="margin-top:14px;justify-content:flex-end;gap:8px"><button value="cancel" class="ghost" formnovalidate>Close</button><a class="btn-link" href="/connections/agents/semantic-index" onclick="document.getElementById('modal').close()">Open Semantic index</a></div>`, () => {}, { nodirty: true });
+          <div class="muted" style="font-size:var(--size-note);margin:8px 0">Choose an embedder in Connections → AI agents → Semantic index: it reads your pictures, sounds and videos, then searches find things by what they mean.</div>
+          <div class="row window-buttons"><button value="cancel" class="ghost" formnovalidate>Close</button><a class="btn-link" href="/connections/agents/semantic-index" onclick="document.getElementById('modal').close()">Open Semantic index</a></div>`, () => {}, { nodirty: true });
         return;
       }
     }

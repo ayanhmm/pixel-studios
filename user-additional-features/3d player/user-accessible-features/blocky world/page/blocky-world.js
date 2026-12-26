@@ -20,7 +20,7 @@ function bwPage(main) {
     filters: { all: ["All", () => true], ...Object.fromEntries(Object.entries(BW_KINDS).map(([k, [, many]]) => [k, [many, (m) => kindOf(m) === k]])) },
     empty: "Nothing yet: make a blocky character, world or prop.", placeholder: "Search your blocky art…" });
   main.innerHTML = `<div class="card"><div class="row between"><h2 style="margin:0">🌍 Blocky world maker</h2><span class="row" style="gap:8px"><button type="button" class="bw-new">🌍 Build a blocky world</button><button type="button" class="bw-props-btn">🧱 Make blocky props</button></span></div>
-    <div class="muted" style="font-size:12px;margin-top:6px">Our own blocks, painted by the studio. Not Mojang's textures or worlds.</div>
+    <div class="muted" style="font-size:var(--size-small);margin-top:6px">Our own blocks, painted by the studio. Not Mojang's textures or worlds.</div>
     <div class="muted" style="margin-top:6px">A world is a picture (twelve lands, water, a house or a whole village or castle, six times of day, weather, eight camera angles) to use behind a scene, and a real 3D place too: 🧊 walk around it, stand your characters in it, and record a camera flight through it as a video background. Props (more than 60: trees, houses, towers, furniture, boats, a rainbow… or built block by block) are 3D things you place in the scene.</div></div>
     <div class="card">${list.html}</div>`;
   list.wire();

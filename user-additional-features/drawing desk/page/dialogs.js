@@ -27,16 +27,16 @@ function characterBuilder(jointed = false) {
     <div class="bk-ed cb-ed"><div>
       <label>Skin</label><div class="cb-skins">${Object.entries(CB_SKIN).map(([k, c]) => `<label class="cb-skin" style="background:${c}" data-tip="${k}"><input type="radio" name="skin" value="${k}" ${k === st.skin ? "checked" : ""}></label>`).join("")}</div>
       <div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end">
-        <div><label>Hair</label><select name="hair_style">${CB_HAIR.map(([k, l]) => `<option value="${k}" ${k === st.hair_style ? "selected" : ""}>${l}</option>`).join("")}</select></div>${col("hair", "Hair colour")}</div>
+        <div><label>Hair</label><select name="hair_style">${optionList(CB_HAIR, st.hair_style)}</select></div>${col("hair", "Hair colour")}</div>
       <div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end">
-        <div><label>Clothes</label><select name="outfit">${CB_OUTFIT.map(([k, l]) => `<option value="${k}" ${k === st.outfit ? "selected" : ""}>${l}</option>`).join("")}</select></div>
+        <div><label>Clothes</label><select name="outfit">${optionList(CB_OUTFIT, st.outfit)}</select></div>
         ${col("top", "Top")}${col("extra", "Trim, vest or drape")}${col("bottom", "Trousers")}${col("shoes", "Shoes")}</div>
       <div class="row" style="gap:12px;flex-wrap:wrap;margin-top:8px">${chk("shorts", "Shorts")}${chk("glasses", "Glasses")}${chk("bindi", "Bindi")}${chk("mustache", "Moustache")}${chk("beard", "Beard")}${chk("thick_brows", "Thick eyebrows")}</div>
       ${jointed ? `<div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:8px"><label class="cb-col">Elbows bent <input type="range" name="elbow" min="0" max="60" step="1" value="${st.elbow}"></label><label class="cb-col">Knees bent <input type="range" name="knee" min="0" max="40" step="1" value="${st.knee}"></label>
         ${help("How bent its elbows and knees are when it stands still. Movements turn them from there: keys steps on forearm-l/-r and shin-l/-r (a knee a quarter behind its thigh: phase 0.25).")}</div>` : ""}
       ${heldFields(st)}
     </div>
-    <div><label>Talking, as in a scene</label>${previewBox("tp-mid")}<div class="muted" style="font-size:12px;margin-top:6px">It talks, blinks, nods, waves and walks. ${help(`Rigged: talks, blinks, nods, waves and walks${jointed ? "; its parts: arm, forearm, leg and shin on each side, the head, eyes and mouth" : ""}${" and what its hands hold (parts held and held-l)"}. Its face has expressions a movement can show: eyebrows (raised, angry, worried), eyes (wide, narrowed, happy, closed, looking left or right) and mouths (smile, grin, laugh, angry, shout, surprised, frown): try Laugh (face) or Angry (face) in Movements. For lip sync, add the nine mouth shapes (ps-mouth-a … ps-mouth-h, ps-mouth-x) in its SVG code: see the guide, Drawing a character that speaks. You can change it later as SVG code (its file is in your images).`)}</div></div></div>
+    <div><label>Talking, as in a scene</label>${previewBox("tp-mid")}<div class="muted" style="font-size:var(--size-small);margin-top:6px">It talks, blinks, nods, waves and walks. ${help(`Rigged: talks, blinks, nods, waves and walks${jointed ? "; its parts: arm, forearm, leg and shin on each side, the head, eyes and mouth" : ""}${" and what its hands hold (parts held and held-l)"}. Its face has expressions a movement can show: eyebrows (raised, angry, worried), eyes (wide, narrowed, happy, closed, looking left or right) and mouths (smile, grin, laugh, angry, shout, surprised, frown): try Laugh (face) or Angry (face) in Movements. For lip sync, add the nine mouth shapes (ps-mouth-a … ps-mouth-h, ps-mouth-x) in its SVG code: see the guide, Drawing a character that speaks. You can change it later as SVG code (its file is in your images).`)}</div></div></div>
     ${detailsBoard({ name: "", namePlaceholder: "e.g. Rohan, boy in a green t-shirt", tags: st.tags, about: "", buttons: `<button value="cancel" class="ghost" formnovalidate>Close</button><button value="save" data-tip="Keeps it with your pictures in the library">Save to library</button>` })}`,
   async () => {
     const o = read(), det = detailsOf(root);
@@ -110,7 +110,7 @@ function rigPartList(aspects = S.aspects || []) {
 }
 function rigNamesTable() {
   const rows = rigNameRows();
-  return `<div class="rig-names"><div class="muted" style="font-size:12px;margin:4px 0">The names a rigged SVG's layers must use (give a layer its name as its id, e.g. <code>ps-head</code>). A part marked <b>needed</b> is what a built-in action plays with; the others are optional and only add movement.</div>
+  return `<div class="rig-names"><div class="muted" style="font-size:var(--size-small);margin:4px 0">The names a rigged SVG's layers must use (give a layer its name as its id, e.g. <code>ps-head</code>). A part marked <b>needed</b> is what a built-in action plays with; the others are optional and only add movement.</div>
     <table class="rig-names-table"><tr><th>Name it must be</th><th>What it moves</th><th>Needed for</th></tr>
     ${rows.map((r) => `<tr><td>${r.names.map((n) => `<code>${esc(n)}</code>`).join(" ")}</td><td>${esc(r.what)}</td><td>${r.needed.length ? esc(r.needed.join("; ")) : '<span class="muted">optional</span>'}</td></tr>`).join("")}</table></div>`;
 }
@@ -121,9 +121,9 @@ function svgCodeDialog() {
     <div class="sg-two sg-svg"><div>
       <div class="sg-codehead"><h3 class="sg-h">The code <span class="muted">paste it, or open a file</span></h3><span class="row" style="gap:6px"><label class="ghost-btn sg-open" data-tip="Open an .svg file from your Mac">Open an SVG file<input type="file" class="sg-file" accept=".svg,image/svg+xml" hidden></label><button type="button" class="ghost small sg-clear">Clear</button></span></div>
       <textarea name="svg" class="sg-code" rows="16" spellcheck="false" aria-label="SVG code" placeholder="<svg viewBox=&quot;0 0 200 400&quot; …>…</svg>"></textarea></div>
-      <div class="sg-side"><h3 class="sg-h" style="margin:0">Looks like</h3><div class="svg-pv"><span class="muted">Your picture shows here</span></div><div class="muted svg-rig" style="font-size:12px"></div></div></div>
+      <div class="sg-side"><h3 class="sg-h" style="margin:0">Looks like</h3><div class="svg-pv"><span class="muted">Your picture shows here</span></div><div class="muted svg-rig" style="font-size:var(--size-small)"></div></div></div>
     <details class="clip-prompt rig-box"><summary>Make it move <span class="ep-hint rig-state">paste a character first</span></summary>
-      <div class="muted" style="font-size:12px;margin:4px 0">A rigged character talks, blinks, nods, waves and walks in scenes. Point each part at the layer (group) of your drawing that is that part; leave the rest on “—”. Layers already named <code>ps-head</code>, <code>ps-eyes</code>… are found by themselves.</div>
+      <div class="muted" style="font-size:var(--size-small);margin:4px 0">A rigged character talks, blinks, nods, waves and walks in scenes. Point each part at the layer (group) of your drawing that is that part; leave the rest on “—”. Layers already named <code>ps-head</code>, <code>ps-eyes</code>… are found by themselves.</div>
       ${rigNamesTable()}
       <div class="ss-grid rig-parts"></div></details>
     ${detailsBoard({ name: "", namePlaceholder: "e.g. Meera, girl in a yellow kurta", tags: userTag(TAGF.img, IMG_AUTO), about: "", buttons: `<button value="cancel" class="ghost" formnovalidate>Close</button><button value="save" data-tip="Keeps it with your pictures in the library">Save to library</button>` })}`,
@@ -160,7 +160,7 @@ function svgCodeDialog() {
     $(".svg-pv", root).innerHTML = ok ? `<img alt="" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(code)}">` : `<span class="muted">${code ? "That doesn't look like SVG code yet (it starts with <svg and ends with </svg>)." : "Your picture shows here"}</span>`;
     layers = ok ? svgLayers(code).layers : [];
     $(".rig-parts", root).innerHTML = layers.length ? rigPartList().map(({ part, label }) => `<label>${esc(label)}</label><select data-rig="${part}"><option value="">—</option>${layers.map((l) => `<option value="${l.key}" ${l.part === part ? "selected" : ""}>${esc(l.label)}</option>`).join("")}</select>`).join("")
-      : `<span class="muted" style="font-size:12px">${ok ? "This drawing has no named layers or groups to move." : ""}</span>`;
+      : `<span class="muted" style="font-size:var(--size-small)">${ok ? "This drawing has no named layers or groups to move." : ""}</span>`;
     showRig();
   });
   root.addEventListener("change", (e) => { if (e.target.matches("[data-rig]")) showRig(); });

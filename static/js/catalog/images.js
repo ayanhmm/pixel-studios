@@ -15,7 +15,7 @@ const ADD_ON = {}, ADD_LIB = {};   // the tab last open, and the library last op
 const MORE_APIS = "If you want to add internally pre-installed open APIs, contact the administrator.";   // (2026-12-03, owner) the + beside the ?
 function freeLibCards(kind) {
   const libs = libraries(kind);
-  return `<div class="row" style="gap:8px;align-items:flex-start"><div class="muted grow" style="font-size:13px">Free files from open libraries on the web: pick one to search it, then save what you like into your ${kind === "audio" ? "audio" : kind}. Check each file's licence before posting.</div>
+  return `<div class="row" style="gap:8px;align-items:flex-start"><div class="muted grow" style="font-size:var(--size-note)">Free files from open libraries on the web: pick one to search it, then save what you like into your ${kind === "audio" ? "audio" : kind}. Check each file's licence before posting.</div>
       ${help("Each card is a free online library (an open API: no account or key). Search it, then save what you like into your files, with its licence and credit kept beside it.")}${helpMore(MORE_APIS)}</div>
     ${libs.length ? `<div class="choices lib-choices">${libs.map((l) => `<button type="button" class="choice lib-choice" data-freelib="${esc(l.key)}"><span class="lib-ic" aria-hidden="true">${l.icon}</span><b>${esc(l.name)}</b><span class="muted">${esc(l.what)}</span></button>`).join("")}</div>` : emptyBox("No online libraries yet.")}`;
 }
@@ -24,12 +24,12 @@ function addUploadBox(kind) {
   const tag = kind === "images" ? userTag(TAGF.img, IMG_AUTO) : kind === "videos" ? userTag(TAGF.vid, ["video", "uploaded", "wikimedia commons"]) : "";
   return `<div class="card add-up"><label class="add-drop">${kind === "images" ? "Choose pictures or SVG files" : kind === "audio" ? "Choose audio files (MP3, M4A, WAV, AAC, OGG or FLAC)" : "Choose video files (MP4, MOV, WebM)"}…
       <input type="file" class="add-file" multiple hidden accept="${kind === "images" ? "image/*,.heic,.heif,.svg" : kind === "audio" ? ".mp3,.m4a,.wav,.aac,.ogg,.flac,audio/*" : "video/mp4,video/quicktime,video/webm,.m4v"}"></label>
-    ${kind === "audio" ? `<div class="row" style="gap:8px;margin-top:10px"><span class="muted" style="font-size:12px">They are</span><select class="add-akind" style="width:auto" aria-label="What these audio files are"><option value="music">Music</option><option value="effect">Sound effects</option><option value="voice">Voiceovers</option></select></div>` : ""}
-    ${kind === "videos" ? `<div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><span class="muted" style="font-size:12px">They come in at</span>${qualitySelect("vq-q", VQ.quality, "Its short side at most this. A background that's darkened or blurred needs only 480 or 720, and takes far less space.")}${spanFields("vq")}
+    ${kind === "audio" ? `<div class="row" style="gap:8px;margin-top:10px"><span class="muted" style="font-size:var(--size-small)">They are</span><select class="add-akind" style="width:auto" aria-label="What these audio files are"><option value="music">Music</option><option value="effect">Sound effects</option><option value="voice">Voiceovers</option></select></div>` : ""}
+    ${kind === "videos" ? `<div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><span class="muted" style="font-size:var(--size-small)">They come in at</span>${qualitySelect("vq-q", VQ.quality, "Its short side at most this. A background that's darkened or blurred needs only 480 or 720, and takes far less space.")}${spanFields("vq")}
       ${help("Videos are kept without sound (backgrounds play muted) as MP4, at the quality chosen here. Lower is smaller on disk and quicker to render. Only the part you keep (From, keep … s) is saved.")}</div>` : ""}
-    ${tag ? `<div class="muted" style="font-size:12px;margin-top:8px">They're tagged “${esc(tag)}” (the tags you're filtering by).</div>` : ""}
+    ${tag ? `<div class="muted" style="font-size:var(--size-small);margin-top:8px">They're tagged “${esc(tag)}” (the tags you're filtering by).</div>` : ""}
     ${kind === "images" ? `<label class="add-drop add-3d" style="margin-top:10px">Choose 3D models (.glb files)…<input type="file" class="add-3d-file" accept=".glb,.gltf,model/gltf-binary" multiple hidden></label>` : ""}
-    <div class="muted add-note" style="font-size:12px;margin-top:8px"></div></div>`;
+    <div class="muted add-note" style="font-size:var(--size-small);margin-top:8px"></div></div>`;
 }
 // (2026-12-10, owner) Make a 3D model: cards inside cards. A card with "kids" opens its own cards (← Back goes up); a card with
 // "run" opens a maker, which gets a ← Back to the cards it came from. "needs": the add-ons the maker is in; with one missing the
@@ -62,7 +62,7 @@ function model3dDialog(path = []) {
   const btn = (n) => `<button type="button" class="choice nsv-choice" data-m3d="${n.k}"><span class="nsv-ic">${n.ic}</span><b>${esc(n.t)}</b><span class="muted">${esc(n.d)}</span></button>`;
   modal(`${addNav("images", "model3d")}<h2>${here ? `${here.ic} ${esc(here.t)}` : "Make a 3D model"}</h2>
     <div class="choices nsv-choices">${list.map(btn).join("")}</div>
-    ${here ? "" : `<div class="muted" style="font-size:12px;margin-top:10px">3D is drawn with three.js.</div>`}
+    ${here ? "" : `<div class="muted" style="font-size:var(--size-small);margin-top:10px">3D is drawn with three.js.</div>`}
     <div class="row" style="margin-top:16px;justify-content:${here ? "space-between" : "flex-end"}">${here ? `<button type="button" class="ghost m3d-back">← Back</button>` : ""}<button value="cancel" class="ghost" formnovalidate>Cancel</button></div>`, () => {});
   const root = $("#modal-body");
   $$("[data-addtab]", root).forEach((b) => b.onclick = () => { if (b.dataset.addtab.startsWith("go-")) addGo(b.dataset.addtab); else if (b.dataset.addtab !== "model3d") addDialog("images", b.dataset.addtab); });
@@ -106,7 +106,7 @@ function addDialog(kind, tab) {
   if (on === "model3d") return model3dDialog();   // (2026-12-03, owner) Make a 3D model: its own pop-up of cards, with these tabs above
   const src = on === "free" ? libraries(kind).find((l) => l.key === ADD_LIB[kind]) : null;
   const body = on === "free" ? (src ? `<div class="row" style="gap:8px;margin-bottom:8px"><button type="button" class="ghost small lib-back">← All libraries</button><b>${esc(src.name)}</b></div>${src.box()}` : freeLibCards(kind)) : addUploadBox(kind);
-  modal(`<h2>Add ${kind === "audio" ? "audio" : kind}</h2>${addNav(kind, on)}${body}<div class="row" style="margin-top:12px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Close</button></div>`, () => {}, { cls: "wide src-pop", nodirty: true });
+  modal(`<h2>Add ${kind === "audio" ? "audio" : kind}</h2>${addNav(kind, on)}${body}<div class="row window-buttons"><button value="cancel" class="ghost" formnovalidate>Close</button></div>`, () => {}, { cls: "wide src-pop", nodirty: true });
   const m = $("#modal"), root = $("#modal-body");
   wireNav();
   if (on === "free") {
@@ -148,10 +148,10 @@ function imageLibrary() {
         <span class="im-tagline" data-ct="tags">${(x.tags || []).map((t) => `<span class="tag-chip small">${esc(t)}</span>`).join("") || `<span class="muted">no tags of yours</span>`}</span>
         <span class="muted im-src" data-ct="source" ${x.model ? `data-tip="A 3D model: it plays in scenes with the 3D player; without it only this poster shows"` : x.rig ? `data-tip="🦴 = rigged: its parts (head, eyes, mouth, arms, legs) are named, so scenes can move them"` : ""}>${x.model ? (addOn("3d-player") ? `🧊 ${esc(sourceName(x).toLowerCase())}` : "⚠ 3D model: the 3D player isn't installed, so only its poster shows") : x.rig ? `🦴 rigged: ${esc(rigSummary(x.rig))}` : x.kind === "lottie" ? `<span data-tip="${esc(x.credit || "")}">▶ animation · LottieFiles</span>${blankNote(x)}` : x.kind === "svg" ? (x.source === "code" ? "SVG code" : "SVG file") : x.parent ? `no background · ${esc(x.tags?.[1] || "removed here")}` : esc(srcTagsOf(x).join(", ") || "uploaded")}</span>${ctWhen(x)}</figcaption></figure>`;
   const pg = pageOf("img", shown), bar = pageBar("img", pg, shown.length);
-  return `<div class="card nofold" id="img-lib">${imgTabsBar()}<div class="row between" style="margin-top:10px"><h3>${tab ? esc(tab.name) : "Your images"}</h3><span class="muted" style="font-size:12px" data-tip="${esc(`${all.length} image${all.length === 1 ? "" : "s"}${tab ? ` · ${imgTabText(tab)}` : ""}`)}">${resultsCount(shown.length)}</span></div>
+  return `<div class="card nofold" id="img-lib">${imgTabsBar()}<div class="row between" style="margin-top:10px"><h3>${tab ? esc(tab.name) : "Your images"}</h3><span class="muted" style="font-size:var(--size-small)" data-tip="${esc(`${all.length} image${all.length === 1 ? "" : "s"}${tab ? ` · ${imgTabText(tab)}` : ""}`)}">${resultsCount(shown.length)}</span></div>
     <div class="row" style="gap:8px;margin-top:6px;flex-wrap:wrap"><button type="button" class="small" id="im-add" data-tip="Upload pictures or SVG files, make an SVG, or find free ones (Wikimedia Commons, Openverse, LottieFiles)">＋ Add images</button>
       <span class="grow"></span><label class="check" style="margin:0" data-tip="Also show the hidden pictures: copies without their background, made from another picture"><input type="checkbox" id="im-hidden" ${SHOW_HIDDEN ? "checked" : ""}> Show hidden${hiddenN ? ` (${hiddenN})` : ""}</label><label class="check im-faulty" style="margin:0" data-fx-icon="warn"><input type="checkbox" id="im-faulty" ${prefs.imgHideFaulty ? "checked" : ""}> Hide faulty${faultyN && !prefs.imgHideFaulty ? ` (${faultyN})` : ""}${help(IMG_FAULTY_HELP)}</label>${searchBox("img", "Search names, descriptions, aliases, tags…")}${meaningToggle("img")}${sortSelect("img", all)}</div>
-    <span class="muted" id="im-note" style="font-size:12px"></span>${meaningNote("img")}
+    <span class="muted" id="im-note" style="font-size:var(--size-small)"></span>${meaningNote("img")}
     ${tf.html}${af.html}
     <div data-pg-anchor="img"></div>${bar}<div class="img-grid" data-ct-page="images">${pg.items.map(item).join("") || emptyBox(all.length ? NOTHING : "No images yet: press ＋ to add some, make an SVG, or find free ones in Online libraries.")}</div>${bar}</div>`;
 }

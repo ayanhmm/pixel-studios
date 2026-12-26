@@ -72,7 +72,7 @@ function fePlaceHtml(x) {
     <div class="fe-row4"><label>Left %${num("box.x", b.x, -100, 198)}</label><label>Top %${num("box.y", b.y, -100, 198)}</label><label>Width %${num("box.w", b.w, 2, 300)}</label><label>Height %${num("box.h", b.h, 2, 300)}</label></div>
     <span class="muted fe-cutoff">Cut off each side</span>
     <div class="fe-row4"><label>Left %${num("crop.l", c.l, 0, 90)}</label><label>Top %${num("crop.t", c.t, 0, 90)}</label><label>Right %${num("crop.r", c.r, 0, 90)}</label><label>Bottom %${num("crop.b", c.b, 0, 90)}</label></div>
-    <label>Shape<select class="fe-pf" data-p="shape">${FE_SHAPES.map(([k, l]) => `<option value="${k}" ${(x.shape || "rect") === k ? "selected" : ""}>${l}</option>`).join("")}</select></label>
+    <label>Shape<select class="fe-pf" data-p="shape">${optionList(FE_SHAPES, x.shape || "rect")}</select></label>
     ${x.shape === "rounded" ? `<label>Corners <span class="muted fe-rv">${pc(x.round ?? 0.12)} %</span><input class="fe-pf" data-p="round" type="range" min="0" max="50" step="1" value="${pc(x.round ?? 0.12)}"></label>` : ""}
     <div class="row" style="gap:4px;flex-wrap:wrap"><button type="button" class="ghost tiny fe-pp" data-pp="full" data-tip="Its box is the whole frame again">⤢ Whole frame</button>
       <button type="button" class="ghost tiny fe-pp" data-pp="pip" data-tip="Small, in the top right corner (picture in picture)">▣ In a corner</button>

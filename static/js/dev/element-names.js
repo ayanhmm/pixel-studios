@@ -161,7 +161,7 @@ function devNameShow(node, x, y) {
     <div class="row dev-pop-btns"><button type="button" class="small" data-dev-copy="name" data-tip="Copy the name">⧉ Copy name</button>
       <button type="button" class="small" data-dev-copy="prompt" data-tip="Copy a ready sentence with the name, the selector and the address, for a prompt to an agent">⧉ Copy as a prompt</button>
       ${devToolOn("pageState") ? `<button type="button" class="small ghost" data-dev-copy="state" data-tip="Copy the page's state: address, tabs, pop-up, recent requests and errors">⧉ Copy page state</button>` : ""}</div>
-    <div class="muted dev-note" style="font-size:11px">The name is copied. Alt+Shift+click something else to name it.</div>`;
+    <div class="muted dev-note" style="font-size:var(--size-tiny)">The name is copied. Alt+Shift+click something else to name it.</div>`;
   document.body.append(pop);
   onTop(pop);
   const r = pop.getBoundingClientRect(), vw = innerWidth, vh = innerHeight;

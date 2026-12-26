@@ -182,8 +182,8 @@ function compileBox(p) {
   return `<div class="re-sec cp-box" id="compile-box"><div class="row between"><h3 class="re-h">${title}${p.state === "queued" && p.position ? ` <span class="badge waiting">${ordinal(p.position)} in line</span>` : ""}</h3>
       <span class="row" style="gap:8px"><span class="muted">${["queued", "cancelled"].includes(p.state) ? "" : `${Math.round(p.percent || 0)}%`}</span>${p.state === "stalled" ? `<button type="button" class="small cp-resume" data-tip="Go on from where it stopped, in this page (the voices and scenes already made are kept)">Resume here</button>` : ""}${BUSY_BUILD(p.state) ? `<button type="button" class="ghost small cp-cancel" data-tip="${p.state === "preparing" ? "Stop after the voice or scene being made now (what's made is kept)" : p.state === "queued" ? "Take it out of the build queue" : "Stop building: the video stays as it was"}">Cancel</button>` : ""}</span></div>
     <div class="cp-bar ${p.state}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(p.percent || 0)}"><i style="width:${Math.max(2, Math.min(100, p.percent || 0))}%"></i></div>
-    <div class="${p.state === "failed" ? "err" : "muted"} cp-now" style="font-size:12px;margin-top:6px">${esc(p.error || p.now || "")}${all ? ` · ${doneN} of ${all} steps done` : ""}</div>
-    ${p.warning ? `<div class="err cp-warn" style="font-size:12px;margin-top:4px">⚠ ${esc(p.warning)}</div>` : ""}
+    <div class="${p.state === "failed" ? "err" : "muted"} cp-now" style="font-size:var(--size-small);margin-top:6px">${esc(p.error || p.now || "")}${all ? ` · ${doneN} of ${all} steps done` : ""}</div>
+    ${p.warning ? `<div class="err cp-warn" style="font-size:var(--size-small);margin-top:4px">⚠ ${esc(p.warning)}</div>` : ""}
     ${steps.length ? `<details class="cp-details" ${COMPILE.open ? "open" : ""}><summary>Details</summary><ol class="cp-steps">${steps.map((x) => `<li class="cp-${esc(x.state.replace(" ", "-"))}"><span class="cp-ic">${icon[x.state] || "○"}</span><span><b>${esc(x.label)}</b>${x.detail ? `<span class="muted"> · ${esc(x.state === "left out" ? x.detail : x.state === "done" ? "done" : x.detail)}</span>` : ""}</span></li>`).join("")}</ol></details>` : ""}</div>`;
 }
 // (code review 2026-12-08 #46) Details open or shut is remembered however the box was drawn (every step draws it again)
@@ -228,12 +228,12 @@ async function buildsPoll() {
 function buildsList() {
   const title = (id) => reelOf(id)?.title || id, proj = (id) => reelOf(id)?.project;
   return `<div class="bq-list">${BUILDS.jobs.length ? BUILDS.jobs.map((j) => { const scene = j.kind === "scene"; return `<div class="bq-job"><span class="badge ${j.state === "building" ? "ready" : "waiting"}">${j.state === "building" ? `${scene ? "making" : "building"} ${Math.round(j.percent || 0)}%` : `${ordinal(j.position)} in line`}</span>
-      <a href="/${esc(proj(j.video) || "")}/${esc(j.video)}" class="grow">${esc(title(j.video))}${scene ? ` · 🎞 ${esc(j.scene || "a scene")}` : ""}</a>${j.state === "building" && j.now ? `<span class="muted" style="font-size:12px">${esc(j.now)}</span>` : ""}
+      <a href="/${esc(proj(j.video) || "")}/${esc(j.video)}" class="grow">${esc(title(j.video))}${scene ? ` · 🎞 ${esc(j.scene || "a scene")}` : ""}</a>${j.state === "building" && j.now ? `<span class="muted" style="font-size:var(--size-small)">${esc(j.now)}</span>` : ""}
       ${`<button type="button" class="ghost small bq-cancel" data-bq="${esc(scene ? `${j.video}--${j.clip}` : j.video)}">Cancel</button>`}</div>`; }).join("") : `<div class="muted">Nothing is building.</div>`}</div>`;
 }
 $("#btn-builds").addEventListener("click", () => {
-  modal(`<h2>Build queue</h2><div class="muted" style="font-size:12px">One video, or one scene made on this Mac, at a time: videos in the order asked, scenes ahead of waiting videos; you can keep working meanwhile. Cancel takes one out of line, or stops the one building (its video stays as it was).</div>
-    ${buildsList()}<div class="row" style="margin-top:12px;justify-content:flex-end"><button value="cancel" formnovalidate>Close</button></div>`, () => {});
+  modal(`<h2>Build queue</h2><div class="muted" style="font-size:var(--size-small)">One video, or one scene made on this Mac, at a time: videos in the order asked, scenes ahead of waiting videos; you can keep working meanwhile. Cancel takes one out of line, or stops the one building (its video stays as it was).</div>
+    ${buildsList()}<div class="row window-buttons"><button value="cancel" formnovalidate>Close</button></div>`, () => {});
   $("#modal-body").dataset.nodirty = "1";
   $("#modal-body").addEventListener("click", async (e) => { const c = e.target.closest(".bq-cancel"); if (!c) return; c.disabled = true; await call("DELETE", `builds/${c.dataset.bq}`).catch(() => null); buildsPoll(); });
 });

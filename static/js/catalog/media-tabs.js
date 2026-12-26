@@ -28,12 +28,12 @@ function wireMTabs(m, redraw) {
 function mTabDialog(m, t, redraw) {
   const tabs = S[MTAB[m].key] || [], path = `${m}/tabs`;
   const after = (d, pick) => { S[MTAB[m].key] = d.tabs; prefs[MTAB[m].pref] = pick; savePrefs(); delete PG[MTAB[m].pg]; redraw(); };
-  modal(`<h2>${t ? `Tab “${esc(t.name)}”` : "A new tab"}</h2><div class="muted" style="font-size:13px">It shows all your ${MTAB[m].word} that match: a filter on top of All ${MTAB[m].word}, kept as a tab.</div>
+  modal(`<h2>${t ? `Tab “${esc(t.name)}”` : "A new tab"}</h2><div class="muted" style="font-size:var(--size-note)">It shows all your ${MTAB[m].word} that match: a filter on top of All ${MTAB[m].word}, kept as a tab.</div>
     <label>Name</label><input name="name" maxlength="40" required value="${esc(t?.name || "")}" placeholder="e.g. ${m === "audio" ? "Calm music, Whooshes" : m === "videos" ? "Space, Clouds" : "Characters, Space, Rigged"}">
     <label>Tags</label>${tagEditor("tags", (t?.tags || []).join(", "))}
     <label class="check" style="margin-top:6px"><input type="checkbox" name="any" ${t?.any ? "checked" : ""}> Any of these tags (not all of them)</label>
     <label>Words <span class="muted" style="font-weight:400">in its name, description, aliases or source</span></label><input name="q" maxlength="100" value="${esc(t?.q || "")}">
-    ${MTAB[m].kinds.length ? `<label>Kind</label><select name="kind">${[["", "Any"], ...MTAB[m].kinds].map(([k, l]) => `<option value="${k}" ${(t?.kind || "") === k ? "selected" : ""}>${l}</option>`).join("")}</select>` : ""}
+    ${MTAB[m].kinds.length ? `<label>Kind</label><select name="kind">${optionList([["", "Any"], ...MTAB[m].kinds], t?.kind || "")}</select>` : ""}
     <div class="row between" style="margin-top:16px">${t ? `<button type="button" class="ghost danger it-del">Remove the tab</button>` : "<span></span>"}<span class="row" style="gap:8px"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save" data-save>Save</button></span></div>`,
   async (fd) => {
     const x = { ...(t ? { id: t.id } : {}), name: String(fd.get("name") || "").trim(), tags: String(fd.get("tags") || "").split(",").map((g) => g.trim().toLowerCase()).filter(Boolean),

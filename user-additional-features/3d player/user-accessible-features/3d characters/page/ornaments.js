@@ -53,15 +53,15 @@ function c3oHtml(spec, state) {
     const image = (S.images || []).find((x) => x.id === o.prop && x.model);
     const slider = ([k, label, lo, hi, step]) => { const v = o[k] ?? (k === "size" ? 1 : 0); return `<div class="c3-sl"><label>${label}</label><input type="range" data-o="${k}" aria-label="${label}" min="${lo}" max="${hi}" step="${step}" value="${v}"><output>${+(+v).toFixed(2)}</output></div>`; };
     return `<details class="c3o-item" data-i="${i}" ${state.open.has(o) ? "open" : ""}><summary>${image ? thumb(image) : ""}<b>${esc(o.name || "Prop")}</b><span class="muted">${esc(c3oWhere(o))}${image ? "" : " · its prop was deleted"}</span></summary>
-      ${image ? "" : `<div class="muted" style="font-size:12px;margin:4px 0">The character is saved without it. Restore the prop from Recently deleted, or remove this.</div>`}
+      ${image ? "" : `<div class="muted" style="font-size:var(--size-small);margin:4px 0">The character is saved without it. Restore the prop from Recently deleted, or remove this.</div>`}
       <div class="c3-picks" style="margin:6px 0">
-        <label class="c3-pick"><span>Where</span><select class="c3o-at">${C3O_POINTS.map(([k, l]) => `<option value="${k}" ${o.at === k ? "selected" : ""}>${l}</option>`).join("")}</select></label>
+        <label class="c3-pick"><span>Where</span><select class="c3o-at">${optionList(C3O_POINTS, o.at)}</select></label>
         ${C3O_SIDED.includes(o.at) ? `<label class="c3-pick"><span>Which side</span><select class="c3o-side"><option value="l" ${o.side === "l" ? "selected" : ""}>Left of the screen</option><option value="r" ${o.side !== "l" ? "selected" : ""}>Right of the screen</option></select></label>` : ""}
       </div>
       ${C3O_SLIDERS.map(slider).join("")}
       <div class="row" style="gap:6px;margin:6px 0"><button type="button" class="ghost small c3o-reset">Back to the usual place</button><button type="button" class="ghost small c3o-remove">Remove</button></div></details>`;
   };
-  return `<div class="muted" style="font-size:12px;margin-bottom:8px">Put your saved 3D props on this character. They move with the body in every video. If you change a prop later, open the character and save it again.</div>
+  return `<div class="muted" style="font-size:var(--size-small);margin-bottom:8px">Put your saved 3D props on this character. They move with the body in every video. If you change a prop later, open the character and save it again.</div>
     <button type="button" class="small c3o-add" aria-expanded="${!!state.picking}">＋ Add ornament</button>${picker}
     <div class="c3o-list">${list.map(item).join("") || `<div class="muted" style="margin-top:10px">Nothing worn yet.</div>`}</div>`;
 }

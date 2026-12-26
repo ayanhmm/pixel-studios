@@ -20,7 +20,7 @@ async function coverOpen(r, k = 0, host = null) {   // host: drawn in that box (
   const fitDef = was?.scene?.fit || ((r.format || r.final_format) === "landscape" ? "fill" : "whole");
   const at0 = was?.scene?.at ?? (scenes[sceneK]?.dur || 4) * 0.6;
   const html = `<h2>Cover maker</h2>
-    <div class="muted" style="font-size:13px">A cover for “${esc(r.title)}” from its frames, its characters and its title, laid out by a cover template. The design is kept with the video.</div>
+    <div class="muted" style="font-size:var(--size-note)">A cover for “${esc(r.title)}” from its frames, its characters and its title, laid out by a cover template. The design is kept with the video.</div>
     <div class="cvm-toprow cvm-covers"><span class="cvm-lbl">Cover</span><select class="cvm-cover-pick" aria-label="Which cover of this video" style="width:auto">${[r.cover ? "Main cover" : "Main cover", ...extra.map((x) => x.name)].map((n, i) => `<option value="${i}" ${i === k ? "selected" : ""}>${esc(short(n, 30))}</option>`).join("")}</select>
       <button type="button" class="ghost small cvm-cover-add" ${extra.length >= 10 ? "disabled" : ""} data-tip="Another cover of this video (a copy of this one to change: another size, another look)">＋ Add a cover</button>
       <button type="button" class="ghost small cvm-cover-name" ${k ? "" : "hidden"} data-tip="Rename this cover">✎ Rename</button><button type="button" class="ghost small cvm-cover-del" ${k ? "" : "hidden"} data-tip="Take this cover off the video">🗑 Remove</button></div>
@@ -37,10 +37,10 @@ ${field("Title", `<input class="cvm-title" maxlength="120" value="${esc(was?.tit
       <div class="cvm-scenebox cvm-sec" hidden><h3>Scene</h3>
         ${field("Scene", `<select class="cvm-scene">${scenes.map((x, k) => `<option value="${k}" ${k === sceneK ? "selected" : ""}>${esc(short(x.label, 40))}</option>`).join("")}</select>`)}
         ${field("Fit", `<select class="cvm-fit"><option value="whole" ${fitDef === "whole" ? "selected" : ""}>The whole scene, sides blurred</option><option value="fill" ${fitDef === "fill" ? "selected" : ""}>Fill the cover (cut to fit)</option></select>`)}
-        ${field("Moment", `<span class="row" style="gap:6px"><input type="range" class="cvm-st" min="0" max="${scenes[sceneK]?.dur || 4}" step="0.1" value="${Number(at0).toFixed(1)}" style="flex:1"><span class="muted cvm-stv" style="font-size:12px"></span></span>`)}
-        <div class="muted" style="font-size:12px;margin:2px 0 6px">The title's place comes from the cover layout picked last; its colours and size are below.</div></div>
+        ${field("Moment", `<span class="row" style="gap:6px"><input type="range" class="cvm-st" min="0" max="${scenes[sceneK]?.dur || 4}" step="0.1" value="${Number(at0).toFixed(1)}" style="flex:1"><span class="muted cvm-stv" style="font-size:var(--size-small)"></span></span>`)}
+        <div class="muted" style="font-size:var(--size-small);margin:2px 0 6px">The title's place comes from the cover layout picked last; its colours and size are below.</div></div>
         <div class="cvm-lay cvm-sec"><h3>Background</h3>
-      ${dur ? field("Frame", `<span class="row" style="gap:6px"><input type="range" class="cvm-t" min="0" max="${dur}" step="0.1" value="${Math.min(was?.frame ?? Math.min(1, dur / 3), dur).toFixed(1)}" style="flex:1"><span class="muted cvm-tv" style="font-size:12px"></span></span>`) : `<div class="muted" style="font-size:12px;margin:6px 0">No finished video yet: the background is a scene's place.</div>`}
+      ${dur ? field("Frame", `<span class="row" style="gap:6px"><input type="range" class="cvm-t" min="0" max="${dur}" step="0.1" value="${Math.min(was?.frame ?? Math.min(1, dur / 3), dur).toFixed(1)}" style="flex:1"><span class="muted cvm-tv" style="font-size:var(--size-small)"></span></span>`) : `<div class="muted" style="font-size:var(--size-small);margin:6px 0">No finished video yet: the background is a scene's place.</div>`}
       ${pics.places.length > 1 ? field("Place", `<select class="cvm-place">${pics.places.map((p) => `<option value="${esc(p.id)}" ${p.id === was?.place ? "selected" : ""}>${esc(short(p.name, 30))}</option>`).join("")}</select>`) : ""}</div>
         <div class="cvm-sec"><h3>Look</h3>${styleBg(st.layout)}</div></div>
     </div><div class="cvm-right">${stageHtml(st.size)}</div></div>
@@ -64,14 +64,14 @@ ${field("Title", `<input class="cvm-title" maxlength="120" value="${esc(was?.tit
     charSel = Math.max(0, Math.min(charSel, n - 1));
     $(".cvm-chars", root).innerHTML = n ? whoSel(n, charSel, (k) => pics.chars.find((p) => p.id === slot(k).pic)?.name || "") + [charSel].map((i) => {
       const c = slot(i), im = c.pic ? picOf(r, c.pic)?.image : null, vs = variantsOf(im), type = charType(i);
-      const note3d = type === "3d" && !(addOn("3d-player") && window.PS3D) ? `<div class="muted" style="font-size:11px">Without the 3D player its poster is shown, not posed.</div>` : "";
+      const note3d = type === "3d" && !(addOn("3d-player") && window.PS3D) ? `<div class="muted" style="font-size:var(--size-tiny)">Without the 3D player its poster is shown, not posed.</div>` : "";
       return charRow(i, field("Picture", `<select class="cvm-chp" data-i="${i}"><option value="">None</option>${pics.chars.map((p) => `<option value="${esc(p.id)}" ${c.pic === p.id ? "selected" : ""}>${esc(short(p.name, 30))}</option>`).join("")}</select>`)
         + (vs.length ? field("Variant", `<select class="cvm-var" data-i="${i}">${vs.map((v) => `<option value="${esc(v.default ? "" : v.id)}" ${(c.variant || "") === (v.default ? "" : v.id) ? "selected" : ""}>${esc(short(v.name, 30))}${v.default ? " (main)" : ""}</option>`).join("")}</select>`) : "")
         + (c.pic ? slotPose(i, type === "3d" && !(addOn("3d-player") && window.PS3D) ? "3d" : type, c.pose || "", note3d) : "")
         + (c.pic ? rotField(i, c.rot) : "")
         + field("Mirrored", `<input type="checkbox" class="cvm-flip" data-i="${i}" ${c.flip ? "checked" : ""}>`));
-    }).join("") : `<div class="muted" style="font-size:12px;margin:6px 0">This template has no characters.</div>`;
-    if (n && !pics.chars.length) $(".cvm-chars", root).insertAdjacentHTML("beforeend", `<div class="muted" style="font-size:12px">The video's scenes have no characters yet.</div>`);
+    }).join("") : `<div class="muted" style="font-size:var(--size-small);margin:6px 0">This template has no characters.</div>`;
+    if (n && !pics.chars.length) $(".cvm-chars", root).insertAdjacentHTML("beforeend", `<div class="muted" style="font-size:var(--size-small)">The video's scenes have no characters yet.</div>`);
   };
   const placeUrl = () => (pics.places.find((p) => p.id === $(".cvm-place", root)?.value) || pics.places[0])?.url;
   const ed = editor(root, {

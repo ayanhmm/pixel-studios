@@ -28,13 +28,13 @@ function bgmSection(r) {
   const b = r.background_music || {}, music = (S.audio || []).filter((a) => (a.kind || "music") === "music");
   return `<details class="pd-sec" id="cmp-bgm"><summary>Background music</summary>
     <div class="bgm" data-nodirty>
-      <div class="muted" style="font-size:12px;margin-top:8px">One track that plays through the whole video, quietly in the background (looped if it's shorter), mixed in when you compile the video.</div>
+      <div class="muted" style="font-size:var(--size-small);margin-top:8px">One track that plays through the whole video, quietly in the background (looped if it's shorter), mixed in when you compile the video.</div>
       <div class="ss-grid" style="margin-top:8px">
         <label>Track</label><span class="row" style="gap:6px"><select class="bgm-id" style="flex:1"><option value="">None</option>${music.map((a) => `<option value="${esc(a.id)}" ${a.id === b.id ? "selected" : ""}>${esc(a.name)} · ${secs(a.duration)} s</option>`).join("")}</select>
           <button type="button" class="ghost small icon-only bgm-play" data-tip="Listen" aria-label="Listen">▶</button></span>
         ${musicFields("bgm", b, { max: 40, step: 1, def: { volume: 12, fade_in: 1, fade_out: 2 } })}
       </div>
-      ${music.length ? "" : `<div class="muted" style="font-size:12px">No music yet: add some in <a href="/library/audios">Catalog → Audios</a> (or find free music with Openverse there).</div>`}
+      ${music.length ? "" : `<div class="muted" style="font-size:var(--size-small)">No music yet: add some in <a href="/library/audios">Catalog → Audios</a> (or find free music with Openverse there).</div>`}
       <div class="row" style="margin-top:10px"><button type="button" class="bgm-save" disabled>Save</button></div>
     </div></details>`;
 }
@@ -66,7 +66,7 @@ function setupTemplate(r, p) {
     <optgroup label="Others">${other ? opt(other) : ""}<option value="__pick">＋ Add custom template…</option></optgroup></select>`;
 }
 // The template pickers' cards: a button to choose it, or (tick) a ticked box for each; the search goes over what they say.
-const tplPickMeta = (t) => `<span class="row" style="gap:4px"><span class="badge ${t.builtin ? "" : "ready"}">${t.builtin ? "built in" : "yours"}</span><span class="muted" style="font-size:11px">Needs: ${esc(needsText(t.needs))}</span></span>`;
+const tplPickMeta = (t) => `<span class="row" style="gap:4px"><span class="badge ${t.builtin ? "" : "ready"}">${t.builtin ? "built in" : "yours"}</span><span class="muted" style="font-size:var(--size-tiny)">Needs: ${esc(needsText(t.needs))}</span></span>`;
 const tplPickCard = (t, ticked = null) => ticked === null
   ? `<button type="button" class="tp-pick" data-tid="${esc(t.id)}"><b>${esc(t.name)}</b><span class="muted">${esc(t.note || "")}</span>
       ${tplPickMeta(t)}</button>`
@@ -85,7 +85,7 @@ function pickTemplate(title) {
 // tick for each). Each chosen one carries a hidden ticked box [attr], so saving reads them as before.
 function tplChosen(attr, ids = [], title = "Templates this project uses") {
   const item = (t) => `<span class="tpl-chip" data-tid="${esc(t.id)}"><input type="checkbox" ${attr} value="${esc(t.id)}" checked hidden>${esc(t.name)}${t.builtin ? "" : ` <span class="muted">(yours)</span>`}<button type="button" class="mini-btn tpl-x" data-tip="Take it off" aria-label="Take ${esc(t.name)} off">✕</button></span>`;
-  return `<div class="tpl-chosen" data-attr="${attr}" data-title="${esc(title)}">${ids.map(tplOf).filter(Boolean).map(item).join("") || `<span class="muted tpl-none" style="font-size:12px">None chosen yet.</span>`}
+  return `<div class="tpl-chosen" data-attr="${attr}" data-title="${esc(title)}">${ids.map(tplOf).filter(Boolean).map(item).join("") || `<span class="muted tpl-none" style="font-size:var(--size-small)">None chosen yet.</span>`}
     <button type="button" class="ghost small tpl-add">＋ Add templates</button></div>`;
 }
 function wireTplChosen(root) {
@@ -104,7 +104,7 @@ function wireTplChosen(root) {
 function pickTemplates(title, ids = []) {
   return pickDialog({ title, items: TPL().templates, text: tplPickText, body: tplPickBody, multi: ids,
     draw: (ok, ctx) => ok.map((t) => tplPickCard(t, ctx.chosen.has(t.id))).join(""),
-    foot: `<div class="row between" style="margin-top:12px"><span class="muted tp-n" style="font-size:12px"></span><span class="row" style="gap:8px"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Done</button></span></div>`,
+    foot: `<div class="row between" style="margin-top:12px"><span class="muted tp-n" style="font-size:var(--size-small)"></span><span class="row" style="gap:8px"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Done</button></span></div>`,
     onChange: (ctx) => { $("#modal-body .tp-n").textContent = `${ctx.chosen.size} chosen`; } });
 }
 // A scene's own parts of its template (one per slot; empty = the template's own).
@@ -120,7 +120,7 @@ function makerPick(attrs, cur, firstLabel) {
   const sites = S.sites.filter((x) => ["video", "clipping", "render"].includes(siteKind(x)));
   const other = String(cur || "").startsWith("site:");
   const makers = RO().makers || [["site", "On the project's video site"], ["render", "Made by the studio from a template"], ["custom", "Custom scene written by Claude"]];
-  return `<span class="maker-pick"><select class="mk-main"><option value="">${esc(firstLabel)}</option>${makers.map(([k, l]) => `<option value="${k}" ${cur === k ? "selected" : ""}>${esc(l)}</option>`).join("")}
+  return `<span class="maker-pick"><select class="mk-main"><option value="">${esc(firstLabel)}</option>${optionList(makers, cur)}
       <option value="other" ${other ? "selected" : ""}>Another video site or model…</option></select>
     <select class="mk-site" ${other ? "" : "hidden"}>${sites.length ? byPlace(sites, (x) => `<option value="site:${esc(x.id)}" ${cur === "site:" + x.id ? "selected" : ""}>${esc(x.name)}</option>`) : `<option value="" disabled selected>No video sites in Connections yet</option>`}</select>
     <input type="hidden" ${attrs} value="${esc(cur || "")}"></span>`;
@@ -140,7 +140,7 @@ function styleFields(own = {}, above = SS_DEFAULTS, aboveName = "the project", p
   const same = (k) => aboveName === null ? (k === "maker" ? "On the project's video site (default)" : "None: decided when it's made") : `Same as ${aboveName} (${ssShow(k, above[k])})`;   // plain text: escaped where it's used (code review 2026-12-08 #46)
   const txt = (k, list, ph) => { const [id, dl] = suggest(list); return `<input data-ss="${k}" list="${id}" maxlength="80" value="${esc(own[k] ?? "")}" placeholder="${aboveName === null ? esc(same(k) + ", or pick or type one") : above[k] ? esc(same(k)) : esc(ph)}">${dl}`; };
   const rows = {
-    language: `<label>Language</label><select data-ss="language"><option value="">${esc(same("language"))}</option>${(RO().languages || []).map(([k, l]) => `<option value="${k}" ${own.language === k ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>`,
+    language: `<label>Language</label><select data-ss="language"><option value="">${esc(same("language"))}</option>${optionList((RO().languages || []), own.language)}</select>`,
     voice: `<label>Voice</label>${txt("voice", [...(RO().voices || []), ...localVoices()], "Pick or type a voice")}`,
     subtitles: `<label>Subtitles</label><select data-ss="subtitles"><option value="">${esc(same("subtitles"))}</option><option value="on" ${own.subtitles === true ? "selected" : ""}>On: the narration is shown as it's spoken</option><option value="off" ${own.subtitles === false ? "selected" : ""}>Off</option></select>`,
     template: `<label>Template</label>${tplSelect('data-ss="template"', own.template, aboveName === null ? "None: decided when it's made" : `Same as ${aboveName} (${ssShow("template", above.template)})`, preferred)}`,
@@ -150,18 +150,18 @@ function styleFields(own = {}, above = SS_DEFAULTS, aboveName = "the project", p
     voice_style: `<label>Voice made</label><select data-ss="voice_style"><option value="">${aboveName === null ? "Plain (default): the narration read in one go" : esc(same("voice_style"))}</option>
       <option value="plain" ${own.voice_style === "plain" ? "selected" : ""}>Plain: the narration read in one go</option>
       <option value="expressive" ${own.voice_style === "expressive" ? "selected" : ""}>Expressive: line by line, with emotions and pauses (new projects start with it)</option></select>`,
-    voice_model: `<label>Voice model</label><select data-ss="voice_model"><option value="">${aboveName === null ? "The first voice model in Connections" : esc(same("voice_model"))}</option>${(S.local_models || []).filter((x) => x.role === "voice").map((x) => `<option value="${esc(x.id)}" ${own.voice_model === x.id ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select>` };
+    voice_model: `<label>Voice model</label><select data-ss="voice_model"><option value="">${aboveName === null ? "The first voice model in Connections" : esc(same("voice_model"))}</option>${optionList((S.local_models || []).filter((x) => x.role === "voice"), own.voice_model)}</select>` };
   rows.voice_volume = `<label>Voice volume ${help("How loud the scenes' voices are in the finished video: 100 % as made, up to 300 %. Sound effects and music keep their own volumes. A limiter stops the loudest moments from clipping.")}</label><span class="row" style="gap:6px"><input type="number" data-ss="voice_volume" min="50" max="300" step="5" value="${esc(own.voice_volume ?? "")}" placeholder="${aboveName === null ? "100" : esc(String(above.voice_volume ?? 100))}" style="width:90px"> %</span>`;
   rows.loudness = `<label>Loudness</label><select data-ss="loudness"><option value="">${aboveName === null ? "As mixed (default)" : esc(same("loudness"))}</option><option value="off" ${own.loudness === "off" ? "selected" : ""}>As mixed</option><option value="normal" ${own.loudness === "normal" ? "selected" : ""}>Levelled (about -16 LUFS, like most reels)</option></select>`;
   rows.video_checks = `<label>Check the video ${help("After each Compile, the studio measures the finished video with no model: how loud it is, the voice against the music, silence, black or still picture, and words cut off, too small or over a face. What it finds is listed only in the video editor's ⚠ Warnings about this video. Off by default.")}</label><select data-ss="video_checks"><option value="">${aboveName === null ? "Off (default)" : esc(same("video_checks"))}</option><option value="off" ${own.video_checks === "off" ? "selected" : ""}>Off</option><option value="on" ${own.video_checks === "on" ? "selected" : ""}>On: check it after each Compile</option></select>`;
   const vsx = ADDONS["voice-studio"], eqHelp = help("The whole finished sound (voices, music, effects) through an equaliser before it's levelled: Voice clarity, Podcast, Remove mud, Under a voice for music, or one of your own. Make and try them in Voice studio → 🎚 Equaliser.");
   rows.equaliser = vsx?.eqOptions
     ? `<label>Equaliser ${eqHelp}</label><select data-ss="equaliser"><option value="" ${own.equaliser ? "" : "selected"}>${aboveName === null ? "Off (default)" : esc(same("equaliser"))}</option>${vsx.eqOptions(own.equaliser ?? null)}</select>`
-    : `<label>Equaliser ${eqHelp}</label><span class="row" style="gap:6px"><input type="hidden" data-ss="equaliser" value="${esc(own.equaliser ?? "")}"><button type="button" class="ghost small ss-eq-need">🎚 ${own.equaliser && own.equaliser !== "off" ? esc(own.equaliser) : "Choose an equaliser"}</button><span class="muted" style="font-size:12px">${own.equaliser && own.equaliser !== "off" ? "kept, not applied: " : ""}the voice studio add-on</span></span>`;
+    : `<label>Equaliser ${eqHelp}</label><span class="row" style="gap:6px"><input type="hidden" data-ss="equaliser" value="${esc(own.equaliser ?? "")}"><button type="button" class="ghost small ss-eq-need">🎚 ${own.equaliser && own.equaliser !== "off" ? esc(own.equaliser) : "Choose an equaliser"}</button><span class="muted" style="font-size:var(--size-small)">${own.equaliser && own.equaliser !== "off" ? "kept, not applied: " : ""}the voice studio add-on</span></span>`;
   const duckHelp = help("Auto-ducking: while a voice speaks, the music (music tracks and background music) drops under it by itself, and comes back up in the pauses. Sound effects and the clips' own sound stay as they are. Done in the sound mix of each Compile, by the voice studio add-on.");
   rows.auto_ducking = vsx
     ? `<label>Auto-ducking ${duckHelp}</label><select data-ss="auto_ducking"><option value="">${aboveName === null ? "Off (default)" : esc(same("auto_ducking"))}</option><option value="off" ${own.auto_ducking === "off" ? "selected" : ""}>Off: the music stays as mixed</option><option value="on" ${own.auto_ducking === "on" ? "selected" : ""}>On: the music drops under the voice</option></select>`
-    : `<label>Auto-ducking ${duckHelp}</label><span class="row" style="gap:6px"><input type="hidden" data-ss="auto_ducking" value="${esc(own.auto_ducking ?? "")}"><button type="button" class="ghost small ss-eq-need">🔉 ${own.auto_ducking === "on" ? "On" : "Turn on auto-ducking"}</button><span class="muted" style="font-size:12px">${own.auto_ducking === "on" ? "kept, not applied: " : ""}the voice studio add-on</span></span>`;
+    : `<label>Auto-ducking ${duckHelp}</label><span class="row" style="gap:6px"><input type="hidden" data-ss="auto_ducking" value="${esc(own.auto_ducking ?? "")}"><button type="button" class="ghost small ss-eq-need">🔉 ${own.auto_ducking === "on" ? "On" : "Turn on auto-ducking"}</button><span class="muted" style="font-size:var(--size-small)">${own.auto_ducking === "on" ? "kept, not applied: " : ""}the voice studio add-on</span></span>`;
   if (grouped) return rows;   // the caller puts them in its own sections (a video's Setup tab)
   return `<div class="ss-grid">${SS_KEYS.map((k) => rows[k]).join("")}</div>`;
 }
@@ -179,14 +179,14 @@ function sceneFields(c = {}, above = SS_DEFAULTS, preferred = [], hosted = false
     <label>Narration</label><textarea data-sc="narration" rows="3" maxlength="3000" placeholder="The words spoken in this scene (Hindi in Devanagari, English in English letters)">${esc(c.narration || "")}</textarea>
     <label>On-screen text</label><input data-sc="on_screen_text" maxlength="300" value="${esc(c.on_screen_text || "")}" placeholder="Big words or a caption to show, if any">
     <label>Camera</label><input data-sc="camera" list="${id}" maxlength="80" value="${esc(c.camera || "")}" placeholder="${above.camera ? esc(`Same as the video (${above.camera})`) : "e.g. slow push-in"}">${dl}
-    <label>Length</label><span class="row" style="gap:6px"><input data-sc="length" type="number" min="0.5" max="600" step="0.5" value="${c.length ?? ""}" style="width:90px" placeholder="auto"><span class="muted" style="font-size:12px">seconds (empty = as long as the narration)</span></span>
+    <label>Length</label><span class="row" style="gap:6px"><input data-sc="length" type="number" min="0.5" max="600" step="0.5" value="${c.length ?? ""}" style="width:90px" placeholder="auto"><span class="muted" style="font-size:var(--size-small)">seconds (empty = as long as the narration)</span></span>
     <label>Made</label>${makerPick('data-sc="maker"', c.maker, `Same as the video (${makerName(above.maker)})`)}
     <label>Template ${help(sceneTweaked(c) ? "“Custom template” means this scene changed its template for itself (🧩 Template editor, under the video): the template stays as it is, and the menu still picks the template it starts from. ＋ saves this scene's version as a template of its own (a name, a description, tags) to use again. Only this video's and its project's templates are listed: add more in this video's Setup → Templates, or the project's page → Default settings → Templates." : "Only this video's and its project's templates are listed. For more here, add them first: this video's Setup → Templates, or the project's page → Default settings → Templates.")}${sceneTweaked(c) ? ` <button type="button" class="mini-btn sc-tpl-save" data-tip="Save this scene's version as a template of its own" aria-label="Save as a template">＋</button>` : ""}</label>${tplSelect('data-sc="template"', c.template, `${sceneTweaked(c) ? "Custom template: " : ""}Same as the video (${ssShow("template", above.template)})`, preferred, true, sceneTweaked(c) ? "Custom template: " : "")}
   </div>
   ${c.camera_note ? `<div class="tp-check">⚠ ${esc(c.camera_note)}</div>` : ""}
   ${(c.template_check || []).length ? `<div class="tp-check">⚠ ${esc(tplOf(c.template_effective)?.name || "The template")}: ${c.template_check.map(esc).join("; ")}</div>` : c.template_effective ? `<div class="tp-ok">✓ It has what “${esc(tplOf(c.template_effective)?.name || "")}” needs.</div>` : ""}
   <div class="row sc-tpl-row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button type="button" class="sc-tpl-ed" hidden tabindex="-1" aria-hidden="true">Template editor</button>
-    ${Object.keys({ ...(c.overrides || {}), ...(c.template_settings || {}) }).length || c.cast || c.sfx || c.elements || c.images?.layers || sceneTweaked(c) ? `<span class="muted" style="font-size:12px">Changed here: ${esc([...new Set([...Object.keys(c.overrides || {}), ...Object.keys(c.template_settings || {})])].map(kindName).concat(c.cast ? ["Cast"] : [], c.images?.layers ? ["Layers"] : [], c.sfx ? ["SFX"] : [], c.elements ? ["BG elements"] : [], c.bg?.motion != null && !c.bg?.video && !c.bg?.same ? ["Motion on top"] : []).join(", "))}</span>` : ""}</div>`;
+    ${Object.keys({ ...(c.overrides || {}), ...(c.template_settings || {}) }).length || c.cast || c.sfx || c.elements || c.images?.layers || sceneTweaked(c) ? `<span class="muted" style="font-size:var(--size-small)">Changed here: ${esc([...new Set([...Object.keys(c.overrides || {}), ...Object.keys(c.template_settings || {})])].map(kindName).concat(c.cast ? ["Cast"] : [], c.images?.layers ? ["Layers"] : [], c.sfx ? ["SFX"] : [], c.elements ? ["BG elements"] : [], c.bg?.motion != null && !c.bg?.video && !c.bg?.same ? ["Motion on top"] : []).join(", "))}</span>` : ""}</div>`;
 }
 // (2026-12-02) A scene's cast: its own (characters and things changed for it) or its template's; either way with the
 // template's places for the big text and the captions (cast.layers), the scene's own winning. A scene with its own cast

@@ -13,6 +13,6 @@
 .xb-item > summary { display: flex; align-items: center; gap: 8px; }
 .xb-sum { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 8px; }
 .xb-sum b { white-space: nowrap; }
-.xb-sum .muted { font-size: 12px; font-weight: 400; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.xb-sum .muted { font-size: var(--size-small); font-weight: 400; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .xb-inline-side .xb-stage { max-width: 220px; margin-top: 6px; }
 .xb-saved:not(.err) { color: var(--ok); }

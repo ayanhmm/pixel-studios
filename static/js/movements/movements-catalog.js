@@ -19,7 +19,7 @@ const KEY_EASE_NAMES = [["in-out", "smooth"], ["linear", "steady"], ["in", "spee
 const keyAngle = (k, f, label, ro, cls = "") => `<label class="${cls}">${label} <input type="number" class="mk-${f}" min="-360" max="360" step="5" value="${k[f] ?? 0}" ${ro ? "disabled" : ""}>°</label>`;
 const keyRow = (k, ro) => `<div class="mf-key"><label>at <input type="number" class="mk-at" min="0" max="1" step="0.05" value="${k.at ?? 0}" ${ro ? "disabled" : ""}></label>${keyAngle(k, "deg", "turn", ro)}${keyAngle(k, "swing", "swing", ro, "mk-3d")}${keyAngle(k, "twist", "twist", ro, "mk-3d")}
     <label>x <input type="number" class="mk-x" min="-100" max="100" step="1" value="${k.x ?? 0}" ${ro ? "disabled" : ""}>%</label><label>y <input type="number" class="mk-y" min="-100" max="100" step="1" value="${k.y ?? 0}" ${ro ? "disabled" : ""}>%</label>
-    <select class="mk-ease" ${ro ? "disabled" : ""} title="How it goes on to the next key">${KEY_EASE_NAMES.map(([v, l]) => `<option value="${v}" ${(k.ease || "in-out") === v ? "selected" : ""}>${l}</option>`).join("")}</select>${ro ? "" : `<button type="button" class="mini-btn mk-del" aria-label="Take this key off">✕</button>`}</div>`;
+    <select class="mk-ease" ${ro ? "disabled" : ""} title="How it goes on to the next key">${optionList(KEY_EASE_NAMES, k.ease || "in-out")}</select>${ro ? "" : `<button type="button" class="mini-btn mk-del" aria-label="Take this key off">✕</button>`}</div>`;
 const MOVE_WHEN = [["always", "Always"], ["talking", "While talking"], ["still", "When not talking"]];
 const COMMON_PARTS = ["head", "eyes", "brows", "mouth", "eye-l", "eye-r", "mouth-open", "mouth-closed", "arm-l", "arm-r", "forearm-l", "forearm-r", "leg-l", "leg-r", "shin-l", "shin-r", "hand-l", "hand-r", "foot-l", "foot-r", "body", "fingers-l", "fingers-r", "index-l", "index-r", "thumb-l", "thumb-r", "toes-l", "toes-r", "held", "held-l", "whole", "tail", "wing-l", "wing-r", "ear-l", "ear-r", "fin", "petals", "leaves", "spin", "glow", "flame"];
 // What a built-in action needs, and which picture setting it is.
@@ -45,14 +45,14 @@ function movementForm(m = {}, ro = false) {
     <label>Name</label><input class="mf-name" maxlength="40" value="${esc(m.name || "")}" placeholder="e.g. Happy bounce" ${d}>
     <label>Description <span class="muted" style="font-weight:400">what it looks like and when to use it (agents read it)</span></label><textarea class="mf-desc" rows="2" maxlength="300" ${d}>${esc(m.description || "")}</textarea>
     <label>Tags</label>${ro ? `<div>${(m.tags || []).map((t) => `<span class="tag-chip small">${esc(t)}</span>`).join(" ") || `<span class="muted">none</span>`}</div>` : tagEditor("mf_tags", (m.tags || []).join(", "))}
-    <label>When</label><select class="mf-when" ${d}>${MOVE_WHEN.map(([k, l]) => `<option value="${k}" ${(m.when || "always") === k ? "selected" : ""}>${l}</option>`).join("")}</select>
+    <label>When</label><select class="mf-when" ${d}>${optionList(MOVE_WHEN, m.when || "always")}</select>
     <label>Plays ${help("Over and over: it loops for as long as it plays (all through the scene, while talking, while coming in…). Once: each step plays one cycle from when it starts, then the part is back at rest (a strike, a bow). To play it at a chosen moment, use a template cast member's ⚡ Actions.")}</label><select class="mf-once" ${d}><option value="" ${m.once ? "" : "selected"}>Over and over</option><option value="1" ${m.once ? "selected" : ""}>Once</option></select>
-    <div class="row between" style="margin-top:10px"><b style="font-size:13px">Steps</b><span class="muted" style="font-size:12px">each moves one part; several make a complex movement, and a part can have two (swing and pulse)</span></div>
+    <div class="row between" style="margin-top:10px"><b style="font-size:var(--size-note)">Steps</b><span class="muted" style="font-size:var(--size-small)">each moves one part; several make a complex movement, and a part can have two (swing and pulse)</span></div>
     <div class="mf-steps">${steps.map(step).join("")}</div>${ro ? "" : `<button type="button" class="ghost small mf-add" style="margin-top:6px">＋ A step</button>`}</div>`;
 }
 // Steps on their own: a picture's own way of a movement (its override), or a movement's way for a kind of picture.
 const stepRow = (x, ro = false) => `<div class="mf-step"><input class="mf-sname" maxlength="40" value="${esc(x.name || "")}" placeholder="Its name (optional), e.g. wind up" aria-label="Step name" ${ro ? "disabled" : ""}><input class="mf-part" maxlength="31" value="${esc(x.part || "")}" placeholder="part, e.g. head" aria-label="Part" ${ro ? "disabled" : ""}>
-    <select class="mf-kind" aria-label="Move" ${ro ? "disabled" : ""}>${Object.entries(MOVE_KIND_NAMES).map(([k, l]) => `<option value="${k}" ${x.kind === k ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>
+    <select class="mf-kind" aria-label="Move" ${ro ? "disabled" : ""}>${optionList(Object.entries(MOVE_KIND_NAMES), x.kind)}</select>
     <label class="mo-n">Amount <input type="number" class="mf-amount" min="0" max="3" step="0.1" value="${x.amount ?? 1}" ${ro ? "disabled" : ""}></label><label class="mo-n">Speed <input type="number" class="mf-speed" min="0.25" max="4" step="0.25" value="${x.speed ?? 1}" ${ro ? "disabled" : ""}></label>
     <label class="check mo-n" data-tip="The other way round (for the second of a pair: the right wing of two)"><input type="checkbox" class="mf-mirror" ${x.mirror ? "checked" : ""} ${ro ? "disabled" : ""}> Mirror</label>${ro ? "" : `<button type="button" class="ghost small icon-only mf-del" aria-label="Remove this step" data-tip="Remove this step">✕</button>`}
     <div class="mf-more"><label class="mo-n" title="How far behind in its cycle (0.25: a quarter, like a knee behind its thigh)">Phase <input type="number" class="mf-phase" min="0" max="0.95" step="0.05" value="${x.phase ?? 0}" ${ro ? "disabled" : ""}></label>
@@ -64,14 +64,14 @@ const stepRow = (x, ro = false) => `<div class="mf-step"><input class="mf-sname"
     <div class="mf-keysbox" ${x.kind === "keys" ? "" : "hidden"}><div class="row" style="gap:6px;flex-wrap:wrap;align-items:center"><label class="mo-n">One cycle <input type="number" class="mf-dur" min="0.1" max="20" step="0.1" value="${x.duration ?? 1.2}" ${ro ? "disabled" : ""}> s</label>
         ${ro ? "" : `<select class="mf-preset" style="width:auto"><option value="">Start from…</option>${Object.entries(KEY_PRESETS).map(([k, [l]]) => `<option value="${k}">${esc(l)}</option>`).join("")}</select>`}
         ${help("Your own beats: each key says where the part is (turned some degrees, moved across x and down y in % of its own size) at a point of its cycle (at 0 to 1), and how it gets to the next. A strike: hold, wind back slowly, hit fast, settle. Part “whole” moves the whole picture (a dip on each step). Amount scales the keys.")}</div>
-      <div class="mk-3d muted" style="font-size:12px;margin:4px 0">3D: <b>turn</b> tilts it sideways, in the screen's plane (on “body” it turns the whole character round: 90 faces right); <b>swing</b> bends it forward and back (minus: an arm or leg comes towards you; plus: the spine or head leans towards you); <b>twist</b> rotates it about its own length (head: looks left or right). <b>x</b> and <b>y</b> move only “body” and “whole”.</div>
+      <div class="mk-3d muted" style="font-size:var(--size-small);margin:4px 0">3D: <b>turn</b> tilts it sideways, in the screen's plane (on “body” it turns the whole character round: 90 faces right); <b>swing</b> bends it forward and back (minus: an arm or leg comes towards you; plus: the spine or head leans towards you); <b>twist</b> rotates it about its own length (head: looks left or right). <b>x</b> and <b>y</b> move only “body” and “whole”.</div>
       <div class="mf-keys">${(x.keys?.length ? x.keys : [{ at: 0 }, { at: 0.5, deg: 30 }, { at: 1 }]).map((k) => keyRow(k, ro)).join("")}</div>${ro ? "" : `<button type="button" class="ghost small mk-add">＋ A key</button>`}</div></div>`;
 // (2026-12-09, owner: "rotate a charater slowly around some axis") a whole character's spin or keys step: which way it turns,
 // once round, or turn to an angle and hold
 const TURN_AXES = [["", "As before"], ["round", "Round (about its own up line)"], ["forward", "Forward / back (3D only)"], ["sideways", "Sideways (over to a side)"]];
 const turnFits = (part, kind) => (part === "whole" || part === "body") && (kind === "spin" || kind === "keys");
 const turnBox = (x, ro = false) => `<div class="mf-turnbox row" style="gap:6px;flex-wrap:wrap;align-items:center" ${turnFits(x.part, x.kind) ? "" : "hidden"}>
-      <label class="mo-n">Axis <select class="mf-axis" style="width:auto" ${ro ? "disabled" : ""}>${TURN_AXES.map(([k, l]) => `<option value="${k}" ${(x.axis || "") === k ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></label>
+      <label class="mo-n">Axis <select class="mf-axis" style="width:auto" ${ro ? "disabled" : ""}>${optionList(TURN_AXES, x.axis || "")}</select></label>
       <label class="check mo-n mf-oncebox" ${x.kind === "spin" ? "" : "hidden"}><input type="checkbox" class="mf-once" ${x.once ? "checked" : ""} ${ro ? "disabled" : ""}> Once round (360°), then stays</label>
       <label class="check mo-n mf-holdbox" ${x.kind === "keys" ? "" : "hidden"}><input type="checkbox" class="mf-hold" ${x.hold ? "checked" : ""} ${ro ? "disabled" : ""}> Hold at the last key (turn to an angle and stay)</label>
       ${help("The whole character turns about an axis. Round: a 3D character turns round (90 faces right); a drawn one does a coin turn (squashed to its edge, then mirrored), showing its variants named “Side…” and “Back…” at the quarter turns when it has them. Forward / back: it tips towards you or away (3D only). Sideways: it tips over to a side (a drawn picture's plain turn). Keys: turn sets the angle; slow it with a long cycle. As before: turn round on body (3D), in the screen's plane on a drawing.")}</div>`;
@@ -135,7 +135,7 @@ const stepLabel = (r, i) => { const n = $(".mf-sname", r)?.value.trim(), part = 
 function syncStepPick(list, pick = null) {
   const rows = [...list.children].filter((x) => x.classList.contains("mf-step"));
   let bar = list.previousElementSibling?.classList.contains("mf-pick-row") ? list.previousElementSibling : null;
-  if (!bar) { bar = document.createElement("div"); bar.className = "row mf-pick-row"; bar.innerHTML = `<label class="mo-n">Step <select class="mf-pick" aria-label="Which step to show"></select></label><span class="muted mf-pick-n" style="font-size:12px"></span>`; list.before(bar); }
+  if (!bar) { bar = document.createElement("div"); bar.className = "row mf-pick-row"; bar.innerHTML = `<label class="mo-n">Step <select class="mf-pick" aria-label="Which step to show"></select></label><span class="muted mf-pick-n" style="font-size:var(--size-small)"></span>`; list.before(bar); }
   const on = Math.max(0, Math.min(rows.length - 1, pick ?? Number(list.dataset.on || 0)));
   list.dataset.on = on;
   $(".mf-pick", bar).innerHTML = rows.map((r, i) => `<option value="${i}" ${i === on ? "selected" : ""}>${esc(stepLabel(r, i))}</option>`).join("");
@@ -187,7 +187,7 @@ async function playMoves(stage, pic, moves, motion = "talk", text = "") {
   const cb = TPL().blocks.find((b) => b.kind === "character" && b.motion === motion) || blockOf("wave-hello");
   tplPreview(stage, { ...soloSlots(cb), layout: "one-centre" }, {}, true, { place: SAMPLE.place, chars: [{ svg, url: "", moves, tags: pic?.tags || [] }], text: text || "Moves", narration: "Hello! This is how I move in a scene, talking for a few seconds." });
 }
-const tryWith = (sel = "talk") => `<select class="mv-with" style="width:auto" aria-label="Play it">${[["talk", "Talking"], ["wave", "Waving hello"], ["walk-in", "Walking in"], ["still", "Standing still"]].map(([k, l]) => `<option value="${k}" ${k === sel ? "selected" : ""}>${l}</option>`).join("")}</select>`;
+const tryWith = (sel = "talk") => `<select class="mv-with" style="width:auto" aria-label="Play it">${optionList([["talk", "Talking"], ["wave", "Waving hello"], ["walk-in", "Walking in"], ["still", "Standing still"]], sel)}</select>`;
 
 // 🔊 Sounds of one movement (on a rigged picture): each plays when the movement starts, each time it repeats (every
 // n-th time), or when it ends, a little after if you like, at its own volume. Scenes time them as they draw it.
@@ -195,12 +195,12 @@ function moveSfxBox(list = []) {
   const auds = sfxAudio(), row = (x, i) => `<div class="sfx-row msx-row" data-i="${i}">
       <div class="sfx-line"><select class="msx-aud" aria-label="Sound">${auds.some((a) => a.id === x.audio) ? "" : `<option value="${esc(x.audio)}" selected>(not in Catalog → Audios)</option>`}${auds.map((a) => `<option value="${esc(a.id)}" ${a.id === x.audio ? "selected" : ""}>${a.kind === "effect" ? "🔊" : a.kind === "voice" ? "🗣" : "🎵"} ${esc(a.name)}</option>`).join("")}</select>
         <button type="button" class="ghost small icon-only msx-play" data-tip="Listen" aria-label="Listen">▶</button><button type="button" class="mini-btn msx-del" aria-label="Take it off" data-tip="Take it off">${ICON.cross}</button></div>
-      <div class="sfx-line"><select class="msx-when" aria-label="When">${MOVE_SFX_WHEN.map(([k, l]) => `<option value="${k}" ${(x.when || "start") === k ? "selected" : ""}>${l}</option>`).join("")}</select></div>
+      <div class="sfx-line"><select class="msx-when" aria-label="When">${optionList(MOVE_SFX_WHEN, x.when || "start")}</select></div>
       <div class="sfx-line sfx-nums">${x.when === "each" ? `<label data-tip="1: every time it repeats; 2: every other time; 3: every third time…">Plays 1 in <input type="number" class="msx-every" min="1" max="20" step="1" value="${x.every ?? 1}"></label>` : ""}
         <label>After <input type="number" class="msx-off" min="-5" max="30" step="0.05" value="${x.offset ?? ""}" placeholder="0"> s</label>
         <label>Volume <input type="number" class="msx-vol" min="0" max="300" step="5" value="${x.volume ?? 100}"> %</label></div></div>`;
   return `<div class="msx-box"><div class="re-pane-h" style="margin-top:12px">🔊 Sounds ${help("Sounds this movement makes in scenes: when it starts, each time it repeats (a footstep on each step, a flap on each wingbeat; every 2nd or 3rd time if that's too many) or when it ends. “After” moves it a little later (or earlier, below 0). A scene plays at most " + MOVE_SFX_SCENE + " of these sounds.")}</div>
-    <div class="sfx-list">${(list || []).map(row).join("") || `<div class="muted" style="font-size:12px">No sounds.</div>`}</div>
+    <div class="sfx-list">${(list || []).map(row).join("") || `<div class="muted" style="font-size:var(--size-small)">No sounds.</div>`}</div>
     ${(list || []).length >= MOVE_SFX_MAX ? "" : `<button type="button" class="ghost small msx-add" ${auds.length ? "" : `disabled data-tip="Add sounds in Catalog → Audios first"`}>＋ A sound</button>`}</div>`;
 }
 const readMoveSfx = (box) => $$(".msx-row", box).map((r) => {

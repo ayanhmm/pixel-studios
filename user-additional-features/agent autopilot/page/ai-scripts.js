@@ -85,8 +85,8 @@ function askAgentDialog() {
       <label style="margin:0 0 0 12px">How many</label><input id="ib-count" type="number" min="1" max="20" value="${esc(prefs.inboxCount || 5)}" style="width:70px">
     </div>
     <textarea id="ib-handoff" rows="6" readonly style="margin-top:8px">${esc(handoffText())}</textarea>
-    <div class="muted" style="font-size:12px;margin-top:6px">Paste it to your agent. When it's done, press ⟳ Refresh on AI Scripts to see its scripts.</div>
-    <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Close</button><button value="save">Copy message</button></div>`,
+    <div class="muted" style="font-size:var(--size-small);margin-top:6px">Paste it to your agent. When it's done, press ⟳ Refresh on AI Scripts to see its scripts.</div>
+    <div class="row window-buttons"><button value="cancel" class="ghost" formnovalidate>Close</button><button value="save">Copy message</button></div>`,
   () => copyToast(handoffText(), "Copied: paste it to your agent"));
   $("#modal-body").dataset.nodirty = "";
   $("#ib-project").onchange = (e) => { prefs.inboxProject = e.target.value; savePrefs(); $("#ib-handoff").value = handoffText(); };
@@ -110,7 +110,7 @@ function openInboxScript(name) {
   const x = (inbox.list || []).find((y) => y.name === name);
   if (!x) return;
   const m = $("#modal");
-  modal(`${inboxCard(x)}<div class="row" style="margin-top:12px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Close</button></div>`, () => {}, { cls: "wide" });
+  modal(`${inboxCard(x)}<div class="row window-buttons"><button value="cancel" class="ghost" formnovalidate>Close</button></div>`, () => {}, { cls: "wide" });
   const card = $("#modal-body [data-script]");
   const again = () => { const top = $("#modal-body").scrollTop; openInboxScript(name); $("#modal-body").scrollTop = top; };
   $$("[data-f]", card).forEach((f) => f.oninput = f.onchange = () => { (inboxDraft[x.name] ||= {})[f.dataset.f] = f.value; });
@@ -193,9 +193,9 @@ function scriptCard(x) {
 }
 function inboxCard(x) {
   const head = `<div class="row between"><h3>${esc(x.title || (x.ok ? "Untitled script" : x.name))}</h3>
-    <span class="muted" style="font-size:12px">${x.by ? `by ${esc(x.by)} · ` : ""}${esc(fmtDate(x.modified))}</span></div>`;
+    <span class="muted" style="font-size:var(--size-small)">${x.by ? `by ${esc(x.by)} · ` : ""}${esc(fmtDate(x.modified))}</span></div>`;
   if (!x.ok) return `<div class="card" data-script="${esc(x.name)}">${head}
-    <div class="err">${esc(x.error)}</div><div class="muted" style="font-size:12px;margin-top:4px">File: <code>${esc(x.name)}</code>. Ask the agent to fix it, or set it aside.</div>
+    <div class="err">${esc(x.error)}</div><div class="muted" style="font-size:var(--size-small);margin-top:4px">File: <code>${esc(x.name)}</code>. Ask the agent to fix it, or set it aside.</div>
     <div class="row" style="margin-top:8px"><span class="grow"></span><button type="button" class="danger small ib-discard">Set aside</button></div></div>`;
   const v = (k) => esc(inboxValue(x, k));
   const pid = inboxValue(x, "project");
@@ -225,22 +225,22 @@ function inboxCard(x) {
         <details class="clip-prompt"><summary>Change a part of the template for this scene${Object.keys(sc.overrides || {}).length ? ` (${Object.keys(sc.overrides).map(kindName).join(", ")})` : ""}</summary>
           ${overrideFields(`data-pov-${n}`, sc.overrides || {}, sc.template || inboxValue(x, "template") || projectOf(pid)?.template || "")}</details>
         <button type="button" class="ghost small ib-rmclip" data-rm="${n}" style="margin-top:6px">Remove this scene</button></details>`).join("")
-      || `<div class="muted" style="font-size:12px">No scenes yet.</div>`}</div>
+      || `<div class="muted" style="font-size:var(--size-small)">No scenes yet.</div>`}</div>
     <button type="button" class="ghost small ib-addclip" style="margin-top:6px">＋ Add scene</button>
-    <details class="d-box"><summary style="cursor:pointer;font-size:12px;margin-top:8px">Characters, places &amp; things (${inboxValue(x, "images").length})</summary>
-      <div class="muted" style="font-size:12px;margin:4px 0">They become the video's images (characters, places and things), with these descriptions; scenes name them. Names the project already has are used from there.</div>
+    <details class="d-box"><summary style="cursor:pointer;font-size:var(--size-small);margin-top:8px">Characters, places &amp; things (${inboxValue(x, "images").length})</summary>
+      <div class="muted" style="font-size:var(--size-small);margin:4px 0">They become the video's images (characters, places and things), with these descriptions; scenes name them. Names the project already has are used from there.</div>
       ${inboxValue(x, "images").map((it, n) => `<div class="row ib-item" style="gap:6px;margin-top:4px"><select data-si="${n}" data-sk="kind" style="width:auto">${["character", "place", "thing"].map((k) => `<option ${k === it.kind ? "selected" : ""}>${k}</option>`).join("")}</select>
         <input data-si="${n}" data-sk="name" maxlength="60" value="${esc(it.name || "")}" placeholder="Name" style="width:160px"><input data-si="${n}" data-sk="notes" maxlength="1000" value="${esc(it.notes || "")}" placeholder="What it looks like" style="flex:1">
         <button type="button" class="mini-btn ib-rmitem" data-rm="${n}" aria-label="Remove">${ICON.cross}</button></div>`).join("")}
       <button type="button" class="ghost small ib-additem" style="margin-top:6px">＋ Add one</button></details>
-    <details class="d-box"><summary style="cursor:pointer;font-size:12px;margin-top:8px">Voice &amp; style${SS_KEYS.some((k) => inboxValue(x, k) != null) ? " (set by the script)" : ""}</summary>
+    <details class="d-box"><summary style="cursor:pointer;font-size:var(--size-small);margin-top:8px">Voice &amp; style${SS_KEYS.some((k) => inboxValue(x, k) != null) ? " (set by the script)" : ""}</summary>
       <div class="ib-style">${styleFields(Object.fromEntries(SS_KEYS.map((k) => [k, inboxValue(x, k)])), projectSS(projectOf(pid)), pid ? "the project" : "the project you pick")}</div></details>
-    <details class="d-box"><summary style="cursor:pointer;font-size:12px;margin-top:8px">Instagram and YouTube text</summary>
+    <details class="d-box"><summary style="cursor:pointer;font-size:var(--size-small);margin-top:8px">Instagram and YouTube text</summary>
       ${!pubThere() ? noPublish() : (pubThere("instagram") ? `<label>Instagram caption</label><textarea data-f="caption" rows="3">${v("caption")}</textarea>` : noPublish("instagram"))
         + (pubThere("youtube") ? `<label>YouTube title (max 100 characters)</label><input data-f="youtube_title" maxlength="100" value="${v("youtube_title")}">
       <label>YouTube description</label><textarea data-f="youtube_description" rows="3">${v("youtube_description")}</textarea>
       <label>YouTube tags, comma-separated</label><input data-f="youtube_tags" value="${v("youtube_tags")}">` : noPublish("youtube"))}
-      <div class="muted" style="font-size:12px;margin-top:4px">Used for every account the project posts to. Empty fields use the project's templates.</div>
+      <div class="muted" style="font-size:var(--size-small);margin-top:4px">Used for every account the project posts to. Empty fields use the project's templates.</div>
     </details>
     <div class="row" style="margin-top:10px">
       <button type="button" class="ib-create" data-stage="making">Create &amp; start making clips</button>
@@ -249,7 +249,7 @@ function inboxCard(x) {
       <span class="grow"></span>
       <button type="button" class="danger small ib-discard">Set aside</button>
     </div>
-    <div class="muted" style="font-size:11px;margin-top:6px">File: <code>${esc(x.name)}</code></div>
+    <div class="muted" style="font-size:var(--size-tiny);margin-top:6px">File: <code>${esc(x.name)}</code></div>
   </div>`;
 }
 

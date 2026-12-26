@@ -64,6 +64,10 @@ The owner builds "based on future expansion in mind" (2026-12-10). So: a **modul
 | Error box with Copy | `static/js/ui/alerts.js` |
 | Pickers | `static/js/dialogs/pickers.js` |
 | Filters and Sort | `static/js/ui/filters-menu.js` |
+| Text sizes, corners, colours | `static/styles/shell/themes-and-basics.css` (names, never numbers) |
+| A drop-down's choices | `optionList` in `static/js/core/dom.js` |
+| Tabs | `tabBar`, `linkTabs` in `static/js/pages/guides.js` |
+| The bar over a list of cards | `static/js/ui/searched-list.js` (a page's list), `workshop-cards.js` (a Workshop Overview) |
 | Contents of cards | `static/js/ui/card-contents.js` |
 | Long lists in pages | `static/js/ui/long-lists.js` |
 | Line icons | `static/js/ui/line-icons.js` |

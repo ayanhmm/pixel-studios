@@ -1,40 +1,40 @@
 /* 🎞 Film editor (2026-12-08): a full-window editor over the studio, like most video editors: the bin, the preview and
    the inspector on top, the tracks along the bottom. */
 html.fe-open { overflow: hidden; }
-.fe { position: fixed; inset: 0; z-index: 900; background: var(--bg); color: var(--text); display: grid; grid-template-rows: auto minmax(200px, 1fr) minmax(190px, 42vh); font-size: 13px; }
+.fe { position: fixed; inset: 0; z-index: 900; background: var(--bg); color: var(--text); display: grid; grid-template-rows: auto minmax(200px, 1fr) minmax(190px, 42vh); font-size: var(--size-note); }
 .fe-loading { grid-row: 1 / -1; align-self: center; justify-self: center; display: grid; gap: 10px; text-align: center; min-width: 320px; }
-.fe-bar { height: 6px; background: var(--panel2); border-radius: 4px; overflow: hidden; }
+.fe-bar { height: 6px; background: var(--panel2); border-radius: var(--round-small); overflow: hidden; }
 .fe-bar i { display: block; height: 100%; background: var(--accent); transition: width .3s; }
 .fe-top { display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-bottom: 1px solid var(--line); background: var(--panel); flex-wrap: wrap; }
 .fe-sym { width: 34px; height: 32px; padding: 0; display: inline-grid; place-items: center; }
 .fe-sym.tog[aria-pressed="true"] { color: var(--accent); }
 .fe-sym.fe-working { opacity: .55; }
-.fe-saved { font-size: 12px; margin-right: 6px; }
+.fe-saved { font-size: var(--size-small); margin-right: 6px; }
 .fe-sep { width: 1px; align-self: stretch; background: var(--line); margin: 0 4px; }
 .fe-mid { display: grid; grid-template-columns: minmax(220px, 280px) 1fr minmax(220px, 280px); min-height: 0; }
 .fe-left, .fe-insp { background: var(--panel); overflow: auto; padding: 8px; min-height: 0; }
 .fe-left { border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
 .fe-left > *, .fe-insp > * { flex: none; }
 .fe-left .fe-ih:not(:first-child) { border-top: 1px solid var(--line); padding-top: 9px; margin-top: 3px; }
-.fe-ih small { font-weight: 400; font-size: 11px; }
+.fe-ih small { font-weight: 400; font-size: var(--size-tiny); }
 .fe-insp { border-left: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
-.fe-left label, .fe-insp label { display: grid; gap: 3px; font-size: 12px; color: var(--muted); }
+.fe-left label, .fe-insp label { display: grid; gap: 3px; font-size: var(--size-small); color: var(--muted); }
 .fe-left label.chk, .fe-insp label.chk { display: flex; gap: 6px; align-items: center; color: var(--text); }
 .fe-left label.chk input, .fe-insp label.chk input { width: auto; }
-.fe-ih { margin: 0; font-size: 14px; overflow: hidden; text-overflow: ellipsis; }
+.fe-ih { margin: 0; font-size: var(--size-body); overflow: hidden; text-overflow: ellipsis; }
 .fe-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .fe-ibtns { gap: 6px; flex-wrap: wrap; }
-.fe-post { border: 1px solid var(--line); border-radius: 8px; padding: 8px; display: grid; gap: 6px; font-size: 12px; }
-.fe-tips { font-size: 12px; }
+.fe-post { border: 1px solid var(--line); border-radius: var(--round-box); padding: 8px; display: grid; gap: 6px; font-size: var(--size-small); }
+.fe-tips { font-size: var(--size-small); }
 .fe-btabs { display: flex; flex-wrap: wrap; gap: 4px; }
 .fe-blist { overflow: auto; overscroll-behavior: contain; flex: 1; display: grid; align-content: start; gap: 2px; }
-.fe-bitem { display: flex; align-items: center; gap: 6px; padding: 5px 6px; border-radius: 6px; cursor: grab; }
+.fe-bitem { display: flex; align-items: center; gap: 6px; padding: 5px 6px; border-radius: var(--round-control); cursor: grab; }
 .fe-bitem:hover { background: var(--panel2); }
 .fe-bname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fe-bring { align-self: start; }
 .fe-view { display: grid; grid-template-rows: 1fr auto; min-height: 0; background: var(--stage); }
 .fe-screen-wrap { display: grid; place-items: center; min-height: 0; padding: 10px; overflow: hidden; }
-.fe-screen { position: relative; height: 100%; max-height: 100%; max-width: 100%; background: #000; overflow: hidden; box-shadow: 0 0 0 1px var(--line); }
+.fe-screen { position: relative; height: 100%; max-height: 100%; max-width: 100%; background: var(--behind-video); overflow: hidden; box-shadow: 0 0 0 1px var(--line); }
 .fe-layer { position: absolute; inset: 0; width: 100%; height: 100%; }
 .fe-transport { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 6px; border-top: 1px solid var(--line); background: var(--panel); }
 .fe-play { min-width: 44px; }
@@ -47,23 +47,23 @@ html.fe-open { overflow: hidden; }
 .fe-head-list { overflow: hidden; }
 .fe-head { display: grid; align-content: center; gap: 2px; padding: 0 6px; border-bottom: 1px solid var(--line); box-sizing: border-box; }
 .fe-head.video { background: color-mix(in srgb, var(--accent) 7%, transparent); }
-.fe-tname { padding: 2px 4px; font-size: 12px; background: transparent; border-color: transparent; }
+.fe-tname { padding: 2px 4px; font-size: var(--size-small); background: transparent; border-color: transparent; }
 .fe-tname:hover, .fe-tname:focus { border-color: var(--line); }
 .fe-tbtns { gap: 2px; }
-.fe-tbtns .tiny { padding: 1px 5px; font-size: 11px; }
+.fe-tbtns .tiny { padding: 1px 5px; font-size: var(--size-tiny); }
 .fe-addtr { display: flex; gap: 4px; padding: 4px; border-top: 1px solid var(--line); }
 .fe-scroll { overflow: auto; position: relative; min-height: 0; }
 .fe-canvas { position: relative; min-height: 100%; }
 .fe-ruler { position: sticky; top: 0; z-index: 5; height: 24px; background: var(--panel2); border-bottom: 1px solid var(--line); cursor: ew-resize; overflow: hidden; }
 .fe-ruler i { position: absolute; bottom: 0; width: 1px; height: 6px; background: var(--muted); }
 .fe-ruler i.big { height: 12px; }
-.fe-ruler i span { position: absolute; left: 3px; bottom: 9px; font-size: 11px; color: var(--muted); white-space: nowrap; font-style: normal; }
+.fe-ruler i span { position: absolute; left: 3px; bottom: 9px; font-size: var(--size-tiny); color: var(--muted); white-space: nowrap; font-style: normal; }
 .fe-lane { position: relative; border-bottom: 1px solid var(--line); box-sizing: border-box; }
 .fe-lane.video { background: color-mix(in srgb, var(--accent) 4%, transparent); }
 .fe-lane.locked { background-image: repeating-linear-gradient(45deg, transparent 0 8px, color-mix(in srgb, var(--muted) 10%, transparent) 8px 9px); }
 .fe-lane.off .fe-item { opacity: .45; }
-.fe-item { position: absolute; top: 3px; bottom: 3px; border-radius: 4px; overflow: hidden; cursor: grab; box-sizing: border-box; border: 1px solid rgba(0,0,0,.35);
-  background: #3d6fb5; color: #fff; user-select: none; touch-action: none; }
+.fe-item { position: absolute; top: 3px; bottom: 3px; border-radius: var(--round-small); overflow: hidden; cursor: grab; box-sizing: border-box; border: 1px solid rgba(0,0,0,.35);
+  background: #3d6fb5; color: var(--over-picture); user-select: none; touch-action: none; }
 .fe-item.scene { background: #3a62a8; }
 .fe-item.video { background: #2f7f86; }
 .fe-item.picture { background: #9a4f8c; }
@@ -72,72 +72,72 @@ html.fe-open { overflow: hidden; }
 .fe-item.music { background: #6b52b0; }
 .fe-item.sound { background: #3f7a6a; }
 .fe-item.clipsound { background: #4a6789; }
-.fe-item.sel { outline: 2px solid #ffd54a; outline-offset: -1px; z-index: 2; }
-.fe-item:focus-visible { box-shadow: inset 0 0 0 2px #fff, inset 0 0 0 4px var(--accent); z-index: 3; }   /* (code review 2026-12-08 #43) the piece the keyboard is on */
+.fe-item.sel { outline: 2px solid var(--fe-picked); outline-offset: -1px; z-index: 2; }
+.fe-item:focus-visible { box-shadow: inset 0 0 0 2px var(--over-picture), inset 0 0 0 4px var(--accent); z-index: 3; }   /* (code review 2026-12-08 #43) the piece the keyboard is on */
 .fe-item.missing { background: repeating-linear-gradient(45deg, #5a2a2a 0 6px, #3a1c1c 6px 12px); }
 .fe-art { position: absolute; top: 0; bottom: 0; left: 0; width: 100%; pointer-events: none; background-size: 100% 100%; opacity: .9; }
 .fe-art.thumb { background-size: auto 100%; background-repeat: repeat-x; opacity: .55; }
-.fe-label { position: absolute; left: 6px; top: 2px; right: 6px; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 2px rgba(0,0,0,.7); pointer-events: none; }
+.fe-label { position: absolute; left: 6px; top: 2px; right: 6px; font-size: var(--size-tiny); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 2px rgba(0,0,0,.7); pointer-events: none; }
 .fe-label small { opacity: .85; }
 .fe-fade { position: absolute; top: 0; height: 100%; pointer-events: none; fill: rgba(0,0,0,.45); }
 .fe-fade.in { left: 0; } .fe-fade.out { right: 0; }
 .fe-h { position: absolute; top: 0; bottom: 0; width: 8px; cursor: ew-resize; z-index: 3; }
 .fe-h.l { left: 0; } .fe-h.r { right: 0; }
 .fe-h:hover, .fe-item.sel .fe-h { background: rgba(255,255,255,.25); }
-.fe-fd { position: absolute; top: 2px; width: 9px; height: 9px; margin-left: -4px; border-radius: 50%; background: #fff; border: 1px solid rgba(0,0,0,.5); cursor: ew-resize; z-index: 4; opacity: 0; }
+.fe-fd { position: absolute; top: 2px; width: 9px; height: 9px; margin-left: -4px; border-radius: 50%; background: var(--over-picture); border: 1px solid rgba(0,0,0,.5); cursor: ew-resize; z-index: 4; opacity: 0; }
 .fe-fd.r { margin: 0 -4px 0 0; }
 .fe-item:hover .fe-fd, .fe-item.sel .fe-fd { opacity: 1; }
 .fe-playhead { position: absolute; top: 0; bottom: 0; width: 0; z-index: 6; pointer-events: none; }
-.fe-playhead i { position: absolute; top: 0; bottom: 0; left: -1px; width: 2px; background: #ff4d4d; }
-.fe-playhead::before { content: ""; position: absolute; top: 0; left: -6px; border: 6px solid transparent; border-top: 8px solid #ff4d4d; }
-.fe-snapline { position: absolute; top: 0; bottom: 0; width: 1px; background: #ffd54a; z-index: 7; pointer-events: none; }
+.fe-playhead i { position: absolute; top: 0; bottom: 0; left: -1px; width: 2px; background: var(--fe-now); }
+.fe-playhead::before { content: ""; position: absolute; top: 0; left: -6px; border: 6px solid transparent; border-top: 8px solid var(--fe-now); }
+.fe-snapline { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--fe-picked); z-index: 7; pointer-events: none; }
 /* (2026-12-24, owner) the right-click menus: short, with a row of symbols, and lines that open a menu beside them */
-.fe-menu { position: fixed; z-index: 1000; width: 232px; box-sizing: border-box; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 5px; box-shadow: 0 8px 24px rgba(0,0,0,.35); display: grid; gap: 1px; margin: 0; inset: auto; overflow: visible; outline: none; font-size: 13px; }
+.fe-menu { position: fixed; z-index: 1000; width: 232px; box-sizing: border-box; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: var(--round-box); padding: 5px; box-shadow: 0 8px 24px rgba(0,0,0,.35); display: grid; gap: 1px; margin: 0; inset: auto; overflow: visible; outline: none; font-size: var(--size-note); }
 /* a menu is as tall as its lines, whatever the browser would do (Safari gave it the window's height and the grid stretched its lines) */
 .fe-menu { height: max-content; min-height: 0; max-height: none; align-content: start; grid-auto-rows: max-content; }
 .fe-menu.fe-sub { width: auto; min-width: 160px; }
 .fe-m-h { font-weight: 600; padding: 4px 8px 5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.fe-menu .fe-m-line { display: flex; align-items: center; gap: 8px; width: 100%; background: transparent; border-color: transparent; color: var(--text); font-weight: 400; text-align: left; padding: 6px 8px; border-radius: 6px; white-space: nowrap; }
+.fe-menu .fe-m-line { display: flex; align-items: center; gap: 8px; width: 100%; background: transparent; border-color: transparent; color: var(--text); font-weight: 400; text-align: left; padding: 6px 8px; border-radius: var(--round-control); white-space: nowrap; }
 .fe-menu .fe-m-line:hover, .fe-menu .fe-m-line[aria-expanded=true] { background: var(--panel2); }
 .fe-m-i { width: 16px; display: inline-grid; place-items: center; color: var(--muted); flex: none; }
 .fe-m-line.on .fe-m-i { color: var(--accent); }
 .fe-m-l { flex: 1; }
-.fe-m-v, .fe-m-go, .fe-menu kbd { color: var(--muted); font-size: 12px; }
+.fe-m-v, .fe-m-go, .fe-menu kbd { color: var(--muted); font-size: var(--size-small); }
 .fe-m-icons { display: flex; gap: 2px; padding: 3px; }
-.fe-menu .fe-m-ic { flex: 1; max-width: 44px; height: 30px; padding: 0; display: grid; place-items: center; border-radius: 6px; }
+.fe-menu .fe-m-ic { flex: 1; max-width: 44px; height: 30px; padding: 0; display: grid; place-items: center; border-radius: var(--round-control); }
 .fe-m-ic[aria-pressed=true] { color: var(--accent); }
 .fe-m-row { padding: 4px 8px; }
-.fe-m-row label { display: grid; grid-template-columns: 16px 50px minmax(0, 1fr) 38px; align-items: center; gap: 8px; font-size: 12px; margin: 0; color: var(--text); }
+.fe-m-row label { display: grid; grid-template-columns: 16px 50px minmax(0, 1fr) 38px; align-items: center; gap: 8px; font-size: var(--size-small); margin: 0; color: var(--text); }
 .fe-m-row label b { text-align: right; font-variant-numeric: tabular-nums; }
 .fe-m-cols { display: grid; grid-template-columns: repeat(5, 22px); gap: 6px; padding: 3px 0; }
 /* (2026-12-24, Safari showed these stretched to the bottom of the window) a pop-up on the top layer starts with the browser's own "stick to all four edges";
    only a rule that names :popover-open reliably undoes it in Safari (as #tip does in left-menu-folders.css) */
 .fe-menu:popover-open, .fe-addbox:popover-open { inset: auto; }
 /* ＋ Add: the scenes, voices, files and Catalog in a pop-up under its button */
-.fe-addbox { position: fixed; z-index: 1000; margin: 0; inset: auto; width: min(500px, calc(100vw - 16px)); height: min(460px, 70vh); box-sizing: border-box; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px; box-shadow: 0 12px 32px rgba(0,0,0,.4); display: flex; flex-direction: column; gap: 8px; font-size: 13px; outline: none; overflow: hidden; }
+.fe-addbox { position: fixed; z-index: 1000; margin: 0; inset: auto; width: min(500px, calc(100vw - 16px)); height: min(460px, 70vh); box-sizing: border-box; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: var(--round-card); padding: 12px; box-shadow: 0 12px 32px rgba(0,0,0,.4); display: flex; flex-direction: column; gap: 8px; font-size: var(--size-note); outline: none; overflow: hidden; }
 .fe-addbox.fe-aside { opacity: 0; pointer-events: none; }
-.fe-bhead { display: grid; gap: 1px; } .fe-bhead .muted { font-size: 12px; }
-.fep-card .ws-name { font-size: 14px; }   /* (2026-12-19) projects are cards in the Overview (ui/workshop-cards.js) */
+.fe-bhead { display: grid; gap: 1px; } .fe-bhead .muted { font-size: var(--size-small); }
+.fep-card .ws-name { font-size: var(--size-body); }   /* (2026-12-19) projects are cards in the Overview (ui/workshop-cards.js) */
 @media (max-width: 900px) { .fe-mid { grid-template-columns: 1fr; } .fe-left, .fe-insp { display: none; } }
-.fe .warn-note { font-size: 12px; color: var(--warn); }
-.fe button.tiny { padding: 1px 6px; font-size: 11px; border-radius: 4px; }
+.fe .warn-note { font-size: var(--size-small); color: var(--warn); }
+.fe button.tiny { padding: 1px 6px; font-size: var(--size-tiny); border-radius: var(--round-small); }
 /* (2026-12-08) a piece placed on the frame: its box, the region that shows (its shape), and the handles of the selected one */
 .fe-lw { position: absolute; inset: 0; pointer-events: none; }
 .fe-lr { position: absolute; inset: 0; overflow: hidden; }
 .fe-lr > .fe-layer { position: absolute; inset: 0; width: 100%; height: 100%; }
 .fe-hbox { position: absolute; z-index: 1000; box-sizing: border-box; border: 1.5px solid var(--accent); cursor: move; touch-action: none; }
 .fe-hbox.crop { border-style: dashed; cursor: default; }
-.fe-hbox i { position: absolute; width: 10px; height: 10px; background: #fff; border: 1.5px solid var(--accent); border-radius: 2px; box-sizing: border-box; }
+.fe-hbox i { position: absolute; width: 10px; height: 10px; background: var(--over-picture); border: 1.5px solid var(--accent); border-radius: var(--round-hair); box-sizing: border-box; }
 .fe-hbox i.nw { left: -5px; top: -5px; cursor: nwse-resize; } .fe-hbox i.n { left: calc(50% - 5px); top: -5px; cursor: ns-resize; }
 .fe-hbox i.ne { right: -5px; top: -5px; cursor: nesw-resize; } .fe-hbox i.e { right: -5px; top: calc(50% - 5px); cursor: ew-resize; }
 .fe-hbox i.se { right: -5px; bottom: -5px; cursor: nwse-resize; } .fe-hbox i.s { left: calc(50% - 5px); bottom: -5px; cursor: ns-resize; }
 .fe-hbox i.sw { left: -5px; bottom: -5px; cursor: nesw-resize; } .fe-hbox i.w { left: -5px; top: calc(50% - 5px); cursor: ew-resize; }
 .fe-hbox.crop i { background: var(--accent); }
-.fe-place { border: 1px solid var(--line); border-radius: 8px; padding: 8px; display: grid; gap: 6px; }
+.fe-place { border: 1px solid var(--line); border-radius: var(--round-box); padding: 8px; display: grid; gap: 6px; }
 .fe-row4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
 .fe-row4 input { padding: 3px 4px; }
-.fe-left .fe-row4 label { font-size: 11px; white-space: nowrap; }
-.fe-cutoff { font-size: 12px; margin-top: 2px; }
+.fe-left .fe-row4 label { font-size: var(--size-tiny); white-space: nowrap; }
+.fe-cutoff { font-size: var(--size-small); margin-top: 2px; }
 
 /* (2026-12-08, the owner's track functions) colour labels, heights, the track menu, dragging a track */
 .fe-head[data-color] { box-shadow: inset 4px 0 0 var(--tc); }
@@ -146,25 +146,25 @@ html.fe-open { overflow: hidden; }
 .fe-tbtns { flex-wrap: nowrap; }
 .fe-tbtns .tiny { padding: 1px 3px; }
 .fe-head.small { grid-auto-flow: column; grid-template-columns: 1fr auto; align-items: center; gap: 4px; }
-.fe-head.small .fe-tname { min-width: 0; padding: 0 2px; font-size: 11px; }
+.fe-head.small .fe-tname { min-width: 0; padding: 0 2px; font-size: var(--size-tiny); }
 .fe-head.small .fe-tbadges { display: none; }
 .fe-head.small .fe-tbtns > button:not(.fe-tmenu):not([aria-pressed=true]) { display: none; }   /* small: the menu and what's on (the rest are in the menu) */
-.fe-tbadges { font-size: 11px; display: flex; gap: 4px; white-space: nowrap; flex: none; }
+.fe-tbadges { font-size: var(--size-tiny); display: flex; gap: 4px; white-space: nowrap; flex: none; }
 .fe-head.fe-tdrag { opacity: .6; }
-.fe-head.fe-drop-above { box-shadow: inset 0 3px 0 #ffd54a; }
-.fe-head.fe-drop-below { box-shadow: inset 0 -3px 0 #ffd54a; }
-.fe-tm-c { width: 18px; height: 18px; min-width: 0; padding: 0; border-radius: 50%; border: 2px solid transparent; font-size: 11px; line-height: 1; }
+.fe-head.fe-drop-above { box-shadow: inset 0 3px 0 var(--fe-picked); }
+.fe-head.fe-drop-below { box-shadow: inset 0 -3px 0 var(--fe-picked); }
+.fe-tm-c { width: 18px; height: 18px; min-width: 0; padding: 0; border-radius: 50%; border: 2px solid transparent; font-size: var(--size-tiny); line-height: 1; }
 .fe-tm-c[aria-pressed=true] { border-color: var(--text); }
 .fe-trow1 { display: flex; align-items: center; gap: 2px; min-width: 0; }
 .fe-trow1 .fe-tname { flex: 1; min-width: 0; }
-.fe-tgrip { cursor: grab; opacity: .55; font-size: 12px; padding: 0 1px; user-select: none; }
+.fe-tgrip { cursor: grab; opacity: .55; font-size: var(--size-small); padding: 0 1px; user-select: none; }
 .fe-tgrip:hover { opacity: 1; }
 
 /* (2026-12-24, owner) the preview's layers are stacked among themselves only: they were drawn over the page's top bar once the editor
    became a section of the page */
 .fe-screen { isolation: isolate; }
 /* (2026-12-24) the editor as a section of the video's page (the Final video's box), not over the whole window */
-.fe.fe-inline { position: relative; inset: auto; z-index: auto; isolation: isolate; height: max(96vh, 940px); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; outline: none; }
+.fe.fe-inline { position: relative; inset: auto; z-index: auto; isolation: isolate; height: max(96vh, 940px); border: 1px solid var(--line); border-radius: var(--round-card); overflow: hidden; outline: none; }
 .fe.fe-inline .fe-close { display: none; }
 /* a project as a page of its own: the editor fills the window under a slim header */
 .fe-page-host .fe.fe-inline { height: max(96vh, 940px); }

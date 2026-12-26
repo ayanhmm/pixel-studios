@@ -5,9 +5,9 @@
 // ⬆ Import a 3D model (2026-12-19): its own window (a section of the page), with the file chooser; what it brings in is listed on the page
 function p3ImportDialog() {
   modal(`<h2>⬆ Import a 3D model</h2>
-    <div class="muted" style="font-size:13px;margin-bottom:10px">${esc(P3_HELP)}</div>
+    <div class="muted" style="font-size:var(--size-note);margin-bottom:10px">${esc(P3_HELP)}</div>
     <label>3D files (.glb or .gltf: one file with the body, its bones and its look)<input type="file" name="glb" class="p3-file" accept=".glb,.gltf,model/gltf-binary" multiple></label>
-    <div class="row" style="margin-top:14px;justify-content:flex-end;gap:8px"><button type="button" class="ghost" value="cancel" formnovalidate>Cancel</button><button>⬆ Import</button></div>`,
+    <div class="row window-buttons"><button type="button" class="ghost" value="cancel" formnovalidate>Cancel</button><button>⬆ Import</button></div>`,
   async (f) => {
     const files = f.getAll("glb").filter((x) => x && x.size);
     if (!files.length) { showError("Pick a .glb file first."); return false; }
@@ -31,13 +31,13 @@ function p3Page(main) {
   const joints = (m) => (m.model_meta?.joints || []).length > 0;
   // (2026-12-22, a look on the owner's Mac) a tall model (a bow) is no more than 260 px high, so one card doesn't make its row 900 px tall
   const world = (m) => `<div class="ws-card card p3-card" data-id="${esc(m.id)}"><div class="p3-pic" data-ct="preview"><img src="/${esc(m.url)}" alt="" loading="lazy"></div>
-      <b class="ws-name" data-tip="${esc(m.name)}">${esc(m.name)}</b><div class="muted" data-ct="details" style="font-size:13px">A 3D world</div>
+      <b class="ws-name" data-tip="${esc(m.name)}">${esc(m.name)}</b><div class="muted" data-ct="details" style="font-size:var(--size-note)">A 3D world</div>
       <div class="row ws-acts" data-ct="actions" style="gap:6px;flex-wrap:wrap"><button type="button" class="small p3-walk">🧊 Walk around it</button><button type="button" class="ghost small p3-again">↻ Build another like this</button></div>${ctWhen(m)}</div>`;
   const card = (m) => isWorld(m) ? world(m) : `<div class="ws-card card p3-card" data-id="${esc(m.id)}">
       <div class="p3-pic" data-ct="preview"><img src="/${esc(m.preview_url || m.url)}" alt="" loading="lazy"></div>
-      <div class="p3-view" hidden style="position:relative;width:min(100%, 220px, calc(260px * ${esc(String(m.model_meta?.aspect || 0.6))}));margin:0 auto;aspect-ratio:${esc(String(m.model_meta?.aspect || 0.6))};border-radius:8px"></div>
+      <div class="p3-view" hidden style="position:relative;width:min(100%, 220px, calc(260px * ${esc(String(m.model_meta?.aspect || 0.6))}));margin:0 auto;aspect-ratio:${esc(String(m.model_meta?.aspect || 0.6))};border-radius:var(--round-box)"></div>
       <b class="ws-name" data-tip="${esc(m.name)}">${esc(m.name)}</b>
-      <div class="muted p3-info" data-ct="details" style="font-size:13px">${esc(p3Facts(m))}</div>
+      <div class="muted p3-info" data-ct="details" style="font-size:var(--size-note)">${esc(p3Facts(m))}</div>
       <div class="row ws-acts" data-ct="actions" style="gap:6px;flex-wrap:wrap"><button type="button" class="small p3-live" aria-expanded="false" data-tip="Draw it in 3D here: turn it and try its moves">▶ Open in 3D</button>
         ${m.character_spec && ADDONS["3d-characters"] ? `<button type="button" class="ghost small p3-edit" data-tip="Change it in the 3D character maker">✎ Edit</button>` : ""}<button type="button" class="ghost small p3-view-btn" data-tip="The side scenes see it from, and the preview picture its card shows">🧊 View angle and preview</button></div>
       <div class="row p3-tries" hidden style="gap:6px;flex-wrap:wrap"><select class="p3-clip" style="width:auto" aria-label="Its own animation"></select>

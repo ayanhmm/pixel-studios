@@ -25,11 +25,11 @@ function apiTestBox(x) {
   const t = x.last_test;
   return `<div class="sp-sec api-test"><div class="row" style="gap:6px"><b>Test</b>${help("Asks the API a small question (its Test address: a short search) to check it answers, how fast, and what it sends back. Nothing is saved but the result. Free APIs can be busy or change: if it fails, try again later, or check its address.")}
       <span class="grow"></span><button type="button" class="small api-test-go">▶ Test</button></div>
-    <div class="muted" style="font-size:12px;margin-top:4px">Asks: <code>${esc(x.test || x.url)}</code>${x.test_body ? " (a POST)" : ""}</div>
+    <div class="muted" style="font-size:var(--size-small);margin-top:4px">Asks: <code>${esc(x.test || x.url)}</code>${x.test_body ? " (a POST)" : ""}</div>
     <div class="api-test-out" style="margin-top:6px">${t ? `<div class="row" style="gap:8px;flex-wrap:wrap"><span class="badge ${t.ok ? "ready" : "error"}">${t.ok ? "works" : "problem"}</span>
-        <span class="muted" style="font-size:12px">${esc(fmtWhen(t.at))} · ${t.status ? `answered ${t.status}` : "no answer"} · ${t.ms} ms${t.bytes != null ? ` · ${t.bytes} bytes` : ""}${t.type ? ` · ${esc(t.type.split(";")[0])}` : ""}</span></div>
-      ${t.error ? `<div class="err" style="font-size:12px;margin-top:4px">${esc(t.error)}</div>` : ""}
-      ${t.preview ? `<pre class="api-test-pre">${esc(t.preview)}</pre>` : ""}` : `<span class="muted" style="font-size:12px">Not tested yet.</span>`}</div></div>`;
+        <span class="muted" style="font-size:var(--size-small)">${esc(fmtWhen(t.at))} · ${t.status ? `answered ${t.status}` : "no answer"} · ${t.ms} ms${t.bytes != null ? ` · ${t.bytes} bytes` : ""}${t.type ? ` · ${esc(t.type.split(";")[0])}` : ""}</span></div>
+      ${t.error ? `<div class="err" style="font-size:var(--size-small);margin-top:4px">${esc(t.error)}</div>` : ""}
+      ${t.preview ? `<pre class="api-test-pre">${esc(t.preview)}</pre>` : ""}` : `<span class="muted" style="font-size:var(--size-small)">Not tested yet.</span>`}</div></div>`;
 }
 // An open site pop-up keeps its count of uses current (a download arrived, or an hour or day went by).
 function liveSitePop() {
@@ -54,20 +54,20 @@ function siteModal(x) {
     </div>
     ${x.note ? `<p class="muted" style="margin:10px 0 0">${esc(x.note)}</p>` : ""}
     ${x.type === "api" ? apiTestBox(x) : ""}
-    ${x.local ? `<div class="sp-sec muted" style="font-size:12px">🖥 On this Mac. If its videos carry a mark (a logo, an intro or end card), set where and when below: new projects on it start with a crop that cuts the areas away, and the marked parts of each clip are trimmed, just as for a video site.</div>` : ""}
+    ${x.local ? `<div class="sp-sec muted" style="font-size:var(--size-small)">🖥 On this Mac. If its videos carry a mark (a logo, an intro or end card), set where and when below: new projects on it start with a crop that cuts the areas away, and the marked parts of each clip are trimmed, just as for a video site.</div>` : ""}
     <div class="sp-sec" ${x.local ? "hidden" : ""}><div class="row" style="gap:6px"><b>Limit</b>${help(`How many you can make on ${x.name} before stopping, so you know when to switch sites. Counted from what arrives from it (videos, captioned versions, pictures); − / + correct the count for things made outside the studio. The default is an estimate from its free plan${ld.note ? ` (${ld.note})` : ""}; change it if you pay for more. 0 = no limit.`)}</div>
       <div class="row" style="gap:8px;margin-top:6px"><input type="number" class="sp-count" min="0" max="10000" step="1" value="${Number(l.count) || 0}" style="width:80px"> per
         <select class="sp-per" style="width:auto">${Object.entries(PERIODS).map(([k, v]) => `<option value="${k}" ${k === (l.per || "day") ? "selected" : ""}>${v.replace(/^an? /, "")}</option>`).join("")}</select>
         <button type="button" class="small sp-save" data-save disabled>Save</button>
         ${x.limit_own ? `<button type="button" class="ghost small sp-default" data-tip="Back to the default: ${esc(Number(ld.count) ? `${ld.count} ${PERIODS[ld.per]}` : "no limit")}">Use the default</button>` : ""}</div>
-      <div class="row" style="gap:8px;margin-top:6px"><span class="sp-used ${atLimit(x) ? "err" : "muted"}" style="font-size:13px">${esc(limitText(x))}</span>
+      <div class="row" style="gap:8px;margin-top:6px"><span class="sp-used ${atLimit(x) ? "err" : "muted"}" style="font-size:var(--size-note)">${esc(limitText(x))}</span>
         <button type="button" class="ghost small icon-only sp-minus" data-tip="One fewer" aria-label="One fewer">−</button><button type="button" class="ghost small icon-only sp-plus" data-tip="I made one elsewhere" aria-label="One more">+</button></div>
       <div class="row" style="gap:8px;margin-top:6px" data-nodirty><label class="b-range">Already used ${({ hour: "in the last hour", day: "today", week: "in the last 7 days", month: "this month" })[l.count ? l.per || "day" : "day"]}
         <input type="number" class="sp-set" min="0" max="10000" step="1" value="${Number(x.used) || 0}" style="width:70px"></label>
         <button type="button" class="ghost small sp-setgo" data-tip="Count this many as used, for uses the studio didn't see (made on another device, or before you started)">Set</button></div></div>
-    <div class="sp-sec muted" style="font-size:12px" ${x.local || x.type === "api" ? "hidden" : ""}>Downloads recognised from: ${x.match_domains.map(esc).join(", ")}${used.length ? `<br>Used by: ${used.map((s) => `<a href="/${esc(s.id)}">${esc(s.name)}</a>`).join(", ")}` : ""}</div>
+    <div class="sp-sec muted" style="font-size:var(--size-small)" ${x.local || x.type === "api" ? "hidden" : ""}>Downloads recognised from: ${x.match_domains.map(esc).join(", ")}${used.length ? `<br>Used by: ${used.map((s) => `<a href="/${esc(s.id)}">${esc(s.name)}</a>`).join(", ")}` : ""}</div>
     ${marks ? `<div class="sp-sec">${marksEditor(x)}</div>` : ""}
-    <div class="row" style="margin-top:16px;gap:8px;justify-content:flex-end">
+    <div class="row window-buttons">
       ${x.custom ? `<button type="button" class="ghost sp-edit">Edit</button>` : ""}
       ${marks ? `<button type="button" class="ghost sp-make">Make a project</button>` : ""}
       <button value="cancel" formnovalidate>Close</button></div></div>`, () => {});

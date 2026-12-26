@@ -9,8 +9,7 @@ const TPLED = { last: "" };   // the template the desk had last, so the Template
 const onTemplateEditor = () => view.page === "template" || view.page === "template-editor";
 function tplEditorTabs(on) {
   const desk = (on === "desk" ? view.reelId : "") || TPED.id || TPLED.last || "new";
-  const tab = (k, l, href) => `<a role="tab" class="re-tab ${on === k ? "on" : ""}" aria-selected="${on === k}" ${on === k ? 'aria-current="page"' : ""} href="${href}" data-tple="${k}">${l}</a>`;
-  return `<nav class="re-tabs sub-nav ws-tabs tple-tabs" role="tablist" aria-label="Template editor">${tab("overview", "Overview", addr("template-editor"))}${tab("desk", "Templates desk", addr("template", desk))}</nav>`;
+  return linkTabs([["overview", "Overview", addr("template-editor"), 'data-tple="overview"'], ["desk", "Templates desk", addr("template", desk), 'data-tple="desk"']], on, { cls: "ws-tabs tple-tabs", label: "Template editor" });
 }
 function renderTemplateEditorHome() {
   const all = TPL().templates || [], mine = all.filter((t) => !t.builtin), built = all.filter((t) => t.builtin);
@@ -26,7 +25,7 @@ function renderTemplateEditorHome() {
     empty: "No templates yet: ＋ New template.", placeholder: "Search your templates…" });
   $("#main").innerHTML = tplEditorTabs("overview") + `<div class="card tple-home"><div class="row between"><h2 style="margin:0">🧩 Template editor</h2>
       <button type="button" class="tple-new" data-tip="Start a new template on the desk (from the story card; you change every part)">＋ New template</button></div>
-    <div class="muted" style="font-size:12px;margin:4px 0 8px">A template is how a scene looks and moves: one block for each part (layout, background, characters, big text, captions, camera, transition, sound). Open one on the Templates desk to change it; built-in ones open to look at and duplicate.</div>
+    <div class="muted" style="font-size:var(--size-small);margin:4px 0 8px">A template is how a scene looks and moves: one block for each part (layout, background, characters, big text, captions, camera, transition, sound). Open one on the Templates desk to change it; built-in ones open to look at and duplicate.</div>
     ${list.html}</div>`;
   list.wire(renderTemplateEditorHome);
   const main = $("#main"), home = $(".tple-home", main);

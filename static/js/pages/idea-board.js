@@ -28,7 +28,7 @@ function projectSelect(id, current, blank = "No project", attrs = "") {
     const inside = S.projects.filter((p) => folderOf(p) === f);
     return inside.length ? `<details class="size-grp"><summary>📁 ${esc(folderLabel(f))}<span class="size-n">${inside.length}</span></summary>${inside.map(item).join("")}</details>` : "";
   }).join("");
-  return `<span class="pp-wrap"><select ${id ? `id="${id}"` : ""} ${attrs} hidden><option value="">${esc(blank)}</option>${S.projects.map((p) => `<option value="${esc(p.id)}" ${p.id === current ? "selected" : ""}>${esc(p.name)}</option>`).join("")}</select>
+  return `<span class="pp-wrap"><select ${id ? `id="${id}"` : ""} ${attrs} hidden><option value="">${esc(blank)}</option>${optionList(S.projects, current)}</select>
     <button type="button" class="ghost size-btn pp-btn" aria-haspopup="true" aria-expanded="false">${cur ? avatar(cur, 16) : ""}<span class="pp-cur">${esc(cur ? cur.name : blank)}</span><span class="size-caret">▾</span></button>
     <div class="size-menu pp-menu" hidden>${S.projects.length > 10 ? `<input type="search" class="pp-q" placeholder="Search ${S.projects.length} projects…" aria-label="Search projects">` : ""}<button type="button" class="pp-item ${current ? "" : "on"}" data-v="">${esc(blank)}</button>
       ${S.projects.filter((p) => !folderOf(p)).map(item).join("")}${folders}</div></span>`;
@@ -186,7 +186,7 @@ function editIdea(idea) {
     <label>Pictures</label>
     <div class="ei-pics">${(i.images || []).map((x) => `<div class="ei-pic"><img src="${imgUrl(x.file)}" alt="">
       <input data-cap="${esc(x.id)}" value="${esc(x.caption)}" placeholder="Caption">
-      <button type="button" class="danger small" data-rm="${esc(x.id)}">Remove</button></div>`).join("") || `<div class="muted" style="font-size:12px">No pictures.</div>`}</div>
+      <button type="button" class="danger small" data-rm="${esc(x.id)}">Remove</button></div>`).join("") || `<div class="muted" style="font-size:var(--size-small)">No pictures.</div>`}</div>
     <label class="small" style="cursor:pointer;color:var(--accent)">＋ Add pictures…<input type="file" id="ei-file" accept="image/*,.heic,.heif" multiple hidden></label>
     ${ideaDetails(i.title, (i.tags || []).join(", "), colorPicker("color", i.color), projectSelect("ei-project", i.project_id, "Any project"), `<button value="cancel" class="ghost" formnovalidate>Close</button><button value="save">Save</button>`,
       `<div class="dt-f"><label>On the board</label><label class="check" style="margin:0"><input type="checkbox" name="pinned" ${i.pinned ? "checked" : ""}> Pinned (stays first)</label></div>`)}`;
@@ -249,7 +249,7 @@ function ideaToVideo(idea) {
     <label>Project</label>${projectSelect("tv-project", idea.project_id || S.projects[0]?.id, "Choose a project…")}
     <label>Clip ideas, one per line (optional; you can add them later)</label>
     <textarea id="tv-prompts" rows="4"></textarea>
-    <div class="row" style="margin-top:16px;justify-content:flex-end">
+    <div class="row window-buttons">
       <button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Create video</button></div>`, async () => {
     const pid = $("#tv-project").value;
     if (!pid) { toast("Choose a project."); return false; }

@@ -3,7 +3,7 @@
 // Each keeps its own volume scale (max): they mean different things. v = what's saved; def = what an unset field shows.
 function musicFields(prefix, v, { max, step = 5, def = {}, fadeMax = 10, loop = "" }) {
   const val = (k) => v?.[k] ?? def[k] ?? 0, vol = val("volume");
-  const fade = (cls, k) => `<span class="row" style="gap:6px"><input type="number" class="${prefix}-${cls}" min="0" ${fadeMax ? `max="${fadeMax}" ` : ""}step="0.5" value="${secs(val(k))}" style="width:80px"><span class="muted" style="font-size:12px">s</span></span>`;
+  const fade = (cls, k) => `<span class="row" style="gap:6px"><input type="number" class="${prefix}-${cls}" min="0" ${fadeMax ? `max="${fadeMax}" ` : ""}step="0.5" value="${secs(val(k))}" style="width:80px"><span class="muted" style="font-size:var(--size-small)">s</span></span>`;
   return `<label>Volume</label><span class="row" style="gap:8px"><input type="range" class="${prefix}-vol" min="0" max="${max}" step="${step}" value="${vol}" style="flex:1"><span class="${prefix}-vol-v">${vol}%</span></span>
     <label>Fade in</label>${fade("fi", "fade_in")}<label>Fade out</label>${fade("fo", "fade_out")}
     ${loop ? `<label>Loop</label><span class="row" style="gap:6px"><button type="button" class="tog ${prefix}-loop" aria-pressed="${!!(v?.loop ?? def.loop)}" data-tip="${esc(loop)}" aria-label="Loop">🔁 Loop</button></span>` : ""}`;
@@ -41,9 +41,9 @@ function timingName(p) {
 function timingPick(p) {
   const ms = timingModels(), v = p.timing_model || "";
   return `<label class="b-range" style="margin-top:8px">Word timing for subtitles ${help("The studio's own subtitles (Style → Subtitles) and the characters' mouths follow each word as the voice says it. A word-timing model on this Mac (Whisper, in Connections → Audio based → Captions) listens to each new voice and times its words; without one the words are spread evenly over the voice. It's used when a scene's voice is made: remake a voice to time it with another model.")}
-    <select class="pd-timing" ${ms.length ? "" : "disabled"}>${ms.length ? `<option value="" ${v ? "" : "selected"}>The first one (${esc(ms[0].name)})</option>${ms.map((x) => `<option value="${esc(x.id)}" ${x.id === v ? "selected" : ""}>${esc(x.name)}</option>`).join("")}<option value="none" ${v === "none" ? "selected" : ""}>None: spread the words evenly</option>`
+    <select class="pd-timing" ${ms.length ? "" : "disabled"}>${ms.length ? `<option value="" ${v ? "" : "selected"}>The first one (${esc(ms[0].name)})</option>${optionList(ms, v)}<option value="none" ${v === "none" ? "selected" : ""}>None: spread the words evenly</option>`
       : `<option>None on this Mac</option>`}</select></label>
-    ${ms.length ? "" : `<div class="muted" style="font-size:12px;margin-top:4px">No word-timing model yet: add one (Whisper) in <a href="/cap-sites">Connections → Audio based → Captions</a>.</div>`}`;
+    ${ms.length ? "" : `<div class="muted" style="font-size:var(--size-small);margin-top:4px">No word-timing model yet: add one (Whisper) in <a href="/cap-sites">Connections → Audio based → Captions</a>.</div>`}`;
 }
 function defaultsCard(p) {
   const site = siteOf(p.site), times = projectTimes(p);
@@ -57,9 +57,9 @@ function defaultsCard(p) {
         ${[["clips", "🎬", "The clips' own sound only"], ["music", "🎵", "Music instead (new clips start muted)"], ["mix", "🎶", "Music over the clips' sound"]].map(([k, ic, l]) =>
           `<label class="check" style="margin:0"><input type="radio" name="pd-mode" value="${k}" ${mode === k ? "checked" : ""}> ${ic} ${l}</label>`).join("")}</div>
       <div class="pd-music" ${mode === "clips" ? "hidden" : ""}>
-        <div class="row" style="gap:6px"><span class="muted" style="font-size:12px">Tracks, in turn</span>${help("Tracks given out in turn to new videos (round robin): the 1st video gets the 1st, the 2nd the 2nd, and so on.")}</div>
+        <div class="row" style="gap:6px"><span class="muted" style="font-size:var(--size-small)">Tracks, in turn</span>${help("Tracks given out in turn to new videos (round robin): the 1st video gets the 1st, the 2nd the 2nd, and so on.")}</div>
         <div class="pd-pool">${aud.length ? aud.map((x) => `<label class="check" style="margin:0"><input type="checkbox" class="pd-aud" value="${esc(x.id)}" ${(a.pool || []).includes(x.id) ? "checked" : ""}> ${x.kind === "voice" ? "🎙" : x.kind === "effect" ? "🔊" : "🎵"} ${esc(x.name)} <span class="muted">${secs(x.duration)} s</span></label>`).join("")
-          : `<span class="muted" style="font-size:12px">No audio yet: add some in <a href="/library/audios">Catalog → Audios</a>.</span>`}</div>
+          : `<span class="muted" style="font-size:var(--size-small)">No audio yet: add some in <a href="/library/audios">Catalog → Audios</a>.</span>`}</div>
         <div class="ss-grid">${musicFields("pd", a, { max: 200, def: { volume: mode === "mix" ? 35 : 100, fade_in: 0, fade_out: 1, loop: true }, loop: "Loop music shorter than the video" })}</div>
         <label class="b-range">Or make one for each video on <select class="pd-asite"><option value="">—</option>${byPlace(pageSites("audio"), (x) => `<option value="${esc(x.id)}" ${x.id === a.site ? "selected" : ""}>${esc(x.name)}</option>`)}</select></label>
       </div></details>
@@ -67,17 +67,17 @@ function defaultsCard(p) {
       <label class="b-range" style="margin-top:6px">Caption site for this project's videos <select class="pd-capsite"><option value="">—</option><option value="none" ${p.caption_site === "none" ? "selected" : ""}>No captions</option>${byPlace(pageSites("captions"), (x) => `<option value="${esc(x.id)}" ${x.id === p.caption_site ? "selected" : ""}>${esc(x.name)}</option>`)}</select></label>
       ${timingPick(p)}</details>
     <details class="pd-sec" id="pd-voice"><summary>Voice<span class="ep-hint">${esc([langName(p.language), p.voice, p.voice_style === "expressive" ? "expressive" : ""].filter(Boolean).join(" · ") || "the studio's")}</span></summary>
-      <div class="row" style="gap:6px;margin-top:6px"><span class="muted" style="font-size:12px">Every video starts with these; each video (and each scene's maker and camera) can change its own.</span>
+      <div class="row" style="gap:6px;margin-top:6px"><span class="muted" style="font-size:var(--size-small)">Every video starts with these; each video (and each scene's maker and camera) can change its own.</span>
         ${help("For videos the studio makes itself: the language and voice of the narration, words on the video, the template, the music's mood, and how scenes are made (on the video site, from a template, or a custom scene by Claude) with their camera move. The camera also goes into prompts copied to video sites.")}</div>
       <div class="ss-grid">${pdf.language}${pdf.voice}${pdf.voice_style}${pdf.voice_model}${pdf.voice_volume}${pdf.loudness}${pdf.equaliser}${pdf.auto_ducking}</div>
       ${projectVoices(p)}
       ${emotionTable(p)}</details>
     <details class="pd-sec" id="pd-style"><summary>Style<span class="ep-hint">${esc([tplOf(p.template)?.name, p.music_mood].filter(Boolean).join(" · ") || "how its scenes look")}</span></summary>
       <div class="ss-grid">${pdf.subtitles}${pdf.template}${pdf.camera}${pdf.maker}${pdf.music_mood}${pdf.video_checks}</div>
-      <div class="row" style="gap:6px;margin-top:10px"><b style="font-size:13px">Templates this project uses</b>${help("They're offered first in its videos and scenes, so the project keeps one look; the default (above) is always one of them. All templates are in Resources → Templates.")}</div>
+      <div class="row" style="gap:6px;margin-top:10px"><b style="font-size:var(--size-note)">Templates this project uses</b>${help("They're offered first in its videos and scenes, so the project keeps one look; the default (above) is always one of them. All templates are in Resources → Templates.")}</div>
       ${tplChosen("data-ptpl", p.templates || [])}</details>
     <!-- (2026-12-21, owner) Thumbnails moved to the Branding tab: pages/project-thumbs.js -->
-    <div class="row" style="margin-top:10px"><button type="button" id="pd-save" data-save disabled>Save defaults</button><span class="muted" style="font-size:12px">New videos use them; videos already made keep what they have unless they follow the project (sound does).</span></div>
+    <div class="row" style="margin-top:10px"><button type="button" id="pd-save" data-save disabled>Save defaults</button><span class="muted" style="font-size:var(--size-small)">New videos use them; videos already made keep what they have unless they follow the project (sound does).</span></div>
   </div>`;
 }
 function wireDefaults(p) {
@@ -126,12 +126,12 @@ function soundSection(r) {
   return `<details class="join-ed" id="snd-ed"><summary>Audio<span class="ep-hint">${own ? "" : "the project's: "}${tracks.length ? tracks.map((t) => esc(name(t.id))).join(", ") : "only the clips' own sound"}${a.clip_volume != null && a.clip_volume !== 100 ? ` · clips at ${a.clip_volume}%` : ""}</span></summary>
     <div class="snd-body">
       <div class="row" style="gap:10px"><span class="badge">${own ? "Its own sound" : "Same as the project"}</span>
-        ${own ? `<button type="button" class="ghost small icon-only sn-proj" data-tip="Go back to the project's sound" aria-label="Use the project's sound">↺</button>` : `<span class="muted" style="font-size:12px">Change anything below to give this video its own.</span>`}
+        ${own ? `<button type="button" class="ghost small icon-only sn-proj" data-tip="Go back to the project's sound" aria-label="Use the project's sound">↺</button>` : `<span class="muted" style="font-size:var(--size-small)">Change anything below to give this video its own.</span>`}
         ${asite ? `<a href="${safeHref(asite.url)}" target="_blank" rel="noopener" class="small">Make one on ${esc(asite.name)} ↗</a>` : ""}</div>
       <label class="b-range">The clips' own sound <input type="range" class="sn-cv" min="0" max="200" step="5" value="${a.clip_volume ?? 100}"><span class="sn-cv-v">${a.clip_volume ?? 100}%</span></label>
       <div class="sn-tracks card-grid au-grid">${tracks.map((t, i) => trackRow(t, i)).join("")}</div>
       ${lib.length ? `<button type="button" class="ghost small sn-add" ${tracks.length >= 8 ? "hidden" : ""}>+ Add a sound</button>`
-        : `<div class="muted" style="font-size:12px">Add music or voiceovers in <a href="/library/audios">Catalog → Audios</a> first.</div>`}
+        : `<div class="muted" style="font-size:var(--size-small)">Add music or voiceovers in <a href="/library/audios">Catalog → Audios</a> first.</div>`}
       <div class="row" style="gap:8px"><button type="button" class="small sn-save" disabled>Save</button>${help("Mixed in at the next Build; the whole sound fades out over the last second. Each sound plays from its start to its end time (empty = to the end of the video), with its own fades.")}</div>
     </div></details>`;
 }

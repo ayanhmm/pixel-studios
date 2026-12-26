@@ -66,10 +66,10 @@ function needAddOn(id) {   // what it offers, or null after a pop-up saying who 
   const i = ADDON_INFO[id] || { name: id, folder: id, what: "" }, there = (S.addons || []).find((x) => x.id === id);
   const byYou = !there && (S.addons_off_by_you || []).includes(id);
   modal(`<h2>${esc(i.name)} isn't ${there ? "ready" : "installed"}</h2>
-    <div class="muted" style="font-size:13px;margin:8px 0">${esc(i.name)} is an add-on: ${esc(i.what)}.</div>
-    <div style="font-size:13px">${there ? "It's there but can't start yet. " : ""}${ADDON_ASK}</div>
-    ${byYou ? `<div class="ff-byyou" style="font-size:13px;margin-top:6px">You turned it off in Site Settings → Developer tools → Feature flags.</div>` : ""}
-    <div class="row" style="margin-top:14px;justify-content:flex-end">${byYou ? `<button type="button" class="ghost" data-open-flags>🚩 Feature flags…</button>` : ""}<button value="cancel" formnovalidate>OK</button></div>`, () => {}, { nodirty: true, popup: true });
+    <div class="muted" style="font-size:var(--size-note);margin:8px 0">${esc(i.name)} is an add-on: ${esc(i.what)}.</div>
+    <div style="font-size:var(--size-note)">${there ? "It's there but can't start yet. " : ""}${ADDON_ASK}</div>
+    ${byYou ? `<div class="ff-byyou" style="font-size:var(--size-note);margin-top:6px">You turned it off in Site Settings → Developer tools → Feature flags.</div>` : ""}
+    <div class="row window-buttons">${byYou ? `<button type="button" class="ghost" data-open-flags>🚩 Feature flags…</button>` : ""}<button value="cancel" formnovalidate>OK</button></div>`, () => {}, { nodirty: true, popup: true });
   // (2026-12-21, owner) an add-on the person switched off still opens this box (no disappearing features), saying it was them
   const b = byYou && $("[data-open-flags]"); if (b) b.onclick = () => { $("#modal").close(); siteSettings({ group: "flags" }); };
   return null;

@@ -196,9 +196,9 @@ async function p3ViewDialog(x) {
   modal(`<h2>🧊 View angle: ${esc(short(x.name, 40))}</h2>
     <div class="row" style="gap:18px;align-items:flex-start;flex-wrap:wrap"><div class="c3-view p3v-view" style="position:relative;width:280px;height:340px"></div>
       <div style="flex:1;min-width:260px;display:flex;flex-direction:column;gap:12px">${sl("turn", "Horizontal", 180)}${sl("tilt", "Vertical", 90)}
-        <label class="row" style="gap:8px;align-items:center">Turntable <select class="p3v-spin" style="width:auto">${P3_TABLE.map(([v, l]) => `<option value="${v}" ${view.spin === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
-        <div class="muted" style="font-size:12px">Drag the model or move the sliders. Vertical 90° looks straight down on it, −90° straight up. Scenes show it from this angle, and its poster is made from it. A card that already copied the old poster keeps that copy until it's picked again.</div></div>${p3vField(x, { shot: true })}</div></div>
-    <div class="row" style="margin-top:12px;justify-content:flex-end;gap:8px"><button value="cancel" class="ghost" formnovalidate>Close</button><button value="save" data-save>Save the angle</button></div>`, async () => {
+        <label class="row" style="gap:8px;align-items:center">Turntable <select class="p3v-spin" style="width:auto">${optionList(P3_TABLE, view.spin)}</select></label>
+        <div class="muted" style="font-size:var(--size-small)">Drag the model or move the sliders. Vertical 90° looks straight down on it, −90° straight up. Scenes show it from this angle, and its poster is made from it. A card that already copied the old poster keeps that copy until it's picked again.</div></div>${p3vField(x, { shot: true })}</div></div>
+    <div class="row window-buttons"><button value="cancel" class="ghost" formnovalidate>Close</button><button value="save" data-save>Save the angle</button></div>`, async () => {
     if (!stage) return false;
     const poster = stage.poster(512), aspect = Math.round(stage.setView(view) * 1000) / 1000;
     await call("POST", "3d-player/models", { id: x.id, name: x.name, file: x.model, poster, meta: { ...(x.model_meta || {}), view: { ...view }, aspect } });

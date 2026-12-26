@@ -32,7 +32,7 @@ function renderTemplates() {
   const grid = `<div data-pg-anchor="${esc(sk)}"></div>${bar}<div class="card-grid tp-grid" data-ct-page="${tab === "templates" ? "templates" : "blocks"}">${pg.items.map(card).join("") || emptyBox()}</div>${bar}`;
   // Template blocks: a tab along the top for each kind of block
   const tplSub = tplSubNav(tab);
-  const miTabs = tab === "motion" ? `<nav class="re-tabs sub-nav mi-nav" aria-label="Kinds of block">${BLOCK_KINDS.map((k) => `<a href="${addr("templates", k)}" class="re-tab ${k === MI_KIND ? "on" : ""}" ${k === MI_KIND ? 'aria-current="page"' : ""} data-tip="${esc(kindNote(k))}"><span class="mi-ic">${KIND_ICON[k]}</span> ${esc(kindName(k))} <span class="muted">${TPL().blocks.filter((b) => b.kind === k).length}</span></a>`).join("")}</nav>` : "";
+  const miTabs = tab === "motion" ? linkTabs(BLOCK_KINDS.map((k) => [k, `<span class="mi-ic">${KIND_ICON[k]}</span> ${esc(kindName(k))} <span class="muted">${TPL().blocks.filter((b) => b.kind === k).length}</span>`, addr("templates", k), `data-tip="${esc(kindNote(k))}"`]), MI_KIND, { cls: "mi-nav", label: "Kinds of block" }) : "";
   $("#main").innerHTML = `
     ${catalogNav(tab)}
     ${tplSub}
@@ -76,15 +76,15 @@ function renderTemplates() {
 // pics: the pictures a picture setting may name ({id, name}); a scene's editor passes only its video's and project's own
 // (code review 2026-12-02 #21: the server refuses others there); elsewhere every Catalog picture
 function blockSettingsFields(b, values = {}, attr = "data-bs", disabled = false, pics = null) {
-  if (!(b.settings || []).length) return `<div class="muted" style="font-size:12px">This block has no settings.</div>`;
+  if (!(b.settings || []).length) return `<div class="muted" style="font-size:var(--size-small)">This block has no settings.</div>`;
   // (2026-12-12) settings an add-on adds to the block (its "addon": the motion effects' Letter by letter…) come under its name
   return `<div class="ss-grid">${b.settings.map((s, i) => {
     const v = values[s.key] ?? s.default, a = `${attr}="${esc(s.key)}" ${disabled ? "disabled" : ""}`;
-    const head = s.addon && s.addon !== b.settings[i - 1]?.addon ? `<div class="bs-addon muted" role="heading" aria-level="4" style="grid-column:1/-1;font-size:12px;font-weight:600;margin-top:8px">${esc(s.addon)}</div>` : "";
+    const head = s.addon && s.addon !== b.settings[i - 1]?.addon ? `<div class="bs-addon muted" role="heading" aria-level="4" style="grid-column:1/-1;font-size:var(--size-small);font-weight:600;margin-top:8px">${esc(s.addon)}</div>` : "";
     const input = s.type === "number" ? `<span class="row" style="gap:8px"><input type="range" ${a} min="${esc(s.min)}" max="${esc(s.max)}" step="${esc(s.step)}" value="${esc(v)}" style="flex:1"><span class="bs-v">${esc(v)}${esc(s.unit ? " " + s.unit : "")}</span></span>`
       : s.type === "colour" ? `<input type="color" ${a} value="${esc(v)}" style="width:52px;height:30px;padding:2px">`
       : s.type === "select" ? `<select ${a}>${s.options.map((o) => `<option ${o === v ? "selected" : ""}>${esc(o)}</option>`).join("")}</select>`
-      : s.type === "image" ? `<select ${a}><option value="">The scene's place</option>${(pics || S.images || []).map((x) => `<option value="${esc(x.id)}" ${x.id === v ? "selected" : ""}>${esc(x.name)}</option>`).join("")}${v && pics && !pics.some((x) => x.id === v) ? `<option value="${esc(v)}" selected>${esc(imageOf(v)?.name || v)} (not this video's: pick another)</option>` : ""}</select>`
+      : s.type === "image" ? `<select ${a}><option value="">The scene's place</option>${optionList((pics || S.images || []), v)}${v && pics && !pics.some((x) => x.id === v) ? `<option value="${esc(v)}" selected>${esc(imageOf(v)?.name || v)} (not this video's: pick another)</option>` : ""}</select>`
       : s.type === "audio" ? `<select ${a}><option value="">Picked by the mood</option>${(S.audio || []).filter((x) => x.kind !== "voice").map((x) => `<option value="${esc(x.id)}" ${x.id === v ? "selected" : ""}>${x.kind === "effect" ? "🔊" : "🎵"} ${esc(x.name)}${x.license ? ` (${esc(licenceCode(x))})` : ""}</option>`).join("")}</select>`
       : s.type === "font" ? `<select ${a}>${(S.watermark_fonts || []).map((f) => `<option value="${esc(f.id)}" ${f.id === v ? "selected" : ""} style="font-family:'${esc(f.css)}';font-weight:${f.weight}">${esc(f.name)}</option>`).join("")}</select>` : "";
     return `${head}<label>${esc(s.label)}</label>${input}`;
@@ -99,7 +99,7 @@ const CU_PRESETS = { rise: ["Rise in", "from{opacity:0;translate:0 12%}to{opacit
   spinin: ["Spin in", "from{rotate:-180deg;scale:0}to{rotate:0deg;scale:1}"], blurin: ["Blur in", "from{filter:blur(12px);opacity:0}to{filter:blur(0);opacity:1}"], fadeout: ["Fade out", "from{opacity:1}to{opacity:0}"],
   zoomout: ["Zoom out", "from{scale:1.2}to{scale:1}"], shake: ["Shake", "0%,100%{translate:0 0}25%{translate:1% 0}75%{translate:-1% 0}"] };
 function customFields(c) {
-  return `<div class="cu-box ${c ? "on" : ""}"><label class="check" style="margin-top:12px"><input type="checkbox" class="cu-on" ${c ? "checked" : ""}> <b style="font-size:13px">A movement of its own</b> <span class="muted" style="font-weight:400">on top of what it does</span></label>
+  return `<div class="cu-box ${c ? "on" : ""}"><label class="check" style="margin-top:12px"><input type="checkbox" class="cu-on" ${c ? "checked" : ""}> <b style="font-size:var(--size-note)">A movement of its own</b> <span class="muted" style="font-weight:400">on top of what it does</span></label>
     <div class="cu-fields"><div class="row" style="gap:4px;flex-wrap:wrap;margin:6px 0">${Object.entries(CU_PRESETS).map(([k, [l]]) => `<button type="button" class="ghost small" data-cu-preset="${k}">${esc(l)}</button>`).join("")}</div>
       <label>Keyframes <span class="muted" style="font-weight:400">CSS, changing only transform, translate, rotate, scale, opacity and filter</span></label><textarea class="cu-kf" rows="3" maxlength="3000" spellcheck="false" placeholder="from{opacity:0;translate:0 10%}to{opacity:1;translate:0 0}">${esc(c?.keyframes || "")}</textarea>
       <div class="ss-grid"><label>Lasts</label><span class="row" style="gap:6px"><input type="number" class="cu-dur" min="0.1" max="60" step="0.1" value="${c?.duration ?? 1}" style="width:80px"> s</span>
@@ -116,9 +116,9 @@ function readCustom(root) {
 // ＋ on Template blocks: a new block of your own, of this kind, starting from one of the blocks there.
 function newBlockDialog(kind) {
   const list = TPL().blocks.filter((b) => b.kind === kind);
-  modal(`<h2>A new ${esc(kindName(kind).replace(/s$/, "").toLowerCase())} block</h2><div class="muted" style="font-size:13px">It starts from one of these and is yours to change: its name, note, settings${CUSTOM_KINDS.includes(kind) ? " and a movement of its own" : ""}.</div>
+  modal(`<h2>A new ${esc(kindName(kind).replace(/s$/, "").toLowerCase())} block</h2><div class="muted" style="font-size:var(--size-note)">It starts from one of these and is yours to change: its name, note, settings${CUSTOM_KINDS.includes(kind) ? " and a movement of its own" : ""}.</div>
     <div class="nb-list">${list.map((b) => `<button type="button" class="mv-card" data-nb="${esc(b.id)}"><b>${esc(b.name)}</b><span class="muted">${esc(b.note || "")}</span><span class="badge ${b.builtin ? "" : "ready"}">${b.builtin ? "built in" : "yours"}</span></button>`).join("")}</div>
-    <div class="row" style="margin-top:12px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Cancel</button></div>`, () => {});
+    <div class="row window-buttons"><button value="cancel" class="ghost" formnovalidate>Cancel</button></div>`, () => {});
   $$("[data-nb]", $("#modal-body")).forEach((x) => x.onclick = () => blockDialog(blockOf(x.dataset.nb), false));
 }
 // Make your own block (a copy) or change one of yours: name, note, settings, with the preview playing beside them.
@@ -128,11 +128,11 @@ function blockDialog(b, editing) {
     <div class="bk-ed"><div>
       <label>Name</label><input name="name" maxlength="60" required value="${esc(editing ? b.name : b.name + " (mine)")}">
       <label>Note</label><input name="note" maxlength="200" value="${esc(b.note || "")}">
-      <div style="margin-top:10px"><b style="font-size:13px">Settings</b> <span class="muted" style="font-size:12px">(templates can still change them for themselves)</span></div>
+      <div style="margin-top:10px"><b style="font-size:var(--size-note)">Settings</b> <span class="muted" style="font-size:var(--size-small)">(templates can still change them for themselves)</span></div>
       ${blockSettingsFields(b)}
       ${CUSTOM_KINDS.includes(b.kind) ? customFields(b.custom) : ""}</div>
       <div>${previewBox("tp-mid")}<details class="clip-prompt" style="margin-top:8px"><summary>Instruction</summary><pre class="tp-instr bk-instr"></pre></details></div></div>
-    <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">${editing ? "Save" : "Make my block"}</button></div>`,
+    <div class="row window-buttons"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">${editing ? "Save" : "Make my block"}</button></div>`,
   async (fd) => {
     const body = { name: String(fd.get("name") || "").trim(), note: String(fd.get("note") || "").trim(), values: readBlockFields($("#modal-body"), b), ...(CUSTOM_KINDS.includes(b.kind) ? { custom: readCustom($("#modal-body")) } : {}) };
     const d = await call("POST", "templates/blocks", editing ? { id: b.id, ...body } : { from: b.id, ...body }).catch(() => null);
@@ -157,5 +157,5 @@ function renderExplainerTab() {
   const a = ADDONS["explainer-blocks"];
   if (a?.catalog) return a.catalog($("#main"));
   const i = ADDON_INFO["explainer-blocks"];
-  $("#main").innerHTML = `${catalogNav("explainers")}${tplSubNav("explainers")}<div class="card"><h2>Explainer blocks</h2><div class="muted" style="font-size:13px;margin-top:6px">${esc(i.name)} is an add-on: ${esc(i.what)}. ${(S.addons || []).some((x) => x.id === "explainer-blocks") ? "It's loading…" : `It isn't installed. ${ADDON_ASK}`}</div></div>`;
+  $("#main").innerHTML = `${catalogNav("explainers")}${tplSubNav("explainers")}<div class="card"><h2>Explainer blocks</h2><div class="muted" style="font-size:var(--size-note);margin-top:6px">${esc(i.name)} is an add-on: ${esc(i.what)}. ${(S.addons || []).some((x) => x.id === "explainer-blocks") ? "It's loading…" : `It isn't installed. ${ADDON_ASK}`}</div></div>`;
 }

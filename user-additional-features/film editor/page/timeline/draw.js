@@ -34,7 +34,7 @@ function feLayout() {
       <aside class="fe-insp" aria-label="The selected piece"></aside>
     </div>
     <div class="fe-tl">
-      <div class="fe-tl-tools"><span class="muted" style="font-size:12px">Tracks</span><span class="grow"></span>
+      <div class="fe-tl-tools"><span class="muted" style="font-size:var(--size-small)">Tracks</span><span class="grow"></span>
         <button type="button" class="ghost small icon-only fe-zout" data-tip="Zoom out (−)" aria-label="Zoom out">－</button>
         <input type="range" class="fe-zoom" min="0" max="100" aria-label="Zoom" data-tip="Zoom (⌘ + scroll over the tracks zooms where the pointer is)">
         <button type="button" class="ghost small icon-only fe-zin" data-tip="Zoom in (+)" aria-label="Zoom in">＋</button>

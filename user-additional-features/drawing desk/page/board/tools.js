@@ -127,8 +127,8 @@ function dcWireLayers(b) {
   // movable parts can move among themselves).
   const movable = () => true;   // (2026-12-01) every layer, a character's too (owner: a fixed body order gets in the way of drawing animals)
   b.drawOrder = () => { const box = $(".dc-order-list", root); if (!box || box.dataset.dragging) return;
-    box.innerHTML = [...LAYERS].reverse().map(([k, l]) => `<div class="dc-ord ${movable(k) ? "" : "fixed"}" data-k="${esc(k)}" ${movable(k) ? 'draggable="true"' : ""}><span class="dc-grip">${movable(k) ? "⠿" : "·"}</span>${esc(l)}<span class="muted" style="margin-left:auto;font-size:11px">${L(k)?.childElementCount || 0}</span></div>`).join("")
-      + `<div class="muted" style="font-size:11px;margin-top:2px">↑ front · back ↓</div>`; };
+    box.innerHTML = [...LAYERS].reverse().map(([k, l]) => `<div class="dc-ord ${movable(k) ? "" : "fixed"}" data-k="${esc(k)}" ${movable(k) ? 'draggable="true"' : ""}><span class="dc-grip">${movable(k) ? "⠿" : "·"}</span>${esc(l)}<span class="muted" style="margin-left:auto;font-size:var(--size-tiny)">${L(k)?.childElementCount || 0}</span></div>`).join("")
+      + `<div class="muted" style="font-size:var(--size-tiny);margin-top:2px">↑ front · back ↓</div>`; };
   const orderBox = $(".dc-order-list", root);
   let dragK = "";
   orderBox.addEventListener("dragstart", (e) => { const r = e.target.closest(".dc-ord[draggable]"); if (!r) return; dragK = r.dataset.k; r.classList.add("dragging"); e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", dragK); });
@@ -153,8 +153,8 @@ function dcWireLayers(b) {
     const have = new Set(LAYERS.map(([k]) => k)), list = (S.aspects || []).filter((a) => moveType(a) === "rigged-2d" && (a.tags || []).includes(KIND_TAG) && !(a.positions ? a.positions.map((p) => `${a.id}-${p.id}`) : [a.id]).every((k) => have.has(k)));
     const box = document.createElement("div");
     box.className = "dc-partpick";
-    box.innerHTML = (list.length > 3 ? `<input type="search" class="dc-part-q" placeholder="Search ${list.length} parts…" aria-label="Search parts">` : "") + (list.length ? list.map((a) => `<button type="button" class="mv-card" data-asp="${esc(a.id)}" data-text="${esc([a.id, a.name, a.description, ...(a.tags || [])].join(" ").toLowerCase())}"><b>${esc(a.name)}</b><span class="muted">${esc(a.description || "")}</span><code class="muted" style="font-size:11px">ps-${esc(a.id)}${a.positions ? `-{${a.positions.map((p) => esc(p.id)).join(",")}}` : ""}</code></button>`).join("")
-      : `<div class="muted" style="font-size:12px">Every movable part for a ${esc(KIND_TAG)} is already here. Add new kinds in Catalog → Templates → Movable aspects.</div>`);
+    box.innerHTML = (list.length > 3 ? `<input type="search" class="dc-part-q" placeholder="Search ${list.length} parts…" aria-label="Search parts">` : "") + (list.length ? list.map((a) => `<button type="button" class="mv-card" data-asp="${esc(a.id)}" data-text="${esc([a.id, a.name, a.description, ...(a.tags || [])].join(" ").toLowerCase())}"><b>${esc(a.name)}</b><span class="muted">${esc(a.description || "")}</span><code class="muted" style="font-size:var(--size-tiny)">ps-${esc(a.id)}${a.positions ? `-{${a.positions.map((p) => esc(p.id)).join(",")}}` : ""}</code></button>`).join("")
+      : `<div class="muted" style="font-size:var(--size-small)">Every movable part for a ${esc(KIND_TAG)} is already here. Add new kinds in Catalog → Templates → Movable aspects.</div>`);
     $(".dc-partpick", root)?.remove();
     $(".dc-addpart", root).parentElement.after(box);
     $(".dc-part-q", box)?.addEventListener("input", (e) => filterShown(e.target.value, $$("[data-asp]", box)));

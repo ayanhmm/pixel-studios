@@ -19,17 +19,17 @@ function connInfo(id) {
 }
 const connOptions = (list) => {   // on this Mac first, then open APIs, then websites
   const g = [["On this Mac", list.filter((s) => s.local)], ["Open APIs", list.filter((s) => !s.local && s.type === "api")], ["Websites", list.filter((s) => !s.local && s.type !== "api")]].filter(([, xs]) => xs.length);
-  return g.map(([l, xs]) => `<optgroup label="${l}">${xs.map((s) => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("")}</optgroup>`).join("");
+  return g.map(([l, xs]) => `<optgroup label="${l}">${optionList(xs)}</optgroup>`).join("");
 };
 function cutoutPanel(x) {
   const have = (x.variants || []).filter((y) => y.cutout_by), list = removers(), wait = x.cutout_wait;
-  return `<div class="muted" style="font-size:13px;margin:8px 0">Cuts “${esc(x.name)}” out of its background, so it can be a prop (a scene's thing or character). The result is kept as its variant <b>No background</b> (the Variants tab): choosing it “without its background” uses that variant.</div>
+  return `<div class="muted" style="font-size:var(--size-note);margin:8px 0">Cuts “${esc(x.name)}” out of its background, so it can be a prop (a scene's thing or character). The result is kept as its variant <b>No background</b> (the Variants tab): choosing it “without its background” uses that variant.</div>
     ${have.length ? `<div class="cut-have">${have.map((y) => `<figure><img src="/${esc(y.url)}" alt=""><figcaption>${esc(y.name)} · ${esc(fmtDate(y.created))}${y.source ? ` · ${esc(y.source)}` : ""}</figcaption></figure>`).join("")}</div>` : ""}
     ${wait ? `<div class="alert warn cut-wait" style="margin:8px 0">Waiting for the picture from <b>${esc(siteOf(wait.site)?.name || wait.site)}</b>: remove the background there and download the result; it's picked up from your Downloads. <button type="button" class="ghost small cut-stop">Stop waiting</button></div>` : ""}
     ${list.length ? `<label>Remove it with</label><select class="cut-via" name="cut-via"><option value="">Choose a background remover…</option>${connOptions(list)}</select>
-      <div class="muted cut-about" style="font-size:12px;margin-top:4px"></div>
+      <div class="muted cut-about" style="font-size:var(--size-small);margin-top:4px"></div>
       <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button type="button" class="cut-go" disabled>Remove background</button>
-        <label class="ghost-btn small" style="cursor:pointer">Add the result by hand…<input type="file" class="cut-file" accept="image/png,image/webp,image/gif" hidden></label><span class="muted cut-note" style="font-size:12px"></span></div>`
+        <label class="ghost-btn small" style="cursor:pointer">Add the result by hand…<input type="file" class="cut-file" accept="image/png,image/webp,image/gif" hidden></label><span class="muted cut-note" style="font-size:var(--size-small)"></span></div>`
     : `<div class="empty">No background removers for pictures yet: add one in <a href="/connections/image/background-removal">Connections → Image based → Background removal</a> (Apple Vision runs on this Mac).</div>`}`;
 }
 function wireCutoutPanel(box, x, onDone) {
@@ -87,9 +87,9 @@ function noBgOf(id) {
   if (have) return Promise.resolve(`${id}~${have.id}`);
   return new Promise((resolve) => {
     let got = null;
-    modal(`<h2>Remove the background of “${esc(x.name)}”?</h2><div class="muted" style="font-size:13px">It has a background, and there's no copy of it without one yet. Pick how to remove it: the copy is kept (hidden) and used here.</div>
+    modal(`<h2>Remove the background of “${esc(x.name)}”?</h2><div class="muted" style="font-size:var(--size-note)">It has a background, and there's no copy of it without one yet. Pick how to remove it: the copy is kept (hidden) and used here.</div>
       <div class="cut-pop">${cutoutPanel(x)}</div>
-      <div class="row" style="margin-top:12px;justify-content:flex-end;gap:8px"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button type="button" class="ghost cut-anyway">Use it with its background</button></div>`, () => {},
+      <div class="row window-buttons"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button type="button" class="ghost cut-anyway">Use it with its background</button></div>`, () => {},
     { cls: "wide", nodirty: true, onClose: () => resolve(got) });
     const m = $("#modal"), root = $("#modal-body");
     $(".cut-anyway", root).onclick = () => { got = id; m.close(); };
@@ -108,7 +108,7 @@ function scorePanel(kind, x) {
   const row = (s) => { const pc = accPercent(s), key = s.id || s.at;
     return `<details class="clip-prompt sc-row ${s.invalid ? "sc-invalid" : ""}" data-sc="${esc(key)}"><summary><b>${s.score != null ? esc(String(+Number(s.score).toFixed(3))) : "—"}</b>${pc != null || s.invalid ? ` <span class="muted">${s.invalid ? "left out" : `${esc(String(pc))} of 100`}</span>` : ""} by ${esc(s.by_name || s.by)} · ${esc(fmtDate(s.at))}</summary><pre class="sc-out">${esc(s.output)}</pre>
       <div class="row" style="gap:6px;margin-top:6px"><button type="button" class="ghost small sc-invalid-btn" data-tip="${s.invalid ? "Count this score again" : "Keep it here, but don't count it in the accuracy (a wrong or unfair score)"}">${s.invalid ? "↺ Count again" : "⊘ Leave out"}</button><button type="button" class="ghost small danger sc-del" data-tip="Remove this score">Delete</button></div></details>`; };
-  return `<div class="muted" style="font-size:13px;margin:8px 0">Sends its name${x.description ? " and description" : ""} with the ${MEDIA_KINDS[kind][0]} to a scorer, and keeps what it says. You can give your own score too, as often as you like.${x.description ? "" : " <b>Add a description in Details first</b> for a fairer score."}</div>
+  return `<div class="muted" style="font-size:var(--size-note);margin:8px 0">Sends its name${x.description ? " and description" : ""} with the ${MEDIA_KINDS[kind][0]} to a scorer, and keeps what it says. You can give your own score too, as often as you like.${x.description ? "" : " <b>Add a description in Details first</b> for a fairer score."}</div>
     ${past.length ? `<div class="sc-total"><b>Accuracy: ${v == null ? "unscored" : `${esc(String(v))} of 100`}</b> <span class="muted">${v == null ? "no score that counts" : `the average of ${counted} score${counted === 1 ? "" : "s"}`}</span></div><div class="sc-past">${past.map(row).join("")}</div>` : ""}
     <div class="sc-mine"><label>Your score <span class="muted" style="font-weight:400">0 to 100, how well it matches its name and description</span></label>
       <div class="row" style="gap:8px;flex-wrap:wrap"><input type="number" class="sc-mine-n" min="0" max="100" step="1" placeholder="e.g. 85" style="width:90px" data-nodirty aria-label="Your score, 0 to 100"><input type="text" class="sc-mine-note grow" maxlength="2000" placeholder="A note (optional): why" data-nodirty aria-label="A note about your score"><button type="button" class="small sc-mine-go">Keep your score</button></div></div>
@@ -116,7 +116,7 @@ function scorePanel(kind, x) {
       <div class="sc-about"></div>
       <div class="sc-site" hidden><div class="row" style="gap:8px;margin-top:8px"><button type="button" class="ghost small sc-site-open">Copy name &amp; description, open it ↗</button></div>
         <label>What it said</label><textarea class="sc-out-in" rows="3" placeholder="Paste its score or answer, e.g. 0.82"></textarea></div>
-      <div class="row" style="gap:8px;margin-top:10px"><button type="button" class="sc-go" disabled>Score it</button><span class="muted sc-note" style="font-size:12px"></span></div>`
+      <div class="row" style="gap:8px;margin-top:10px"><button type="button" class="sc-go" disabled>Score it</button><span class="muted sc-note" style="font-size:var(--size-small)"></span></div>`
     : `<div class="empty">No scorers for ${what}s yet: see <a href="/connections/${kind === "images" ? "image" : kind === "audio" ? "audio" : "video"}/scoring">Connections → ${kind === "images" ? "Image" : kind === "audio" ? "Audio" : "Video"} based → Scoring</a>.</div>`}`;
 }
 function wireScorePanel(box, kind, x) {

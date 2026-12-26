@@ -1,7 +1,7 @@
 /* Studio packs (2026-12-24) */
 .rm-tabs { margin-bottom: 10px; }
-.rm-counts, .rm-lic { font-size: 12px; }
-.rm-item { display: flex; align-items: center; gap: 8px; padding: 4px 6px; margin: 0; border-radius: 6px; font-size: 14px; color: var(--text); }
+.rm-counts, .rm-lic { font-size: var(--size-small); }
+.rm-item { display: flex; align-items: center; gap: 8px; padding: 4px 6px; margin: 0; border-radius: var(--round-control); font-size: var(--size-body); color: var(--text); }
 .rm-item input[type=checkbox] { width: auto; flex: none; margin: 0; }   /* the page's inputs are full width: that stretched the box and squeezed the title */
 .rm-item .grow { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .rm-item .badge { flex: none; }
@@ -17,11 +17,11 @@
 
 /* (2026-12-24, owner) an open pack: each kind a drop-down, each item a card that shows what it is */
 .rm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; margin-bottom: 8px; }
-.rm-card { position: relative; display: flex; flex-direction: column; gap: 4px; padding: 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--text); font-size: 13px; cursor: pointer; min-width: 0; overflow-wrap: anywhere; }
+.rm-card { position: relative; display: flex; flex-direction: column; gap: 4px; padding: 8px; border: 1px solid var(--line); border-radius: var(--round-box); background: var(--panel); color: var(--text); font-size: var(--size-note); cursor: pointer; min-width: 0; overflow-wrap: anywhere; }
 .rm-card:hover { background: var(--panel2); }
 .rm-card.have { opacity: .6; }
 .rm-card input[type=checkbox] { position: absolute; top: 10px; left: 10px; width: auto; margin: 0; z-index: 1; }
-.rm-pv { height: 112px; display: flex; align-items: center; justify-content: center; gap: 4px; background: #fff; border-radius: 6px; overflow: hidden; }
+.rm-pv { height: 112px; display: flex; align-items: center; justify-content: center; gap: 4px; background: var(--over-picture); border-radius: var(--round-control); overflow: hidden; }
 .rm-pv img { max-width: 100%; }
-.rm-text { height: 112px; overflow: hidden; font-size: 12px; color: var(--muted, var(--text)); padding-left: 24px; }
+.rm-text { height: 112px; overflow: hidden; font-size: var(--size-small); color: var(--muted, var(--text)); padding-left: 24px; }
 .rm-card .badge { align-self: flex-start; }

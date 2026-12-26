@@ -45,11 +45,11 @@ xbRegister({
   },
   form(d) {
     const vs = [...(d.values || [])]; while (vs.length < 8) vs.push({});
-    return `<label>Kind</label><select class="xbf-kind">${Object.entries(XB_CHART_KINDS).map(([k, l]) => `<option value="${k}" ${(d.kind || "bar") === k ? "selected" : ""}>${l}</option>`).join("")}</select>
+    return `<label>Kind</label><select class="xbf-kind">${optionList(Object.entries(XB_CHART_KINDS), d.kind || "bar")}</select>
       <label>Title (optional)</label><input class="xbf-title" maxlength="80" value="${xbE(d.title || "")}">
-      <label>Before and after</label><span class="row" style="gap:6px"><input class="xbf-pre" maxlength="6" placeholder="₹" value="${xbE(d.prefix || "")}" style="width:60px"><input class="xbf-suf" maxlength="12" placeholder="%" value="${xbE(d.suffix || "")}" style="width:80px"><label style="font-size:12px">decimals <input class="xbf-dec" type="number" min="0" max="3" value="${xbE(d.decimals ?? 0)}" style="width:50px"></label><select class="xbf-grp" style="width:auto"><option value="">1,000,000</option><option value="indian" ${d.grouping === "indian" ? "selected" : ""}>10,00,000</option></select></span>
+      <label>Before and after</label><span class="row" style="gap:6px"><input class="xbf-pre" maxlength="6" placeholder="₹" value="${xbE(d.prefix || "")}" style="width:60px"><input class="xbf-suf" maxlength="12" placeholder="%" value="${xbE(d.suffix || "")}" style="width:80px"><label style="font-size:var(--size-small)">decimals <input class="xbf-dec" type="number" min="0" max="3" value="${xbE(d.decimals ?? 0)}" style="width:50px"></label><select class="xbf-grp" style="width:auto"><option value="">1,000,000</option><option value="indian" ${d.grouping === "indian" ? "selected" : ""}>10,00,000</option></select></span>
       ${vs.map((v, k) => `<label>Value ${k + 1}${k ? " (optional)" : ""}</label><span class="row xbf-v" style="gap:6px"><input class="xbf-vl" maxlength="30" placeholder="Label" value="${xbE(v.label || "")}"><input class="xbf-vv" type="number" step="any" placeholder="Value" value="${xbE(v.value ?? "")}" style="width:110px"></span>`).join("")}
-      <div class="muted" style="font-size:12px;grid-column:1/-1">A big number uses value 1 only. To bring a value in on a word, set its "when" in the video's JSON (word:5…).</div>`;
+      <div class="muted" style="font-size:var(--size-small);grid-column:1/-1">A big number uses value 1 only. To bring a value in on a word, set its "when" in the video's JSON (word:5…).</div>`;
   },
   read(root, old = {}) {
     const q = (s) => root.querySelector(s), was = old.values || [];

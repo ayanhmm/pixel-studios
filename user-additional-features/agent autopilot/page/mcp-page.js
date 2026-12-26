@@ -25,14 +25,14 @@
     $("#main").innerHTML = `${apSections("mcp")}
       <div class="card nofold" id="mcp-now"><h2>Right now</h2>
         ${installed ? `<div class="mcp-now-line">${mcpState(st)}</div>
-          ${st && st.settings.on ? `<div class="muted" style="font-size:13px;margin-top:6px">${offered.length ? `Offering ${tools} tool${tools === 1 ? "" : "s"} in ${offered.length} group${offered.length === 1 ? "" : "s"}: ${esc(offered.map((g) => g.name).join(", "))}.` : "No group is offered at the moment."}</div>` : ""}
+          ${st && st.settings.on ? `<div class="muted" style="font-size:var(--size-note);margin-top:6px">${offered.length ? `Offering ${tools} tool${tools === 1 ? "" : "s"} in ${offered.length} group${offered.length === 1 ? "" : "s"}: ${esc(offered.map((g) => g.name).join(", "))}.` : "No group is offered at the moment."}</div>` : ""}
           <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button type="button" id="mcp-open-settings" data-tip="Site Settings → Auto-pilot → MCP server: the on switch, port, groups, the lines to add it to Claude, and recent calls">⚙ Open MCP server settings</button></div>`
-        : `${missingAddOnHtml("Auto-pilot: MCP server")}<div class="muted" style="font-size:12px">It would let AI assistants on this computer (Claude Code, Claude Desktop) use the studio with Auto-pilot's tools.</div>`}
+        : `${missingAddOnHtml("Auto-pilot: MCP server")}<div class="muted" style="font-size:var(--size-small)">It would let AI assistants on this computer (Claude Code, Claude Desktop) use the studio with Auto-pilot's tools.</div>`}
       </div>
       <div class="card nofold" id="mcp-about"><h2>What is MCP?</h2>
         <p>MCP (the Model Context Protocol) is a common way for an AI assistant to use another program's tools. Think of a plug socket: any assistant that has the plug, such as Claude Code or Claude Desktop, can connect to anything that offers the socket.</p>
         <p>Here, the studio offers the socket. An assistant on this computer can read the studio and its guides, and make or change videos, using the same tools Auto-pilot uses in its own chats. The assistant on the other end is the model, so these calls use none of Auto-pilot's models and don't count toward its Caps.</p>
-        <ul class="muted" style="font-size:13px;margin:6px 0 0 18px">
+        <ul class="muted" style="font-size:var(--size-note);margin:6px 0 0 18px">
           <li><b>Off until you turn it on.</b> It listens on this computer only (127.0.0.1) and refuses anything from elsewhere.</li>
           <li><b>You choose what it may use.</b> Only tools set to Allowed in Permissions are offered, and you can untick whole groups.</li>
           <li><b>Pausing Auto-pilot pauses it too.</b></li></ul></div>`;

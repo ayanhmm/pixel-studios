@@ -15,10 +15,10 @@
   // (2026-12-16, owner) which sources it reads, and in each which fields: a box per source, a box per field
   function sourcesList(st) {
     if (!st.sources) return "";
-    return `<div class="si-sources" style="margin-top:8px;display:grid;gap:6px">${st.sources.map((s) => `<div class="si-source" data-source="${esc(s.id)}" style="border:1px solid var(--line,#ddd);border-radius:6px;padding:6px 8px">
+    return `<div class="si-sources" style="margin-top:8px;display:grid;gap:6px">${st.sources.map((s) => `<div class="si-source" data-source="${esc(s.id)}" style="border:1px solid var(--line,#ddd);border-radius:var(--round-control);padding:6px 8px">
         <label class="row" style="gap:6px;align-items:center"><input type="checkbox" class="si-on" data-onoff ${s.on ? "checked" : ""}><b>${esc(s.label)}</b>${help(s.about)}
-          <span class="muted" style="font-size:12px;margin-left:auto">${s.on ? (st.provider ? `${s.indexed} of ${s.total} read` : `${s.total}`) : `${s.total} · not read`}</span></label>
-        ${s.on ? `<div class="row" style="gap:10px;flex-wrap:wrap;margin:4px 0 0 22px;font-size:12px">${(s.all_fields || []).map((f) => `<label class="row" style="gap:4px"><input type="checkbox" class="si-field" value="${esc(f.id)}" ${(s.fields || []).includes(f.id) ? "checked" : ""}>${esc(f.label)}</label>`).join("")}</div>` : ""}</div>`).join("")}</div>`;
+          <span class="muted" style="font-size:var(--size-small);margin-left:auto">${s.on ? (st.provider ? `${s.indexed} of ${s.total} read` : `${s.total}`) : `${s.total} · not read`}</span></label>
+        ${s.on ? `<div class="row" style="gap:10px;flex-wrap:wrap;margin:4px 0 0 22px;font-size:var(--size-small)">${(s.all_fields || []).map((f) => `<label class="row" style="gap:4px"><input type="checkbox" class="si-field" value="${esc(f.id)}" ${(s.fields || []).includes(f.id) ? "checked" : ""}>${esc(f.label)}</label>`).join("")}</div>` : ""}</div>`).join("")}</div>`;
   }
   // (2026-12-18, owner) the settings are in Site Settings → Semantic index; the Connections tab keeps only its connection cards
   function body() {
@@ -32,11 +32,11 @@
           <div><label>Embedder ${help("The model that reads the Catalog. Add one on this Mac under Locally hosted below (role: Embedder). Online embedders come later. Each embedder keeps its own index, so switching back doesn't read everything again.")}</label><select id="si-provider">${opts.join("")}</select></div>
           <button type="button" class="ghost small" id="si-rebuild" ${st.ready ? "" : "disabled"} data-tip="Forget what was read and read everything again">↻ Rebuild</button></div>
         ${st.problem ? `<div class="err" style="margin-top:8px">⚠ The last check didn't work: ${esc(st.problem)}</div>` : ""}
-        ${st.provider ? `<div style="margin-top:12px"><div class="row between"><b>${st.indexed} of ${st.total} read</b><span class="muted" style="font-size:12px">${st.syncing ? "reading…" : ls.at ? `last change ${esc(ls.at)}: ${ls.added || 0} added, ${ls.changed || 0} changed, ${ls.removed || 0} dropped` : "not read yet"}</span></div>
-          <div class="si-bar" style="height:6px;border-radius:3px;background:var(--line,#ddd);margin:6px 0"><div style="height:100%;width:${pct}%;border-radius:3px;background:var(--accent,#7b4fe0)"></div></div>
-          <div class="muted" style="font-size:12px">${st.sources ? "" : Object.entries(st.by_kind || {}).map(([k, v]) => `${esc(kindWord[k] || k)}: ${v.indexed} of ${v.total}`).join(" · ")}${st.dims ? `${st.sources ? "" : " · "}${st.dims} numbers each` : ""}</div></div>`
-        : `<div class="muted" style="font-size:12px;margin-top:10px">Off: searches go by words. ${(st.embedders || []).length ? "Choose an embedder above to search by meaning." : "Add an embedder under Locally hosted below, then choose it above."}</div>`}
-        <div class="side-title" style="margin-top:14px">What it reads</div><div class="muted" style="font-size:12px">${esc(st.reads || "")}</div>
+        ${st.provider ? `<div style="margin-top:12px"><div class="row between"><b>${st.indexed} of ${st.total} read</b><span class="muted" style="font-size:var(--size-small)">${st.syncing ? "reading…" : ls.at ? `last change ${esc(ls.at)}: ${ls.added || 0} added, ${ls.changed || 0} changed, ${ls.removed || 0} dropped` : "not read yet"}</span></div>
+          <div class="si-bar" style="height:6px;border-radius:var(--round-small);background:var(--line,#ddd);margin:6px 0"><div style="height:100%;width:${pct}%;border-radius:var(--round-small);background:var(--accent,#7b4fe0)"></div></div>
+          <div class="muted" style="font-size:var(--size-small)">${st.sources ? "" : Object.entries(st.by_kind || {}).map(([k, v]) => `${esc(kindWord[k] || k)}: ${v.indexed} of ${v.total}`).join(" · ")}${st.dims ? `${st.sources ? "" : " · "}${st.dims} numbers each` : ""}</div></div>`
+        : `<div class="muted" style="font-size:var(--size-small);margin-top:10px">Off: searches go by words. ${(st.embedders || []).length ? "Choose an embedder above to search by meaning." : "Add an embedder under Locally hosted below, then choose it above."}</div>`}
+        <div class="side-title" style="margin-top:14px">What it reads</div><div class="muted" style="font-size:var(--size-small)">${esc(st.reads || "")}</div>
         ${sourcesList(st)}
         <div class="row" style="gap:10px;flex-wrap:wrap;margin-top:10px;align-items:flex-end">
           <div><label>Lowest match ${help("Matches less alike than this aren't shown (0 to 1).")}</label><input id="si-min" type="number" min="0" max="1" step="0.05" value="${esc(st.min_score)}" style="width:80px"></div>

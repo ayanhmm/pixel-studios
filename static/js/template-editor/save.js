@@ -16,7 +16,7 @@ function renderTemplatePage(key) {
       <span class="desk-name" data-tip="Where a template is made: one block for each part of a scene">🧩 Templates desk</span>
       <input class="re-title tp-title" maxlength="60" value="${esc(st.name)}" ${ro ? "disabled" : ""} aria-label="Name">
       <span class="badge ${ro ? "" : "ready"}">${ro ? "built in" : t ? "yours" : "new"}</span><span class="grow"></span>
-      <span class="muted tp-state" style="font-size:12px">${TPED.dirty && !ro ? "not saved yet" : ""}</span>
+      <span class="muted tp-state" style="font-size:var(--size-small)">${TPED.dirty && !ro ? "not saved yet" : ""}</span>
       ${tplFileButtons()}
       ${ro ? `<button type="button" class="ghost small icon-only tp-dup" data-tip="Duplicate to change: a built-in template can only be looked at; this makes a copy of yours" aria-label="Duplicate to change">⧉</button>` : `
         ${t ? `<button type="button" class="danger small icon-only tp-del" data-tip="Delete it" aria-label="Delete">🗑</button>` : ""}
@@ -29,14 +29,14 @@ function renderTemplatePage(key) {
           <div class="tp-needs-big tp-needs-ed" style="margin-top:8px">
             <label>🧍 Characters</label><select class="tp-need" data-need="characters" ${ro ? "disabled" : ""}><option value="">Auto: ${needs.characters}</option>${Array.from({ length: MAX_CHARS + 1 }, (_, n) => `<option value="${n}" ${st.needs_own?.characters === n ? "selected" : ""}>${n || "None"}</option>`).join("")}</select>
             ${[["place", "🏞 A place picture"], ["text", "T On-screen text"]].map(([k, l]) => `<label>${l}</label><select class="tp-need" data-need="${k}" ${ro ? "disabled" : ""}><option value="">Auto: ${NEED_WORD[needs[k]]}</option>${["required", "optional", "none"].map((v) => `<option value="${v}" ${st.needs_own?.[k] === v ? "selected" : ""}>${NEED_WORD[v]}</option>`).join("")}</select>`).join("")}
-            <div class="muted" style="font-size:12px">🎙 Narration: optional</div></div>
-          <div class="muted" style="font-size:12px;margin-top:6px">${ro ? "Worked out from its blocks (duplicate it to set your own)." : "Auto: worked out from its blocks, unless you set it here."} Scenes are checked against it, and agents read it.</div></div>
+            <div class="muted" style="font-size:var(--size-small)">🎙 Narration: optional</div></div>
+          <div class="muted" style="font-size:var(--size-small);margin-top:6px">${ro ? "Worked out from its blocks (duplicate it to set your own)." : "Auto: worked out from its blocks, unless you set it here."} Scenes are checked against it, and agents read it.</div></div>
         <div class="re-bpane tpe-pane" data-tpe="note" ${TPED.btab === "note" ? "" : "hidden"}><label>Note <span class="muted" style="font-weight:400">what it's for (shown on its card)</span></label><textarea class="tp-note-in" rows="3" maxlength="300" ${ro ? "disabled" : ""}>${esc(st.note)}</textarea></div>
         <div class="re-bpane tpe-pane" data-tpe="instr" ${TPED.btab === "instr" ? "" : "hidden"}>
           <div class="row between"><label style="margin:0">Its instructions <span class="muted" style="font-weight:400">your words for renderers and AI agents, given before the parts' own</span></label>${ro ? "" : `<button type="button" class="ghost small tp-instr-auto" data-tip="Write them from the template: what it is for, what it needs, the cast, and every part with this template's values. You can change them after.">✨ Write them from the template</button>`}</div>
           <textarea class="tp-instr-own" rows="7" maxlength="6000" ${ro ? "disabled" : ""} placeholder="${ro ? "" : "Empty: only the parts' own instructions (below) are given. ✨ writes a full description you can change."}">${esc(st.instructions_own || "")}</textarea>
           <details class="clip-prompt" style="margin-top:8px"><summary>Each part's own instruction (worked out, always given)</summary><pre class="tp-instr tp-instr-all"></pre></details></div>
-        <div class="re-bpane tpe-pane" data-tpe="used" ${TPED.btab === "used" ? "" : "hidden"}>${t && tpUsedBy(t.id).length ? `<div class="pa-list">${tpUsedBy(t.id).map((p) => `<a class="pa-row" href="/${esc(p.id)}">${avatar(p, 18)} <b>${esc(p.name)}</b><span class="muted" style="font-size:12px">${p.template === t.id ? "its default template" : "one of its templates"}</span></a>`).join("")}</div>` : `<div class="muted">${t ? "Not used by a project yet: a project picks the templates it uses on its page → Default settings." : "Save it first."}</div>`}</div>
+        <div class="re-bpane tpe-pane" data-tpe="used" ${TPED.btab === "used" ? "" : "hidden"}>${t && tpUsedBy(t.id).length ? `<div class="pa-list">${tpUsedBy(t.id).map((p) => `<a class="pa-row" href="/${esc(p.id)}">${avatar(p, 18)} <b>${esc(p.name)}</b><span class="muted" style="font-size:var(--size-small)">${p.template === t.id ? "its default template" : "one of its templates"}</span></a>`).join("")}</div>` : `<div class="muted">${t ? "Not used by a project yet: a project picks the templates it uses on its page → Default settings." : "Save it first."}</div>`}</div>
     </div></div>`;
   $("#main").insertAdjacentHTML("afterbegin", tplEditorTabs("desk"));   // (2026-12-21) the template editor's two tabs (editor-page.js)
   TPLED.last = key;
@@ -169,7 +169,7 @@ function sceneTplDialog(r, c, i, base, keep = null, inline = null) {   // keep: 
       if (!confirm("Discard your changes to this scene's template?")) return;
       delete STP_KEEP[c.id]; const { rr, cc } = live(); sceneTplDialog(rr, cc, i, base, null, inline);
     };
-  } else modal(`<h2>${esc(clipLabel(c, i))}: its template, for this scene only</h2><div class="muted" style="font-size:13px">Starts as “${esc(t.name)}”, the same editor as the template's own page. What you change here is for this scene only.</div>
+  } else modal(`<h2>${esc(clipLabel(c, i))}: its template, for this scene only</h2><div class="muted" style="font-size:var(--size-note)">Starts as “${esc(t.name)}”, the same editor as the template's own page. What you change here is for this scene only.</div>
     ${edBody}
     <div class="row between" style="margin-top:14px">${allBtn}<span class="row" style="gap:8px"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save" data-save>Save for this scene</button></span></div>`,
   save, { cls: "wide xwide", onClose: () => { ed.pv?.stop(); listenStop("sfx"); AFTER_RENDER.delete(fill); } });
@@ -280,12 +280,12 @@ function saveSceneTemplate(r, c, i, base) {
   let name0 = `${t.name} (custom)`.slice(0, 60);
   for (let n = 2; taken.has(name0.toLowerCase()); n++) name0 = `${t.name} (custom ${n})`.slice(0, 60);
   modal(`<h2>Save as a template</h2>
-    <div class="muted" style="font-size:13px">${esc(clipLabel(c, i))}'s version of “${esc(t.name)}”: its parts and settings, cast and where each one stands, sounds and background elements, as a template of its own. “${esc(t.name)}” stays as it is.</div>
+    <div class="muted" style="font-size:var(--size-note)">${esc(clipLabel(c, i))}'s version of “${esc(t.name)}”: its parts and settings, cast and where each one stands, sounds and background elements, as a template of its own. “${esc(t.name)}” stays as it is.</div>
     <label>Name</label><input name="name" required maxlength="60" value="${esc(name0)}">
     <label>Description <span class="muted" style="font-weight:400">what it's for (optional)</span></label><textarea name="note" rows="3" maxlength="300" placeholder="e.g. Two warriors facing, dust drifting, a horn on the first word">${esc(t.note || "")}</textarea>
     <label>Tags</label>${tagEditor("tags", (t.tags || []).join(", "))}
     <label class="check" style="margin-top:10px"><input type="checkbox" name="use" checked> Use it for this scene from now on ${help("The scene's template becomes the new one, and its own changes are cleared (they're in the template now). The new template is added to this video's templates (Setup → Templates).")}</label>
-    <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Save the template</button></div>`,
+    <div class="row window-buttons"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Save the template</button></div>`,
   async (fd) => {
     const name = String(fd.get("name") || "").trim(), note = String(fd.get("note") || "").trim(), tags = String(fd.get("tags") || "").split(",").map((x) => x.trim()).filter(Boolean), use = !!fd.get("use");
     if (!name) { toast("Give it a name."); return false; }

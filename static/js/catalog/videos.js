@@ -11,7 +11,7 @@ const vidPoster = (v) => v.poster_url ? "/" + String(v.poster_url).split("/").ma
 const vqName = (q) => q === "original" ? "original" : `${q}p`;
 const vidTagsOf = (x) => ["video", ...srcTagsOf(x), ...(x.tags || [])].filter(Boolean);   // (2026-12-17) its source tags
 const qualitySelect = (cls, val, tip) => `<select class="${cls}" style="width:auto" data-tip="${esc(tip)}">${(S.video_qualities || Object.keys(VQ_LABEL)).map((k) => `<option value="${k}" ${String(val) === String(k) ? "selected" : ""}>${esc(VQ_LABEL[k] || k)}</option>`).join("")}</select>`;
-const spanFields = (cls) => `<span class="row" style="gap:4px;font-size:12px" data-tip="Keep only part of it (empty = from the start, all of it). Shorter is smaller: a scene's background loops anyway."><span class="muted">From</span><input type="number" class="${cls}-start" min="0" step="0.5" value="${esc(VQ.start)}" placeholder="0" style="width:64px"><span class="muted">s, keep</span><input type="number" class="${cls}-len" min="0" max="600" step="0.5" value="${esc(VQ.length)}" placeholder="all" style="width:64px"><span class="muted">s</span></span>`;
+const spanFields = (cls) => `<span class="row" style="gap:4px;font-size:var(--size-small)" data-tip="Keep only part of it (empty = from the start, all of it). Shorter is smaller: a scene's background loops anyway."><span class="muted">From</span><input type="number" class="${cls}-start" min="0" step="0.5" value="${esc(VQ.start)}" placeholder="0" style="width:64px"><span class="muted">s, keep</span><input type="number" class="${cls}-len" min="0" max="600" step="0.5" value="${esc(VQ.length)}" placeholder="all" style="width:64px"><span class="muted">s</span></span>`;
 function videoLibrary() {
   const vtab = mTab("videos"), every = (S.videos || []).filter((x) => inMTab("videos", vtab, x)), hiddenN = every.filter((x) => x.hidden).length, all = SHOW_HIDDEN_VID ? every : every.filter((x) => !x.hidden), tf = tagFilter("vid", all, vidTagsOf), af = accFilter("vid", tf.list);
   const shown = sortList("vid", byMeaning("vid", af.list) || af.list.filter((x) => matches("vid", [mediaText(x), ...vidTagsOf(x)].join(" "))));
@@ -22,10 +22,10 @@ function videoLibrary() {
         <span class="im-tagline" data-ct="tags">${(x.tags || []).map((t) => `<span class="tag-chip small">${esc(t)}</span>`).join("") || `<span class="muted">no tags of yours</span>`}</span>
         <span class="muted im-src" data-ct="source">${esc(vqName(x.quality))}${x.width ? ` · ${x.width}×${x.height}` : ""} · ${esc(fmtBytes(x.size))} · ${x.source === "commons" ? `<a href="${safeHref(x.landing || "#")}" target="_blank" rel="noopener" data-tip="${esc(x.credit || "")}">Commons ${esc(x.license === "cc0" ? "CC0" : x.license === "pd" ? "public domain" : x.license_name || "")}</a>` : "uploaded"}</span>${ctWhen(x)}</figcaption></figure>`;
   const pg = pageOf("vid", shown), bar = pageBar("vid", pg, shown.length);
-  return `<div class="card nofold" id="vid-lib">${mTabsBar("videos")}<div class="row between" style="margin-top:10px"><h3>${vtab ? esc(vtab.name) : "Your videos"}</h3><span class="muted" style="font-size:12px" data-tip="${esc(`${all.length} video${all.length === 1 ? "" : "s"} · ${fmtBytes(all.reduce((a, x) => a + (x.size || 0), 0))}`)}">${resultsCount(shown.length)}</span></div>
+  return `<div class="card nofold" id="vid-lib">${mTabsBar("videos")}<div class="row between" style="margin-top:10px"><h3>${vtab ? esc(vtab.name) : "Your videos"}</h3><span class="muted" style="font-size:var(--size-small)" data-tip="${esc(`${all.length} video${all.length === 1 ? "" : "s"} · ${fmtBytes(all.reduce((a, x) => a + (x.size || 0), 0))}`)}">${resultsCount(shown.length)}</span></div>
     <div class="row" style="gap:8px;margin-top:6px;flex-wrap:wrap"><button type="button" class="small" id="vid-add" data-tip="Upload video files, or find free ones in Online libraries">＋ Add videos</button>
       <span class="grow"></span><label class="check" style="margin:0" data-tip="Also show the hidden videos"><input type="checkbox" id="vid-hidden" ${SHOW_HIDDEN_VID ? "checked" : ""}> Show hidden${hiddenN ? ` (${hiddenN})` : ""}</label>${searchBox("vid", "Search names, descriptions, aliases, tags…")}${meaningToggle("vid")}${sortSelect("vid", all)}</div>
-    <span class="muted" id="vid-note" style="font-size:12px"></span>${meaningNote("vid")}
+    <span class="muted" id="vid-note" style="font-size:var(--size-small)"></span>${meaningNote("vid")}
     ${tf.html}${af.html}
     <div data-pg-anchor="vid"></div>${bar}<div class="img-grid" data-ct-page="videos">${pg.items.map(item).join("") || emptyBox(all.length ? NOTHING : "No videos yet: add some, or find free ones in Online libraries.")}</div>${bar}</div>`;
 }
@@ -55,9 +55,9 @@ function pickVideo(title, cur = "") {
   const all = (S.videos || []).filter((v) => !v.hidden || v.id === cur);
   return pickDialog({ title, key: "pv",
     body: () => all.length ? `<div class="tp-pick-grid">${all.map((v) => `<button type="button" class="tp-pick vid-tick" data-pv="${esc(v.id)}" aria-pressed="${v.id === cur}"><b>${v.id === cur ? "✓ " : ""}${esc(v.name)}</b>
-        ${vidPoster(v) ? `<img src="${esc(vidPoster(v))}" alt="">` : ""}<span class="muted" style="font-size:11px">${secs(v.duration)} s · ${esc(vqName(v.quality))} · ${esc(fmtBytes(v.size))}</span></button>`).join("")}</div>`
+        ${vidPoster(v) ? `<img src="${esc(vidPoster(v))}" alt="">` : ""}<span class="muted" style="font-size:var(--size-tiny)">${secs(v.duration)} s · ${esc(vqName(v.quality))} · ${esc(fmtBytes(v.size))}</span></button>`).join("")}</div>`
       : `<div class="empty">No videos yet: add some in <a href="/library/videos">Catalog → Videos</a> (uploads, or free ones from Online libraries).</div>`,
-    foot: `<div class="row" style="margin-top:12px;justify-content:flex-end;gap:8px">${cur ? `<button type="button" class="ghost" data-pk-none>No video</button>` : ""}<button value="cancel" class="ghost" formnovalidate>Cancel</button></div>` });
+    foot: `<div class="row window-buttons">${cur ? `<button type="button" class="ghost" data-pk-none>No video</button>` : ""}<button value="cancel" class="ghost" formnovalidate>Cancel</button></div>` });
 }
 // Images → ✕ on a thing: take it out of the scene (its size, morph and generate settings go with it; the ones after move up).
 function dropThing(c, n) {

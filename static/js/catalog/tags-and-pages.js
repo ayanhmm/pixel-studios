@@ -35,8 +35,8 @@ function wireTagFilter(key, redraw) {
 // Your own tags on something (an image, audio, a template or block): a pop-up; save(text) saves "a, b, c".
 function editTags(name, tags, save) {
   modal(`<h2>Tags of “${esc(name)}”</h2>${tagEditor("tags", (tags || []).join(", "))}
-    <div class="muted" style="font-size:12px;margin-top:6px">Your own tags, to filter by. Tags like “built in”, “yours”, “music” or “svg” are added by themselves.</div>
-    <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Save</button></div>`,
+    <div class="muted" style="font-size:var(--size-small);margin-top:6px">Your own tags, to filter by. Tags like “built in”, “yours”, “music” or “svg” are added by themselves.</div>
+    <div class="row window-buttons"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Save</button></div>`,
   (fd) => save(String(fd.get("tags") || "")).then(() => true).catch(() => false));
   wireTagEditors($("#modal-body"));
   setTimeout(() => $("#modal-body .tag-in")?.focus(), 0);

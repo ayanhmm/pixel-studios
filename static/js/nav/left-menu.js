@@ -63,7 +63,7 @@ function folderDialog(old = "", parent = "") {   // old: rename that folder; par
     modal(`<h2>New folder</h2><div class="muted">Folders group projects, and can hold folders of their own. Drag projects (or folders) into one, or pick it in <b>Edit project → Folder</b>.</div>
       <label>Name</label><input name="name" required maxlength="60" autofocus>
       <label>Inside</label><select name="inside" class="fd-inside">${folderOptions(parent)}</select>
-      <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Create folder</button></div>`,
+      <div class="row window-buttons"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Create folder</button></div>`,
     async (fd) => {
       const nm = String(fd.get("name") || "").trim(), inside = String(fd.get("inside") || ""), name = inside ? `${inside}/${nm}` : nm;
       if (!nm) return false;
@@ -100,7 +100,7 @@ function folderPickDialog(kind) {
   modal(`<h2>${del ? "Delete a folder" : "Rename a folder"}</h2>
     <label>Folder</label><select name="folder" class="fd-pick" autofocus>${all.map((f) => `<option value="${esc(f)}">${esc(folderLabel(f))}</option>`).join("")}</select>
     ${del ? `<div class="muted" style="margin-top:6px">What's in it (projects and folders) moves up one level; no project is deleted.</div>` : ""}
-    <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save" class="${del ? "danger" : ""}">${del ? "Delete folder" : "Next"}</button></div>`,
+    <div class="row window-buttons"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save" class="${del ? "danger" : ""}">${del ? "Delete folder" : "Next"}</button></div>`,
   async (fd) => {
     const f = String(fd.get("folder") || "");
     if (!all.includes(f)) return false;

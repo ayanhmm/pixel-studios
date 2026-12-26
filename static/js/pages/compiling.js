@@ -15,9 +15,9 @@ function compilingList() {
     const scene = j.kind === "scene", key = scene ? `${j.video}--${j.clip}` : j.video;   // (2026-12-03) one scene made on this Mac waits its turn here too
     return `<div class="cq-job ${on ? "on" : ""}${scene ? " cq-scene" : ""}">${avatar(p, 32)}
       <div class="grow"><div class="row" style="gap:8px"><a href="/${esc(r?.project || "")}/${esc(j.video)}"><b>${esc(r?.title || j.title || j.video)}</b></a>${scene ? `<span class="cq-what">🎞 ${esc(j.scene || "a scene")}</span>` : ""}
-        <span class="badge ${stalled ? "error" : on ? "ready" : "waiting"}">${stalled ? "stalled" : prep ? "making scenes" : on && scene ? "making the scene" : on ? "building" : j.position === 2 && BUILDS.jobs[0]?.state === "building" ? "next" : `${ordinal(j.position)} in line`}</span><span class="muted" style="font-size:12px">${esc(p?.name || "")}</span></div>
-        ${stalled ? `<div class="err" style="font-size:12px;margin-top:4px">${esc(j.now || "")}</div>` : on ? `<div class="cp-bar running"><i style="width:${Math.max(2, Math.min(100, j.percent || 0))}%"></i></div><div class="muted" style="font-size:12px;margin-top:4px">${Math.round(j.percent || 0)}% · ${esc(j.now || "")}</div>`
-          : `<div class="muted" style="font-size:12px;margin-top:4px">Asked ${esc(fmtWhen(j.requested))}</div>`}</div>
+        <span class="badge ${stalled ? "error" : on ? "ready" : "waiting"}">${stalled ? "stalled" : prep ? "making scenes" : on && scene ? "making the scene" : on ? "building" : j.position === 2 && BUILDS.jobs[0]?.state === "building" ? "next" : `${ordinal(j.position)} in line`}</span><span class="muted" style="font-size:var(--size-small)">${esc(p?.name || "")}</span></div>
+        ${stalled ? `<div class="err" style="font-size:var(--size-small);margin-top:4px">${esc(j.now || "")}</div>` : on ? `<div class="cp-bar running"><i style="width:${Math.max(2, Math.min(100, j.percent || 0))}%"></i></div><div class="muted" style="font-size:var(--size-small);margin-top:4px">${Math.round(j.percent || 0)}% · ${esc(j.now || "")}</div>`
+          : `<div class="muted" style="font-size:var(--size-small);margin-top:4px">Asked ${esc(fmtWhen(j.requested))}</div>`}</div>
       <span class="row" style="gap:6px">${stalled ? `<button type="button" class="small cq-resume" data-cq="${esc(j.video)}" data-tip="Go on from where it stopped, in this page (the voices and scenes already made are kept)">Resume here</button>` : ""}
         ${`<button type="button" class="ghost small cq-cancel" data-cq="${esc(key)}" data-tip="${scene && on ? "Stop making this scene now: nothing is saved, its video stays as it was" : scene ? "Take this scene out of the build queue: it isn't made" : prep || stalled ? "Stop getting it ready (after the voice or scene being made now): what's made is kept, the video stays as it was" : on ? "Stop building: its video stays as it was" : "Take it out of the build queue"}">Cancel</button>`}</span></div>`;
   }).join("");
@@ -63,10 +63,10 @@ function markPosted(r, pl, acc, posted) {
     d.then(() => toast("Marked as not posted")).catch(() => {});
     return;
   }
-  modal(`<h2>Mark as posted${pl ? ` on ${esc(who)}` : ""}</h2><div class="muted" style="font-size:13px">${pl ? `For a post you made on ${esc(PLAT[pl].name)} yourself: the studio won't offer to upload it there again.` : "For a post made another way (another app, account or site): lists and filters count it as posted."}</div>
+  modal(`<h2>Mark as posted${pl ? ` on ${esc(who)}` : ""}</h2><div class="muted" style="font-size:var(--size-note)">${pl ? `For a post you made on ${esc(PLAT[pl].name)} yourself: the studio won't offer to upload it there again.` : "For a post made another way (another app, account or site): lists and filters count it as posted."}</div>
     ${pl ? "" : `<label>Where <span class="muted" style="font-weight:400">optional</span></label><input name="where" maxlength="60" placeholder="e.g. TikTok, a friend's channel">`}
     <label>Link to the post <span class="muted" style="font-weight:400">optional</span></label><input name="url" type="url" maxlength="500" placeholder="https://…">
-    <div class="row" style="margin-top:16px;justify-content:flex-end;gap:8px"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Mark as posted</button></div>`,
+    <div class="row window-buttons"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Mark as posted</button></div>`,
   async (fd) => {
     const url = String(fd.get("url") || "").trim(), where = String(fd.get("where") || "").trim();
     const d = await (pl ? call("POST", `reels/${r.id}/publish/${pl}/${acc}/mark`, { posted: true, url }) : call("POST", `reels/${r.id}`, { posted: { where, url } })).catch(() => null);

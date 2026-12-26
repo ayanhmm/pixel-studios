@@ -35,4 +35,43 @@ export default async function (check) {
     await shut();
     return (d.name === "Wave hello" && d.tags.join() === "wave" && say.includes("1 step on arm-r")) || `${JSON.stringify(d)} ${say}`;
   });
+
+  await check("one bar over the cards on Templates, blocks, Movements, Poses, Movable aspects, Motion effects, Explainer blocks and Thumbnails: it searches, sorts and keeps its tags", async () => {
+    const key = "selftest-list", items = [{ name: "Beta", tags: ["x"] }, { name: "Alpha", tags: ["y"] }, { name: "Gamma", tags: ["x"] }], bad = [];
+    const names = () => searchedList(key, items, { textOf: (a) => [a.name], tagsOf: (a) => a.tags }).list.map((a) => a.name).join();
+    const sortWas = prefs["ls-sort:" + key];
+    try {
+      if (names() !== "Beta,Alpha,Gamma") bad.push("as given: " + names());
+      prefs["ls-sort:" + key] = "az"; if (names() !== "Alpha,Beta,Gamma") bad.push("A–Z: " + names());
+      SEARCH[key] = "x -gamma"; if (names() !== "Beta") bad.push("a tag's word, without a name: " + names());
+      SEARCH[key] = ""; TAGF[key] = ["y"]; if (names() !== "Alpha") bad.push("a tag: " + names());
+    } finally { delete SEARCH[key]; delete TAGF[key]; if (sortWas === undefined) delete prefs["ls-sort:" + key]; }
+    for (const p of ["templates", "motion", "movements", "poses", "aspects", "motion-effects", "explainers", ""]) {
+      if ((p === "motion-effects" && !installed("motion-effects")) || (p === "explainers" && !installed("explainer-blocks")) || (!p && !installed("cover-maker"))) continue;
+      p ? go("templates", p) : go("thumbnails");
+      for (let i = 0; i < 40 && document.querySelectorAll("#main .tp-search .f-q").length !== 1; i++) await wait(50);
+      const n = document.querySelectorAll("#main .tp-search .f-q").length; if (n !== 1) bad.push(`${p || "thumbnails"}: ${n} bars`);
+    }
+    go("home");
+    return !bad.length || bad.join("; ");
+  });
+  await check("a style only uses theme colours that exist", () => {
+    const text = [...document.styleSheets].flatMap((s) => { try { return [...s.cssRules].map((r) => r.cssText); } catch { return []; } }).join("\n");
+    const made = new Set([...text.matchAll(/(--[a-z][\w-]*)\s*:/gi)].map((m) => m[1]));
+    const wrong = [...new Set([...text.matchAll(/var\((--(?:bg|panel|line|border|text|muted|accent|ok|warn|bad|stage|on|hover|sec|rv|over|behind|no|size|round)[\w-]*)/g)].map((m) => m[1]))].filter((v) => !made.has(v));
+    return !wrong.length || "not in themes-and-basics.css: " + wrong.join(", ");
+  });
+  await check("text sizes and corners in the styles come from the one scale, not from numbers of their own", () => {
+    const own = [];
+    const walk = (rules) => { for (const r of rules) { if (r.cssRules?.length) walk(r.cssRules); if (!r.style) continue;
+      const t = r.style.cssText, m = t.match(/font-size:\s*[1-9][\d.]*px/) || t.match(/border-[\w-]*radius:[^;]*?(?<![\w-])[1-9][\d.]*px/); if (m) own.push(`${r.selectorText}: ${m[0]}`); } };
+    for (const s of document.styleSheets) { try { walk(s.cssRules); } catch { /* another site's sheet */ } }
+    return !own.length || own.slice(0, 6).join("; ");
+  });
+  await check("a drop-down's choices take pairs or named things, mark the picked one and escape what they show", () => {
+    const box = document.createElement("select"); box.innerHTML = optionList([["a", "A & B"], ["b", "<b>"]], "b");
+    const named = document.createElement("select"); named.innerHTML = optionList([{ id: "x", name: "X" }, { id: "y", name: "Y" }], "y");
+    const got = [box.value, box.options[0].text, box.options[1].text, named.value, named.options[0].text].join("|");
+    return got === "b|A & B|<b>|y|X" || got;
+  });
 }

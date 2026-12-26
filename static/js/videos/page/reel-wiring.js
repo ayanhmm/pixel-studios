@@ -183,7 +183,7 @@ function wireReelClip(v, { order, reorder }) {
   wireClipCrop(k);
   $(".c-del", el)?.addEventListener("click", () => modal(`<h2>Delete “${esc(clipLabel(c, i))}”?</h2>
     <p class="muted" style="margin:8px 0 0">${c.file ? "This clip and its video files" : "This clip"} move to <b>Recently deleted</b> (⚙ ▾), where you can restore ${c.file ? "them" : "it"}.</p>
-    <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save" class="danger">🗑 Delete</button></div>`,
+    <div class="row window-buttons"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save" class="danger">🗑 Delete</button></div>`,
     () => call("DELETE", base).then(() => { toast(`Deleted ${clipLabel(c, i)}: it's in Recently deleted`); return true; }).catch(() => false)));
   const tpl = $("#main .stp-inline");   // (2026-12-20) the scene's template editor, in its box under the video
   if (tpl) lazySection(tpl.closest("details"), () => sceneTplDialog(r, c, i, base, null, tpl));   // (2026-12-24) once its section is open

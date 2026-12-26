@@ -73,7 +73,7 @@ function renderAlerts() {
     html: `<b>Pixel Studios isn't responding.</b> It may have stopped, or your Mac was asleep. Start it again with <code>start.command</code> (or <code>./run.sh</code>); this page reconnects by itself. Changes made meanwhile aren't saved.` });
   items.push(...(publishing()?.alerts() || []), ...unsentAlerts());   // sign-ins (the publishing add-on's), posts that didn't go out
   errorsList.forEach((e) => items.push({ cls: "bad", key: "err" + e.id, err: e.id, actions: [["⧉ Copy", "copy"]], full: errorText(e.msg, e.detail, e.at),
-    html: `${esc(e.msg)}${e.n > 1 ? ` <span class="muted">(×${e.n})</span>` : ""} <span class="muted" style="font-size:11px">${new Date(e.at).toLocaleTimeString()}</span>` }));
+    html: `${esc(e.msg)}${e.n > 1 ? ` <span class="muted">(×${e.n})</span>` : ""} <span class="muted" style="font-size:var(--size-tiny)">${new Date(e.at).toLocaleTimeString()}</span>` }));
   const shown = items.filter((i) => !hidden.includes(i.key));
   const html = shown.map((i, n) => `<div class="alert ${i.cls}" role="alert" data-alert="${n}">
       <span class="alert-icon">${i.cls === "warn" ? "⚠" : "⛔"}</span><div class="grow">${i.html}</div>

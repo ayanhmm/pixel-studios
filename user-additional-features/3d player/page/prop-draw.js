@@ -26,12 +26,12 @@ function p3PropDraw(opts = {}) {
   if (!engine) { toast(ADDON_ASK); return; }
   const shapes = [];
   let sel = -1, glb = null, busy = 0, timer = 0;
-  modal(`<h2>✏️ Draw a prop <span class="muted" style="font-weight:400;font-size:14px">with ${esc(engine.label)}</span></h2>
-    ${engine.credit ? `<div class="muted" style="font-size:12px;margin-bottom:6px">${esc(engine.credit)}</div>` : ""}
+  modal(`<h2>✏️ Draw a prop <span class="muted" style="font-weight:400;font-size:var(--size-body)">with ${esc(engine.label)}</span></h2>
+    ${engine.credit ? `<div class="muted" style="font-size:var(--size-small);margin-bottom:6px">${esc(engine.credit)}</div>` : ""}
     <div class="row p3d-add" style="gap:6px;flex-wrap:wrap">${Object.entries(P3D_SHAPES).map(([k, [ic, t]]) => `<button type="button" class="ghost small" data-add="${k}">${ic} Add a ${t.toLowerCase()}</button>`).join("")}</div>
     <div class="row" style="gap:18px;flex-wrap:wrap;align-items:flex-start;margin-top:8px">
       <div style="flex:1;min-width:280px"><div class="p3d-list" role="list"></div><div class="p3d-edit"></div></div>
-      <div style="flex:1;min-width:260px"><div class="p3q-view p3d-view" hidden></div><div class="muted p3d-state" style="font-size:12px;margin-top:6px"></div></div></div>
+      <div style="flex:1;min-width:260px"><div class="p3q-view p3d-view" hidden></div><div class="muted p3d-state" style="font-size:var(--size-small);margin-top:6px"></div></div></div>
     ${detailsBoard({ name: "", nameCls: "p3d-name", nameMax: 40, namePlaceholder: "e.g. Water pot", tags: "prop", about: "", extra: p3vField(null, { shot: true }), buttons: `<button value="cancel" class="ghost" formnovalidate>Close</button>
       <button type="button" class="ghost p3d-recipe" disabled data-tip="It appears under Build a prop, with a Size slider">📋 Save as a recipe to use again</button>
       <button type="button" class="p3d-go" disabled data-tip="Keeps it in the library's Images as a 3D thing for your scenes">Save as a 3D thing</button>` })}`, () => true, { cls: "wide xwide" });
@@ -48,14 +48,14 @@ function p3PropDraw(opts = {}) {
   }
   function edit() {
     const s = shapes[sel], box = q(".p3d-edit");
-    if (!s) { box.innerHTML = `<div class="muted" style="font-size:13px;margin-top:8px">Add a shape above to start. Then move, resize and colour it here.</div>`; return; }
+    if (!s) { box.innerHTML = `<div class="muted" style="font-size:var(--size-note);margin-top:8px">Add a shape above to start. Then move, resize and colour it here.</div>`; return; }
     box.innerHTML = `<label class="p3-row">Part name<input type="text" class="p3d-part" maxlength="31" value="${esc(s.part || "")}" placeholder="e.g. lid, handle (optional)"></label>
-      <div class="muted" style="font-size:12px;margin:-2px 0 8px">A named part can be moved by a movement later. Shapes with the same name move together.</div>
-      ${s.part ? `<label class="p3-row">Turns around<select class="p3d-pivot">${P3D_PIVOTS.map(([k, l]) => `<option value="${k}"${k === (s.pivot || "") ? " selected" : ""}>${l}</option>`).join("")}</select></label>
-      <div class="muted" style="font-size:12px;margin:-2px 0 8px">An edge works like a hinge. A door: left edge, then use “twist” in the movement. A lid: left or right edge, then “turn”.</div>` : ""}
+      <div class="muted" style="font-size:var(--size-small);margin:-2px 0 8px">A named part can be moved by a movement later. Shapes with the same name move together.</div>
+      ${s.part ? `<label class="p3-row">Turns around<select class="p3d-pivot">${optionList(P3D_PIVOTS, s.pivot || "")}</select></label>
+      <div class="muted" style="font-size:var(--size-small);margin:-2px 0 8px">An edge works like a hinge. A door: left edge, then use “twist” in the movement. A lid: left or right edge, then “turn”.</div>` : ""}
       ${P3D_FIELDS.map(([k, label, lo, hi]) => { const step = k[0] === "r" ? 5 : 0.01; return `<label class="p3-row">${label}<input type="range" data-k="${k}" min="${lo}" max="${hi}" step="${step}" value="${s[k]}"><input type="number" data-n="${k}" min="${lo}" max="${hi}" step="${step}" value="${s[k]}"></label>`; }).join("")}
       <label class="p3-row">Colour<input type="color" data-k="color" value="${esc(s.color)}"></label>
-      <label class="p3-row">Finish<select data-k="finish">${Object.entries(P3D_FINISH).map(([k, l]) => `<option value="${k}"${k === s.finish ? " selected" : ""}>${l}</option>`).join("")}</select></label>
+      <label class="p3-row">Finish<select data-k="finish">${optionList(Object.entries(P3D_FINISH), s.finish)}</select></label>
       ${engine.holes ? `<label class="check"><input type="checkbox" data-k="hole"${s.hole ? " checked" : ""}> Cut this shape out of the others (a hole, a window, a hollow)</label>` : ""}
       <div class="row" style="gap:6px;margin-top:6px"><button type="button" class="ghost small p3d-copy">⧉ Duplicate</button><button type="button" class="ghost small p3d-del">🗑 Remove this shape</button></div>`;
     box.querySelectorAll("[data-k]").forEach((el) => el.oninput = el.onchange = () => {

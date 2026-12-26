@@ -1,15 +1,15 @@
 /* Blocky world (2026-12-25): the props maker. (The world builder and the walk around: 3d player/page/worlds/worlds.css) */
 .bw-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; margin: 4px 0 8px; }
-.bw-card { text-align: left; padding: 8px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--text); font-weight: 400; }
-.bw-card b { font-size: 13px; font-weight: 600; }
+.bw-card { text-align: left; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--round-card); background: var(--panel); color: var(--text); font-weight: 400; }
+.bw-card b { font-size: var(--size-note); font-weight: 600; }
 .bw-card:hover { border-color: var(--accent); filter: none; }
 .bw-card.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; background: var(--panel2); }
 .bw-props { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
-.bw-prop { position: relative; display: grid; justify-items: center; gap: 4px; padding: 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); margin: 0; cursor: pointer; }
+.bw-prop { position: relative; display: grid; justify-items: center; gap: 4px; padding: 8px; border: 1px solid var(--line); border-radius: var(--round-card); background: var(--panel); margin: 0; cursor: pointer; }
 .bw-prop:has(input:checked) { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; background: var(--panel2); }
 .bw-prop input { position: absolute; top: 8px; left: 8px; }
 .bw-prop canvas { width: 110px; height: 110px; }
-.bw-prop b { font-size: 12px; font-weight: 600; }
+.bw-prop b { font-size: var(--size-small); font-weight: 600; }
 .bw-grp { padding: 4px 12px; }
 @media (max-width: 600px) { .bw-controls .p3-row { grid-template-columns: minmax(80px, 1fr) minmax(0, 2fr) 40px; } }
 

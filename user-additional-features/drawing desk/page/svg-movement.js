@@ -43,10 +43,10 @@ async function saveSvgMovement(body) {
   toast(`Saved “${d.name}”`);
   return true;
 }
-const svgWhenSelect = (cur = "always") => `<select name="when" aria-label="When it plays">${SVG_MOVE_WHEN.map(([k, l]) => `<option value="${k}" ${k === cur ? "selected" : ""}>${l}</option>`).join("")}</select>`;
+const svgWhenSelect = (cur = "always") => `<select name="when" aria-label="When it plays">${optionList(SVG_MOVE_WHEN, cur)}</select>`;
 // ---- (2026-12-26, owner: the look of these windows "can still be improved") the same three parts in each: what the movement is made of on the
 // left, a character doing it on the right as you change it, and its name, tags and Save in the Details section at the bottom.
-const svgMoveSide = `<div class="sg-side"><div class="tp-stage sg-stage" aria-label="A character doing the movement"></div><div class="muted sg-say" style="font-size:12px;text-align:center"></div></div>`;
+const svgMoveSide = `<div class="sg-side"><div class="tp-stage sg-stage" aria-label="A character doing the movement"></div><div class="muted sg-say" style="font-size:var(--size-small);text-align:center"></div></div>`;
 const svgMoveDetails = (tags, save = "Save movement") => detailsBoard({ name: "", namePlaceholder: "e.g. Slow wave", tags, about: "", aboutHint: "what it does (optional)", note: "Saved with your movements (Catalog → Movements): any drawn character with these parts can do it.",
   buttons: `<button value="cancel" class="ghost" formnovalidate>Close</button><button value="save">${save}</button>` });
 // Plays get()'s steps ([] = standing still, with say under it) on a jointed sample character, a moment after the last change
@@ -164,7 +164,7 @@ function svgImportMoveDialog() {
   modal(`<h2>Import a movement file ${help("A movement saved as a .json file, by another studio, an AI agent or by hand. The studio checks every step when it saves.")}</h2>
     <div class="sg-two"><div>
       <label class="sg-drop"><b>Choose a movement file</b><span>or drop it here (.json)</span><input type="file" name="file" accept=".json,application/json" hidden></label>
-      <div class="svgm-preview muted" role="status" style="font-size:12.5px;margin-top:10px"></div>
+      <div class="svgm-preview muted" role="status" style="font-size:var(--size-small);margin-top:10px"></div>
       <details class="sg-ex"><summary>What such a file looks like</summary><pre>${esc(SVG_MOVE_EXAMPLE)}</pre></details></div>
       ${svgMoveSide}</div>
     ${svgMoveDetails("", "Import movement")}`,

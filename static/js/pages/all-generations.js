@@ -148,7 +148,7 @@ function videoCard(r, withProject = false) {
 const videoPlayer = () => `<div class="tp-play card vp-area" role="region" aria-label="Player"><div class="row between" style="gap:6px"><b class="tp-play-name">Player</b>
       <button type="button" class="ghost small vp-stop" hidden data-tip="Stop it">⏹ Stop</button></div>
     <div class="tp-pv tp-play-pv vp-pv"><span class="tp-pv-note">Click a video's card to play it here</span></div>
-    <div class="muted tp-play-note" style="font-size:12px">One plays at a time. ✎ on a card edits it.</div></div>`;
+    <div class="muted tp-play-note" style="font-size:var(--size-small)">One plays at a time. ✎ on a card edits it.</div></div>`;
 const VP = { id: "", el: null, moved: 0, paused: false };
 function wireVideoPlayer(root) {
   const pa = $(".vp-area", root);

@@ -48,7 +48,7 @@ function dcWirePresets(b) {
   const drawMine = () => {
     const xs = mineList();
     $(".dc-presets", root).innerHTML = xs.length ? xs.slice(0, 60).map((x) => `<button type="button" class="dc-pre" data-mine="${esc(x.id)}" data-tip="${esc(x.name)}${x.rig ? ` (rigged: ${esc(rigSummary(x.rig))})` : ""}"><img src="${esc(deskUrl(x.url))}" alt="" loading="lazy"><span>${x.rig ? "🦴 " : ""}${esc(x.name)}</span></button>`).join("")
-      : `<div class="muted f-none" style="font-size:12px;grid-column:1/-1">${$(".dc-mine-q", root).value ? NOTHING : "No SVG images yet: what you make here is added to them."}</div>`;
+      : `<div class="muted f-none" style="font-size:var(--size-small);grid-column:1/-1">${$(".dc-mine-q", root).value ? NOTHING : "No SVG images yet: what you make here is added to them."}</div>`;
   };
   const addMine = async (im) => {
     const text = await fetch(deskUrl(im.url)).then((r) => r.ok ? r.text() : "").catch(() => "");

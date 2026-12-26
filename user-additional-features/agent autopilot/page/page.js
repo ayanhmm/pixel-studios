@@ -56,7 +56,7 @@
       <div class="ap-grid">
         <div class="ap-main card" id="ap-main"></div>
         <div class="ap-sidecol"><div class="ap-actions">${st.settings.paused ? `<button type="button" class="badge waiting ap-paused" data-tip="Paused (Site Settings → Auto-pilot → Permissions): no tool runs until you turn it back on">paused</button>` : ""}
-          <span class="muted" style="font-size:12px" data-tip="Tokens and money used today, all chats, and today's caps (Usage)">${apNum(st.today.tokens)}${st.settings.caps?.day_tokens ? ` of ${apNum(st.settings.caps.day_tokens)}` : ""} tokens today${st.today.cost || st.settings.caps?.day_money ? ` · ${money(st.today.cost)}${st.settings.caps?.day_money ? ` of ${money(st.settings.caps.day_money)}` : ""}` : ""}</span>
+          <span class="muted" style="font-size:var(--size-small)" data-tip="Tokens and money used today, all chats, and today's caps (Usage)">${apNum(st.today.tokens)}${st.settings.caps?.day_tokens ? ` of ${apNum(st.settings.caps.day_tokens)}` : ""} tokens today${st.today.cost || st.settings.caps?.day_money ? ` · ${money(st.today.cost)}${st.settings.caps?.day_money ? ` of ${money(st.settings.caps.day_money)}` : ""}` : ""}</span>
           <button type="button" class="small" id="ap-new-chat" data-tip="Start a new chat (all chats are in the Chats tab on the right)">＋ New chat</button>
           <button type="button" class="small" id="ap-pin" data-tip="Pin this chat to the corner of every other page, so you can chat while you work there (▾ folds it, ✕ closes it)">📌 Pin to screen</button></div>
           <div class="ap-side card" id="ap-side"></div></div>

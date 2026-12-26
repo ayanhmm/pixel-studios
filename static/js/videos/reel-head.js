@@ -1,8 +1,8 @@
 // ------------------------------------------------------------ Reel
 function sourceLine(c) {
   const host = (u) => { try { return new URL(u.replace(/^blob:/, "")).hostname; } catch { return ""; } };
-  if (c.source_manual) return `<div class="muted" style="font-size:12px;margin-top:6px">Source: added by hand</div>`;
-  if (c.source_site) return `<div style="font-size:12px;margin-top:6px;color:var(--ok)">✓ Downloaded from ${esc(siteOf(c.source_site)?.name || c.source_site)} (${esc(host(c.source_page || c.source_url))})</div>`;
+  if (c.source_manual) return `<div class="muted" style="font-size:var(--size-small);margin-top:6px">Source: added by hand</div>`;
+  if (c.source_site) return `<div style="font-size:var(--size-small);margin-top:6px;color:var(--ok)">✓ Downloaded from ${esc(siteOf(c.source_site)?.name || c.source_site)} (${esc(host(c.source_page || c.source_url))})</div>`;
   return `<div class="err">Source unknown: your Mac didn't record where this came from. Check it's the right video.</div>`;
 }
 
@@ -24,7 +24,7 @@ function clipView(c, project, fmt, before = "") {
     <div hidden>${EDGES.map((k) => `<input type="number" data-edge="${k}" value="${Number(crop[k] || 0)}">`).join("")}<input type="checkbox" class="crop-lock">
       <button type="button" class="crop-reset"></button><button type="button" class="crop-corner"></button></div>
     <div class="clip-crop-bar">
-      <span class="muted" style="font-size:11px">${c.crop ? "Its own crop" : clipReel?.crop ? "The video's crop" : "Project's crop"}${c.brand !== undefined ? ` · ${brandActive(c.brand) ? "its own watermarks" : "no watermark"}` : ""}</span>
+      <span class="muted" style="font-size:var(--size-tiny)">${c.crop ? "Its own crop" : clipReel?.crop ? "The video's crop" : "Project's crop"}${c.brand !== undefined ? ` · ${brandActive(c.brand) ? "its own watermarks" : "no watermark"}` : ""}</span>
       <span class="row" style="gap:4px">${before}<button type="button" class="ghost small icon-only c-cropedit" data-tip="Crop and watermark for this clip (it then uses its own)" aria-label="Crop and watermark">✂</button>
         ${c.crop || (c.brand !== undefined && installed("watermarks")) ? `<button type="button" class="ghost small icon-only c-cropreset" data-tip="Reset: use the video's (or project's) crop and watermark again" aria-label="Reset">↺</button>` : ""}
         <button type="button" class="small c-cropsave" hidden>Save</button><button type="button" class="ghost small c-cropcancel" hidden>Cancel</button>
@@ -55,35 +55,35 @@ function reelLookCard(r, p, fmt) {
   const own = !!r.crop, c = cropOf(p, r, null), times = projectTimes(p), clips = (r.clips || []).filter((x) => x.file);
   return `<div class="re-sec lk" id="reel-look"><div class="lk-top">
     <div class="row between"><span class="row" style="gap:6px"><h3 class="re-h">Crops &amp; trims for this video</h3>${help("Drag the box on the video: everything outside it (red) is cut off. Set one crop here and every clip of this video is cut the same way, or keep the project's. Trims cut a clip's start, end or parts of it; what the project cuts from every new clip is in its Branding → Crops & trims.")}</span></div>
-    <div class="muted crop-sum" style="font-size:12px">${own ? "its own crop" : "project's crop"} · ${esc(trimsSummary(r))}</div>
+    <div class="muted crop-sum" style="font-size:var(--size-small)">${own ? "its own crop" : "project's crop"} · ${esc(trimsSummary(r))}</div>
     <section class="lk-card"><h4>✂ Crop</h4>
       <div class="lk-seg" role="radiogroup" aria-label="Which crop">
         <label class="lk-opt"><input type="radio" name="rl-crop" value="project" ${own ? "" : "checked"}><span>The project's crop</span></label>
         <label class="lk-opt"><input type="radio" name="rl-crop" value="own" ${own ? "checked" : ""}><span>One crop for every clip of this video</span></label></div>
-      <div class="crop-grid">${EDGES.map((k) => `<div><span class="muted" style="font-size:11px;text-transform:capitalize">${k} %</span><input type="number" min="0" max="90" step="0.5" data-edge="${k}" value="${edgeNum(c[k])}"></div>`).join("")}</div>
+      <div class="crop-grid">${EDGES.map((k) => `<div><span class="muted" style="font-size:var(--size-tiny);text-transform:capitalize">${k} %</span><input type="number" min="0" max="90" step="0.5" data-edge="${k}" value="${edgeNum(c[k])}"></div>`).join("")}</div>
       <div class="row" style="gap:6px;flex-wrap:wrap">
         <label class="check" style="margin:0" data-tip="Keep the box in the video's shape"><input type="checkbox" class="crop-lock" ${c.lock ? "checked" : ""}> Lock shape</label>
         <span class="grow"></span>
         <button type="button" class="ghost small crop-site" data-tip="Set the box so it cuts away the site's watermark areas">⌖ Site's marks</button>
         <button type="button" class="ghost small crop-corner" data-tip="A typical corner watermark: 8% off the bottom">Bottom 8%</button>
         <button type="button" class="ghost small icon-only crop-reset" data-tip="Reset: cut nothing off" aria-label="Reset">↺</button></div>
-      <div class="muted" style="font-size:12px">Drag the box on the video: everything outside it is cut off.</div></section>
+      <div class="muted" style="font-size:var(--size-small)">Drag the box on the video: everything outside it is cut off.</div></section>
     <section class="lk-card"><h4>✂ Trims</h4>
-      <div class="muted" style="font-size:12px">${times.length ? `Cut from every clip when it arrived (the project's): ${esc(timesText(times))}.` : "The project cuts nothing from new clips."} Each clip can also be trimmed on its own:</div>
-      ${clips.length ? `<div class="lk-trims">${clips.map((x, i) => `<div class="lk-trim row" style="gap:8px"><b style="font-size:12px">${esc(clipLabel(x, r.clips.indexOf(x)))}</b><span class="muted grow" style="font-size:12px">${esc(editSummary(x))}</span><button type="button" class="ghost small lk-trim-go" data-clip="${esc(x.id)}" data-tip="Open this clip's trim, speed &amp; sound">Trim…</button></div>`).join("")}</div>` : `<div class="muted" style="font-size:12px">No clip has a video yet.</div>`}</section></div>
+      <div class="muted" style="font-size:var(--size-small)">${times.length ? `Cut from every clip when it arrived (the project's): ${esc(timesText(times))}.` : "The project cuts nothing from new clips."} Each clip can also be trimmed on its own:</div>
+      ${clips.length ? `<div class="lk-trims">${clips.map((x, i) => `<div class="lk-trim row" style="gap:8px"><b style="font-size:var(--size-small)">${esc(clipLabel(x, r.clips.indexOf(x)))}</b><span class="muted grow" style="font-size:var(--size-small)">${esc(editSummary(x))}</span><button type="button" class="ghost small lk-trim-go" data-clip="${esc(x.id)}" data-tip="Open this clip's trim, speed &amp; sound">Trim…</button></div>`).join("")}</div>` : `<div class="muted" style="font-size:var(--size-small)">No clip has a video yet.</div>`}</section></div>
     <div class="lk-save"><button type="button" id="rl-save" disabled>Save</button>
-      <span class="muted" style="font-size:12px">Applies at the next <b>Build</b>.</span></div>
+      <span class="muted" style="font-size:var(--size-small)">Applies at the next <b>Build</b>.</span></div>
   </div>`;
 }
 // (2026-12-25, owner) Watermarks: the video's own choice, and the watermark maker, as one section
 function reelWatermarkCard(r, p) {
   return `<div class="re-sec lk" id="reel-look-wm"><div class="lk-top">
     <div class="row between"><span class="row" style="gap:6px"><h3 class="re-h">Watermarks for this video</h3></span></div>
-    <div class="muted" style="font-size:12px">${esc(r.brand ? brandSummary(r.brand) : "project's watermark")}</div>
+    <div class="muted" style="font-size:var(--size-small)">${esc(r.brand ? brandSummary(r.brand) : "project's watermark")}</div>
     <section class="lk-card lk-wm" id="lk-wm"><h4>💧 Watermarks</h4>${brandPanel(r.brand, "Same as the project")}</section></div>
     ${installed("watermarks") ? `<section class="lk-card lk-mk" id="lk-wmmaker"><h4>✏️ Watermark maker</h4><div class="lk-maker-host"></div></section>` : ""}
     <div class="lk-save"><button type="button" id="rl-save2" disabled>Save</button>
-      <span class="muted" style="font-size:12px">Applies at the next <b>Build</b>.</span></div>
+      <span class="muted" style="font-size:var(--size-small)">Applies at the next <b>Build</b>.</span></div>
   </div>`;
 }
 function wireReelLook(r, p) {

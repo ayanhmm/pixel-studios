@@ -8,12 +8,12 @@ function marksEditor(x) {
       <div>
         <div class="we-tabs m-tabs">${MARK_SHAPES.map((k) => `<button type="button" class="ghost small m-tab ${k === "all" ? "on" : ""} ${by[k] ? "own" : ""}" data-shape="${k}" data-tip="${k === "all" ? "Where it is on every shape of video, unless a shape has its own" : `Where it is on ${esc(SHAPES[k][0])} downloads`}">${k === "all" ? "All shapes" : esc(SHAPES[k][0].split(" ")[1])}</button>`).join("")}</div>
         <div class="mark-stage" style="aspect-ratio:9/16;width:150px"><span class="mark-bg">${esc(x.name)}</span></div>
-        <div class="muted m-note" style="font-size:11px;margin-top:4px;max-width:220px"></div>
+        <div class="muted m-note" style="font-size:var(--size-tiny);margin-top:4px;max-width:220px"></div>
       </div>
       <div class="grow">
-        <div class="row" style="gap:6px"><b style="font-size:13px">Where its watermark is</b>${help(`Where ${x.name} puts its watermark on downloaded videos. The crop boxes of your projects on this site shade these areas and mark them “watermark”, so you can crop them away. Drag an area to move it and its corner to resize it. A site often puts it elsewhere on a landscape or square video: pick that shape and press “Give this shape its own” to mark it there (a dot shows on its tab).${x.watermarks_note ? " About the default: " + x.watermarks_note : ""}`)}</div>
+        <div class="row" style="gap:6px"><b style="font-size:var(--size-note)">Where its watermark is</b>${help(`Where ${x.name} puts its watermark on downloaded videos. The crop boxes of your projects on this site shade these areas and mark them “watermark”, so you can crop them away. Drag an area to move it and its corner to resize it. A site often puts it elsewhere on a landscape or square video: pick that shape and press “Give this shape its own” to mark it there (a dot shows on its tab).${x.watermarks_note ? " About the default: " + x.watermarks_note : ""}`)}</div>
         <div class="row" style="gap:6px;margin-top:6px"><button type="button" class="ghost small m-own" hidden>✎ Give this shape its own</button><button type="button" class="ghost small m-same" hidden data-tip="Forget this shape's own areas: use the ones for all shapes">↺ Same as all shapes</button></div>
-        <div class="row" style="gap:6px;margin-top:10px"><b style="font-size:13px">When in the video</b>${help(`Parts of ${x.name}'s videos with a mark on the whole picture: an intro logo, an end card, or a logo that flashes in the middle. Add one per time it shows; “before the end” counts back from the end (2 to 0 = the last 2 s). New clips from this site are trimmed or cut there; you can change each clip.${x.times_note ? " About the default: " + x.times_note : ""}`)}</div>
+        <div class="row" style="gap:6px;margin-top:10px"><b style="font-size:var(--size-note)">When in the video</b>${help(`Parts of ${x.name}'s videos with a mark on the whole picture: an intro logo, an end card, or a logo that flashes in the middle. Add one per time it shows; “before the end” counts back from the end (2 to 0 = the last 2 s). New clips from this site are trimmed or cut there; you can change each clip.${x.times_note ? " About the default: " + x.times_note : ""}`)}</div>
         ${timesEditor(x.times, "m-times")}
         <div class="row" style="margin-top:6px;gap:6px">
           <button type="button" class="ghost small m-add">+ Add an area</button>
@@ -139,7 +139,7 @@ function renderSites(kind = "video", medium = "") {
     ${builtIn.length ? `<div class="side-title">Built-in websites ${from}</div>
     <div class="site-grid">${builtIn.map(siteCard).join("")}</div>` : ""}
     <div class="side-title row" style="gap:8px;align-items:center">Open APIs ${help("Free services the studio (or you, or an AI agent) can ask directly, with no account or key: built-in ones that come with the studio, and yours (＋ → Open API). Where the studio already uses one, its note says where (for example Catalog → Images → Openverse).")}${helpMore(MORE_APIS)}</div>
-    ${apis.length ? `<div class="site-grid">${apis.map(siteCard).join("")}</div>` : `<div class="muted" style="font-size:12px;margin:6px 0 14px">None here yet. Press ＋ and choose Open API to add one.</div>`}
+    ${apis.length ? `<div class="site-grid">${apis.map(siteCard).join("")}</div>` : `<div class="muted" style="font-size:var(--size-small);margin:6px 0 14px">None here yet. Press ＋ and choose Open API to add one.</div>`}
     ${connLocalSection(kind)}`;
   pageTabs();
   connWireLocal(kind);

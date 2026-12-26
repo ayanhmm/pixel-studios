@@ -25,7 +25,7 @@ const styleTitle = (l) => `<div class="cvm-style cvm-style-title">
     ${field("Outline", `<span class="row" style="gap:8px"><input type="checkbox" class="cvm-out-on" ${l.title.outline ? "checked" : ""}><input type="color" class="cvm-out col-dot" value="${l.title.outline || "#000000"}"></span>`)}
     ${field("Band behind", `<span class="row" style="gap:8px"><input type="checkbox" class="cvm-band-on" ${l.title.band ? "checked" : ""}><input type="color" class="cvm-band col-dot" value="${l.title.band || "#111111"}"></span>`)}
     ${field("Capitals", `<input type="checkbox" class="cvm-caps" ${l.title.caps ? "checked" : ""}>`)}
-    ${field("Align", `<select class="cvm-align">${[["left", "Left"], ["center", "Centre"], ["right", "Right"]].map(([k, n]) => `<option value="${k}" ${(l.title.align || "center") === k ? "selected" : ""}>${n}</option>`).join("")}</select>`)}</div>`;
+    ${field("Align", `<select class="cvm-align">${optionList([["left", "Left"], ["center", "Centre"], ["right", "Right"]], l.title.align || "center")}</select>`)}</div>`;
 const restyle = (root, l) => { const bg = $(".cvm-style-bg", root), tt = $(".cvm-style-title", root); if (bg) bg.outerHTML = styleBg(l); if (tt) tt.outerHTML = styleTitle(l); };
 const segName = (ic, l) => `<span>${lineIcon(ic, 22)}</span> ${l}`;
 const SEGS = [["tpl", segName("templates", "Template")], ["chars", segName("person", "Characters")], ["pic", segName("photo", "Picture")], ["title", segName("letter", "Title")], ["bg", segName("palette", "Background")]];
@@ -216,11 +216,11 @@ const WAY_TIPS = { layout: "A cover template: its places for the characters, the
 const waysBar = (ways, way, off = {}) => `<div class="seg cvm-ways" role="group" aria-label="How the cover is made">${ways.map(([k, ic, l]) => `<button type="button" class="seg-b cvm-way ${k === way ? "on" : ""}" data-way="${k}" aria-pressed="${k === way}" ${off[k] ? `disabled data-tip="${esc(off[k])}"` : `data-tip="${esc(WAY_TIPS[k])}"`}>${lineIcon(ic, 16)} ${l}</button>`).join("")}</div>`;
 /** The Picture tab: one of your images, or a picture from this Mac, and how it fits. */
 const picturePane = (hasImages) => `<div class="cvm-card cvm-pane" data-pane="pic" hidden><div class="cvm-sec"><h3>Picture</h3>
-  <div class="cvm-pic cvm-pic-image" hidden><button type="button" class="small cvm-pic-pick" ${hasImages ? "" : "disabled"}>🖼 Choose from your images…</button> <span class="muted cvm-pic-name" style="font-size:12px"></span>${hasImages ? "" : `<div class="muted" style="font-size:12px;margin-top:4px">No images in Catalog → Images yet.</div>`}</div>
+  <div class="cvm-pic cvm-pic-image" hidden><button type="button" class="small cvm-pic-pick" ${hasImages ? "" : "disabled"}>🖼 Choose from your images…</button> <span class="muted cvm-pic-name" style="font-size:var(--size-small)"></span>${hasImages ? "" : `<div class="muted" style="font-size:var(--size-small);margin-top:4px">No images in Catalog → Images yet.</div>`}</div>
   <div class="cvm-pic cvm-pic-upload" hidden><label class="add-drop" style="cursor:pointer">⬆ Choose a picture from your Mac…<input type="file" class="cvm-pic-file" accept="image/*" hidden></label>
-    <div class="muted" style="font-size:12px;margin-top:6px">Make one on an image site first if you like: <a href="/images" target="_blank" rel="noopener">open the image sites ↗</a>, save the picture, then choose it here. <span class="cvm-pic-name"></span></div></div>
+    <div class="muted" style="font-size:var(--size-small);margin-top:6px">Make one on an image site first if you like: <a href="/images" target="_blank" rel="noopener">open the image sites ↗</a>, save the picture, then choose it here. <span class="cvm-pic-name"></span></div></div>
   ${field("Fit", `<select class="cvm-fit2"><option value="fill" selected>Fill the cover (cut to fit)</option><option value="whole">The whole picture, sides blurred</option></select>`)}
-  <div class="muted" style="font-size:12px">A picture from your Mac is used for the thumbnail you make, but its design isn't kept with a video (your images are).</div></div></div>`;
+  <div class="muted" style="font-size:var(--size-small)">A picture from your Mac is used for the thumbnail you make, but its design isn't kept with a video (your images are).</div></div></div>`;
 /** Picking a way: its button, its side tabs, its Picture block, and the tab to show (a picture way opens on its Picture tab). */
 function applyWay(root, w, curSeg, segPick) {
   root.querySelectorAll(".cvm-way").forEach((b) => { const on = b.dataset.way === w; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });

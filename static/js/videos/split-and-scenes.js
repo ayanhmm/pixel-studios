@@ -5,9 +5,9 @@ function cardsPanel(kind, items, opts = {}) {
   const K = CARD_KINDS[kind], common = opts.common || [];
   return `<div class="re-sec ${K.sec}" ${opts.id ? `id="${opts.id}"` : ""}>
     <div class="row" style="gap:6px"><h3 class="re-h">${K.title(opts)}</h3>${help(K.help(opts))}</div>
-    ${common.length ? `<div class="muted" style="font-size:12px;margin-top:6px">From the project (change them on <a href="/${esc(opts.projectId)}">the project's page</a>):</div>
+    ${common.length ? `<div class="muted" style="font-size:var(--size-small);margin-top:6px">From the project (change them on <a href="/${esc(opts.projectId)}">the project's page</a>):</div>
       <div class="story-common">${common.map(K.chip).join("")}</div>
-      <div class="muted" style="font-size:12px;margin-top:8px">This video's own:</div>` : ""}
+      <div class="muted" style="font-size:var(--size-small);margin-top:8px">This video's own:</div>` : ""}
     <div class="story-grid">${items.map((x) => `<div class="${K.cls}" data-${K.attr}="${esc(x.id)}">
       <div class="sc-pic">${K.pic(x)}${x.gen ? `<span class="badge sc-genb ${x.gen_due ? "waiting" : "ready"}" data-tip="${esc(`Generated from: ${x.gen.prompt}`)}">✨ ${x.gen_due ? "to generate" : "generated"}</span>` : ""}</div>
       ${K.name(x, `<input class="${K.p}-name" maxlength="60" value="${esc(x.name)}" aria-label="Name">`)}
@@ -46,11 +46,11 @@ function splitScript(r) {
     <div class="row" style="gap:6px"><span class="muted">Each part becomes one clip, with the part as its idea. Put a line with only <b>---</b> where you want a split.</span>
       ${help("It starts split at blank lines (or, with one paragraph, at each sentence). Move or add --- lines to change it. The script itself stays as it is.")}</div>
     <textarea name="parts" rows="12" class="split-parts">${esc(parts.join("\n---\n"))}</textarea>
-    <div class="muted split-count" style="font-size:12px"></div>
+    <div class="muted split-count" style="font-size:var(--size-small)"></div>
     <div style="display:grid;gap:4px;margin-top:8px">
       <label class="check" style="margin:0"><input type="radio" name="how" value="add" checked> Add them as new clips after the ${r.clips.length} there</label>
       <label class="check" style="margin:0"><input type="radio" name="how" value="use" ${r.clips.length ? "" : "disabled"}> Use them as the ideas of the clips there, in order${filled ? ` (replaces ${filled} idea${filled === 1 ? "" : "s"})` : ""}; more are added if needed</label></div>
-    <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Split</button></div>`,
+    <div class="row window-buttons"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Split</button></div>`,
   async (fd) => {
     const list = String(fd.get("parts") || "").split(/^\s*---\s*$/m).map((x) => x.trim()).filter(Boolean), use = fd.get("how") === "use";
     if (!list.length) { toast("Nothing to split."); return false; }
@@ -86,7 +86,7 @@ function splitClip(r, c, i) {
     <input name="na" value="${esc(c.description || "")}" placeholder="Note for the first clip">
     <label>${clippingView ? "Moment" : "Idea"}: second clip (new)</label><textarea name="b" rows="4">${esc(t.slice(at).trim())}</textarea>
     <input name="nb" value="" placeholder="Note for the second clip">
-    <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Split</button></div>`,
+    <div class="row window-buttons"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Split</button></div>`,
   async (fd) => {
     const a = String(fd.get("a") || "").trim(), b = String(fd.get("b") || "").trim();
     if (!b) { toast("Put the second clip's idea in the second box."); return false; }

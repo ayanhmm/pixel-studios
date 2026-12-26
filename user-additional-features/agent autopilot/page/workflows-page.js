@@ -76,12 +76,12 @@
           ${w.built_in ? "" : `<button type="button" class="ghost small icon-only" data-wf-del aria-label="Delete ${esc(w.name)}" data-tip="Delete (its runs stay in the history)">🗑</button>`}</div></div>`;
     $("#main").innerHTML = `${apSections("workflows")}<div class="card nofold" id="wf-lib">
       <div class="row between"><h3>Workflows ${help("A workflow chains Auto-pilot steps: each step is a chat of its own with only the tools, models and guides you give it, and it hands a checked output (the fields you list) to the steps after it. Steps can branch on a condition, run side by side, send work back to an earlier step a set number of times, and wait for your OK. Make one with ＋, or copy “Make a video”. Each card has its own address; Run starts it, and its runs are under the editor's Chats tab. Alerts say what to fix: a red one stops a run.")}</h3>
-        <span class="row" style="gap:8px"><span class="muted" style="font-size:12px" data-tip="${all.length} workflow${all.length === 1 ? "" : "s"}">${resultsCount(list.length)}</span>
+        <span class="row" style="gap:8px"><span class="muted" style="font-size:var(--size-small)" data-tip="${all.length} workflow${all.length === 1 ? "" : "s"}">${resultsCount(list.length)}</span>
           <button type="button" class="small" id="wf-new" ${WF.on ? "" : "disabled"} data-tip="New workflow: a name, a description and tags; then the editor">＋ New workflow</button></span></div>
       ${WF.on ? "" : `<div class="card wf-off"><b>Workflows are off.</b> <span class="muted">Turn them on to make, change and run workflows. Until then you can look at them here.</span>
         <div style="margin-top:8px"><button type="button" class="small" id="wf-turn-on">Turn on Workflows</button> <button type="button" class="ghost small" id="wf-settings">Site Settings → Workflows</button></div></div>`}
       <div class="row" style="gap:8px;margin-top:6px;flex-wrap:wrap"><span class="grow"></span>${searchBox("wf", "Search workflows, steps, tags…")}
-        <select id="wf-show" aria-label="Show">${WF_SHOW.map(([k, l]) => `<option value="${k}" ${k === show ? "selected" : ""}>${l}</option>`).join("")}</select>
+        <select id="wf-show" aria-label="Show">${optionList(WF_SHOW, show)}</select>
         <select id="wf-status" aria-label="Status" data-tip="Status: how its last run ended"><option value="">Any status</option>${Object.entries(RUN_STATES).map(([k, l]) => `<option value="${k}" ${k === st ? "selected" : ""}>Last run: ${esc(l)}</option>`).join("")}<option value="never" ${st === "never" ? "selected" : ""}>Not run yet</option></select>
         <select id="wf-tag" aria-label="Tag"><option value="">All tags</option>${tags.map((t) => `<option ${t === tag ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>${sortSelect("wf", all)}</div>
       <div class="wf-grid" data-ct-page="workflows">${list.map(card).join("") || emptyBox(all.length ? NOTHING : "No workflows yet: press ＋ New workflow, or copy “Make a video”.")}</div></div>`;
@@ -119,7 +119,7 @@
     modal(`<h2>New workflow</h2><label>Name</label><input name="name" maxlength="80" required placeholder="Weekly explainer">
       <label>Description</label><textarea name="description" rows="3" maxlength="2000" placeholder="What it makes, and when to use it"></textarea>
       <label>Tags</label><input name="tags" placeholder="explainer, weekly (comma between)">
-      <div class="row" style="margin-top:14px;justify-content:flex-end;gap:6px"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="ok">Create</button></div>`, async (fd) => {
+      <div class="row window-buttons"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="ok">Create</button></div>`, async (fd) => {
       try {
         const r = await wfApi("POST", "", { name: fd.get("name"), description: fd.get("description"), tags: tagsOf(fd.get("tags")) });
         WF.list = null; wfGo(r.workflow.id);
@@ -150,9 +150,9 @@
     const must = alerts.filter((a) => a.level === "must");
     if (must.length) { toast(`Fix its ${must.length} red alert${must.length === 1 ? "" : "s"} first: ${must[0].text}`); WF.cur = null; wfGo(id); return; }
     const ins = w.inputs || [];
-    modal(`<h2>Run “${esc(w.name)}”</h2><div class="muted" style="font-size:12px">Each step runs as an Auto-pilot chat of its own, with only its tools.${(w.nodes || []).some((n) => n.pause_before) ? " Steps marked ⏸ wait for your OK before they start." : ""}</div>
+    modal(`<h2>Run “${esc(w.name)}”</h2><div class="muted" style="font-size:var(--size-small)">Each step runs as an Auto-pilot chat of its own, with only its tools.${(w.nodes || []).some((n) => n.pause_before) ? " Steps marked ⏸ wait for your OK before they start." : ""}</div>
       ${ins.length ? ins.map(inputField).join("") : `<div class="muted" style="margin-top:8px">This workflow takes no inputs.</div>`}
-      <div class="row" style="margin-top:14px;justify-content:flex-end;gap:6px"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="ok">▶ Run</button></div>`, async (fd) => {
+      <div class="row window-buttons"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="ok">▶ Run</button></div>`, async (fd) => {
       const inputs = {};
       for (const f of ins) {
         const v = fd.get("in_" + f.name);

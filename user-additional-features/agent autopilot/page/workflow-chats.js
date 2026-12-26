@@ -64,18 +64,18 @@
     const cur = states[WF.chatTab] || {}, cid = cur.chat || (cur.chats || []).slice(-1)[0], ci = cid && d.chats?.[cid];
     const asks = wfAsks(d, steps), sayTo = wfSayTargets(d, steps);
     const sayEl = $("#wf-say"), sayFocus = !!sayEl && document.activeElement === sayEl, sayAt = sayEl ? sayEl.selectionStart : 0;
-    box.innerHTML = `<div class="row between" style="flex-wrap:wrap;gap:6px"><div><b>${esc(r.name)}</b> ${runBadge(r)} <span class="muted" style="font-size:12px">started ${esc(wfWhen(r.started))}${r.ended ? ` · ended ${esc(wfWhen(r.ended))}` : ""}</span></div>
+    box.innerHTML = `<div class="row between" style="flex-wrap:wrap;gap:6px"><div><b>${esc(r.name)}</b> ${runBadge(r)} <span class="muted" style="font-size:var(--size-small)">started ${esc(wfWhen(r.started))}${r.ended ? ` · ended ${esc(wfWhen(r.ended))}` : ""}</span></div>
         <span class="row" style="gap:6px">${RUN_LIVE(r.state) ? `<button type="button" class="ghost small danger" id="wf-stop" data-tip="Stop the run: steps at work stop after their current call">■ Stop</button>` : ""}
           <button type="button" class="ghost small" id="wf-again" ${WF.on ? "" : "disabled"}>▶ Run again</button></span></div>
       ${r.status && r.status !== r.gate ? `<div class="muted wf-status">${esc(r.status)}</div>` : ""}${r.gate ? `<div class="wf-alert must">⚠ ${esc(r.gate)}</div>` : ""}
       ${Object.keys(r.inputs || {}).length ? `<details class="wf-inputs"><summary class="muted">Run inputs</summary><pre class="ap-detail">${esc(JSON.stringify(r.inputs, null, 2))}</pre></details>` : ""}
       <div class="wf-chips">${steps.map(chip).join("")}</div>
       ${tabBar(tabs, WF.chatTab, { attr: "wfct", cls: "sub-nav wf-chat-tabs", label: "Chats of this run" })}
-      ${WF.chatTab !== "combined" && cid ? `<div class="row between wf-chat-head"><span class="muted" style="font-size:12px">${esc(ci?.title || "")}${ci?.waiting ? " · waits for your answer" : ""}${ci?.running ? " · working" : ""}</span>
+      ${WF.chatTab !== "combined" && cid ? `<div class="row between wf-chat-head"><span class="muted" style="font-size:var(--size-small)">${esc(ci?.title || "")}${ci?.waiting ? " · waits for your answer" : ""}${ci?.running ? " · working" : ""}</span>
           <button type="button" class="ghost small" id="wf-open" data-tip="Open this chat in Agent Chat: answer it, allow a tool or carry it on">Open chat ↗</button></div>
         ${states[WF.chatTab]?.output ? `<details class="wf-inputs"><summary class="muted">Its output</summary><pre class="ap-detail">${esc(JSON.stringify(states[WF.chatTab].output, null, 2))}</pre></details>` : ""}` : ""}
       ${asks.length ? `<div class="wf-asks" aria-label="Questions the steps wait on">${asks.map(({ cid: ac, step, a }) => `<div class="wf-ask" data-askchat="${esc(ac)}" data-ask="${esc(a.id)}">
-          <div>❓ <b>${esc(step)}</b> ${a.kind === "paid" ? "asks to spend" : "asks to run"}: ${esc(a.text)}</div>${a.cost ? `<div class="muted" style="font-size:12px">${esc(a.cost)}</div>` : ""}
+          <div>❓ <b>${esc(step)}</b> ${a.kind === "paid" ? "asks to spend" : "asks to run"}: ${esc(a.text)}</div>${a.cost ? `<div class="muted" style="font-size:var(--size-small)">${esc(a.cost)}</div>` : ""}
           ${a.args && Object.keys(a.args).length ? `<details class="ap-args"><summary>What it will run with</summary><pre class="ap-detail">${esc(JSON.stringify(a.args, null, 2))}</pre></details>` : ""}
           <div class="row" style="gap:6px;margin-top:6px"><button type="button" class="small" data-wfans="once" data-tip="Allow this once">Allow once</button>
             <button type="button" class="ghost small" data-wfans="chat" data-tip="Allow it for the rest of this step's chat">Allow for this step</button>

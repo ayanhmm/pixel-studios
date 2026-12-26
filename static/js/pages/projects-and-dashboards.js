@@ -34,5 +34,5 @@ function renderDashboardsPage() {
   // (2026-12-18, owner) the new look: name in the top bar, description behind its "?", the dashboards as a grid of cards
   $("#main").innerHTML = `<h2 class="row" style="gap:8px">${appIcon("dashboards", 28)} Dashboards</h2>
     <div class="dash-cards">${PLATFORMS().map((p) => `<a class="dash-card" href="${esc(addr("dash-" + p))}" data-nav="${esc("dash-" + p)}">
-        ${platformIcon(p, 40)}<div><b>${esc(PLAT[p].name)}</b><div class="muted" style="font-size:12px">${esc(platformPage(p) ? String(publishing().meta(p) || "") : "Publishing isn't connected")}</div></div></a>`).join("")}</div>`;
+        ${platformIcon(p, 40)}<div><b>${esc(PLAT[p].name)}</b><div class="muted" style="font-size:var(--size-small)">${esc(platformPage(p) ? String(publishing().meta(p) || "") : "Publishing isn't connected")}</div></div></a>`).join("")}</div>`;
 }

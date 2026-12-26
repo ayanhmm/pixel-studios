@@ -5,8 +5,8 @@ async function exportVideo(r) {
   const text = JSON.stringify(doc, null, 2), name = `${(r.title || "video").replace(/[\\/:*?"<>|]+/g, " ").trim().slice(0, 80) || "video"}.json`;
   modal(`<h2>Export “${esc(short(r.title))}”</h2>
     <div class="muted">The whole video as JSON: its title, script, setup, templates, music and audio, captions, crop and watermark, its images and every scene. Import it into another video (⤓), keep it, or give it to an AI agent to change and give back. <a href="/video-format.json" target="_blank" rel="noopener">What each part is ↗</a></div>
-    <textarea class="ex-json" rows="16" readonly spellcheck="false" style="margin-top:10px;font-family:ui-monospace,monospace;font-size:12px">${esc(text)}</textarea>
-    <div class="row" style="margin-top:12px;justify-content:flex-end;gap:8px"><button type="button" class="ghost ex-copy">Copy</button><button type="button" class="ex-dl">Download ${esc(name)}</button><button value="cancel" class="ghost" formnovalidate>Close</button></div>`, () => {});
+    <textarea class="ex-json" rows="16" readonly spellcheck="false" style="margin-top:10px;font-family:ui-monospace,monospace;font-size:var(--size-small)">${esc(text)}</textarea>
+    <div class="row window-buttons"><button type="button" class="ghost ex-copy">Copy</button><button type="button" class="ex-dl">Download ${esc(name)}</button><button value="cancel" class="ghost" formnovalidate>Close</button></div>`, () => {});
   const root = $("#modal-body");
   root.dataset.nodirty = "1";
   $(".ex-copy", root).onclick = () => copyToast(text, "Copied");
@@ -29,24 +29,24 @@ function jsonImportDialog(cfg) {
   const st = cfg.state, project = cfg.kind === "project";
   st.check = null;
   const body = () => {
-    if (st.tab === "format") return `<div class="imp-format">${project ? (PROJECT_FORMAT ? formatTable(PROJECT_FORMAT) + `<p class="muted" style="font-size:12px">Each video in <code>videos</code> is in the video format:</p>${VIDEO_FORMAT ? formatTable(VIDEO_FORMAT) : ""}` : `<div class="muted">Loading…</div>`)
+    if (st.tab === "format") return `<div class="imp-format">${project ? (PROJECT_FORMAT ? formatTable(PROJECT_FORMAT) + `<p class="muted" style="font-size:var(--size-small)">Each video in <code>videos</code> is in the video format:</p>${VIDEO_FORMAT ? formatTable(VIDEO_FORMAT) : ""}` : `<div class="muted">Loading…</div>`)
         : VIDEO_FORMAT ? formatTable(VIDEO_FORMAT) : `<div class="muted">Loading…</div>`}</div>
       <div class="row" style="margin-top:10px;gap:8px"><button type="button" class="ghost small imp-copy-format">Copy the format</button><button type="button" class="ghost small imp-copy-example">Copy an example</button><a href="/${cfg.kind}-format.json" target="_blank" rel="noopener" class="small">Open it ↗</a>${project ? `<a href="/video-format.json" target="_blank" rel="noopener" class="small">The video format ↗</a>` : ""}</div>`;
     const others = cfg.others?.() || [];
     const pre = st.tab === "file" ? `<label class="ghost-btn small" style="margin-top:8px">Choose a .json file…<input type="file" class="imp-file" accept=".json,application/json" hidden></label>`
       : st.tab === "video" ? `<div class="row" style="gap:8px;margin-top:8px"><select class="imp-from" style="flex:1">${others.map((x) => `<option value="${esc(x.id)}">${esc(x.title)} · ${esc(projectOf(x.project)?.name || "")}</option>`).join("")}</select><button type="button" class="ghost small imp-load" ${others.length ? "" : "disabled"}>Load it</button></div>
-          <div class="muted" style="font-size:12px;margin-top:4px">${cfg.videoHint}</div>`
+          <div class="muted" style="font-size:var(--size-small);margin-top:4px">${cfg.videoHint}</div>`
       : st.tab === "script" ? `<textarea class="imp-script" rows="6" placeholder="Paste a script: each paragraph (a blank line between) becomes a scene, spoken as its narration." style="margin-top:8px"></textarea>
           <div class="row" style="margin-top:6px"><button type="button" class="ghost small imp-make">Make scenes from it</button></div>` : "";
-    return `${pre}<textarea class="imp-json" rows="${cfg.rows || 14}" spellcheck="false" placeholder='${cfg.placeholder}' style="margin-top:8px;font-family:ui-monospace,monospace;font-size:12px">${esc(st.text)}</textarea>
-      <div class="imp-err err" style="font-size:12px"></div>
+    return `${pre}<textarea class="imp-json" rows="${cfg.rows || 14}" spellcheck="false" placeholder='${cfg.placeholder}' style="margin-top:8px;font-family:ui-monospace,monospace;font-size:var(--size-small)">${esc(st.text)}</textarea>
+      <div class="imp-err err" style="font-size:var(--size-small)"></div>
       ${cfg.options ? cfg.options() : ""}
-      <div class="imp-check">${st.check ? checkView(st.check) + (st.check.blocked ? `<div class="err" style="font-size:12px">${esc(st.check.blocked)}</div>` : "") : ""}</div>`;
+      <div class="imp-check">${st.check ? checkView(st.check) + (st.check.blocked ? `<div class="err" style="font-size:var(--size-small)">${esc(st.check.blocked)}</div>` : "") : ""}</div>`;
   };
   modal(`<h2>${cfg.title}</h2>
     ${tabBar(cfg.tabs, st.tab, { attr: "imp", cls: "imp-tabs", label: "Import from" })}
     <div class="imp-body"></div>
-    <div class="row" style="margin-top:12px;justify-content:space-between;gap:8px"><span class="muted" style="font-size:12px">Checked first: ${cfg.makes ? "nothing is made" : "nothing changes"} until you press Import.</span>
+    <div class="row" style="margin-top:12px;justify-content:space-between;gap:8px"><span class="muted" style="font-size:var(--size-small)">Checked first: ${cfg.makes ? "nothing is made" : "nothing changes"} until you press Import.</span>
       <span class="row" style="gap:8px"><button value="cancel" class="ghost" formnovalidate>Close</button><button type="button" class="ghost imp-go-check">Check</button><button type="button" class="imp-go" disabled>Import</button></span></div>`, () => {}, { cls: "wide", nodirty: true });
   const m = $("#modal"), root = $("#modal-body");
   const unchecked = () => { st.check = null; $(".imp-check", root).innerHTML = ""; $(".imp-go", root).disabled = true; };
@@ -98,7 +98,7 @@ function jsonImportDialog(cfg) {
     const d = await cfg.check(doc).catch(() => null);
     if (!d) return;
     st.check = d;
-    $(".imp-check", root).innerHTML = checkView(d) + (d.blocked ? `<div class="err" style="font-size:12px">${esc(d.blocked)}</div>` : "");
+    $(".imp-check", root).innerHTML = checkView(d) + (d.blocked ? `<div class="err" style="font-size:var(--size-small)">${esc(d.blocked)}</div>` : "");
     $(".imp-go", root).disabled = !!d.blocked;
   };
   $(".imp-go", root).onclick = async () => {
@@ -177,7 +177,7 @@ function checkView(d) {
   return `<div class="imp-sum"><b>${s.project != null || s.video != null ? "It will make:" : bits.length ? "It will change:" : "Nothing to change."}</b> ${esc(bits.join(" · "))}</div>
     ${issues.length ? `<div class="imp-issues"><b>${issues.length} thing${issues.length === 1 ? "" : "s"} to know</b>${issues.map((x) => `<div class="imp-issue"><div><span class="muted">${esc(x.where)}</span> ${esc(x.problem)}</div>
       ${(x.choices || []).length > 1 ? `<select data-issue="${esc(x.id)}">${x.choices.map((c) => `<option value="${esc(c.value)}" ${c.value === x.chosen ? "selected" : ""}>${esc(c.label)}</option>`).join("")}</select>`
-        : (x.choices || []).length === 1 ? `<span class="muted" style="font-size:12px">${esc(x.choices[0].label)}</span>` : ""}</div>`).join("")}</div>` : `<div class="tp-ok">✓ No problems found.</div>`}`;
+        : (x.choices || []).length === 1 ? `<span class="muted" style="font-size:var(--size-small)">${esc(x.choices[0].label)}</span>` : ""}</div>`).join("")}</div>` : `<div class="tp-ok">✓ No problems found.</div>`}`;
 }
 // The format as a table: each field's place, its type and what it does (from static/video-format.json).
 function formatTable(schema) {
@@ -191,5 +191,5 @@ function formatTable(schema) {
     }
   };
   walk(schema, "");
-  return `<p class="muted" style="font-size:12px;margin:8px 0">${esc(schema.description || "")}</p><table class="imp-table"><thead><tr><th>Field</th><th>Type</th><th>What it does</th></tr></thead><tbody>${rows.join("")}</tbody></table>`;
+  return `<p class="muted" style="font-size:var(--size-small);margin:8px 0">${esc(schema.description || "")}</p><table class="imp-table"><thead><tr><th>Field</th><th>Type</th><th>What it does</th></tr></thead><tbody>${rows.join("")}</tbody></table>`;
 }

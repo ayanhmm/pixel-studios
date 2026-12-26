@@ -18,7 +18,7 @@ function writingDesk(r, inline = null) {
   const hasDraft = live == null && draft != null && draft !== saved;
   const size = Number(prefs.deskSize) || 17, spell = prefs.deskSpell !== false;
   const emos = Object.keys({ ...(S.voice_emotions || {}), ...(reelProject(r)?.emotions || {}) });
-  const body = `${hasDraft ? `<div class="alert warn wd-draft" style="margin-top:8px;font-size:12px">You have unsaved writing from before. <button type="button" class="small wd-restore">Bring it back</button> <button type="button" class="ghost small wd-discard">Throw it away</button></div>` : ""}
+  const body = `${hasDraft ? `<div class="alert warn wd-draft" style="margin-top:8px;font-size:var(--size-small)">You have unsaved writing from before. <button type="button" class="small wd-restore">Bring it back</button> <button type="button" class="ghost small wd-discard">Throw it away</button></div>` : ""}
     <div class="wd-bar">
       <button type="button" class="ghost small icon-only wd-undo" data-tip="Undo (⌘Z)" aria-label="Undo">↶</button>
       <button type="button" class="ghost small icon-only wd-redo" data-tip="Redo (⇧⌘Z)" aria-label="Redo">↷</button>
@@ -32,7 +32,7 @@ function writingDesk(r, inline = null) {
       <button type="button" class="ghost small" data-ins="split" data-tip="A split marker: ⑂ Split into clips cuts the script here">--- Split</button>
       <span class="wd-emoji-wrap"><button type="button" class="ghost small wd-emoji-btn" data-tip="Put in an emoji (or press ⌃⌘Space for all of them)" aria-label="Emoji">😀</button>
         <div class="wd-emoji" hidden>${WD_EMOJIS.map(([g, xs]) => `<div class="wd-eg"><span class="muted">${g}</span>${xs.split(" ").map((e) => `<button type="button" data-emoji="${e}">${e}</button>`).join("")}</div>`).join("")}
-          <div class="muted" style="font-size:11px;margin-top:4px">All emojis: ⌃⌘Space</div></div></span>
+          <div class="muted" style="font-size:var(--size-tiny);margin-top:4px">All emojis: ⌃⌘Space</div></div></span>
       <span class="grow"></span>
       <button type="button" class="ghost small icon-only wd-find-btn" data-tip="Find and replace (⌘F)" aria-label="Find and replace">🔍</button>
       <button type="button" class="ghost small icon-only" data-size="-1" data-tip="Smaller text" aria-label="Smaller text">A−</button>
@@ -40,7 +40,7 @@ function writingDesk(r, inline = null) {
       <button type="button" class="ghost small wd-spell ${spell ? "on" : ""}" aria-pressed="${spell}" data-tip="Spellcheck on or off (off is quieter for Hindi and Hinglish)">abc✓</button>
     </div>
     <div class="wd-find" hidden><input class="wd-q" placeholder="Find" aria-label="Find"><input class="wd-r" placeholder="Replace with" aria-label="Replace with">
-      <button type="button" class="ghost small wd-next">Next</button><button type="button" class="ghost small wd-rep">Replace</button><button type="button" class="ghost small wd-all">Replace all</button><span class="muted wd-found" style="font-size:12px"></span></div>
+      <button type="button" class="ghost small wd-next">Next</button><button type="button" class="ghost small wd-rep">Replace</button><button type="button" class="ghost small wd-all">Replace all</button><span class="muted wd-found" style="font-size:var(--size-small)"></span></div>
     <div class="wd-main">
       <aside class="wd-outline" aria-label="Scenes"><div class="wd-ol-h">Scenes</div><div class="wd-ol"></div></aside>
       <div class="wd-editor" style="font-size:${size}px"><div class="wd-doc" contenteditable="true" spellcheck="${spell}" role="textbox" aria-multiline="true" aria-label="Script" data-ph="Scene 1 (Hook): …"></div>
@@ -59,11 +59,11 @@ function writingDesk(r, inline = null) {
     return editStep(`Changed the script of “${short(r.title)}”`, `reels/${r.id}`, { script: t }, { script: was }).then(done)
       .catch(() => { setTo(was); if (inline) WD_LIVE[r.id] = t; return false; }); };
   if (inline) inline.innerHTML = `<div class="wd-head"><b>✍️ Writing desk</b><span class="grow"></span><span class="muted wd-stats"></span></div>${body}
-    <div class="row" style="margin-top:8px;justify-content:space-between"><span class="muted" style="font-size:12px">⌘S or leaving the desk saves · ⌘Z undo, ⇧⌘Z redo · drafts are kept on this Mac until saved</span>
+    <div class="row" style="margin-top:8px;justify-content:space-between"><span class="muted" style="font-size:var(--size-small)">⌘S or leaving the desk saves · ⌘Z undo, ⇧⌘Z redo · drafts are kept on this Mac until saved</span>
       <button type="button" class="small wd-save" disabled>Save</button></div>`;
   else modal(`<div class="wd-head"><h2 style="margin:0">Writing desk</h2><span class="muted wd-title">${esc(short(r.title, 70))}</span><span class="grow"></span><span class="muted wd-stats"></span></div>
     ${body}
-    <div class="row" style="margin-top:10px;justify-content:space-between"><span class="muted" style="font-size:12px">⌘S saves · ⌘Z undo, ⇧⌘Z redo · drafts are kept on this Mac until saved</span>
+    <div class="row" style="margin-top:10px;justify-content:space-between"><span class="muted" style="font-size:var(--size-small)">⌘S saves · ⌘Z undo, ⇧⌘Z redo · drafts are kept on this Mac until saved</span>
       <span class="row" style="gap:8px"><button value="cancel" class="ghost" formnovalidate>Close</button><button value="save">Save</button></span></div>`,
   (fd) => saveText(String(fd.get("script") ?? "")), { cls: "wide script-pop" });
   const root = inline || $("#modal-body"), doc = $(".wd-doc", root), field = inline ? $("#r-script") || inline.appendChild(Object.assign(document.createElement("textarea"), { hidden: true })) : $('textarea[name="script"]', root), ed = $(".wd-editor", root);
@@ -145,7 +145,7 @@ function writingDesk(r, inline = null) {
     $(".wd-ol", root).innerHTML = hs.length ? hs.map((h, i) => { const body = ls.slice(h.line + 1, hs[i + 1]?.line ?? ls.length).join("\n");
       if (isNotes(ls[h.line])) return `<button type="button" class="wd-ol-i wd-ol-notes" data-at="${h.at}" data-line="${h.line}"><b>Notes</b><span class="muted">not spoken</span></button>`;
       return `<button type="button" class="wd-ol-i" data-at="${h.at}" data-line="${h.line}"><b>${esc(short(h.title, 34))}</b><span class="muted">${words(spoken(body))} words · ${Math.round(words(spoken(body)) / DESK_WPS)} s</span></button>`; }).join("")
-      : `<div class="muted" style="font-size:12px">Start a line with “Scene” (＋ Scene) and the scenes show here.</div>`;
+      : `<div class="muted" style="font-size:var(--size-small)">Start a line with “Scene” (＋ Scene) and the scenes show here.</div>`;
     $$(".wd-ol-i", root).forEach((b) => b.onclick = () => { doc.focus(); setSel(Number(b.dataset.at)); lines()[Number(b.dataset.line)]?.scrollIntoView({ block: "start", behavior: "smooth" }); });
     try { if (t !== saved) localStorage.setItem(key, t); else localStorage.removeItem(key); } catch { /* */ }
     if (inline) { if (t !== saved) WD_LIVE[r.id] = t; else delete WD_LIVE[r.id]; }

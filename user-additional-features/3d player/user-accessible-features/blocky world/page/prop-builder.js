@@ -45,12 +45,12 @@ async function bwPropsBuilder() {
   modal(`<h2>🧱 Make blocky props</h2>
     ${tabBar([["recipe", "Pick a prop"], ["blocks", "Block by block"]], "recipe", { attr: "m", cls: "imp-tabs dc-tabs", label: "Ways to make a prop" })}
     <div class="bw-pane" data-p="recipe"><div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px">${["All", ...BW_GROUPS].map((g) => `<button type="button" class="bw-card bw-grp ${g === "All" ? "on" : ""}" data-g="${esc(g)}"><b>${esc(g)}</b></button>`).join("")}</div>
-      <div class="row" style="gap:18px;flex-wrap:wrap;align-items:flex-start"><div style="flex:1;min-width:min(280px,100%)"><label>Prop<br><select class="bw-recipe" style="width:100%">${optionsOf()}</select></label><div class="muted bw-what" style="font-size:13px;margin:6px 0"></div><div class="bw-controls"></div>
+      <div class="row" style="gap:18px;flex-wrap:wrap;align-items:flex-start"><div style="flex:1;min-width:min(280px,100%)"><label>Prop<br><select class="bw-recipe" style="width:100%">${optionsOf()}</select></label><div class="muted bw-what" style="font-size:var(--size-note);margin:6px 0"></div><div class="bw-controls"></div>
         <div class="row" style="gap:8px;margin-top:8px"><button type="button" class="ghost small bw-random">🎲 Surprise me</button><button type="button" class="ghost small bw-reset">Start again</button></div></div>
-        <div style="width:360px;max-width:100%"><canvas class="bw-view" width="360" height="360" style="width:100%;border-radius:12px;background:var(--panel2)"></canvas><label class="p3-row">Turn <input type="range" class="bw-turn" min="0" max="360" value="36"></label><div class="muted bw-state" style="font-size:12px"></div></div></div>
+        <div style="width:360px;max-width:100%"><canvas class="bw-view" width="360" height="360" style="width:100%;border-radius:12px;background:var(--panel2)"></canvas><label class="p3-row">Turn <input type="range" class="bw-turn" min="0" max="360" value="36"></label><div class="muted bw-state" style="font-size:var(--size-small)"></div></div></div>
       </div>
     <div class="bw-pane" data-p="blocks" hidden></div>
-    <div class="muted bw-note" role="status" style="font-size:12px;margin-top:8px"></div>
+    <div class="muted bw-note" role="status" style="font-size:var(--size-small);margin-top:8px"></div>
     ${detailsBoard({ name: "", nameCls: "bw-name", tags: "", about: "", extra: p3vField(null), note: "“blocky prop” and its group are added to the tags by themselves.", buttons: `<button value="cancel" class="ghost" formnovalidate>Close</button><button type="button" class="bw-go" data-tip="Keeps it in the library's Images as a 3D thing for your scenes">💾 Save as a 3D thing</button>` })}`,
   () => true, { cls: "wide xwide", nodirty: true, onClose: () => { live = false; refresh(true); } });
   wireTagEditors(root()); const cardPic = p3vWire(root());

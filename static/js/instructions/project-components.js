@@ -2,7 +2,7 @@
 function projectStyles(p) {
   const picks = p.styles || {}, all = S.styles || [], n = Object.keys(picks).length;
   return `<div class="row between"><div class="row" style="gap:6px"><h3>Creation style</h3>${help("Pick one of your styles under each header: AI agents keep to them when they write this project's scripts and make its videos (they read them in user-data/work/project-instructions/<project id>.md). Leave a header on None to let the agent choose. Write and change styles in User's instructions → Creation style.")}</div>
-      <span class="row" style="gap:8px"><span class="muted" style="font-size:12px">${n} of ${stHeaders().length} picked</span><a href="${addr("instructions", "styles")}" class="small pst-all">Your styles ↗</a></span></div>
+      <span class="row" style="gap:8px"><span class="muted" style="font-size:var(--size-small)">${n} of ${stHeaders().length} picked</span><a href="${addr("instructions", "styles")}" class="small pst-all">Your styles ↗</a></span></div>
     <div class="pst-grid">${stHeaders().map((h) => { const xs = all.filter((x) => x.header === h), cur = xs.find((x) => x.id === picks[h]);
       return `<div class="pst-row" data-header="${esc(h)}"><label>${ST_ICON[h] || "📁"} ${esc(h)}</label>
         <span class="row" style="gap:6px"><select class="pst-pick" ${xs.length ? "" : "disabled"}><option value="">${xs.length ? "None: the agent chooses" : "No styles yet"}</option>${xs.map((x) => `<option value="${esc(x.id)}" ${cur?.id === x.id ? "selected" : ""}>${esc(x.title)}</option>`).join("")}</select>
@@ -14,9 +14,9 @@ function projectStyles(p) {
 function projectAudios(p) {
   const list = (p.audios || []).map((id) => audioOf(id)).filter(Boolean);
   return `<div id="proj-auds"><div class="row" style="gap:6px;margin-top:6px"><button type="button" class="ghost small pa-add" data-tip="Add one of your sounds (Catalog → Audios) to this project">＋ From your audio</button>
-      <span class="muted" style="font-size:12px">Sounds this project uses. Default settings → Sound lists them first.</span></div>
+      <span class="muted" style="font-size:var(--size-small)">Sounds this project uses. Default settings → Sound lists them first.</span></div>
     ${list.length ? `<div class="pa-list">${list.map((a) => { const [ic, kn] = audKind(a); return `<div class="pa-row" data-aud="${esc(a.id)}"><button type="button" class="ghost small icon-only pa-play" aria-label="Play" data-tip="Play">▶</button>
-      <span class="grow"><b>${esc(a.name)}</b> <span class="muted" style="font-size:12px">${ic} ${kn} · ${secs(a.duration)} s${a.license ? ` · ${esc(licenceCode(a))}` : ""}</span></span>
+      <span class="grow"><b>${esc(a.name)}</b> <span class="muted" style="font-size:var(--size-small)">${ic} ${kn} · ${secs(a.duration)} s${a.license ? ` · ${esc(licenceCode(a))}` : ""}</span></span>
       <button type="button" class="mini-btn pa-del" aria-label="Take it off this project" data-tip="Take it off this project (it stays in Catalog → Audios)">${ICON.cross}</button></div>`; }).join("")}</div>`
       : `<div class="empty" style="margin-top:8px">No sounds yet: press ＋ From your audio.</div>`}</div>`;
 }
@@ -38,7 +38,7 @@ function compElements(owner, kind) {
   return `<details class="pd-sec" id="${kind === "reels" ? "cmp-els" : "pj-els"}"><summary>BG Elements<span class="ep-hint">${els.length || "none yet"}</span></summary>
     <div class="cel" data-cel="${esc(owner.id)}">
       <div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap"><button type="button" class="ghost small cel-new" ${els.length >= MAX_COMP_ELEMENTS ? "disabled" : ""}>＋ New element</button>
-        <span class="muted" style="font-size:12px">Things moving in the background (birds, stars, the sun). Scenes add them in their template pop-up → Backgrounds → Elements. ${help("Each is a picture with an action from Catalog → Template blocks → BG elements, its settings and a name. They aren't shown by themselves: a scene adds one in its ✎ template pop-up → Backgrounds → Elements (a scene made at a site: its BG tab). For different pictures in one sky (a crow and a sparrow), ⧉ copy one and change the copy's picture.")}</span></div>
+        <span class="muted" style="font-size:var(--size-small)">Things moving in the background (birds, stars, the sun). Scenes add them in their template pop-up → Backgrounds → Elements. ${help("Each is a picture with an action from Catalog → Template blocks → BG elements, its settings and a name. They aren't shown by themselves: a scene adds one in its ✎ template pop-up → Backgrounds → Elements (a scene made at a site: its BG tab). For different pictures in one sky (a crow and a sparrow), ⧉ copy one and change the copy's picture.")}</span></div>
       ${els.length ? `<div class="cel-cards">${els.map((x, k) => celCard(x, k, true, kind === "reels" ? owner.id : "")).join("")}</div>` : `<div class="empty" style="margin-top:8px">No elements yet: press ＋ New element.</div>`}
       ${pels.length ? `<div class="re-pane-h" style="margin-top:14px">From the project <span class="muted" style="font-weight:normal">(change them on its page → Components → BG Elements)</span></div><div class="cel-cards">${pels.map((x, k) => celCard(x, k, false)).join("")}</div>` : ""}
     </div></details>`;
@@ -72,8 +72,8 @@ function celDialog(x, onSave) {
   const ed = { mode: "comp", st: { elements: [e] }, ui, ro: false, base: {} };
   modal(`<h2>${x ? `Change “${esc(x.name || "")}”` : "A new element"}</h2>
     <div class="cel-dlg"><div class="cel-form"></div>
-      <div class="cel-side"><div class="tp-stage cel-stage"></div><div class="muted" style="font-size:11px;margin-top:6px;text-align:center">On a sample scene${e.image ? "" : " (a sample picture until it has one)"}</div></div></div>
-    <div class="row" style="margin-top:14px;justify-content:flex-end;gap:8px"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">${x ? "Save" : "Add it"}</button></div>`,
+      <div class="cel-side"><div class="tp-stage cel-stage"></div><div class="muted" style="font-size:var(--size-tiny);margin-top:6px;text-align:center">On a sample scene${e.image ? "" : " (a sample picture until it has one)"}</div></div></div>
+    <div class="row window-buttons"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">${x ? "Save" : "Add it"}</button></div>`,
   async () => {
     const out = { ...e, name: (e.name || "").trim() || blockOf(e.element)?.name || "Element" };
     return (await onSave(out)) ? true : false;
@@ -96,7 +96,7 @@ function celForm(e, ui) {
     <div class="ss-grid"><label>Name</label><input class="el-name" maxlength="80" value="${esc(e.name || "")}" placeholder="e.g. Crows, Night stars"></div>
     <div class="re-pane-h" style="margin-top:12px">Picture</div>
     <div class="row" style="gap:10px;align-items:center;margin:6px 0">${im ? `<img src="/${esc(im.url)}" alt="" class="el-now">` : `<span class="el-now el-none">?</span>`}
-      <span class="grow"><b>${esc(im?.name || "No picture yet")}</b><br><span class="muted" style="font-size:12px">${im ? (im.transparent === false ? "It has a background, so it shows as a box: one without a background looks better." : (im.rig || []).length ? "Rigged: its parts can move (below)." : "") : "Pick one below. Without one, scenes leave it out."}</span></span>
+      <span class="grow"><b>${esc(im?.name || "No picture yet")}</b><br><span class="muted" style="font-size:var(--size-small)">${im ? (im.transparent === false ? "It has a background, so it shows as a box: one without a background looks better." : (im.rig || []).length ? "Rigged: its parts can move (below)." : "") : "Pick one below. Without one, scenes leave it out."}</span></span>
       ${im ? `<button type="button" class="ghost small el-nopic">No picture</button>` : ""}</div>
     <details class="cel-pics" ${ui.pics ? "open" : ""}><summary>${im ? "Choose another picture" : "Choose a picture"}</summary>
       <input type="search" class="el-q" placeholder="Search your images (-word leaves out)…" value="${esc(ui.elq || "")}" style="margin-top:6px">

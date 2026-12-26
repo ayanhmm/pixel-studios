@@ -3,32 +3,23 @@
 // licence, credit and tags. Searched and saved by the studio (GET openverse/images/search, POST openverse/images/save).
 const OI = { q: "", category: "", shape: "", size: "", ext: "", all: false, source: "", exclude: "", tags: "", page: 1, pages: 0, count: 0, results: null, busy: false, error: "", related: "", bare: false, hidden: 0 };
 function ovImagesBox() {
-  const opt = (v, list) => list.map(([k, l]) => `<option value="${k}" ${v === k ? "selected" : ""}>${l}</option>`).join("");
-  return `<div class="card" id="oi-box"><div class="row between"><div class="row" style="gap:6px"><h3>Openverse: free photos &amp; illustrations</h3>${help("Openverse (by WordPress) searches hundreds of millions of openly licensed pictures from Flickr, museums, Wikimedia and more. By default only CC0, Public Domain and CC BY (free for monetised videos; CC BY needs its credit, which is kept) are shown. Save puts one in your images with its licence, credit and tags.")}</div>
-      ${outLink(S.config?.openverse_site)}</div>
-    <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap">
-      <input type="search" class="oi-q" value="${esc(OI.q)}" placeholder="e.g. temple at night, banana, planet" style="flex:1;min-width:200px" data-nodirty>
-      <select class="oi-cat" style="width:auto">${opt(OI.category, [["", "Any kind"], ["photograph", "Photos"], ["illustration", "Illustrations"], ["digitized_artwork", "Artwork"]])}</select>
-      <select class="oi-shape" style="width:auto" data-tip="Tall ones fit 9:16 backgrounds">${opt(OI.shape, [["", "Any shape"], ["tall", "Tall (for 9:16)"], ["wide", "Wide"], ["square", "Square"]])}</select>
-      <select class="oi-size" style="width:auto">${opt(OI.size, [["", "Any size"], ["large", "Large"], ["medium", "Medium"], ["small", "Small"]])}</select>
-      <label class="check" style="margin:0" data-tip="Also show licences with limits (non-commercial, no changes, share-alike). They're marked, and saving one asks first."><input type="checkbox" class="oi-all" ${OI.all ? "checked" : ""}> All licences</label>
-      <button type="button" class="oi-go">Search</button></div>
-    <details class="clip-prompt src-more"><summary>More filters${moreCount([OI.ext, OI.source, OI.exclude, OI.bare])}</summary>
-      <div class="src-grid">
-        <label>For props</label><label class="check" style="margin:0" data-tip="Only pictures without a background, to use as a scene's thing or character: SVGs, and PNGs whose edges are see-through (each is checked once; a slower search). Pick PNG or SVG as the file type for more of them."><input type="checkbox" class="oi-bare" ${OI.bare ? "checked" : ""}> Background-less only</label>
-        <label>File type</label><select class="oi-ext" style="width:auto">${opt(OI.ext, [["", "Any"], ["jpg", "JPEG"], ["png", "PNG"], ["svg", "SVG"], ["gif", "GIF"]])}</select>
+  return srcFrame("oi", { title: "Openverse: free photos &amp; illustrations", about: help("Openverse (by WordPress) searches hundreds of millions of openly licensed pictures from Flickr, museums, Wikimedia and more. By default only CC0, Public Domain and CC BY (free for monetised videos; CC BY needs its credit, which is kept) are shown. Save puts one in your images with its licence, credit and tags."), site: outLink(S.config?.openverse_site), results: oiResults(), body: `${srcQuery("oi", OI.q, "e.g. temple at night, banana, planet", `${srcPick("oi-cat", [["", "Any kind"], ["photograph", "Photos"], ["illustration", "Illustrations"], ["digitized_artwork", "Artwork"]], OI.category)}
+      ${srcPick("oi-shape", [["", "Any shape"], ["tall", "Tall (for 9:16)"], ["wide", "Wide"], ["square", "Square"]], OI.shape, "Tall ones fit 9:16 backgrounds")}
+      ${srcPick("oi-size", [["", "Any size"], ["large", "Large"], ["medium", "Medium"], ["small", "Small"]], OI.size)}
+      ${srcTick("oi-all", OI.all, "All licences", "Also show licences with limits (non-commercial, no changes, share-alike). They're marked, and saving one asks first.")}`)}
+    ${srcMore([OI.ext, OI.source, OI.exclude, OI.bare], `
+        <label>For props</label>${srcTick("oi-bare", OI.bare, "Background-less only", "Only pictures without a background, to use as a scene's thing or character: SVGs, and PNGs whose edges are see-through (each is checked once; a slower search). Pick PNG or SVG as the file type for more of them.")}
+        <label>File type</label>${srcPick("oi-ext", [["", "Any"], ["jpg", "JPEG"], ["png", "PNG"], ["svg", "SVG"], ["gif", "GIF"]], OI.ext)}
         <label>From</label><span class="row" style="gap:6px;flex-wrap:wrap"><input class="oi-src" placeholder="only these sources, e.g. flickr,wikimedia" value="${esc(OI.source)}" style="flex:1;min-width:150px">
-          <input class="oi-ex" placeholder="leave out sources" value="${esc(OI.exclude)}" style="flex:1;min-width:120px"></span>
-      </div></details>
-    <div class="row" style="gap:8px;margin-top:8px;align-items:flex-start"><span class="muted" style="font-size:12px;padding-top:6px;white-space:nowrap">Tags for what you save</span><div class="grow oi-tags">${tagEditor("oi_tags", OI.tags)}</div></div>
-    <div class="oi-res">${oiResults()}</div></div>`;
+          <input class="oi-ex" placeholder="leave out sources" value="${esc(OI.exclude)}" style="flex:1;min-width:120px"></span>`)}
+    ${srcTags("oi", OI.tags)}` });
 }
 function oiResults() {
   const top = srcStates(OI, `Searching Openverse…${OI.bare ? " (and checking which have no background)" : ""}`);
   if (top) return top;
   const saved = new Set((S.images || []).map((x) => x.openverse_id).filter(Boolean));
   return `${srcRelated(OI, "oi")}
-    <div class="muted" style="font-size:12px;margin:8px 0">${OI.related ? `${OI.results.length} like it` : `${OI.count} found · page ${OI.page} of ${OI.pages || 1}${OI.hidden ? ` · ${OI.hidden} on this page left out (with a background, or couldn't be checked)` : ""}`}</div>
+    <div class="muted" style="font-size:var(--size-small);margin:8px 0">${OI.related ? `${OI.results.length} like it` : `${OI.count} found · page ${OI.page} of ${OI.pages || 1}${OI.hidden ? ` · ${OI.hidden} on this page left out (with a background, or couldn't be checked)` : ""}`}</div>
     ${OI.results.length ? `<div class="cm-grid">${OI.results.map((x) => `<div class="cm-card" data-oi="${esc(x.id)}">
       <a href="${safeHref(x.landing || x.url)}" target="_blank" rel="noopener" class="cm-pic" data-tip="Open its page"><img src="${esc(x.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer"></a>
       <div class="cm-body"><div class="cm-name" data-tip="${esc([x.title, (x.tags || []).map((t) => t.name).join(", ")].filter(Boolean).join(" · "))}">${esc(x.title)}</div>

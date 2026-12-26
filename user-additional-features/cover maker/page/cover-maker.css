@@ -4,21 +4,21 @@
 .cvm-right { position: sticky; top: 0; min-width: 0; }
 .cvm-tpls { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .cvm-tpl.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
-.cvm-f { display: grid; grid-template-columns: 96px 1fr; gap: 8px; align-items: center; font-size: 13px; margin: 0; }
+.cvm-f { display: grid; grid-template-columns: 96px 1fr; gap: 8px; align-items: center; font-size: var(--size-note); margin: 0; }
 .cvm-style { display: grid; gap: 6px; margin-top: 6px; }
-.cvm-canvas { width: 100%; height: 100%; border-radius: 8px; background: #1b1f2a; display: block; }
+.cvm-canvas { width: 100%; height: 100%; border-radius: var(--round-box); background: #1b1f2a; display: block; }
 /* (2026-12-09) the preview's parts to drag: a box each over the canvas, a corner handle to resize (a character's at its top: its feet stay) */
-.cvm-stagebox { position: relative; margin: 0 auto; max-width: 100%; overflow: hidden; border-radius: 8px; }
+.cvm-stagebox { position: relative; margin: 0 auto; max-width: 100%; overflow: hidden; border-radius: var(--round-box); }
 .cvm-ov { position: absolute; inset: 0; }
 .cvm-box { position: absolute; cursor: move; touch-action: none; outline: 1px dashed transparent; outline-offset: -1px; }
 .cvm-box:hover, .cvm-box:focus-visible, .cvm-box.on { outline-color: rgba(255, 255, 255, .85); box-shadow: 0 0 0 1px rgba(0, 0, 0, .45); }
-.cvm-h { box-sizing: border-box; position: absolute; right: 0; bottom: 0; width: 14px; height: 14px; background: #fff; border: 2px solid var(--accent); border-radius: 4px; cursor: nwse-resize; opacity: 0; }
+.cvm-h { box-sizing: border-box; position: absolute; right: 0; bottom: 0; width: 14px; height: 14px; background: var(--over-picture); border: 2px solid var(--accent); border-radius: var(--round-small); cursor: nwse-resize; opacity: 0; }
 .cvm-h.top { top: 0; bottom: auto; cursor: nesw-resize; }
 .cvm-box:hover .cvm-h, .cvm-box.on .cvm-h, .cvm-box:focus-visible .cvm-h { opacity: 1; }
-.cvm-charrow { display: grid; gap: 8px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel2); }
+.cvm-charrow { display: grid; gap: 8px; padding: 10px; border: 1px solid var(--line); border-radius: var(--round-box); background: var(--panel2); }
 .cvm-chars { display: grid; gap: 10px; }
 /* Resources → Branding → Thumbnails: each card's cover, drawn at its own size */
-.cvt-pv { height: 170px; display: flex; align-items: center; justify-content: center; background: var(--panel2); border-radius: 10px 10px 0 0; overflow: hidden; }
+.cvt-pv { height: 170px; display: flex; align-items: center; justify-content: center; background: var(--panel2); border-radius: var(--round-box) var(--round-box) 0 0; overflow: hidden; }
 .cvt-cv { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; }
 .cvt-card { cursor: pointer; }
 @media (max-width: 760px) { .cvm-grid { grid-template-columns: 1fr; } }
@@ -30,14 +30,14 @@
 /* (2026-12-09) the pop-ups in segments: tabs, one card at a time, a preview that stays in view; the cover's size and what it is made from are the Details section at the bottom (2026-12-26) */
 .cvm-covers { margin: 12px 0; }
 .cvm-toprow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
-.cvm-lbl { font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
-.cvm-tabs { border: 1px solid var(--line); border-bottom: 0; border-radius: 12px 12px 0 0; }
+.cvm-lbl { font-size: var(--size-tiny); font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.cvm-tabs { border: 1px solid var(--line); border-bottom: 0; border-radius: var(--round-card) var(--round-card) 0 0; }
 .cvm-tabs .re-tab { flex: 1 1 auto; text-align: center; padding: 8px 6px; white-space: nowrap; }
-.cvm-card { display: grid; gap: 14px; padding: 14px; border: 1px solid var(--line); border-top: 0; border-radius: 0 0 12px 12px; background: var(--panel); }
+.cvm-card { display: grid; gap: 14px; padding: 14px; border: 1px solid var(--line); border-top: 0; border-radius: 0 0 var(--round-card) var(--round-card); background: var(--panel); }
 .cvm-sec { display: grid; gap: 8px; }
 .cvm-sec + .cvm-sec { padding-top: 14px; border-top: 1px solid var(--line); }
-.cvm-sec > h3 { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
-.cvm-ways .seg-b { padding: 6px 12px; font-size: 13px; }
+.cvm-sec > h3 { margin: 0; font-size: var(--size-small); font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.cvm-ways .seg-b { padding: 6px 12px; font-size: var(--size-note); }
 .cvm-ways .seg-b:disabled { opacity: .5; }
 @media (max-width: 760px) { .cvm-right { position: static; } }
 
@@ -48,22 +48,22 @@
 
 /* (2026-12-26, owner: "scope in improvement of UI of cover desk") templates as pictures, the cover on a quiet table, empty places to press on it */
 .cvm-tpls { gap: 10px; }
-.cvm-tpl { display: grid; gap: 2px; align-content: start; text-align: left; padding: 0 0 8px; overflow: hidden; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: inherit; cursor: pointer; font-size: 11.5px; }
+.cvm-tpl { display: grid; gap: 2px; align-content: start; text-align: left; padding: 0 0 8px; overflow: hidden; border-radius: var(--round-box); border: 1px solid var(--line); background: var(--panel); color: inherit; cursor: pointer; font-size: var(--size-small); }
 .cvm-tpl > :not(.cvm-tpv) { padding: 0 9px; font-weight: 400; }
-.cvm-tpl > b { font-size: 12.5px; font-weight: 600; padding-top: 5px; }
+.cvm-tpl > b { font-size: var(--size-small); font-weight: 600; padding-top: 5px; }
 .cvm-tpl:hover { border-color: var(--accent); filter: none; }
 .cvm-tpv { display: grid; place-items: center; height: 84px; background: var(--panel2); overflow: hidden; }
 .cvm-tpv img { max-width: 100%; max-height: 84px; display: block; }
-.cvm-table { padding: 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel2); }
+.cvm-table { padding: 18px; border: 1px solid var(--line); border-radius: var(--round-card); background: var(--panel2); }
 .cvm-table .cvm-stagebox { box-shadow: 0 6px 22px rgba(0, 0, 0, .22); }
-.cvm-under { gap: 10px; margin-top: 10px; align-items: center; font-size: 12.5px; }
+.cvm-under { gap: 10px; margin-top: 10px; align-items: center; font-size: var(--size-small); }
 .cvm-under .cvm-undo { display: inline-flex; align-items: center; gap: 6px; }
 .cvm-style { gap: 10px; }
 .cvm-ways .seg-b { display: inline-flex; align-items: center; gap: 7px; }
-.cvm-pickrow { display: grid; gap: 6px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 13px; }
-.cvm-has { margin-left: 6px; font-size: 11.5px; color: var(--ok); }
-.cvm-pc { height: auto; padding: 5px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; }
-.cvm-empty { position: absolute; display: grid; place-content: center; justify-items: center; gap: 2px; padding: 0; border: 1.5px dashed rgba(255, 255, 255, .5); border-radius: 12px; background: rgba(255, 255, 255, .07); color: rgba(255, 255, 255, .85); font-size: 12px; font-weight: 600; }
-.cvm-empty:hover { background: rgba(255, 255, 255, .16); border-color: #fff; filter: none; }
+.cvm-pickrow { display: grid; gap: 6px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--round-box); font-size: var(--size-note); }
+.cvm-has { margin-left: 6px; font-size: var(--size-small); color: var(--ok); }
+.cvm-pc { height: auto; padding: 5px 10px; border-radius: var(--round-box); font-size: var(--size-small); font-weight: 600; }
+.cvm-empty { position: absolute; display: grid; place-content: center; justify-items: center; gap: 2px; padding: 0; border: 1.5px dashed rgba(255, 255, 255, .5); border-radius: var(--round-card); background: rgba(255, 255, 255, .07); color: rgba(255, 255, 255, .85); font-size: var(--size-small); font-weight: 600; }
+.cvm-empty:hover { background: rgba(255, 255, 255, .16); border-color: var(--over-picture); filter: none; }
 .cvm-empty.wide { left: 12px; top: 12px; width: auto; height: auto; padding: 7px 12px; }
 @media (max-width: 520px) { .dt-board .cvm-ways { display: grid; grid-template-columns: minmax(0, 1fr); } .dt-f > * { max-width: 100%; min-width: 0; } }

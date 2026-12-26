@@ -8,7 +8,7 @@
 /* ---- both symbol looks (--sym: how big a symbol is) */
 :root { --sym: 28px; }
 .sym-tab > .tab-ic > svg, .sym-tab > .tab-ic > img { display: block; width: var(--sym) !important; height: var(--sym) !important; border-radius: 50%; }
-.sym-tab .tab-two { display: grid; place-items: center; width: var(--sym); height: var(--sym); background: linear-gradient(135deg, #7d8798, #566074); color: #fff; font-size: 12px; font-weight: 700; }
+.sym-tab .tab-two { display: grid; place-items: center; width: var(--sym); height: var(--sym); background: linear-gradient(135deg, #7d8798, #566074); color: var(--over-picture); font-size: var(--size-small); font-weight: 700; }
 :root:not([data-toptabs="names"]) .sym-tab > .tab-ic { flex: none; display: block; width: var(--sym); height: var(--sym); border-radius: 50%; overflow: hidden; opacity: .82; transition: opacity .22s ease; }
 :root:not([data-toptabs="names"]) .sym-tab:is(:hover, :focus-visible, .on) > .tab-ic { opacity: 1; }
 :root:not([data-toptabs="names"]) .sym-tabs > .sym-tab { display: inline-flex; align-items: center; flex: none; margin: 0; border: 1px solid transparent; background: transparent; color: var(--muted); box-shadow: none; font-weight: 600; text-decoration: none; transition: background .22s ease, border-color .22s ease, color .22s ease; }
@@ -18,7 +18,7 @@
 :root:not([data-toptabs="names"]) #main > nav.sub-nav.sym-tabs:first-child { gap: 6px; padding-top: 2px; padding-bottom: 8px; }
 
 /* ---- open: symbols that slide open */
-[data-toptabs="open"] .sym-tabs > .sym-tab { gap: 0; height: 38px; padding: 0 4px; border-radius: 99px; font-size: 13px; }
+[data-toptabs="open"] .sym-tabs > .sym-tab { gap: 0; height: 38px; padding: 0 4px; border-radius: var(--round-full); font-size: var(--size-note); }
 [data-toptabs="open"] .sym-tab > .tab-name { display: grid; grid-template-columns: 0fr; min-width: 0; transition: grid-template-columns .22s ease, min-width .22s ease; }
 [data-toptabs="open"] .sym-tab .tab-word { min-width: 0; overflow: hidden; white-space: nowrap; line-height: 28px; opacity: 0; transition: opacity .16s ease; }
 [data-toptabs="open"] .sym-tab .tab-word::before, [data-toptabs="open"] .sym-tab .tab-word::after { content: ""; display: inline-block; width: 9px; }
@@ -30,7 +30,7 @@
 /* ---- named: the symbol, its name under it (a long name takes two lines) */
 :root[data-toptabs="named"] { --sym: 24px; --tabrow-more: 16px; }   /* how much taller this row is: pages that fill the window take it off */
 [data-toptabs="named"] .sym-tabs { align-items: stretch; }
-[data-toptabs="named"] .sym-tabs > .sym-tab { flex-direction: column; justify-content: flex-start; gap: 3px; min-width: 76px; max-width: 98px; padding: 5px 4px 4px; border-radius: 11px; font-size: 10.500px; line-height: 1.25; }
+[data-toptabs="named"] .sym-tabs > .sym-tab { flex-direction: column; justify-content: flex-start; gap: 3px; min-width: 76px; max-width: 98px; padding: 5px 4px 4px; border-radius: var(--round-card); font-size: var(--size-tiny); line-height: 1.25; }
 [data-toptabs="named"] .sym-tab .tab-word { display: block; text-align: center; white-space: normal; text-wrap: balance; }
 
 /* ---- names: words only, as the row was before the symbols (Connections and the guides keep their small pictures) */

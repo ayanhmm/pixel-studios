@@ -10,6 +10,8 @@ const safeHref = (u) => { const t = String(u ?? "").trim(); return esc(/^(https?
 // (code review 2026-12-08 #47) a link to an outside site whose address is in a config file (an add-on's, given in S.config): its host as the words
 const outLink = (u) => { try { return `<a href="${safeHref(u)}" target="_blank" rel="noopener" class="small">${esc(new URL(u).host)} ↗</a>`; } catch { return ""; } };
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+// The choices of a drop-down: list holds [value, label] pairs or things with an id and a name; cur is the one picked.
+const optionList = (list, cur) => list.map((x) => Array.isArray(x) ? x : [x.id, x.name]).map(([v, l]) => `<option value="${esc(v)}"${v === cur ? " selected" : ""}>${esc(l)}</option>`).join("");
 let S = { sites: [], projects: [], reels: [], connections: {}, config: {} };
 // Connections (2026-11-29): three groups along the top (Video based, Image based, Audio based), each with its sections as
 // sub-tabs. [group, label, icon, [[page, address, label, kind of site, medium (scorers and removers), icon]]]. Addresses:

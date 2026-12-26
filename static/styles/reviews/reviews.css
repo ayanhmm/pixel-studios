@@ -1,26 +1,26 @@
 /* Reviews (2026-12-09): notes pinned to a time; red = to do, yellow = picked by the agent, green = resolved */
 .fin-tabs { margin: 0 -12px 8px; padding: 4px 8px 0; background: transparent; }
-.rv-count { display: inline-block; min-width: 16px; padding: 0 5px; margin-left: 3px; border-radius: 8px; background: var(--rv-open); color: #fff; font-size: 11px; line-height: 16px; text-align: center; }
+.rv-count { display: inline-block; min-width: 16px; padding: 0 5px; margin-left: 3px; border-radius: var(--round-box); background: var(--rv-open); color: var(--over-picture); font-size: var(--size-tiny); line-height: 16px; text-align: center; }
 .rv-top { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
-.rv-legend { font-size: 12px; color: var(--muted); display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.rv-legend { font-size: var(--size-small); color: var(--muted); display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
 .rv-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin: 0 2px 0 8px; }
 .rv-dot.open { background: var(--rv-open); } .rv-dot.picked { background: var(--rv-picked); } .rv-dot.resolved { background: var(--rv-done); }
 .rv-new { display: grid; gap: 6px; margin-bottom: 10px; }
 .rv-new textarea, .rv-reply textarea { width: 100%; resize: vertical; }
 .rv-new-row, .rv-acts, .rv-h, .rv-c-h { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .rv-list { display: grid; gap: 8px; }
-.rv-card { border: 1px solid var(--line); border-left-width: 5px; border-radius: 8px; padding: 8px 10px; display: grid; gap: 6px; }
+.rv-card { border: 1px solid var(--line); border-left-width: 5px; border-radius: var(--round-box); padding: 8px 10px; display: grid; gap: 6px; }
 .rv-card.rv-open { background: color-mix(in srgb, var(--rv-open) 14%, transparent); border-left-color: var(--rv-open); }
 .rv-card.rv-picked { background: color-mix(in srgb, var(--rv-picked) 16%, transparent); border-left-color: var(--rv-picked); }
 .rv-card.rv-resolved { background: color-mix(in srgb, var(--rv-done) 15%, transparent); border-left-color: var(--rv-done); }
-.rv-time { font-variant-numeric: tabular-nums; font-weight: 600; border: 1px solid currentColor; border-radius: 12px; padding: 1px 9px; background: transparent; color: inherit; cursor: pointer; font-size: 12px; }
+.rv-time { font-variant-numeric: tabular-nums; font-weight: 600; border: 1px solid currentColor; border-radius: var(--round-card); padding: 1px 9px; background: transparent; color: inherit; cursor: pointer; font-size: var(--size-small); }
 .rv-time.none { opacity: .55; font-weight: 400; cursor: default; }
-.rv-where { font-size: 12px; opacity: .75; }
-.rv-badge { font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 8px; background: rgba(128, 128, 128, .25); }
+.rv-where { font-size: var(--size-small); opacity: .75; }
+.rv-badge { font-size: var(--size-tiny); font-weight: 600; padding: 1px 8px; border-radius: var(--round-box); background: rgba(128, 128, 128, .25); }
 .rv-text { white-space: pre-wrap; word-break: break-word; }
-.rv-flag { font-size: 12px; display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
-.rv-thread summary { cursor: pointer; font-size: 12px; opacity: .85; }
-.rv-c { margin-top: 6px; padding: 6px 8px; border-radius: 6px; background: rgba(128, 128, 128, .12); border-left: 3px solid var(--rv-open); }
+.rv-flag { font-size: var(--size-small); display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
+.rv-thread summary { cursor: pointer; font-size: var(--size-small); opacity: .85; }
+.rv-c { margin-top: 6px; padding: 6px 8px; border-radius: var(--round-control); background: rgba(128, 128, 128, .12); border-left: 3px solid var(--rv-open); }
 .rv-c.agent { border-left-color: #6a8; background: rgba(100, 160, 130, .12); }
 .rv-c.picked { border-left-color: var(--rv-picked); } .rv-c.done { border-left-color: var(--rv-done); }
 .rv-c-t { white-space: pre-wrap; word-break: break-word; margin-top: 3px; }
@@ -29,11 +29,11 @@
 .rv-flag { white-space: nowrap; } .rv-flag input { width: auto; margin: 0; flex: none; }
 .rv-acts .grow { flex: 1 1 0; min-width: 0; }
 .rv-chips { display: inline-flex; gap: 4px; flex-wrap: wrap; }
-.rv-chip { font-size: 12px; padding: 2px 9px; border-radius: 12px; background: transparent; color: inherit; border: 1px solid var(--line); cursor: pointer; }
+.rv-chip { font-size: var(--size-small); padding: 2px 9px; border-radius: var(--round-card); background: transparent; color: inherit; border: 1px solid var(--line); cursor: pointer; }
 .rv-chip.on { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 .rv-chip.open b { color: var(--rv-open); } .rv-chip.picked b { color: var(--rv-picked-ink); } .rv-chip.resolved b { color: var(--rv-done); } .rv-chip.on b { color: inherit; }
 .rb-card { position: relative; }
-.rb-rv { position: absolute; top: 4px; right: 4px; font-size: 11px; font-weight: 600; padding: 1px 6px; border-radius: 8px; color: #fff; }
+.rb-rv { position: absolute; top: 4px; right: 4px; font-size: var(--size-tiny); font-weight: 600; padding: 1px 6px; border-radius: var(--round-box); color: var(--over-picture); }
 .rb-rv.open { background: var(--rv-open); } .rb-rv.picked { background: var(--rv-picked-ink); }
 /* Reviews: named, collapsible cards edited in place */
 details.rv-card > summary.rv-h { cursor: pointer; list-style: none; flex-wrap: nowrap; }

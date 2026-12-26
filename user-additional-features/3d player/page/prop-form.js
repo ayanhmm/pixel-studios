@@ -15,11 +15,11 @@ async function p3PropMaker(opts = {}) {
     <div class="row" style="gap:10px;flex-wrap:wrap;align-items:end">
       ${engines.length > 1 ? `<label>Made with<br><select class="p3q-engine">${engines.map((e) => `<option value="${esc(e.id)}">${esc(e.label)}</option>`).join("")}</select></label>` : ""}
       <label>Prop<br><select class="p3q-recipe"></select></label></div>
-    <div class="muted p3q-credit" style="font-size:12px;margin-top:4px"></div>
-    <div class="muted p3q-what" style="font-size:13px;margin:6px 0"></div>
+    <div class="muted p3q-credit" style="font-size:var(--size-small);margin-top:4px"></div>
+    <div class="muted p3q-what" style="font-size:var(--size-note);margin:6px 0"></div>
     <div class="row" style="gap:18px;flex-wrap:wrap;align-items:flex-start">
       <div class="p3q-controls" style="flex:1;min-width:min(260px,100%)"></div>
-      <div style="flex:1;min-width:min(260px,100%)"><div class="p3q-view" hidden></div><div class="muted p3q-state" style="font-size:12px;margin-top:6px"></div></div></div>
+      <div style="flex:1;min-width:min(260px,100%)"><div class="p3q-view" hidden></div><div class="muted p3q-state" style="font-size:var(--size-small);margin-top:6px"></div></div></div>
     ${detailsBoard({ name: "", nameCls: "p3q-name", tags: "prop", about: "", extra: p3vField(null, { shot: true }), buttons: `<button value="cancel" class="ghost" formnovalidate>Close</button><button type="button" class="p3q-go" disabled data-tip="Keeps it in the library's Images as a 3D thing for your scenes">Save as a 3D thing</button>` })}`, () => true, { cls: "wide", nodirty: true });
   const root = $("#modal-body"), q = (c) => root.querySelector(c);
   let engine = engines[0], recipe = null, values = {}, glb = null, busy = 0, timer = 0;

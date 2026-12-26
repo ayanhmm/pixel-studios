@@ -48,9 +48,9 @@ function homeNewVideo() {
   const last = (p) => reelsOf(p.id).reduce((m, r) => (r.created || "") > m ? r.created || "" : m, p.created || "");
   const sorted = [...ps].sort((a, b) => last(b).localeCompare(last(a)) || String(a.name).localeCompare(String(b.name)));
   modal(`<h2>New video</h2><label>In which project?</label>
-    <select name="project" class="hn-project">${sorted.map((p) => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("")}</select>
-    <div class="muted" style="font-size:12px;margin-top:4px">A project keeps one site, one shape and one look, so its videos match.</div>
-    <div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save" data-save>Next</button></div>`,
+    <select name="project" class="hn-project">${optionList(sorted)}</select>
+    <div class="muted" style="font-size:var(--size-small);margin-top:4px">A project keeps one site, one shape and one look, so its videos match.</div>
+    <div class="row window-buttons"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save" data-save>Next</button></div>`,
   (fd) => { const p = projectOf(String(fd.get("project") || "")); if (p) setTimeout(() => newVideoDialog(p), 0); return true; }, { nodirty: true });
 }
 

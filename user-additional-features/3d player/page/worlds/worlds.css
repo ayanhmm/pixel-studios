@@ -1,29 +1,29 @@
 /* 3D worlds (js in this folder): the builder's cards and groups, your own 3D things, the walk around. Every kind of world uses them (2026-12-26). */
 .wd-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; margin: 4px 0 8px; }
-.wd-card { text-align: left; padding: 8px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--text); font-weight: 400; }
-.wd-card b { font-size: 13px; font-weight: 600; }
+.wd-card { text-align: left; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--round-card); background: var(--panel); color: var(--text); font-weight: 400; }
+.wd-card b { font-size: var(--size-note); font-weight: 600; }
 .wd-card:hover { border-color: var(--accent); filter: none; }
 .wd-card.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; background: var(--panel2); }
 .wd-sliders { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 18px; }
-.wd-sliders label { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0; font-size: 13px; }
-.wd-sec { border: 1px solid var(--line); border-radius: 12px; padding: 6px 10px; margin: 6px 0; background: var(--panel); }
-.wd-sec > summary { cursor: pointer; font-size: 13px; padding: 4px 0; }
+.wd-sliders label { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0; font-size: var(--size-note); }
+.wd-sec { border: 1px solid var(--line); border-radius: var(--round-card); padding: 6px 10px; margin: 6px 0; background: var(--panel); }
+.wd-sec > summary { cursor: pointer; font-size: var(--size-note); padding: 4px 0; }
 .wd-sec[open] > summary { margin-bottom: 4px; }
 .wd-scatter { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px 14px; margin: 6px 0; }
-.wd-scatter label { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0; font-size: 13px; }
+.wd-scatter label { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0; font-size: var(--size-note); }
 .wd-scatter select { width: auto; }
 .wd-grp { padding: 4px 12px; }
 .wd-now { margin-left: 6px; }
 /* 3D worlds: the walk-around window (world-viewer.js) */
 .wd3-stage { position: relative; }
-.wd3-cv { width: 100%; max-height: 62vh; aspect-ratio: 960 / 560; border-radius: 12px; background: var(--panel2); display: block; touch-action: none; cursor: grab; outline: none; }
+.wd3-cv { width: 100%; max-height: 62vh; aspect-ratio: 960 / 560; border-radius: var(--round-card); background: var(--panel2); display: block; touch-action: none; cursor: grab; outline: none; }
 .wd3-cv:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
 .wd3-bar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin-top: 8px; }
-.wd3-bar label { margin: 0; display: flex; align-items: center; gap: 6px; font-size: 13px; }
+.wd3-bar label { margin: 0; display: flex; align-items: center; gap: 6px; font-size: var(--size-note); }
 .wd3-bar select { width: auto; }
-.wd-model { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 8px 10px; margin: 6px 0; border: 1px solid var(--line); border-radius: 10px; background: var(--panel2); }
-.wd-model .wd-mname { flex: 1 1 100%; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.wd-model label { margin: 0; display: flex; align-items: center; gap: 6px; font-size: 12px; }
+.wd-model { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 8px 10px; margin: 6px 0; border: 1px solid var(--line); border-radius: var(--round-box); background: var(--panel2); }
+.wd-model .wd-mname { flex: 1 1 100%; font-size: var(--size-note); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wd-model label { margin: 0; display: flex; align-items: center; gap: 6px; font-size: var(--size-small); }
 .wd-model input[type=number] { width: 68px; }
 .wd-model select { width: auto; }
 .wd-model .wd-mdel { margin-left: auto; }
@@ -34,26 +34,26 @@
 .wd-left { width: 340px; max-width: 100%; position: sticky; top: 8px; }
 .wd-right { flex: 1; min-width: min(320px, 100%); }
 .wd-grp { margin: 0 0 14px; }
-.wd-lab { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin: 8px 0 6px; }
-.wd-lab .wd-now { text-transform: none; letter-spacing: 0; color: var(--text); font-size: 13px; }
+.wd-lab { font-size: var(--size-small); font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin: 8px 0 6px; }
+.wd-lab .wd-now { text-transform: none; letter-spacing: 0; color: var(--text); font-size: var(--size-note); }
 .wd-pane { padding: 2px 2px 6px; }
 .wd-right .wd-sliders { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 18px; }
 .wd-main { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; margin-top: 8px; }
 .wd-main.walking > .wd-left { display: none; }
-.wd3-speedbox { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+.wd3-speedbox { display: flex; align-items: center; gap: 6px; font-size: var(--size-note); }
 .wd3-speedbox input[type=range] { width: 120px; }
 .wd3-pace { min-width: 42px; }
 
 /* the camera flight: its ways as cards, and the flight playing in the picture's place (2026-12-26) */
 .wd-flights { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr)); gap: 8px; margin: 10px 0 14px; }
-.wd-flight { display: flex; align-items: center; gap: 10px; padding: 8px 12px 8px 8px; text-align: left; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--muted); }
+.wd-flight { display: flex; align-items: center; gap: 10px; padding: 8px 12px 8px 8px; text-align: left; border: 1px solid var(--line); border-radius: var(--round-card); background: var(--panel); color: var(--muted); }
 .wd-flight svg { flex: none; }
 .wd-flight .wd-fhome { fill: color-mix(in srgb, currentColor 18%, transparent); stroke-width: 1.5; }
 .wd-flight span { display: grid; min-width: 0; line-height: 1.35; }
-.wd-flight b { font-size: 13px; font-weight: 600; color: var(--text); }
-.wd-flight small { font-size: 11.5px; font-weight: 400; }
+.wd-flight b { font-size: var(--size-note); font-weight: 600; color: var(--text); }
+.wd-flight small { font-size: var(--size-small); font-weight: 400; }
 .wd-flight:hover { border-color: var(--accent); filter: none; }
 .wd-flight.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--panel)); color: var(--accent); }
-.wd-flen { display: grid; grid-template-columns: auto minmax(0, 340px); align-items: center; gap: 12px; font-size: 13px; }
+.wd-flen { display: grid; grid-template-columns: auto minmax(0, 340px); align-items: center; gap: 12px; font-size: var(--size-note); }
 .wd-left.flying > .wd-prev { display: none; }
-.wd-fcv { display: block; width: 100%; border-radius: 12px; background: var(--panel2); }
+.wd-fcv { display: block; width: 100%; border-radius: var(--round-card); background: var(--panel2); }

@@ -57,7 +57,7 @@ Many parts of the studio now lean on each other. This page says, for each kind o
 |---|---|
 | A page | `PAGES` and the router; its title, its "?" (`page-help.js`), ⌘K |
 | A kind of section or card | the lists in `static/styles/shell/section-shading.css`, so it is shaded like the rest |
-| A colour or shade | a variable in `themes-and-basics.css`, in the dark **and both light blocks, which must be equal** |
+| A colour or shade | a variable in `themes-and-basics.css` (**a name that isn't there fails**; write `var(--warn)`, with no spare colour after a comma), in the dark **and both light blocks, which must be equal** |
 | An icon | `static/js/ui/line-icons.js`; no emoji in names |
 | A script or style file of the studio | `static/index.html`, in the order it is needed; **no style sheet writes a rule for `[hidden]`** |
 | A setting | Site Settings, its default, import and export of settings, the guide |
@@ -80,6 +80,12 @@ Look here before you write something that may exist. If you need it slightly dif
 | A maker's name, tags, description and Save | `static/js/dialogs/details-board.js` |
 | A slider with its number, a canvas as a PNG, giving a file, saving a picture | `static/js/ui/maker-parts.js`, `static/styles/popups/maker-parts.css` |
 | Side tabs of a desk, round colour boxes | `.mk-sided`, `.mk-side`, `.mk-pane`, `.col-dot` in `maker-parts.css` |
+| A list of cards with its search, Sort and tags | three, by the kind of page: `workshopCards` (`ui/workshop-cards.js`) for a Workshop Overview, `searchedList` (`ui/searched-list.js`) for a list that is a page of its own, `cardControls` (`pages/all-generations.js`) for one with a Show menu and its own orders. All three use the same search box, Created filter and Sort |
+| Text sizes and corners | the scale in `themes-and-basics.css`: `--size-tiny` (11) … `--size-poster` (34), `--round-hair` (2) … `--round-full`. **A number of pixels in a style fails**; in a script's `style="…"` write `var(--size-small)` too |
+| A drop-down's choices | `optionList(list, picked)` (`core/dom.js`): pairs `[value, label]`, or things with an id and a name |
+| A row of tabs | `tabBar` + `wireTabBar` (panes or a redraw) or `linkTabs` (each tab is a page), both in `pages/guides.js` |
+| The last row of a window (Cancel, Save) | `<div class="row window-buttons">` |
+| A search box over an open library | `srcFrame`, `srcQuery`, `srcPick`, `srcTick`, `srcMore`, `srcTags` and `sourceSearch` (`open apis/page/search.js`); the library gives its filters and its card |
 | Line icons; the "?" button; what folds | `line-icons.js`, `help-button.js`, `folding.js` (all in `static/js/ui/`) |
 | Shades of sections; colours of the themes | `section-shading.css`, `themes-and-basics.css` (both in `static/styles/shell/`) |
 | Both kinds of 3D world: builder, walk, flights, preview, saving | `3d player/page/worlds/` |

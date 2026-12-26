@@ -18,7 +18,7 @@ function renderLibrary(kind = "hashtags") {
     <div class="card"><div class="row between"><div class="row" style="gap:6px"><h2>${kind === "hashtags" ? "Hashtags" : "Captions"}</h2>${help(kind === "hashtags" ? "Hashtag sets you reuse. Every caption, description and tags box in the studio has ＃ Insert ▾ to add one where the cursor is (in a tags box, as plain comma-separated tags). Kept in user-data/branding/library/." : "Captions and lines you reuse: sign-offs, calls to follow, whole captions. Every caption and description box in the studio has ＃ Insert ▾ to add one where the cursor is. Kept in user-data/branding/library/.")}</div>
       <span class="row" style="gap:6px">${demos.length && kind !== "caption" ? `<button type="button" class="ghost small" id="l-undemo" data-tip="Remove the ${demos.length} example ${word}s the studio started with">Remove examples</button>` : ""}
         <button type="button" class="icon-only" id="l-new" data-tip="Add a ${word}" aria-label="Add a ${word}">＋</button></span></div></div>
-    ${items.length ? (tf.html || `<details class="im-filter"><summary>🏷 Filter by tag: <b>All</b></summary><div class="muted" style="font-size:12px;padding:6px 10px">No tags yet: give a ${word} tags with ✎ Edit (its ⋮ menu), then pick one here.</div></details>`) + ctl.html : ""}
+    ${items.length ? (tf.html || `<details class="im-filter"><summary>🏷 Filter by tag: <b>All</b></summary><div class="muted" style="font-size:var(--size-small);padding:6px 10px">No tags yet: give a ${word} tags with ✎ Edit (its ⋮ menu), then pick one here.</div></details>`) + ctl.html : ""}
     ${!items.length ? `<div class="empty">No ${word}s yet: press <b>＋</b> to add one.</div>`
       : !ctl.list.length ? emptyBox() : `<div class="card-grid lib-grid" data-ct-page="${kind === "caption" ? "captions" : "hashtags"}">${ctl.list.map(item).join("")}</div>`}`;
   pageTabs();
@@ -44,9 +44,9 @@ function libDialog(x, kind = "hashtags") {
     <label>Kind</label><select name="kind"><option value="hashtags" ${k0 === "caption" ? "" : "selected"}>Hashtag set</option><option value="caption" ${k0 === "caption" ? "selected" : ""}>Caption or line</option></select>
     <label>Name</label><input name="name" maxlength="60" required value="${esc(x?.name || "")}" placeholder="e.g. Nature hashtags">
     <label>Text</label><textarea name="text" rows="5" required placeholder="#wildlife #nature #shorts">${esc(x?.text || "")}</textarea>
-    <div class="muted l-count" style="font-size:12px"></div>
+    <div class="muted l-count" style="font-size:var(--size-small)"></div>
     <label>Tags</label>${tagEditor("tags", (x?.tags || []).join(", "))}
-    <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Save</button></div>`,
+    <div class="row window-buttons"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Save</button></div>`,
   async (fd) => {
     const body = { kind: String(fd.get("kind")), name: String(fd.get("name") || "").trim(), text: String(fd.get("text") || "").trim(), tags: String(fd.get("tags") || "").split(",").map((t) => t.trim()).filter(Boolean) };
     if (x) return editStep(`Edited “${x.name}” in the library`, "library", { id: x.id, ...body, demo: false }, { id: x.id, kind: x.kind, name: x.name, text: x.text, tags: x.tags || [], demo: !!x.demo }, pagePath(), false).then(() => true).catch(() => false);
@@ -73,7 +73,7 @@ document.addEventListener("click", (e) => {
     const m = btn.nextElementSibling;
     m.innerHTML = libList().length ? ["hashtags", "caption"].map((k) => { const xs = libList().filter((x) => x.kind === k); return xs.length ? `<div class="menu-label">${k === "hashtags" ? "Hashtag sets" : "Captions and lines"}</div>`
       + xs.map((x) => `<button type="button" data-lib-pick="${esc(x.id)}">${esc(x.name)}<span class="menu-hint">${esc(short(x.text, 28))}</span></button>`).join("") : ""; }).join("")
-      : `<div class="muted" style="font-size:12px;padding:6px 8px">Nothing saved yet: add some in <a href="/hashtags">Resources → Branding</a>.</div>`;
+      : `<div class="muted" style="font-size:var(--size-small);padding:6px 8px">Nothing saved yet: add some in <a href="/hashtags">Resources → Branding</a>.</div>`;
     m.hidden = !m.hidden;
   }
   if (pick) {

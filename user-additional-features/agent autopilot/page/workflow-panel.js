@@ -149,7 +149,7 @@
         <span class="wf-pnum" aria-hidden="true">${i + 1}</span>
         <textarea data-pc="text" rows="3" maxlength="4000" aria-label="Prompt ${i + 1}" placeholder="Then…" ${dis}>${esc(t)}</textarea>
         ${dis ? "" : `<span class="wf-pacts"><button type="button" class="ghost small icon-only" data-pc="up" aria-label="Move prompt ${i + 1} up" ${i ? "" : "disabled"}>↑</button><button type="button" class="ghost small icon-only" data-pc="down" aria-label="Move prompt ${i + 1} down" ${i < last ? "" : "disabled"}>↓</button><button type="button" class="ghost small icon-only" data-pc="x" aria-label="Remove prompt ${i + 1}">✕</button></span>`}</div>`).join("")}
-      ${list.length ? "" : `<div class="muted" style="font-size:12px">No prompts: the step does its instruction in one go.</div>`}
+      ${list.length ? "" : `<div class="muted" style="font-size:var(--size-small)">No prompts: the step does its instruction in one go.</div>`}
       ${dis ? "" : `<button type="button" class="ghost small" id="wfp-padd">＋ Prompt</button>`}</div>`,
       "Optional. Break the step into prompts it does one after another, in this order, after the instruction under Setup (such as “Write the outline”, then “Write the script from it”). A step with prompts doesn't need an instruction.");
   }
@@ -163,7 +163,7 @@
           <select data-c="from" aria-label="From" ${dis}>${wfOpts([...(wfNode(inp.from) ? [] : [[inp.from, `${inp.from} (gone)`]]), ...fromOpts(inp)], inp.from)}</select>${fieldSel(inp)}
           <label class="check"><input type="checkbox" data-c="optional" ${inp.optional ? "checked" : ""} ${dis}> optional</label>
           ${dis ? "" : `<button type="button" class="ghost small icon-only" data-c="x" aria-label="Remove this input">✕</button>`}</div>`).join("")}
-        ${dis ? "" : earlier.length ? `<button type="button" class="ghost small" data-add="step-inputs">＋ Input</button>` : `<div class="muted" style="font-size:12px">Link a step before this one to read its output.</div>`}</div>`,
+        ${dis ? "" : earlier.length ? `<button type="button" class="ghost small" data-add="step-inputs">＋ Input</button>` : `<div class="muted" style="font-size:var(--size-small)">Link a step before this one to read its output.</div>`}</div>`,
       "What this step reads: any field of any step that runs before it, its whole output (All of it), or a run input from Start. Optional: the step starts without it, and it may come from a later step that sends work back (for example a Review step's notes).")
       + wfSec("Output", wfFieldRows(n.output || [], "output", dis, "Field"), "The fields this step must hand over. Its chat ends with them, they're checked (type, and needed ones there) and a step that can't give them is nudged once, then the run stops at that gate. Steps after it read them.");
   }
@@ -175,10 +175,10 @@
         ? `<button type="button" class="ghost small wf-notyet" data-need="${esc(g.id)}" data-tip="${esc((g.needs ? "Needs " + g.needs + ". " : "") + ADDON_ASK)}">${esc(g.name)} · not installed</button>`
         : `<label class="check"><input type="checkbox" data-arr="groups" value="${esc(g.id)}" ${(n.groups || []).includes(g.id) ? "checked" : ""} ${dis}> ${esc(g.name)}</label>`).join("")}</div>`,
       "What this step's chat may do; it can't use any other tool. Groups you set to Never or Ask me under Permissions stay that way.")
-      + wfSec("Models", `${find("models", "models")}<div class="wf-checks" data-finds="models">${models.length ? models.map((m) => `<label class="check"><input type="checkbox" data-arr="models" data-most="5" value="${esc(m.pm)}" ${(n.models || []).includes(m.pm) ? "checked" : ""} ${dis}> ${esc(m.label)}${m.ready === false ? ` <span class="badge error">no key</span>` : ""}</label>`).join("") : `<span class="muted" style="font-size:12px">No models yet: add one under Connections → AI agents.</span>`}
+      + wfSec("Models", `${find("models", "models")}<div class="wf-checks" data-finds="models">${models.length ? models.map((m) => `<label class="check"><input type="checkbox" data-arr="models" data-most="5" value="${esc(m.pm)}" ${(n.models || []).includes(m.pm) ? "checked" : ""} ${dis}> ${esc(m.label)}${m.ready === false ? ` <span class="badge error">no key</span>` : ""}</label>`).join("") : `<span class="muted" style="font-size:var(--size-small)">No models yet: add one under Connections → AI agents.</span>`}
         ${(n.models || []).filter((pm) => !models.some((m) => m.pm === pm)).map((pm) => `<label class="check"><input type="checkbox" data-arr="models" value="${esc(pm)}" checked ${dis}> ${esc(pm)} <span class="badge error">gone</span></label>`).join("")}</div>`,
       "Up to 5, tried in this order for this step. None picked: Auto-pilot's own lists (Site Settings → Auto-pilot → Models).")
-      + wfSec("Guides", `<div class="wf-checks wf-scroll">${guides.length ? guides.map((g) => `<label class="check"><input type="checkbox" data-arr="guides" data-most="5" value="${esc(g.id)}" ${(n.guides || []).includes(g.id) ? "checked" : ""} ${dis}> ${esc(g.title || g.id)}</label>`).join("") : `<span class="muted" style="font-size:12px">No guides yet (Instructions → Guides).</span>`}</div>`,
+      + wfSec("Guides", `<div class="wf-checks wf-scroll">${guides.length ? guides.map((g) => `<label class="check"><input type="checkbox" data-arr="guides" data-most="5" value="${esc(g.id)}" ${(n.guides || []).includes(g.id) ? "checked" : ""} ${dis}> ${esc(g.title || g.id)}</label>`).join("") : `<span class="muted" style="font-size:var(--size-small)">No guides yet (Instructions → Guides).</span>`}</div>`,
       "Up to 5 of your guides, read by this step's chat before it starts.");
   }
 
@@ -196,7 +196,7 @@
       };
       box.oninput = apply; apply();
     });
-    $$("[data-need]", p).forEach((b) => b.onclick = () => modal(`<h2>${esc(b.textContent.replace(/ · .*/, ""))} isn't installed</h2><div style="font-size:13px;margin:8px 0">${esc(b.dataset.tip)}</div><div class="row" style="justify-content:flex-end"><button value="cancel" formnovalidate>OK</button></div>`, () => {}, { nodirty: true, popup: true }));
+    $$("[data-need]", p).forEach((b) => b.onclick = () => modal(`<h2>${esc(b.textContent.replace(/ · .*/, ""))} isn't installed</h2><div style="font-size:var(--size-note);margin:8px 0">${esc(b.dataset.tip)}</div><div class="row" style="justify-content:flex-end"><button value="cancel" formnovalidate>OK</button></div>`, () => {}, { nodirty: true, popup: true }));
     if (wfRO()) return;
     // plain fields: text saves as you type (the panel stays), a pick saves and draws the panel again
     $$("[data-f]", p).forEach((el) => {

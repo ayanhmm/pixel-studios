@@ -18,7 +18,7 @@ a.small { display: inline-flex; align-items: center; min-height: 24px; }
 a.style-item { color: inherit; text-decoration: none; }   /* the left menu's entries are real links now */
 
 /* 2 ─ skip link (first element in the page, see index.html and js/ui/page-access.js) */
-.skip-link { position: absolute; left: 8px; top: -56px; z-index: 40; padding: 8px 14px; border-radius: 8px; background: var(--accent);
+.skip-link { position: absolute; left: 8px; top: -56px; z-index: 40; padding: 8px 14px; border-radius: var(--round-box); background: var(--accent);
   color: var(--on-accent); font-weight: 600; text-decoration: none; box-shadow: 0 6px 18px rgba(0, 0, 0, .35); }
 .skip-link:focus { top: 8px; }
 main:focus { outline: none; }   /* main is focused only by the skip link, to start reading there */
@@ -88,8 +88,8 @@ button:not(:disabled):active { transform: translateY(1px); }
 
 /* (2026-12-17) the Shortcuts pop-up: a key on the left, what it does on the right */
 .kbd-list { display: grid; gap: 4px; }
-.kbd-line { display: grid; grid-template-columns: 120px 1fr; gap: 12px; align-items: baseline; font-size: 13px; }
-.kbd-line kbd { font: 600 12px ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--panel2); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 6px; padding: 1px 7px; white-space: nowrap; }
+.kbd-line { display: grid; grid-template-columns: 120px 1fr; gap: 12px; align-items: baseline; font-size: var(--size-note); }
+.kbd-line kbd { font: 600 12px ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--panel2); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: var(--round-control); padding: 1px 7px; white-space: nowrap; }
 
 /* 5 ─ narrow windows (review 2026-12-23). At 375 px several pages ran past the right edge and scrolled sideways.
    Most of it was a grid column that had lost its minmax(0, …) — fixed in catalog/deleted-and-image-pages.css, which

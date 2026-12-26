@@ -66,7 +66,7 @@ function vsHtml(opts, inline = false) {
   const lyr = !opts.target;
   const recHead = (ic, words, more = "") => `<div class="vs-h"><span class="vs-ic">${lineIcon(ic, 18)}</span><b>${words}</b>${more}</div>`;
   return `<div class="vs vs-paged">
-    <div class="vs-head"><div>${inline ? "" : "<h2>Voice studio</h2>"}<div class="muted" style="font-size:13px">For ${esc(opts.title)}. Record, trim, clean, shape, then save. ${help("Everything is done on this Mac and kept light: your browser records, and ffmpeg trims, joins and filters (no AI model, nothing uploaded anywhere). Takes you don't save are cleared after a day.")}</div></div>
+    <div class="vs-head"><div>${inline ? "" : "<h2>Voice studio</h2>"}<div class="muted" style="font-size:var(--size-note)">For ${esc(opts.title)}. Record, trim, clean, shape, then save. ${help("Everything is done on this Mac and kept light: your browser records, and ffmpeg trims, joins and filters (no AI model, nothing uploaded anywhere). Takes you don't save are cleared after a day.")}</div></div>
       <div class="row" style="gap:4px"><button type="button" class="ghost small icon-only vs-undo" data-tip="Undo in the studio (⌘Z)" aria-label="Undo">${lineIcon("undo", 16)}</button><button type="button" class="ghost small icon-only vs-redo" data-tip="Redo (⇧⌘Z)" aria-label="Redo">${lineIcon("redo", 16)}</button></div></div>
     <div class="vs-pagebar" role="tablist" aria-label="The voice studio's sections"></div>
     <div class="vs-page" data-page="rec">

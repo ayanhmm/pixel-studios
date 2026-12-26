@@ -32,10 +32,10 @@ function signInAlerts() {
 // A video's Publish tab: one platform's accounts.
 function videoRows(r, pl) {
   const recs = recsOf(r, pl), P = platformPage(pl);
-  if (!recs.length) return `<div class="row" style="margin-top:6px">${platformIcon(pl, 16)} <span class="muted" style="font-size:12px">${PLAT[pl].name}: this project isn't linked to any ${P.noun} (Edit project → Publish to).</span></div>`;
+  if (!recs.length) return `<div class="row" style="margin-top:6px">${platformIcon(pl, 16)} <span class="muted" style="font-size:var(--size-small)">${PLAT[pl].name}: this project isn't linked to any ${P.noun} (Edit project → Publish to).</span></div>`;
   return recs.map(([acc, x]) => postRow(r, pl, acc, x, `${P.badge?.(r) || ""}
       <button class="ghost small" data-dash="${pl}" data-acc="${esc(acc)}">Open in dashboard</button>`,
-    x.why_not ? `<div class="muted" style="font-size:12px">${esc(x.why_not)}</div>` : "")).join("");
+    x.why_not ? `<div class="muted" style="font-size:var(--size-small)">${esc(x.why_not)}</div>` : "")).join("");
 }
 function wireVideo(r) {
   $$("[data-dash]").forEach((b) => b.onclick = () => { prefs["dash" + b.dataset.dash + "filter"] = "all"; openDash(b.dataset.dash, b.dataset.acc, r.id); });
@@ -48,12 +48,12 @@ function wireProject() { $$("[data-pdash]").forEach((b) => b.onclick = () => ope
 
 // Edit project → Publish to: the accounts this project's videos may go to.
 function accountPicks(st) {
-  return `<div class="muted" style="font-size:12px">This project's videos can be uploaded only to the accounts ticked here.</div>
+  return `<div class="muted" style="font-size:var(--size-small)">This project's videos can be uploaded only to the accounts ticked here.</div>
     ${PLATFORMS().map((pl) => `<div class="row" style="gap:6px;margin-top:6px">${platformIcon(pl, 16)} <b style="width:70px">${PLAT[pl].name}</b>
-      ${!platformPage(pl) ? `<span class="muted" style="font-size:12px">${pubThere(pl) ? "Loading…" : NO_PUBLISH}</span>`
+      ${!platformPage(pl) ? `<span class="muted" style="font-size:var(--size-small)">${pubThere(pl) ? "Loading…" : NO_PUBLISH}</span>`
         : accountsOf(pl).length ? accountsOf(pl).map((a) => `<label class="check proj-link" style="margin:0"><input type="checkbox" name="acc_${pl}" value="${esc(a.id)}"
         ${(st.accounts?.[pl] || []).includes(a.id) ? "checked" : ""}> ${esc(a.label)}</label>`).join("")
-        : `<span class="muted" style="font-size:12px">No ${platformPage(pl).noun}s yet (Dashboards → ${PLAT[pl].name} → Add)</span>`}</div>`).join("")}`;
+        : `<span class="muted" style="font-size:var(--size-small)">No ${platformPage(pl).noun}s yet (Dashboards → ${PLAT[pl].name} → Add)</span>`}</div>`).join("")}`;
 }
 // Saving Edit project: the ticked accounts; a platform whose boxes aren't shown keeps the ones it had.
 function collectAccounts(body, fd, st) {

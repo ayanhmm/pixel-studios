@@ -2,22 +2,16 @@
 // Wikimedia Commons videos (a pop-up from Catalog → Videos): search, then Save at the quality chosen.
 const VC = { q: "", license: "free", shape: "any", tags: "", offsets: [0], next: null, results: null, hidden: 0, busy: false, error: "" };
 function commonsVideoBox() {
-  return `<div class="card" id="cv-box"><div class="row between"><div class="row" style="gap:6px"><h3>🔎 Wikimedia Commons: free videos</h3>${help("Free videos from Wikimedia Commons (time-lapses, clouds, the sea, space, cities, old films), with their licence, author and credit line kept. Only free-to-use licences are shown (CC0, public domain, CC BY; share-alike when you choose it, and saving one asks first). Each is saved at the quality chosen: Commons' own smaller copy is downloaded when it's enough, so a 480p background never downloads a 4K file. Saved videos are tagged “wikimedia commons” and play without sound.")}</div>
-      ${outLink(S.config?.commons_videos_site)}</div>
-    <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap">
-      <input type="search" class="cv-q" value="${esc(VC.q)}" placeholder="e.g. clouds timelapse, ocean waves, night sky, city traffic" style="flex:1;min-width:200px" data-nodirty>
-      <select class="cv-shape" style="width:auto" data-tip="Its shape: most are wide; a scene crops it to fill">${[["any", "Any shape"], ["tall", "Tall (for 9:16)"], ["wide", "Wide"]].map(([k, l]) => `<option value="${k}" ${VC.shape === k ? "selected" : ""}>${l}</option>`).join("")}</select>
-      <select class="cv-lic" style="width:auto">${[["free", "Free to use (CC0, public domain, CC BY)"], ["nocredit", "No credit needed (CC0, public domain)"], ["all", "All free, with share-alike"]].map(([k, l]) => `<option value="${k}" ${VC.license === k ? "selected" : ""}>${l}</option>`).join("")}</select>
-      <button type="button" class="cv-go">Search</button></div>
-    <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><span class="muted" style="font-size:12px">Save at</span>${qualitySelect("cv-quality", VQ.quality, "Its short side at most this: 480 or 720 is plenty for a background")}${spanFields("cv")}</div>
-    <div class="row" style="gap:8px;margin-top:8px;align-items:flex-start"><span class="muted" style="font-size:12px;padding-top:6px;white-space:nowrap">Tags for what you save</span><div class="grow cv-tags">${tagEditor("cv_tags", VC.tags)}</div></div>
-    <div class="cv-res">${cvResults()}</div></div>`;
+  return srcFrame("cv", { title: "🔎 Wikimedia Commons: free videos", about: help("Free videos from Wikimedia Commons (time-lapses, clouds, the sea, space, cities, old films), with their licence, author and credit line kept. Only free-to-use licences are shown (CC0, public domain, CC BY; share-alike when you choose it, and saving one asks first). Each is saved at the quality chosen: Commons' own smaller copy is downloaded when it's enough, so a 480p background never downloads a 4K file. Saved videos are tagged “wikimedia commons” and play without sound."), site: outLink(S.config?.commons_videos_site), results: cvResults(), body: `${srcQuery("cv", VC.q, "e.g. clouds timelapse, ocean waves, night sky, city traffic", `${srcPick("cv-shape", [["any", "Any shape"], ["tall", "Tall (for 9:16)"], ["wide", "Wide"]], VC.shape, "Its shape: most are wide; a scene crops it to fill")}
+      ${srcPick("cv-lic", [["free", "Free to use (CC0, public domain, CC BY)"], ["nocredit", "No credit needed (CC0, public domain)"], ["all", "All free, with share-alike"]], VC.license)}`)}
+    <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><span class="muted" style="font-size:var(--size-small)">Save at</span>${qualitySelect("cv-quality", VQ.quality, "Its short side at most this: 480 or 720 is plenty for a background")}${spanFields("cv")}</div>
+    ${srcTags("cv", VC.tags)}` });
 }
 function cvResults() {
   const top = srcStates(VC, "Searching Wikimedia Commons…");
   if (top) return top;
   const saved = new Set((S.videos || []).map((x) => x.commons_title).filter(Boolean));
-  return `<div class="muted" style="font-size:12px;margin:8px 0">${VC.results.length} shown${VC.hidden ? ` · ${VC.hidden} left out (licence or shape)` : ""}</div>
+  return `<div class="muted" style="font-size:var(--size-small);margin:8px 0">${VC.results.length} shown${VC.hidden ? ` · ${VC.hidden} left out (licence or shape)` : ""}</div>
     ${VC.results.length ? `<div class="cm-grid">${VC.results.map((x) => `<div class="cm-card" data-cv="${esc(x.title)}">
       <a href="${safeHref(x.landing)}" target="_blank" rel="noopener" class="cm-pic" data-tip="Open its page on Commons"><img src="${esc(x.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer"></a>
       <div class="cm-body"><div class="cm-name" data-tip="${esc([x.name, x.description].filter(Boolean).join(" · "))}">${esc(x.name)}</div>

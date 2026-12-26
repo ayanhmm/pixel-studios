@@ -64,7 +64,7 @@ function siteSettings(opts = {}) {
   if (opts.group) { const [g, sub] = SS_MOVED[opts.group] || [opts.group, ""]; SS.group = g; SS.sub = opts.sub || sub; SS.q = ""; }
   const root0 = () => $("#modal-body");
   const shown = (s) => (!s.when || s.when());
-  const rowHtml = (s) => `<div class="ss-row" data-ss="${esc(s.id)}"><div><b>${esc(s.title)}</b>${s.help ? " " + help(s.help, { label: `About ${s.title}` }) : ""}${s.key ? ` <kbd class="ss-key">${esc(s.key)}</kbd>` : ""}<div class="muted" style="font-size:12px">${esc(s.tip)}</div></div>
+  const rowHtml = (s) => `<div class="ss-row" data-ss="${esc(s.id)}"><div><b>${esc(s.title)}</b>${s.help ? " " + help(s.help, { label: `About ${s.title}` }) : ""}${s.key ? ` <kbd class="ss-key">${esc(s.key)}</kbd>` : ""}<div class="muted" style="font-size:var(--size-small)">${esc(s.tip)}</div></div>
     <div class="seg">${s.button ? `<button type="button" class="seg-b" data-ss-run="${esc(s.id)}">${esc(s.button)}</button>`
       : s.options.map(([v, label, tip]) => `<button type="button" class="seg-b ${String(s.get()) === String(v) ? "on" : ""}" ${s.dataAttr ? `${s.dataAttr}="${esc(v)}"` : ""} data-ss-set="${esc(s.id)}" data-v="${esc(v)}" data-tip="${esc(tip)}">${label}</button>`).join("")}</div></div>`;
   const entryHtml = (s) => (s.panel ? SS_PANEL_BOX(s.id) : rowHtml(s));
@@ -103,14 +103,14 @@ function siteSettings(opts = {}) {
     wire(r);
   };
   // ---- shortcuts: one collapsible per area; each shortcut shows its keys (✕ takes one away), ＋ adds another, ↺ puts the defaults back
-  const keyRowHtml = (d) => `<div class="ss-key-row" data-ss-key="${esc(d.id)}"><span class="ss-key-label">${esc(d.label)}${d.available && !d.available() ? ` <span class="muted" style="font-size:12px">(${esc(d.unavailableText || `needs the ${d.addon || "add-on"} add-on. ${typeof ADDON_ASK === "string" ? ADDON_ASK : "Contact the app administrator to get it."}`)})</span>` : ""}</span>
+  const keyRowHtml = (d) => `<div class="ss-key-row" data-ss-key="${esc(d.id)}"><span class="ss-key-label">${esc(d.label)}${d.available && !d.available() ? ` <span class="muted" style="font-size:var(--size-small)">(${esc(d.unavailableText || `needs the ${d.addon || "add-on"} add-on. ${typeof ADDON_ASK === "string" ? ADDON_ASK : "Contact the app administrator to get it."}`)})</span>` : ""}</span>
     <span class="ss-key-chips">${keysOf(d).map((c) => `<kbd class="ss-chip">${esc(comboShow(c))}<button type="button" class="ss-chip-x" data-ss-keydel="${esc(d.id)}" data-combo="${esc(c)}" aria-label="Remove ${esc(comboShow(c))}" data-tip="Remove this key">✕</button></kbd>`).join("") || `<span class="muted">no key</span>`}
     <button type="button" class="ghost small ss-key-add" data-ss-keyadd="${esc(d.id)}" data-tip="Press the keys you want for this">＋ Add key</button>
     ${prefs.keymap?.[d.id] ? `<button type="button" class="ghost small" data-ss-keyreset="${esc(d.id)}" data-tip="Back to the original keys">↺</button>` : ""}</span></div>`;
   const shortcutsPane = () => {
     const subs = subsOf("shortcuts"), pick = SS.sub && subs.includes(SS.sub) ? SS.sub : subs[0];
     const fixed = SHORTCUTS.find(([a]) => a === pick);
-    const hint = `<div class="muted" style="font-size:12px;margin-bottom:6px">${fixed ? "These belong to one editor and cannot be changed." : "Click ＋ Add key, then press the keys. A shortcut can have several. On Windows and Linux, ⌘ is Ctrl. Esc cancels."}</div>`;
+    const hint = `<div class="muted" style="font-size:var(--size-small);margin-bottom:6px">${fixed ? "These belong to one editor and cannot be changed." : "Click ＋ Add key, then press the keys. A shortcut can have several. On Windows and Linux, ⌘ is Ctrl. Esc cancels."}</div>`;
     if (fixed) return hint + `<div class="kbd-list">${fixed[1].map(([k, what]) => `<div class="kbd-line"><span class="kbd-row">${k.split(" / ").map((x) => `<kbd>${esc(x)}</kbd>`).join(" / ")}</span><span>${esc(what)}</span></div>`).join("")}</div>`;
     return hint + KEYMAP.defs.filter((d) => d.area === pick).map(keyRowHtml).join("");
   };
@@ -149,7 +149,7 @@ function siteSettings(opts = {}) {
   modal(`<h2>⚙ Site Settings</h2>
     <input type="search" class="ss-q" placeholder="Search settings…" aria-label="Search settings" value="${esc(SS.q)}" style="width:100%;margin:6px 0 10px">
     <div class="ss-wrap"><nav class="ss-nav" aria-label="Settings categories"></nav><div class="ss-pane"></div></div>
-    <div class="row" style="margin-top:12px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Close</button></div>`, () => {}, { cls: "wide", nodirty: true, onClose: () => { SS.isOpen = false; KEYCAPTURE = null; } });
+    <div class="row window-buttons"><button value="cancel" class="ghost" formnovalidate>Close</button></div>`, () => {}, { cls: "wide", nodirty: true, onClose: () => { SS.isOpen = false; KEYCAPTURE = null; } });
   const r = root0(); r.dataset.nodirty = "";
   // (2026-12-19, owner) every on/off checkbox here, an add-on's panel's too, shows as an On / Off choice (ssOnOff below); panels
   // that draw themselves again get theirs back by this watcher

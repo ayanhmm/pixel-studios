@@ -105,7 +105,7 @@ function renderCardLibrary(L) {
         <span class="row" style="gap:8px"><span class="muted">${L.count(all)}</span>${L.guide()}
           <button type="button" class="ghost icon-btn lib-folder" data-tip="New ${L.folder} (a folder for ${L.noun}s)" aria-label="New ${L.folder}">${ICON.folderPlus}</button>
           <button type="button" class="icon-only lib-new" data-tip="New ${L.noun}" aria-label="New ${L.noun}">＋</button></span></div>
-      <div class="muted" style="font-size:13px;margin-top:4px">${L.intro(all)}</div>
+      <div class="muted" style="font-size:var(--size-note);margin-top:4px">${L.intro(all)}</div>
     </div>
     ${all.length || L.showEmptyBuiltin ? (all.length ? ctl.html : "") + (ctl.list.length || !all.length ? (byFolder
       ? groups.map(([g, xs]) => `<details class="ib-group lib-folder-box" data-folder="${esc(g)}" ${L.open.has(g) || (ctl.searching && xs.length) ? "open" : ""}><summary>${L.icon(g)} ${esc(g)}<span class="ep-hint">${L.hint(xs)}</span>
@@ -164,15 +164,15 @@ function libCardDialog(L, x, folder = "", project = "") {
   project = x?.project || project;
   const groups = L.groups(), cur = x?.[L.key] || folder || (L.api === "instructions" ? "Other" : groups[0]), on = L.api === "instructions";
   const tabs = !x && !project;   // a new card of the library: the Create pop-up's tabs
-  modal(`${tabs ? libNewNav(L, "new") : ""}<h2>${x ? `Edit ${L.noun}` : `New ${L.noun}`}${project ? ` <span class="muted" style="font-size:14px;font-weight:500">for ${esc(projectOf(project)?.name || "this project")}</span>` : ""}</h2>
-    <div class="muted" style="font-size:12px">${L.dialogNote}</div>
+  modal(`${tabs ? libNewNav(L, "new") : ""}<h2>${x ? `Edit ${L.noun}` : `New ${L.noun}`}${project ? ` <span class="muted" style="font-size:var(--size-body);font-weight:500">for ${esc(projectOf(project)?.name || "this project")}</span>` : ""}</h2>
+    <div class="muted" style="font-size:var(--size-small)">${L.dialogNote}</div>
     <label>Title</label><input name="title" required maxlength="100" value="${esc(x?.title || "")}" placeholder="${esc(L.titlePh)}">
     ${L.when ? `<label>Read it when <span class="muted" style="font-weight:400">(which tasks need it: agents see this line and open the guide only then)</span></label><input name="when" maxlength="300" value="${esc(x?.when || "")}" placeholder="e.g. drawing or moving a character whose arms bend (fights, walks with real steps)">` : ""}
     <label>${L.textLabel}</label><textarea name="text" rows="${L.rows}" required ${L.textMax ? `maxlength="${L.textMax}"` : ""} placeholder="${esc(L.textPh)}">${esc(x?.text || "")}</textarea>
     <div class="row" style="gap:10px;align-items:flex-end;flex-wrap:wrap">
       <div><label>${L.Folder}</label>${folderSelect(groups, cur, L.folder)}</div>
       ${on ? `<label class="check" style="margin:0 0 6px"><input type="checkbox" name="enabled" ${!x || x.enabled ? "checked" : ""}> On (agents follow it)</label>` : ""}</div>
-    ${!on && x && stUsers(x).length ? `<div class="muted" style="font-size:12px">Picked by ${esc(stUsers(x).map((p) => p.name).join(", "))}: a change here changes what agents do for ${stUsers(x).length === 1 ? "it" : "them"}.</div>` : ""}
+    ${!on && x && stUsers(x).length ? `<div class="muted" style="font-size:var(--size-small)">Picked by ${esc(stUsers(x).map((p) => p.name).join(", "))}: a change here changes what agents do for ${stUsers(x).length === 1 ? "it" : "them"}.</div>` : ""}
     <div class="row" style="margin-top:16px;justify-content:space-between"><span>${x ? `<button type="button" class="danger lib-del">Delete</button>` : ""}</span>
       <span class="row"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">${x ? "Save" : "Add"}</button></span></div>`,
   async (fd) => {
@@ -210,7 +210,7 @@ const instructionDialog = (x, topic = "", project = "") => libCardDialog(LIBS.in
 function nameDialog({ title, note = "", old = "", max = 40, ok = "Save", label = "Name", validate = null, save }) {
   modal(`<h2>${esc(title)}</h2>${note ? `<div class="muted">${note}</div>` : ""}
     <label>${esc(label)}</label><input name="name" required maxlength="${max}" value="${esc(old)}" autofocus>
-    <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">${esc(ok)}</button></div>`,
+    <div class="row window-buttons"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">${esc(ok)}</button></div>`,
   async (fd) => {
     const name = String(fd.get("name") || "").trim();
     if (!name || name === old) return;

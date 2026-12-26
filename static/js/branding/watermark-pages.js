@@ -74,7 +74,7 @@ const shapeOfRatio = (r) => Object.keys(SHAPES).reduce((best, k) => Math.abs(Mat
 const fontOf = (id) => (S.watermark_fonts || []).find((f) => f.id === id) || (S.watermark_fonts || [])[0] || { id: "", name: "Arial Bold", css: "Arial", weight: 700 };
 // The "Your watermarks" panel on a project, video or clip; without the add-on it says so, and the setting is kept.
 const brandPanel = (b, inheritLabel = "") => watermarks()?.panel(b, inheritLabel)
-  ?? `<div class="brand-panel"><b style="font-size:13px">Your watermarks</b><div class="muted no-watermarks" style="font-size:12px">${installed("watermarks") ? "Loading…" : NO_WATERMARKS}</div></div>`;
+  ?? `<div class="brand-panel"><b style="font-size:var(--size-note)">Your watermarks</b><div class="muted no-watermarks" style="font-size:var(--size-small)">${installed("watermarks") ? "Loading…" : NO_WATERMARKS}</div></div>`;
 // Wire a panel. stageEd = the crop box it's drawn on; panel.value() = the setting (undefined = the level above).
 function wireBrandPanel(panel, stageEd, initial, inherited, onChange) {
   if ($(".no-watermarks", panel)) { panel.value = () => initial ?? undefined; return; }
@@ -119,11 +119,11 @@ function sizeMenu(cur) {
   return groups.map(([g, ids]) => `<details class="size-grp"><summary>${esc(g)}<span class="size-n">${ids.length}</span></summary>
       ${ids.map((id) => { const x = sizeInfo(id); return `<div class="size-item ${id === cur ? "on" : ""}"><button type="button" data-pick="${esc(id)}">${esc(x.name)}<span class="size-tag">${esc(x.tag)}</span></button>
         ${id.startsWith("c-") ? `<button type="button" class="mini-btn" data-unsize="${esc(id.slice(2))}" data-tip="Remove this size from the list (versions using it keep it)" aria-label="Remove">${ICON.cross}</button>` : ""}</div>`; }).join("")
-        || `<div class="muted" style="font-size:12px;padding:4px 10px">None yet: add one below.</div>`}</details>`).join("")
+        || `<div class="muted" style="font-size:var(--size-small);padding:4px 10px">None yet: add one below.</div>`}</details>`).join("")
     + `<div class="size-new"><button type="button" class="ghost small" data-size-new>+ Add a custom size…</button>
       <div class="size-form" hidden><input data-sn="name" maxlength="40" placeholder="Name, e.g. Twitch clip"><div class="row" style="gap:6px;flex-wrap:nowrap">
         <input data-sn="width" type="number" min="64" max="4096" step="2" placeholder="width px"><span>×</span><input data-sn="height" type="number" min="64" max="4096" step="2" placeholder="height px"></div>
-        <div class="row" style="gap:6px;margin-top:6px"><button type="button" class="small" data-size-save>Save size</button><span class="muted" style="font-size:11px">even numbers, 64–4096</span></div></div></div>`;
+        <div class="row" style="gap:6px;margin-top:6px"><button type="button" class="small" data-size-save>Save size</button><span class="muted" style="font-size:var(--size-tiny)">even numbers, 64–4096</span></div></div></div>`;
 }
 const stageSize = (fmt) => fmt === "landscape" ? "aspect-ratio:16/9;width:300px" : "aspect-ratio:9/16;width:170px";
 const edgeNum = (v) => +Math.max(0, Math.min(90, Number(v) || 0)).toFixed(1);   // a crop edge, in %: 0 to 90, one decimal

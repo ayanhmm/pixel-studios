@@ -4,6 +4,7 @@
 - Built, not committed: section shading on every page (the gentle one of two shown), the Cover and Watermark desks, the camera flight preview, Auto-pilot tools for 3D worlds, covers and studio packs, shared code merged, [when-you-add-something.md](when-you-add-something.md). Reasons in [history.md](history.md).
 - Checked on a scratch copy: every test group, the test map rebuilt, desks and makers looked at in light and dark at 1440, 1024, 768 and phone width, and one job of each new kind done by a real page from a chat's list. Not checked: a chat where a real model picks the new tools itself, and Safari. The 3D character builder's own checks are skipped where MakeHuman's data isn't there.
 - New script files: restart the studio after taking this change.
+- Later the same day: eight pages share one bar over their cards (`static/js/ui/searched-list.js`); spare and made-up theme colours taken out. Text sizes and corners are names from one scale; drop-down choices, tab rows, open-library boxes and window buttons each have one shared piece ([when-you-add-something.md](when-you-add-something.md)).
 
 ## 2026-12-26 (later): Details as a card of its own; sound, drawing and SVG windows laid out anew
 - Built and checked on a scratch copy, light and dark, 1440, 1024, 768 and phone width; page checks and the add-on, layout, ideas, 3D and music groups pass. Not checked: Safari, a real recording from the microphone, the full test suite (before the next push).

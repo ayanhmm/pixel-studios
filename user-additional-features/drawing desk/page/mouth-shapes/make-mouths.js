@@ -23,7 +23,7 @@ function dcMouths(b) {
   const srcSel = $(".dc-mouth-src", box), row = $(".dc-mouth-row", box);
   const fillSources = () => {
     const keep = srcSel.value;
-    srcSel.innerHTML = `<option value="">The character's mouth (closed and open)</option>` + LAYERS.filter(([k]) => has(k) && !isLetter(k)).map(([k, l]) => `<option value="${esc(k)}">${esc(l)}</option>`).join("");
+    srcSel.innerHTML = `<option value="">The character's mouth (closed and open)</option>` + optionList(LAYERS.filter(([k]) => has(k) && !isLetter(k)));
     srcSel.value = [...srcSel.options].some((o) => o.value === keep) ? keep : "";
   };
   // the nine as they are on the board now: a small picture each, to check and click

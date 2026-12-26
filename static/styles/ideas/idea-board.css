@@ -1,28 +1,28 @@
 /* Idea Board */
-.new-idea { margin-top: 12px; border: 1px dashed var(--line); border-radius: 8px; padding: 10px; }
+.new-idea { margin-top: 12px; border: 1px dashed var(--line); border-radius: var(--round-box); padding: 10px; }
 .new-idea.mk { margin: 0; border: 0; padding: 0; }   /* its window: two cards, no frame of its own */
 .new-idea.mk.drop > .mk-tools { border-color: var(--accent); }
 .new-idea:not(.mk).drop { border-color: var(--accent); background: rgba(106,168,255,.06); }
 .new-idea textarea { margin-top: 8px; }
 .draft-pic { position: relative; display: inline-block; margin-top: 8px; }
-.draft-pic img { width: 64px; height: 64px; object-fit: cover; border-radius: 6px; background: var(--bg); display: block; }
+.draft-pic img { width: 64px; height: 64px; object-fit: cover; border-radius: var(--round-control); background: var(--bg); display: block; }
 .draft-pic button { position: absolute; top: -6px; right: -6px; padding: 0 5px; background: var(--panel2); }
 .swatches { display: inline-flex; gap: 4px; }
 .swatches input { display: none; }
-.swatch { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--line); cursor: pointer; font-size: 11px; color: var(--muted); }
+.swatch { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--line); cursor: pointer; font-size: var(--size-tiny); color: var(--muted); }
 .swatches input:checked + .swatch { outline: 2px solid var(--text); outline-offset: 1px; }
-.idea-text { white-space: pre-wrap; word-break: break-word; margin-top: 8px; font-size: 13px; max-height: 260px; overflow: auto; }
+.idea-text { white-space: pre-wrap; word-break: break-word; margin-top: 8px; font-size: var(--size-note); max-height: 260px; overflow: auto; }
 .ei-pics { display: grid; gap: 8px; }
 .ei-pic { display: grid; grid-template-columns: 64px 1fr auto; gap: 8px; align-items: center; }
-.ei-pic img { width: 64px; height: 64px; object-fit: cover; border-radius: 6px; }
+.ei-pic img { width: 64px; height: 64px; object-fit: cover; border-radius: var(--round-control); }
 dialog.wide { width: min(1000px, 94vw); }
-img.viewer { display: block; max-width: 100%; max-height: 72vh; margin: 10px auto 0; border-radius: 8px; }
+img.viewer { display: block; max-width: 100%; max-height: 72vh; margin: 10px auto 0; border-radius: var(--round-box); }
 
 /* Rich text (fonts) for Idea Board notes */
-.rich { margin-top: 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+.rich { margin-top: 8px; border: 1px solid var(--line); border-radius: var(--round-box); background: var(--bg); }
 .rich-bar { display: flex; flex-wrap: wrap; gap: 4px; padding: 6px; border-bottom: 1px solid var(--line); }
-.rich-bar select { width: auto; padding: 3px 6px; font-size: 12px; }
-.rich-bar button, .rich-color { background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 4px; padding: 2px 8px; font-size: 12px; font-weight: 500; min-width: 28px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; margin: 0; }
+.rich-bar select { width: auto; padding: 3px 6px; font-size: var(--size-small); }
+.rich-bar button, .rich-color { background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: var(--round-small); padding: 2px 8px; font-size: var(--size-small); font-weight: 500; min-width: 28px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; margin: 0; }
 .rich-color { position: relative; font-weight: 700; }
 .rich-color.hl { background: var(--mark); }
 .rich-color input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; padding: 0; }

@@ -54,8 +54,8 @@ function p3pForm(box, values, has, changed) {
   values.parts ||= [];
   const can = (id) => id === "body" || !has || has.includes(id);
   box.innerHTML = `<label class="p3p-pick">Add a body part<br><select class="p3p-add"><option value="">Choose a part…</option>
-    ${P3P_GROUPS.map(([g, list]) => `<optgroup label="${esc(g)}">${list.filter(([id]) => can(id)).map(([id, name]) => `<option value="${id}">${esc(name)}</option>`).join("")}</optgroup>`).join("")}</select></label>
-    <div class="muted" style="font-size:12px;margin:4px 0">Left and right are the character's own: its right is on the screen's left. Angles are in degrees; 0 is how it stands.</div>
+    ${P3P_GROUPS.map(([g, list]) => `<optgroup label="${esc(g)}">${optionList(list.filter(([id]) => can(id)))}</optgroup>`).join("")}</select></label>
+    <div class="muted" style="font-size:var(--size-small);margin:4px 0">Left and right are the character's own: its right is on the screen's left. Angles are in degrees; 0 is how it stands.</div>
     <div class="p3p-list"></div>`;
   const list = box.querySelector(".p3p-list"), add = box.querySelector(".p3p-add");
   const draw = (opened) => {

@@ -62,10 +62,10 @@ function xbItemHtml(r, c, items, k) {
       ${k ? `<button type="button" class="mini-btn xb-up" aria-label="Move up" data-tip="Earlier in the list (drawn below the ones after it)">↑</button>` : ""}<button type="button" class="mini-btn xb-del" aria-label="Remove this block" data-tip="Take this block out of the scene">✕</button></span></summary><div class="cc-sec-b">
     <div class="ss-grid" style="margin-top:6px">
       <label>Comes in</label><span class="row" style="gap:6px;flex-wrap:wrap"><select class="xb-when" style="width:auto">${groups.map(([g, xs]) => `<optgroup label="${xbE(g)}">${xs.map(([w, l]) => `<option value="${xbE(w)}" ${w === when ? "selected" : ""}>${xbE(l)}</option>`).join("")}</optgroup>`).join("")}${known ? "" : `<option value="${xbE(when)}" selected>${xbE(when)}</option>`}</select>
-        <label style="font-size:12px">+ <input class="xb-off" type="number" step="0.1" min="-60" max="600" value="${xbE(it.offset ?? 0)}" style="width:60px"> s</label>
-        <label style="font-size:12px">stays <input class="xb-len" type="number" step="0.5" min="0.5" max="600" value="${xbE(it.length ?? "")}" placeholder="to the end" style="width:104px"> s</label></span>
-      <label>Place</label><span class="row" style="gap:6px;flex-wrap:wrap;font-size:12px"><label>across <input class="xb-x" type="number" min="0" max="100" value="${pl.x}" style="width:56px"> %</label><label>down <input class="xb-y" type="number" min="0" max="100" value="${pl.y}" style="width:56px"> %</label><label>width <input class="xb-w" type="number" min="10" max="100" value="${pl.w}" style="width:56px"> %</label></span>
-      <label>Look</label><span class="row" style="gap:6px"><select class="xb-theme" style="width:auto">${[["dark", "Dark panel"], ["light", "Light panel"], ["none", "No panel"]].map(([t, l]) => `<option value="${t}" ${(look.theme || "dark") === t ? "selected" : ""}>${l}</option>`).join("")}</select><input type="color" class="xb-accent" value="${xbE(xbColour(look.accent, "#ffc83d"))}" style="width:52px;height:30px;padding:2px" data-tip="Its colour"></span>
+        <label style="font-size:var(--size-small)">+ <input class="xb-off" type="number" step="0.1" min="-60" max="600" value="${xbE(it.offset ?? 0)}" style="width:60px"> s</label>
+        <label style="font-size:var(--size-small)">stays <input class="xb-len" type="number" step="0.5" min="0.5" max="600" value="${xbE(it.length ?? "")}" placeholder="to the end" style="width:104px"> s</label></span>
+      <label>Place</label><span class="row" style="gap:6px;flex-wrap:wrap;font-size:var(--size-small)"><label>across <input class="xb-x" type="number" min="0" max="100" value="${pl.x}" style="width:56px"> %</label><label>down <input class="xb-y" type="number" min="0" max="100" value="${pl.y}" style="width:56px"> %</label><label>width <input class="xb-w" type="number" min="10" max="100" value="${pl.w}" style="width:56px"> %</label></span>
+      <label>Look</label><span class="row" style="gap:6px"><select class="xb-theme" style="width:auto">${optionList([["dark", "Dark panel"], ["light", "Light panel"], ["none", "No panel"]], look.theme || "dark")}</select><input type="color" class="xb-accent" value="${xbE(xbColour(look.accent, "#ffc83d"))}" style="width:52px;height:30px;padding:2px" data-tip="Its colour"></span>
     </div>
     <div class="ss-grid xb-form" style="margin-top:8px">${b ? b.form(it.data || {}, r) : `<div class="muted">This block's folder isn't on this Mac: it is kept as it is. ${ADDON_ASK}</div>`}</div></div></details>`;
 }
@@ -83,11 +83,11 @@ function xbSceneDialog(r, c, i, add = null) {
   };
   const draw = () => {
     modal(`<h2>📊 Explainer blocks: ${xbE(clipLabel(c, i))}</h2>
-      <div class="muted" style="font-size:13px;margin:4px 0 10px">Up to ${XB_MAX} blocks drawn into this scene above its pictures and below its text, each coming in at a moment of the scene (its start, a word…). They're kept with the video and drawn every time the scene is made.</div>
+      <div class="muted" style="font-size:var(--size-note);margin:4px 0 10px">Up to ${XB_MAX} blocks drawn into this scene above its pictures and below its text, each coming in at a moment of the scene (its start, a word…). They're kept with the video and drawn every time the scene is made.</div>
       <div class="xb-dialog"><div class="xb-items">${ui.items.map((_, k) => xbItemHtml(r, c, ui.items, k)).join("")}
         ${ui.items.length < XB_MAX ? `<div class="row" style="gap:6px;flex-wrap:wrap">${XB_BLOCKS.map((b) => `<button type="button" class="ghost small xb-add" data-b="${xbE(b.id)}">＋ ${xbE(b.icon)} ${xbE(b.name)}</button>`).join("")}</div>` : ""}</div>
         <div class="xb-side"><div class="tp-stage xb-stage" id="xb-stage"></div><button type="button" class="ghost small xb-play" style="margin-top:6px">▶ Play the scene with these</button></div></div>
-      <div class="row" style="margin-top:14px;justify-content:flex-end;gap:8px"><button value="cancel" formnovalidate class="ghost">Cancel</button><button value="save">Save</button></div>`, async () => {
+      <div class="row window-buttons"><button value="cancel" formnovalidate class="ghost">Cancel</button><button value="save">Save</button></div>`, async () => {
       readAll();
       const before = r.explainers || null, next = { ...(r.explainers || {}) };
       if (ui.items.length) next[c.id] = ui.items; else delete next[c.id];
@@ -158,9 +158,9 @@ function xbScenePanel(host, r, c, i) {
   };
   const draw = () => {
     const { r: rr, c: cc } = host._xb;
-    host.innerHTML = `<div class="xb-panel"><div class="muted" style="font-size:12px;margin:6px 0">Quizzes, timelines, charts, comic panels, maps and Manim clips drawn into this scene, up to ${XB_MAX}, each coming in at a moment of it (its start, a word…). Saved at once (the rest of this pop-up waits for Save). <span class="xb-saved"></span></div>
-      <div class="xb-items xb-inline">${items.map((_, k) => xbItemHtml(rr, cc, items, k)).join("") || `<div class="muted" style="font-size:12px">No blocks in this scene yet.</div>`}</div>
-      ${items.length < XB_MAX ? `<div class="row xb-adds" style="gap:6px;flex-wrap:wrap;margin-top:8px">${XB_BLOCKS.map((b) => `<button type="button" class="ghost small xb-add" data-b="${xbE(b.id)}">＋ ${xbE(b.icon)} ${xbE(b.name)}</button>`).join("")}</div>` : `<div class="muted" style="font-size:12px;margin-top:8px">This scene has ${XB_MAX} blocks: take one out to add another.</div>`}
+    host.innerHTML = `<div class="xb-panel"><div class="muted" style="font-size:var(--size-small);margin:6px 0">Quizzes, timelines, charts, comic panels, maps and Manim clips drawn into this scene, up to ${XB_MAX}, each coming in at a moment of it (its start, a word…). Saved at once (the rest of this pop-up waits for Save). <span class="xb-saved"></span></div>
+      <div class="xb-items xb-inline">${items.map((_, k) => xbItemHtml(rr, cc, items, k)).join("") || `<div class="muted" style="font-size:var(--size-small)">No blocks in this scene yet.</div>`}</div>
+      ${items.length < XB_MAX ? `<div class="row xb-adds" style="gap:6px;flex-wrap:wrap;margin-top:8px">${XB_BLOCKS.map((b) => `<button type="button" class="ghost small xb-add" data-b="${xbE(b.id)}">＋ ${xbE(b.icon)} ${xbE(b.name)}</button>`).join("")}</div>` : `<div class="muted" style="font-size:var(--size-small);margin-top:8px">This scene has ${XB_MAX} blocks: take one out to add another.</div>`}
       ${items.length ? `<div class="xb-side xb-inline-side"><button type="button" class="ghost small xb-play" style="margin-top:8px">▶ Play the scene with these</button><div class="tp-stage xb-stage" hidden></div></div>` : ""}</div>`;
     xbWireItems(host, items);
     $$(".xb-add", host).forEach((x) => x.addEventListener("click", () => { xbReadItems(host, items); items.push(xbNewItem(xbBlock(x.dataset.b))); draw(); save(); }));

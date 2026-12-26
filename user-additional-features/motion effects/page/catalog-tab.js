@@ -34,11 +34,11 @@ function mfxNewBlock(e, look, values = look.settings) {
 // unless ＋ Make a block with these is pressed.
 function mfxTry(e, look, slots) {
   const base = mfxBase(e) || blockOf(slots.big_text), mine = { ...base, settings: (base?.settings || []).filter((s) => s.addon === e.name || Object.hasOwn(look.settings, s.key)) };   // (the effect's own settings)
-  modal(`<h2>${esc(e.name)}: ${esc(look.name)}</h2><div class="muted" style="font-size:13px">Change it and see it play. Nothing is kept unless you make a block with it.</div>
+  modal(`<h2>${esc(e.name)}: ${esc(look.name)}</h2><div class="muted" style="font-size:var(--size-note)">Change it and see it play. Nothing is kept unless you make a block with it.</div>
     <div class="bk-ed"><div><label>Words</label><input class="mfx-words" maxlength="80" value="${esc(look.sample || MFX_SAMPLE)}" data-nodirty>
-      <div style="margin-top:10px"><b style="font-size:13px">Its settings</b></div>${blockSettingsFields(mine, look.settings)}</div>
+      <div style="margin-top:10px"><b style="font-size:var(--size-note)">Its settings</b></div>${blockSettingsFields(mine, look.settings)}</div>
       <div>${previewBox("tp-mid")}</div></div>
-    <div class="row" style="margin-top:16px;justify-content:flex-end;gap:8px"><button value="cancel" class="ghost" formnovalidate>Close</button>${mfxBase(e) ? `<button value="make">＋ Make a block with these</button>` : ""}</div>`,
+    <div class="row window-buttons"><button value="cancel" class="ghost" formnovalidate>Close</button>${mfxBase(e) ? `<button value="make">＋ Make a block with these</button>` : ""}</div>`,
   () => { const vals = readBlockFields($("#modal-body"), mine); setTimeout(() => mfxNewBlock(e, look, vals), 0); }, { cls: "wide", nodirty: true, onClose: () => $("#modal-body .tp-stage")?._stop?.() });
   const root = $("#modal-body");
   const pv = wirePreviewBox($(".tp-pv", root), () => [slots, { big_text: { ...readBlockFields(root, mine), delay: 0.2 } }, mfxContent($(".mfx-words", root).value.trim()), 3.5]);
@@ -50,9 +50,9 @@ function mfxTry(e, look, slots) {
 // ＋ at the top: pick a look (this tab's, or every effect's) to make a block with.
 function mfxNewDialog(list) {
   const rows = list.filter(mfxBase).flatMap((e) => e.looks.map((l, li) => ({ e, l, li })));
-  modal(`<h2>A new block with a motion effect</h2><div class="muted" style="font-size:13px">Pick a look. It becomes a big text (or captions) block of your own, with the look set, to change as you like.</div>
+  modal(`<h2>A new block with a motion effect</h2><div class="muted" style="font-size:var(--size-note)">Pick a look. It becomes a big text (or captions) block of your own, with the look set, to change as you like.</div>
     <div class="nb-list">${rows.map(({ e, l, li }) => `<button type="button" class="mv-card" data-mfx-new="${esc(e.id)}" data-look="${li}"><b>${esc(l.name)}</b><span class="muted">${esc(e.name)}</span></button>`).join("") || emptyBox("No effect here is set in a block.")}</div>
-    <div class="row" style="margin-top:12px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Cancel</button></div>`, () => {});
+    <div class="row window-buttons"><button value="cancel" class="ghost" formnovalidate>Cancel</button></div>`, () => {});
   $$("[data-mfx-new]", $("#modal-body")).forEach((x) => x.onclick = () => { const e = list.find((y) => y.id === x.dataset.mfxNew); mfxNewBlock(e, e.looks[Number(x.dataset.look)]); });
 }
 function renderMotionEffects() {
@@ -66,8 +66,8 @@ function renderMotionEffects() {
         ${kebab([["try", "✎ Change and try"], ...(mfxBase(e) ? [["new", "＋ Make a block with it"]] : [])])}</div>
         <div class="muted tp-note" data-ct="effect">${esc(e.name)}</div>
         <div class="tp-needs" data-ct="needs">Set in: ${esc(e.parts.map((p) => MFX_WHERE[p] || p).join(", "))}</div>${ctWhen(l)}</div></div>`;
-  const tabs = `<nav class="re-tabs sub-nav mi-nav" aria-label="Motion effects">${[["", "All", all.reduce((n, e) => n + e.looks.length, 0)], ...all.map((e) => [e.id, e.name, e.looks.length])].map(([id, name, n]) =>
-    `<button type="button" class="re-tab ${id === MFX_TAB ? "on" : ""}" ${id === MFX_TAB ? 'aria-current="page"' : ""} data-mfx-tab="${esc(id)}"${id ? ` data-tip="${esc(all.find((e) => e.id === id).what)}"` : ""}>${esc(name)} <span class="muted">${n}</span></button>`).join("")}</nav>`;
+  const count = (n) => ` <span class="muted">${n}</span>`;
+  const tabs = tabBar([["", "All" + count(all.reduce((n, e) => n + e.looks.length, 0))], ...all.map((e) => [e.id, esc(e.name) + count(e.looks.length), `data-tip="${esc(e.what)}"`])], MFX_TAB, { attr: "mfx-tab", cls: "sub-nav mi-nav", label: "Motion effects" });
   $("#main").innerHTML = `
     ${catalogNav("motion")}
     ${tplSubNav("motion-effects")}

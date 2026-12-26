@@ -88,12 +88,12 @@ function renderDash(pl) {
   $("#main").innerHTML = head + `
     <div class="card">
       <div class="row" style="gap:18px">
-        ${totals.map(([l, v]) => `<div><div style="font-size:20px;font-weight:600">${num(v)}</div><div class="muted" style="font-size:12px">total ${l.toLowerCase()}</div></div>`).join("")}
-        <div><div style="font-size:20px;font-weight:600">${posted.length}</div><div class="muted" style="font-size:12px">posted</div></div>
+        ${totals.map(([l, v]) => `<div><div style="font-size:var(--size-big);font-weight:600">${num(v)}</div><div class="muted" style="font-size:var(--size-small)">total ${l.toLowerCase()}</div></div>`).join("")}
+        <div><div style="font-size:var(--size-big);font-weight:600">${posted.length}</div><div class="muted" style="font-size:var(--size-small)">posted</div></div>
       </div>
     </div>
     ${accountCard(pl, a, linkedProjects)}
-    <div class="muted" style="font-size:12px;margin:-4px 0 12px">${P.note}</div>
+    <div class="muted" style="font-size:var(--size-small);margin:-4px 0 12px">${P.note}</div>
     ${linkedProjects.length ? c.html : ""}
     ${!linkedProjects.length && !list.length ? `<div class="empty">No project publishes to ${esc(a.label)} yet. Tick it under <b>Publish to</b> in a project (Edit project), or use the boxes above.</div>`
       : pg.items.length ? `<div data-pg-anchor="${esc(key)}">${bar}${pg.items.map((r) => dashRow(pl, acc, r)).join("")}${bar}</div>` : `<div class="empty">Nothing here.</div>`}`;
@@ -128,7 +128,7 @@ function connBadge(a) {
 function connProblem(pl, a) {
   if (a.problem) return `<div class="alert bad" style="margin:10px 0 0">
       <b>${esc(a.label)}: sign-in expired.</b> ${esc(a.problem.message)}
-      <div class="muted" style="font-size:11px;margin-top:4px">Noticed ${esc(fmtDate(a.problem.at))}. ${esc(a.problem.detail || "")}</div></div>`;
+      <div class="muted" style="font-size:var(--size-tiny);margin-top:4px">Noticed ${esc(fmtDate(a.problem.at))}. ${esc(a.problem.detail || "")}</div></div>`;
   return platformPage(pl).warning?.(a) || "";
 }
 
@@ -136,7 +136,7 @@ function accountCard(pl, a, linkedProjects) {
   const P = platformPage(pl);
   const projectBoxes = S.projects.length ? `<div class="row" style="gap:6px;margin-top:6px">${S.projects.map((p) => `<label class="check proj-link" style="margin:0">
       <input type="checkbox" data-proj-link="${esc(p.id)}" ${(p.accounts?.[pl] || []).includes(a.id) ? "checked" : ""}> ${avatar(p, 16)} ${esc(p.name)}</label>`).join("")}</div>`
-    : `<div class="muted" style="font-size:12px">No projects yet.</div>`;
+    : `<div class="muted" style="font-size:var(--size-small)">No projects yet.</div>`;
   return `<div class="card" id="conn">
     <div class="row between"><h3 class="row" style="gap:8px">${accDot(a)} ${esc(a.label)}</h3>${connBadge(a)}</div>
     ${connProblem(pl, a)}

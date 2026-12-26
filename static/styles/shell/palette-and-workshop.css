@@ -1,18 +1,18 @@
 /* Command palette (2026-12-18, owner): ⌘K opens a box to jump to any page, project, video or action (js/ui/command-palette.js). */
-.cmdk { width: min(620px, 92vw); max-height: min(70vh, 560px); margin: 12vh auto auto; padding: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--text); box-shadow: 0 18px 50px rgba(0, 0, 0, .35); overflow: hidden; }
+.cmdk { width: min(620px, 92vw); max-height: min(70vh, 560px); margin: 12vh auto auto; padding: 0; border: 1px solid var(--line); border-radius: var(--round-card); background: var(--panel); color: var(--text); box-shadow: 0 18px 50px rgba(0, 0, 0, .35); overflow: hidden; }
 .cmdk[open] { display: flex; flex-direction: column; }
 .cmdk::backdrop { background: rgba(0, 0, 0, .35); }
-.cmdk-q { margin: 0; padding: 14px 16px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; font-size: 16px; width: 100%; }
+.cmdk-q { margin: 0; padding: 14px 16px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; font-size: var(--size-lead); width: 100%; }
 .cmdk-q:focus { outline: none; box-shadow: none; }
 .cmdk-list { list-style: none; margin: 0; padding: 6px; overflow-y: auto; flex: 1; }
-.cmdk-g { padding: 8px 10px 4px; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; }
-.cmdk-i { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 8px; cursor: pointer; font-size: 14px; min-height: 24px; }
+.cmdk-g { padding: 8px 10px 4px; font-size: var(--size-tiny); text-transform: uppercase; letter-spacing: .05em; }
+.cmdk-i { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: var(--round-box); cursor: pointer; font-size: var(--size-body); min-height: 24px; }
 .cmdk-i.on, .cmdk-i:hover { background: var(--panel2); }
 .cmdk-i.on { box-shadow: inset 2px 0 0 var(--accent); }
 .cmdk-l { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.cmdk-n { font-size: 12px; white-space: nowrap; }
+.cmdk-n { font-size: var(--size-small); white-space: nowrap; }
 .cmdk-none { padding: 14px 10px; }
-.cmdk-foot { margin: 0; padding: 7px 14px; border-top: 1px solid var(--line); font-size: 12px; }
+.cmdk-foot { margin: 0; padding: 7px 14px; border-top: 1px solid var(--line); font-size: var(--size-small); }
 /* Workshop pages (2026-12-18, owner): a window shows in the page (js/ui/workshop-sections.js; the tools' column and the Workshop page: workshop.css) */
 #main.ws-busy > :not(#ws-pane, .ws-tabs) { display: none !important; }
 .ws-tabbed { display: none !important; }   /* a page's button that is a tab of it (the voice studio's) */
@@ -32,6 +32,6 @@
 .cmdk-fold:hover { color: var(--text); }
 .cmdk-caret { width: 1em; display: inline-block; }
 .cmdk-c { opacity: .7; text-transform: none; }
-.cmdk-pin { all: unset; cursor: pointer; margin-left: 6px; padding: 0 4px; opacity: 0; font-size: 14px; color: var(--muted); }
+.cmdk-pin { all: unset; cursor: pointer; margin-left: 6px; padding: 0 4px; opacity: 0; font-size: var(--size-body); color: var(--muted); }
 .cmdk-i:hover .cmdk-pin, .cmdk-i.on .cmdk-pin, .cmdk-pin.pinned { opacity: 1; }
 .cmdk-pin.pinned { color: var(--accent); }

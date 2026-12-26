@@ -17,9 +17,9 @@
     });
   }
   function chatList(st) {
-    if (AP.q) return AP.found ? AP.found.map(chatRow).join("") || `<div class="muted" style="font-size:12px">No chat has “${esc(AP.q)}”.</div>` : `<div class="muted" style="font-size:12px">Searching…</div>`;
+    if (AP.q) return AP.found ? AP.found.map(chatRow).join("") || `<div class="muted" style="font-size:var(--size-small)">No chat has “${esc(AP.q)}”.</div>` : `<div class="muted" style="font-size:var(--size-small)">Searching…</div>`;
     const chats = st.chats || [];
-    if (!chats.length) return `<div class="muted" style="font-size:12px">No chats yet.</div>`;
+    if (!chats.length) return `<div class="muted" style="font-size:var(--size-small)">No chats yet.</div>`;
     const groups = new Map([["Pinned", []]]);
     for (const c of chats) { const g = c.pinned ? "Pinned" : dayOf(c.updated); if (!groups.has(g)) groups.set(g, []); groups.get(g).push(c); }
     return [...groups].filter(([, l]) => l.length).map(([g, l]) => `<div class="ap-group">${esc(g)}</div>${l.map(chatRow).join("")}`).join("");
@@ -69,7 +69,7 @@
     if (l.kind === "approval") {
       const a = (c?.approvals || []).find((x) => x.id === l.approval) || {};
       const open = a.state === "open", del = a.group === "deleting";
-      const q = a.kind === "tool" ? `<div class="ap-ask-q">Allow ${esc((a.tool || "").replace(/_/g, " "))}?</div><div class="muted" style="font-size:12px">${esc(open ? l.text : a.text || l.text)}</div>` : `<div class="ap-ask-q">${esc(l.text)}</div>${a.cost ? `<div class="muted" style="font-size:12px">${esc(a.cost)}</div>` : ""}`;
+      const q = a.kind === "tool" ? `<div class="ap-ask-q">Allow ${esc((a.tool || "").replace(/_/g, " "))}?</div><div class="muted" style="font-size:var(--size-small)">${esc(open ? l.text : a.text || l.text)}</div>` : `<div class="ap-ask-q">${esc(l.text)}</div>${a.cost ? `<div class="muted" style="font-size:var(--size-small)">${esc(a.cost)}</div>` : ""}`;
       const hasArgs = a.args && Object.keys(a.args).length;
       return `<div class="ap-ask ${open ? "open" : ""}" data-ap="${esc(a.id || "")}">${q}
         ${open && hasArgs ? argFields(a) : hasArgs ? `<details class="ap-args"><summary>Details${a.edited ? " (changed by you)" : ""}</summary><pre class="ap-detail">${esc(JSON.stringify(a.args, null, 2))}</pre></details>` : ""}
@@ -77,11 +77,11 @@
         ${open ? `<div class="row" style="gap:6px;margin-top:8px">${del ? `<button type="button" class="danger small ap-hold" data-how="once" data-tip="Hold to confirm">Hold to allow once</button>`
           : `<button type="button" class="small" data-how="once">Allow once</button><button type="button" class="ghost small" data-how="chat" data-tip="Allow this here until the chat ends">For this chat</button>`}
           <button type="button" class="ghost small" data-how="deny">Deny</button></div>`
-          : `<div class="muted" style="font-size:12px;margin-top:4px">${esc({ once: "Allowed once", chat: "Allowed for this chat", deny: "Denied" }[a.state] || a.state || "")}${a.edited ? " · with your changes" : ""}${a.reason ? ` · ${esc(a.reason)}` : ""}</div>`}</div>`;
+          : `<div class="muted" style="font-size:var(--size-small);margin-top:4px">${esc({ once: "Allowed once", chat: "Allowed for this chat", deny: "Denied" }[a.state] || a.state || "")}${a.edited ? " · with your changes" : ""}${a.reason ? ` · ${esc(a.reason)}` : ""}</div>`}</div>`;
     }
     if (l.kind === "error") return `<div class="ap-note err">${esc(l.text)}</div>`;
     if (l.kind === "switch") return `<div class="ap-note switch">⇄ ${esc(l.text)}</div>`;
-    if (l.kind === "picture" && String(l.url || "").startsWith("/user-data/")) return `<figure class="ap-note ap-pic"><a href="${esc(l.url)}" target="_blank" rel="noopener"><img src="${esc(l.url)}" alt="${esc(l.text)}" style="max-width:100%;border-radius:8px"></a><figcaption class="muted" style="font-size:12px">${esc(l.text)}</figcaption></figure>`;
+    if (l.kind === "picture" && String(l.url || "").startsWith("/user-data/")) return `<figure class="ap-note ap-pic"><a href="${esc(l.url)}" target="_blank" rel="noopener"><img src="${esc(l.url)}" alt="${esc(l.text)}" style="max-width:100%;border-radius:var(--round-box)"></a><figcaption class="muted" style="font-size:var(--size-small)">${esc(l.text)}</figcaption></figure>`;
     if (l.kind === "page_job") return `<div class="ap-note job ${l.ok === false ? "err" : ""}">${esc(l.text)}</div>`;
     return `<div class="ap-note">${esc(l.text)}</div>`;
   }
@@ -140,7 +140,7 @@
     const working = c && (c.state === "working" || c.queued), stopping = working && !!c.stopping;
     const top = c ? `<span class="row ap-title-row">${c.pinned ? `<span aria-label="pinned" data-tip="Pinned: kept at the top">📌</span>` : ""}<b class="ap-title" data-tip="Double-click to rename">${esc(c.title)}</b></span>
         <span class="row" style="gap:6px">${c.model ? `<span class="badge" data-tip="The model that answered last">${esc(c.model)}</span>` : ""}
-          <span class="ap-status ${esc(c.state)}">${working ? `<span class="ap-spin"></span>` : ""}${esc(c.status || c.state)}</span></span>` : `<b>New chat</b><span class="muted" style="font-size:12px">Say what you'd like made.</span>`;
+          <span class="ap-status ${esc(c.state)}">${working ? `<span class="ap-spin"></span>` : ""}${esc(c.status || c.state)}</span></span>` : `<b>New chat</b><span class="muted" style="font-size:var(--size-small)">Say what you'd like made.</span>`;
     const logHtml = c ? AP.log.map(entry).join("") : `<div class="ap-hello muted">For example: “Write a 30-second video about why cats purr for Funny Animals, then build it.” It asks before anything you set to Ask me (building and deleting at first).</div>`;
     // (2026-12-12) the input row and its buttons are drawn once per chat and only changed
     // when what they show changes: redrawing them every second while a chat works swallowed clicks on Stop

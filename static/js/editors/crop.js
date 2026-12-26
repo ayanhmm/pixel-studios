@@ -7,7 +7,7 @@ function cropEditor(c = {}, srcFmt = "vertical", projectId = "", v = null) {
     <div class="crop-head">
       ${v ? `<input class="crop-name" maxlength="40" value="${esc(v.name || "")}" placeholder="Name, e.g. Square for the feed" aria-label="Version name">
         ${sizePicker(pick)}`
-        : `<b>Main</b><span class="muted crop-main-shape" style="font-size:12px">${esc(mainShapeNote(shape))}</span>`}
+        : `<b>Main</b><span class="muted crop-main-shape" style="font-size:var(--size-small)">${esc(mainShapeNote(shape))}</span>`}
       <label class="check crop-lock-label" data-tip="Keep the box in this shape, so exactly what you frame is kept (nothing more is cut when it's fitted)"><input type="checkbox" class="crop-lock" ${(v ? v.lock : c.lock) ? "checked" : ""}> Lock shape</label>
       ${v ? `<button type="button" class="mini-btn crop-del" data-tip="Remove this version" aria-label="Remove this version">${ICON.cross}</button>` : ""}
     </div>
@@ -19,7 +19,7 @@ function cropEditor(c = {}, srcFmt = "vertical", projectId = "", v = null) {
         <div class="wm-layer">${wmAreas(projectOf(projectId)?.site, srcFmt)}</div>
       </div>
       <div class="crop-side">
-        <div class="crop-grid">${EDGES.map((k) => `<div><span class="muted" style="font-size:11px">${k} %</span><input type="number" aria-label="Crop ${k}, percent" min="0" max="90" step="0.5" data-edge="${k}" value="${edgeNum(c[k])}"></div>`).join("")}</div>
+        <div class="crop-grid">${EDGES.map((k) => `<div><span class="muted" style="font-size:var(--size-tiny)">${k} %</span><input type="number" aria-label="Crop ${k}, percent" min="0" max="90" step="0.5" data-edge="${k}" value="${edgeNum(c[k])}"></div>`).join("")}</div>
         <div class="row" style="margin-top:8px;gap:6px">
           ${projectOf(projectId) || !projectId ? `<button type="button" class="ghost small crop-site" data-tip="Set the box so it cuts away the site's watermark areas (Connections → the site → Watermark areas)">⌖ Site's marks</button>` : ""}
           <button type="button" class="ghost small icon-only crop-reset" data-tip="Reset: cut nothing off (or, locked, the biggest box in this shape)" aria-label="Reset">↺</button>
@@ -33,7 +33,7 @@ function cropEditor(c = {}, srcFmt = "vertical", projectId = "", v = null) {
 // The whole crop area: the main crop, the extra versions, and "+ Add another version".
 function cropVersions(crop = {}, crops = [], srcFmt = "vertical", projectId = "") {
   return `<div class="crop-versions" data-project="${esc(projectId)}" data-src="${esc(srcFmt)}">
-    <div class="row" style="gap:6px"><span class="muted" style="font-size:12px">The box is what's kept</span>${help("Drag the box so the watermark falls in the red part; everything in red is cut off. Turn on Lock shape to frame exactly what you'll post. Add a version for each other shape you plan to post (for example square for the feed, 16:9 for YouTube): every clip and the finished video are also made in it.")}</div>
+    <div class="row" style="gap:6px"><span class="muted" style="font-size:var(--size-small)">The box is what's kept</span>${help("Drag the box so the watermark falls in the red part; everything in red is cut off. Turn on Lock shape to frame exactly what you'll post. Add a version for each other shape you plan to post (for example square for the feed, 16:9 for YouTube): every clip and the finished video are also made in it.")}</div>
     <div class="crop-list">${cropEditor(crop, srcFmt, projectId)}${crops.map((v) => cropEditor(v, srcFmt, projectId, v)).join("")}</div>
     <button type="button" class="ghost small crop-add" ${crops.length >= MAX_VERSIONS ? "hidden" : ""}>+ Add another version</button>
   </div>`;

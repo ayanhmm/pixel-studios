@@ -198,9 +198,9 @@ const VM_WAY = {}, VM_DRAFT = {};
 function vmWays(r, c, k, x, draft) {   // → {tabs, pane}: the ways along the top of a piece, and the one picked
   const key = `${c.id}:${k}`, way = VM_WAY[key];
   const pvs = [...(r.voices || []), ...(reelProject(r)?.voices || [])], models = (S.local_models || []).filter((m) => m.role === "voice");
-  const pane = way === "generate" ? `<div class="row vm-pane" style="gap:6px;flex-wrap:wrap;margin-top:8px">${pvs.length ? `<select class="vm-pick" aria-label="Speaks with" style="width:auto;max-width:240px"><option value="">Speaks with the scene's voice</option>${pvs.map((v) => `<option value="${esc(v.id)}">${esc(v.name)}</option>`).join("")}</select>` : ""}
+  const pane = way === "generate" ? `<div class="row vm-pane" style="gap:6px;flex-wrap:wrap;margin-top:8px">${pvs.length ? `<select class="vm-pick" aria-label="Speaks with" style="width:auto;max-width:240px"><option value="">Speaks with the scene's voice</option>${optionList(pvs)}</select>` : ""}
       <button type="button" class="small vm-make" ${models.length ? "" : "disabled data-tip=\"Add a voice model in Connections → Audio → Locally hosted\""}>✨ Make it from its words</button>
-      ${models.length ? "" : `<span class="muted" style="font-size:12px">No voice model on this Mac yet: upload or record it instead.</span>`}</div>`
+      ${models.length ? "" : `<span class="muted" style="font-size:var(--size-small)">No voice model on this Mac yet: upload or record it instead.</span>`}</div>`
     : way === "upload" ? `<label class="add-drop vm-drop" style="margin-top:8px">⬆ Choose a voice file from your Mac (MP3, M4A, WAV, AAC, OGG or FLAC)…<input type="file" class="vm-file" hidden accept=".mp3,.m4a,.wav,.aac,.ogg,.flac,audio/*"></label>`
     : way === "voiceover" ? `<div class="vo-pane vo-studio-pane" style="margin-top:8px">${studioHost(k)}</div>` : "";
   return { tabs: voTabs(way || "", "vm-way"), pane };

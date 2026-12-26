@@ -6,7 +6,7 @@ const PLAY_BTN = `<span class="tp-card-play" aria-hidden="true">▶</span>`;   /
 const playAreaHtml = (note = "With sample pictures. Only one plays at a time.") => `<div class="tp-play card" role="region" aria-label="Play area"><div class="row between" style="gap:6px"><b class="tp-play-name">Play area</b>
       <button type="button" class="ghost small tp-play-stop" hidden data-tip="Stop it">⏹ Stop</button></div>
       <div class="tp-pv tp-play-pv"><div class="tp-stage"></div><span class="tp-pv-note">Press ▶ on a card to play it here</span></div>
-      <div class="muted tp-play-note" style="font-size:12px">${esc(note)}</div></div>`;
+      <div class="muted tp-play-note" style="font-size:var(--size-small)">${esc(note)}</div></div>`;
 // root: what holds the play area and its cards. wire(el, key, name, run): run(stage) plays the card's sample on the
 // stage (with tplPreview); a card whose run is null has nothing to play. Returns {wire, play, stop}.
 function wirePlayArea(root) {

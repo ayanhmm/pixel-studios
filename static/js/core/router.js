@@ -7,7 +7,7 @@ const pubThere = (pl) => installed("publishing") && (!pl || installed("publishin
 const publishing = () => pubThere() ? addOn("publishing") : null;   // its page part (null while missing, or loading)
 const platformPage = (pl) => publishing() && pubThere(pl) ? addOn("publishing-" + pl) : null;   // a platform's
 // What a place about publishing says while its add-on isn't there; pl names the platform where the place doesn't.
-const noPublish = (pl = "") => `<div class="muted no-publish" style="font-size:12px">${pl ? `${PLAT[pl].name}: ` : ""}${NO_PUBLISH}</div>`;
+const noPublish = (pl = "") => `<div class="muted no-publish" style="font-size:var(--size-small)">${pl ? `${PLAT[pl].name}: ` : ""}${NO_PUBLISH}</div>`;
 // A whole page that needs it: head, then the message and what publishing does.
 function noPublishPage(head, pl) {
   $("#main").innerHTML = head + `<div class="card">${pubThere(pl) ? `<div class="empty">Loading…</div>`   // (its script is on the way)

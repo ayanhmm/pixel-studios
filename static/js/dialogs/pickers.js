@@ -53,7 +53,7 @@ function pickImage({ title = "Choose one of your images", kind = "", noneLabel =
         ${noneLabel ? `<button type="button" class="ghost small" id="ip-none" data-pk-none>${esc(noneLabel)}</button>` : ""}<a href="/library/images" class="small">Add images ↗</a></div>
       ${tags.length ? `<div class="im-tagbar">${tagFind(tags.length)}<button type="button" class="tog" data-ipt="" aria-pressed="true">All</button>${tags.map((t) => `<button type="button" class="tog" data-ipt="${esc(t)}" aria-pressed="false">${esc(t)}</button>`).join("")}</div>` : ""}
       <div id="ip-list" class="ip-list" data-pk-list>${list}</div>`,
-    foot: `<div class="row" style="margin-top:12px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Close</button></div>`,
+    foot: `<div class="row window-buttons"><button value="cancel" class="ghost" formnovalidate>Close</button></div>`,
     // without its background: its cut-out (made now if needed), once this pop-up has closed
     pick: (id, e, ctx) => $("#ip-nobg").checked ? ctx.later(() => noBgOf(id)) : ctx.finish(id) });
 }
@@ -70,7 +70,7 @@ function pickAudio({ title = "Choose a sound" } = {}) {
       <div class="row" style="gap:8px;margin-top:6px"><input id="ap-q" data-pk-q placeholder="Search…" style="flex:1"><a href="/library/audios" class="small">Add audio ↗</a></div>
       <div class="im-tagbar">${[["", "All"], ["music", "🎵 Music"], ["voice", "🎙 Voiceovers"], ["effect", "🔊 Effects"]].map(([k, l]) => `<button type="button" class="tog" data-apk="${k}" aria-pressed="${k === ""}">${l}</button>`).join("")}</div>
       <div id="ap-list" style="margin-top:8px" data-pk-list>${list}</div>`,
-    foot: `<div class="row" style="margin-top:12px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Close</button></div>`,
+    foot: `<div class="row window-buttons"><button value="cancel" class="ghost" formnovalidate>Close</button></div>`,
     onDone: () => listenStop("pick"),
     pick: (id, e, ctx) => {
       const a = all.find((x) => x.id === id), play = e.target.closest(".ap-play");

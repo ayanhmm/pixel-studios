@@ -60,7 +60,7 @@ function editTemplate(main, t, from) {
   const ro = !!t?.builtin, isNew = !t;
   const st = { layout: clone(base.layout), size: sizeOf(base) };
   modal(`<h2>${isNew ? "New thumbnail template" : ro ? `👁 ${esc(t.name)}` : `✎ ${esc(t.name)}`}</h2>
-    <div class="muted" style="font-size:13px">${ro ? "A built-in template: change it here and save it as a copy of your own." : "Drag the background, characters and title; the corner of each resizes it. Shown with sample pictures."}</div>
+    <div class="muted" style="font-size:var(--size-note)">${ro ? "A built-in template: change it here and save it as a copy of your own." : "Drag the background, characters and title; the corner of each resizes it. Shown with sample pictures."}</div>
     <div class="cvm-grid"><div class="cvm-left mk-sided">
       ${segBar(SEGS.filter(([k]) => ["chars", "title", "bg"].includes(k)), "chars")}
       <div class="cvm-card cvm-pane mk-pane" data-pane="chars"><div class="cvm-sec"><h3>Characters</h3>
@@ -80,7 +80,7 @@ function editTemplate(main, t, from) {
     const n = (st.layout.chars || []).length;
     tSel = Math.max(0, Math.min(tSel, n - 1));
     $(".cvm-chars", root).innerHTML = n ? whoSel(n, tSel, () => "") + [tSel].map((i) => { const c = st.layout.chars[i]; return charRow(i, slotPose(i, null, c.pose || "") + rotField(i, c.rot) + field("Mirrored", `<input type="checkbox" class="cvm-flip" data-i="${i}" ${c.flip ? "checked" : ""}>`)); }).join("")
-      + `<div class="muted" style="font-size:11px">A template keeps each place's pose and turn; a video picks its own pictures and variants.</div>` : "";
+      + `<div class="muted" style="font-size:var(--size-tiny)">A template keeps each place's pose and turn; a video picks its own pictures and variants.</div>` : "";
   };
   const ed = editor(root, {
     state: st, title: () => $(".cvm-title", root).value,

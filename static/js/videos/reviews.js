@@ -20,7 +20,7 @@ function reviewsPane(r, clipId) {   // clipId: a scene's id, "" for the whole vi
   const chip = (k, label, n) => `<button type="button" class="rv-chip ${RV_UI.filter === k ? "on" : ""} ${k}" data-rvf="${k}" aria-pressed="${RV_UI.filter === k}">${label} <b>${n}</b></button>`;
   const versions = rvVersions(r), several = versions.length > 1 && !clipId;   // a version is for the whole video, not for one scene   // post production: which version a review is about
   const defVer = RV_UI.ver[key] ?? (RE.sel === "postsaves" ? (postSavePick(r)?.id || "") : "");
-  const verSel = (cls, cur) => several ? `<select class="${cls}" aria-label="Which version" data-tip="Which version this is about">${versions.map(([k, n]) => `<option value="${esc(k)}" ${k === cur ? "selected" : ""}>${esc(n)}</option>`).join("")}</select>` : "";
+  const verSel = (cls, cur) => several ? `<select class="${cls}" aria-label="Which version" data-tip="Which version this is about">${optionList(versions, cur)}</select>` : "";
   const card = (x) => {
     const scene = x.clip ? (r.clips || []).findIndex((c) => c.id === x.clip) : -1, st = RV_STATE[x.status] || RV_STATE.open;
     const where = x.clip ? (scene >= 0 ? `Scene ${scene + 1}` : "Scene (gone)") : "Whole video", title = x.name || short(x.text, 48);

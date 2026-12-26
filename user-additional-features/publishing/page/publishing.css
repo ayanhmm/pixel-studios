@@ -6,9 +6,9 @@
 .acct-tab.on { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 .acct-tab.add { background: transparent; color: var(--accent); border-style: dashed; }
 .acct-tab.plain { background: transparent; color: var(--muted); }
-label.proj-link { background: var(--panel2); border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px 2px 6px; font-size: 12px; }
+label.proj-link { background: var(--panel2); border: 1px solid var(--line); border-radius: var(--round-full); padding: 2px 10px 2px 6px; font-size: var(--size-small); }
 
 /* Scheduling */
-.sched-line { font-size: 12px; margin-top: 6px; padding: 6px 10px; border-radius: 8px; background: var(--warn-bg); color: var(--text); }
-.sched-form { display: grid; gap: 6px; margin-top: 8px; padding: 10px; border: 1px dashed var(--line); border-radius: 8px; }
+.sched-line { font-size: var(--size-small); margin-top: 6px; padding: 6px 10px; border-radius: var(--round-box); background: var(--warn-bg); color: var(--text); }
+.sched-form { display: grid; gap: 6px; margin-top: 8px; padding: 10px; border: 1px dashed var(--line); border-radius: var(--round-box); }
 .sched-form .s-at { width: auto; min-width: 230px; }

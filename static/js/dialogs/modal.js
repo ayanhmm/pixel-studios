@@ -143,20 +143,20 @@ function editProject(p, siteId = "") {
     <div class="row" style="gap:12px"><span id="pic-preview">${avatar(st.name ? st : { ...st, name: "?" }, 56)}</span>
       <label class="small" style="margin:0;cursor:pointer;color:var(--accent)">Choose a picture…<input type="file" id="pic-file" accept="image/*,.heic,.heif" hidden></label>
       ${st.picture ? `<button type="button" class="ghost small" id="pic-remove">Remove picture</button>` : ""}
-      <span class="muted" style="font-size:12px" id="pic-note"></span></div>
-    ${p ? `</div></details>` : `</div><div class="muted" style="font-size:12px;margin-top:10px">Shape, prompt words, crop, watermarks and publishing can be set after it's made, in <b>Edit project</b>. It starts vertical (9:16).</div>`}
+      <span class="muted" style="font-size:var(--size-small)" id="pic-note"></span></div>
+    ${p ? `</div></details>` : `</div><div class="muted" style="font-size:var(--size-small);margin-top:10px">Shape, prompt words, crop, watermarks and publishing can be set after it's made, in <b>Edit project</b>. It starts vertical (9:16).</div>`}
     <div class="ep-more" ${p ? "" : "hidden"}>
     <details class="ep-sec"><summary>Shape, colour &amp; prompt words<span class="ep-hint" id="ep-site-sum">${kind0 ? esc((kind0 === "clipping" ? "Clipping" : "Generation") + " · " + (siteOf(st.site)?.name || "")) : ""}</span></summary><div class="ep-body">
     <label>Shape</label>
     <select name="format">${Object.entries(FORMATS).map(([k, v]) => `<option value="${k}" ${k === (st.format || "vertical") ? "selected" : ""}>${v} ${k === "vertical" ? "(Reels, Shorts)" : "(normal YouTube videos)"}</option>`).join("")}</select>
-    ${p ? `<div class="muted" style="font-size:12px">Changes here are for new videos: the videos already made keep the settings they have (change one on its own page).</div>` : ""}
+    ${p ? `<div class="muted" style="font-size:var(--size-small)">Changes here are for new videos: the videos already made keep the settings they have (change one on its own page).</div>` : ""}
     <label>Colour</label><input type="color" name="color" value="${esc(st.color)}" style="height:34px;width:90px;padding:2px">
     <div class="ep-gen">
       <label>Style words before every prompt</label><textarea name="prompt_prefix" rows="2">${esc(st.prompt_prefix)}</textarea>
       <label>Style words after every prompt</label><textarea name="prompt_suffix" rows="2">${esc(st.prompt_suffix)}</textarea>
     </div>
     <div class="ep-clip">
-      <div class="muted" style="font-size:12px;margin-top:8px">A clipping project cuts shorts out of long videos. Only clip videos you made or may reuse
+      <div class="muted" style="font-size:var(--size-small);margin-top:8px">A clipping project cuts shorts out of long videos. Only clip videos you made or may reuse
         (public domain, Creative Commons that allows changes, or with the owner's permission), and credit them.</div>
       <label>Where the long videos come from (a channel, playlist or collection link)</label>
       <input name="source_url" type="url" value="${esc(st.source_url || "")}" placeholder="https://…">
@@ -217,7 +217,7 @@ function editProject(p, siteId = "") {
     const task = $("#ep-task").value, was = $("#ep-site").value || st.site;
     $("#ep-site-row").hidden = !task;
     const list = task === "video" ? [...sitesOfKind("video"), ...sitesOfKind("render")] : task ? sitesOfKind(task) : [];   // generators and renderers
-    $("#ep-site").innerHTML = list.map((x) => `<option value="${esc(x.id)}" ${x.id === was ? "selected" : ""}>${esc(x.name)}</option>`).join("");
+    $("#ep-site").innerHTML = optionList(list, was);
     const tile = (x) => `<button type="button" class="ep-site-b" data-site="${esc(x.id)}" data-tip="${esc([x.plan, x.note, limitOf(x) ? "Limit: " + limitText(x) : ""].filter(Boolean).join(" · "))}">${siteIcon(x, 28)}<span>${esc(x.name)}</span></button>`;
     const online = list.filter((x) => !x.local && siteKind(x) !== "render"), rend = list.filter((x) => !x.local && siteKind(x) === "render"), here = list.filter((x) => x.local);
     $("#ep-sites").innerHTML = online.map(tile).join("")
@@ -285,17 +285,17 @@ function openSettings() {
     <h2>Storage</h2>
     <div class="muted">Where Pixel Studios keeps your work, and where it picks up downloaded videos.</div>
     <label>Your data folder (everything you make is kept only here)</label>
-    <div class="row"><code class="grow" style="font-size:12px">${esc(c.user_data)}</code><button type="button" class="ghost small" id="open-ud">Open</button></div>
+    <div class="row"><code class="grow" style="font-size:var(--size-small)">${esc(c.user_data)}</code><button type="button" class="ghost small" id="open-ud">Open</button></div>
     <label>Where to download your videos</label>
-    <div class="row"><code class="grow" style="font-size:12px">${esc(c.inbox)}</code><button type="button" class="ghost small" id="copy-inbox">Copy path</button></div>
-    <div class="muted" style="font-size:12px">Set your browser to save downloads here (or to ask each time, and pick this folder). The studio files each video into <code>downloads/&lt;site&gt;/&lt;video&gt;/</code>.</div>
+    <div class="row"><code class="grow" style="font-size:var(--size-small)">${esc(c.inbox)}</code><button type="button" class="ghost small" id="copy-inbox">Copy path</button></div>
+    <div class="muted" style="font-size:var(--size-small)">Set your browser to save downloads here (or to ask each time, and pick this folder). The studio files each video into <code>downloads/&lt;site&gt;/&lt;video&gt;/</code>.</div>
     <label>Other folders to pick up downloads from (optional, one per line)</label>
     <textarea name="watch_folders" rows="2" placeholder="e.g. ~/Downloads">${esc((c.watch_folders || []).join("\n"))}</textarea>
     <label class="check"><input type="checkbox" name="accept_unknown_source" ${c.accept_unknown_source ? "checked" : ""}>
       Take videos whose source my Mac didn't record (given to the oldest waiting clip)</label>
-    <div class="muted" style="font-size:12px;margin-top:14px">${pubThere() ? "Instagram and YouTube are connected in <b>Dashboards</b>." : NO_PUBLISH}</div>
+    <div class="muted" style="font-size:var(--size-small);margin-top:14px">${pubThere() ? "Instagram and YouTube are connected in <b>Dashboards</b>." : NO_PUBLISH}</div>
     ${pubThere() ? PLATFORMS().filter((pl) => !pubThere(pl)).map((pl) => noPublish(pl)).join("") : ""}
-    <div class="row" style="margin-top:16px;justify-content:flex-end">
+    <div class="row window-buttons">
       <button value="cancel" class="ghost" formnovalidate>Close</button><button value="save">Save</button>
     </div>`, async (fd) => {
     const b = Object.fromEntries(fd);

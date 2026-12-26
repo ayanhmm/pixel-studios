@@ -55,7 +55,7 @@ function reelLookTab(v) {
     <details class="pd-sec" id="br-look"><summary>Crops &amp; trims<span class="ep-hint">${r.crop ? "its own crop" : "the project's crop"} · ${esc(trimsSummary(r))}</span></summary>${lookOn ? `<div class="lk-wrap">${host === "br-look" ? grid : ""}${reelLookCard(r, p, fmt)}</div>` : ""}</details>
     <details class="pd-sec" id="br-wm"><summary>Watermarks<span class="ep-hint">${esc(r.brand ? brandSummary(r.brand) : "the project's watermark")}</span></summary>${lookOn ? `<div class="lk-wrap">${host === "br-wm" ? grid : ""}${reelWatermarkCard(r, p)}</div>` : ""}</details>
     ${at("cap-ed", reelSecOf(captionSection(r), "cap-ed"))}
-    ${r.final ? at("thumb-ed", reelSecOf(thumbSection(r, p), "thumb-ed")) : `<details class="pd-sec" id="thumb-ed"><summary>Thumbnail<span class="ep-hint">build first</span></summary><div class="muted" style="font-size:12px">Build the video first.</div></details>`}</div>`;
+    ${r.final ? at("thumb-ed", reelSecOf(thumbSection(r, p), "thumb-ed")) : `<details class="pd-sec" id="thumb-ed"><summary>Thumbnail<span class="ep-hint">build first</span></summary><div class="muted" style="font-size:var(--size-small)">Build the video first.</div></details>`}</div>`;
 }
 function reelPartsTab(v) {
   const { r, p, scriptOnly } = v;
@@ -63,10 +63,10 @@ function reelPartsTab(v) {
     <details class="pd-sec" id="cmp-vid"><summary>Videos</summary>${cardsPanel("videos", r.videos || [], { id: "vcards-ed", common: p.videos || [], projectId: p.id, reelId: r.id })}</details>
     ${compElements(r, "reels")}
     ${scriptOnly ? "" : bgmSection(r)}
-    ${scriptOnly ? "" : reelSecOf(soundSection(r), "snd-ed") || `<details class="pd-sec" id="snd-ed"><summary>Audio<span class="ep-hint">once clips have videos</span></summary><div class="muted" style="font-size:12px">Audio can be added once clips have videos.</div></details>`}
+    ${scriptOnly ? "" : reelSecOf(soundSection(r), "snd-ed") || `<details class="pd-sec" id="snd-ed"><summary>Audio<span class="ep-hint">once clips have videos</span></summary><div class="muted" style="font-size:var(--size-small)">Audio can be added once clips have videos.</div></details>`}
     <details class="pd-sec" id="cmp-story"><summary>Images</summary>
       <div class="row" style="gap:6px;margin-top:8px"><button type="button" class="ghost small cmp-from-img" data-tip="Add one of your images (Catalog → Images) to this video: a scene's pictures can then use it">＋ From your images</button>
-        <span class="muted" style="font-size:12px">A scene's pictures (its template pop-up → Staging → Element-wise → Picture) offer only these and the project's.</span></div>
+        <span class="muted" style="font-size:var(--size-small)">A scene's pictures (its template pop-up → Staging → Element-wise → Picture) offer only these and the project's.</span></div>
       ${cardsPanel("images", r.images || [], { id: "story-ed", common: p.images || [], projectId: p.id, reelId: r.id })}</details></div>`);
 }
 // (2026-12-21, owner) Setup also holds Templates (the templates its scenes can use; it was Components → Templates), saved by its own Save
@@ -79,7 +79,7 @@ function reelStyleTab(v) {
   <details class="pd-sec" id="su-words"><summary>Subtitles<span class="ep-hint">${hint(["subtitles"])}</span></summary><div class="ss-grid">${f.subtitles}</div></details>
   <details class="pd-sec" id="su-scenes"><summary>Visuals<span class="ep-hint">${hint(["template", "camera", "maker", "music_mood", "sound"])}</span></summary><div class="ss-grid">${setupTemplate(r, p)}${f.camera}${f.maker}${f.music_mood}<label>Music (sound)</label><select data-vsound><option value="">${esc(`The template's`)}</option>${TPL().blocks.filter((b) => b.kind === "sound").map((b) => `<option value="${esc(b.id)}" ${r.sound === b.id ? "selected" : ""}>${esc(b.name)}${b.builtin ? "" : " (yours)"}</option>`).join("")}</select></div></details>
   <details class="pd-sec" id="cmp-tpl"><summary>Templates<span class="ep-hint">${(r.templates || []).length ? `${(r.templates || []).length} of its own` : "the project's"}</span></summary><div class="cmp-tpl" data-nodirty>
-      <div class="muted" style="font-size:12px;margin-top:8px">The templates this video's scenes can use, next to the project's (${esc((p.templates || []).map(tplOf).filter(Boolean).map((t) => t.name).join(", ") || "none")}). A scene's template list shows only these and the project's.</div>
+      <div class="muted" style="font-size:var(--size-small);margin-top:8px">The templates this video's scenes can use, next to the project's (${esc((p.templates || []).map(tplOf).filter(Boolean).map((t) => t.name).join(", ") || "none")}). A scene's template list shows only these and the project's.</div>
       ${tplChosen("data-vtpl", r.templates || [], "Templates this video uses")}
       <div class="row" style="margin-top:10px"><button type="button" class="cmp-tpl-save" disabled>Save</button></div></div></details>
   <div class="row" style="margin-top:10px"><button type="button" id="vs-save" data-save disabled>Save</button></div></div>`;
@@ -101,7 +101,7 @@ function reelMonIcons(v) {
 // what the player shows: the clip's video (with the player's buttons and the trim panel), Branding's crop box, or the final video
 function reelStage(v) {
   const { r, p, c, fmt, scriptOnly, lookOn } = v, monIcons = reelMonIcons(v);
-  const trimPanel = !scriptOnly && c?.file && RE.trim && !lookOn ? `<div class="clip-edit re-trim"><div class="row between"><b style="font-size:13px">Trim, speed &amp; sound</b><span class="muted" style="font-size:12px">${esc(editSummary(c))}</span></div>${editFields(c, true)}</div>` : "";
+  const trimPanel = !scriptOnly && c?.file && RE.trim && !lookOn ? `<div class="clip-edit re-trim"><div class="row between"><b style="font-size:var(--size-note)">Trim, speed &amp; sound</b><span class="muted" style="font-size:var(--size-small)">${esc(editSummary(c))}</span></div>${editFields(c, true)}</div>` : "";
   if (lookOn) return lookStage(r, p, fmt, c);
   if (c) return c.file && c.status !== "processing" ? clipView(c, p, fmt, monIcons) + trimPanel
     : `<div class="placeholder re-ph" style="aspect-ratio:${fmt === "landscape" ? "16/9" : "9/16"}">${c.status === "waiting" ? `Waiting for a new video in your downloads…${waitedMinutes(c) >= 1 ? ` (${waitedMinutes(c)} min)` : ""}` : c.status === "processing" ? "Reading the video…" : scriptOnly ? "Script only: no video yet" : "No video yet: press “Copy prompt & open”"}</div>` + (monIcons.trim() ? `<div class="clip-crop-bar re-mon-bar"><span></span><span class="row" style="gap:4px">${monIcons}</span></div>` : "");
@@ -120,7 +120,7 @@ function postSavesInfo(r) {
   const list = r.post_saves || [], on = postSavePick(r);
   return `<div class="re-sec"><h3 class="re-h">Post production video ${help("Versions saved from 🎞 Post production with 💾 Save: each is the edit as it was then, kept as a video of its own. The Final video (the one that's posted) doesn't change; ⬇ Export in the editor makes the edit the Final video.")}</h3>
     ${list.length ? list.map((x) => `<div class="row ps-row" style="gap:6px;margin-top:6px;align-items:center">
-        <button type="button" class="ghost small ps-pick grow" data-ps="${esc(x.id)}" aria-pressed="${x.id === on?.id}" style="text-align:left">🎞 <b>${esc(x.name)}</b> <span class="muted" style="font-size:12px">${esc(secs(x.duration || 0))} s · ${esc(fmtDate(x.built))}</span></button>
+        <button type="button" class="ghost small ps-pick grow" data-ps="${esc(x.id)}" aria-pressed="${x.id === on?.id}" style="text-align:left">🎞 <b>${esc(x.name)}</b> <span class="muted" style="font-size:var(--size-small)">${esc(secs(x.duration || 0))} s · ${esc(fmtDate(x.built))}</span></button>
         <a class="ghost-btn small icon-only" href="/user-data/${esc(x.file)}" target="_blank" rel="noopener" data-tip="Open it in a new tab" aria-label="Open">↗</a>
         <button type="button" class="ghost small icon-only ps-reveal" data-ps="${esc(x.id)}" data-tip="Show in Finder" aria-label="Show in Finder">📂</button>
         <button type="button" class="ghost small icon-only ps-del" data-ps="${esc(x.id)}" data-tip="Delete this version (it goes to Recently deleted)" aria-label="Delete">🗑</button></div>`).join("")

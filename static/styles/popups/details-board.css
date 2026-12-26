@@ -1,28 +1,28 @@
 /* The "Details" section at the bottom of a maker (js/dialogs/details-board.js). (2026-12-26, owner: it "should not look like" part of the
    editing tools) It is a card of its own, a clear gap under the tools' card, with a tinted heading and a bar of buttons at its end. */
-.dt-board { margin-top: 22px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); padding: 0; overflow: visible; }
-.dt-head { display: flex; align-items: center; gap: 10px; padding: 11px 18px; border-bottom: 1px solid var(--line); border-radius: 13px 13px 0 0; background: var(--panel2); }
-.dt-head h3 { margin: 0; font-size: 15px; font-weight: 650; }
-.dt-ic { flex: none; width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; color: var(--on-accent); background: var(--accent); }
-.dt-say { font-size: 12.5px; }
+.dt-board { margin-top: 22px; border: 1px solid var(--line); border-radius: var(--round-card); background: var(--panel); padding: 0; overflow: visible; }
+.dt-head { display: flex; align-items: center; gap: 10px; padding: 11px 18px; border-bottom: 1px solid var(--line); border-radius: var(--round-card) var(--round-card) 0 0; background: var(--panel2); }
+.dt-head h3 { margin: 0; font-size: var(--size-lead); font-weight: 650; }
+.dt-ic { flex: none; width: 28px; height: 28px; border-radius: var(--round-box); display: grid; place-items: center; color: var(--on-accent); background: var(--accent); }
+.dt-say { font-size: var(--size-small); }
 .dt-body { padding: 16px 18px 18px; }
 .dt-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 14px 28px; align-items: start; }
 .dt-extra { margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--line); }
 .dt-col { display: grid; gap: 14px; min-width: 0; }
 .dt-f { min-width: 0; }
-.dt-f > label { display: block; margin: 0 0 5px; font-size: 12.5px; font-weight: 600; color: var(--text); }
+.dt-f > label { display: block; margin: 0 0 5px; font-size: var(--size-small); font-weight: 600; color: var(--text); }
 .dt-hint { font-weight: 400; margin-left: 4px; }
 .dt-f > input, .dt-f > textarea, .dt-f > select { width: 100%; }
-.dt-f > input.dt-name { font-size: 15px; }
+.dt-f > input.dt-name { font-size: var(--size-lead); }
 /* the suggestions scroll in their own few rows: a long list of tags would push the buttons away */
 .dt-f .tag-sugs { max-height: 78px; overflow-y: auto; margin-top: 8px; scrollbar-width: thin; }
 .dt-wide { grid-column: 1 / -1; }
 .dt-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 12px 18px; border-top: 1px solid var(--line); }
-.dt-note { font-size: 12px; flex: 1 1 240px; }
+.dt-note { font-size: var(--size-small); flex: 1 1 240px; }
 .dt-acts { margin: 0 0 0 auto; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
 
 /* the tools above it, in their own card, and the window itself: a plain backing behind the two */
-.mk-tools { border: 1px solid var(--line); border-radius: 14px; background: var(--panel); padding: 18px 20px 20px; min-width: 0; }
+.mk-tools { border: 1px solid var(--line); border-radius: var(--round-card); background: var(--panel); padding: 18px 20px 20px; min-width: 0; }
 .mk-tools > h2:first-child { margin-top: 0; padding-right: 36px; }   /* clear of a pop-up's × */
 dialog#modal:has(.mk-tools) { background: var(--bg); padding: 16px; }
 dialog#modal:has(.mk-tools) > .modal-x { top: 26px; right: 28px; }

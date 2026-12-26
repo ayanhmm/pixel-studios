@@ -1,5 +1,5 @@
 /* Auto-pilot: MCP server's panel (Site Settings → Auto-pilot → MCP server) */
-.mcp-code { font-size: 11px; white-space: pre-wrap; word-break: break-all; background: rgba(127, 127, 127, 0.12); border-radius: 6px; padding: 6px 8px; margin: 2px 0 8px; user-select: all; }
-.mcp-problem { color: #d33; }
+.mcp-code { font-size: var(--size-tiny); white-space: pre-wrap; word-break: break-all; background: rgba(127, 127, 127, 0.12); border-radius: var(--round-control); padding: 6px 8px; margin: 2px 0 8px; user-select: all; }
+.mcp-problem { color: var(--bad); }
 .mcp-group input { width: auto; margin-right: 4px; }
 .mcp-calls { max-height: 220px; overflow-y: auto; }

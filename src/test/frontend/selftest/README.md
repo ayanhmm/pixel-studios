@@ -33,5 +33,5 @@ Run by opening the page with `?selftest=1` (test group `page_checks`). `index.js
 - `tab-symbols.js`: the pinned tabs are symbols on every page, each with its own picture, closed until pointed at (2026-12-25)
 - `workshop.js`: the Workshop page has a card for every tool, the side column marks the one you are on, and every button named on a card is on its tool's page (2026-12-25)
 - `details-and-worlds.js`: the Details section at the bottom of every maker, sky colours, a saved smooth world, preview pictures
-- `maker-looks.js`: each maker's tools and its Details are two separate cards; Sound from text's sliders and text agree; a movement file fills Details
+- `maker-looks.js`: each maker's tools and its Details are two separate cards; Sound from text's sliders and text agree; a movement file fills Details; the one bar over cards (`searchedList`) searches, sorts and filters; styles use only theme colours that exist and the one scale of text sizes and corners; a drop-down's choices (`optionList`)
 - `blocky-makers.js`: the Blocky world maker's catalog file (read by Auto-pilot) and the blocky studio packs match the recipes and choices the page has (2026-12-25)
