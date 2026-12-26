@@ -1012,3 +1012,7 @@ The owner asked for characters inside the town with camera cuts, after a plan wa
 - **A feeling is a step that takes no time and stays until the next one**, so it can be put before a talk without moving anything.
 - **Light is a choice only for blocky lands**: the smooth ones already have sun and shadows. A world without the choice is drawn flat, as before.
 
+## 2026-12-26: Two faults of 3D scenes, found by making a whole video with them
+- **Word cues jumped at the cut** when a 3D scene carried on (*Same as the scene before*): it ran on from the seconds already played but looked its words up among the new scene's own, counted from zero. It now gets the words of every scene it plays through, on its own clock (`bgRunWords`, `runWords`); talking mouths are right there too. The scenes after are included as well, so a cue on a later word is known from the start and nobody moves early.
+- **A cover's still showed a 3D scene's first picture**, whatever moment was picked: nothing started the 3D player in the still. The core now asks it for one held moment (`still3d`), for 3D characters too. A cover drawn earlier stays as it is until it is opened and used again.
+- **An animal's smile** raised only the corners of a mouth that already hung low, so it read as a frown: its corners start higher.

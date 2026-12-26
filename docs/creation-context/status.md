@@ -4,6 +4,7 @@
 - Built: Workshop → 3D scenes (town, characters with steps, camera shots), a 3D scene as a scene's background, cues on spoken words, Auto-pilot's `make_3d_scene`. Reasons in [history.md](history.md).
 - Then, the same day: the **town kit** (shop, town house, clock tower, flower box, post box; the main building “Town street”; the pack “Blocky town kit”), **feelings** on blocky faces and as a step in a 3D scene, and **light** (soft or flat) as a choice in the blocky world maker.
 - New script files, a new add-on and a new Auto-pilot tool: restart the studio after taking this change.
+- Later: two faults found while making the first whole video with 3D scenes are fixed: word cues jumped when a 3D scene carried on into the next one, and a cover's still showed a 3D scene's first picture. An animal's smile no longer looks like a frown. No restart needed.
 
 ## 2026-12-26 (last of the day): Walk around tab, the Edit pop-up, Site Settings, no flash on redraw
 - Built: side menus in both character makers; a Walk around tab in Basic and Blocky art; the Library's Edit pop-up and the whole of Site Settings laid out anew; a page's old heading is no longer painted for a moment when it draws itself again (`static/js/ui/page-titles.js`). Reasons in [history.md](history.md).
