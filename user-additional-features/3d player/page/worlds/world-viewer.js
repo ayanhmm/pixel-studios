@@ -70,7 +70,7 @@ async function wdWalk(opts = {}) {
   const markup = (host ? "" : `<h2>🧊 Walk around: ${esc(st.name)}</h2>`) + `
     <div class="muted" style="font-size:var(--size-small);margin-bottom:6px">The same land as a real 3D place (same recipe and seed).</div>
     <div class="wd3-stage"><div class="muted wd3-note" role="status" aria-live="polite" style="font-size:var(--size-small);margin-top:6px"></div></div>
-    <div class="wd3-bar"><label>Go to <select class="wd3-view" aria-label="A view to jump to">${optionList(Object.entries(WD_VIEWS))}</select></label>
+    <div class="wd3-bar"><label>Go to <select class="wd3-view" aria-label="A view to jump to">${optionList(Object.entries(WD_VIEWS))}</select></label><button type="button" class="ghost small wd3-reset" data-tip="Back to where you started, looking at the front">↺ Reset position</button>
       <label>Time <select class="wd3-time">${options(WD_TIMES, st.time)}</select></label><label>Weather <select class="wd3-weather">${options(WD_WEATHER, st.weather)}</select></label>
       <span class="wd3-speedbox" data-tip="How fast you move: also the [ and ] keys (hold Shift to run)"><span>Speed</span><button type="button" class="ghost small wd3-slow" aria-label="Move slower">−</button><input type="range" class="wd3-speed" min="0" max="${WD_WALK.steps.length - 1}" step="1" value="${WD_WALK.steps.indexOf(WD_WALK.speed)}" aria-label="Movement speed" aria-valuetext="${wdPace(WD_WALK.speed)}"><button type="button" class="ghost small wd3-fast" aria-label="Move faster">＋</button><b class="wd3-pace">${wdPace(WD_WALK.speed)}</b></span></div>
     ${host ? "" : `<details class="wd-sec" open><summary>Your own 3D things in it: <b class="wd-now wd3-mnow">${st.models.length || "none"}</b></summary><div class="wd3-models wd-models">${wdModelsHtml(st)}</div></details>`}
@@ -86,6 +86,7 @@ async function wdWalk(opts = {}) {
   const r = root(), sync = () => { st.time = $(".wd3-time", r).value; st.weather = $(".wd3-weather", r).value; };
   $(".wd3-speed", r).oninput = (e) => pace(0, +e.target.value); $(".wd3-slow", r).onclick = () => pace(-1); $(".wd3-fast", r).onclick = () => pace(1);
   $(".wd3-view", r).onchange = (e) => { if (S3) jump(e.target.value); };
+  $(".wd3-reset", r).onclick = () => { if (!S3) return; if (view) stopView(); keys.clear(); $(".wd3-view", r).value = "front"; jump("front"); };   // (2026-12-26, owner) the place you began in; the time, weather and speed stay
   for (const sel of [".wd3-time", ".wd3-weather"]) $(sel, r).onchange = async () => { sync(); await build(); };
   if ($(".wd3-models", r)) wdModelsWire($(".wd3-models", r), st, () => { $(".wd3-mnow", r).textContent = st.models.length || "none"; clearTimeout(again); again = setTimeout(build, 300); });   // (the land is built again with the list)
   $(".wd3-shot", r).onclick = async () => {

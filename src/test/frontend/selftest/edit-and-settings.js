@@ -58,6 +58,21 @@ export default async function (check) {
     return !bad.length || bad.join("; ");
   });
 
+  await check("Walk around: Reset position goes back to the front view and leaves the time and speed alone", async () => {
+    if (!ADDONS["3d-player"]?.editTabs || !ADDONS["basic-world"]) return true;
+    const host = document.createElement("div"), kit = WD_KITS["basic-world"], was = kit.scene, aims = []; document.body.append(host);
+    host.style.cssText = "position:fixed;left:0;top:0;width:600px";
+    kit.scene = async () => ({ w: { size: 40, hx: 20, hz: 11, ground: 3, top: new Int16Array(1600).fill(3) }, at: () => 3, aim: (c) => aims.push(JSON.stringify(c.pos.map(Math.round))), draw() {}, dispose() {} });
+    try {
+      await wdWalk({ spec: { ...kit.defaults, kit: "basic-world", name: "x", biome: "meadow", time: "noon", weather: "clear", models: [] }, host });
+      const q = (x) => host.querySelector(x), next = async () => { const n = aims.length; for (let i = 0; i < 40 && aims.length < n + 3; i++) await wait(50); return aims.at(-1); };
+      const first = await next(); q(".wd3-view").value = "bird"; q(".wd3-view").onchange({ target: q(".wd3-view") }); q(".wd3-fast").click(); const speed = q(".wd3-pace").textContent, moved = await next();
+      q(".wd3-reset").click(); const back = await next();
+      const ok = first && moved !== first && back === first && q(".wd3-view").value === "front" && q(".wd3-pace").textContent === speed;
+      q(".wd3-slow").click(); q(".wd3-stop").click(); return ok || [first, moved, back, q(".wd3-view")?.value].join(" | ");
+    } finally { kit.scene = was; host.remove(); }
+  });
+
   await check("Site Settings: every page opens from the side menu with its own heading and what it is for, and nothing on it scrolls inside the page's own scroll", async () => {
     const bad = [], m = () => document.querySelector("#modal");
     try {
