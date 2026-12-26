@@ -1,0 +1,14 @@
+/* 3D words: the Words tab of ✎ Edit, and the small form in the world and scene makers (.w3-write). The maker's own window is the 3D player's (3d-player.css, .p3q-). */
+.w3-edit { display: grid; grid-template-columns: minmax(220px, 300px) minmax(0, 1fr); gap: 18px; align-items: start; }
+.w3-view { position: relative; height: 300px; border-radius: var(--round-card); background: var(--panel2); }
+.w3-state { font-size: var(--size-small); margin-top: 6px; }
+@media (max-width: 700px) { .w3-edit { grid-template-columns: minmax(0, 1fr); } }
+.w3-write { margin-top: 8px; }
+.w3-write > summary { cursor: pointer; font-weight: 650; font-size: var(--size-note); }
+.w3-text { width: 100%; min-height: 0; margin: 6px 0; }
+.w3-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.w3-row select { width: auto; }
+.w3-row .w3-colour { width: 56px; flex: none; }
+.w3-row label { display: flex; gap: 6px; align-items: center; margin: 0; }
+.w3-row input[type="number"] { width: 70px; }
+.w3-say { font-size: var(--size-small); margin-top: 6px; }

@@ -33,7 +33,8 @@ input[type="color"].col-dot { width: 30px; height: 30px; padding: 0; flex: none;
 /* One setting of something made from sliders (js/ui/setting-rows.js): its name, the slider or choice, its number. */
 .setting-row { display: grid; grid-template-columns: minmax(160px, 1fr) 2fr 76px; gap: 10px; align-items: center; margin: 6px 0; }
 @media (max-width: 600px) { .setting-row { grid-template-columns: minmax(80px, 1fr) minmax(0, 2fr) 60px; } }
-.setting-row select, .setting-row input[type=color] { grid-column: 2 / 4; }
+.setting-row textarea { min-width: 0; min-height: 0; width: 100%; }
+.setting-row select, .setting-row textarea, .setting-row input[type=color] { grid-column: 2 / 4; }
 /* A maker's preview, its settings beside it (besidePreview). */
 .mk-beside { gap: 18px; align-items: flex-start; flex-wrap: wrap; }
 .mk-settings { flex: 1; min-width: min(320px, 100%); max-height: 62vh; overflow: auto; padding-right: 6px; }

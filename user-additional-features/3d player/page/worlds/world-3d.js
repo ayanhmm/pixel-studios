@@ -42,7 +42,7 @@ function wdFlightCam(w, flight, u0) {
 }
 
 // ---- your own 3D things in the land ------------------------------------------------------------------------------------------
-// A world's recipe may hold models (world-models.js: the list on the builder and the viewer): [{image (a 3D model of Library → Images), x, z, scale, turn, walk}]. They are in the
+// A world's recipe may hold models (world-models.js: the list on the builder and the viewer): [{image (a 3D model of Library → Images), x, z, up, scale, turn, walk}]. They are in the
 // picture, the views and the flights.
 const WD_GLB = new Map();   // a model's bytes, kept while the page is open (a picture is drawn again at each change)
 const wdSpot = (w, m) => [Math.max(1, Math.min(w.size - 2, w.hx + (Number(m.x) || 0))), Math.max(1, Math.min(w.size - 2, w.hz + 9 + (Number(m.z) || 0)))];
@@ -55,7 +55,8 @@ async function wdAddCharacter(S, image, cfg = {}) {
   if (S.lit) root.traverse((o) => { if (o.isMesh) { o.frustumCulled = false; o.castShadow = o.receiveShadow = true; } });   // (this land has lights: it keeps its own materials)
   else root.traverse((o) => {   // lit like the land (flat, tinted by the time of day): the land has no lights
     if (!o.isMesh) return; o.frustumCulled = false;
-    const m = o.material; o.material = new THREE.MeshBasicMaterial({ map: m.map || null, color: m.map ? tint.clone() : m.color.clone().multiply(tint), side: THREE.DoubleSide, alphaTest: m.alphaTest || (m.alphaMode === "MASK" ? 0.5 : 0) });
+    const m = o.material, glow = !!m.userData?.glow;   // (a model that says its material glows keeps its brightness at night; one with its own shading, like 3D words, keeps that)
+    o.material = new THREE.MeshBasicMaterial({ map: m.map || null, vertexColors: !!o.geometry.attributes.color, color: glow ? m.color.clone() : m.map ? tint.clone() : m.color.clone().multiply(tint), side: THREE.DoubleSide, alphaTest: m.alphaTest || (m.alphaMode === "MASK" ? 0.5 : 0) });
   });
   S.scene.add(root);
   const bone = (n) => root.getObjectByName(n), legs = [bone("upperleg01.L"), bone("upperleg01.R")], arms = [bone("upperarm01.L"), bone("upperarm01.R")], blocky = legs.every(Boolean), w = S.w;
@@ -64,7 +65,7 @@ async function wdAddCharacter(S, image, cfg = {}) {
     update(u, secs = 0) {
       const k = Math.max(0, Math.min(1, u)), [x0, z0] = wdSpot(w, cfg), walk = !!cfg.walk, from = [x0, Math.min(w.size - 2, z0 + 12)], to = [x0, w.hz + 6];
       const x = walk ? from[0] + (to[0] - from[0]) * k : x0, z = walk ? from[1] + (to[1] - from[1]) * k : z0;
-      root.position.set(x, S.at(x, z) + 1, z); root.rotation.y = walk ? Math.PI : (Number(cfg.turn) || 0) * (Math.PI / 2); root.scale.setScalar(Math.max(0.05, Number(cfg.scale) || 1));
+      root.position.set(x, S.at(x, z) + 1 + (Number(cfg.up) || 0), z); root.rotation.y = walk ? Math.PI : (Number(cfg.turn) || 0) * (Math.PI / 2); root.scale.setScalar(Math.max(0.05, Number(cfg.scale) || 1));
       if (blocky) { const a = walk ? Math.sin(secs * 7) : 0; legs[0].rotation.x = a * 0.7; legs[1].rotation.x = -a * 0.7; if (arms[0]) { arms[0].rotation.x = -a * 0.6; arms[1].rotation.x = a * 0.6; } }
     },
     remove() { S.scene.remove(root); },

@@ -1,11 +1,12 @@
 // ---- The settings of something made from sliders (a prop, a movement…), the studio's and its add-ons' (2026-12-26: they were written
 // again in six places). A setting: {key, label, def} with min, max, step (a slider and its number; integer: whole numbers), or options
-// (a choice; names: {option: what it is called}), or type "color". Look: styles/popups/maker-parts.css (.setting-row).
+// (a choice; names: {option: what it is called}), or type "color", or "text" (a box to write in: max letters, lines). Look: styles/popups/maker-parts.css (.setting-row).
 
 /** One setting's row, at a value. number: false shows the number without letting it be typed. */
 function settingRow(p, value = p.def, { number = true } = {}) {
   const k = esc(p.key), row = (inner) => `<label class="setting-row">${esc(p.label)}${inner}</label>`;
   if (p.options) return row(`<select data-k="${k}">${optionList(p.options.map((o) => [o, p.names?.[o] || o]), value)}</select>`);
+  if (p.type === "text") return row(`<textarea data-k="${k}" rows="${Math.min(p.lines || 1, Math.max(1, String(value).split("\n").length))}" maxlength="${p.max}">${esc(value)}</textarea>`);
   if (p.type === "color") return row(`<input type="color" data-k="${k}" value="${esc(value)}">`);
   const span = `min="${p.min}" max="${p.max}" step="${p.step}"`;
   return row(`<input type="range" data-k="${k}" ${span} value="${value}">${number ? `<input type="number" data-n="${k}" ${span} value="${value}">` : `<output data-n="${k}">${value}</output>`}`);
@@ -27,6 +28,7 @@ function heldValues(params, given = {}) {
   return Object.fromEntries((params || []).map((p) => {
     const v = given[p.key];
     if (p.options) return [p.key, p.options.includes(v) ? v : p.def];
+    if (p.type === "text") return [p.key, String(v ?? p.def).split("\n").slice(0, p.lines || 1).join("\n").slice(0, p.max)];
     if (p.type === "color") return [p.key, /^#[0-9a-f]{6}$/i.test(String(v)) ? String(v).toLowerCase() : p.def];
     if (p.type && p.type !== "number") throw new Error("A recipe slider has a kind the maker doesn't know: " + p.type);
     const n = v === "" || v == null ? NaN : Number(v);

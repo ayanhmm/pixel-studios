@@ -54,13 +54,13 @@ public final class WorldChoices {
             if (!(e.getValue() instanceof Number n) || n.intValue() < 0 || n.intValue() > 3) return "scatter levels are 0 (none) to 3 (lots).";
         }
         if (w.containsKey("models")) {
-            if (!(w.get("models") instanceof List<?> ms) || ms.size() > 8) return "models is a list of up to 8 things: [{image, x, z, scale, turn, walk}].";
+            if (!(w.get("models") instanceof List<?> ms) || ms.size() > 8) return "models is a list of up to 8 things: [{image, x, z, up, scale, turn, walk}].";
             for (Object o : ms) {
                 if (!(o instanceof Map<?, ?> m) || !(m.get("image") instanceof String s) || s.isBlank()) return "each of models needs image: the name (or id) of a 3D model in Catalog → Images.";
-                for (String k : List.of("x", "z", "scale")) if (m.containsKey(k) && !(m.get(k) instanceof Number)) return "models: " + k + " is a number.";
+                for (String k : List.of("x", "z", "up", "scale")) if (m.containsKey(k) && !(m.get(k) instanceof Number)) return "models: " + k + " is a number.";
                 if (m.containsKey("turn") && !(m.get("turn") instanceof Number t && t.intValue() >= 0 && t.intValue() <= 3)) return "models: turn is 0 (faces the camera), 1 (its right), 2 (away) or 3 (its left).";
                 if (m.containsKey("walk") && !(m.get("walk") instanceof Boolean)) return "models: walk is true or false.";
-                for (Object k : m.keySet()) if (!List.of("image", "x", "z", "scale", "turn", "walk").contains(String.valueOf(k))) return "a model has no “" + k + "”.";
+                for (Object k : m.keySet()) if (!List.of("image", "x", "z", "up", "scale", "turn", "walk").contains(String.valueOf(k))) return "a model has no “" + k + "”.";
             }
         }
         if (w.containsKey("pictures")) {

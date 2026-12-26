@@ -1,0 +1,19 @@
+{
+  "about": "The 3D fonts and what can be chosen for them. The page makes its sliders from this file, and Auto-pilot (make_3d_words) reads it. A letter's height is counted in blocks of a 3D scene (a person is about 2 tall).",
+  "params": [
+    { "key": "text", "label": "Words", "type": "text", "max": 40, "lines": 3, "def": "Hello" },
+    { "key": "colour", "label": "Colour", "type": "color", "def": "#ffd166" },
+    { "key": "side", "label": "Sides", "type": "color", "def": "#b5651d" },
+    { "key": "finish", "label": "Finish", "options": ["matte", "shiny", "metal", "glow"], "names": { "matte": "Matte", "shiny": "Shiny", "metal": "Metal", "glow": "Glowing" }, "def": "matte" },
+    { "key": "size", "label": "Letter height", "type": "number", "min": 0.3, "max": 6, "step": 0.1, "def": 1 },
+    { "key": "depth", "label": "Thickness", "type": "number", "min": 0.05, "max": 1.5, "step": 0.05, "def": 0.3 },
+    { "key": "board", "label": "Board behind", "options": ["none", "wood", "dark", "white"], "names": { "none": "None", "wood": "Wood", "dark": "Dark", "white": "White" }, "def": "none" }
+  ],
+  "fonts": [
+    { "id": "blocks", "name": "Blocks", "what": "Letters built from small cubes. They suit blocky worlds.", "values": { "colour": "#7ac74f", "side": "#5c8a3a", "depth": 0.3 } },
+    { "id": "bubble", "name": "Bubble", "what": "Fat, soft, rounded letters: playful, for children and food.", "values": { "colour": "#ff6b9d", "side": "#ff6b9d", "finish": "shiny", "depth": 0.45 } },
+    { "id": "carved", "name": "Carved", "what": "Classic letters with a cut edge, like gold or stone: for history, temples and titles.", "values": { "colour": "#e0ac3b", "side": "#9a6a1b", "finish": "metal", "depth": 0.25 } },
+    { "id": "neon", "name": "Neon", "what": "Glowing tubes that draw the outline of each letter: night streets, shops, music.", "values": { "colour": "#23e5ff", "side": "#23e5ff", "finish": "glow", "depth": 0.1, "board": "dark" } },
+    { "id": "title", "name": "Movie title", "what": "Tall, heavy letters with deep sides in a second colour: for the big line of a video.", "values": { "colour": "#ffffff", "side": "#d62828", "depth": 0.6 } }
+  ]
+}

@@ -55,6 +55,7 @@ const WORKSHOP = [
       { name: "Props", any: ["prop-maker", "sculta-prop-maker"], button: "Make a prop", ways: [
         ["Prop maker: with sliders", () => m3dHost().makeProp({ engine: "builtin" }), "prop-maker"], ["Prop maker: from shapes", () => m3dHost().drawProp({ engine: "builtin" }), "prop-maker"],
         ["Sculta: with sliders", () => m3dHost().makeProp({ engine: "sculta" }), "sculta-prop-maker"], ["Sculta: from shapes", () => m3dHost().drawProp({ engine: "sculta" }), "sculta-prop-maker"]] },
+      { name: "3D words", addon: "3d-words", run: () => ADDONS["3d-words"].build() },
       { name: "Movements", addon: "movement-maker", button: "Make a movement", run: () => m3dHost().makeMovement({ mode: "make" }) },
     ] },
     { id: "blocky-world", name: "Blocky art", pic: "blocky", or: "blocky-characters", say: "Blocky people, animals, lands and things, in a blocky-world style of our own.", tabs: [

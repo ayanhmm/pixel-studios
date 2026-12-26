@@ -7,6 +7,7 @@
     "3d-characters": true,
     "3d-player": true,
     "3d-scenes": true,
+    "3d-words": true,
     "agent-autopilot": true,
     "autopilot-blocky": true,
     "autopilot-building": true,

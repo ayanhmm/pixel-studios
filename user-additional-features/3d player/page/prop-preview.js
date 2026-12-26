@@ -1,8 +1,8 @@
 // The live 3D preview of a prop being made, shared by Build a prop (prop-form.js) and Draw a prop (prop-draw.js) (2026-12-26: each had its own copy).
-/** box: the element it shows in; root: the window (when it is gone, the preview is let go of). → {stage(), show(glb, still) (still() false: a newer one is
+/** box: the element it shows in; from: the side it is first seen from ({yaw, lift}); root: the window (when it is gone, the preview is let go of). → {stage(), show(glb, still) (still() false: a newer one is
  *  being made; answers whether it was shown), clear()}. The side it was turned to is kept from one prop to the next. */
-function p3PropPreview(root, box) {
-  const view = {};
+function p3PropPreview(root, box, from = {}) {
+  const view = { ...from };
   let stage = null;
   const drop = () => { stage?.dispose(); stage = null; };
   whenGone(root, drop);

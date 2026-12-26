@@ -8,6 +8,7 @@ import pixelstudios.addons.autopilot.tools.PageJobKind;
 import pixelstudios.addons.autopilot.tools.PicturesOn;
 import pixelstudios.util.Keys;
 import pixelstudios.http.Response;
+import pixelstudios.config.AddOnFolders;
 import pixelstudios.addons.AddOns;
 import pixelstudios.store.Store;
 import pixelstudios.config.Config;
@@ -25,6 +26,8 @@ import java.util.Map;
  * three.js, so those are page jobs: an open Auto-pilot page does them, or the hidden one the studio opens (AutopilotPageRunner).
  */
 public final class AutopilotProp3dTools implements AddOns.Server, AutopilotTools.Part {
+    /** What the 3D words add-on offers: its own catalog, read as it is (like the 3D scenes' and worlds'). */
+    static final String WORD_FONTS = "3d player/user-accessible-features/3d words/catalog/word-fonts.json";
     static final List<String> SHAPES = List.of("box", "cylinder", "cone", "ball", "ring");
     /** The movement maker's kinds: BoneDry's first, then the ones that write their own keys (2026-12-11). */
     static final List<String> MOVES = List.of("walk", "run", "jump", "dodge", "crouch", "sword", "hit", "idle",
@@ -38,10 +41,13 @@ public final class AutopilotProp3dTools implements AddOns.Server, AutopilotTools
 
     static final List<AutopilotTools.Tool> TOOLS = List.of(
         new AutopilotTools.Tool("list_prop_recipes", "props3d", "The 3D prop recipes there are, by maker (engine builtin = Pixel Studios 3D props maker, sculta = Sculta prop maker), each with its sliders (the values make_3d_prop takes).", AutopilotTools.schema()),
-        new AutopilotTools.Tool("put_pictures_on_3d", "props3d", "Put 2D pictures on a saved 3D thing: a smooth character, a prop (blocky or not) or an imported model; they replace any it had, and an empty list takes them all off. pictures (up to 8): [" + PicturesOn.SAYS + "]. A person's chest: side front, y about 22, size about 12. For a blocky character use make_blocky_character's own pictures; for a land, the world's pictures. Then look_at_3d_object, to see where they landed.",
+        new AutopilotTools.Tool("put_pictures_on_3d", "props3d", "Put 2D pictures, or text, on a saved 3D thing: a smooth character, a prop (blocky or not) or an imported model; they replace any it had, and an empty list takes them all off. pictures (up to 8): [" + PicturesOn.SAYS + "]. A person's chest: side front, y about 22, size about 12. For a blocky character use make_blocky_character's own pictures; for a land, the world's pictures. Then look_at_3d_object, to see where they landed.",
             AutopilotTools.schema(Keys.IMAGE_ID, "string", "The 3D thing's picture id", true, "pictures", "array", "The pictures and where they go", true)),
         new AutopilotTools.Tool("make_3d_prop", "props3d", "Make a 3D prop and save it to Catalog → Images. Give either recipe (an id from list_prop_recipes, with values for its sliders) or shapes (to draw it from scratch: up to 30 of {shape: box|cylinder|cone|ball|ring, x (-1.5 to 1.5, left/right), y (0 to 3, height of its middle), z (back/front), w, h, d (0.02 to 2), rx, ry, rz (degrees), color \"#rrggbb\", finish: matte|shiny|metal|glow, hole: true (engine sculta only: cuts it out), part: a name a movement can turn (lid, door), pivot: \"\"|top|bottom|left|right (turns about that edge, like a hinge)}). save_recipe true also keeps it as a recipe to use again. Then wait_for_page_jobs for its picture id, and look_at_3d_object from several sides.",
             AutopilotTools.schema("name", "string", "Its name (≤ 40)", true, "engine", "string", "builtin (default) or sculta", false, "recipe", "string", "A recipe id", false, "values", "object", "The recipe's slider values", false, "shapes", "array", "Shapes to draw it from", false, "save_recipe", "boolean", "Also keep it as a recipe", false,
+                "description", "string", "What it shows, 20–2,000 characters", true, "tags", "array", "2–12 tags: thing first, then what it is, and 3d", true, "aliases", "array", "Other names", false)),
+        new AutopilotTools.Tool("make_3d_words", "props3d", "Make words in a 3D font and save them to Catalog → Images as a 3D thing: stand them in a 3D scene (make_3d_scene's things), in a 3D world (its models) or in any scene. font: blocks (small cubes, for blocky lands), bubble (soft and playful), carved (gold or stone, classic), neon (glowing tubes), title (tall movie title with deep sides). Any language. A person is about 2 blocks tall, and size is a capital letter's height in blocks. Leave the look out for the font's own.",
+            AutopilotTools.schema("text", "string", "The words: up to 40 letters, on at most 3 lines", true, "font", "string", "blocks, bubble, carved, neon or title", true, "look", "object", "{colour: #rrggbb, side: #rrggbb, finish: matte|shiny|metal|glow, size: 0.3-6, depth: 0.05-1.5 (thickness), board: none|wood|dark|white}", false, "name", "string", "Its name (≤ 40); left out: the words", false,
                 "description", "string", "What it shows, 20–2,000 characters", true, "tags", "array", "2–12 tags: thing first, then what it is, and 3d", true, "aliases", "array", "Other names", false)),
         new AutopilotTools.Tool("save_prop_recipe", "props3d", "Keep a new prop recipe (a data file, no code) so it can be used again: {engine: builtin|sculta, recipe: {name (≤ 40), params: [up to 16 sliders {key, label, type: number|choice|color, def, …}], parts: [1–80 shapes], materials}}. Start from one list_prop_recipes shows.",
             AutopilotTools.schema("engine", "string", "builtin or sculta", false, "recipe", "object", "The recipe", true)),
@@ -58,6 +64,7 @@ public final class AutopilotProp3dTools implements AddOns.Server, AutopilotTools
             case "list_prop_recipes" -> "Read the prop recipes";
             case "put_pictures_on_3d" -> "Asked to put pictures on " + Util.str(a, Keys.IMAGE_ID);
             case "make_3d_prop" -> "Asked to make the 3D prop " + n;
+            case "make_3d_words" -> "Asked to make the 3D words “" + Util.cut(Util.str(a, Keys.TEXT), 40) + "”";
             case "save_prop_recipe" -> "Kept a prop recipe";
             case "make_3d_movement" -> "Asked to make the movement " + n;
             case "import_3d_clip" -> "Asked to import the clip " + n;
@@ -79,11 +86,30 @@ public final class AutopilotProp3dTools implements AddOns.Server, AutopilotTools
         return bad != null ? AutopilotTools.Out.err(bad) : PageJobKind.ask("pictures3d", name, Util.obj("pictures", pictures), Util.obj(Keys.IMAGE_ID, Util.str(a, Keys.IMAGE_ID)));
     }
 
+    /** Words in a 3D font. The fonts and what can be chosen are the 3D words add-on's own list (catalog/word-fonts.json). */
+    private static AutopilotTools.Out makeWords(Map<String, Object> a) throws IOException {
+        if (!AddOns.has("3d-words")) return AutopilotTools.Out.err("The 3D words add-on isn't installed. Contact the app administrator to get it.");
+        Map<String, Object> all = Util.map(Json.parse(Files.readString(AddOnFolders.dir().resolve(WORD_FONTS))));
+        List<String> fonts = Util.maps(all.get("fonts")).stream().map(f -> Util.str(f, Keys.ID)).toList(), looks = Util.maps(all.get(Keys.PARAMS)).stream().map(p -> Util.str(p, Keys.KEY)).filter(k -> !k.equals(Keys.TEXT)).toList();
+        String text = Util.str(a, Keys.TEXT).strip(), font = Util.str(a, "font"), nm = Util.str(a, Keys.NAME).strip();
+        if (text.isEmpty() || text.length() > 40 || text.split("\n").length > 3) return AutopilotTools.Out.err("text has 1 to 40 letters, on at most 3 lines.");
+        if (!fonts.contains(font)) return AutopilotTools.Out.err("font is one of " + fonts + ".");
+        if (nm.length() > 40) return AutopilotTools.Out.err("Give it a name of at most 40 characters.");
+        if (a.get("look") != null && !(a.get("look") instanceof Map<?, ?>)) return AutopilotTools.Out.err("look is an object.");
+        Map<String, Object> values = new java.util.LinkedHashMap<>(Util.map(a.get("look")));
+        for (String k : values.keySet()) if (!looks.contains(k)) return AutopilotTools.Out.err("look has no “" + Util.cut(k, 30) + "”: it takes " + looks + ".");
+        String lacking = AutopilotRouteTools.detailsProblem("make_3d_words", a);
+        if (lacking != null) return AutopilotTools.Out.err(lacking);
+        values.put(Keys.TEXT, text);
+        return PageJobKind.ask("prop3d", nm.isEmpty() ? text.replaceAll("\\s+", " ") : nm, Util.obj(AutopilotKeys.ENGINE, "words", Keys.RECIPE, font, Keys.VALUES, values), a);
+    }
+
     private static String route(String engine) { return engine.equals("sculta") ? "sculta-prop-maker" : "prop-maker"; }
     private static String missing(String engine) { return "The " + (engine.equals("sculta") ? "Sculta prop maker" : "Prop maker") + " add-on isn't installed. Contact the app administrator to get it."; }
 
     @Override public AutopilotTools.Out run(AutopilotContext ctx, String name, Map<String, Object> a) throws IOException {
         if (name.equals("put_pictures_on_3d")) return putPictures(a);
+        if (name.equals("make_3d_words")) return makeWords(a);
         String engine = Util.str(a, AutopilotKeys.ENGINE).isBlank() ? "builtin" : Util.str(a, AutopilotKeys.ENGINE);
         if (!engine.equals("builtin") && !engine.equals("sculta")) return AutopilotTools.Out.err("engine is builtin or sculta.");
         if (name.equals("list_prop_recipes")) {

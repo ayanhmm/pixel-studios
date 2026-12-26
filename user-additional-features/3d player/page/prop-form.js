@@ -3,10 +3,12 @@
 // optional Sculta prop maker): {id, label, recipes (a list, or a function that gives one), build(recipe, values) → a .glb as an
 // ArrayBuffer}. With two engines the form lets you choose; with one it doesn't; with none the button says ADDON_ASK. This file knows
 // nothing of how an engine builds. A recipe's sliders are {key, label, type: number|choice|color, min, max, step, def | options}.
+// An engine may also have: apart (it is only offered when it is asked for by its id), pick (what a recipe is called: "Font"), thumb(recipe) → a picture of it (the
+// recipes are then shown as pictures to pick from), view (the side it is first seen from), keeps (the values that stay when another recipe is picked), naming(values) → a name, tag, tip.
 // Names start with p3q.
 
 async function p3PropMaker(opts = {}) {
-  const engines = (ADDONS["3d-player"].propEngines || []).filter((e) => !opts.engine || e.id === opts.engine);
+  const engines = (ADDONS["3d-player"].propEngines || []).filter((e) => (opts.engine ? e.id === opts.engine : !e.apart));
   if (!engines.length) { toast(ADDON_ASK); return; }
   const lists = {};
   const recipesOf = async (e) => (lists[e.id] ||= typeof e.recipes === "function" ? await e.recipes() : e.recipes);
@@ -14,16 +16,17 @@ async function p3PropMaker(opts = {}) {
   modal(`<h2>🧱 ${opts.engine ? esc(engines[0].label) : "Make a prop"}</h2>
     <div class="row" style="gap:10px;flex-wrap:wrap;align-items:end">
       ${engines.length > 1 ? `<label>Made with<br><select class="p3q-engine">${engines.map((e) => `<option value="${esc(e.id)}">${esc(e.label)}</option>`).join("")}</select></label>` : ""}
-      <label>Prop<br><select class="p3q-recipe"></select></label></div>
+      <label ${engines[0].thumb ? "hidden" : ""}>${esc(engines[0].pick || "Prop")}<br><select class="p3q-recipe"></select></label></div>
+    ${engines[0].thumb ? `<div class="p3q-tiles" role="group" aria-label="${esc(engines[0].pick || "Prop")}"></div>` : ""}
     <div class="muted p3q-credit" style="font-size:var(--size-small);margin-top:4px"></div>
     <div class="muted p3q-what" style="font-size:var(--size-note);margin:6px 0"></div>
     <div class="row" style="gap:18px;flex-wrap:wrap;align-items:flex-start">
-      <div style="flex:1;min-width:min(260px,100%)"><div class="p3q-controls"></div><details class="po-sec"><summary>Pictures on it</summary><div class="p3q-pics"></div></details></div>
+      <div style="flex:1;min-width:min(260px,100%)"><div class="p3q-controls"></div><details class="po-sec"><summary>Pictures and text on it</summary><div class="p3q-pics"></div></details></div>
       <div style="flex:1;min-width:min(260px,100%)"><div class="p3q-view" hidden></div><div class="muted p3q-state" style="font-size:var(--size-small);margin-top:6px"></div></div></div>
-    ${detailsBoard({ name: "", nameCls: "p3q-name", tags: "prop", about: "", extra: p3vField(null, { shot: true }), buttons: `<button value="cancel" class="ghost" formnovalidate>Close</button><button type="button" class="p3q-go" disabled data-tip="Keeps it in the library's Images as a 3D thing for your scenes">Save as a 3D thing</button>` })}`, () => true, { cls: "wide", nodirty: true });
+    ${detailsBoard({ name: "", nameCls: "p3q-name", tags: engines[0].tag || "prop", about: "", extra: p3vField(null, { shot: true }), buttons: `<button value="cancel" class="ghost" formnovalidate>Close</button><button type="button" class="p3q-go" disabled data-tip="Keeps it in the library's Images as a 3D thing for your scenes">Save as a 3D thing</button>` })}`, () => true, { cls: "wide", nodirty: true });
   const root = $("#modal-body"), q = (c) => root.querySelector(c);
   let engine = engines[0], recipe = null, values = {}, glb = null, busy = 0, timer = 0;
-  const shown = p3PropPreview(root, q(".p3q-view"));
+  const shown = p3PropPreview(root, q(".p3q-view"), engine.view);
   wireTagEditors(root); const preview = p3vWire(root, { shot: () => p3vShot(shown.stage()) });
   const pics = [], drawPics = p3PicsPart(q(".p3q-pics"), pics, { host: () => q(".p3q-view"), stage: shown.stage }, () => schedule());
   const named = suggestName(q(".p3q-name")), say = (t) => { q(".p3q-state").textContent = t; };
@@ -32,13 +35,20 @@ async function p3PropMaker(opts = {}) {
     q(".p3q-credit").textContent = engine.credit || "";
     let list; try { list = await recipesOf(engine); } catch (e) { say("✗ " + (e?.message || e)); return; }
     q(".p3q-recipe").innerHTML = list.map((r, i) => `<option value="${i}">${esc(r.name)}</option>`).join("");
-    pickRecipe();
+    tiles(list); pickRecipe();
+  }
+  /** The recipes as pictures, each drawn by the maker itself, one after the other. */
+  async function tiles(list) {
+    const box = q(".p3q-tiles"); if (!box || !engine.thumb) return;
+    box.innerHTML = list.map((r) => `<button type="button" class="ghost p3q-tile" aria-pressed="false" data-tip="${esc(r.what || "")}"><img alt=""><span>${esc(r.name)}</span></button>`).join("");
+    $$(".p3q-tile", box).forEach((b, i) => { b.onclick = () => { q(".p3q-recipe").value = i; pickRecipe(); }; });
+    for (const [i, r] of list.entries()) { const src = await Promise.resolve(engine.thumb(r)).catch(() => ""); if (!root.isConnected) return; const im = $$(".p3q-tile img", box)[i]; if (src && im) im.src = src; }
   }
   function pickRecipe() {
     recipe = (lists[engine.id] || [])[Number(q(".p3q-recipe").value) || 0]; if (!recipe) return;
-    q(".p3q-what").textContent = recipe.what || ""; values = heldValues(recipe.params);
-    q(".p3q-controls").innerHTML = settingRows(recipe.params || []); wireSettingRows(q(".p3q-controls"), values, () => schedule());
-    named(recipe.name);
+    q(".p3q-what").textContent = recipe.what || ""; values = heldValues(recipe.params, Object.fromEntries((engine.keeps || []).filter((k) => k in values).map((k) => [k, values[k]])));
+    q(".p3q-controls").innerHTML = settingRows(recipe.params || [], values); const call = () => named(engine.naming?.(values) || recipe.name); wireSettingRows(q(".p3q-controls"), values, () => { call(); schedule(); });
+    $$(".p3q-tile", root).forEach((b, i) => b.setAttribute("aria-pressed", String(i === Number(q(".p3q-recipe").value)))); call();
     schedule(0);
   }
   const schedule = (ms = 220) => { clearTimeout(timer); timer = setTimeout(build, ms); };
