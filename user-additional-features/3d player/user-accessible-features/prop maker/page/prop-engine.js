@@ -238,15 +238,10 @@ function p3pGlb(mesh, name = "prop") {
     meshes: groups.map((g) => ({ name: g || name, primitives: prims.filter((_, i) => (mesh.primitives[i].name || "") === g) })),
     materials: mesh.materials.map((m, i) => ({ name: "m" + i, doubleSided: true, pbrMetallicRoughness: { baseColorFactor: [...p3pHex(m.color), 1], metallicFactor: m.metal, roughnessFactor: m.rough },
       ...(m.emit ? { emissiveFactor: p3pHex(m.color).map((c) => Math.min(1, c * m.emit)) } : {}) })),
-    accessors, bufferViews: views, buffers: [{ byteLength: off }],
+    accessors, bufferViews: views,
   };
-  let js = new TextEncoder().encode(JSON.stringify(json)); const jpad = (4 - (js.length % 4)) % 4; if (jpad) { const j2 = new Uint8Array(js.length + jpad).fill(0x20); j2.set(js); js = j2; }
-  const binLen = off + ((4 - (off % 4)) % 4), total = 12 + 8 + js.length + 8 + binLen, out = new Uint8Array(total), dv = new DataView(out.buffer);
-  dv.setUint32(0, 0x46546c67, true); dv.setUint32(4, 2, true); dv.setUint32(8, total, true);
-  dv.setUint32(12, js.length, true); dv.setUint32(16, 0x4e4f534a, true); out.set(js, 20);
-  const bo = 20 + js.length; dv.setUint32(bo, binLen, true); dv.setUint32(bo + 4, 0x004e4942, true);
-  let q = bo + 8; for (const [pad, b] of bufs) { q += pad; out.set(b, q); q += b.length; }
-  return out.buffer;
+  const bin = new Uint8Array(off); let at = 0; for (const [pad, b] of bufs) { at += pad; bin.set(b, at); at += b.length; }
+  return p3GlbFile(json, bin);   // (3d player/page/glb-file.js)
 }
 
 /** A recipe's prop as a .glb: recipe (a data object), values (the sliders' values). Throws an Error saying what is wrong with the recipe. */

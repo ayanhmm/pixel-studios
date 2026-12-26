@@ -66,6 +66,7 @@ The 3D player holds four add-ons of its own (the three below and, since 2026-12-
 | `prop maker/` | 🧱 **Make a prop** engine of our own: recipes (data files) of basic shapes → a `.glb` | ours, no third-party code |
 | `sculta prop maker/` | an optional second engine for the same form (Sculta, for shapes with hollows and cut-outs) | **GPL-3.0**: kept apart, never imported elsewhere |
 | `blocky characters/` | 🧱 **Blocky character maker** (2026-12-25): blocky-world style people (10 looks), four-legged animals (4) and stalkers (4) of our own design, from colours or (a person) a skin you bring; a rigged .glb made in the page | ours, no third-party code |
+| `basic world/` | 🌄 **World maker** (2026-12-26): smooth lands as background pictures, to walk around and to record flights in; made in the page | ours, no third-party code |
 | `blocky world/` | 🌍 **Blocky world maker** (2026-12-25): blocky lands (meadow, forest, desert, snow; day or night; four camera angles) as background pictures, and blocky props (trees, a house, a chest, a campfire…) as 3D models; made in the page | ours, no third-party code |
 
 The player itself owns the **🧱 Make a prop** form (`page/prop-form.js`) and a small registry (`ADDONS["3d-player"].tools` for toolbar buttons, `.propEngines` for prop engines). With no prop maker installed the button says "Contact the app administrator to get it."; with both installed the form asks which engine ("Pixel Studios (built-in)" or "Sculta"). Each add-on's README has its details and tests (groups `movement_maker`, `prop_maker`, `sculta_prop_maker`).
@@ -77,6 +78,9 @@ The player itself owns the **🧱 Make a prop** form (`page/prop-form.js`) and a
 | `addon.json` | id `3d-player`, its server class, scripts and styles |
 | `server/` (see `server/README.md`) | upload (`POST /api/3d-player/upload`), add or replace a model (`POST /api/3d-player/models`), list (`GET`), and putting the player inside a scene about to be rendered |
 | `page/runtime/` | the runtime (plain scripts; also go inside rendered scenes): load, frame, pose, move, talk, `seek(t)` |
+| `page/overview.js` | this add-on's page: the models as pictures, one opened in 3D at a time |
+| `page/preview-picture.js` | a model's own preview picture (`preview` in its record, `preview_url` in what the studio sends; `POST /api/3d-player/preview {id, picture}`, an empty picture takes it off). The poster stays: scenes use it |
+| `page/worlds/` | what both world makers share: sky and cameras, the builder's window, walking around, flights |
 | `page/3d-player.js` | the studio's part: import with a poster, the page, what a scene's picture carries |
 | `page/prop-form.js` | the 🧱 Make a prop form shared by the prop makers (engine choice, sliders from the recipe, preview, Save as a 3D thing) |
 | `user-accessible-features/` | the three add-ons above |

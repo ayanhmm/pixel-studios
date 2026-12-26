@@ -11,12 +11,23 @@
     "page/runtime/model.js",
     "page/runtime/orbit.js",
     "page/runtime/scene-driver.js",
+    "page/glb-file.js",
+    "page/key-moments.js",
+    "page/preview-picture.js",
     "page/3d-player.js",
+    "page/overview.js",
+    "page/prop-preview.js",
     "page/prop-form.js",
-    "page/prop-draw.js"
+    "page/prop-draw.js",
+    "page/worlds/world-looks.js",
+    "page/worlds/world-models.js",
+    "page/worlds/world-3d.js",
+    "page/worlds/world-builder.js",
+    "page/worlds/world-viewer.js"
   ],
   "styles": [
-    "page/3d-player.css"
+    "page/3d-player.css",
+    "page/worlds/worlds.css"
   ],
   "standalone": "start.sh",
   "holds": "user-accessible-features"

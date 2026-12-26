@@ -22,14 +22,6 @@ function bmSquat(a, b) {
   const rad = Math.PI / 180;
   return { body: { y: 23.2 * (1 - Math.cos(a * rad)) + 23.9 * (1 - Math.cos((b - a) * rad)) }, ...bmLeg("l", a, b), ...bmLeg("r", a, b) };
 }
-const bmThen = (pose, go, v, back = go) => {
-  const moments = [{ t: 0, pose: {} }, { t: go, pose }];
-  if (v.then !== "keep") moments.push({ t: go + v.stay, pose }, { t: go + v.stay + back, pose: {} });
-  return { moments, hold: v.then === "keep" };
-};
-const bmSmooth = (x) => x * x * (3 - 2 * x);
-/** A way taken in a few straight pieces (what one key can't follow): [{t, pose, ease: "linear"}] from time t0. */
-const bmSampled = (t0, seconds, at, pieces = 4) => Array.from({ length: pieces }, (_, i) => ({ t: t0 + seconds * (i + 1) / pieces, pose: at(bmSmooth((i + 1) / pieces)), ease: "linear" }));
 /** A pose between rest (0) and a pose (1): every number scaled. */
 const bmScale = (pose, f) => Object.fromEntries(Object.entries(pose).map(([p, v]) => [p, Object.fromEntries(Object.entries(v).map(([k, n]) => [k, n * f]))]));
 const bmMerge = (...poses) => { const out = {}; for (const p of poses) for (const [part, v] of Object.entries(p)) out[part] = { ...(out[part] || {}), ...v }; return out; };
@@ -55,16 +47,16 @@ const BM_KINDS = {
   turn: { label: "Turn", group: "Getting around", what: "The whole figure turns on the spot, then stays that way or turns back.",
     params: [bmSlider("angle", "Turn to (degrees: 90 faces the screen's right, -90 its left, 180 shows its back)", -360, 360, 5, 90), bmSlider("time", "How long the turn takes (seconds)", 0.3, 4, 0.1, 1),
       BM_THEN("Stay that way", "Turn back", "keep"), bmSlider("stay", "If turning back: how long it waits first (seconds)", 0.2, 8, 0.1, 1.5)],
-    make: (v) => { if (!v.angle) throw new Error("Choose an angle other than 0 to turn to."); return bmThen({ body: { deg: v.angle } }, Math.max(v.time, Math.abs(v.angle) / 360), v); } },
+    make: (v) => { if (!v.angle) throw new Error("Choose an angle other than 0 to turn to."); return p3ThereAndBack({ body: { deg: v.angle } }, Math.max(v.time, Math.abs(v.angle) / 360), v); } },
   sit: { label: "Sit down and stand up", group: "Getting around", what: "Sits down (draw a seat behind it), then stands up or stays seated. Turn the view to see it from the side.",
     params: [bmSlider("stay", "How long it stays seated (seconds)", 0.5, 10, 0.1, 2), BM_THEN("Stay seated", "Stand up again")],
     make: (v) => { const at = (s) => bmMerge(bmSquat(90 * s, 90 * s), { spine: { swing: 3 * s + 14 * Math.sin(Math.PI * s) } }, bmArms(["l", "r"], { up: -50 * s, elbow: 40 * s }));
-      const moments = [{ t: 0, pose: {}, ease: "linear" }, ...bmSampled(0, 1.2, at)];
-      if (v.then !== "keep") moments.push({ t: 1.2 + v.stay, pose: at(1), ease: "linear" }, ...bmSampled(1.2 + v.stay, 1.1, (s) => at(1 - s)));
+      const moments = [{ t: 0, pose: {}, ease: "linear" }, ...p3Sampled(0, 1.2, at)];
+      if (v.then !== "keep") moments.push({ t: 1.2 + v.stay, pose: at(1), ease: "linear" }, ...p3Sampled(1.2 + v.stay, 1.1, (s) => at(1 - s)));
       return { moments, hold: v.then === "keep" }; } },
   raise: { label: "Raise an arm", group: "Arms", what: "An arm (or both) goes straight up: asking, volunteering, hailing, surrender.",
     params: [BM_SIDE(true), bmSlider("high", "How high (0: out in front, 100: straight up)", 0, 100, 5, 100), BM_THEN("Keep it up", "Lower it"), bmSlider("stay", "If lowered: how long it stays up first (seconds)", 0.2, 8, 0.1, 1.5)],
-    make: (v) => bmThen(bmArms(bmSides(v.hand), { up: -90 - 70 * v.high / 100, out: 6 }), 0.7, v) },
+    make: (v) => p3ThereAndBack(bmArms(bmSides(v.hand), { up: -90 - 70 * v.high / 100, out: 6 }), 0.7, v) },
   wave: { label: "Wave", group: "Arms", what: "An arm goes up beside the head and sways from side to side, then goes down.",
     params: [BM_SIDE(true), bmSlider("speed", "How fast", 0.5, 2, 0.1, 1), bmSlider("times", "How many waves", 1, 6, 1, 3)],
     make: (v) => { const sides = bmSides(v.hand), a = bmArms(sides, { up: -155, out: 12 }), b = bmArms(sides, { up: -155, out: 45 }), half = 0.3 / v.speed, moments = [{ t: 0, pose: {} }, { t: 0.6, pose: a }];
@@ -73,7 +65,7 @@ const BM_KINDS = {
   point: { label: "Point", group: "Arms", what: "An arm goes out straight and points.",
     params: [bmChoice("way", "Which way", { forward: "Forward, at the viewer", right: "To the screen's right", left: "To the screen's left", up: "Up" }, "right"), BM_SIDE(false), BM_THEN("Keep pointing", "Put the arm down"), bmSlider("stay", "If put down: how long it points first (seconds)", 0.2, 8, 0.1, 1.5)],
     make: (v) => { const s = v.way === "left" ? "r" : v.way === "right" ? "l" : bmSides(v.hand)[0], o = { forward: { up: -90 }, up: { up: -170 }, right: { up: -4, out: 90 }, left: { up: -4, out: 90 } }[v.way];
-      return bmThen(bmArm(s, o), 0.6, v); } },
+      return p3ThereAndBack(bmArm(s, o), 0.6, v); } },
   clap: { label: "Clap", group: "Arms", what: "Both arms come up in front, the elbows bent, and the forearms clap.",
     params: [bmSlider("speed", "How fast", 0.5, 2.5, 0.1, 1), bmSlider("claps", "How many claps", 1, 6, 1, 4)],
     make: (v) => { const open = bmArms(["l", "r"], { up: -55, out: 22, elbow: 70 }), shut = bmArms(["l", "r"], { up: -55, out: -4, elbow: 90 }), moments = [{ t: 0, pose: {} }, { t: 0.5, pose: open }];
@@ -115,23 +107,6 @@ const BM_KINDS = {
 };
 const BM_GROUPS = ["Getting around", "Arms", "Fighting", "Head and body"];
 
-const bmRound = (n) => Math.round(n * 10) / 10 || 0;
-/** Moments → a movement's steps. moments: [{t, pose: {part: {deg, swing, twist, y}}, ease?}]. A part a moment doesn't name is at rest there; parts that never leave rest are left out. */
-function bmSteps(moments, hold = false) {
-  const total = Math.max(0.1, Math.min(20, moments.at(-1).t)), parts = [], out = [];
-  for (const m of moments) for (const p of Object.keys(m.pose)) if (!parts.includes(p)) parts.push(p);
-  for (const part of parts) {
-    let moved = false, last = -1;
-    const keys = moments.map((m) => {
-      const key = { at: Math.round(Math.min(1, m.t / total) * 10000) / 10000};
-      for (const [f, n] of Object.entries(m.pose[part] || {})) if (bmRound(n)) { key[f] = bmRound(n); moved = true; }
-      if (m.ease) key.ease = m.ease;
-      return key;
-    }).filter((k) => (k.at > last ? ((last = k.at), true) : false));
-    if (moved) out.push({ part, kind: "keys", duration: Math.round(total * 100) / 100, keys, ...(hold ? { hold: true } : {}) });
-  }
-  return out;
-}
 /** A kind's values with every number held to its slider's range and every choice to its list (missing ones: the default). */
 function bmValues(type, values = {}) {
   const t = BM_KINDS[type]; if (!t) throw new Error("Unknown kind of blocky movement: " + String(type).slice(0, 30));
@@ -141,15 +116,15 @@ function bmValues(type, values = {}) {
 }
 /** The movement of a kind: {steps, loops, held, seconds}. Throws, in plain words, when nothing would move. */
 function bmMake(type, values = {}) {
-  const made = BM_KINDS[type] && BM_KINDS[type].make(bmValues(type, values)), steps = bmSteps(made.moments, !!made.hold);
+  const made = BM_KINDS[type] && BM_KINDS[type].make(bmValues(type, values)), steps = p3KeySteps(made.moments, !!made.hold);
   if (!steps.length) throw new Error("Nothing would move with those settings.");
   return { steps, loops: !!made.loop, held: !!made.hold, seconds: steps[0].duration };
 }
 const bmCharacters = () => (S.images || []).filter((x) => x.model && !x.hidden && (x.tags || []).includes("blocky character"));
 /** Save a movement of a kind as a 3D movement card (Catalog → Templates → Movements); the answer of the save. */
-async function bmSave(name, type, values = {}) {
+async function bmSave(name, type, values = {}, { tags = [], about = "" } = {}) {
   const r = bmMake(type, values), k = BM_KINDS[type];
-  return call("POST", "movements", { name, description: `3D: a blocky movement (${k.label}), made with the blocky movements maker. Edit its steps like any movement.`, tags: ["3d", "made", "blocky"], type: "3d", steps: r.steps, when: "always", ...(r.loops ? {} : { once: true }) });
+  return call("POST", "movements", { name, description: about || `3D: a blocky movement (${k.label}), made with the blocky movements maker. Edit its steps like any movement.`, tags: [...new Set(["3d", "made", "blocky", ...tags])].slice(0, 12), type: "3d", steps: r.steps, when: "always", ...(r.loops ? {} : { once: true }) });
 }
 
 function bmOpen() {
@@ -161,10 +136,11 @@ function bmOpen() {
       <label>Kind<br><select class="bm-kind">${menu}</select></label></div>
     <div class="muted bm-what" style="font-size:13px;margin:6px 0"></div><div class="bm-sliders"></div>
     <div class="muted bm-state" style="font-size:12px;margin:8px 0"></div><div class="bm-view p3m-view" hidden></div>
-    <div class="row bm-save" hidden style="gap:8px;margin-top:10px;flex-wrap:wrap;align-items:end"><label style="flex:1;min-width:180px">Name<br><input class="bm-name" maxlength="80" style="width:100%"></label><button type="button" class="bm-go">💾 Save as a movement</button></div>`, () => true, { cls: "wide", nodirty: true });
+    ${detailsBoard({ name: "", nameCls: "bm-name", tags: "", about: "", note: "“3d”, “made” and “blocky” are added to the tags by themselves.", buttons: `<button value="cancel" class="ghost" formnovalidate>Close</button><button type="button" class="bm-go" disabled data-tip="Keeps it with your 3D movements: scenes and templates can use it">💾 Save as a movement</button>` })}`, () => true, { cls: "wide", nodirty: true });
   const root = $("#modal-body"), q = (c) => root.querySelector(c), view = {};
-  let stage = null, stageFor = -1, result = null, raf = 0, values = {}, busy = 0, timer = 0;
-  const stop = () => { cancelAnimationFrame(raf); raf = 0; stage?.dispose(); stage = null; stageFor = -1; };
+  wireTagEditors(root);
+  let stage = null, stageFor = -1, result = null, cancelPlay = () => {}, values = {}, busy = 0, timer = 0;
+  const stop = () => { cancelPlay(); stage?.dispose(); stage = null; stageFor = -1; };
   const watch = new MutationObserver(() => { if (!root.isConnected) { stop(); watch.disconnect(); } }); watch.observe(document.body, { childList: true, subtree: true });
   const say = (t) => { q(".bm-state").textContent = t; };
   function sliders() {
@@ -187,21 +163,12 @@ function bmOpen() {
         stage = await PS3D.stage(inner, { buffer: `/user-data/${m.model}`, view: m.model_meta?.view, room: true }); stageFor = Number(q(".bm-model").value);
         PS3D.orbit(inner, view, () => stage?.set(view), { after: host }); stage.set(view);
       }
-    } catch (e) { if (my !== busy) return; result = null; q(".bm-save").hidden = true; cancelAnimationFrame(raf); say(e?.message === "Nothing would move with those settings." || /^Choose/.test(e?.message || "") ? e.message : "✗ " + (e?.message || e)); return; }
+    } catch (e) { if (my !== busy) return; result = null; q(".bm-go").disabled = true; cancelPlay(); say(e?.message === "Nothing would move with those settings." || /^Choose/.test(e?.message || "") ? e.message : "✗ " + (e?.message || e)); return; }
     if (my !== busy || !root.isConnected) return;
     say(`✓ ${BM_KINDS[type].label}, ${result.seconds} s; ${result.loops ? "loops" : result.held ? "plays once and stays there" : "plays once"}.`);
     if (!q(".bm-name").value || q(".bm-name").dataset.auto === "1") { q(".bm-name").value = "Blocky " + BM_KINDS[type].label.toLowerCase(); q(".bm-name").dataset.auto = "1"; }
-    q(".bm-save").hidden = false;
-    const t0 = performance.now(); cancelAnimationFrame(raf);
-    const again = result.loops ? 0 : result.seconds + (result.held ? 1.8 : 0.8), moves = again ? result.steps.map((s) => ({ ...s, once: true })) : result.steps;
-    const tick = () => {
-      if (!stage) return;
-      const t = (performance.now() - t0) / 1000, now = again ? t % again : t;
-      stage.set({ moves, said: [], still: false, idle: false, blink: false }); stage.seek(now);
-      stage.canvas.style.opacity = again ? Math.max(0, Math.min(1, (again - now) / 0.2, t < again ? 1 : now / 0.2)) : 1;
-      raf = requestAnimationFrame(tick);
-    };
-    tick();
+    q(".bm-go").disabled = false;
+    cancelPlay(); cancelPlay = p3PlayMade(stage, result);
   }
   q(".bm-name").oninput = () => { q(".bm-name").dataset.auto = "0"; };
   q(".bm-kind").onchange = () => { sliders(); schedule(); }; q(".bm-model").onchange = run;
@@ -210,7 +177,7 @@ function bmOpen() {
     if (!name) { toast("Give the movement a name first."); q(".bm-name").focus(); return; }
     if (!result) return;
     e.target.disabled = true;
-    const d = await bmSave(name, q(".bm-kind").value, values).catch(() => null);
+    const d = await bmSave(name, q(".bm-kind").value, values, detailsOf(root)).catch(() => null);
     if (!d) { e.target.disabled = false; return; }
     toast(`“${name}” is in Catalog → Templates → Movements (3D)`); stop(); MODAL.dirty = false; $("#modal").close();
   };

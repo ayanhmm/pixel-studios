@@ -63,12 +63,7 @@ function p3sTagParts(glb, named, pivots = {}) {
   if (!named || !Object.keys(named).length) return glb;
   const dv = new DataView(glb), len = dv.getUint32(12, true), json = JSON.parse(new TextDecoder().decode(new Uint8Array(glb, 20, len)));
   for (const node of json.nodes || []) { const n = Object.hasOwn(named, node.name) ? named[node.name] : ""; if (/^[a-z][a-z0-9-]{0,30}$/.test(n)) node.extras = { ...(node.extras || {}), psPart: n, ...(["top", "bottom", "left", "right"].includes(pivots?.[n]) ? { psPivot: pivots[n] } : {}) }; }
-  let js = new TextEncoder().encode(JSON.stringify(json));
-  const pad = (4 - (js.length % 4)) % 4; if (pad) { const j2 = new Uint8Array(js.length + pad).fill(0x20); j2.set(js); js = j2; }
-  const rest = new Uint8Array(glb, 20 + len), out = new Uint8Array(20 + js.length + rest.length), o = new DataView(out.buffer);
-  o.setUint32(0, 0x46546c67, true); o.setUint32(4, 2, true); o.setUint32(8, out.length, true); o.setUint32(12, js.length, true); o.setUint32(16, 0x4e4f534a, true);
-  out.set(js, 20); out.set(rest, 20 + js.length);
-  return out.buffer;
+  return p3GlbFile(json, new Uint8Array(glb, 28 + len));   // (3d player/page/glb-file.js; the numbers follow the JSON and a second small header)
 }
 
 let p3sRecipes = null;

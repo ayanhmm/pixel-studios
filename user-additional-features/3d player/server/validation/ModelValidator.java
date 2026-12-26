@@ -33,10 +33,14 @@ public final class ModelValidator {
     /** Why a model can't have this name and poster (a data: PNG), or null. */
     public static String formError(String title, String poster) {
         if (title.isEmpty() || title.length() > 80) return "Give it a name of at most 80 characters.";
-        if (!poster.startsWith(POSTER_PREFIX) || poster.length() > 14_000_000) return "The poster must be a PNG (a data: address).";
-        byte[] png = png(poster);
-        if (png == null || png.length < 8 || png[1] != 'P' || png[2] != 'N' || png[3] != 'G') return "The poster isn't a PNG.";
-        return null;
+        return pictureError(poster);
+    }
+
+    /** Why this can't be a model's poster or preview picture (a data: PNG), or null. */
+    public static String pictureError(String picture) {
+        if (!picture.startsWith(POSTER_PREFIX) || picture.length() > 14_000_000) return "The picture must be a PNG (a data: address).";
+        byte[] png = png(picture);
+        return png == null || png.length < 8 || png[1] != 'P' || png[2] != 'N' || png[3] != 'G' ? "The picture isn't a PNG." : null;
     }
 
     /** The bytes of a poster that starts as a data: PNG, or null when they can't be read. */

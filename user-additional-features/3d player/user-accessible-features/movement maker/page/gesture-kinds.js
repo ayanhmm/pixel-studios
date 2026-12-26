@@ -8,20 +8,13 @@ const p3gChoice = (key, label, names, def) => ({ key, label, options: Object.key
 const P3G_HAND = (both) => p3gChoice("hand", "Which hand (its own: its right is on the screen's left)", { right: "Its right", left: "Its left", ...(both ? { both: "Both" } : {}) }, "right");
 const P3G_THEN = (keep, back, def = "back") => p3gChoice("then", "Then", { back, keep }, def);
 const p3gArms = (sides, pose) => Object.assign({}, ...sides.map((s) => p3gArm(s, pose)));
-/** Go to a pose, then stay in it for good, or for `stay` seconds and back to rest. */
-function p3gThereAndBack(pose, go, v, back = go) {
-  const moments = [{ t: 0, pose: {} }, { t: go, pose }];
-  if (v.then !== "keep") moments.push({ t: go + v.stay, pose }, { t: go + v.stay + back, pose: {} });
-  return { moments, hold: v.then === "keep" };
-}
-
 const P3G_KINDS = {
   raise: { label: "Raise a hand", what: "A hand (or both) goes up: asking, volunteering, hailing, surrender.",
     params: [P3G_HAND(true), p3gSlider("high", "How high (0: in front of the chest, 50: beside the head, 100: straight up)", 0, 100, 5, 100),
       P3G_THEN("Keep it up", "Lower it"), p3gSlider("stay", "If lowered: how long it stays up first (seconds)", 0.2, 8, 0.1, 1.5)],
     make(v) {
       const h = v.high / 50, pose = h <= 1 ? p3gMix(P3G_POSE.raiseLow, P3G_POSE.raiseMid, h) : p3gMix(P3G_POSE.raiseMid, P3G_POSE.raiseHigh, h - 1);
-      return p3gThereAndBack(p3gArms(p3gSides(v.hand), pose), 0.8, v, 0.7);
+      return p3ThereAndBack(p3gArms(p3gSides(v.hand), pose), 0.8, v, 0.7);
     } },
   wave: { label: "Wave", what: "A hand comes up beside the head and waves, then goes down.",
     params: [P3G_HAND(true), p3gSlider("speed", "How fast", 0.5, 2, 0.1, 1), p3gSlider("times", "How many waves", 1, 6, 1, 3)],
@@ -39,7 +32,7 @@ const P3G_KINDS = {
     make(v) {
       const side = v.way === "left" ? "l" : v.way === "right" ? "r" : p3gSide(v.hand);
       const arm = v.way === "forward" ? P3G_POSE.pointForward : v.way === "up" ? P3G_POSE.pointUp : P3G_POSE.pointSide;
-      return p3gThereAndBack({ ...p3gArm(side, arm), ...p3gFingers(side, "point") }, 0.7, v);
+      return p3ThereAndBack({ ...p3gArm(side, arm), ...p3gFingers(side, "point") }, 0.7, v);
     } },
   nod: { label: "Nod or shake the head", what: "Yes (a nod, down and up) or no (the head turns side to side).",
     params: [p3gChoice("which", "Which", { nod: "Nod (yes)", shake: "Shake (no)" }, "nod"), p3gSlider("far", "How far (degrees)", 5, 40, 1, 18), p3gSlider("times", "How many times", 1, 6, 1, 2)],
@@ -79,10 +72,10 @@ const P3G_KINDS = {
       const hands = v.height < 45 ? p3gMix(P3G_POSE.onThighLow, P3G_POSE.onThigh, v.height / 45) : p3gMix(P3G_POSE.onThigh, P3G_POSE.onThighHigh, (v.height - 45) / 55);
       const at = (s) => {
         const lean = 4 * s + 22 * Math.sin(Math.PI * s);   // forward on the way down and up, as a body does
-        return { ...p3gLegs(thigh * s, knee * s), spine: { swing: lean }, head: { swing: -lean * 0.5 }, ...p3gArms(["l", "r"], p3gMix(P3G_POSE.rest, hands, s)) };
+        return { ...p3Legs(thigh * s, knee * s), spine: { swing: lean }, head: { swing: -lean * 0.5 }, ...p3gArms(["l", "r"], p3gMix(P3G_POSE.rest, hands, s)) };
       };
-      const moments = [{ t: 0, pose: {}, ease: "linear" }, ...p3gSampled(0, 1.3, at)];
-      if (v.then !== "keep") moments.push({ t: 1.3 + v.stay, pose: at(1), ease: "linear" }, ...p3gSampled(1.3 + v.stay, 1.2, (s) => at(1 - s)));
+      const moments = [{ t: 0, pose: {}, ease: "linear" }, ...p3Sampled(0, 1.3, at)];
+      if (v.then !== "keep") moments.push({ t: 1.3 + v.stay, pose: at(1), ease: "linear" }, ...p3Sampled(1.3 + v.stay, 1.2, (s) => at(1 - s)));
       return { moments, hold: v.then === "keep" };
     } },
   turn: { label: "Turn", what: "The whole body turns on the spot, then stays that way or turns back.",
@@ -91,7 +84,7 @@ const P3G_KINDS = {
     make(v) {
       if (!v.angle) throw new Error("Choose an angle other than 0 to turn to.");
       const go = Math.max(v.time, Math.abs(v.angle) / 360);   // never so fast that it flickers round
-      return p3gThereAndBack({ body: { deg: v.angle } }, go, v);
+      return p3ThereAndBack({ body: { deg: v.angle } }, go, v);
     } },
   shrug: { label: "Shrug", what: "Forearms out, palms up, head tilted: no idea.",
     params: [p3gSlider("size", "How big", 0.3, 1.3, 0.05, 1)],
@@ -104,14 +97,14 @@ const P3G_KINDS = {
       P3G_THEN("Keep holding it", "Put the hand down", "keep")],
     make(v) {
       const side = p3gSide(v.hand), low = v.level === "low", arm = P3G_POSE[low ? "reachLow" : v.level === "high" ? "reachHigh" : "reachMid"];
-      const bend = (s) => low ? { ...p3gLegs(85 * s, 130 * s), spine: { swing: 60 * s }, head: { swing: -25 * s } }
+      const bend = (s) => low ? { ...p3Legs(85 * s, 130 * s), spine: { swing: 60 * s }, head: { swing: -25 * s } }
         : v.level === "high" ? { spine: { swing: -4 * s }, head: { swing: -12 * s } } : { spine: { swing: 12 * s }, head: { swing: 4 * s } };
       const there = (s) => ({ ...bend(s), ...p3gArm(side, p3gMix(P3G_POSE.rest, arm, s)) }), go = low ? 1.2 : 0.9;
       const held = { ...there(1), ...p3gFingers(side, "grab") };
       const end = v.then === "keep" ? P3G_POSE.carry : P3G_POSE.rest;
       const back = (s) => ({ ...bend(1 - s), ...p3gArm(side, p3gMix(arm, end, s)), ...p3gFingers(side, "grab", v.then === "keep" ? 1 : 1 - s) });
-      return { moments: [{ t: 0, pose: {}, ease: "linear" }, ...p3gSampled(0, go, there, 3), { t: go + 0.35, pose: held }, { t: go + 0.65, pose: held, ease: "linear" },
-        ...p3gSampled(go + 0.65, go, back, 3)], hold: v.then === "keep" };
+      return { moments: [{ t: 0, pose: {}, ease: "linear" }, ...p3Sampled(0, go, there, 3), { t: go + 0.35, pose: held }, { t: go + 0.65, pose: held, ease: "linear" },
+        ...p3Sampled(go + 0.65, go, back, 3)], hold: v.then === "keep" };
     } },
 };
 
@@ -130,7 +123,7 @@ function p3gValues(type, values = {}) {
  *  step of a part it hasn't (a model without finger bones) is left out. Throws, in plain words, when nothing would move. */
 function p3gMake(type, values = {}, has = null) {
   const v = p3gValues(type, values), made = P3G_KINDS[type].make(v, values);
-  let steps = p3gSteps(made.moments, !!made.hold);
+  let steps = p3KeySteps(made.moments, !!made.hold);
   if (has) steps = steps.filter((s) => s.part === "body" || has.includes(s.part));
   if (!steps.length) throw new Error(P3G_KINDS[type].nothing || "Nothing would move with those settings.");
   return { steps, loops: !!made.loop, held: !!made.hold, seconds: steps[0].duration };

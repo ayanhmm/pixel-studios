@@ -124,7 +124,7 @@ bwAdd("Buildings", "archway", "Archway", "A big gateway.", [bwNum("width", "Open
 bwAdd("Buildings", "ruins", "Ruins", "Broken walls and pillars.", [bwNum("size", "Size", 3, 11, 7), bwNum("tall", "Tallest wall", 2, 7, 4), bwOpt("stone", "Stone", ["Mossy cobblestone", "Cobblestone", "Stone", "Sandstone", "Dark stone"]), bwNum("seed", "Another ruin", 1, 20, 1)],
   (v) => bwSolid((put) => {
     const hw = Math.floor(v.size / 2);
-    for (let i = -hw; i <= hw; i++) for (const [x, z] of [[i, -hw], [i, hw], [-hw, i], [hw, i]]) { const h = Math.floor(bwHash(x + v.seed, z, 41) * (v.tall + 1)); for (let y = 0; y < h; y++) put(x, y, z, bwId(bwHash(x, z + y, 42) > 0.7 ? "Mossy cobblestone" : v.stone)); }
+    for (let i = -hw; i <= hw; i++) for (const [x, z] of [[i, -hw], [i, hw], [-hw, i], [hw, i]]) { const h = Math.floor(wdHash(x + v.seed, z, 41) * (v.tall + 1)); for (let y = 0; y < h; y++) put(x, y, z, bwId(wdHash(x, z + y, 42) > 0.7 ? "Mossy cobblestone" : v.stone)); }
     for (const [x, z] of [[-hw, -hw], [hw, hw], [hw, -hw], [-hw, hw]]) for (let y = 0; y < v.tall + 1; y++) put(x, y, z, bwId(v.stone));
   }));
 bwAdd("Buildings", "stall", "Market stall", "A stall with a striped awning and goods on the counter.", [bwNum("w", "Width", 3, 9, 5, 2), bwOpt("a", "Awning", BW_COLOURS, "Red"), bwOpt("b", "Stripe", BW_COLOURS, "White"), bwOpt("goods", "Goods", ["Pumpkin", "Hay bale", "Bookshelf", "Gold block", "Crate"])],

@@ -1,5 +1,5 @@
 // Blocky characters: pictures on the body (2026-12-25, owner: "add 2D pictures to the clothes of the blocky characters, maybe clothes or maybe
-// anywhere on their body, so that we can have custom characters"). A picture (a logo, a face, a pattern, a drawing from Catalog → Images or a
+// anywhere on their body, so that we can have custom characters"). A picture (a logo, a face, a pattern, a drawing from Library → Images or a
 // file) is put on one face of one part of the body: the chest, the back, a sleeve, a trouser leg, the face, a hat… It is painted into the skin
 // picture (so the 3D player, the scenes and the renders need nothing new), at 256×256 so a picture stays clear. What is kept in the character
 // (extras.blocky.decals) is each picture shrunk to 96 px, its place and its size, so ✎ Edit opens it again. Plain script. Names start with bk.
@@ -95,7 +95,7 @@ function bkDecalsHtml(st) {
     <div class="bk-decals">${(st.decals || []).map(row).join("") || `<div class="muted" style="margin:6px 0">No pictures yet.</div>`}</div>
     <div class="row" style="gap:8px;margin-top:6px;flex-wrap:wrap"><button type="button" class="ghost small bk-dpick" ${(st.decals || []).length >= BK_DECAL_MAX ? "disabled" : ""}>⬆ Add a picture from a file</button><input type="file" class="bk-dfile" accept="image/*" hidden>
       <span class="muted" style="font-size:12px">${(st.decals || []).length} of ${BK_DECAL_MAX}</span></div>
-    ${mine.length ? `<details class="bk-dlib"><summary>Or one of your pictures in Catalog → Images</summary><div class="bk-dgrid">${mine.map((x) => `<button type="button" class="bk-dgo" data-id="${esc(x.id)}" data-tip="${esc(x.name)}" ${(st.decals || []).length >= BK_DECAL_MAX ? "disabled" : ""}><img alt="${esc(x.name)}" loading="lazy" src="/${esc(x.url)}"></button>`).join("")}</div></details>` : ""}`;
+    ${mine.length ? `<details class="bk-dlib"><summary>Or one of your pictures in Library → Images</summary><div class="bk-dgrid">${mine.map((x) => `<button type="button" class="bk-dgo" data-id="${esc(x.id)}" data-tip="${esc(x.name)}" ${(st.decals || []).length >= BK_DECAL_MAX ? "disabled" : ""}><img alt="${esc(x.name)}" loading="lazy" src="/${esc(x.url)}"></button>`).join("")}</div></details>` : ""}`;
 }
 /** Wire it up. again(): draw the builder's part again (after an add or a remove); changed(): the body needs making again. */
 function bkDecalsWire(r, st, again, changed) {

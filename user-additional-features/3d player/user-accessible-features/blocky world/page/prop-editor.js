@@ -23,7 +23,7 @@ function bwBlockEditor(host, api) {
         <div class="row" style="gap:6px"><button type="button" class="ghost small be-up">Copy this layer up</button><button type="button" class="ghost small be-clr">Clear this layer</button><button type="button" class="ghost small be-all">Clear everything</button></div></div>
       <div style="flex:1;min-width:min(300px,100%)"><canvas class="be-view" width="340" height="340" style="width:340px;max-width:100%;border-radius:12px;background:var(--panel2)"></canvas><label class="p3-row">Turn <input type="range" class="be-turn" min="0" max="360" value="36"></label><div class="muted be-state" style="font-size:12px"></div>
         <div class="bw-pal" style="display:flex;flex-wrap:wrap;gap:4px;margin:8px 0">${BW_BLOCKS.map((b, i) => (b && i !== BW.water ? `<button type="button" class="be-pal" data-b="${i}" data-tip="${esc(b[0])}" style="width:26px;height:26px;border-radius:5px;border:2px solid transparent;background:${cols[i].side}"></button>` : "")).join("")}</div>
-        <div class="row" style="gap:8px;align-items:end"><label style="flex:1">Name<br><input class="be-name" maxlength="80" value="My blocky prop" style="width:100%"></label><button type="button" class="be-go">💾 Save as a 3D thing</button></div></div></div>`;
+        </div></div>`;
   const prop = () => { const h = Math.floor(N / 2), cells = []; for (let y = 0; y < N; y++) for (let z = 0; z < N; z++) for (let x = 0; x < N; x++) { const b = grid[at(x, y, z)]; if (b) cells.push([x - h, y, z - h, b]); } return { cells, boxes: [] }; };
   const draw = () => {
     const c = q(".be-grid"), g = c.getContext("2d"), cs = c.width / N;
@@ -75,13 +75,7 @@ function bwBlockEditor(host, api) {
     api.note(lost ? `${lost} blocks of “${p.name}” didn't fit this grid: choose a bigger grid.` : made.boxes.length ? `“${p.name}” has thin parts that a grid can't hold; only its whole blocks were loaded.` : `“${p.name}” loaded: change it block by block.`);
     layer = 0; q(".be-layer").value = "0"; draw(); later(0);
   };
-  q(".be-go").onclick = async (e) => {
-    const p = prop(), name = q(".be-name").value.trim();
-    if (!p.cells.length) { toast("Paint something first."); return; }
-    if (!name) { toast("Give the prop a name first."); return; }
-    e.target.disabled = true; api.note("Saving it…");
-    const im = await api.save(p, name, ["hand built"]); e.target.disabled = false;
-    api.note(im ? `✓ “${name}” is in Catalog → Images (3D).` : ""); if (im) toast(`“${name}” added to Catalog → Images (3D)`);
-  };
   mark(); draw(); later(0);
+  /** What was built, for the window's own Save button; null (and a word about it) while there is nothing. */
+  return { prop: () => { const p = prop(); if (p.cells.length) return p; toast("Paint something first."); return null; } };
 }

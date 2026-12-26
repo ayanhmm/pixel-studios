@@ -1,0 +1,108 @@
+{
+ "world": {
+  "biome": {
+   "meadow": "Meadow",
+   "forest": "Forest",
+   "birch": "Birch wood",
+   "autumn": "Autumn wood",
+   "blossom": "Blossom garden",
+   "beach": "Tropical beach",
+   "desert": "Desert",
+   "canyon": "Red canyon",
+   "savanna": "Savanna",
+   "snow": "Snow",
+   "mountains": "Mountains",
+   "volcanic": "Volcanic"
+  },
+  "water": {
+   "none": "None",
+   "river": "River",
+   "lake": "Lake",
+   "sea": "Sea behind",
+   "island": "Island"
+  },
+  "centre": {
+   "house": "House",
+   "village": "Village",
+   "city": "City",
+   "castle": "Castle",
+   "tower": "Watch tower",
+   "windmill": "Windmill",
+   "farm": "Farm",
+   "lighthouse": "Lighthouse",
+   "temple": "Temple",
+   "pyramid": "Pyramid",
+   "market": "Market",
+   "camp": "Camp",
+   "stones": "Stone circle",
+   "none": "Open land"
+  },
+  "time": {
+   "dawn": "Dawn",
+   "morning": "Morning",
+   "noon": "Noon",
+   "golden": "Golden hour",
+   "evening": "Evening",
+   "night": "Night"
+  },
+  "weather": {
+   "clear": "Clear",
+   "cloudy": "Cloudy",
+   "rain": "Rain",
+   "snow": "Snowfall",
+   "fog": "Fog"
+  },
+  "view": {
+   "front": "Front",
+   "side": "Side",
+   "high": "High up",
+   "path": "Along the path",
+   "wide": "Far back",
+   "low": "Low",
+   "close": "Close to the building",
+   "bird": "Bird's-eye"
+  },
+  "shape": {
+   "vertical": "Vertical 9:16",
+   "wide": "Wide 16:9",
+   "square": "Square"
+  },
+  "size": {
+   "32": "Small",
+   "40": "Medium",
+   "56": "Large"
+  },
+  "scatter": {
+   "flowers": "Flowers",
+   "grass": "Tall grass",
+   "bushes": "Bushes",
+   "rocks": "Rocks",
+   "logs": "Logs",
+   "mushrooms": "Mushrooms",
+   "fences": "Fences",
+   "lamps": "Street lamps",
+   "benches": "Benches",
+   "crates": "Crates and barrels",
+   "hay": "Hay bales",
+   "pumpkins": "Pumpkins",
+   "signs": "Signposts",
+   "snowmen": "Snowmen",
+   "balloons": "Hot-air balloons",
+   "birds": "Birds",
+   "boats": "Boats on the water"
+  },
+  "scatterLevels": [
+   "None",
+   "A few",
+   "Some",
+   "Lots"
+  ]
+ },
+ "flights": {
+  "path": "Along the path",
+  "orbit": "Slow orbit",
+  "push": "Push in to the building",
+  "rise": "Rise over the land",
+  "across": "Slide across"
+ }
+}

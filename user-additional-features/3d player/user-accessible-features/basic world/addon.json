@@ -1,0 +1,14 @@
+{
+  "id": "basic-world",
+  "name": "World maker",
+  "what": "Build smooth 3D lands of our own design (meadow, forest, beach, desert, snow, mountains and more; water, a house, a village, a castle or a city; time of day, weather, camera) as pictures to use behind a scene, and walk around them, stand your 3D characters in them and record camera flights as background videos. Made in the page: no Python, no model, no third-party code.",
+  "scripts": [
+    "page/shapes.js",
+    "page/land.js",
+    "page/plants.js",
+    "page/buildings.js",
+    "page/things.js",
+    "page/basic-world.js"
+  ],
+  "styles": []
+}

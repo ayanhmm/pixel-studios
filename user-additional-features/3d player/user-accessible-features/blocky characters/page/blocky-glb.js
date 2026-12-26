@@ -91,13 +91,7 @@ function bkBuild({ skin, png, spec }) {
     textures: [{ sampler: 0, source: 0 }], samplers: [{ magFilter: 9728, minFilter: 9986, wrapS: 33071, wrapT: 33071 }], images: [{ bufferView: pngView, mimeType: "image/png" }],
     extras: { blocky: spec },
   };
-  const blob = B.blob(); json.buffers = [{ byteLength: blob.length }]; json.bufferViews = B.views; json.accessors = B.accessors;
-  let js = new TextEncoder().encode(JSON.stringify(json)); if (js.length % 4) { const t = new Uint8Array(js.length + 4 - (js.length % 4)).fill(32); t.set(js); js = t; }
-  const out = new ArrayBuffer(12 + 8 + js.length + 8 + blob.length), dv = new DataView(out), u8 = new Uint8Array(out);
-  dv.setUint32(0, 0x46546c67, true); dv.setUint32(4, 2, true); dv.setUint32(8, out.byteLength, true);
-  dv.setUint32(12, js.length, true); dv.setUint32(16, 0x4e4f534a, true); u8.set(js, 20);
-  dv.setUint32(20 + js.length, blob.length, true); dv.setUint32(24 + js.length, 0x004e4942, true); u8.set(blob, 28 + js.length);
-  return out;
+  return p3GlbFile({ ...json, bufferViews: B.views, accessors: B.accessors }, B.blob());   // (3d player/page/glb-file.js)
 }
 
 /** What a blocky .glb was made from: {spec, png} (png: the skin's bytes), or null when the file isn't one of ours. */

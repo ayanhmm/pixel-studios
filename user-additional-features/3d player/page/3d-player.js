@@ -35,7 +35,7 @@ async function p3Read(file, view = P3_FRONT) {   // a .glb read on a hidden canv
   } finally { stage?.dispose(); host.remove(); }   // (code review 2026-12-08 #36) its graphics context let go
 }
 
-/** Add a model file as a picture of Catalog → Images; returns the picture (null when the file couldn't be read). */
+/** Add a model file as a picture of Library → Images; returns the picture (null when the file couldn't be read). */
 async function p3Import(file, name = "", opts = {}) {
   let r;
   const was = opts.id && !opts.variant ? (S.images || []).find((x) => x.id === opts.id)?.model_meta?.view : undefined;   // made again: seen from the same angle
@@ -45,7 +45,7 @@ async function p3Import(file, name = "", opts = {}) {
   const up = await upload(`3d-player/upload?name=${encodeURIComponent(title)}`, new Blob([r.buffer]), file.name);
   if (up.warning) showError(`“${title}”: ${up.warning}`);   // (code review 2026-12-08 #35) too big to render in a scene
   const im = await call("POST", "3d-player/models", { name: title, file: up.file, poster: r.poster, meta: r.meta, ...(opts.id ? { id: opts.id, rename: !!opts.rename, ...(opts.variant ? { variant: opts.variant } : {}) } : {}) });
-  if (!opts.id) toast(`“${title}” added to Catalog → Images (3D)`);
+  if (!opts.id) toast(`“${title}” is in the library's Images (3D)`);
   return im;
 }
 
@@ -197,15 +197,16 @@ async function p3ViewDialog(x) {
     <div class="row" style="gap:18px;align-items:flex-start;flex-wrap:wrap"><div class="c3-view p3v-view" style="position:relative;width:280px;height:340px"></div>
       <div style="flex:1;min-width:260px;display:flex;flex-direction:column;gap:12px">${sl("turn", "Horizontal", 180)}${sl("tilt", "Vertical", 90)}
         <label class="row" style="gap:8px;align-items:center">Turntable <select class="p3v-spin" style="width:auto">${P3_TABLE.map(([v, l]) => `<option value="${v}" ${view.spin === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
-        <div class="muted" style="font-size:12px">Drag the model or move the sliders. Vertical 90° looks straight down on it, −90° straight up. Scenes show it from this angle, and its poster is made from it. A card that already copied the old poster keeps that copy until it's picked again.</div></div></div>
+        <div class="muted" style="font-size:12px">Drag the model or move the sliders. Vertical 90° looks straight down on it, −90° straight up. Scenes show it from this angle, and its poster is made from it. A card that already copied the old poster keeps that copy until it's picked again.</div></div>${p3vField(x, { shot: true })}</div></div>
     <div class="row" style="margin-top:12px;justify-content:flex-end;gap:8px"><button value="cancel" class="ghost" formnovalidate>Close</button><button value="save" data-save>Save the angle</button></div>`, async () => {
     if (!stage) return false;
     const poster = stage.poster(512), aspect = Math.round(stage.setView(view) * 1000) / 1000;
     await call("POST", "3d-player/models", { id: x.id, name: x.name, file: x.model, poster, meta: { ...(x.model_meta || {}), view: { ...view }, aspect } });
+    await preview.save(x.id);
     toast("Angle saved");
     return true;
   }, { cls: "wide", nodirty: true, onClose: () => { live = false; stage?.dispose(); refresh(true); } });
-  const root = $("#modal-body"), host = $(".p3v-view", root);
+  const root = $("#modal-body"), host = $(".p3v-view", root), preview = p3vWire(root, { x, shot: () => p3vShot(stage) });
   const changed = () => stage?.setView(view);
   const hand = { yaw: view.turn, lift: view.tilt };   // dragging sets the same two angles as the sliders
   const show = () => $$(".p3v", root).forEach((i) => { i.value = view[i.dataset.k]; i.nextElementSibling.textContent = `${i.value}°`; });
@@ -230,72 +231,8 @@ document.addEventListener("click", (e) => {   // 🧊 View angle in a model's �
   e.preventDefault(); MODAL.dirty = false; $("#modal").close(); p3ViewDialog(x);
 });
 
-// ⬆ Import a 3D model (2026-12-19): its own window (a section of the page), with the file chooser; what it brings in is listed on the page
-function p3ImportDialog() {
-  modal(`<h2>⬆ Import a 3D model</h2>
-    <div class="muted" style="font-size:13px;margin-bottom:10px">${esc(P3_HELP)}</div>
-    <label>3D files (.glb or .gltf: one file with the body, its bones and its look)<input type="file" name="glb" class="p3-file" accept=".glb,.gltf,model/gltf-binary" multiple></label>
-    <div class="row" style="margin-top:14px;justify-content:flex-end;gap:8px"><button type="button" class="ghost" value="cancel" formnovalidate>Cancel</button><button>⬆ Import</button></div>`,
-  async (f) => {
-    const files = f.getAll("glb").filter((x) => x && x.size);
-    if (!files.length) { showError("Pick a .glb file first."); return false; }
-    for (const x of files) await p3Import(x);
-    refresh(true);
-  }, { nodirty: true });
-}
-// What the page's "?" says (it was the line under the page's buttons, owner 2026-12-19)
-const P3_HELP = "3D characters and things (.glb) play in scenes like drawn ones (🧊 View angle chooses the side they're seen from): placed, sized and timed the same way, and moved by the same movements when the player knows their skeleton (head, arms, forearms, legs, shins). Each is also a picture in Catalog → Images (its poster).";
-
-const P3_LIVE = [];   // the stages the page is showing (so they stop when the page redraws)
-function p3Page(main) {
-  P3_LIVE.splice(0).forEach((s) => { try { s.stop = true; s.dispose(); } catch { /* gone */ } });
-  const ms = p3Models();
-  // (2026-12-19, owner) the models as cards like the Catalog's (search, Show, Sort, Contents); ⬆ Import a 3D model is a section of
-  // its own (a window with the file chooser), and what the page used to say under its buttons is in the top bar's "?" (help below)
-  const joints = (m) => (m.model_meta?.joints || []).length > 0;
-  // (2026-12-22, a look on the owner's Mac) a tall model (a bow) is no more than 260 px high, so one card doesn't make its row 900 px tall
-  const card = (m) => `<div class="ws-card card p3-card" data-id="${esc(m.id)}">
-      <div class="p3-view" data-ct="preview" style="position:relative;width:min(100%, 220px, calc(260px * ${esc(String(m.model_meta?.aspect || 0.6))}));margin:0 auto;aspect-ratio:${esc(String(m.model_meta?.aspect || 0.6))};background:repeating-conic-gradient(var(--line) 0 25%,transparent 0 50%) 0 0/16px 16px;border-radius:8px"><img src="/${esc(m.url)}" alt="" style="position:absolute;inset:0;width:100%;height:100%" class="p3-poster"></div>
-      <b class="ws-name" data-tip="${esc(m.name)}">${esc(m.name)}</b>
-      <div class="muted p3-info" data-ct="details" style="font-size:13px">Loading…</div>
-      <div class="row ws-acts" data-ct="actions" style="gap:6px;flex-wrap:wrap"><select class="p3-clip" style="width:auto" aria-label="Its own animation"></select>
-        ${P3_TEST_MOVES.map((t, k) => `<button type="button" class="ghost small p3-try" data-k="${k}">${esc(t.name)}</button>`).join("")}
-        ${m.character_spec && ADDONS["3d-characters"] ? `<button type="button" class="ghost small p3-edit" data-tip="Change it in the 3D character maker">✎ Edit</button>` : ""}<button type="button" class="ghost small p3-view-btn">🧊 View angle</button><button type="button" class="ghost small p3-talk">Talk</button><button type="button" class="ghost small p3-stop">Still</button></div>${ctWhen(m)}</div>`;
-  const list = workshopCards("3d-player", ms, { card, wide: true, fields: [["preview", "Its 3D view"], ["angles", "Horizontal and vertical angle sliders"], ["details", "Skeleton and face shapes"], ["actions", "Buttons (animation, tries, view angle)"]],
-    filters: { all: ["All", () => true], people: ["With a skeleton (characters)", joints], things: ["Things (no skeleton the player knows)", (m) => !joints(m)] },
-    empty: "No 3D models yet: ⬆ Import a 3D model.", placeholder: "Search your 3D models…" });
-  main.innerHTML = `<div class="row tb-toolbar p3-bar">
-      <button type="button" class="ghost p3-import" data-tip="A 3D character from your Mac: a .glb file (one file with the body, its bones and its look)">⬆ Import a 3D model</button>
-      <span class="p3-tools">${P3_TOOLS.map((t) => `<button type="button" class="ghost p3-tool" data-tool="${esc(t.id)}" data-tip="${esc(t.tip || "")}">${esc(t.label)}</button>`).join("")}<button type="button" class="ghost p3-tool" data-tool="prop" data-tip="Make a simple 3D prop (a sword, a wheel, a throne…) from sliders and save it as a 3D thing">🧱 Make a prop</button></span></div>
-    <div class="card">${list.html}</div>`;
-  list.wire();
-  $$(".p3-tool", main).forEach((b) => b.onclick = () => (b.dataset.tool === "prop" ? p3PropMaker() : P3_TOOLS.find((t) => t.id === b.dataset.tool)?.open()));
-  $(".p3-import", main).onclick = () => p3ImportDialog();
-  $$(".p3-edit", main).forEach((b) => b.onclick = () => ADDONS["3d-characters"].build({ image: ms.find((x) => x.id === b.closest(".p3-card").dataset.id) }));   // (2026-12-25) the character maker is a tab of this page
-  $$(".p3-card", main).forEach(async (card) => {
-    const m = (S.images || []).find((x) => x.id === card.dataset.id), view = $(".p3-view", card), info = $(".p3-info", card);
-    try {
-      const stage = await PS3D.stage(view, { buffer: `/user-data/${m.model}`, view: m.model_meta?.view });
-      P3_LIVE.push(stage); $(".p3-poster", card).style.opacity = "0";
-      const turned = {}; PS3D.orbit(view, turned, () => stage.set(turned), { bar: info.parentElement });
-      const i = stage.info, sel = $(".p3-clip", card);
-      sel.innerHTML = `<option value="">${i.clips.length ? "Its own animation…" : "No animation of its own"}</option>${i.clips.map((c) => `<option value="${esc(c.name)}">${esc(c.name || "clip")} (${c.seconds.toFixed(1)} s)</option>`).join("")}`;
-      info.textContent = !i.bones ? `A thing (no skeleton): it moves as a whole${i.clips.length ? " and plays its own animation" : ""}.` : `${i.bones} bones, ${i.joints.length ? "knows: " + i.joints.join(", ") : "its skeleton isn't one the player knows, so only its own animation plays"}; face shapes: ${i.shapes.length ? i.shapes.join(", ") : "none"}.`;
-      let t0 = performance.now(), mode = { moves: [], said: [] };
-      const play = (o) => { mode = o; stage.set({ moves: o.moves || [], said: o.said || [], still: false }); t0 = performance.now(); };
-      sel.onchange = () => { stage.set({ clip: sel.value }); t0 = performance.now(); };
-      $$(".p3-try", card).forEach((b) => b.onclick = () => play({ moves: P3_TEST_MOVES[b.dataset.k].moves }));
-      $(".p3-view-btn", card).onclick = () => p3ViewDialog(m);
-      $(".p3-talk", card).onclick = () => play({ said: [{ start: 0, end: 600 }] });
-      $(".p3-stop", card).onclick = () => play({});
-      const tick = () => { if (stage.stop || !card.isConnected) { try { stage.dispose(); } catch { /* gone */ } return; } stage.seek((performance.now() - t0) / 1000); requestAnimationFrame(tick); };
-      requestAnimationFrame(tick);
-    } catch (e) { info.textContent = "This model couldn't be shown: " + String(e?.message || e).slice(0, 200); }
-  });
-}
-
 /** What the add-ons inside this one bring to the player's page (2026-12-09): tools = buttons {id, label, tip, open()}; propEngines =
  *  the ways to make a prop {id, label, recipes: [{id, name, params}], build(recipe, values) → a .glb as an ArrayBuffer}. */
 const P3_TOOLS = [], P3_PROP_ENGINES = [];
-ADDONS["3d-player"] = { tools: P3_TOOLS, propEngines: P3_PROP_ENGINES, makeProp: (o) => p3PropMaker(o), drawProp: (o) => p3PropDraw(o), import: p3Import, attrs: p3Attrs, scene: p3Scene, play: p3Play, parts: p3Parts, stage: (host, opts) => PS3D.stage(host, opts), models: p3Models, viewAngle: p3ViewDialog, mount: (root) => PS3D.mountAll(root), page: p3Page, help: P3_HELP,
+ADDONS["3d-player"] = { tools: P3_TOOLS, propEngines: P3_PROP_ENGINES, makeProp: (o) => p3PropMaker(o), drawProp: (o) => p3PropDraw(o), import: p3Import, attrs: p3Attrs, scene: p3Scene, play: p3Play, parts: p3Parts, stage: (host, opts) => PS3D.stage(host, opts), models: p3Models, viewAngle: p3ViewDialog, previewField: (...a) => p3vField(...a), previewWire: (...a) => p3vWire(...a), previewShot: (...a) => p3vShot(...a), mount: (root) => PS3D.mountAll(root), page: (main) => p3Page(main), get help() { return P3_HELP; },
   sections: () => ["Import a 3D model", ...P3_TOOLS.map((t) => t.label), "Make a prop"] };   // the tabs its page shows, tools of the add-ons inside it too (named on the 3D character maker's page before this one is opened)

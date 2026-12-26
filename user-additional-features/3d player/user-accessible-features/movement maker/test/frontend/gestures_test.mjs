@@ -5,6 +5,7 @@
 import fs from "fs"; import path from "path"; import vm from "vm"; import assert from "assert"; import { fileURLToPath } from "url";
 const here = path.dirname(fileURLToPath(import.meta.url)), page = path.join(here, "../../page");
 const ctx = { console }; vm.createContext(ctx);
+vm.runInContext(fs.readFileSync(path.join(page, "../../../page/key-moments.js"), "utf8"), ctx, { filename: "key-moments.js" });
 for (const f of ["gesture-poses", "gesture-kinds", "pose-yourself"]) vm.runInContext(fs.readFileSync(path.join(page, `${f}.js`), "utf8"), ctx, { filename: `${f}.js` });
 vm.runInContext("this.t = { P3G_KINDS, P3P_PARTS, p3gMake, p3gValues, p3pClean }", ctx);
 const { P3G_KINDS, P3P_PARTS, p3gMake, p3gValues, p3pClean } = ctx.t;

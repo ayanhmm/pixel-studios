@@ -5,14 +5,6 @@
 // (world-props*.js), put on the land by world-structures.js. Names start with bw.
 
 const BW_HEIGHT = 44, BW_SEA = 5;
-function bwRandom(seed) { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
-const bwSmooth = (t) => t * t * (3 - 2 * t);
-function bwNoise(x, z, s) {   // smooth value noise, 0..1
-  const x0 = Math.floor(x), z0 = Math.floor(z), fx = bwSmooth(x - x0), fz = bwSmooth(z - z0), h = (a, b) => bwHash(a, b, s);
-  return (h(x0, z0) * (1 - fx) + h(x0 + 1, z0) * fx) * (1 - fz) + (h(x0, z0 + 1) * (1 - fx) + h(x0 + 1, z0 + 1) * fx) * fz;
-}
-const bwFbm = (x, z, s) => (bwNoise(x / 12, z / 12, s) * 0.55 + bwNoise(x / 6, z / 6, s + 1) * 0.3 + bwNoise(x / 3, z / 3, s + 2) * 0.15);
-const bwMix = (a, b, t) => a + (b - a) * Math.max(0, Math.min(1, t));
 
 /** The lands: surface and under block, how many trees, how rough, and the tree each grows (a recipe id and its values). */
 const BW_BIOMES = {
@@ -55,7 +47,7 @@ function bwFootprint(prop, rot = 0) {
 }
 
 function bwGenerate(spec) {
-  const S = [32, 40, 56].includes(spec.size) ? spec.size : 40, H = BW_HEIGHT, seed = (spec.seed | 0) || 1, rnd = bwRandom(seed * 7919 + 13), biome = BW_BIOMES[spec.biome] ? spec.biome : "meadow", B = BW_BIOMES[biome];
+  const S = [32, 40, 56].includes(spec.size) ? spec.size : 40, H = BW_HEIGHT, seed = (spec.seed | 0) || 1, rnd = wdRandom(seed * 7919 + 13), biome = BW_BIOMES[spec.biome] ? spec.biome : "meadow", B = BW_BIOMES[biome];
   const vox = new Uint8Array(S * S * H), at = (x, y, z) => (y * S + z) * S + x;
   const inside = (x, y, z) => x >= 0 && x < S && z >= 0 && z < S && y >= 0 && y < H;
   const put = (x, y, z, b, soft) => { if (inside(x, y, z) && (!soft || vox[at(x, y, z)] === 0)) vox[at(x, y, z)] = b; };
@@ -65,13 +57,13 @@ function bwGenerate(spec) {
   const riverX = (z) => cx + 11 + Math.sin(z / 5 + seed) * 3;
   for (let x = 0; x < S; x++) for (let z = 0; z < S; z++) {
     const clear = Math.max(0, Math.min(1, (Math.hypot(x - cx, z - (cx + 4)) - 6) / 8));   // a flat open place in the middle, for the characters
-    let h = GROUND + (bwFbm(x, z, seed) - 0.5) * 2 * hills * 9 * (B.amp || 1) * clear;
+    let h = GROUND + (wdFbm(x, z, seed) - 0.5) * 2 * hills * 9 * (B.amp || 1) * clear;
     if (B.steps) h = Math.round(h / B.steps) * B.steps;
     if (water === "river" && Math.abs(x - riverX(z)) < 2.4) h = Math.min(h, BW_SEA - 1 - (Math.abs(x - riverX(z)) < 1.4 ? 0 : -1));
-    if (water === "lake") h = bwMix(h, BW_SEA - 2, (5.5 - Math.hypot(x - (cx + 11), z - (cx + 1))) / 2);
-    if (water === "sea") h = bwMix(h, BW_SEA - 3, (S * 0.26 - z) / (S * 0.1));
-    if (water === "island") h = bwMix(h, BW_SEA - 3, (Math.hypot(x - cx, z - cx) - S * 0.3) / (S * 0.12));
-    if (B.pools && bwNoise(x / 4, z / 4, seed + 9) > 0.66 && clear > 0.6) h = Math.min(h, BW_SEA - 1);
+    if (water === "lake") h = wdMix(h, BW_SEA - 2, (5.5 - Math.hypot(x - (cx + 11), z - (cx + 1))) / 2);
+    if (water === "sea") h = wdMix(h, BW_SEA - 3, (S * 0.26 - z) / (S * 0.1));
+    if (water === "island") h = wdMix(h, BW_SEA - 3, (Math.hypot(x - cx, z - cx) - S * 0.3) / (S * 0.12));
+    if (B.pools && wdNoise(x / 4, z / 4, seed + 9) > 0.66 && clear > 0.6) h = Math.min(h, BW_SEA - 1);
     hh[x * S + z] = Math.max(2, Math.round(h));
   }
   w.hh = hh; w.level = (x0, x1, z0, z1) => {   // flat ground under a building: the average height of the place

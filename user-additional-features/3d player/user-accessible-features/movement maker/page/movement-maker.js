@@ -12,7 +12,7 @@ const p3mMenu = () => P3M_GROUPS.map(([g, list]) => `<optgroup label="${esc(g)}"
 function p3mOpen(opts = {}) {
   const models = p3Models().filter((m) => (m.model_meta?.joints || []).includes("leg-l") && (m.model_meta?.joints || []).includes("arm-l"));
   if (!models.length) {
-    const first = "Add a 3D character first (Catalog → Images → Add images → Make a 3D model → Build from skeleton → Build a character): a movement is tried and fitted on one.";
+    const first = "Add a 3D character first (Library → Images → Add images → Make a 3D model → Build from skeleton → Build a character): a movement is tried and fitted on one.";
     if (opts.mode !== "import") { modal(`<h2>🎞 Make a movement</h2><div>${first}</div><div class="row" style="margin-top:12px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Close</button></div>`, () => {}); return; }
     modal(`<h2>⬆ Import a clip file</h2>${p3mBoneHelp()}<div>${first}</div><div class="row" style="margin-top:12px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Close</button></div>`, () => {}, { cls: "wide" });
     return;
@@ -33,12 +33,12 @@ function p3mOpen(opts = {}) {
         <label>Plays<br><select class="p3m-once"><option value="">Loops if it comes back to where it began</option><option value="loop">Loops</option><option value="once">Once</option></select></label></div></div>
     <div class="muted p3m-state" style="font-size:12px;margin:8px 0"></div>
     <div class="p3m-view" hidden></div>
-    <div class="row p3m-save" hidden style="gap:8px;margin-top:10px;flex-wrap:wrap;align-items:end"><label style="flex:1;min-width:180px">Name<br><input class="p3m-name" maxlength="80" style="width:100%"></label>
-      <button type="button" class="p3m-go">💾 Save as a movement</button></div>`, () => true, { cls: "wide", nodirty: true });
+    ${detailsBoard({ name: "", nameCls: "p3m-name", tags: "", about: "", note: "“3d” and “made” are added to the tags by themselves.", buttons: `<button value="cancel" class="ghost" formnovalidate>Close</button><button type="button" class="p3m-go" disabled data-tip="Keeps it with your 3D movements: scenes and templates can use it">💾 Save as a movement</button>` })}`, () => true, { cls: "wide", nodirty: true });
   const root = $("#modal-body"), q = (c) => root.querySelector(c);
+  wireTagEditors(root);
   const view = {};   // how the preview is turned, kept from one character to the next
-  let stage = null, stageFor = -1, result = null, raf = 0, t0 = 0, mode = "make", values = {}, busy = 0, clip = null, label = "";
-  const stop = () => { cancelAnimationFrame(raf); raf = 0; stage?.dispose(); stage = null; stageFor = -1; };
+  let stage = null, stageFor = -1, result = null, cancelPlay = () => {}, mode = "make", values = {}, busy = 0, clip = null, label = "";
+  const stop = () => { cancelPlay(); stage?.dispose(); stage = null; stageFor = -1; };
   const watch = new MutationObserver(() => { if (!root.isConnected) { stop(); watch.disconnect(); } }); watch.observe(document.body, { childList: true, subtree: true });
   const say = (t) => { q(".p3m-state").textContent = t; };
   const kindOf = () => p3mKind(q(".p3m-kind").value), modelNow = () => models[Number(q(".p3m-model").value) || 0];
@@ -88,7 +88,7 @@ function p3mOpen(opts = {}) {
       }
     } catch (e) {
       if (my !== busy) return;
-      result = null; q(".p3m-save").hidden = true; cancelAnimationFrame(raf);
+      result = null; q(".p3m-go").disabled = true; cancelPlay();
       stage?.set({ moves: [], said: [], idle: false, blink: false }); stage?.seek(0);
       say(own && e?.message === kindOf().nothing ? e.message : "✗ " + (e?.message || e));
       return;
@@ -98,24 +98,14 @@ function p3mOpen(opts = {}) {
     say(!r ? `✓ ${label}, ${result.seconds} s, ${result.steps.length} part${result.steps.length === 1 ? "" : "s"}; ${result.loops ? "loops" : result.held ? "plays once and stays there" : "plays once"}.`
       : `✓ ${r.rig} “${r.clip}”, ${r.seconds} s, ${result.steps.length} parts, ${r.keys} keys; ${result.loops ? "loops" : "plays once"}. Fitting error ${r.worstSolveDeg}°${r.clamped ? "; a turn past 360° was held at 360°" : ""}.`);
     if (!q(".p3m-name").value || q(".p3m-name").dataset.auto === "1") { q(".p3m-name").value = label; q(".p3m-name").dataset.auto = "1"; }
-    q(".p3m-save").hidden = false;
-    t0 = performance.now(); cancelAnimationFrame(raf);
-    // one that plays once is shown again after a moment (a held one a little longer), fading, so it doesn't snap back
-    const again = r || result.loops ? 0 : result.seconds + (result.held ? 1.8 : 0.8), moves = again ? result.steps.map((s) => ({ ...s, once: true })) : result.steps;
-    const tick = () => {
-      if (!stage) return;
-      const t = (performance.now() - t0) / 1000, now = again ? t % again : t;
-      stage.set({ moves, said: [], still: false, idle: false, blink: false }); stage.seek(now);
-      stage.canvas.style.opacity = again ? Math.max(0, Math.min(1, (again - now) / 0.2, t < again ? 1 : now / 0.2)) : 1;
-      raf = requestAnimationFrame(tick);
-    };
-    tick();
+    q(".p3m-go").disabled = false;
+    cancelPlay(); cancelPlay = p3PlayMade(stage, { ...result, always: !!r });
   }
   q(".p3m-name").oninput = () => { q(".p3m-name").dataset.auto = "0"; };
   root.querySelectorAll(".p3m-tab").forEach((b) => b.onclick = () => {
     mode = b.dataset.tab; q(".p3m-view").classList.toggle("p3m-stays", mode === "make" && q(".p3m-kind").value === "pose"); root.querySelectorAll(".p3m-tab").forEach((x) => x.classList.toggle("on", x === b));
     root.querySelectorAll(".p3m-pane").forEach((p) => { p.hidden = p.dataset.pane !== mode; });
-    result = null; q(".p3m-save").hidden = true; cancelAnimationFrame(raf); say("");
+    result = null; q(".p3m-go").disabled = true; cancelPlay(); say("");
     if (mode === "make") run();
   });
   q(".p3m-kind").onchange = () => { sliders(); schedule(); };
@@ -125,8 +115,8 @@ function p3mOpen(opts = {}) {
     if (!name) { toast("Give the movement a name first."); q(".p3m-name").focus(); return; }
     if (!result) return;
     e.target.disabled = true;
-    const r = result.report, from = mode !== "make" ? `imported from a ${r.rig} clip (${r.seconds} s)` : `made with the movement maker (${label}${r ? ", BoneDry" : ""})`;
-    const d = await call("POST", "movements", { name, description: `3D: ${from}${r ? ", fitted on a 3D character" : ""}. Edit its steps like any movement.`, tags: ["3d", "made"], type: "3d", steps: result.steps, when: "always", ...(result.loops ? {} : { once: true }) }).catch(() => null);
+    const r = result.report, det = detailsOf(root), from = mode !== "make" ? `imported from a ${r.rig} clip (${r.seconds} s)` : `made with the movement maker (${label}${r ? ", BoneDry" : ""})`;
+    const d = await call("POST", "movements", { name, description: det.about || `3D: ${from}${r ? ", fitted on a 3D character" : ""}. Edit its steps like any movement.`, tags: [...new Set(["3d", "made", ...det.tags])].slice(0, 12), type: "3d", steps: result.steps, when: "always", ...(result.loops ? {} : { once: true }) }).catch(() => null);
     if (!d) { e.target.disabled = false; return; }
     toast(`“${name}” is in Catalog → Templates → Movements (3D)`);
     stop(); MODAL.dirty = false; $("#modal").close(); opts.saved?.(d);

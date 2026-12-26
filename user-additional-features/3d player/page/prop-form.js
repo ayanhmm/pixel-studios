@@ -18,14 +18,13 @@ async function p3PropMaker(opts = {}) {
     <div class="muted p3q-credit" style="font-size:12px;margin-top:4px"></div>
     <div class="muted p3q-what" style="font-size:13px;margin:6px 0"></div>
     <div class="row" style="gap:18px;flex-wrap:wrap;align-items:flex-start">
-      <div class="p3q-controls" style="flex:1;min-width:260px"></div>
-      <div style="flex:1;min-width:260px"><div class="p3q-view" hidden></div><div class="muted p3q-state" style="font-size:12px;margin-top:6px"></div></div></div>
-    <div class="row p3q-save" style="gap:8px;margin-top:10px;flex-wrap:wrap;align-items:end"><label style="flex:1;min-width:180px">Name<br><input class="p3q-name" maxlength="80" style="width:100%"></label>
-      <button type="button" class="p3q-go" disabled>💾 Save as a 3D thing</button></div>`, () => true, { cls: "wide", nodirty: true });
+      <div class="p3q-controls" style="flex:1;min-width:min(260px,100%)"></div>
+      <div style="flex:1;min-width:min(260px,100%)"><div class="p3q-view" hidden></div><div class="muted p3q-state" style="font-size:12px;margin-top:6px"></div></div></div>
+    ${detailsBoard({ name: "", nameCls: "p3q-name", tags: "prop", about: "", extra: p3vField(null, { shot: true }), buttons: `<button value="cancel" class="ghost" formnovalidate>Close</button><button type="button" class="p3q-go" disabled data-tip="Keeps it in the library's Images as a 3D thing for your scenes">Save as a 3D thing</button>` })}`, () => true, { cls: "wide", nodirty: true });
   const root = $("#modal-body"), q = (c) => root.querySelector(c);
-  let engine = engines[0], recipe = null, values = {}, glb = null, stage = null, busy = 0, timer = 0, view = {};
-  const dispose = () => { stage?.dispose(); stage = null; };
-  const watch = new MutationObserver(() => { if (!root.isConnected) { dispose(); watch.disconnect(); } }); watch.observe(document.body, { childList: true, subtree: true });
+  let engine = engines[0], recipe = null, values = {}, glb = null, busy = 0, timer = 0;
+  const shown = p3PropPreview(root, q(".p3q-view"));
+  wireTagEditors(root); const preview = p3vWire(root, { shot: () => p3vShot(shown.stage()) });
   const say = (t) => { q(".p3q-state").textContent = t; };
   async function pickEngine() {
     engine = engines.find((e) => e.id === (q(".p3q-engine")?.value || engines[0].id)) || engines[0];
@@ -60,11 +59,7 @@ async function p3PropMaker(opts = {}) {
       const g = await engine.build(recipe, { ...values });
       if (my !== busy || !root.isConnected) return;
       glb = g;
-      dispose(); const host = q(".p3q-view"); host.hidden = false; host.innerHTML = "";
-      stage = await PS3D.stage(host, { buffer: g, still: true });
-      if (my !== busy || !root.isConnected) { dispose(); return; }
-      PS3D.orbit(host, view, () => { stage?.set(view); stage?.seek(0); });
-      stage.set(view); stage.seek(0);
+      if (!(await shown.show(g, () => my === busy))) return;
       say(`✓ ${(g.byteLength / 1024).toFixed(0)} KB, drag to turn it (? shows the rest).`);
       q(".p3q-go").disabled = false;
     } catch (e) { if (my === busy) { glb = null; say("✗ " + (e?.message || e)); } }
@@ -79,7 +74,8 @@ async function p3PropMaker(opts = {}) {
     e.target.disabled = true;
     const im = await p3Import(new File([glb], name.replace(/[^\w -]+/g, "") + ".glb", { type: "model/gltf-binary" }), name);
     if (!im) { e.target.disabled = false; return; }
-    dispose(); MODAL.dirty = false; $("#modal").close(); refresh?.(true);
+    await keepDetails("images", im, detailsOf(root)); await preview.save(im.id);
+    shown.clear(); MODAL.dirty = false; $("#modal").close(); refresh?.(true);
   };
   await pickEngine();
 }

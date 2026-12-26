@@ -39,7 +39,7 @@ const bwPropById = (id) => BW_PROPS.find((p) => p.id === id);
 /** Shapes used by the recipes. */
 function bwBall(put, cx, cy, cz, r, b, soft = true, flat = 1) {
   for (let dx = -r; dx <= r; dx++) for (let dy = -r; dy <= r; dy++) for (let dz = -r; dz <= r; dz++) {
-    if (dx * dx + dz * dz + dy * dy * flat * flat <= r * r + 1 && !(Math.abs(dx) === r && Math.abs(dz) === r && r > 1 && bwHash(dx + cx, dz + cz, dy) < 0.6)) put(cx + dx, cy + dy, cz + dz, b, soft);
+    if (dx * dx + dz * dz + dy * dy * flat * flat <= r * r + 1 && !(Math.abs(dx) === r && Math.abs(dz) === r && r > 1 && wdHash(dx + cx, dz + cz, dy) < 0.6)) put(cx + dx, cy + dy, cz + dz, b, soft);
   }
 }
 function bwDisc(put, cx, y, cz, r, b, soft = false) {

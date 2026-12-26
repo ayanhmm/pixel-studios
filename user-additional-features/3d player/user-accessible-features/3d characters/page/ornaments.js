@@ -48,7 +48,7 @@ function c3oHtml(spec, state) {
   const thumb = (x) => `<img src="/${esc(x.url)}" alt="">`;
   const picker = !state.picking ? "" : props.length
     ? `<div class="c3o-picker">${props.map((x) => `<button type="button" class="ghost c3o-prop" data-id="${esc(x.id)}">${thumb(x)}<span>${esc(x.name)}</span></button>`).join("")}</div>`
-    : `<div class="muted" style="margin-top:8px">No 3D props yet. Make one in Catalog → Images → Add images → Make a 3D model.</div>`;
+    : `<div class="muted" style="margin-top:8px">No 3D props yet. Make one in Library → Images → Add images → Make a 3D model.</div>`;
   const item = (o, i) => {
     const image = (S.images || []).find((x) => x.id === o.prop && x.model);
     const slider = ([k, label, lo, hi, step]) => { const v = o[k] ?? (k === "size" ? 1 : 0); return `<div class="c3-sl"><label>${label}</label><input type="range" data-o="${k}" aria-label="${label}" min="${lo}" max="${hi}" step="${step}" value="${v}"><output>${+(+v).toFixed(2)}</output></div>`; };

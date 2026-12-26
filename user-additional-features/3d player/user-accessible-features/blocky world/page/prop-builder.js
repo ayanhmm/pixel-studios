@@ -6,15 +6,15 @@
 const BW_PROP_VIEW = { turn: 32, tilt: 12, spin: 0 };   // a prop is seen from a corner above, so its depth shows (its View angle changes that)
 
 let BW_PNG = null;
-async function bwAtlasPng() { return BW_PNG ||= await (await bwBlob(bwAtlas())).arrayBuffer(); }
-/** Save a prop ({cells, boxes}) as a 3D thing in Catalog → Images (3D); the picture, or null. */
-async function bwSaveProp(prop, name, extraTags = []) {
+async function bwAtlasPng() { return BW_PNG ||= await (await canvasPng(bwAtlas())).arrayBuffer(); }
+/** Save a prop ({cells, boxes}) as a 3D thing in Library → Images (3D); the picture, or null. */
+async function bwSaveProp(prop, name, extraTags = [], about = "") {
   const player = needAddOn("3d-player"); if (!player) return null;
   const png = await bwAtlasPng(), glb = bwGlb(bwMeshProp(prop), png, name);
   const im = await player.import(new File([glb], `${name.replace(/[^\w -]+/g, "").trim() || "prop"}.glb`, { type: "model/gltf-binary" }), name, { view: BW_PROP_VIEW });
   if (!im) return null;
-  const tags = [...new Set([...(im.tags || []), "blocky prop", "prop", ...extraTags])];
-  await call("POST", `images/${im.id}`, { tags: tags.join(", ") }).catch(() => showError(`“${name}” was added, but its “blocky prop” tag couldn't be set.`));
+  const tags = [...new Set([...(im.tags || []), "blocky prop", "prop", ...extraTags])].slice(0, 12);
+  await call("POST", `images/${im.id}`, { tags: tags.join(", "), ...(about ? { description: about } : {}) }).catch(() => showError(`“${name}” was added, but its “blocky prop” tag couldn't be set.`));
   return { ...im, tags };
 }
 
@@ -48,15 +48,18 @@ async function bwPropsBuilder() {
       <div class="row" style="gap:18px;flex-wrap:wrap;align-items:flex-start"><div style="flex:1;min-width:min(280px,100%)"><label>Prop<br><select class="bw-recipe" style="width:100%">${optionsOf()}</select></label><div class="muted bw-what" style="font-size:13px;margin:6px 0"></div><div class="bw-controls"></div>
         <div class="row" style="gap:8px;margin-top:8px"><button type="button" class="ghost small bw-random">🎲 Surprise me</button><button type="button" class="ghost small bw-reset">Start again</button></div></div>
         <div style="width:360px;max-width:100%"><canvas class="bw-view" width="360" height="360" style="width:100%;border-radius:12px;background:var(--panel2)"></canvas><label class="p3-row">Turn <input type="range" class="bw-turn" min="0" max="360" value="36"></label><div class="muted bw-state" style="font-size:12px"></div></div></div>
-      <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap;align-items:end"><label style="flex:1;min-width:180px">Name<br><input class="bw-name" maxlength="80" style="width:100%"></label><button type="button" class="bw-go">💾 Save as a 3D thing</button></div></div>
+      </div>
     <div class="bw-pane" data-p="blocks" hidden></div>
-    <div class="muted bw-note" style="font-size:12px;margin-top:8px"></div>
-    <div class="row" style="margin-top:12px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Close</button></div>`,
+    <div class="muted bw-note" role="status" style="font-size:12px;margin-top:8px"></div>
+    ${detailsBoard({ name: "", nameCls: "bw-name", tags: "", about: "", extra: p3vField(null), note: "“blocky prop” and its group are added to the tags by themselves.", buttons: `<button value="cancel" class="ghost" formnovalidate>Close</button><button type="button" class="bw-go" data-tip="Keeps it in the library's Images as a 3D thing for your scenes">💾 Save as a 3D thing</button>` })}`,
   () => true, { cls: "wide xwide", nodirty: true, onClose: () => { live = false; refresh(true); } });
+  wireTagEditors(root()); const cardPic = p3vWire(root());
   const note = (t) => { q(".bw-note").textContent = t; };
+  let way = "recipe", blocks = null;   // (the name, tags and Save button at the bottom are for whichever way is open)
   $$(".re-tab[data-m]", root()).forEach((b) => b.onclick = () => {
-    $$(".re-tab[data-m]", root()).forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-selected", String(x === b)); }); $$(".bw-pane", root()).forEach((p) => { p.hidden = p.dataset.p !== b.dataset.m; });
-    if (b.dataset.m === "blocks" && !q('[data-p="blocks"]').dataset.ready) { q('[data-p="blocks"]').dataset.ready = "1"; bwBlockEditor(q('[data-p="blocks"]'), { save: bwSaveProp, note, alive: () => live }); }
+    $$(".re-tab[data-m]", root()).forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-selected", String(x === b)); }); $$(".bw-pane", root()).forEach((p) => { p.hidden = p.dataset.p !== b.dataset.m; }); way = b.dataset.m;
+    if (q(".bw-name").dataset.auto === "1") q(".bw-name").value = way === "blocks" ? "My blocky prop" : recipe.name;
+    if (b.dataset.m === "blocks" && !q('[data-p="blocks"]').dataset.ready) { q('[data-p="blocks"]').dataset.ready = "1"; blocks = bwBlockEditor(q('[data-p="blocks"]'), { note, alive: () => live }); }
   });
   $$(".bw-grp", root()).forEach((b) => b.onclick = () => { group = b.dataset.g; $$(".bw-grp", root()).forEach((x) => x.classList.toggle("on", x === b)); q(".bw-recipe").innerHTML = optionsOf(); recipe = bwPropById(q(".bw-recipe").value) || recipe; pickRecipe(); });
   q(".bw-recipe").onchange = () => { recipe = bwPropById(q(".bw-recipe").value); pickRecipe(); };
@@ -69,10 +72,12 @@ async function bwPropsBuilder() {
   };
   q(".bw-go").onclick = async (e) => {
     const name = q(".bw-name").value.trim(); if (!name) { toast("Give the prop a name first."); return; }
+    const prop = way === "blocks" ? blocks?.prop() : bwMake(recipe, values), d = detailsOf(root()); if (!prop) return;
     e.target.disabled = true; note("Saving it…");
-    const im = await bwSaveProp(bwMake(recipe, values), name, [recipe.group.toLowerCase()]);
-    e.target.disabled = false; note(im ? `✓ “${name}” is in Catalog → Images (3D). Make another, or Close.` : "");
-    if (im) toast(`“${name}” added to Catalog → Images (3D)`);
+    const im = await bwSaveProp(prop, name, [way === "blocks" ? "block by block" : recipe.group.toLowerCase(), ...d.tags], d.about);
+    if (im) await cardPic.save(im.id);
+    e.target.disabled = false; note(im ? `✓ “${name}” is in the library's Images (3D). Make another, or Close.` : "");
+    if (im) toast(`“${name}” is in the library's Images (3D)`);
   };
   pickRecipe();
 }

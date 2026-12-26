@@ -41,13 +41,13 @@ bwAdd("Nature", "cactus", "Cactus", "A desert plant with arms.", [bwNum("height"
 bwAdd("Nature", "bush", "Bush", "A low round bush, with berries if you like.", [bwNum("size", "Size", 1, 3, 1), bwOpt("leaves", "Leaves", BW_LEAVES), bwOpt("berries", "Berries", ["None", "Red", "Blue", "Yellow", "Pink"])],
   (v) => bwSolid((put) => {
     bwBall(put, 0, v.size, 0, v.size, bwId(v.leaves), true, 1.25);
-    if (v.berries !== "None") for (let i = 0; i < 6 * v.size; i++) { const x = Math.round((bwHash(i, 1, 5) - 0.5) * 2 * v.size), z = Math.round((bwHash(i, 2, 5) - 0.5) * 2 * v.size), y = Math.round(bwHash(i, 3, 5) * (v.size * 1.2)); if (Math.abs(x) + Math.abs(z) + y <= v.size * 2) put(x, y, z, bwWool(v.berries), false); }
+    if (v.berries !== "None") for (let i = 0; i < 6 * v.size; i++) { const x = Math.round((wdHash(i, 1, 5) - 0.5) * 2 * v.size), z = Math.round((wdHash(i, 2, 5) - 0.5) * 2 * v.size), y = Math.round(wdHash(i, 3, 5) * (v.size * 1.2)); if (Math.abs(x) + Math.abs(z) + y <= v.size * 2) put(x, y, z, bwWool(v.berries), false); }
   }));
 bwAdd("Nature", "flowers", "Flower patch", "A patch of small flowers.", [bwNum("count", "Flowers", 1, 16, 7), bwOpt("colour", "Colour", ["Red", "Yellow", "Pink", "Blue", "Purple", "White", "Orange"]), bwOpt("second", "Second colour", ["None", "Red", "Yellow", "Pink", "Blue", "Purple", "White", "Orange"]), bwNum("spread", "Spread", 1, 5, 2)],
   (v) => {
     const boxes = [];
     for (let i = 0; i < v.count; i++) {
-      const gx = Math.round((bwHash(i, 1, 21) - 0.5) * 2 * v.spread * 16) + 8, gz = Math.round((bwHash(i, 2, 21) - 0.5) * 2 * v.spread * 16) + 8, tall = 6 + Math.floor(bwHash(i, 3, 21) * 5), col = v.second !== "None" && i % 2 ? v.second : v.colour;
+      const gx = Math.round((wdHash(i, 1, 21) - 0.5) * 2 * v.spread * 16) + 8, gz = Math.round((wdHash(i, 2, 21) - 0.5) * 2 * v.spread * 16) + 8, tall = 6 + Math.floor(wdHash(i, 3, 21) * 5), col = v.second !== "None" && i % 2 ? v.second : v.colour;
       boxes.push(bwBox([gx - 0.5, 0, gz - 0.5, gx + 0.5, tall, gz + 0.5], "jungleLeaves"), bwBox([gx - 2, tall, gz - 2, gx + 2, tall + 4, gz + 2], "wool" + col));
     }
     return { cells: [], boxes };
@@ -55,7 +55,7 @@ bwAdd("Nature", "flowers", "Flower patch", "A patch of small flowers.", [bwNum("
 bwAdd("Nature", "boulder", "Boulder", "A rounded rock or a heap of them.", [bwNum("size", "Size", 1, 5, 2), bwOpt("stone", "Stone", ["Stone", "Cobblestone", "Mossy cobblestone", "Dark stone", "Gravel", "Sandstone", "Ice", "Terracotta"]), bwNum("lumps", "Lumps", 1, 4, 1)],
   (v) => bwSolid((put) => {
     bwBall(put, 0, v.size - 1, 0, v.size, bwId(v.stone), true, 1.3);
-    for (let i = 1; i < v.lumps; i++) bwBall(put, Math.round((bwHash(i, 1, 22) - 0.5) * 2 * v.size), 0, Math.round((bwHash(i, 2, 22) - 0.5) * 2 * v.size), Math.max(1, v.size - 1), bwId(v.stone), true, 1.3);
+    for (let i = 1; i < v.lumps; i++) bwBall(put, Math.round((wdHash(i, 1, 22) - 0.5) * 2 * v.size), 0, Math.round((wdHash(i, 2, 22) - 0.5) * 2 * v.size), Math.max(1, v.size - 1), bwId(v.stone), true, 1.3);
   }));
 bwAdd("Nature", "mushroom", "Big mushroom", "A tall mushroom.", [bwNum("stem", "Stem height", 1, 9, 3), bwNum("cap", "Cap size", 1, 5, 2), bwOpt("colour", "Cap", ["Red with spots", "Pink wool", "Purple wool", "Blue wool", "Orange wool", "Yellow wool"])],
   (v) => bwSolid((put) => {
@@ -75,7 +75,7 @@ bwAdd("Nature", "cloud", "Cloud", "A flat puffy cloud.", [bwNum("width", "Width"
   (v) => bwSolid((put) => {
     const w = v.width, d = v.depth;
     for (let x = 0; x < w; x++) for (let z = 0; z < d; z++) if (!((x === 0 || x === w - 1) && (z === 0 || z === d - 1))) put(x - Math.floor(w / 2), 0, z - Math.floor(d / 2), BW.cloud);
-    for (let i = 0; i < v.puffs; i++) put(Math.round((bwHash(i, 1, 23) - 0.5) * (w - 3)), 1, Math.round((bwHash(i, 2, 23) - 0.5) * (d - 2)), BW.cloud);
+    for (let i = 0; i < v.puffs; i++) put(Math.round((wdHash(i, 1, 23) - 0.5) * (w - 3)), 1, Math.round((wdHash(i, 2, 23) - 0.5) * (d - 2)), BW.cloud);
   }));
 bwAdd("Nature", "snowman", "Snowman", "Three snowballs, a carrot nose and stick arms.", [bwOpt("hat", "Hat", ["Black wool", "Red wool", "Blue wool", "None"]), bwOpt("scarf", "Scarf", ["Red", "Green", "Blue", "Yellow", "None"])],
   (v) => bwSolid((put) => {}, [bwBox([2, 0, 2, 14, 12, 14], "snowTop"), bwBox([3.5, 12, 3.5, 12.5, 21, 12.5], "snowTop"), bwBox([5, 21, 5, 11, 27, 11], "snowTop"),

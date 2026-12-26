@@ -88,12 +88,6 @@ function bwGlb(mesh, png, name = "Blocky prop") {
     meshes: [{ name, primitives: [{ attributes: { POSITION: P, NORMAL: N, TEXCOORD_0: T }, indices: I, material: 0 }] }],
     materials: [{ name: "blocks", pbrMetallicRoughness: { baseColorTexture: { index: 0 }, metallicFactor: 0, roughnessFactor: 0.95 }, doubleSided: true }],
     textures: [{ sampler: 0, source: 0 }], samplers: [{ magFilter: 9728, minFilter: 9728, wrapS: 33071, wrapT: 33071 }], images: [{ bufferView: img, mimeType: "image/png" }], extras: { blockyProp: name } };
-  const blob = new Uint8Array(size + ((4 - (size % 4)) % 4)); let at = 0; for (const p of parts) { blob.set(p, at); at += p.byteLength; }
-  json.buffers = [{ byteLength: blob.length }]; json.bufferViews = views; json.accessors = accessors;
-  let js = new TextEncoder().encode(JSON.stringify(json)); if (js.length % 4) { const t = new Uint8Array(js.length + 4 - (js.length % 4)).fill(32); t.set(js); js = t; }
-  const out = new ArrayBuffer(12 + 8 + js.length + 8 + blob.length), dv = new DataView(out), u8 = new Uint8Array(out);
-  dv.setUint32(0, 0x46546c67, true); dv.setUint32(4, 2, true); dv.setUint32(8, out.byteLength, true);
-  dv.setUint32(12, js.length, true); dv.setUint32(16, 0x4e4f534a, true); u8.set(js, 20);
-  dv.setUint32(20 + js.length, blob.length, true); dv.setUint32(24 + js.length, 0x004e4942, true); u8.set(blob, 28 + js.length);
-  return out;
+  const blob = new Uint8Array(size); let at = 0; for (const p of parts) { blob.set(p, at); at += p.byteLength; }
+  return p3GlbFile({ ...json, bufferViews: views, accessors }, blob);   // (3d player/page/glb-file.js)
 }

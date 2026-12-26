@@ -13,10 +13,6 @@
     "page/world-props-buildings.js",
     "page/world-props-things.js",
     "page/world-render.js",
-    "page/world-models.js",
-    "page/world-3d.js",
-    "page/world-builder.js",
-    "page/world-viewer.js",
     "page/prop-editor.js",
     "page/prop-builder.js",
     "page/blocky-world.js"

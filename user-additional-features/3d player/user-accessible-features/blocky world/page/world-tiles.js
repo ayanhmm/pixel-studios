@@ -23,9 +23,9 @@ const BW_MORE_BLOCKS = [
 /** The painters for the tiles above: each (x, y) → [r, g, b]. noisy(x, y, colour, amount) is the tile's own grain. */
 function bwMoreTiles(noisy) {
   const wool = (c) => (x, y) => noisy(x, y, (x + y) % 5 === 0 ? c.map((v) => v * 0.93) : c, 0.05);
-  const leaves = (a, b) => (x, y) => noisy(x, y, bwHash(x, y, 9) > 0.7 ? a : b, 0.13);
+  const leaves = (a, b) => (x, y) => noisy(x, y, wdHash(x, y, 9) > 0.7 ? a : b, 0.13);
   return {
-    birchSide: (x, y) => noisy(x, y, (x * 3 + y * 7) % 11 === 0 && bwHash(x, y, 3) > 0.3 ? [52, 48, 44] : [226, 222, 206], 0.04),
+    birchSide: (x, y) => noisy(x, y, (x * 3 + y * 7) % 11 === 0 && wdHash(x, y, 3) > 0.3 ? [52, 48, 44] : [226, 222, 206], 0.04),
     birchTop: (x, y) => { const d = Math.max(Math.abs(x - 7.5), Math.abs(y - 7.5)); return noisy(x, y, d > 6 ? [216, 212, 196] : Math.floor(d) % 2 ? [200, 176, 120] : [178, 150, 98], 0.04); },
     birchPlanks: (x, y) => noisy(x, y, y % 4 === 3 ? [190, 164, 108] : (x + (y >> 2) * 5) % 16 === 0 ? [200, 174, 116] : [214, 190, 132], 0.05),
     darkPlanks: (x, y) => noisy(x, y, y % 4 === 3 ? [48, 32, 18] : (x + (y >> 2) * 5) % 16 === 0 ? [60, 40, 22] : [74, 50, 28], 0.05),
@@ -33,7 +33,7 @@ function bwMoreTiles(noisy) {
     sandBand: (x, y) => noisy(x, y, y > 11 || y === 4 ? [196, 178, 122] : [226, 212, 158], 0.05),
     sandTopBand: (x, y) => noisy(x, y, x < 1 || x > 14 || y < 1 || y > 14 ? [196, 178, 122] : [224, 210, 156], 0.04),
     glass: (x, y) => (x < 1 || x > 14 || y < 1 || y > 14 ? [190, 220, 232] : noisy(x, y, x + y === 7 || x + y === 9 ? [240, 250, 255] : [206, 232, 244], 0.03)),
-    gravel: (x, y) => noisy(x, y, bwHash(x >> 1, y >> 1, 12) > 0.5 ? [150, 146, 142] : [118, 114, 110], 0.1),
+    gravel: (x, y) => noisy(x, y, wdHash(x >> 1, y >> 1, 12) > 0.5 ? [150, 146, 142] : [118, 114, 110], 0.1),
     clay: (x, y) => noisy(x, y, [160, 166, 178], 0.05),
     ice: (x, y) => noisy(x, y, (x * 2 + y) % 11 === 0 ? [220, 240, 255] : [166, 208, 244], 0.04),
     redSand: (x, y) => noisy(x, y, [196, 106, 52], 0.07),
@@ -47,11 +47,11 @@ function bwMoreTiles(noisy) {
     pumpkinTop: (x, y) => noisy(x, y, (x - 7.5) ** 2 + (y - 7.5) ** 2 < 4 ? [90, 120, 40] : [220, 120, 20], 0.06),
     pumpkinSide: (x, y) => noisy(x, y, x % 5 === 0 ? [180, 90, 10] : [232, 134, 24], 0.06),
     lamp: (x, y) => noisy(x, y, x < 2 || x > 13 || y < 2 || y > 13 ? [196, 150, 60] : [255, 232, 150], 0.04),
-    darkStone: (x, y) => noisy(x, y, bwHash(x, y, 14) > 0.85 ? [44, 40, 52] : [60, 56, 68], 0.1),
-    mossy: (x, y) => { const edge = (x + (y >> 3) * 3) % 5 === 0 || y % 8 === 0, m = bwHash(x >> 1, y >> 1, 15) > 0.55; return noisy(x, y, m ? [74, 120, 56] : edge ? [84, 84, 84] : [128, 128, 128], 0.07); },
+    darkStone: (x, y) => noisy(x, y, wdHash(x, y, 14) > 0.85 ? [44, 40, 52] : [60, 56, 68], 0.1),
+    mossy: (x, y) => { const edge = (x + (y >> 3) * 3) % 5 === 0 || y % 8 === 0, m = wdHash(x >> 1, y >> 1, 15) > 0.55; return noisy(x, y, m ? [74, 120, 56] : edge ? [84, 84, 84] : [128, 128, 128], 0.07); },
     birchLeaves: leaves([88, 150, 60], [120, 180, 70]),
-    autumnLeaves: (x, y) => noisy(x, y, [[200, 90, 30], [220, 150, 40], [170, 60, 30]][Math.floor(bwHash(x, y, 16) * 3)], 0.1),
-    cherryLeaves: (x, y) => noisy(x, y, bwHash(x, y, 17) > 0.6 ? [226, 130, 170] : [244, 178, 204], 0.08),
+    autumnLeaves: (x, y) => noisy(x, y, [[200, 90, 30], [220, 150, 40], [170, 60, 30]][Math.floor(wdHash(x, y, 16) * 3)], 0.1),
+    cherryLeaves: (x, y) => noisy(x, y, wdHash(x, y, 17) > 0.6 ? [226, 130, 170] : [244, 178, 204], 0.08),
     jungleLeaves: leaves([20, 110, 30], [40, 150, 44]),
     jungleGrassTop: (x, y) => noisy(x, y, [60, 170, 48], 0.14),
     dryGrassTop: (x, y) => noisy(x, y, [172, 164, 76], 0.12),

@@ -32,8 +32,8 @@ public final class ModelValidatorTest {
         String png = "data:image/png;base64," + Base64.getEncoder().encodeToString(new byte[]{(byte) 0x89, 'P', 'N', 'G', 13, 10, 26, 10});
         eq(ModelValidator.formError("Hero", png), null);
         eq(ModelValidator.formError("", png), "Give it a name of at most 80 characters.");
-        eq(ModelValidator.formError("Hero", "data:image/jpeg;base64,AAAA"), "The poster must be a PNG (a data: address).");
-        eq(ModelValidator.formError("Hero", "data:image/png;base64,!!"), "The poster isn't a PNG.");
-        eq(ModelValidator.formError("Hero", "data:image/png;base64,AAAAAAAAAAAA"), "The poster isn't a PNG.");
+        eq(ModelValidator.formError("Hero", "data:image/jpeg;base64,AAAA"), "The picture must be a PNG (a data: address).");
+        eq(ModelValidator.formError("Hero", "data:image/png;base64,!!"), "The picture isn't a PNG.");
+        eq(ModelValidator.formError("Hero", "data:image/png;base64,AAAAAAAAAAAA"), "The picture isn't a PNG.");
     }
 }

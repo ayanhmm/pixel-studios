@@ -1,7 +1,7 @@
 // 3D characters: the builder's page part (2026-12-03). One builder: a live preview on the left (the 3D player's runtime) and tabs
 // on the right: Basics (body, colours, outfit), Additional settings (pieces, faces), Details (every shape slider, by part of
 // the body) and Ornaments (saved props worn on it: ornaments.js). Each change asks the server for a new body (tools/make-body.py, about a second) and shows it. Save bakes it into a
-// .glb picture of Catalog → Images (the 3D player's import, which also keeps the slider spec so ✎ Edit can reopen it).
+// .glb picture of Library → Images (the 3D player's import, which also keeps the slider spec so ✎ Edit can reopen it).
 // Registers ADDONS["3d-characters"]. Names start with c3 so they never meet app.js's.
 
 const C3 = { cat: null, catErr: "", tab: "basics", group: "head" };
@@ -69,14 +69,14 @@ async function c3Builder(opts = {}) {
     <div class="muted" style="font-size:12px;margin-bottom:6px">Based on MakeHuman's body data (CC0).</div>
     <div class="row" style="gap:18px;align-items:flex-start;flex-wrap:wrap">
       <div><div class="c3-view" style="width:230px;height:380px"></div><div class="muted c3-note" style="font-size:12px;margin-top:6px;max-width:230px"></div></div>
-      <div style="flex:1;min-width:320px;max-height:62vh;overflow:auto;padding-right:6px">
-        <div class="row" style="gap:8px;margin-bottom:8px"><label style="flex:1">${vr ? "Variant name" : "Name"} <input class="c3-name" maxlength="${vr ? 40 : 80}" value="${esc(spec.name || "")}" ${vr ? "disabled" : ""}></label></div>
-        ${tabBar([["basics", "Basics"], ["extra", "Additional settings"], ["details", "Details"], ["ornaments", "Ornaments"]], C3.tab, { attr: "c3tab", cls: "imp-tabs", label: "Parts of the builder" })}
+      <div style="flex:1;min-width:min(320px,100%);max-height:62vh;overflow:auto;padding-right:6px">
+        ${tabBar([["basics", "Basics"], ["extra", "Additional settings"], ["details", "Fine shape"], ["ornaments", "Ornaments"]], C3.tab, { attr: "c3tab", cls: "imp-tabs", label: "Parts of the builder" })}
         <div class="c3-body">${body()[C3.tab]}</div></div></div>
-    <div class="row" style="margin-top:12px;justify-content:flex-end;gap:8px"><button value="cancel" class="ghost" formnovalidate>Close</button><button value="save" data-save class="c3-save">${vr?.id === "new" ? "Add the variant" : editing ? "Save changes" : "Save the character"}</button></div>`;
+    ${detailsBoard({ name: spec.name || "", nameCls: "c3-name", nameLabel: vr ? "Variant name" : "Name", nameMax: vr ? 40 : 80, nameOff: !!vr, ...(vr ? { note: "A variant keeps the tags and description of its character." } : { tags: (editing ? editing.tags || [] : ["character"]).join(", "), about: editing?.description || "", extra: player.previewField(editing, { shot: true }) }),
+      buttons: `<button value="cancel" class="ghost" formnovalidate>Close</button><button value="save" data-save class="c3-save">${vr?.id === "new" ? "Add the variant" : editing ? "Save changes" : "Save to library"}</button>` })}`;
   modal(html(), async () => {
     if (!built) { toast("Wait a moment: the body is still being made."); return false; }
-    const name = ($(".c3-name", $("#modal-body")).value || "My character").trim().slice(0, 80);
+    const name = ($(".c3-name", $("#modal-body")).value || "My character").trim().slice(0, 80), d = detailsOf($("#modal-body"));
     spec.name = name;
     $(".c3-save", $("#modal-body")).disabled = true;
     let file = built;
@@ -90,11 +90,13 @@ async function c3Builder(opts = {}) {
     if (!im) { $(".c3-save", $("#modal-body"))?.removeAttribute("disabled"); return false; }
     const made = vr ? (vr.id === "new" ? (im.variants || []).find((v) => v.name.toLowerCase() === name.toLowerCase())?.id : vr.id) : "";
     await call("POST", "3d-characters/spec", { id: im.id, spec, ...(made ? { variant: made } : {}) });
-    toast(vr ? `The variant “${name}” of “${editing.name}” is saved` : `“${name}” saved to Catalog → Images`);
+    if (!vr) { await keepDetails("images", im, d, { edit: !!editing }); await preview.save(im.id); }
+    toast(vr ? `The variant “${name}” of “${editing.name}” is saved` : `“${name}” saved to the library's Images`);
     return true;
   }, { cls: "wide xwide", nodirty: true, onClose: () => { live = false; stage?.dispose(); refresh(true); } });
 
   const root = () => $("#modal-body");
+  wireTagEditors(root()); const preview = player.previewWire(root(), { x: editing, shot: () => player.previewShot(stage) });
   const fillUnits = () => { const sel = $(".c3-unit", root()), units = stage?.info.units || []; if (sel && units.length && sel.options.length !== units.length + 1) sel.innerHTML = `<option value="">Choose a face shape… (${units.length})</option>${units.map((u) => `<option value="${esc(u)}" ${u === face ? "selected" : ""}>${esc(u.slice(2).replace(/-([lr])$/, (m, s) => s === "l" ? " (screen left)" : " (screen right)").replace(/-/g, " "))}</option>`).join("")}`; };
   const note = (t) => { const n = $(".c3-note", root()); if (n) n.textContent = t; };
   const ask = async () => (await fetch("/api/3d-characters/build", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ spec }) })).json();
@@ -113,7 +115,7 @@ async function c3Builder(opts = {}) {
       c3oApply(stage, spec);   // (a slider may have moved while the body was being made)
       stage.seek(0); fillUnits();
       PS3D.orbit(host, view, () => { stage?.set(view); stage?.seek(0); });
-      note(`${stage.info.bones} bones · ${(r.bytes / 1e6).toFixed(1)} MB. It will be a picture in Catalog → Images.`);
+      note(`${stage.info.bones} bones · ${(r.bytes / 1e6).toFixed(1)} MB. It will be a picture in Library → Images.`);
     } catch (e) { note("The body couldn't be made: " + String(e.message || e).slice(0, 200)); }
     finally { busy = false; if (wantBuild && live) show(); }
   };
@@ -147,14 +149,14 @@ async function c3Builder(opts = {}) {
 function c3Page(main) {
   const mine = (S.images || []).filter((x) => x.character_spec);
   // (2026-12-19, owner) your characters as cards like the Catalog's: search, Sort, Contents
-  const card = (m) => `<div class="ws-card vr-card" data-id="${esc(m.id)}"><div class="vr-pic ws-pic" data-ct="preview"><img src="/${esc(m.url)}" alt="" loading="lazy"></div>
+  const card = (m) => `<div class="ws-card vr-card" data-id="${esc(m.id)}"><div class="vr-pic ws-pic" data-ct="preview"><img src="/${esc(m.preview_url || m.url)}" alt="" loading="lazy"></div>
       <b class="ws-name" data-tip="${esc(m.name)}">${esc(m.name)}</b>
       <div class="row ws-acts" style="gap:4px" data-ct="actions"><button type="button" class="ghost small c3-edit" data-id="${esc(m.id)}">✎ Edit</button></div>${ctWhen(m)}</div>`;
   const list = workshopCards("3d-characters", mine, { card, fields: [["preview", "Picture"], ["actions", "Edit button"]],
     empty: "Nothing yet: 🧍 Build a 3D character.", placeholder: "Search your 3D characters…" });
   main.innerHTML = `<div class="card"><div class="row between"><h2 style="margin:0">🧍 Pixel Studios 3D character maker</h2><button type="button" class="c3-new">🧍 Build a 3D character</button></div>
     <div class="muted" style="font-size:12px;margin-top:6px">Based on MakeHuman's body data (CC0).</div>
-    <div class="muted" style="margin-top:6px">Build a character from sliders (body, face, clothes and pieces), and put your saved 3D props on it as ornaments; it becomes a 3D model in Catalog → Images, played by the 3D player. Its skeleton and face shapes come with it, so a built character plays even without this add-on.</div></div>
+    <div class="muted" style="margin-top:6px">Build a character from sliders (body, face, clothes and pieces), and put your saved 3D props on it as ornaments; it becomes a 3D model in Library → Images, played by the 3D player. Its skeleton and face shapes come with it, so a built character plays even without this add-on.</div></div>
     <div class="card">${list.html}</div>`;
   list.wire();
   $(".c3-new", main).onclick = () => c3Builder();

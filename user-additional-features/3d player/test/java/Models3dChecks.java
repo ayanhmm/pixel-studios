@@ -63,11 +63,32 @@ final class Models3dChecks {
         JsonValue turned = ok("/api/3d-player/models", JsonValue.obj("id", im.str("id"), "name", "Renamed", "file", up2.str("file"), "poster", PNG,
                 "meta", JsonValue.obj("view", JsonValue.obj("turn", 35, "tilt", 20, "spin", 8), "aspect", 1.4)));
         check(turned.str("model").equals(up2.str("file")) && turned.get("model_meta").get("view").is(JsonValue.obj("turn", 35, "tilt", 20, "spin", 8)) && !turned.str("url").equals(im2.str("url")), turned);
+        preview(turned);
         look(turned.str("id"));
         eq(magic("/user-data/" + up2.str("file")), "glTF");
         Set<String> ids = Support.set(state().get("movements"), "id");
         check(ids.containsAll(Set.of("m3d-obj-spin", "m3d-obj-bob", "m3d-obj-pulse", "m3d-obj-shake")), ids.stream().filter(i -> i.startsWith("m3d")).sorted().toList());
         Characters3dChecks.characters(glb, im.str("id"), up2.str("file"), PNG);
+    }
+
+    /** (2026-12-26) a preview picture of its own, beside the poster: set, changed, taken off; only a real picture, only for a model. */
+    private static void preview(JsonValue model) {
+        String id = model.str("id"), at = "/api/3d-player/preview";
+        JsonValue first = ok(at, JsonValue.obj("id", id, "picture", PNG));
+        check(first.str("preview_url").contains("-preview-") && first.str("url").equals(model.str("url")), first);   // the poster scenes use stays
+        check(magicPng("/" + first.str("preview_url")), first);
+        JsonValue second = ok(at, JsonValue.obj("id", id, "picture", PNG));
+        check(!second.str("preview_url").equals(first.str("preview_url")), second);
+        Support.notServed("/" + first.str("preview_url"), "the earlier preview is still there");
+        for (String bad : List.of("nope", "data:image/png;base64,AAAA")) check(Support.status("POST", at, JsonValue.obj("id", id, "picture", bad)) == 400, bad);
+        check(Support.status("POST", at, JsonValue.obj("id", "img-nope", "picture", PNG)) == 404);
+        JsonValue off = ok(at, JsonValue.obj("id", id, "picture", ""));
+        check(off.str("url").equals(model.str("url")) && !off.toString().contains("-preview-"), off);
+        Support.notServed("/" + second.str("preview_url"), "the preview taken off is still there");
+    }
+
+    private static boolean magicPng(String path) {
+        return magic(path).endsWith("PNG");
     }
 
     /** (2026-12-10) agents look at a model from any angle: look.html is served, and look.mjs saves the picture (Chrome and node). */

@@ -1,51 +1,18 @@
-/* Blocky world (2026-12-25): the builder's cards and the props grid */
+/* Blocky world (2026-12-25): the props maker. (The world builder and the walk around: 3d player/page/worlds/worlds.css) */
 .bw-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; margin: 4px 0 8px; }
 .bw-card { text-align: left; padding: 8px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--text); font-weight: 400; }
 .bw-card b { font-size: 13px; font-weight: 600; }
 .bw-card:hover { border-color: var(--accent); filter: none; }
 .bw-card.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; background: var(--panel2); }
-.bw-sliders { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 18px; }
-.bw-sliders label { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0; font-size: 13px; }
 .bw-props { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
 .bw-prop { position: relative; display: grid; justify-items: center; gap: 4px; padding: 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); margin: 0; cursor: pointer; }
 .bw-prop:has(input:checked) { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; background: var(--panel2); }
 .bw-prop input { position: absolute; top: 8px; left: 8px; }
 .bw-prop canvas { width: 110px; height: 110px; }
 .bw-prop b { font-size: 12px; font-weight: 600; }
-.bw-sec { border: 1px solid var(--line); border-radius: 12px; padding: 6px 10px; margin: 6px 0; background: var(--panel); }
-.bw-sec > summary { cursor: pointer; font-size: 13px; padding: 4px 0; }
-.bw-sec[open] > summary { margin-bottom: 4px; }
-.bw-scatter { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px 14px; margin: 6px 0; }
-.bw-scatter label { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0; font-size: 13px; }
-.bw-scatter select { width: auto; }
 .bw-grp { padding: 4px 12px; }
-.bw-now { margin-left: 6px; }
 @media (max-width: 600px) { .bw-controls .p3-row { grid-template-columns: minmax(80px, 1fr) minmax(0, 2fr) 40px; } }
-/* 3D worlds: the walk-around window (world-viewer.js) */
-.bw3-stage { position: relative; }
-.bw3-cv { width: 100%; max-height: 62vh; aspect-ratio: 960 / 560; border-radius: 12px; background: var(--panel2); display: block; touch-action: none; cursor: grab; outline: none; }
-.bw3-cv:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
-.bw3-bar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin-top: 8px; }
-.bw3-bar label { margin: 0; display: flex; align-items: center; gap: 6px; font-size: 13px; }
-.bw3-bar select { width: auto; }
-.bw-model { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 8px 10px; margin: 6px 0; border: 1px solid var(--line); border-radius: 10px; background: var(--panel2); }
-.bw-model .bw-mname { flex: 1 1 100%; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.bw-model label { margin: 0; display: flex; align-items: center; gap: 6px; font-size: 12px; }
-.bw-model input[type=number] { width: 68px; }
-.bw-model select { width: auto; }
-.bw-model .bw-mdel { margin-left: auto; }
 
-/* the 3D walk-around: its own section below the builder (2026-12-26) */
-.bw-walksec { margin-top: 14px; }
-.bw-walksec.card { padding: 16px 18px; }
-.bw-walkh { margin: 0 0 4px; font-size: 16px; }
-.bw-walkhost:not(:empty) { margin-top: 10px; }
 
-/* the world builder (2026-12-26): three tabs of always-open groups; the picture stays in view while the choices flow */
-.bw-left { width: 340px; max-width: 100%; position: sticky; top: 8px; }
-.bw-right { flex: 1; min-width: min(320px, 100%); }
 .bw-grp { margin: 0 0 14px; }
-.bw-lab { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin: 8px 0 6px; }
-.bw-lab .bw-now { text-transform: none; letter-spacing: 0; color: var(--text); font-size: 13px; }
 .bw-pane { padding: 2px 2px 6px; }
-.bw-right .bw-sliders { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 18px; }
