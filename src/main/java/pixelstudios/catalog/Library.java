@@ -50,6 +50,7 @@ public final class Library {
         o.put(Keys.URL, "user-data/" + Util.str(a, Keys.FILE));
         o.put(Keys.KIND, !Util.str(a, Keys.LOTTIE).isEmpty() ? "lottie" : Util.str(a, Keys.FILE).toLowerCase(Locale.ROOT).endsWith(".svg") ? "svg" : "picture");   // an animation (its picture is its still), drawn in code, or a picture
         if (!Util.str(a, Keys.LOTTIE).isEmpty()) o.put(CatalogKeys.LOTTIE_URL, "user-data/" + Util.str(a, Keys.LOTTIE));
+        if (!Util.str(a, Keys.PREVIEW).isEmpty()) o.put(CatalogKeys.PREVIEW_URL, "user-data/" + Util.str(a, Keys.PREVIEW));   // (2026-12-26) a 3D model's card shows this picture instead of its poster
         if (!o.containsKey(Keys.TAGS)) o.put(Keys.TAGS, List.of());
         if (!Variants.list(a).isEmpty()) o.put(Keys.VARIANTS, Variants.out(a));   // (2026-12-03) its other versions, each with its url
         var warnings = ImageWarnings.of(a);   // (2026-12-18) e.g. a rigged picture with no eyes: shown on its card, its ✎ Edit and the videos that use it

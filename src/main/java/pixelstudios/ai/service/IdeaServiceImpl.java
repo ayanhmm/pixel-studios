@@ -5,6 +5,7 @@ import pixelstudios.util.Keys;
 import pixelstudios.ai.Ideas;
 import pixelstudios.ai.api.IdeaService;
 import pixelstudios.catalog.Images;
+import pixelstudios.catalog.MediaDetails;
 import pixelstudios.http.Internal;
 import pixelstudios.http.Response;
 import pixelstudios.store.Bin;
@@ -40,6 +41,11 @@ public final class IdeaServiceImpl implements IdeaService {
             String pid = Util.str(body, Keys.PROJECT_ID);
             if (!pid.isEmpty() && !Store.PROJECTS.containsKey(pid)) return Response.err(400, "Unknown project_id");
             idea.put(Keys.PROJECT_ID, pid);
+        }
+        if (body.containsKey(Keys.TAGS)) {   // (2026-12-26, owner) an idea has tags too
+            List<Object> tags = MediaDetails.tags(body.get(Keys.TAGS));
+            if (tags == null) return Response.err(400, MediaDetails.TAGS_ERROR);
+            idea.put(Keys.TAGS, tags);
         }
         if (body.containsKey(Keys.TITLE)) idea.put(Keys.TITLE, Util.str(body, Keys.TITLE).strip());
         if (body.containsKey(Keys.HTML)) {   // formatted notes (fonts, sizes, colours…); the page filters it when shown

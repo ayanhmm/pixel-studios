@@ -53,13 +53,14 @@ public final class Ideas {
     }
     static final int PREVIEW = 280;
 
-    /** Ids of ideas whose title, notes or picture captions contain q (any case). */
+    /** Ids of ideas whose title, notes, tags or picture captions contain q (any case). */
     public static List<Object> find(String q) {
         String needle = q.toLowerCase(java.util.Locale.ROOT).strip();
         List<Object> ids = new ArrayList<>();
         for (Object o : list()) {
             Map<String, Object> i = Util.map(o);
             StringBuilder hay = new StringBuilder(Util.str(i, Keys.TITLE)).append(' ').append(Util.str(i, Keys.TEXT));
+            for (Object tag : Util.list(i.get(Keys.TAGS))) hay.append(' ').append(tag);
             for (Map<String, Object> img : Util.maps(i.get(Keys.IMAGES))) hay.append(' ').append(Util.str(img, Keys.CAPTION));
             if (needle.isEmpty() || hay.toString().toLowerCase(java.util.Locale.ROOT).contains(needle)) ids.add(i.get(Keys.ID));
         }
