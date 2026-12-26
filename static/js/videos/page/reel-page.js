@@ -164,6 +164,7 @@ function reelTimelineTools(v) {
       ${scriptOnly ? "" : `<button class="ghost small icon-only" id="back-to-script" data-tip="Back to script only (nothing is deleted)" aria-label="Back to script only">📝</button>`}
       ${phaseBadge(r)}
       <button type="button" class="ghost small re-warn" id="re-warn" aria-label="Warnings about this video">⚠ <span class="rw-n">0</span></button>
+      ${scriptOnly ? "" : `<button type="button" class="ghost small" id="re-overview" data-tip="Four small pictures of every scene, together">Overview</button>`}${!scriptOnly && r.final ? `<button type="button" class="ghost small" id="re-report" data-tip="The finished video measured (loudness, silent gaps, frozen picture) and what it was made with">Report</button>` : ""}
       ${scriptOnly ? `<button type="button" id="start-making">Start making clips</button>`
         : `<button type="button" id="build" ${ready ? "" : "disabled"} data-tip="Join the ready scenes, in the board's order, with their voices, music, crop and watermarks, into the finished video${r.final ? " (again)" : ""}. It joins the build queue: one video is built at a time, and you can keep working meanwhile">🎬 Compile</button>`}</span>`;
 }

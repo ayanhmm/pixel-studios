@@ -1,0 +1,30 @@
+/* The overview sheet (osh-) and the report of a finished video (vr-), 2026-12-26 */
+.osh-sheet { display: grid; gap: 14px; margin-top: 14px; }
+.osh-row { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 14px; align-items: start; }
+.osh-go { display: grid; gap: 2px; justify-items: start; text-align: left; padding: 8px 10px; background: none; border: 1px solid transparent; border-radius: var(--round-card); color: var(--text); font-weight: 400; font-size: var(--size-small); min-width: 0; }
+.osh-go:hover { border-color: var(--line); background: var(--panel2); filter: none; }
+.osh-go b { font-size: var(--size-title); }
+.osh-name { overflow-wrap: anywhere; }
+.osh-note { color: var(--warn); }
+.osh-frames { display: grid; grid-template-columns: repeat(var(--of, 4), minmax(0, 130px)); gap: 8px; }
+.osh-sheet.wide .osh-frames { grid-template-columns: repeat(var(--of, 4), minmax(0, 1fr)); }
+.osh-frames figure { margin: 0; }
+.osh-frames canvas { display: block; width: 100%; height: auto; border-radius: var(--round-box); }
+.osh-frames figcaption { font-size: var(--size-tiny); color: var(--muted); margin-top: 3px; }
+.osh-wait { grid-column: 1 / -1; font-size: var(--size-small); padding: 8px 0; }
+.osh-foot { justify-content: flex-end; gap: 8px; margin-top: 18px; }
+.vr-sum { margin: 6px 0 4px; }
+.vr-old { margin-bottom: 8px; }
+.vr-body .re-h { margin: 18px 0 6px; }
+.vr-rows { display: grid; }
+.vr-row { display: grid; grid-template-columns: 22px 170px minmax(0, 1fr); gap: 10px; align-items: baseline; padding: 9px 0; border-top: 1px solid var(--line); font-size: var(--size-note); }
+.vr-row:first-child { border-top: 0; }
+.vr-mark { color: var(--ok); font-weight: 700; text-align: center; }
+.vr-row.bad .vr-mark { color: var(--warn); }
+.vr-row ul { margin: 0; padding-left: 16px; }
+.vr-go { padding: 0; border: 0; background: none; color: var(--accent); font: inherit; text-decoration: underline; }
+.vr-used { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 8px 14px; margin: 0; font-size: var(--size-note); }
+.vr-used dt { font-weight: 600; }
+.vr-used dd { margin: 0; overflow-wrap: anywhere; }
+.vr-note { font-size: var(--size-small); margin-top: 14px; }
+@media (max-width: 600px) { .osh-row, .vr-used { grid-template-columns: minmax(0, 1fr); } .osh-row { gap: 6px; } .vr-row { grid-template-columns: 22px minmax(0, 1fr); } .vr-row > span:last-child { grid-column: 2; } .vr-used { gap: 2px; } .vr-used dd { margin-bottom: 8px; } }
