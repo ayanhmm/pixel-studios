@@ -3,7 +3,7 @@
 // all as loud as each other, and one is chosen. Nothing changes until then. use(id): called with the one chosen ("off": none).
 async function equaliserSuggest({ video = "", audio = "", use }) {
   modal(`<h2>Which equaliser suits these voices?</h2><div class="es-body"><div class="muted" role="status">Listening to the voices and trying each equaliser…</div></div>`, () => true, { cls: "wide" });
-  const body = $("#modal-body .es-body"), d = await call("POST", "voice-studio/eq/suggest", video ? { video } : { audio }).catch(() => null); if (!body?.isConnected) return;
+  const body = $("#modal-body .es-body"), d = await askStudio("voice-studio/eq/suggest", video ? { video } : { audio }).catch(() => null); if (!body?.isConnected) return;
   if (!d) { body.innerHTML = `<div class="muted">They couldn't be compared.</div><div class="row es-foot"><button value="cancel" class="ghost" formnovalidate>Close</button></div>`; return; }
   const top = Math.max(d.off, ...d.tried.map((t) => t.off), 1), list = [{ id: "off", name: "As it is", off: d.off, url: d.before }, ...d.tried], width = (off) => Math.round((1 - off / (top * 1.15)) * 100);
   body.innerHTML = `<p class="es-say"><b>${d.suggested === "off" ? "No equaliser suggested" : esc(d.name)}</b> ${esc(d.about)}</p>

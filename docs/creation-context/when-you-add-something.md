@@ -65,6 +65,15 @@ Many parts of the studio now lean on each other. This page says, for each kind o
 | A script or style file of the studio | `static/index.html`, in the order it is needed; also `3d player/page/look.html` and the node tests, when a script they load on its own uses it; **no style sheet writes a rule for `[hidden]`** |
 | A setting | Site Settings, its default, import and export of settings, the guide |
 
+## A request to the server from the page
+| It | Use |
+|---|---|
+| changes something | `call("POST", …)`: it draws the page again |
+| only reads | `call("GET", …)`: draws nothing |
+| only asks, but needs a POST (a suggestion, a check before an import) | `askStudio(path, body)`: draws nothing |
+
+**Never send `call("POST", …)` from code that runs while the page is drawn** (a `wire…`, `mount…` or draw function): the page is drawn, it asks, the page is drawn again, for ever. If something must be asked while drawing, use `askStudio` and keep the answer. A page check opens every page and fails if one does it.
+
 ## Something on the server
 | Adding | Update |
 |---|---|

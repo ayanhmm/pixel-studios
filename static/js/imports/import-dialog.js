@@ -127,7 +127,7 @@ function importVideo(r) {
       $(".imp-mode", root)?.addEventListener("change", (e) => { IMP.mode = e.target.value; IMP.text = $(".imp-json", root).value; IMP.check = null; draw(); });
       $(".imp-extra", root)?.addEventListener("change", (e) => { IMP.extra = e.target.checked; unchecked(); });
     },
-    check: (doc) => call("POST", `reels/${r.id}/import`, { doc, apply: false, mode: IMP.mode, remove_extra: IMP.extra }),
+    check: (doc) => askStudio(`reels/${r.id}/import`, { doc, apply: false, mode: IMP.mode, remove_extra: IMP.extra }),
     apply: async (doc, choices) => {
       const before = await call("GET", `reels/${r.id}/export`);
       let res = null;
@@ -145,7 +145,7 @@ function importNewVideo(p) {
     tabs: [["setup", "Set it up"], ["paste", "Paste JSON"], ["file", "JSON file"], ["video", "Another video"], ["format", "Format"]],
     others: () => S.reels, videoHint: "A copy of its setup, images and scenes, as a new video here.",
     placeholder: '{"title": "…", "setup": {…}, "images": […], "scenes": [{"narration": "…"}]}',
-    check: (doc) => call("POST", "reels/import", { project_id: p.id, doc, apply: false }),
+    check: (doc) => askStudio("reels/import", { project_id: p.id, doc, apply: false }),
     apply: async (doc, choices) => {
       const d = await call("POST", "reels/import", { project_id: p.id, doc, apply: true, choices });
       const left = d.issues || [];
@@ -159,7 +159,7 @@ function importProject() {
   jsonImportDialog({ state: PIMP, kind: "project", makes: true, title: "New project from JSON", setup: () => editProject(null),
     tabs: [["setup", "Set it up"], ["paste", "Paste JSON"], ["file", "JSON file"], ["format", "Format"]],
     placeholder: '{"project": {"name": "…", "site": "Kling"}, "images": […], "videos": [{"title": "…", "scenes": […]}]}',
-    check: (doc) => call("POST", "projects/import", { doc, apply: false }),
+    check: (doc) => askStudio("projects/import", { doc, apply: false }),
     apply: async (doc, choices) => {
       const d = await call("POST", "projects/import", { doc, apply: true, choices });
       const left = (d.issues || []).filter((x) => String(x.id).includes("apply")), n = (d.summary?.video_ids || []).length;

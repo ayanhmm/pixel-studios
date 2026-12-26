@@ -1,5 +1,11 @@
 # Status
 
+## 2026-12-26 (late night): the Sound part no longer redraws the page for ever; Backgrounds has side tabs
+- Fixed: in a scene's Template editor, opening **Sound** drew the whole page again about 26 times a second (104 times in 4 seconds, measured) until another part was opened. Cause and rule in [history.md](history.md) and [when-you-add-something.md](when-you-add-something.md).
+- Built: the template editor's **Backgrounds** part has its tabs down the side and a box for the picked one, on a template's page and in a scene.
+- Checked on a scratch copy: every page, every Workshop tool, every tab of a project and a video, and every part and tab of the template editor were left alone and watched (127 places): none draws itself again. The new layout was looked at in a wide, a medium and a phone-width window. Not checked: Safari.
+- Only page files changed: reload the page to get it, no restart.
+
 ## 2026-12-26 (night): text on 3D things, and 3D words
 
 Built: **Add text** in the pictures list of every 3D maker (and Auto-pilot's `words`); the add-on **3D words** (five fonts), **Write 3D words** in both World makers and the 3D scene maker, the Words tab of Edit, `make_3d_words`.

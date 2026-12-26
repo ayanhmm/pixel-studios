@@ -40,6 +40,7 @@ import scenes3dThings from "./scenes-3d-things.js";
 import picturesOn from "./pictures-on.js";
 import words3d from "./words-3d.js";
 import lookingOver from "./looking-over.js";
+import settledPage from "./settled-page.js";
 import { wait } from "./helpers.js";
 
 export async function run() {
@@ -49,7 +50,7 @@ export async function run() {
     catch (e) { results.push({ name, ok: false, got: String(e && e.stack || e) }); }
   };
   for (let i = 0; i < 100 && !(S.templates && document.querySelector("[data-nav]")); i++) await wait(100);   // the studio's state is in
-  for (const area of [page_basics, scene_drawing, film_editor, page_fixes, review_fixes, autopilot, threeD, rigNames, svgMovements, smooth, catalogCards, warnings, lipSync, drawingMouths, batchFixes, platformFixes, platformFixes2, platformFixes3, platformFixes4, platformFixes5, platformFixes6, platformFixes7, memberMoments, movementSuits, studioPacks, helpAndStaging, developerTools, editorsInDepth, tabSymbols, workshop, blockyMakers, detailsAndWorlds, makerLooks, editAndSettings, scenes3d, scenes3dThings, picturesOn, words3d, lookingOver]) await area(check);
+  for (const area of [page_basics, scene_drawing, film_editor, page_fixes, review_fixes, autopilot, threeD, rigNames, svgMovements, smooth, catalogCards, warnings, lipSync, drawingMouths, batchFixes, platformFixes, platformFixes2, platformFixes3, platformFixes4, platformFixes5, platformFixes6, platformFixes7, memberMoments, movementSuits, studioPacks, helpAndStaging, developerTools, editorsInDepth, tabSymbols, workshop, blockyMakers, detailsAndWorlds, makerLooks, editAndSettings, scenes3d, scenes3dThings, picturesOn, words3d, lookingOver, settledPage]) await area(check);
 
   const out = document.createElement("pre");
   out.id = "selftest-out";

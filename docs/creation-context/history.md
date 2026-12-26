@@ -1020,3 +1020,13 @@ The owner asked for characters inside the town with camera cuts, after a plan wa
 - **Word cues jumped at the cut** when a 3D scene carried on (*Same as the scene before*): it ran on from the seconds already played but looked its words up among the new scene's own, counted from zero. It now gets the words of every scene it plays through, on its own clock (`bgRunWords`, `runWords`); talking mouths are right there too. The scenes after are included as well, so a cue on a later word is known from the start and nobody moves early.
 - **A cover's still showed a 3D scene's first picture**, whatever moment was picked: nothing started the 3D player in the still. The core now asks it for one held moment (`still3d`), for 3D characters too. A cover drawn earlier stays as it is until it is opened and used again.
 - **An animal's smile** raised only the corners of a mouth that already hung low, so it read as a frown: its corners start higher.
+
+## 2026-12-26: The page that drew itself for ever, and Backgrounds' side tabs
+
+The owner: "when we click on the sound left tab, the entire page starts glitching … this is not new, find the root cause and make sure that doesnt happen anywhere else".
+
+- **What happened.** `call()` (core/dom.js) draws the page again after every request, because it was written for requests that change something. The Sound part asks `POST /api/audio/suggest` each time it is drawn, through `call()`. Since 2026-12-19 the editor sits in the page itself, not in a pop-up, so: page drawn, editor drawn, asked, page drawn, and so on. In a pop-up the page behind it was drawn, which nobody saw, so the fault was older than its look.
+- **The fix is in the core, not only in Sound.** `sendToStudio()` sends; `call()` is that plus a new drawing, and not for a GET; `askStudio(path, body)` is for a POST that only asks. Suggested sounds, the equaliser suggestion, a tag's id and the check before an import use it. Sound also keeps the answer to its last question, even when the page was drawn again before it came.
+- **Looked for elsewhere** by reading every `call(` and by watching 127 places left alone. The tags' ids (`url-state.js`) were asked while drawing too; they stopped by themselves after one extra drawing.
+- **Page checks** (`selftest/settled-page.js`): opening any page may not send a changing request, and Sound asks once.
+- **Backgrounds** has six tabs, too many for a row in that width. They now stand down the side like Blocks and Staging (`sided` in grid.js), in rows above the box in a narrow window. The other parts have three or four and keep their row.

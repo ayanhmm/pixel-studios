@@ -90,6 +90,7 @@ Read this before you suggest or design something. Left: what was tried or offere
 - **Tidying a page after it is drawn must happen before the screen is painted** (2026-12-26): in a MutationObserver's callback, not in a timer after it. A timer shows the untidied page for a moment at every redraw. Measure it frame by frame.
 - **No styles on a bare tag such as `aside`** (2026-12-26): every later one inherits them; the left menu's style covered the workflow board. Name the thing.
 - **What can't be changed says so where you try to change it**, with the way out as a button (2026-12-26).
+- **A helper that sends and also redraws** (2026-12-26): used from code that runs while drawing, it never ends, and the page flickers. Keep "send" and "draw again" apart, redraw only after a change, and have a check that leaves each page alone and counts how often it is drawn.
 
 ## What he said was good
 The opening symbols and the choice of looks; Connections' cards; tags as a dropdown; the Staging and film editor drop-down menus; "the left menu and the top menu … look kind of really good" (2026-12-17). When in doubt, start from those.

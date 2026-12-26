@@ -103,7 +103,17 @@ document.addEventListener("click", (e) => {
 // (2026-12-24) Developer tools → Copy page state sets this while it is on, to keep the last few requests (method, address, status);
 // null otherwise, so call() does nothing more than before
 let callWatch = null;
+// RULE (2026-12-26, owner: "the entire page starts glitching" on the template editor's Sound part): call() draws the page again, because it
+// changed something. So code that runs while the page is being DRAWN (a wire…, mount… or draw function) must never use call() with a POST:
+// drawn -> asked -> drawn again -> asked again, for ever (104 times in 4 seconds). A request that only asks something uses askStudio(), which draws nothing.
 async function call(method, path, body, extraHeaders = {}) {
+  const data = await sendToStudio(method, path, body, extraHeaders);
+  if (method !== "GET") await refresh(true);   // (reading changes nothing, so there is nothing new to draw)
+  return data;
+}
+/** A POST that only asks (nothing in the studio changes): its answer, without drawing the page again. Errors are shown as call() shows them. */
+const askStudio = (path, body) => sendToStudio("POST", path, body);
+async function sendToStudio(method, path, body, extraHeaders = {}) {
   const opts = { method, headers: { ...extraHeaders } };
   if (body instanceof Blob) opts.body = body;
   else if (body !== undefined) { opts.body = JSON.stringify(body); opts.headers["Content-Type"] = "application/json"; }
@@ -122,7 +132,6 @@ async function call(method, path, body, extraHeaders = {}) {
   callWatch?.(method, path, res.status);
   if (declined) throw new Error(data.error);   // they said no: no error pop-up on top of that
   if (!res.ok) { showError(data.error || `Something went wrong (error ${res.status}).`, { method, path, status: res.status, answer: raw }); throw new Error(data.error); }
-  await refresh(true);
   return data;
 }
 

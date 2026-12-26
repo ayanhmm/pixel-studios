@@ -25,7 +25,7 @@ const tagFromId = (x) => { const m = S.tag_ids || {}; return Object.keys(m).find
 function tagIdsAsk(names) {
   const need = names.filter((t) => !tagIdOf(t) && !TAGIDS.asking.has(t)); if (!need.length) return;
   need.forEach((t) => TAGIDS.asking.add(t));
-  call("POST", "tag-ids", { names: need }).then((r) => { S.tag_ids = { ...(S.tag_ids || {}), ...(r.ids || {}) }; urlStateSync(); })
+  ask("tag-ids", { names: need }).then((r) => { S.tag_ids = { ...(S.tag_ids || {}), ...(r.ids || {}) }; urlStateSync(); })
     .catch(() => {}).finally(() => need.forEach((t) => TAGIDS.asking.delete(t)));
 }
 const urlTags = (ts) => { tagIdsAsk(ts); return ts.map((t) => tagIdOf(t) || t); };

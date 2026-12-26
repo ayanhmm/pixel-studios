@@ -87,11 +87,15 @@ function sfxPanel(ed, needs) {
     ${ed.mode === "scene" && !ro && (ed.spoken || []).length ? `<div class="sfx-sug"><div class="sfx-sug-head">Suggested sounds ${help("Sound effects whose trigger words this scene says (in English or Hindi), at the word, when the timing model has timed its voice. Nothing is added until you press ＋ Add. Each effect's trigger words are in Catalog → Audios → ✎ Edit.")}</div><div class="sfx-sug-list muted">Looking at its words…</div></div>` : ""}</div>`;
 }
 // (2026-12-11, owner) Suggested sounds: the effects this scene's spoken words name, offered at the word; added only on a click.
+const SFX_ASKED = { key: "", answer: null };   // the last question and its answer
 async function sfxSuggest(box, ed, changed) {
   const list = $(".sfx-sug-list", box);
   if (!list) return;
   let failed = "";
-  const d = await call("POST", "audio/suggest", { words: ed.spoken, sfx: ed.st.sfx || [] }).catch((e) => { failed = String(e?.message || e || "the request failed"); return null; });
+  const question = { words: ed.spoken, sfx: ed.st.sfx || [] }, key = JSON.stringify([question, (S.audio || []).map((a) => [a.id, a.name, a.triggers, a.hidden])]);
+  // (2026-12-26) this runs each time the part is drawn, so it only asks (askStudio, never call), and the answer to the same question is kept
+  const d = SFX_ASKED.key === key ? SFX_ASKED.answer : await askStudio("audio/suggest", question).catch((e) => { failed = String(e?.message || e || "the request failed"); return null; });
+  if (!failed) { SFX_ASKED.key = key; SFX_ASKED.answer = d; }
   if (!list.isConnected) return;
   if (failed) { list.classList.add("muted"); list.textContent = `Couldn't look for suggested sounds: ${failed}`; list.onclick = null; return; }
   const xs = d?.suggestions || [], full = (ed.st.sfx || []).length >= 12;
