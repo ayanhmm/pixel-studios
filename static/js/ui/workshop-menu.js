@@ -58,7 +58,7 @@ const WORKSHOP = [
       { name: "3D words", addon: "3d-words", run: () => ADDONS["3d-words"].build() },
       { name: "Movements", addon: "movement-maker", button: "Make a movement", run: () => m3dHost().makeMovement({ mode: "make" }) },
     ] },
-    { id: "blocky-world", name: "Blocky art", pic: "blocky", or: "blocky-characters", say: "Blocky people, animals, lands and things, in a blocky-world style of our own.", tabs: [
+    { id: "blocky-world", name: "Blocky art", pic: "blocky", or: "blocky-characters", say: "Blocky people, toy-style people, animals, lands and things, in styles of our own.", tabs: [
       { name: "Characters", addon: "blocky-characters", run: () => ADDONS["blocky-characters"].build() },
       { name: "Worlds", addon: "blocky-world", button: "Build a blocky world" },
       { name: "Walk around", addon: "blocky-world", holds: ".wd-walkdesk", run: () => ADDONS["blocky-world"].walkDesk() },

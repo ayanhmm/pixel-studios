@@ -27,8 +27,8 @@ export default async function (check) {
 
   await check("the blocky catalog lists the same camera flights, character kinds, looks, colours and body places as the page", () => {
     if (typeof WD_FLIGHTS === "undefined" || typeof bkSpots === "undefined") return true;   // (the character maker isn't here)
-    const types = Object.fromEntries(BK_TYPES.map(([t, n]) => [t, { name: n, looks: bkLooksOf(t).map((l) => [l.id, l.name]), colours: BK_FIELDS[t].map(([k, n2]) => [k, n2]), spots: bkSpots({ type: t, slim: false }).map((s) => [s.id, s.label, !!s.over]) }]));
-    const file = Object.fromEntries(Object.entries(catalog.characters.types).map(([t, v]) => [t, { name: v.name, looks: v.looks.map((l) => [l.id, l.name]), colours: v.colours.map((c) => [c.key, c.label]), spots: v.spots.map((s) => [s.id, s.label, s.over]) }]));
+    const types = Object.fromEntries(BK_TYPES.map(([t, n]) => [t, { name: n, looks: bkLooksOf(t).map((l) => [l.id, l.name]), colours: BK_FIELDS[t].map(([k, n2]) => [k, n2]), spots: bkSpots({ type: t, slim: false }).map((s) => [s.id, s.label, !!s.over]), choices: t === "toy" ? { hairStyle: TY_HAIR, ...TY_LISTS } : null }]));
+    const file = Object.fromEntries(Object.entries(catalog.characters.types).map(([t, v]) => [t, { name: v.name, looks: v.looks.map((l) => [l.id, l.name]), colours: v.colours.map((c) => [c.key, c.label]), spots: v.spots.map((s) => [s.id, s.label, s.over]), choices: v.choices ? Object.fromEntries(Object.entries(v.choices).map(([k, list]) => [k, list.map((x) => [x.id, x.name])])) : null }]));
     const off = [];
     if (show(catalog.flights) !== show(WD_FLIGHTS)) off.push("flights");
     for (const t of new Set([...Object.keys(types), ...Object.keys(file)])) if (show(types[t]) !== show(file[t])) off.push(t);

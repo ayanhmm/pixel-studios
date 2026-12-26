@@ -6,7 +6,7 @@
 
 const BK_DECAL_MAX = 8, BK_DECAL_PX = 96, BK_DECAL_SKIN = 256, BK_WORDS_SKIN = 1024;   // (words need more: a chest is an eighth of the skin wide)
 
-/** Where a picture can go on a body of this kind: [{id: "body.front", label, base: [x, y, w, h], over: [x, y, w, h] | null}] (skin units; over = the outer layer, a person's only). */
+/** Where a picture can go on a body of this kind: [{id: "body.front", label, base: [x, y, w, h], over: [x, y, w, h] | null}] (skin units; over = the outer layer, a pixel person's only). */
 function bkSpots(spec) {
   const type = spec.type || "person", out = [];
   const add = (part, face, label, o0, o1, w, h, d) => { out.push({ id: `${part}.${face}`, label, base: bkRects(o0[0], o0[1], w, h, d)[face], over: o1 ? bkRects(o1[0], o1[1], w, h, d)[face] : null }); };
@@ -16,6 +16,14 @@ function bkSpots(spec) {
       body: [["front", "Chest"], ["back", "Back"], ["right", "Right side of the body"], ["left", "Left side of the body"]],
       armR: side("armR", "Right arm", "right"), armL: side("armL", "Left arm", "left"), legR: side("legR", "Right leg", "right"), legL: side("legL", "Left leg", "left") };
     for (const [part, list] of Object.entries(faces)) { const [o0, o1, w, h, d] = P[part]; for (const [face, label] of list) add(part, face, label, o0, o1, w, h, d); }
+  } else if (type === "toy") {
+    const names = { head: "head", body: "body", armR: "Right arm", armL: "Left arm", legR: "Right leg", legL: "Left leg" };
+    for (const [part, who] of Object.entries(names)) for (const face of part === "head" ? ["front", "back", "right", "left", "top"] : ["front", "back", "right", "left"]) {
+      const label = part === "head" ? { front: "Face", back: "Back of the head", right: "Right side of the head", left: "Left side of the head", top: "Top of the head" }[face]
+        : part === "body" ? { front: "Chest", back: "Back", right: "Right side of the body", left: "Left side of the body" }[face]
+        : `${who}, ${face === "front" || face === "back" ? face : (face === "right") === part.endsWith("R") ? "outside" : "inside"}`;
+      out.push({ id: `${part}.${face}`, label, base: tyRects(part)[face], over: null });
+    }
   } else if (type === "animal") {
     const U = BK_ANIMAL_UV;
     for (const [face, label] of [["front", "Face"], ["back", "Back of the head"], ["right", "Right side of the head"], ["left", "Left side of the head"], ["top", "Top of the head"]]) add("head", face, label, U.head, null, U.head[2], U.head[3], U.head[4]);

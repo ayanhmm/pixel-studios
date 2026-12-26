@@ -1,5 +1,10 @@
 # Status
 
+## 2026-12-26 (last): toy-style characters
+- Built: the blocky character maker has two tabs, **Pixel style** (as before) and **Toy style**: smooth, rounded people with 10 looks, 9 faces, 9 kinds of hair, 8 hats, 9 shirts, 4 trousers, a backpack or cape, and clothing pictures of your own. Auto-pilot and MCP make them with `make_blocky_character`, kind `toy`.
+- Checked on a scratch copy: every choice looked at, seven movements, the face shapes, saving and ✎ Edit, a 3D scene with both styles. Not checked: Safari, a chat where a real model picks the kind itself.
+- New script files and new tool inputs: restart the studio after taking this change.
+
 ## 2026-12-26 (late night): the Sound part no longer redraws the page for ever; Backgrounds has side tabs
 - Fixed: in a scene's Template editor, opening **Sound** drew the whole page again about 26 times a second (104 times in 4 seconds, measured) until another part was opened. Cause and rule in [history.md](history.md) and [when-you-add-something.md](when-you-add-something.md).
 - Built: the template editor's **Backgrounds** part has its tabs down the side and a box for the picked one, on a template's page and in a scene.

@@ -36,6 +36,7 @@ Run by opening the page with `?selftest=1` (test group `page_checks`). `index.js
 - `scenes-3d.js`: 3D scenes: old scenes unchanged, the seam, cues, walking, one moment one picture, the scripts a render gets, the desk (2026-12-26).
 - `scenes-3d-things.js`: 3D scenes: things held, given and dropped, fitting to a voice, shots that may look wrong (2026-12-26).
 - `pictures-on.js`: 2D pictures on 3D things and lands: placed, written into the model, taken off (2026-12-26).
+- `toy-characters.js`: the toy style of the blocky character maker: its two tabs, every choice builds, the skeleton and the face, clothes pictures, what is kept for ✎ Edit (2026-12-26).
 - `settled-page.js`: a drawn page stays still (no request that draws it again), and the Backgrounds part's side tabs (2026-12-26).
 - `looking-over.js`: the overview sheet and the report of a finished video (2026-12-26).
 - `edit-and-settings.js`: the Library's Edit pop-up for a picture, a sound and a video; every page of Site Settings, its pictures of choices and its search; the character makers' side menus; the Workshop's Walk around tabs.

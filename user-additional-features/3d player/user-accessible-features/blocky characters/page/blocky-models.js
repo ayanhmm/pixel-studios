@@ -11,7 +11,7 @@
 //   face {bone, z: the front plane, eyes: [[x0, x1], [x0, x1]], eyeTop, mouth: [x0, x1], mouthTop, mouthZ, sample: [x, y] the skin pixel under the left eye's outer pixel; the lids take the mean of it, its neighbour and the same two under the other eye}
 // Plain script. Names start with bk.
 
-const BK_TYPES = [["person", "Person"], ["animal", "Four-legged animal"], ["stalker", "Stalker"]];
+const BK_TYPES = [["person", "Person"], ["animal", "Four-legged animal"], ["stalker", "Stalker"], ["toy", "Toy-style person"]];   // (toy: smooth and rounded, built by toy-body.js)
 const BK_SIDES = ["top", "bottom", "right", "front", "left", "back"];
 
 function bkPersonModel(spec) {

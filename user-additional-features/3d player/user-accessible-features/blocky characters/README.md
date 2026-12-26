@@ -4,6 +4,19 @@ Builds **blocky-world style characters of our own design** and gives them to the
 
 **No third-party code, nothing downloaded, no Python, no server part.** Everything runs in the page; the .glb is written by `page/blocky-glb.js`; three.js (MIT) is the 3D player's.
 
+## Two styles (2026-12-26)
+
+Tabs along the top of the maker: **Pixel style** (person, animal, stalker, above) and **Toy style** (type `toy`): a smooth person with rounded edges, a barrel-shaped head, a drawn face, 3D hair and hats, and painted clothes. Same skeleton names and heights as the pixel person, so the same movements, scenes and renders work. Switching style loses nothing until the window is closed.
+
+- `page/toy-shapes.js`: the smooth shapes (rounded columns, spikes, balls), with their light directions and bone weights.
+- `page/toy-body.js`: the bones, the whole figure (`tyFigure`), the .glb (`tyBuild`) and the small pictures of the choices (`tyPicture`, drawn flat, no WebGL).
+- `page/toy-face.js`: the faces, as flat shapes on the front of the head; each moves to its six face shapes (`mouthOpen, blink, smile, angry, surprised, worried`). A new face is one entry in `TY_FACES` and one in the parts list.
+- `page/toy-wear.js`: hair, hats and what is on the back.
+- `page/toy-skin.js`: the 1024×1024 picture round the body, the painted shirts and trousers, and clothes of your own (`TY_WEAR`: the usual 585×559 layout; `tyWearSheet` makes the empty sheet).
+- `page/toy-looks.js`: the ten looks and the maker's panels.
+
+A new look, face, hat or shirt also goes into `../blocky world/catalog/blocky-catalog.json` (`characters.types.toy`), which Auto-pilot and MCP read; a page check compares the two. Researched, nothing copied or downloaded: two MIT-licensed skills on GitHub for such figures (body proportions only) and the published clothing layout. Not Roblox's models, faces, clothes or logo, and the add-on's own text on the page doesn't use that name.
+
 ## Licences and the open-licence commitment
 
 - The bodies, skins and looks are **our own** (made from boxes and colours in code), free to share with the studio. They are **not** Mojang's models, textures or skins, and the add-on's name and text don't use Mojang's name. The usage guidelines of that game are permissions Mojang can withdraw, so nothing of theirs is kept or shipped.

@@ -11,3 +11,10 @@
 .bk-col input { width: 36px; height: 26px; padding: 0; border: 1px solid var(--line); border-radius: var(--round-control); background: none; }
 .bk-view { position: relative; border-radius: var(--round-card); background: var(--panel2); overflow: hidden; }
 /* pictures on the body (blocky-decals.js) */
+/* the two styles, and a toy character's choices as pictures (2026-12-26) */
+.bk-stylebar { margin: 4px 0 10px; }
+.bk-pics { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
+.bk-pics .bk-card { padding: 6px; text-align: center; justify-items: center; }
+.bk-pics img { width: 84px; height: 84px; object-fit: contain; }
+.bk-pics.is-tall img { height: 124px; }
+.bk-own { margin-top: 12px; }
