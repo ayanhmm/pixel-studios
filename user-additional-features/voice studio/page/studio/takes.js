@@ -35,12 +35,12 @@ function vsTakes(root) {
   const ps = VS.st.pieces, box = $(".vs-takes", root);
   if (!box) return;
   const total = ps.reduce((t, p) => t + Math.max(0, (p.to > 0 ? p.to : p.duration) - (p.from || 0)) + (p.gap || 0), 0);
-  $(".vs-total", root).textContent = ps.length ? `· ${ps.length} · about ${secs(total)} s` : "";
+  $(".vs-total", root).textContent = ps.length ? `${ps.length} · about ${secs(total)} s` : "";
   if (VS.st.sel >= ps.length) VS.st.sel = Math.max(0, ps.length - 1);
   box.innerHTML = ps.length ? ps.map((p, i) => `<div class="vs-take ${i === VS.st.sel ? "sel" : ""}" data-i="${i}">
       <span class="vs-grip" draggable="true" data-tip="Drag to reorder" aria-label="Drag to reorder" role="img">⠿</span>
       <button type="button" class="small icon-only vs-tplay" data-tip="Listen to this one (its start to its end)" aria-label="Listen">▶</button>
-      <div class="vs-tmain"><div class="row" style="gap:6px"><input class="vs-tname" value="${esc(p.name || `Take ${i + 1}`)}" maxlength="40" aria-label="Its name"><span class="muted" style="font-size:12px;white-space:nowrap">${secs(p.duration)} s${p.piece ? "" : " · from Catalog"}</span>
+      <div class="vs-tmain"><div class="row" style="gap:6px"><input class="vs-tname" value="${esc(p.name || `Take ${i + 1}`)}" maxlength="40" aria-label="Its name"><span class="muted" style="font-size:12px;white-space:nowrap">${secs(p.duration)} s${p.piece ? "" : " · from the library"}</span>
           <button type="button" class="vs-tset ${i === VS.st.sel ? "on" : ""}" data-tip="Its own cleaning and voice: edit them below">${esc(vsSummary(p))}</button></div>
         <canvas class="vs-wave" height="44"></canvas>
         <div class="vs-tnums"><label>Starts <input type="number" class="vs-from" min="0" max="${secs(p.duration)}" step="any" value="${secs(p.from || 0)}"> s</label>
@@ -48,7 +48,7 @@ function vsTakes(root) {
           <label>Gap after <input type="number" class="vs-gap" min="0" max="10" step="any" value="${p.gap || ""}" placeholder="0"> s</label>
           <label>Volume <input type="number" class="vs-vol" min="0" max="300" step="any" value="${p.volume ?? 100}"> %</label></div></div>
       <div class="vs-tbtns"><button type="button" class="mini-btn vs-split" aria-label="Split it in two" data-tip="Split it in two: where you clicked its waveform (the orange line), else in the middle">✂</button><button type="button" class="mini-btn vs-up" ${i ? "" : "disabled"} aria-label="Earlier" data-tip="Earlier">↑</button><button type="button" class="mini-btn vs-down" ${i < ps.length - 1 ? "" : "disabled"} aria-label="Later" data-tip="Later">↓</button><button type="button" class="mini-btn vs-del" aria-label="Take it out" data-tip="Take it out">${ICON.cross}</button></div></div>`).join("")
-    : `<div class="vs-empty">🎙 No takes yet. Press the red button and speak: each recording becomes a take here.</div>`;
+    : `<div class="vs-empty"><span class="vs-empty-ic">${lineIcon("sound", 26)}</span><b>No takes yet</b><span>Press the red button and speak, or add a clip from the library. Each one lands here, ready to trim and reorder.</span></div>`;
   ps.forEach((p, i) => vsWave(box, i));
 }
 async function vsAddPiece(root, blob, name, filename) {

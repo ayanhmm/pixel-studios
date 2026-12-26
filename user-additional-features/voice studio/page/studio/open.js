@@ -9,7 +9,7 @@
 // gain). ▶ Hear it renders the result on this Mac with ffmpeg (light: no model, no GPU); Save keeps it in Catalog →
 // Audios as a voiceover tagged “user recording” (and as the scene's voice when it was opened from a scene). The browser
 // records (MediaRecorder); the server only converts and filters. Opened from a scene's Voice tab → 🎙 Voiceover, and
-// from Catalog → Audios → ＋ Add audio → 🎙 Voice studio.
+// from Library → Audios → ＋ Add audio → 🎙 Voice studio.
 const VS = { st: null, hist: [], fut: [], tab: "clean", preview: null, previewKey: "", busy: false, opts: null, cursor: {}, mine: [], naming: null };
 // (2026-12-08, owner) your own voices: named settings of the Voice and Clean tabs (GET/POST/DELETE voice-studio/voices),
 // listed with the ready-made ones in the Voice tab's dropdown. Picking one copies its settings (changing it later changes
@@ -58,45 +58,46 @@ function vsInit(opts) {
   }
 }
 
+const vsSaveLabel = (target) => (target ? "Save as this scene's voice" : "Save to library");
 function vsHtml(opts, inline = false) {
   const tags0 = ["user recording", ...(opts.target ? ["voiceover"] : [])].join(", ");
   // (2026-12-08, owner: "no option to add lyrics" on the studio on its own) not for a scene: the words are yours to type or
   // paste (they scroll while you record, as a scene's narration does) and are kept with the voice, each word timed
   const lyr = !opts.target;
+  const recHead = (ic, words, more = "") => `<div class="vs-h"><span class="vs-ic">${lineIcon(ic, 18)}</span><b>${words}</b>${more}</div>`;
   return `<div class="vs vs-paged">
-    <div class="vs-head"><div>${inline ? "" : "<h2>🎙 Voice studio</h2>"}<div class="muted" style="font-size:13px">For ${esc(opts.title)}. Record, trim, clean, shape, then save. ${help("Everything is done on this Mac and kept light: your browser records, and ffmpeg trims, joins and filters (no AI model, nothing uploaded anywhere). Takes you don't save are cleared after a day.")}</div></div>
-      <div class="row" style="gap:4px"><button type="button" class="ghost small icon-only vs-undo" data-tip="Undo in the studio (⌘Z)" aria-label="Undo">↶</button><button type="button" class="ghost small icon-only vs-redo" data-tip="Redo (⇧⌘Z)" aria-label="Redo">↷</button></div></div>
+    <div class="vs-head"><div>${inline ? "" : "<h2>Voice studio</h2>"}<div class="muted" style="font-size:13px">For ${esc(opts.title)}. Record, trim, clean, shape, then save. ${help("Everything is done on this Mac and kept light: your browser records, and ffmpeg trims, joins and filters (no AI model, nothing uploaded anywhere). Takes you don't save are cleared after a day.")}</div></div>
+      <div class="row" style="gap:4px"><button type="button" class="ghost small icon-only vs-undo" data-tip="Undo in the studio (⌘Z)" aria-label="Undo">${lineIcon("undo", 16)}</button><button type="button" class="ghost small icon-only vs-redo" data-tip="Redo (⇧⌘Z)" aria-label="Redo">${lineIcon("redo", 16)}</button></div></div>
     <div class="vs-pagebar" role="tablist" aria-label="The voice studio's sections"></div>
     <div class="vs-page" data-page="rec">
     <div class="vs-top">
-      <section class="vs-rec card"><div class="vs-rec-main">
-          <button type="button" class="vs-recbtn" aria-label="Record" data-tip="Record a take (R)"><span></span></button>
-          <div class="grow"><div class="vs-time">0:00.0</div><div class="vs-meter" aria-hidden="true"><i></i></div><div class="vs-rec-state muted">Ready. Press ● (or R) to record a take.</div></div>
-          <button type="button" class="ghost small vs-pause" hidden>⏸ Pause</button></div>
+      <section class="vs-rec card">
+        <div class="vs-time">0:00.0</div>
+        <div class="vs-meter" aria-hidden="true"><i></i></div>
+        <div class="vs-rec-main"><button type="button" class="vs-recbtn" aria-label="Record" data-tip="Record a take (R)"><span></span></button><button type="button" class="ghost small vs-pause" hidden>⏸ Pause</button></div>
+        <div class="vs-rec-state muted">Press the red button (or R) to record a take.</div>
         <div class="vs-count" hidden></div>
-        <details class="vs-recset"><summary>Microphone and recording</summary><div class="ss-grid" style="margin-top:6px">
+        <details class="vs-recset"><summary>Microphone</summary><div class="ss-grid" style="margin-top:6px">
           <label>Microphone</label><select class="vs-mic"><option value="">The Mac's default</option></select>
           <label>Count in</label><label class="check" style="margin:0"><input type="checkbox" class="vs-countin" checked> 3, 2, 1 before it starts</label>
-          <label>Browser cleanup</label><label class="check" style="margin:0"><input type="checkbox" class="vs-bns" checked> The browser's own noise suppression while recording</label></div></details></section>
-      <section class="vs-script card"><div class="row between"><b style="font-size:13px">📜 ${lyr ? "Lyrics" : "Your words"}${lyr ? ` ${help("Type or paste the words (a song's lyrics, a script) to read while you record: they scroll as you speak. They're saved with the voice, and each word is timed (by the word-timing model when there is one, else spread over where you speak). 🎙 Edit opens the voice with them again.")}` : ""}</b><span class="row" style="gap:6px"><label class="check" style="margin:0;font-size:12px"><input type="checkbox" class="vs-roll" checked> Scroll while recording</label>
-          <input type="range" class="vs-wpm" min="80" max="220" step="10" value="140" aria-label="Words a minute" data-tip="How fast it scrolls (words a minute)" style="width:90px"></span></div>
-        ${lyr ? `<textarea class="vs-prompter vs-lyrics" maxlength="4000" aria-label="Lyrics: the words to read while recording" placeholder="Type or paste the words here (a song's lyrics, a script). They scroll while you record, and are saved with the voice.">${esc(opts.script || "")}</textarea>`
-          : `<div class="vs-prompter" tabindex="0">${opts.script ? esc(opts.script).replace(/\n/g, "<br>") : `<span class="muted">No words for this one: just speak.</span>`}</div>`}</section>
+          <label>Browser cleanup</label><label class="check" style="margin:0"><input type="checkbox" class="vs-bns" checked> Less background noise while recording</label></div></details></section>
+      <section class="vs-script card">${recHead("script", lyr ? "Words to read" : "Your words", lyr ? help("Type or paste the words (a song's lyrics, a script) to read while you record: they scroll as you speak. They're saved with the voice, and each word is timed (by the word-timing model when there is one, else spread over where you speak). 🎙 Edit opens the voice with them again.") : "")}
+        ${lyr ? `<textarea class="vs-prompter vs-lyrics" maxlength="4000" aria-label="Lyrics: the words to read while recording" placeholder="Type or paste a script or lyrics here. They scroll while you record, and are saved with the voice.">${esc(opts.script || "")}</textarea>`
+          : `<div class="vs-prompter" tabindex="0">${opts.script ? esc(opts.script).replace(/\n/g, "<br>") : `<span class="muted">No words for this one: just speak.</span>`}</div>`}
+        <div class="vs-rollrow"><label class="check"><input type="checkbox" class="vs-roll" checked> Scroll while recording</label>
+          <span class="vs-pace"><span class="muted">slower</span><input type="range" class="vs-wpm" min="80" max="220" step="10" value="140" aria-label="Words a minute" data-tip="How fast the words scroll (words a minute)"><span class="muted">faster</span></span></div></section>
     </div>
-    <section class="card vs-takes-card"><div class="row between"><b style="font-size:13px">🎞 Takes &amp; clips <span class="muted vs-total" style="font-weight:400"></span></b>
-        <span class="row" style="gap:6px"><select class="vs-addaud" style="width:auto" aria-label="Add one of your audios"><option value="">＋ From Catalog → Audios…</option>${[...(S.audio || [])].sort((a, b) => String(a.name).localeCompare(String(b.name))).map((a) => `<option value="${esc(a.id)}">${a.kind === "voice" ? "🎙" : a.kind === "effect" ? "🔊" : "🎵"} ${esc(a.name)} (${secs(a.duration)} s)</option>`).join("")}</select>
-          <label class="ghost-btn small" style="cursor:pointer">⬆ A file<input type="file" class="vs-file" hidden accept=".mp3,.m4a,.wav,.aac,.ogg,.flac,audio/*"></label></span></div>
-      <div class="muted" style="font-size:12px;margin:4px 0 8px">They play one after another, top to bottom: drag ⠿ to reorder, set where each starts and ends, a gap after it and its volume.</div>
+    <section class="card vs-takes-card"><div class="row between" style="flex-wrap:wrap;gap:8px">${recHead("listshow", "Takes and clips", `<span class="muted vs-total"></span>${help("They play one after another, top to bottom. Drag ⠿ to reorder. Set where each starts and ends, a gap after it, and its volume. Click a wave to mark where to split it.")}`)}
+        <span class="row" style="gap:6px"><select class="vs-addaud" style="width:auto" aria-label="Add one of your audios from the library" data-tip="Adds one of the library's audios as a clip after your takes"><option value="">＋ Add from library</option>${[...(S.audio || [])].sort((a, b) => String(a.name).localeCompare(String(b.name))).map((a) => `<option value="${esc(a.id)}">${a.kind === "voice" ? "🎙" : a.kind === "effect" ? "🔊" : "🎵"} ${esc(a.name)} (${secs(a.duration)} s)</option>`).join("")}</select>
+          <label class="ghost-btn small icon-only" style="cursor:pointer" data-tip="Add an audio file from your Mac (mp3, m4a, wav, aac, ogg or flac) as a clip">⬆<input type="file" class="vs-file" aria-label="Add an audio file from your Mac" hidden accept=".mp3,.m4a,.wav,.aac,.ogg,.flac,audio/*"></label></span></div>
       <div class="vs-takes"></div></section>
     </div>
     <div class="vs-page" data-page="polish" hidden><section class="card vs-polish"><div class="vs-ptabs" role="tablist"></div><div class="vs-pbody"></div></section></div>
-    <div class="vs-page" data-page="details" hidden>
-    <section class="vs-save card"><b style="font-size:13px">🏷 This voice's name and tags</b><div class="ss-grid"><label>Name</label><input name="name" maxlength="80" required value="${esc(opts.name || "My voiceover")}">
-      <label>Tags</label><div>${tagEditor("tags", tags0)}</div></div>
-      <div class="muted" style="font-size:12px;margin-top:6px">${opts.target ? "Saved as this scene's voice (its words timed when the project has word timing), and in Catalog → Audios as a voiceover." : "Saved in Catalog → Audios as a voiceover."} “user recording” is always one of its tags.</div></section>
-    </div>
-    <section class="card vs-result vs-foot"><div class="row" style="gap:10px;flex-wrap:wrap"><button type="button" class="vs-hear">▶ Hear the result</button><span class="vs-res-note muted" style="font-size:12px">Hear it before you save: it's made from your takes and settings.</span></div>
-      <canvas class="vs-res-wave" height="56" hidden></canvas><div class="row" style="margin-top:14px;justify-content:flex-end;gap:8px">${inline ? "" : '<button value="cancel" class="ghost" formnovalidate>Close</button>'}<button value="save" class="vs-save-btn" formnovalidate>${opts.target ? "💾 Save as this scene's voice" : "💾 Save to Catalog → Audios"}</button></div></section>
+    <section class="card vs-result"><button type="button" class="vs-hear" aria-label="Hear the result" data-tip="Joins your takes with their settings and plays the result">▶</button>
+      <div class="vs-res-side"><div class="vs-res-top"><b>Hear the result</b><span class="vs-res-note muted">Hear it before you save: it's made from your takes and settings.</span></div>
+        <canvas class="vs-res-wave" height="56"></canvas></div></section>
+    ${detailsBoard({ title: "Voice details", name: opts.name || "My voiceover", tags: tags0, note: `${opts.target ? "Saved as this scene's voice (its words timed when the project has word timing), and in the library's Audios as a voiceover." : "Saved in the library's Audios as a voiceover."} “user recording” is always one of its tags.`,
+      buttons: `${inline ? "" : '<button value="cancel" class="ghost" formnovalidate>Close</button>'}<button value="save" class="vs-save-btn" formnovalidate data-tip="${opts.target ? "This scene speaks with it; a copy is kept in the library's Audios" : "Joins your takes with their settings into one voice, and keeps it with your audios in the library"}">${vsSaveLabel(opts.target)}</button>` })}
   </div>`;
 }
 
@@ -126,6 +127,7 @@ function vsChanged(root, what = "all") { vsDirty(); vsResultNote(root); if (what
 function vsUndoBtns(root) { const u = $(".vs-undo", root), r = $(".vs-redo", root); if (u) u.disabled = !VS.hist.length; if (r) r.disabled = !VS.fut.length; }
 function vsResultNote(root) {
   if (!$(".vs-res-note", root)) return;
+  $(".vs-result", root)?.classList.toggle("none", !VS.st.pieces.length);
   const fresh = VS.preview && VS.previewKey === JSON.stringify(vsPlanOf(VS.st));
   $(".vs-res-note", root).textContent = !VS.st.pieces.length ? "Record a take (or add a clip) first." : fresh ? `The result: ${secs(VS.preview.duration)} s.${VS.preview.keys?.length ? ` Autotune found: ${VS.preview.keys.join("; ")}.` : ""}` : VS.preview ? "Changed since you heard it: ▶ to hear it again." : "Hear it before you save: it's made from your takes and settings.";
 }
@@ -140,6 +142,7 @@ function voiceStudioInline(host, opts, key, fresh = false) {
   const form = document.createElement("form");
   form.className = "vs-inline";
   form.innerHTML = vsHtml(opts, true);
+  detailsApart(form);
   host.replaceChildren(form);
   VS.inline = form; VS.inlineKey = key;
   form.onsubmit = async (e) => { e.preventDefault(); await vsSave(new FormData(form)); };

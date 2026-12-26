@@ -110,3 +110,6 @@ On the ★ default card of a jointed character (Catalog → Images → ✎ Edit 
 
 ## Mouth shapes (lip sync)
 2026-12-16: Ready-made shapes → **Mouth shapes** (all nine at once, or each of A to H and X), and on a character's board **Mouth shapes (for lip sync) → Make all mouth shapes from this mouth**, which builds the nine from the mouth you drew. See `page/mouth-shapes/README.md`.
+
+## Layout (2026-12-26)
+The board (`page/board/open.js`): tools down the left (`.dc-rail`), the page in the middle with undo, colours and the picked shape's buttons above it, ready-made shapes and layers in sections (`.dc-sec`) on the right. The movement windows (`page/svg-movement.js`) and Add SVG code (`page/dialogs.js`) share the `.sg-` layout: what you make on the left, how it looks on the right (`svgMovePreview` plays the steps on a sample character with the studio's own renderer), Details below.

@@ -40,7 +40,7 @@ function dcCore(b) {
 function dcWirePresets(b) {
   const { mode, W, H, LAYERS, PRE, KIND_TAG, st, root, svg, L, thumb, setOps, pushUndo, showMouth, select, refresh } = b;
   // ready-made shapes: each goes onto its own layer(s); the layer you're on switches to the first one
-  // your own SVG images (Catalog → Images): reuse what's already made. A rigged one's parts (ps-head, ps-arm-l…) go onto
+  // your own SVG images (Library → Images): reuse what's already made. A rigged one's parts (ps-head, ps-arm-l…) go onto
   // the layers of the same name while drawing a character; anything else comes in as one shape on the layer you're on.
   const mineList = () => { const q = $(".dc-mine-q", root)?.value || "";
     return (S.images || []).filter((x) => !x.hidden && x.kind === "svg" && /\.svg(\?|$)/i.test(x.url || "") && wordsMatch(q, mediaText(x)))

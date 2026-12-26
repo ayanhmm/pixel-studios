@@ -9,14 +9,14 @@ async function equaliserDialog(opts = {}) {
   let cur = typeof opts.start === "string" ? opts.start : opts.start ? "custom" : "voice_clarity", from = cur === "custom" ? "" : cur, bypass = false;
   const picked = opts.audio || newest?.id || "";
   modal(`<h2>Equaliser ${help("Every sound is a mix of low and high parts. Turn a part down or up with − and ＋, or drag a point of the curve: left and right for which part, up and down for how much. A cut takes out everything beyond it; a notch takes out one narrow tone, such as mains hum at 50 Hz. The wheel over a bell or notch makes it wider or narrower. The sound you start from is never changed.")}</h2>
-    <div class="sd-card eq-top" data-nodirty><div class="eq-pickrow"><label class="eq-pickl">Sound <select class="eq-aud">${auds.length ? "" : `<option value="">No sounds in Catalog → Audios yet</option>`}${groups.map(([l, keep]) => { const xs = auds.filter(keep); return xs.length ? `<optgroup label="${l}">${xs.map((a) => `<option value="${esc(a.id)}" ${a.id === picked ? "selected" : ""}>${esc(short(a.name, 60))}</option>`).join("")}</optgroup>` : ""; }).join("")}</select></label>
+    <div class="sd-card eq-top" data-nodirty><div class="eq-pickrow"><label class="eq-pickl">Sound <select class="eq-aud">${auds.length ? "" : `<option value="">No sounds in Library → Audios yet</option>`}${groups.map(([l, keep]) => { const xs = auds.filter(keep); return xs.length ? `<optgroup label="${l}">${xs.map((a) => `<option value="${esc(a.id)}" ${a.id === picked ? "selected" : ""}>${esc(short(a.name, 60))}</option>`).join("")}</optgroup>` : ""; }).join("")}</select></label>
         <div class="seg eq-ab" role="group" aria-label="What you hear"><button type="button" class="seg-b" data-by="1" aria-pressed="false">Original</button><button type="button" class="seg-b on" data-by="0" aria-pressed="true">Equalised</button></div></div>
       ${sdPlayerHtml()}</div>
     <h3 class="sd-h">Start from a ready-made one</h3>
     <div class="eq-chips" data-nodirty></div><div class="muted eq-about" role="status"></div>
     <div class="sd-card eq-host"></div>
     <div class="sd-keep"><div class="sd-card"><h3 class="sd-h">Save the new sound</h3><div class="sd-line"><input class="eq-name" maxlength="80" aria-label="The new sound's name" placeholder="Its name"><input class="eq-tags" maxlength="200" aria-label="Tags" placeholder="Tags, e.g. narration, clean"></div>
-        <button type="button" class="eq-keep-audio" data-save data-tip="The whole sound through this equaliser, as a new one in Catalog → Audios. The one you started from stays">Save to Catalog → Audios</button></div>
+        <button type="button" class="eq-keep-audio" data-save data-tip="The whole sound through this equaliser, as a new one in the library's Audios. The one you started from stays">💾 Save to library</button></div>
       <div class="sd-card eq-mine"></div></div>`, () => true, { cls: "wide xwide" });
   const root = $("#modal-body"), q = (s) => root.querySelector(s); sdEnter(root);
   const play = sdPlayer(root, () => { live(); }), au = play.au;
@@ -62,7 +62,7 @@ async function equaliserDialog(opts = {}) {
     const d = await call("POST", "voice-studio/eq/save", { audio: a.id, eq: cur === "custom" ? { bands: ed.st.bands, gain: ed.st.gain } : cur, name, tags: q(".eq-tags").value.split(",").map((x) => x.trim()).filter(Boolean) }).catch(() => null);
     b.disabled = false; b.textContent = words;
     if (!d) return;
-    toast(`“${name}” is in Catalog → Audios (“${short(a.name, 40)}” stays as it was)`);
+    toast(`“${name}” is in the library's Audios (“${short(a.name, 40)}” stays as it was)`);
     if (!b.isConnected) { refresh(); return; }   // another window was opened meanwhile: leave that one open
     au.pause(); MODAL.dirty = false; $("#modal").close(); opts.saved?.(d);
   };

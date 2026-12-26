@@ -1,4 +1,4 @@
-// ---- Edit → Drawing desk (2026-12-01): an SVG of yours (Catalog → Images) opened on the drawing desk to change it, its
+// ---- Edit → Drawing desk (2026-12-01): an SVG of yours (Library → Images) opened on the drawing desk to change it, its
 // parts on their layers (a character's joints kept); Save changes replaces its drawing and keeps the one before (Undo).
 // A character can be given the face's expressions (eyebrows, eyes, mouths) in one go.
 const FACE_DONE = (x) => ["brows-rest", "brows", "eyes-happy", "mouth-laugh"].some((p) => (x.rig || []).includes(p));
@@ -154,7 +154,7 @@ function deskPage(main) {
     filters: { all: ["All", () => true], ...Object.fromEntries(Object.entries(KINDS).map(([k, label]) => [k, [label, (x) => deskModeOf(x) === k]])) },
     textOf: (x) => [x.name, x.description, ...(x.tags || [])].filter(Boolean).join(" "), empty: "No drawings yet: build one from a skeleton, or draw one from scratch.", placeholder: "Search your drawings…" });
   main.innerHTML = `<div class="card"><div class="row between"><h2 style="margin:0">🎨 Drawing desk</h2><span class="row" style="gap:6px"><button type="button" class="dkp-new">＋ Make an SVG…</button></span></div>
-      <div class="muted" style="font-size:13px;margin-top:6px">Draw characters with moving parts (or build them from a skeleton), objects and scenes, layer by layer. Your drawings are kept in ${document.documentElement.classList.contains("alone") ? "this folder's user-data/ (open them here, ⬇ to save one as a file)" : "Catalog → Images"}.</div></div>
+      <div class="muted" style="font-size:13px;margin-top:6px">Draw characters with moving parts (or build them from a skeleton), objects and scenes, layer by layer. Your drawings are kept in ${document.documentElement.classList.contains("alone") ? "this folder's user-data/ (open them here, ⬇ to save one as a file)" : "Library → Images"}.</div></div>
     <div class="card">${list.html}</div>`;
   list.wire();
   $(".dkp-new", main).onclick = () => newSvgDialog();

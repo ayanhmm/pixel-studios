@@ -46,7 +46,7 @@ function dcExport(b) {
 }
 function dcWireTabs(b) {
   const { mode, M, ASPECT_LAYER, root, svg, L, exportSvg } = b;
-  // the tabs: Drawing desk, Movements (what the parts drawn so far can do), Details
+  // the tabs: Drawing desk, Movements (what the parts drawn so far can do), Preview
   const partsNow = () => {
     const out = [];
     if (mode === "character") { if (["head", "face", "eyes"].some((k) => L(k)?.childElementCount)) out.push("head"); ["eyes", "mouth-closed", "mouth-open", "arm-l", "arm-r", "leg-l", "leg-r"].forEach((k) => { if (L(k)?.childElementCount) out.push(k); }); }
@@ -62,7 +62,7 @@ function dcWireTabs(b) {
       pane.innerHTML = movesPanel(x, true);
       wireMovesPanel(pane, x, { embedded: true, parts: () => parts, pic: () => ({ svg: exportSvg(name) }) });
     }
-    if (k === "details") { const ps = partsNow(); $(".dc-parts-sum", root).textContent = ps.length ? `It moves: ${ps.join(", ")}.` : mode === "scene" ? "" : "No moving parts drawn yet."; pv?.refresh(); objPv(); }
+    if (k === "see") { const ps = partsNow(); $(".dc-parts-sum", root).textContent = ps.length ? `It moves: ${ps.join(", ")}.` : mode === "scene" ? "" : "No moving parts drawn yet."; pv?.refresh(); objPv(); }
     if (k !== "moves") $('[data-dcp="moves"] .tp-stage', root)?._stop?.();
   }, { panes: [".dc-pane", "data-dcp"] });
   // preview: a character waving and talking; a scene as a place being revealed; an object on its own

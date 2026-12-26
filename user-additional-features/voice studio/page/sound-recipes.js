@@ -35,8 +35,8 @@ async function soundMaker(opts = {}) {
     <div class="sd-card sx-whole"></div>
     <div class="sd-card"><div class="row between" style="flex-wrap:wrap;gap:8px"><h3 class="sd-h" style="margin:0">Layers</h3><div class="row" style="gap:6px;flex-wrap:wrap;align-items:center"><span class="muted" style="font-size:12px">Add</span>${["sine", "square", "noise-white", "noise-brown"].map((k) => `<button type="button" class="ghost small sx-add" data-add="${k}">＋ ${SX_SOURCES[k][0]}</button>`).join("")}</div></div>
       <div class="sx-layers"></div><div class="sx-times" aria-hidden="true"></div><div class="sx-panel"></div></div>
-    <div class="sd-card"><div class="sd-line"><input class="sx-name" maxlength="80" aria-label="Name" placeholder="Name this sound" value="${esc(opts.name || "")}"><input class="sx-tags" maxlength="200" aria-label="Tags" placeholder="Tags, e.g. magic, door"><button type="button" class="sx-save" data-save>Save to Catalog → Audios</button></div></div>`, () => true, { cls: "wide xwide" });
-  const root = $("#modal-body"), q = (c) => root.querySelector(c), say = (t) => { q(".sx-state").textContent = t; }; sdEnter(root);
+    ${detailsBoard({ name: opts.name || "", nameCls: "sx-name", namePlaceholder: "Name this sound", tags: "", buttons: `<button value="cancel" class="ghost" formnovalidate>Close</button><button type="button" class="sx-save" data-save data-tip="Keeps it with your audios in the library: any video can use it, as music, a voice or a sound effect">Save to library</button>` })}`, () => true, { cls: "wide xwide" });
+  const root = $("#modal-body"), q = (c) => root.querySelector(c), say = (t) => { q(".sx-state").textContent = t; }; wireTagEditors(root); sdEnter(root);
   // ---- hearing it: the studio makes the sound, unless this very one is already made
   async function hear(play = true) {
     const now = JSON.stringify(st), n = ++asked; clearTimeout(timer);
@@ -120,9 +120,9 @@ async function soundMaker(opts = {}) {
     const name = q(".sx-name").value.trim(), b = e.currentTarget;
     if (!name) { toast("Give the sound a name first."); q(".sx-name").focus(); return; }
     b.disabled = true;
-    const d = await call("POST", "voice-studio/sfx/save", { recipe: st, name, tags: q(".sx-tags").value.split(",").map((t) => t.trim()).filter(Boolean) }).catch(() => null);
+    const d = await call("POST", "voice-studio/sfx/save", { recipe: st, name, tags: detailsOf(root).tags }).catch(() => null);
     if (!d) { b.disabled = false; return; }
-    toast(`“${name}” is in Catalog → Audios (a sound effect)`);
+    toast(`“${name}” is in Library → Audios (a sound effect)`);
     if (!b.isConnected) { refresh(); return; }   // another window was opened meanwhile: leave that one open
     clearTimeout(timer); asked++; MODAL.dirty = false; player.au.pause(); $("#modal").close(); opts.saved?.();
   };

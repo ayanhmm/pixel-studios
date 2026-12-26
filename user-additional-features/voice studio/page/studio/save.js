@@ -4,17 +4,18 @@ async function vsHear(root, btn) {
   if (VS.preview && VS.previewKey === key) return vsPlay(VS.preview.url, 0, 0, btn, (s0) => vsResWave(root, s0));
   if (VS.audio?._btn === btn) return vsPlay(VS.audio._url, 0, 0, btn);   // it's playing: stop
   if (VS.busy) return;
-  VS.busy = true; btn.disabled = true; btn.dataset.label ||= btn.textContent; const was = btn.dataset.label; btn.textContent = "Making it…";
+  VS.busy = true; btn.disabled = true; btn.dataset.label ||= btn.textContent; const was = btn.dataset.label, note = $(".vs-res-note", root), round = !!btn.closest(".vs-result");
+  if (round) { btn.classList.add("busy"); if (note) note.textContent = "Making it…"; } else btn.textContent = "Making it…";
   const d = await call("POST", "voice-studio/render", vsPlanOf(VS.st)).catch(() => null);
-  VS.busy = false; btn.disabled = false; btn.textContent = was;
-  if (!d) return;
+  VS.busy = false; btn.disabled = false; btn.classList.remove("busy"); btn.textContent = was;
+  if (!d) return vsResultNote(root);
   VS.preview = { url: "/" + d.url.split("/").map(encodeURIComponent).join("/"), duration: d.duration, keys: d.keys || [] }; VS.previewKey = key;
   vsResultNote(root); vsResWave(root, -1);
   vsPlay(VS.preview.url, 0, 0, btn, (s0) => vsResWave(root, s0));
 }
 function vsResWave(root, s0) {
   const cv = $(".vs-res-wave", root); if (!cv || !VS.preview) return;
-  cv.hidden = false;
+  cv.classList.add("on");
   vsPeaks(VS.preview.url, 400).then((pk) => vsDraw(cv, pk, 0, 1, s0 < 0 ? -1 : s0 / VS.preview.duration));
 }
 async function vsSave(fd) {
@@ -25,10 +26,10 @@ async function vsSave(fd) {
   const t = VS.opts.target;
   const lyrics = t ? "" : String(VS.opts.script || "").trim();
   const d = await call("POST", "voice-studio/save", { plan: vsPlanOf(VS.st), name, tags, ...(t ? { reel: t.reel, clip: t.clip } : {}), ...(lyrics ? { lyrics } : {}) }).catch(() => null);
-  if (btn) { btn.disabled = false; btn.textContent = t ? "💾 Save as this scene's voice" : "💾 Save to Catalog → Audios"; }
+  if (btn) { btn.disabled = false; btn.textContent = vsSaveLabel(t); }
   if (!d) return false;
   vsDirty(false);
-  toast(t ? `Saved as the scene's voice: ${secs(d.clip?.voice?.duration || d.audio?.duration || 0)} s${d.clip?.voice?.words ? `, ${d.clip.voice.words.length} words timed` : ""} (also in Catalog → Audios)` : `“${name}” is in Catalog → Audios${d.audio?.words?.length ? `, its ${d.audio.words.length} words timed` : ""}`);
+  toast(t ? `Saved as the scene's voice: ${secs(d.clip?.voice?.duration || d.audio?.duration || 0)} s${d.clip?.voice?.words ? `, ${d.clip.voice.words.length} words timed` : ""} (also in the library's Audios)` : `“${name}” is in the library's Audios${d.audio?.words?.length ? `, its ${d.audio.words.length} words timed` : ""}`);
   VS.opts.saved?.(d);
 }
 
@@ -52,7 +53,7 @@ function voiceEffectsDialog(card, done) {
   VS.st = { pieces: [{ name: card.name || "this voice", clean: { ...VS_CLEAN0, ...(card.effects?.clean || {}) }, voice: { ...VS_VOICE0, ...(card.effects?.voice || {}) }, preset: card.effects?.preset || "", ...(card.effects?.eq ? { eq: card.effects.eq } : {}), url: "", duration: 1 }],
     sel: 0, finish: { fade_in: 0, fade_out: 0, gain: 0 }, sfx: [] };
   VS.hist = []; VS.fut = []; VS.tab = "voice"; VS.preview = null; VS.naming = null;
-  modal(`<div class="vs vs-fx"><h2>🎛 Effects for “${esc(card.name || "this voice")}”</h2>
+  modal(`<div class="vs vs-fx"><h2>Effects for “${esc(card.name || "this voice")}”</h2>
     <div class="muted" style="font-size:13px">Every voice this card makes is put through these as soon as it's made (then its words are timed): the same settings as the voice studio's, done on this Mac with ffmpeg. ${help("For example a narrator who is always a little deeper and warmer, cleaned and levelled; a character who always sounds like an old radio; a singer autotuned. A voice made before keeps how it was: make it again to get them.")}</div>
     <section class="card vs-polish"><div class="vs-ptabs" role="tablist"></div><div class="vs-pbody"></div></section>
     <div class="row" style="margin-top:14px;justify-content:flex-end;gap:8px"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button type="button" class="ghost vs-fx-none">No effects</button><button value="save">Use these effects</button></div></div>`,

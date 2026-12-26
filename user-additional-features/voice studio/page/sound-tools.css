@@ -100,9 +100,51 @@
 #modal-body .sx-box .check { margin: 4px 0; font-size: 12.5px; }
 .sx-filters { margin-bottom: 6px; max-width: 100%; }
 #modal-body .sx-filters .seg-b { padding: 6px 9px; font-size: 12px; }
+.mk-tools > .sd-card:last-child { margin-bottom: 0 !important; }
+
+/* ---- (2026-12-26) the music bed maker (mb-) and Sound from text (sf-), in the sound effect maker's looks */
+.sd-sub { font-weight: 400; font-size: 12px; margin-left: 4px; }
+.mb-moods { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+.mb-mood { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 5px; padding: 0 0 12px; overflow: hidden; text-align: left; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); color: var(--text); }
+.mb-mood svg { width: 100%; height: 48px; display: block; padding-top: 8px; box-sizing: content-box; }
+.mb-mood b { font-size: 14px; padding: 2px 12px 0; }
+.mb-mood span { font-size: 12px; line-height: 1.45; font-weight: 400; padding: 0 12px; }
+.mb-mood:hover, .mb-ins:hover, .sf-wave:hover { border-color: var(--accent); filter: none; }
+.mb-mood[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.mb-two, .sf-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(330px, 100%), 1fr)); gap: 0 12px; }
+.mb-inss { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr)); gap: 8px; }
+.mb-ins { display: flex; align-items: center; gap: 10px; padding: 9px 11px; text-align: left; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--muted); }
+.mb-ins svg { flex: none; }
+.mb-ins span { display: grid; min-width: 0; line-height: 1.3; }
+.mb-ins b { font-size: 12.5px; font-weight: 600; color: var(--text); }
+.mb-ins small { font-size: 11.5px; font-weight: 400; }
+.mb-ins[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 11%, var(--panel)); color: var(--accent); }
+.mb-sls { display: grid; gap: 6px; }
+.mb-line { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 10px; }
+#modal-body .mb-line label, #modal-body .mb-by { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-size: 12.5px; }
+#modal-body .mb-line select, #modal-body .mb-by select { width: auto; }
+#modal-body .mb-seed { width: 118px; }
+.mb-own > summary { cursor: pointer; font-size: 13px; font-weight: 650; }
+.mb-own > summary .muted { font-weight: 400; font-size: 12px; margin-left: 4px; }
+.mb-ownb { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 12px 24px; margin-top: 12px; }
+#modal-body :is(.mb-abc, .sf-text) { width: 100%; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); font: 12.5px/1.6 ui-monospace, Menlo, monospace; }
+.mb-abc-state { font-size: 12px; margin-top: 6px; }
+.mb-abc-help { font-size: 12.5px; line-height: 1.6; }
+.mb-abc-help b { color: var(--text); }
+.mb-abc-help ul { margin: 6px 0; padding-left: 18px; }
+.sf-state { font-size: 12px; }
+.sf-state:not(:empty) { margin-top: 8px; }
+.sf-waves { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
+.sf-wave { display: grid; gap: 1px; justify-items: center; padding: 8px 4px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--text); font-size: 12.5px; }
+.sf-wave small { font-size: 11px; font-weight: 400; }
+.sf-wave[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 11%, var(--panel)); }
+.sf-sls { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 4px 22px; }
+.sf-textcard { display: flex; flex-direction: column; gap: 10px; }
+#modal-body .sf-text { flex: 1; min-height: 220px; resize: vertical; }
 @media (max-width: 640px) {
   #modal-body .sx-layer { grid-template-columns: minmax(0, 1fr) auto auto; }
   .sx-track { grid-row: 2; grid-column: 1 / -1; }
   .sx-times { margin: 4px 0 0; }
   .sd-player { flex-wrap: wrap; } .sd-time { margin-left: auto; }
 }
+@media (max-width: 640px) { .sf-waves { grid-template-columns: 1fr 1fr; } #modal-body .sx-starts:has(.sf-make) { grid-template-columns: 1fr 1fr; } }

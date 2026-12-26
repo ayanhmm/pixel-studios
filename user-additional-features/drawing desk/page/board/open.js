@@ -49,7 +49,11 @@ const DC_MODES = {
 };
 const DC_MIRROR = { "leg-l": "leg-r", "leg-r": "leg-l", "arm-l": "arm-r", "arm-r": "arm-l" };
 const DC_FACE = new Set(["eyes", "brows", "mouth"]);   // movable parts drawn in the head (on top of it)
-const DC_TOOLS = [["select", "↖", "Select and drag (Delete removes, arrows nudge)"], ["fill", "🪣", "Fill: click a shape on the layer you're on to give it the fill colour (Shift-click: its line colour). Works inside ready-made shapes too, one piece at a time"], ["ellipse", "◯", "Ellipse"], ["rect", "▭", "Rectangle"], ["round", "▢", "Rounded box"], ["pen", "✎", "Draw freehand"], ["line", "╱", "Line"]];
+const dcIcon = (d) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const DC_TOOLS = [["select", '<path d="M6 3.500l12.500 9-5.700 1L10 19.500z"/>', "Select and drag (Delete removes, arrows nudge)", "Select"], ["fill", '<path d="M11 3.500l8 8-7 7a1.500 1.500 0 0 1-2.100 0l-5.400-5.400a1.500 1.500 0 0 1 0-2.100z"/><path d="M4.500 12h14M20.500 16s1.500 2 1.500 3a1.500 1.500 0 0 1-3 0c0-1 1.500-3 1.500-3z"/>', "Fill: click a shape on the layer you're on to give it the fill colour (Shift-click: its line colour). Works inside ready-made shapes too, one piece at a time", "Fill"],
+  ["ellipse", '<circle cx="12" cy="12" r="8"/>', "Ellipse", "Circle"], ["rect", '<path d="M4 6h16v12H4z"/>', "Rectangle", "Box"], ["round", '<rect x="4" y="6" width="16" height="12" rx="4.500"/>', "Rounded box", "Rounded"],
+  ["pen", '<path d="M4 20l1-4.500L16 4.500a2 2 0 0 1 3 0l.5.5a2 2 0 0 1 0 3L8.500 19z"/><path d="M14 6.500l3.500 3.500"/>', "Draw freehand", "Pen"], ["line", '<path d="M5 19L19 5"/>', "Line", "Line"]];
+const DC_IC_FLIP = '<path d="M12 3v18" stroke-dasharray="2 3"/><path d="M9 7L3 17h6zM15 7l6 10h-6z"/>', DC_IC_MIRROR = '<path d="M4 8h15M15.500 4.500L19 8l-3.500 3.500M20 16H5M8.500 12.500L5 16l3.500 3.500"/>', DC_IC_FRONT = '<path d="M5 4h14M12 20V8.500M7 13l5-5 5 5"/>';
 // The desk opens with its ready-made shapes read fresh from its folder (2026-12-03)
 async function drawBoard(mode = "character", opts = {}) { await deskPacks(); return drawBoardNow(mode, opts); }
 function drawBoardNow(mode = "character", opts = {}) {
@@ -101,54 +105,50 @@ function dcState(mode) {
   const keepPivot = {};   // a picture being changed: each part's own pivot, kept while the part isn't moved or resized
   return { mode, M, W, H, LAYERS, PRE, KIND_TAG, st, layerBtn, thumb, ASPECT_LAYER, keepPivot };
 }
-// The drawing desk's pop-up: Drawing desk, Movements and Details tabs
+// The drawing desk's window: Drawing desk, Movements and Preview tabs, and at the bottom what it is called (Details; 2026-12-26, owner: a section, not a tab)
+const DESK_HELP = "Draw a picture out of shapes: pick ready-made ones or draw your own, and put each on a layer. On a character the layers are its parts (head, arms, legs, eyes, mouth), so once saved it talks, blinks, waves and walks in your scenes. Movements sets how its parts move, Preview plays it in a scene, and Details at the bottom holds its name, tags and description.";
 function dcBoardHtml(b) {
   const { mode, M, W, H, LAYERS, PRE, KIND_TAG, st, layerBtn } = b;
   const ci = (n) => PRE.findIndex(([c]) => c === n), opts = (n) => (PRE[ci(n)]?.[1] || []).map(([nm], i) => `<option value="${i}">${esc(nm)}</option>`).join("");
-  return `<h2>${b.variant ? (b.variant.id ? `Change the variant “${esc(b.variant.name)}” of “${esc(b.variant.of)}”` : `A new variant of “${esc(b.variant.of)}”`) : b.edit ? `Change “${esc(b.edit.name)}”` : b.build ? "🏞 Build a scene" : esc(M.title)}</h2>
-    ${tabBar([["desk", b.build ? "Scene" : "Drawing desk"], ["moves", "Movements"], ["details", "Details"]], "desk", { attr: "dct", cls: "imp-tabs dc-tabs", label: "Making it" })}
-    <div class="dc-pane" data-dcp="desk"><div class="dc-wrap"><div class="dc-left">
-      <div class="dc-tools">${DC_TOOLS.filter(([k]) => !b.build || k === "select" || k === "fill").map(([k, ic, tip]) => `<button type="button" class="tog dc-tool" data-tool="${k}" aria-pressed="${k === st.tool}" data-tip="${esc(tip)}">${ic}</button>`).join("")}
-        <span class="dc-sep"></span><label class="dc-col" data-tip="Fill colour (of new shapes, and of the selected one)">Fill<input type="color" class="dc-fill" value="${st.fill}"></label>
-        <label class="dc-col" data-tip="Line colour">Line<input type="color" class="dc-stroke" value="${st.stroke}"></label>
-        <label class="dc-col" data-tip="Line width (0 = no line)">Width<input type="number" class="dc-sw" min="0" max="20" step="0.5" value="${st.sw}" style="width:52px"></label>
-        <span class="dc-sep"></span><button type="button" class="ghost small dc-undo" data-tip="Undo (⌘Z)" disabled>↶</button><button type="button" class="ghost small dc-redo" data-tip="Redo (⌘⇧Z)" disabled>↷</button>
-        <span class="dc-selbtns"><button type="button" class="ghost small dc-smaller" data-tip="Smaller" disabled>−</button><button type="button" class="ghost small dc-bigger" data-tip="Bigger" disabled>＋</button>
-          <button type="button" class="ghost small dc-flip" data-tip="Flip left ↔ right" disabled>⇆</button><button type="button" class="ghost small dc-dup" data-tip="Duplicate" disabled>⧉</button>
-          ${mode === "character" ? `<button type="button" class="ghost small dc-mirror" data-tip="Copy to the other side (left ↔ right arm or leg)" disabled>⇋</button>` : ""}
-          <button type="button" class="ghost small dc-back" data-tip="Send backward one step in its layer" disabled>↓</button><button type="button" class="ghost small dc-fwd" data-tip="Bring forward one step in its layer" disabled>↑</button><button type="button" class="ghost small dc-front" data-tip="Bring to front in its layer" disabled>⤒</button><button type="button" class="ghost small dc-del" data-tip="Remove" disabled>🗑</button></span></div>
+  return `<h2>${b.variant ? (b.variant.id ? `Change the variant “${esc(b.variant.name)}” of “${esc(b.variant.of)}”` : `A new variant of “${esc(b.variant.of)}”`) : b.edit ? `Change “${esc(b.edit.name)}”` : b.build ? "Build a scene" : esc(M.title)} ${help(DESK_HELP, { label: "What the drawing desk is", link: ["/help-drawing-desk", "Read the full how-to"] })}</h2>
+    ${tabBar([["desk", b.build ? "Scene" : "Drawing desk"], ["moves", "Movements"], ["see", "Preview"]], "desk", { attr: "dct", cls: "imp-tabs dc-tabs", label: "Making it" })}
+    <div class="dc-pane" data-dcp="desk"><div class="dc-wrap">
+      <div class="dc-rail" role="group" aria-label="Tools">${DC_TOOLS.filter(([k]) => !b.build || k === "select" || k === "fill").map(([k, ic, tip, l]) => `<button type="button" class="dc-tool" data-tool="${k}" aria-pressed="${k === st.tool}" data-tip="${esc(tip)}">${dcIcon(ic)}<span>${l}</span></button>`).join("")}</div>
+      <div class="dc-left"><div class="dc-tools">
+        <label class="dc-col" data-tip="Fill colour (of new shapes, and of the selected one)"><input type="color" class="dc-fill" value="${st.fill}">Fill</label>
+        <label class="dc-col" data-tip="Line colour"><input type="color" class="dc-stroke" value="${st.stroke}">Line</label>
+        <label class="dc-col" data-tip="Line width (0 = no line)">Width<input type="number" class="dc-sw" min="0" max="20" step="0.5" value="${st.sw}"></label>
+        <span class="dc-sep"></span><span class="dc-selbtns" role="group" aria-label="The picked shape">${[["smaller", '<path d="M5 12h14"/>', "Smaller"], ["bigger", '<path d="M12 5v14M5 12h14"/>', "Bigger"], ["flip", DC_IC_FLIP, "Flip left ↔ right"], ["dup", LINE.duplicate, "Duplicate"],
+          ...(mode === "character" ? [["mirror", DC_IC_MIRROR, "Copy to the other side (left ↔ right arm or leg)"]] : []),
+          ["back", LINE.down, "Send backward one step in its layer"], ["fwd", LINE.up, "Bring forward one step in its layer"], ["front", DC_IC_FRONT, "Bring to front in its layer"], ["del", LINE.trash, "Remove"]].map(([k, ic, tip]) => `<button type="button" class="dc-b dc-${k}" data-tip="${tip}" aria-label="${tip}" disabled>${dcIcon(ic)}</button>`).join("")}</span>
+        <span class="dc-hist"><button type="button" class="dc-b dc-undo" data-tip="Undo (⌘Z)" aria-label="Undo" disabled>${dcIcon(LINE.undo)}</button><button type="button" class="dc-b dc-redo" data-tip="Redo (⌘⇧Z)" aria-label="Redo" disabled>${dcIcon(LINE.redo)}</button></span></div>
       <div class="dc-board"><svg class="dc-svg mode-${mode}" tabindex="0" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
-        <g class="dc-guide" pointer-events="none" opacity=".2">${M.guide}</g>${LAYERS.map(([k]) => `<g data-layer="${k}"></g>`).join("")}</svg></div>
-      <div class="row" style="gap:10px;margin-top:6px;flex-wrap:wrap"><label class="check" style="margin:0"><input type="checkbox" class="dc-guide-on" checked> Show the guide</label>
-        <label class="check" style="margin:0"><input type="checkbox" class="dc-solo"> Edit selected layer ${help("Only the shapes on the layer you draw on can be picked, moved or changed; the other layers can't be touched. Pick another layer in Layer you draw on to work there.")}</label>
-        <label class="row" style="gap:6px;margin:0;font-weight:400">Other layers <select class="dc-others" style="width:auto" aria-label="Other layers"><option value="show">Show</option><option value="dim">Dim</option><option value="hide">Hide</option></select></label>
+        <g class="dc-guide" pointer-events="none" opacity=".6">${M.guide}</g>${LAYERS.map(([k]) => `<g data-layer="${k}"></g>`).join("")}</svg></div>
+      <div class="dc-view"><label class="check"><input type="checkbox" class="dc-guide-on" checked> Show the guide</label>
+        <label class="check"><input type="checkbox" class="dc-solo"> Edit selected layer ${help("Only the shapes on the layer you draw on can be picked, moved or changed; the other layers can't be touched. Pick another layer in Layer you draw on to work there.")}</label>
+        <label class="dc-othl">Other layers <select class="dc-others" aria-label="Other layers"><option value="show">Show</option><option value="dim">Dim</option><option value="hide">Hide</option></select></label><span class="grow"></span>
         ${mode === "character" ? `<button type="button" class="ghost small dc-start" data-tip="Start from a built character (its shapes go on the right layers), to change it">Start from a built character</button>` : ""}
         <button type="button" class="ghost small dc-clear">Clear all</button></div></div>
     <div class="dc-right">
-      ${b.build ? `<div class="ss-grid"><label>Sky</label><select class="sb-sky">${opts("Skies")}</select><label>Ground</label><select class="sb-ground">${opts("Ground and water")}</select></div>
-        <div class="muted" style="font-size:12px;margin:6px 0 10px">Add items below: clouds, the sun, hills, houses, trees, or ★ your own pictures (rigged ones, like birds or a city with window lights, bring their movements). Then drag each into place; − and ＋ resize the one picked. Their movements are in the Movements tab.</div>` : ""}
-      <div class="dc-pre-head" style="margin:10px 0 4px;font-size:12px;color:var(--muted)"><label style="display:inline;margin:0">${b.build ? "Add items" : "Ready-made shapes"}</label> ${help(DESK_MORE_SHAPES)} <span style="font-weight:400">(click to add, then move, resize or recolour)</span></div>
-      <select class="dc-cats" aria-label="Which ready-made shapes">${PRE.map(([c], i) => `<option value="${i}" ${i === 0 ? "selected" : ""}>${esc(c)}</option>`).join("")}<option value="mine">★ Your SVGs (your own SVG images, to reuse)</option></select>
-      <input type="search" class="dc-mine-q" placeholder="Search your SVGs…" hidden style="margin-top:6px">
-      <div class="dc-presets"></div>
-      <label>Layer you draw on</label><select class="dc-layers" aria-label="Layer you draw on">${LAYERS.map(layerBtn).join("")}</select>
-      <div class="muted dc-layer-n" style="font-size:12px;margin-top:3px"></div>
-      <details class="dc-order" style="margin-top:8px"><summary>Reorder layers</summary><div class="muted" style="font-size:12px;margin:4px 0 6px">Drag a layer up to bring it to the front, down to send it back.${mode === "character" ? " The saved character keeps this order. Held items stay in their arm and face parts (eyes, mouths, brows) in the head, so they move with them: their order counts among themselves." : ""}</div><div class="dc-order-list"></div></details>
-      <div class="row" style="gap:6px;margin-top:6px"><button type="button" class="ghost small dc-addpart" data-tip="Add a part that moves (a tail, wings, ears…) as a layer of its own">＋ A movable part</button>${help(`A movable part is a layer that moves in scenes as a named part. Only parts listed in Catalog → Templates → Movable aspects with the tag “${KIND_TAG}” can be added here; add new kinds of part there first. Movements (the next tab) then move them.`)}</div>
-      ${mode === "character" ? `<details class="dc-mouths" style="margin-top:8px"><summary>Mouth shapes (for lip sync)</summary>
+      ${b.build ? `<section class="dc-sec"><h3>Sky and ground</h3><div class="ss-grid"><label>Sky</label><select class="sb-sky">${opts("Skies")}</select><label>Ground</label><select class="sb-ground">${opts("Ground and water")}</select></div></section>` : ""}
+      <section class="dc-sec dc-shapes"><h3>${b.build ? "Add items" : "Ready-made shapes"} ${help(DESK_MORE_SHAPES)}</h3>
+        <select class="dc-cats" aria-label="Which ready-made shapes">${PRE.map(([c], i) => `<option value="${i}" ${i === 0 ? "selected" : ""}>${esc(c)}</option>`).join("")}<option value="mine">★ Your SVGs (your own SVG images, to reuse)</option></select>
+        <input type="search" class="dc-mine-q" placeholder="Search your SVGs…" hidden style="margin-top:6px">
+        <div class="dc-presets"></div>
+        <div class="muted dc-tipline">${b.build ? "Press one to add it, then drag it into place. − and ＋ resize the one picked. ★ Your own pictures bring their movements with them." : "Press one to add it, then move, resize or recolour it."}</div></section>
+      <section class="dc-sec"><h3>Layer you draw on ${help(M.note)}</h3><select class="dc-layers" aria-label="Layer you draw on">${LAYERS.map(layerBtn).join("")}</select>
+        <div class="muted dc-layer-n"></div>
+        <div class="row" style="gap:6px;margin-top:8px"><button type="button" class="ghost small dc-addpart" data-tip="Add a part that moves (a tail, wings, ears…) as a layer of its own">＋ A movable part</button>${help(`A movable part is a layer that moves in scenes as a named part. Only parts listed in Catalog → Templates → Movable aspects with the tag “${KIND_TAG}” can be added here; add new kinds of part there first. Movements (the next tab) then move them.`)}</div>
+        <details class="dc-order"><summary>Reorder layers</summary><div class="muted" style="font-size:12px;margin:4px 0 6px">Drag a layer up to bring it to the front, down to send it back.${mode === "character" ? " The saved character keeps this order. Held items stay in their arm and face parts (eyes, mouths, brows) in the head, so they move with them: their order counts among themselves." : ""}</div><div class="dc-order-list"></div></details></section>
+      ${mode === "character" ? `<section class="dc-sec"><details class="dc-mouths"><summary>Mouth shapes (for lip sync)</summary>
         <div class="muted" style="font-size:12px;margin:4px 0 6px">The nine mouth shapes (A to H, and X at rest) show while the character talks with Lip sync on. Make them from the character's mouth, or add ready-made ones from Ready-made shapes → Mouth shapes.</div>
         <label>Make them from</label><select class="dc-mouth-src" aria-label="Which mouth to make the shapes from"></select>
         <button type="button" class="dc-mouth-make" style="margin-top:6px;width:100%">Make all mouth shapes from this mouth</button>
-        <div class="dc-mouth-row" hidden></div></details>` : ""}
-      <div class="muted" style="font-size:12px;margin-top:6px">${esc(M.note)}</div></div></div></div>
+        <div class="dc-mouth-row" hidden></div></details></section>` : ""}</div></div></div>
     <div class="dc-pane" data-dcp="moves" hidden></div>
-    <div class="dc-pane dc-details" data-dcp="details" hidden><div class="dc-det-grid"><div>
-      <label>Name</label><input name="name" maxlength="80" value="${esc(b.edit?.name || "")}" placeholder="${mode === "character" ? "e.g. Robo the robot" : mode === "scene" ? "e.g. Village by the river" : "e.g. Red gift box"}">
-      <label>Tags</label>${tagEditor("tags", b.edit ? (b.edit.tags || []).join(", ") : M.tags)}
-      <label>Description <span class="muted" style="font-weight:400">what it shows (optional)</span></label><textarea name="description" rows="3" maxlength="2000">${esc(b.edit?.description || "")}</textarea>
-      <div class="muted dc-parts-sum" style="font-size:12px;margin-top:8px"></div></div>
-      <div>${mode === "object" ? `<div class="dc-objpv"></div>` : previewBox("tp-mid")}</div></div></div>
-    <div class="row" style="margin-top:16px;justify-content:flex-end"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">${b.edit ? "Save changes" : "Add to my images"}</button></div>`;
+    <div class="dc-pane dc-see" data-dcp="see" hidden><div class="muted dc-parts-sum" style="font-size:12px;margin-bottom:8px"></div>${mode === "object" ? `<div class="dc-objpv"></div>` : previewBox("tp-mid")}</div>
+    ${detailsBoard({ name: b.edit?.name || "", namePlaceholder: mode === "character" ? "e.g. Robo the robot" : mode === "scene" ? "e.g. Village by the river" : "e.g. Red gift box", tags: b.edit ? (b.edit.tags || []).join(", ") : M.tags, about: b.edit?.description || "",
+      buttons: `<button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save" data-tip="Keeps it with your pictures in the library">${b.edit ? "Save changes" : "Save to library"}</button>` })}`;
 }
 // A scene's Movements tab (2026-12-01): 🧩 Elements, each moving element's own movements (as on its picture: on or off,
 // speed, amount, more added), and 🎬 Scene timeline, which combines them: each entry one element's movement from a time
@@ -227,9 +227,9 @@ function dcSceneMoves(b) {
 }
 // Add to my images: the drawing as SVG code (rigged when it has moving parts), its description and movements
 async function dcSave(b, fd) {
-  const { mode, root, showTab, exportSvg } = b;
+  const { mode, root, exportSvg } = b;
   const name = String(fd.get("name") || "").trim();
-  if (!name) { toast("Give it a name (Details tab)."); showTab("details"); return false; }
+  if (!name) { toast("Give it a name first (Details, at the bottom)."); $(".dt-name", root).focus(); return false; }
   if (!$$("[data-shape]", root).length) { toast("Draw something first."); return false; }
   if (b.variant) {   // (2026-12-03) a variant: a new one, or its drawing changed (and its name)
     const v = b.variant, body = { svg: exportSvg(name), ...(v.id && name !== v.name ? { name } : {}) };
@@ -255,6 +255,6 @@ async function dcSave(b, fd) {
   const desc = String(fd.get("description") || "").trim(), mv = mode === "scene" ? b.sceneMoves() : MV.id === "draft-" + mode ? MV.st : null, tidyMv = mv ? { ...(Object.keys(mv.moves || {}).length ? { moves: mv.moves } : {}), ...((mv.custom || []).length ? { custom: mv.custom } : {}) } : {};
   const kept = !(desc || (d.rig && Object.keys(tidyMv).length)) || await call("POST", `images/${d.id}`, { ...(desc ? { description: desc } : {}), ...(d.rig && Object.keys(tidyMv).length ? { moves: tidyMv } : {}) }).then(() => true).catch(() => false);
   MV.id = "";
-  if (!kept) return toast(`“${d.name}” is added, but its description or movements weren't saved: add them in Catalog → Images (✎ Edit).`);
+  if (!kept) return toast(`“${d.name}” is added, but its description or movements weren't saved: add them in Library → Images (✎ Edit).`);
   toast(d.rig ? `“${d.name}” added: rigged (${rigSummary(d.rig)})${Object.keys(tidyMv).length ? ", with its movements" : ""}` : `“${d.name}” added to SVG and code images`);
 }
