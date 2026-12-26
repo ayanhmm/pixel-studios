@@ -13,6 +13,7 @@ import java.util.List;
  * {@code POST /api/voice-studio/eq/presets {id?, name, bands, gain}} → {equaliser, equalisers} (one of the owner's);
  * {@code DELETE /api/voice-studio/eq/presets/<id>} → {equalisers};
  * {@code POST /api/voice-studio/eq/render {audio | piece, eq, from?, length?}} → {url, duration, filters} (a preview);
+ * {@code POST /api/voice-studio/eq/suggest {video | audio}} → {suggested, name, about, tried, before} (compared on its own voices; changes nothing);
  * {@code POST /api/voice-studio/eq/save {audio, eq, name, tags?}} → {audio} (a new Catalog audio of the same kind,
  * tagged "equalised", with {@code equalised: {from, eq, id?}} kept to make it again). An eq is a ready-made
  * equaliser's id, one of the owner's ids, or {bands, gain}.
@@ -32,6 +33,7 @@ final class EqualiserRoutes {
             return switch (p.get(2)) {
                 case "presets" -> eq.keep(q.body());
                 case "render" -> eq.preview(q.body());
+                case "suggest" -> eq.suggest(q.body());
                 case "save" -> eq.save(q.body());
                 default -> null;
             };

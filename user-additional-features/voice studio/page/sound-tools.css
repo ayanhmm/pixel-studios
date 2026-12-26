@@ -148,3 +148,14 @@
   .sd-player { flex-wrap: wrap; } .sd-time { margin-left: auto; }
 }
 @media (max-width: 640px) { .sf-waves { grid-template-columns: 1fr 1fr; } #modal-body .sx-starts:has(.sf-make) { grid-template-columns: 1fr 1fr; } }
+/* ---- which equaliser suits these voices */
+.es-say { margin: 4px 0 14px; }
+.es-list { display: grid; gap: 6px; }
+.es-row { display: grid; grid-template-columns: auto minmax(130px, 220px) minmax(60px, 1fr) auto; align-items: center; gap: 12px; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--round-card); }
+.es-row.best { border-color: var(--accent); }
+.es-name { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: var(--size-note); }
+.es-bar { height: 6px; border-radius: var(--round-full); background: var(--panel2); overflow: hidden; }
+.es-bar i { display: block; height: 100%; background: var(--accent); }
+.es-note { font-size: var(--size-small); margin-top: 12px; }
+.es-foot { justify-content: flex-end; margin-top: 14px; }
+@media (max-width: 600px) { .es-row { grid-template-columns: auto minmax(0, 1fr) auto; } .es-bar { grid-row: 2; grid-column: 1 / -1; } }

@@ -12,6 +12,7 @@ The work behind the routes, behind the interfaces in `api`.
 - `SoundRecipeServiceImpl`: sound effects from recipes.
 - `SfxrServiceImpl`: sounds from sfxr text.
 - `EqualiserServiceImpl`: the equaliser.
+- `EqualiserAdvice`: the equaliser that brings some voices closest to clear speech.
 - `MadeSounds`: keeping a made sound in Catalog → Audios.
 
 ## Depends on

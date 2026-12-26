@@ -84,6 +84,8 @@ public final class EqualiserServiceImpl implements EqualiserService {
         return Response.ok(Util.obj(Keys.URL, StudioFiles.url(out), Keys.DURATION, Probe.duration(out), VoiceStudioKeys.FILTERS, filters));
     }
 
+    @Override public Response suggest(Map<String, Object> body) throws IOException, InterruptedException { return EqualiserAdvice.suggest(body); }
+
     @Override public Response save(Map<String, Object> body) throws IOException, InterruptedException {
         String name = Util.str(body, Keys.NAME).strip();
         String badName = SoundNameValidator.error(name);

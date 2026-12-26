@@ -61,6 +61,7 @@ public final class FakeLlm extends StandIn {
     static synchronized List<JsonValue> log(int port) { return List.copyOf(kept(port)); }
 
     private static synchronized JsonValue take(int port, JsonValue request) {
+        if (request.toString().contains("Summarise this part of a chat between the owner")) return JsonValue.obj("text", "Earlier: tests.");   // (2026-12-26) a long chat being shortened, whenever that falls: no scripted reply is used up
         kept(port).add(request);
         List<JsonValue> q = queue(port);
         return q.isEmpty() ? JsonValue.obj("text", "OK") : q.remove(0);

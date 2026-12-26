@@ -102,6 +102,21 @@ public final class EqualiserFilters {
         return out;
     }
 
+    /** The same, brought back to how loud it was before the equaliser, so the two can be compared by ear. */
+    public static Path renderAsLoud(Path in, String filters, double from, double length) throws IOException, InterruptedException {
+        double was = loud(render(in, "", from, length)), now = loud(render(in, filters, from, length));
+        double by = was <= 0 || now <= 0 ? 1 : Math.max(0.25, Math.min(4, was / now));
+        return render(in, filters + (filters.isEmpty() ? "" : ",") + "volume=" + n(by), from, length);
+    }
+
+    private static double loud(Path f) throws IOException, InterruptedException {
+        float[] x = Ffmpeg.samples(List.of("-i", f.toString(), "-ac", "1"));
+        double sum = 0;
+        for (float v : x) sum += v * v;
+        Files.deleteIfExists(f);   // (only measured)
+        return Math.sqrt(sum / Math.max(1, x.length));
+    }
+
     /** How many channels a file has (2 when it can't be told). */
     static int channels(Path f) {
         try { return Integer.parseInt(Probe.probe(f, "stream=channels", "a:0").strip().split("\\s+")[0]); } catch (NumberFormatException e) { return 2; }

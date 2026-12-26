@@ -121,6 +121,11 @@ final class EqualiserTests {
             p = ok("/api/projects", JsonValue.obj("name", "TEST eq project", "topic", "t", "site", "kling", "format", "vertical"));
             r = Api.newReel(p.str("id"), "TEST eq video");
             String video = "/api/reels/" + r.str("id");
+            // (2026-12-26) one suggested: for a recording of the library, or a whole video's voices; the original stays as it was
+            eq(Support.status("POST", EQ + "/suggest", JsonValue.obj("video", "r-nope")), 404);
+            eq(Support.status("POST", EQ + "/suggest", JsonValue.obj("video", r.str("id"))), 409);   // no voice yet
+            JsonValue advice = ok(EQ + "/suggest", JsonValue.obj("audio", up));
+            check(advice.get("tried").size() >= 5 && advice.dbl("off") > 5 && !advice.str("about").contains("already close") && state().get("audio").byId(up).str("file").equals(file), advice);
             eq(reel(r.str("id")).get("setup").str("equaliser"), "off");
             eq(Steps.post(video, JsonValue.obj("equaliser", "no spaces!")), 400);
             ok(video, JsonValue.obj("equaliser", "voice_clarity"));
@@ -141,7 +146,7 @@ final class EqualiserTests {
             check(app.contains("au-eq") && app.contains("eqOptions") && app.contains("ss-eq-need"), "the audio cards and the video's settings (the contact-admin box without the add-on)");
             check(app.contains("rows.auto_ducking") && app.contains("Turn on auto-ducking"), "the video's Auto-ducking row (the contact-admin box without the add-on)");
             String ap = Text.read(TestEnvironment.ROOT.resolve("user-additional-features/agent autopilot/user-accessible-functionalities/sounds and music/server/AutopilotSoundTools.java"));
-            for (String tool : List.of("\"equalisers\"", "\"try_equaliser\"", "\"equalise_audio\"", "\"save_equaliser\""))
+            for (String tool : List.of("\"equalisers\"", "\"try_equaliser\"", "\"equalise_audio\"", "\"save_equaliser\"", "\"suggest_equaliser\""))
                 check(ap.contains(tool), tool);
         } finally {
             if (own != null) Http.call("DELETE", EQ + "/presets/" + own);

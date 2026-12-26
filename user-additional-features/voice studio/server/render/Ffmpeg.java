@@ -9,6 +9,17 @@ import java.util.List;
 final class Ffmpeg {
     private Ffmpeg() {}
 
+    /** What ffmpeg writes as 32-bit samples, as numbers (its messages go to the error when it fails). */
+    static float[] samples(List<String> args) throws IOException, InterruptedException {
+        List<String> cmd = new ArrayList<>(List.of("ffmpeg", "-v", "quiet", "-nostdin"));
+        cmd.addAll(args);
+        cmd.addAll(List.of("-f", "f32le", "-"));
+        Process p = new ProcessBuilder(cmd).redirectError(ProcessBuilder.Redirect.DISCARD).start();
+        byte[] raw = p.getInputStream().readAllBytes();
+        if (p.waitFor() != 0) throw new IOException(Util.withToolAdvice("ffmpeg couldn't read the sound"));
+        return SpeechBalance.floats(raw);
+    }
+
     static void run(List<String> args) throws IOException, InterruptedException {
         List<String> cmd = new ArrayList<>(List.of("ffmpeg", "-y", "-v", "error", "-nostdin"));
         cmd.addAll(args);

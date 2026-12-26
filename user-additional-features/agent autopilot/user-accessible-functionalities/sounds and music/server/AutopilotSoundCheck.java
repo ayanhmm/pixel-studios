@@ -74,8 +74,8 @@ final class AutopilotSoundCheck {
         if (!music) todo.add("No background music: pick_best_match {source: \"audio\", descriptions: [the mood, the kind of music, the tempo, what the story is about]}, listen to the best by its details, then set_video_settings {video_id, fields: {background_music: {id: the audio's id, volume: 8 to 15}}}; "
                 + "or make one with music_moods, then render_music_bed and save_music_bed (local, no cost).");
         if (music && voiced > 0 && studio && !duck.equals("on")) todo.add("Music plays under a voice with auto-ducking off: set_video_settings {auto_ducking: \"on\"} so the music drops while someone speaks.");
-        if (voiced > 0 && studio && (eq.isBlank() || eq.equals("off"))) todo.add("No equaliser on a spoken video: try_equaliser on one scene's voice with voice_clarity (or warm_narrator for a calm narrator, podcast for talk), "
-                + "then set_video_settings {equaliser: the one that sounds best}; music alone under a voice can be saved through under_voice with equalise_audio.");
+        if (voiced > 0 && studio && (eq.isBlank() || eq.equals("off"))) todo.add("No equaliser on a spoken video: suggest_equaliser {video} compares them on its own voices, "
+                + "then set_video_settings {equaliser: the one it suggests}; music alone under a voice can be saved through under_voice with equalise_audio.");
         if (voiced > 0 && !loud.equals("normal")) todo.add("Levelling is off: set_video_settings {loudness: \"normal\"} so the finished video is as loud as other videos.");
         if (!noSfx.isEmpty()) todo.add("Scene(s) " + join(noSfx) + " have words but no sound effect: suggest_sound_effects with each scene's words, then add the ones that fit with change_scene (keep effects low under the voice); "
                 + "none in the Catalog: pick_best_match {source: \"audio\"}, or make one (sfx_starters / render_sound_effect / save_sound_effect, or make_sfxr_sound / render_sfxr_sound / save_sfxr_sound).");

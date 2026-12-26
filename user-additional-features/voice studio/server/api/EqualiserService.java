@@ -18,6 +18,10 @@ public interface EqualiserService {
     /** {audio | piece, eq (an id or {bands, gain}), from?, length?} → {url, duration, filters}: a preview (at most a minute). */
     Response preview(Map<String, Object> body) throws IOException, InterruptedException;
 
+    /** {video | audio} → {suggested (an equaliser's id, or "off"), name, about, voices, off, tried: [{id, name, off, url?}], before}: every equaliser made for a voice
+     *  tried on its voices, the nearest to clear speech first ("off": how many dB away); nothing is changed. */
+    Response suggest(Map<String, Object> body) throws IOException, InterruptedException;
+
     /** {audio, eq, name, tags?} → {audio}: the whole audio through the equaliser, kept in Catalog → Audios as a new one. */
     Response save(Map<String, Object> body) throws IOException, InterruptedException;
 
