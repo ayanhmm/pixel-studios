@@ -12,6 +12,7 @@
     "page/world-props-nature.js",
     "page/world-props-buildings.js",
     "page/world-props-things.js",
+    "page/world-props-town.js",
     "page/world-render.js",
     "page/prop-editor.js",
     "page/prop-builder.js",

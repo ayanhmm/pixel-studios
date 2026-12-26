@@ -39,7 +39,8 @@ const WD_TABS = [["land", "land", "Land"], ["scenery", "tree", "Scenery"], ["sky
 /** The builder's window. opts: {kit (which kind of world), spec (a recipe to start from), tab}. */
 async function wdBuilder(opts = {}) {
   const st = wdModern({ ...(opts.spec || {}), kit: opts.spec?.kit || opts.kit }), K = wdKit(st);
-  const T = { biome: K.biomes, water: K.waters, centre: K.centres, time: WD_TIMES, weather: WD_WEATHER, view: WD_VIEWS, shape: WD_SHAPES, size: K.sizes };
+  const T = { biome: K.biomes, water: K.waters, centre: K.centres, time: WD_TIMES, weather: WD_WEATHER, view: WD_VIEWS, shape: WD_SHAPES, size: K.sizes, ...(K.lights ? { light: WD_LIGHTS } : {}) };
+  if (K.lights) st.light = WD_LIGHTS[st.light] ? st.light : "flat";
   let live = true, timer = 0, pane = opts.tab || "land";
   const fl = { on: false, kind: "path", secs: 6 };   // (a camera flight to record too: not part of the land's recipe)
   const root = () => $("#modal-body");
@@ -73,7 +74,7 @@ async function wdBuilder(opts = {}) {
       <div class="wd-scatter">${Object.entries(K.scatter).map(([k, d]) => `<label>${esc(d[0])}<select class="wd-sc" data-k="${k}">${WD_LEVELS.map((l, i) => `<option value="${i}" ${(st.scatter[k] || 0) === i ? "selected" : ""}>${l}</option>`).join("")}</select></label>`).join("")}</div></div>
       <div class="wd-grp"><div class="wd-lab">Trees and hills</div><div class="wd-sliders"><label>Trees <input type="range" class="wd-r" data-k="trees" min="0" max="100" value="${Math.round(st.trees * 100)}"></label><label>Hills <input type="range" class="wd-r" data-k="hills" min="0" max="100" value="${Math.round(st.hills * 100)}"></label></div>
         <div class="row" style="gap:14px;flex-wrap:wrap;margin-top:6px">${[["path", "Path to the building"], ["clouds", "Clouds"]].map(([k, n]) => `<label class="check" style="margin:0"><input type="checkbox" class="wd-c" data-k="${k}" ${st[k] ? "checked" : ""}> ${n}</label>`).join("")}</div></div>`)
-    + paneOf("sky", section("Time of day", "time") + section("Weather", "weather") + section("Camera", "view") + section("Shape of the picture", "shape"))
+    + paneOf("sky", section("Time of day", "time") + section("Weather", "weather") + (K.lights ? section("Light", "light") : "") + section("Camera", "view") + section("Shape of the picture", "shape"))
     + paneOf("things", `<div class="wd-grp"><div class="wd-lab">Your own 3D things <b class="wd-now wd-mnow">${st.models.length || "none"}</b></div>
       <div class="muted" style="font-size:var(--size-small)">They stand in the land: in the picture, in the camera flight and when you walk around.</div><div class="wd-models">${wdModelsHtml(st)}</div></div>`)
     + paneOf("flight", `<div class="wd-grp"><div class="wd-lab">A camera flight <b class="wd-now wd-fnow">${esc(WD_FLIGHTS[fl.kind])}</b></div>

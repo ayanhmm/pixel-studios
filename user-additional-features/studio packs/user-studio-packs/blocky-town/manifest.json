@@ -1,0 +1,328 @@
+{
+  "name": "Blocky town kit",
+  "theme": "Blocky 3D art › Town",
+  "description": "Everything for a town: six shops with picture signs, town houses, a clock tower and street things as blocky 3D things, and four ready streets to use as a place or in a 3D scene.",
+  "version": 1,
+  "licence": "Made by the studio's authors; free to use in your own videos",
+  "by": "Pixel Studios authors",
+  "credits": "",
+  "tags": [
+    "blocky",
+    "3d",
+    "props",
+    "worlds",
+    "town",
+    "starter"
+  ],
+  "made": "2026-12-26T18:00:00+05:30",
+  "items": [
+    {
+      "kind": "blocky",
+      "ref": "bp-blocky-town-bakery",
+      "title": "Bakery",
+      "group": "Town",
+      "data": {
+        "recipe": "shop",
+        "name": "Bakery",
+        "what": "A bakery with bread in the window and a red awning.",
+        "values": {
+          "sells": "Bread",
+          "a": "Red"
+        }
+      }
+    },
+    {
+      "kind": "blocky",
+      "ref": "bp-blocky-town-fruit",
+      "title": "Fruit shop",
+      "group": "Town",
+      "data": {
+        "recipe": "shop",
+        "name": "Fruit shop",
+        "what": "A fruit shop with a green awning.",
+        "values": {
+          "sells": "Fruit",
+          "a": "Green",
+          "wall": "Sandstone"
+        }
+      }
+    },
+    {
+      "kind": "blocky",
+      "ref": "bp-blocky-town-books",
+      "title": "Bookshop",
+      "group": "Town",
+      "data": {
+        "recipe": "shop",
+        "name": "Bookshop",
+        "what": "A one-floor bookshop with shelves behind the glass.",
+        "values": {
+          "sells": "Books",
+          "a": "Blue",
+          "wall": "Birch planks",
+          "roof": "Roof",
+          "roofKind": "Gable",
+          "floors": 1
+        }
+      }
+    },
+    {
+      "kind": "blocky",
+      "ref": "bp-blocky-town-florist",
+      "title": "Flower shop",
+      "group": "Town",
+      "data": {
+        "recipe": "shop",
+        "name": "Flower shop",
+        "what": "A flower shop with a pink awning.",
+        "values": {
+          "sells": "Flowers",
+          "a": "Pink",
+          "wall": "Cobblestone",
+          "roof": "Green wool",
+          "roofKind": "Gable"
+        }
+      }
+    },
+    {
+      "kind": "blocky",
+      "ref": "bp-blocky-town-tea",
+      "title": "Tea house",
+      "group": "Town",
+      "data": {
+        "recipe": "shop",
+        "name": "Tea house",
+        "what": "A tea house with a cup on its sign.",
+        "values": {
+          "sells": "Tea",
+          "a": "Orange",
+          "wall": "Dark planks"
+        }
+      }
+    },
+    {
+      "kind": "blocky",
+      "ref": "bp-blocky-town-clothes",
+      "title": "Clothes shop",
+      "group": "Town",
+      "data": {
+        "recipe": "shop",
+        "name": "Clothes shop",
+        "what": "A clothes shop with a shirt on its sign.",
+        "values": {
+          "sells": "Clothes",
+          "a": "Purple",
+          "wall": "White wool"
+        }
+      }
+    },
+    {
+      "kind": "blocky",
+      "ref": "bp-blocky-town-house-white",
+      "title": "White town house",
+      "group": "Town",
+      "data": {
+        "recipe": "townhouse",
+        "name": "White town house",
+        "what": "A narrow white house of three floors with flowers at its windows.",
+        "values": {
+          "wall": "White wool"
+        }
+      }
+    },
+    {
+      "kind": "blocky",
+      "ref": "bp-blocky-town-house-clay",
+      "title": "Clay town house",
+      "group": "Town",
+      "data": {
+        "recipe": "townhouse",
+        "name": "Clay town house",
+        "what": "A narrow clay house of two floors.",
+        "values": {
+          "wall": "Terracotta",
+          "roof": "Dark planks",
+          "floors": 2,
+          "flowers": "White"
+        }
+      }
+    },
+    {
+      "kind": "blocky",
+      "ref": "bp-blocky-town-clock",
+      "title": "Clock tower",
+      "group": "Town",
+      "data": {
+        "recipe": "clocktower",
+        "name": "Clock tower",
+        "what": "A tower with a clock on each side."
+      }
+    },
+    {
+      "kind": "blocky",
+      "ref": "bp-blocky-town-lamp",
+      "title": "Street lamp",
+      "group": "Town",
+      "data": {
+        "recipe": "lamp",
+        "name": "Street lamp",
+        "what": "A lamp post for the pavement.",
+        "values": {
+          "h": 3
+        }
+      }
+    },
+    {
+      "kind": "blocky",
+      "ref": "bp-blocky-town-bench",
+      "title": "Street bench",
+      "group": "Town",
+      "data": {
+        "recipe": "bench",
+        "name": "Street bench",
+        "what": "A bench for sitting."
+      }
+    },
+    {
+      "kind": "blocky",
+      "ref": "bp-blocky-town-planter",
+      "title": "Flower box",
+      "group": "Town",
+      "data": {
+        "recipe": "planter",
+        "name": "Flower box",
+        "what": "A wooden box full of flowers."
+      }
+    },
+    {
+      "kind": "blocky",
+      "ref": "bp-blocky-town-postbox",
+      "title": "Post box",
+      "group": "Town",
+      "data": {
+        "recipe": "postbox",
+        "name": "Post box",
+        "what": "A red box for letters."
+      }
+    },
+    {
+      "kind": "blockyworld",
+      "ref": "bw-blocky-town-1",
+      "title": "Town street",
+      "group": "Town",
+      "data": {
+        "name": "Town street",
+        "what": "A street of shops and houses round a clock tower, in soft sunlight.",
+        "world": {
+          "biome": "meadow",
+          "water": "none",
+          "centre": "town",
+          "time": "noon",
+          "weather": "clear",
+          "light": "soft",
+          "seed": 14,
+          "shape": "vertical",
+          "size": 40,
+          "view": "front",
+          "trees": 0.35,
+          "hills": 0.1,
+          "path": false,
+          "clouds": true,
+          "scatter": {
+            "flowers": 1,
+            "bushes": 1
+          }
+        }
+      }
+    },
+    {
+      "kind": "blockyworld",
+      "ref": "bw-blocky-town-2",
+      "title": "Town street at golden hour",
+      "group": "Town",
+      "data": {
+        "name": "Town street at golden hour",
+        "what": "The same street with a low, warm sun.",
+        "world": {
+          "biome": "meadow",
+          "water": "none",
+          "centre": "town",
+          "time": "golden",
+          "weather": "clear",
+          "light": "soft",
+          "seed": 14,
+          "shape": "vertical",
+          "size": 40,
+          "view": "front",
+          "trees": 0.35,
+          "hills": 0.1,
+          "path": false,
+          "clouds": true,
+          "scatter": {
+            "flowers": 1,
+            "bushes": 1
+          }
+        }
+      }
+    },
+    {
+      "kind": "blockyworld",
+      "ref": "bw-blocky-town-3",
+      "title": "Town street at night",
+      "group": "Town",
+      "data": {
+        "name": "Town street at night",
+        "what": "The street at night, its lamps lit.",
+        "world": {
+          "biome": "meadow",
+          "water": "none",
+          "centre": "town",
+          "time": "night",
+          "weather": "clear",
+          "light": "flat",
+          "seed": 14,
+          "shape": "vertical",
+          "size": 40,
+          "view": "front",
+          "trees": 0.35,
+          "hills": 0.1,
+          "path": false,
+          "clouds": true,
+          "scatter": {
+            "flowers": 1,
+            "bushes": 1
+          }
+        }
+      }
+    },
+    {
+      "kind": "blockyworld",
+      "ref": "bw-blocky-town-4",
+      "title": "Snowy town street",
+      "group": "Town",
+      "data": {
+        "name": "Snowy town street",
+        "what": "A street of shops in the snow.",
+        "world": {
+          "biome": "snow",
+          "water": "none",
+          "centre": "town",
+          "time": "noon",
+          "weather": "snow",
+          "light": "soft",
+          "seed": 14,
+          "shape": "vertical",
+          "size": 40,
+          "view": "front",
+          "trees": 0.35,
+          "hills": 0.1,
+          "path": false,
+          "clouds": true,
+          "scatter": {
+            "lamps": 1
+          }
+        }
+      }
+    }
+  ]
+}

@@ -16,10 +16,16 @@ const BW_CENTRES = {
   lighthouse: ["Lighthouse", [["lighthouse", { h: 18 }, 0, -1], ["house", { w: 5, d: 5, wall: "White wool", roof: "Blue wool" }, -9, 3]]],
   camp: ["Camp", [["tent", { a: "Red", b: "White" }, -6, -2], ["tent", { a: "Green", b: "None" }, 6, -3], ["campfire", {}, 0, 5], ["crates", {}, 8, 3]]],
   market: ["Market", [["stall", { a: "Red", b: "White" }, -8, 0], ["stall", { a: "Blue", b: "White", goods: "Hay bale" }, 0, -2], ["stall", { a: "Green", b: "Yellow", goods: "Pumpkin" }, 8, 0], ["fountain", {}, 0, 5]]],
+  town: ["Town street", [["clocktower", {}, 0, -1], ["shop", { sells: "Bread", a: "Red" }, -7, 0], ["shop", { sells: "Books", a: "Blue", wall: "Birch planks", roof: "Roof", roofKind: "Gable", floors: 1 }, 7, 0],
+    ["townhouse", { wall: "White wool" }, -14, 0], ["townhouse", { wall: "Terracotta", roof: "Dark planks", floors: 2, flowers: "White" }, 14, 0],
+    ["shop", { sells: "Flowers", a: "Pink", wall: "Cobblestone", roof: "Green wool", roofKind: "Gable" }, -22, 0], ["shop", { sells: "Fruit", a: "Green", wall: "Sandstone" }, 22, 0],
+    ["lamp", { h: 3 }, -11, 5], ["lamp", { h: 3 }, 3, 5], ["lamp", { h: 3 }, 11, 5], ["bench", {}, -4, 5], ["planter", {}, 5, 5], ["planter", { a: "Pink", b: "White" }, -9, 5], ["postbox", {}, -1, 5]]],
   ruins: ["Ruins", [["ruins", { size: 9 }, 0, -2], ["ruins", { size: 5, seed: 3 }, -10, 4], ["stones", { r: 4 }, 9, 3]]],
   stones: ["Stone circle", [["stones", { r: 6, n: 10, h: 5 }, 0, 0]]],
   none: ["Open land", []],
 };
+/** Centres on a street: rows in front of the buildings [from, to, block], the whole width of the land. */
+const BW_STREETS = { town: [[4, 5, "Stone"], [6, 9, "Gravel"], [10, 10, "Stone"]] };
 const BW_WITH_PATH = ["house", "village", "castle", "tower", "windmill", "barn", "farm", "temple", "lighthouse"];
 
 /** Things scattered about: [recipe, values for the n-th one, how many at each level 1..3, where: land|water]. */
@@ -48,10 +54,12 @@ function bwStructures(w, phase) {
   if (phase === "before") {
     const key = BW_CENTRES[spec.centre] ? spec.centre : spec.house === false ? "none" : "house";
     w.centre = key; w.plan = [];
+    const street = BW_STREETS[key]; if (street) { const to = cz0 + street.at(-1)[1] + 1; w.level(0, S - 1, cz0 - 4, to); w.zones.push({ x0: 0, x1: S - 1, z0: cz0 - 4, z1: to }); }
     for (const [id, vals, dx, dz, rot = 0] of BW_CENTRES[key][1]) {
       const p = bwPropById(id); if (!p) continue;
       const prop = bwMake(p, vals), fp = bwFootprint(prop, rot), x = cx + dx, z = cz0 + dz;
-      w.level(x + fp.x0 - 2, x + fp.x1 + 2, z + fp.z0 - 2, z + fp.z1 + 2);
+      if (x + fp.x0 < 1 || x + fp.x1 > S - 2) continue;   // (no room for it on a smaller land)
+      if (!street) w.level(x + fp.x0 - 2, x + fp.x1 + 2, z + fp.z0 - 2, z + fp.z1 + 2);
       w.plan.push({ prop, x, z, rot, fp });
       w.zones.push({ x0: x + fp.x0 - 2, x1: x + fp.x1 + 2, z0: z + fp.z0 - 2, z1: z + fp.z1 + 2 });
     }
@@ -59,6 +67,7 @@ function bwStructures(w, phase) {
     return;
   }
   const { rnd, hh } = w, cfg = BW_BIOMES[w.biome], clearC = [cx, Math.round(S / 2 + 4)];
+  for (const [from, to, block] of BW_STREETS[w.centre] || []) for (let z = cz0 + from; z <= cz0 + to; z++) for (let x = 0; x < S; x++) w.put(x, hh[x * S + z], z, bwId(block));
   for (const pl of w.plan) bwPlaceProp(w, pl.prop, pl.x, pl.z, hh[pl.x * S + pl.z], pl.rot);
   const hasPath = spec.path !== false && BW_WITH_PATH.includes(w.centre) && w.plan[0];
   if (hasPath) { const pl = w.plan[0]; for (let z = pl.z + pl.fp.z1 + 1; z < S; z++) for (const x of [pl.x - 1, pl.x]) if (hh[x * S + z] > BW_SEA) w.put(x, hh[x * S + z], z, BW.path); }

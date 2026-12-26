@@ -5,7 +5,7 @@
 const BW_SIZES = { 32: "Small", 40: "Medium", 56: "Large" };
 WD_KITS["blocky-world"] = { id: "blocky-world", tag: "blocky world", noun: "a blocky world", icon: "🌍", title: "Blocky world", prefsKey: "bwWorlds",
   intro: "Our own blocks, painted by the studio. A picture to use behind a scene: stand your blocky characters in front of it.",
-  biomes: BW_BIOMES, waters: BW_WATERS, centres: Object.fromEntries(Object.entries(BW_CENTRES).map(([k, v]) => [k, v[0]])), scatter: BW_SCATTER, sizes: BW_SIZES, scene: bwScene };
+  biomes: BW_BIOMES, waters: BW_WATERS, centres: Object.fromEntries(Object.entries(BW_CENTRES).map(([k, v]) => [k, v[0]])), scatter: BW_SCATTER, sizes: BW_SIZES, lights: true, scene: bwScene };
 const bwBuild = (opts = {}) => wdBuilder({ kit: "blocky-world", ...opts });
 
 // (2026-12-25, owner: "a single option for blocky 3d art") the page lists everything blocky: the character maker's too, whose Edit it opens

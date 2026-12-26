@@ -18,7 +18,7 @@ export default async function (check) {
     for (const [id, file] of [["blocky-world", "blocky-catalog"], ["basic-world", "world-catalog"]]) {
       const K = WD_KITS[id]; if (!K) continue;   // (that maker isn't here)
       const c = await fetch(`/addons/${id}/catalog/${file}.json`).then((r) => r.json());
-      const page = { biome: K.biomes, water: K.waters, centre: K.centres, time: WD_TIMES, weather: WD_WEATHER, view: WD_VIEWS, shape: WD_SHAPES, size: K.sizes, scatter: K.scatter };
+      const page = { biome: K.biomes, water: K.waters, centre: K.centres, time: WD_TIMES, weather: WD_WEATHER, view: WD_VIEWS, shape: WD_SHAPES, size: K.sizes, scatter: K.scatter, ...(K.lights ? { light: WD_LIGHTS } : {}) };
       off.push(...Object.keys(page).filter((k) => names(page[k]) !== show(c.world[k])).map((k) => `${id}: ${k}`));
       if (show(c.world.scatterLevels) !== show(WD_LEVELS) || show(c.flights) !== show(WD_FLIGHTS)) off.push(`${id}: levels or flights`);
     }
@@ -67,6 +67,24 @@ export default async function (check) {
     return (!ground && !soil && snowy.boxes.length > 0 && !bare.boxes.length && snowy.cells.length === bare.cells.length) || show({ ground, soil, caps: snowy.boxes.length });
   });
 
+  await check("the town street stands inside every size of land, its road level and free of trees, and smaller lands leave out what doesn't fit", () => {
+    const bad = [], count = {};
+    for (const size of [32, 40, 56]) {
+      const w = bwGenerate(wdModern({ kit: "blocky-world", seed: 14, size, biome: "forest", centre: "town", trees: 1 })), S = w.size, cz0 = S / 2 - Math.round((9 * S) / 40), row = [];
+      count[size] = w.plan.length; for (let x = 0; x < S; x++) row.push(w.top[x * S + Math.floor(cz0) + 7]);
+      if (new Set(row).size !== 1) bad.push(`${size}: the road is ${[...new Set(row)]}`);
+    }
+    return (!bad.length && count[32] >= 6 && count[56] > count[32]) || show({ bad, count });
+  });
+
+  await check("a blocky face has its feelings, all shut at rest, so a saved character looks the same until one is asked for", async () => {
+    if (typeof bkGlbOf === "undefined") return true;
+    const look = bkLook("person", "explorer"), st = { name: "x", type: "person", look: look.id, colors: bkColors("person", look), hairStyle: "short", slim: false, mode: "paint", upload: null, outer: true, eyeRow: 4, mouthRow: 6, decals: [] };
+    const glb = await bkGlbOf(st), dv = new DataView(glb.buffer || glb, glb.byteOffset || 0), size = dv.getUint32(12, true), g = JSON.parse(new TextDecoder().decode(new Uint8Array(dv.buffer, dv.byteOffset + 20, size))), mesh = g.meshes[0];
+    const names = mesh.extras.targetNames.join(), same = mesh.primitives.every((p) => !p.targets || p.targets.length === 6), shut = mesh.primitives.slice(1).filter((p) => { const a = g.accessors[p.attributes.POSITION]; return a.count > 4 && a.count <= 8 && a.max && a.max[1] - a.min[1] > 0.2; }).length;
+    return (names === "mouthOpen,blink,smile,angry,surprised,worried" && mesh.weights.every((v) => v === 0) && same && !shut) || show({ names, same, shut });
+  });
+
   await check("every item of a blocky studio pack is a recipe or world the page has, with values it takes", async () => {
     if (typeof SPK_KINDS === "undefined") return true;   // (the studio packs add-on isn't here)
     const packs = (await call("GET", "studio-packs/packs")).packs.filter((p) => p.id.startsWith("blocky-")), bad = [];
@@ -75,7 +93,7 @@ export default async function (check) {
       n++;
       if (it.kind === "blockyworld") {
         lands++; const w = it.data?.world || {};
-        for (const [k, t] of [["biome", BW_BIOMES], ["water", BW_WATERS], ["centre", BW_CENTRES], ["time", WD_TIMES], ["weather", WD_WEATHER], ["view", WD_VIEWS], ["shape", WD_SHAPES]]) if (w[k] !== undefined && !t[w[k]]) bad.push(`${p.id}: ${it.title}: ${k} ${w[k]}`);
+        for (const [k, t] of [["biome", BW_BIOMES], ["water", BW_WATERS], ["centre", BW_CENTRES], ["time", WD_TIMES], ["weather", WD_WEATHER], ["view", WD_VIEWS], ["shape", WD_SHAPES], ["light", WD_LIGHTS]]) if (w[k] !== undefined && !t[w[k]]) bad.push(`${p.id}: ${it.title}: ${k} ${w[k]}`);
         for (const k of Object.keys(w.scatter || {})) if (!BW_SCATTER[k]) bad.push(`${p.id}: ${it.title}: scatter ${k}`);
         continue;
       }

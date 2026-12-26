@@ -1,5 +1,6 @@
 // 3D worlds: soft light (2026-12-26, owner: "soft directional light as a lighting preset on the world"). A blocky land is painted flat (each face its own shade,
 // no lights); with light: "soft" in its recipe it gets a sky's light, a sun and soft shadows, in the colours of its time of day. A land that has lights of its own is left alone. Names start with wd.
+const WD_LIGHTS = { soft: "Soft sun and shadows", flat: "Flat, as painted" };
 function wdSoftLight(S) {
   if (S.lit) return;
   const { THREE, scene, w, t, renderer, spec } = S, white = new THREE.Color("#ffffff"), sky = new THREE.Color(t.top).lerp(white, 0.65), tone = new THREE.Color(...t.tint).lerp(white, 0.35), night = spec.time === "night";
