@@ -1,12 +1,12 @@
 // 3D words: letters as outlines (2026-12-26). Words are drawn on a canvas with the computer's own letters (so Hindi and every other script work) and the edge of the ink is followed; nothing is
-// read from a font file. Then helpers that turn outlines into a solid: triangles with their normals. No link to the page. Names start with w3.
+// read from a font file. Then helpers that turn outlines into a solid: triangles with their normals. Names start with w3.
 
 /** Words drawn large. font: a CSS font at 100px; grow: how much fatter (px at 100; letters that stand apart get that much more room). → {ink (0..255 each), W, H, cap (a capital's height), px sizes}. */
 function w3Ink(lines, font, grow = 0, px = 120) {
-  const cv = document.createElement("canvas"), g = cv.getContext("2d", { willReadFrequently: true }), k = px / 100, set = () => { g.font = font.replace("100px", `${px}px`); g.textAlign = "center"; g.textBaseline = "alphabetic"; g.lineJoin = g.lineCap = "round"; g.lineWidth = grow * k; if (grow && lines.every((l) => /^[\x20-\u024f’]*$/.test(l))) g.letterSpacing = `${grow * k}px`; }; set();
-  const m = lines.map((l) => g.measureText(l)), up = Math.max(...m.map((x) => x.actualBoundingBoxAscent)), down = Math.max(...m.map((x) => x.actualBoundingBoxDescent)), cap = g.measureText("H").actualBoundingBoxAscent + grow * k, pad = Math.ceil(grow * k + 4), step = Math.max((up + down) * 1.12, cap * 1.35) + grow * k;
+  const cv = document.createElement("canvas"), g = cv.getContext("2d", { willReadFrequently: true }), k = px / 100, set = () => { g.font = font.replace("100px", `${px}px`); g.textBaseline = "alphabetic"; g.lineJoin = g.lineCap = "round"; g.lineWidth = grow * k; if (grow && lines.every((l) => /^[\x20-\u024f’]*$/.test(l))) g.letterSpacing = `${grow * k}px`; }; set();
+  const m = lines.map((l) => g.measureText(l)), up = Math.max(...m.map((x) => x.actualBoundingBoxAscent)), down = Math.max(...m.map((x) => x.actualBoundingBoxDescent)), cap = g.measureText("H").actualBoundingBoxAscent + grow * k, pad = Math.ceil(px * 0.4 + grow * k), step = Math.max((up + down) * 1.12, cap * 1.35) + grow * k;
   cv.width = Math.ceil(Math.max(...m.map((x) => Math.max(x.width, x.actualBoundingBoxLeft + x.actualBoundingBoxRight)))) + pad * 2; cv.height = Math.ceil(up + down + step * (lines.length - 1)) + pad * 2; set();
-  lines.forEach((l, i) => { const y = pad + up + step * i; g.fillText(l, cv.width / 2, y); if (grow) g.strokeText(l, cv.width / 2, y); });
+  lines.forEach((l, i) => { const y = pad + up + step * i; poLine(g, l, cv.width / 2, y); if (grow) poLine(g, l, cv.width / 2, y, "strokeText"); });
   const d = g.getImageData(0, 0, cv.width, cv.height).data, ink = new Uint8Array(cv.width * cv.height); for (let i = 0; i < ink.length; i++) ink[i] = d[i * 4 + 3];
   return { ink, W: cv.width, H: cv.height, cap };
 }

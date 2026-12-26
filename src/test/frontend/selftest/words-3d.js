@@ -9,6 +9,11 @@ export default async function (check) {
       if (Math.abs(y[0]) > 0.01 || Math.abs(x[0] + x[1]) > 0.02 || z[1] - z[0] < 0.05 || (text === "HE" && Math.abs(high - 2) > 0.35) || words.font !== f.id || words.values.text !== text) bad.push([f.id, text, x, y, z]); }
     return !bad.length || JSON.stringify(bad).slice(0, 400);
   });
+  await check("3D words and flat text: no letter is cut at the edge, also where Hindi and Latin letters share a line", async () => {
+    const bad = []; for (const [id, css] of Object.entries(W3_LETTERS)) for (const t of ["ताज़ी Bread", "Bread ताज़ी", "안녕 Hi"]) { const { ink, W, H } = w3Ink([t], css, 8), side = (k) => { for (let y = 0; y < H; y++) if (ink[y * W + k]) return true; return false; }, left = [...Array(W).keys()].find((x) => side(x)), right = W - 1 - [...Array(W).keys()].reverse().find((x) => side(x)); if (side(0) || side(W - 1) || Math.abs(left - right) > 20) bad.push([id, t, left, right]); }
+    for (const font of Object.keys(PO_FONTS)) { const cv = poWordsDraw({ text: "ताज़ी Bread", font }), box = poInkBox(cv); if (box[0] < 1 || box[2] > cv.width - 1 || box[0] > 12 || cv.width - box[2] > 12) bad.push([font, box, cv.width]); }
+    return !bad.length || JSON.stringify(bad).slice(0, 400);
+  });
   await check("3D words: a letter's hole stays a hole, no corner is broken, and faces look outward", async () => {
     const loops = w3Edges(w3Ink(["O"], W3_LETTERS.title)).map((l) => w3Simple(l, 0.3)), [o] = w3Letters(loops), glb = await w3Build("title", heldValues(fonts.at(-1).params, { text: "O" })), { json, bin } = poRead(glb), of = (i) => { const a = json.accessors[i], v = json.bufferViews[a.bufferView]; return new Float32Array(bin.slice(v.byteOffset, v.byteOffset + v.byteLength).buffer); };
     let wrong = 0, all = 0, broken = 0; for (const p of json.meshes[0].primitives) { const q = of(p.attributes.POSITION), n = of(p.attributes.NORMAL); if ([...q, ...n].some((x) => !Number.isFinite(x))) broken++; for (let i = 0; i < q.length; i += 9) { const u = [0, 1, 2].map((k) => q[i + 3 + k] - q[i + k]), w = [0, 1, 2].map((k) => q[i + 6 + k] - q[i + k]), c = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]]; all++; if (c[0] * n[i] + c[1] * n[i + 1] + c[2] * n[i + 2] < -1e-7) wrong++; } }
