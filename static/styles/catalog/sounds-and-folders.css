@@ -25,7 +25,7 @@ dialog.xwide { width: min(1180px, 97vw); }
 .ui-card.off:hover { opacity: .85; }
 .ui-switch { width: 34px; height: 20px; padding: 0; border-radius: 99px; border: 0; background: #8a93a3; position: relative; cursor: pointer; flex: none; }
 .ui-switch i { position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: left .15s; }
-.ui-switch[aria-checked="true"] { background: var(--ok, #4fbf7a); }
+.ui-switch[aria-checked="true"] { background: var(--ok); }
 .ui-switch[aria-checked="true"] i { left: 17px; }
 
 .lib-folder-box > summary .folder-acts { margin-left: 6px; }

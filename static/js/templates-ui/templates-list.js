@@ -13,8 +13,8 @@ function renderTemplates() {
   if (!BLOCK_KINDS.includes(MI_KIND)) MI_KIND = TPL_SLOTS[0];
   const sk = tab === "templates" ? "tp-templates" : "mi-" + MI_KIND, tagsOf = tab === "templates" ? tplTagsOf : blkTagsOf;
   const here = tab === "templates" ? TPL().templates : TPL().blocks.filter((b) => b.kind === MI_KIND);
-  const tf = tagFilter(sk, [...here.filter((x) => !x.builtin), ...here.filter((x) => x.builtin)], tagsOf);   // yours first
-  const list = sortList(sk, tf.list.filter((x) => matches(sk, [x.name, x.note, ...tagsOf(x)].join(" "))));
+  const found = searchedList(sk, [...here.filter((x) => !x.builtin), ...here.filter((x) => x.builtin)], {   // yours first
+    textOf: (x) => [x.name, x.note], tagsOf, note: tab === "motion" ? kindNote(MI_KIND) : "", placeholder: tab === "templates" ? "Search templates…" : `Search ${kindName(MI_KIND)}…` }), list = found.list;
   const playBtn = PLAY_BTN;   // shows ▶, or ⏹ while it plays (play-area.js)
   const tplCard = (t) => `<div class="tp-card" data-tpl="${esc(t.id)}" tabindex="0" role="button">
       <div class="tp-card-body"><div class="row between" style="gap:4px;align-items:flex-start">${playBtn}<b class="tp-name grow">${esc(t.name)}</b>
@@ -41,12 +41,11 @@ function renderTemplates() {
         : "The building blocks of templates: how the picture is laid out, how the background, characters, big text and captions move, the camera, the transition to the next scene, and the sound. One folder per kind. Blocks are styles and moves, never pictures. Built-in ones can't be changed: duplicate one to make your own, with its own settings. Click a card to play it in a sample scene, in the play area on the right; its ⋮ opens it.")}</div>
       ${tab === "templates" ? `<button type="button" class="icon-only" id="tp-new" data-tip="New template (starts as a copy of Story card)" aria-label="New template">＋</button>` : `<button type="button" class="icon-only" id="blk-new" data-tip="A new ${esc(kindName(MI_KIND).replace(/s$/, "").toLowerCase())} block of your own" aria-label="New block">＋</button>`}</div></div>
     ${miTabs}
-    <div class="tp-layout"><div class="tp-list"><div class="row tp-search">${tab === "motion" ? `<span class="muted" style="font-size:12px">${esc(kindNote(MI_KIND))}</span>` : ""}<span class="grow"></span>${searchBox(sk, tab === "templates" ? "Search templates…" : `Search ${kindName(MI_KIND)}…`)}${sortSelect(sk, here)}</div>
-    ${tf.html}${grid}</div>
+    <div class="tp-layout"><div class="tp-list">${found.bar}
+    ${grid}</div>
     ${playAreaHtml()}</div>`;
   wirePageBars($("#main"), () => renderPage());
-  wireSearch(sk, () => { delete PG[sk]; renderPage(); });
-  wireTagFilter(sk, () => { delete PG[sk]; renderPage(); });
+  found.wire(() => { delete PG[sk]; renderPage(); });
   $("#tp-new")?.addEventListener("click", () => openWorkshopTool("template-editor", "New template"));   // (2026-12-25, owner) the Workshop's Template editor
   $("#blk-new")?.addEventListener("click", () => newBlockDialog(MI_KIND));
   // the play area: one stage on the right; ▶ on a card plays that card there (again: stops it). See play-area.js.

@@ -38,6 +38,6 @@
 .gen-grid { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; }
 .gen-grid > div { min-width: 120px; }
 .gen-res { font-size: 12px; margin-top: 8px; color: var(--muted); }
-.gen-res.due { color: var(--warn, #d9a441); }
+.gen-res.due { color: var(--warn); }
 .err { color: var(--bad); font-size: 12px; margin-top: 6px; white-space: pre-wrap; }
 

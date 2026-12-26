@@ -7,7 +7,7 @@
 /* Watermark crop: a box you drag */
 .crop-ed { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; margin-top: 8px; }
 .crop-side { flex: 1; min-width: 220px; }
-.crop-stage { position: relative; flex: none; overflow: hidden; border-radius: 8px; background: var(--crop-bg, #222); border: 1px solid var(--line); touch-action: none; max-width: 100%; }
+.crop-stage { position: relative; flex: none; overflow: hidden; border-radius: 8px; background: var(--crop-bg); border: 1px solid var(--line); touch-action: none; max-width: 100%; }
 .crop-under { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: 12px;
   background: repeating-linear-gradient(45deg, transparent 0 10px, color-mix(in srgb, var(--line) 60%, transparent) 10px 11px); }
 .crop-under video { width: 100%; height: 100%; object-fit: fill; display: block; }

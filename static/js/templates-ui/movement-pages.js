@@ -1,6 +1,6 @@
 function renderAspects() {
   const all = S.aspects || [], sk = "asp", tagsOf = (a) => [a.builtin ? "built in" : "yours", ...(a.tags || []), ...(a.positions ? ["positions"] : [])];
-  const tf = tagFilter(sk, all, tagsOf), list = sortList(sk, tf.list.filter((a) => matches(sk, [a.id, a.name, a.description, ...tagsOf(a)].join(" "))));
+  const found = searchedList(sk, all, { textOf: (a) => [a.id, a.name, a.description], tagsOf, placeholder: "Search parts…" }), list = found.list;
   const cur = ASP.draft || all.find((a) => a.id === ASP.sel) || null, ro = false;   // every part can be changed (a built-in one comes back with ↺ As built)
   const posRow = (p) => `<div class="asp-pos"><input class="ap-id" maxlength="16" value="${esc(p.id || "")}" placeholder="open" aria-label="Id" ${ro ? "disabled" : ""}><input class="ap-name" maxlength="30" value="${esc(p.name || "")}" placeholder="Open" aria-label="Name" ${ro ? "disabled" : ""}>${ro ? "<span></span>" : `<button type="button" class="ghost small icon-only ap-del" aria-label="Remove this position" data-tip="Remove this position">✕</button>`}
     <input class="ap-note" maxlength="120" value="${esc(p.note || "")}" placeholder="When it shows, e.g. while a word is spoken" aria-label="When it shows" ${ro ? "disabled" : ""}></div>`;
@@ -9,7 +9,7 @@ function renderAspects() {
     ${tplSubNav("aspects")}
     <div class="card"><div class="row between"><div class="row" style="gap:6px"><h2>Movable aspects</h2>${help("The parts of a drawing that can move: a head, eyes, a mouth, arms, legs, a tail, wings… Each has an id: in an SVG it's the group id=\"ps-<id>\" (a part with positions has one group per position: ps-mouth-open, ps-mouth-closed). Its tags say what kind of drawing can have it: character, place or thing. The drawing board (Catalog → Images → ＋ Add images → Make an SVG → Draw…) offers a part as a layer only when it's listed here with that kind's tag, so drawings and movements always use the same names. Where it turns from (its pivot) is where a swing or nod turns it. Movements (the tab before this one) move these parts. Places don't move in scenes yet: their parts are kept for later.")}</div>
       <button type="button" class="icon-only asp-new" data-tip="A new movable part" aria-label="New movable part">＋</button></div></div>
-    <div class="tp-layout"><div class="tp-list"><div class="row tp-search"><span class="grow"></span>${searchBox(sk, "Search parts…")}${sortSelect(sk, all)}</div>${tf.html}
+    <div class="tp-layout"><div class="tp-list">${found.bar}
       <div class="card-grid tp-grid" data-ct-page="aspects">${list.map((a) => `<div class="tp-card ${cur?.id === a.id && !ASP.draft ? "on" : ""}" data-asp="${esc(a.id)}" tabindex="0" role="button"><div class="tp-card-body"><b class="tp-name">${esc(a.name)}</b>
         <code class="muted" style="font-size:11px" data-ct="id">ps-${esc(a.id)}${a.positions ? `-{${a.positions.map((p) => esc(p.id)).join(",")}}` : ""}</code>
         <div class="muted tp-note" data-ct="desc">${esc(a.description || "")}</div><div class="tag-line" data-ct="tags">${(a.tags || []).map((t) => `<span class="tag-chip small">${esc(t)}</span>`).join("")}</div>
@@ -27,7 +27,7 @@ function renderAspects() {
       <div class="row" style="justify-content:flex-end;gap:8px;margin-top:12px">${ro ? "" : `${ASP.draft ? "" : cur.builtin ? (cur.edited ? `<button type="button" class="ghost small as-del" data-tip="Back to how it was built">↺ As built</button>` : "") : `<button type="button" class="ghost danger small as-del">Delete</button>`}<button type="button" class="ghost small as-cancel">${ASP.draft ? "Cancel" : "Close"}</button><button type="button" class="small as-save">${ASP.draft ? "Add the part" : "Save"}</button>`}</div>`
       : `<div class="muted" style="font-size:13px">Click a part to see or change it (built-in ones too), or ＋ to add one (a trunk, antennae, a jaw…).</div>`}</div></div>`;
   const side = $(".asp-side");
-  wireTagFilter(sk, renderAspects); wireSearch(sk, renderAspects);
+  found.wire(renderAspects);
   wireTagEditors(side);
   $$("[data-asp]").forEach((el) => { el.onclick = () => { ASP.sel = el.dataset.asp; ASP.draft = null; renderAspects(); }; el.onkeydown = (e) => { if (e.key === "Enter") el.click(); }; });
   $(".asp-new").onclick = () => { ASP.draft = { id: "", name: "", description: "", tags: ["character"], pivot: "centre" }; renderAspects(); };
@@ -86,7 +86,7 @@ function newMovementDialog() {
 const MVC = { sel: "", draft: null, on: "", variant: "" };   // on: the picture picked to play on ("" = the first it's made for); variant: one of its variants ("" = its default)
 function renderMovements() {
   const all = S.movements || [], sk = "mvc", tagsOf = (m) => [m.builtin ? "built in" : "yours", moveType(m) === "3d" ? "3d movement" : "2d movement", ...(m.action ? ["drawn by the studio"] : (m.steps || []).length > 1 ? ["complex"] : []), ...(m.tags || [])];
-  const tf = tagFilter(sk, all, tagsOf), list = sortList(sk, tf.list.filter((m) => matches(sk, [m.name, m.description, ...tagsOf(m)].join(" "))));
+  const found = searchedList(sk, all, { textOf: (m) => [m.name, m.description], tagsOf, placeholder: "Search movements…" }), list = found.list;
   const cur = MVC.draft || all.find((m) => m.id === MVC.sel) || null, curType = moveType(cur);
   const on = movePictures(cur || { steps: [] }), pictures = [...on.fits, ...on.others];   // (2026-12-24) the ones it's made for first; the others play too, with a warning
   const plays = (x) => !x.model || !!addOn("3d-player"), suited = on.fits.find(plays), near = [cur && moveKind(cur), "jointed"];   // none suits (or the 3D player is off): the nearest kind that plays
@@ -96,7 +96,7 @@ function renderMovements() {
     ${tplSubNav("movements")}
     <div class="card"><div class="row between"><div class="row" style="gap:6px"><h2>Movements</h2>${help("One shared set of movements for rigged pictures (SVG drawings with named parts: ps-head, ps-arm-l, ps-tail…). The first six are drawn by the studio itself (talking with the words, blinking, nodding, waving, walking in, the idle loops of tails and wings). The rest are made of steps: a named part and a move (swing, nod, bob, pulse, spin, blink, glow, shake); several steps make a complex movement, and one part can do two moves at once. A picture's ✎ Edit → Movements picks from here only. Agents read the descriptions.")}</div>
       <button type="button" class="icon-only mvc-new" data-tip="New movement" aria-label="New movement">＋</button></div></div>
-    <div class="tp-layout"><div class="tp-list"><div class="row tp-search"><span class="grow"></span>${searchBox(sk, "Search movements…")}${sortSelect(sk, all)}</div>${tf.html}
+    <div class="tp-layout"><div class="tp-list">${found.bar}
       <div class="card-grid tp-grid" data-ct-page="movements">${list.map((m) => `<div class="tp-card ${cur?.id === m.id ? "on" : ""}" data-mvc="${esc(m.id)}" tabindex="0" role="button"><div class="tp-card-body"><b class="tp-name">${esc(m.name)}</b>
         <div class="muted tp-note" data-ct="desc">${esc(m.description || "")}</div>${(m.tags || []).length ? `<div class="tag-line" data-ct="tags">${m.tags.map((t) => `<span class="tag-chip small">${esc(t)}</span>`).join("")}</div>` : ""}
         <div class="muted" style="font-size:11px" data-ct="parts">${m.action ? "drawn by the studio" : esc(moveParts(m).join(", "))}</div>
@@ -153,7 +153,7 @@ function renderMovements() {
   $(".mvc-var", side).onchange = (e) => { MVC.variant = e.target.value; play(); };
   $(".mvc-type", side)?.addEventListener("change", (e) => { MVC.draft = { ...MVC.draft, ...readMovementForm(side), type: e.target.value }; MVC.on = ""; renderMovements(); });
   $(".mv-with", side).onchange = play;
-  wireTagFilter(sk, renderMovements); wireSearch(sk, renderMovements);
+  found.wire(renderMovements);
   $$("[data-mvc]").forEach((el) => { el.onclick = () => { MVC.sel = el.dataset.mvc; MVC.draft = null; renderMovements(); }; el.onkeydown = (e) => { if (e.key === "Enter") el.click(); }; });
   $(".mvc-new").onclick = newMovementDialog;
   $(".mvc-dup", side)?.addEventListener("click", () => { MVC.draft = { ...JSON.parse(JSON.stringify(cur)), id: undefined, builtin: false, name: cur.name + " (mine)", from: cur.id, type: curType }; renderMovements(); });
@@ -184,7 +184,7 @@ const jointRow = (j, three) => `<div class="row pj-row" style="gap:4px;flex-wrap
 const readJoints = (root) => $$(".pj-row", root).map((r) => { const j = { part: $(".pj-part", r).value.trim() }; ["deg", "swing", "twist", "x", "y"].forEach((f) => { const v = $(`.pj-${f}`, r)?.value; if (v !== undefined && v !== "" && Number(v)) j[f] = Number(v); }); return j; }).filter((j) => j.part);
 function renderPoses() {
   const all = S.poses || [], sk = "psc", tagsOf = (q) => [q.builtin ? "built in" : "yours", moveType(q) === "3d" ? "3d pose" : "2d pose", ...(q.tags || [])];
-  const tf = tagFilter(sk, all, tagsOf), list = sortList(sk, tf.list.filter((q) => matches(sk, [q.name, q.description, ...tagsOf(q)].join(" "))));
+  const found = searchedList(sk, all, { textOf: (q) => [q.name, q.description], tagsOf, placeholder: "Search poses…" }), list = found.list;
   const cur = PSC.draft || all.find((q) => q.id === PSC.sel) || null, curType = moveType(cur), three = curType === "3d", ro = !!cur?.builtin && !PSC.draft;
   const rigged = (S.images || []).filter((x) => pictureType(x) === curType && !x.hidden);
   $("#main").innerHTML = `
@@ -192,7 +192,7 @@ function renderPoses() {
     ${tplSubNav("poses")}
     <div class="card"><div class="row between"><div class="row" style="gap:6px"><h2>Poses</h2>${help("Ready poses for jointed characters: only the angles their arms, legs, head and body are held at, so one pose fits every character with those parts (2D drawings with ps-arm-l, ps-forearm-r…, or 3D characters). Pick one in a picture's ✎ Edit → Movements (🧍 Pose), or for a character in a template or scene. Its movements still play over it; parts a picture hasn't got stay as drawn.")}</div>
       <button type="button" class="icon-only psc-new" data-tip="New pose" aria-label="New pose">＋</button></div></div>
-    <div class="tp-layout"><div class="tp-list"><div class="row tp-search"><span class="grow"></span>${searchBox(sk, "Search poses…")}${sortSelect(sk, all)}</div>${tf.html}
+    <div class="tp-layout"><div class="tp-list">${found.bar}
       <div class="card-grid tp-grid" data-ct-page="poses">${list.map((q) => `<div class="tp-card ${cur?.id === q.id ? "on" : ""}" data-psc="${esc(q.id)}" tabindex="0" role="button"><div class="tp-card-body"><b class="tp-name">🧍 ${esc(q.name)}</b>
         <div class="muted tp-note" data-ct="desc">${esc(q.description || "")}</div>${(q.tags || []).length ? `<div class="tag-line" data-ct="tags">${q.tags.map((t) => `<span class="tag-chip small">${esc(t)}</span>`).join("")}</div>` : ""}
         <div class="muted" style="font-size:11px" data-ct="parts">${esc((q.joints || []).map((j) => j.part).join(", "))}</div>
@@ -218,7 +218,7 @@ function renderPoses() {
   const form = () => ({ name: $(".psc-name", side).value.trim(), description: $(".psc-desc", side).value.trim(), tags: $(".psc-tags", side).value.split(",").map((t) => t.trim().toLowerCase()).filter(Boolean), joints: readJoints(side) });
   const quiet = Object.fromEntries(Object.keys(MOVE_ACTS).filter((k) => k !== "blink").map((k) => [k, { on: false }]));
   const play = () => { if (!cur || (three && !rigged.length)) return; playMoves(stage, pic(), { moves: quiet, pose: { ...cur, ...form(), type: curType } }, "talk", cur.name); };
-  wireTagFilter(sk, renderPoses); wireSearch(sk, renderPoses);
+  found.wire(renderPoses);
   $$("[data-psc]").forEach((el) => { el.onclick = () => { PSC.sel = el.dataset.psc; PSC.draft = null; renderPoses(); }; el.onkeydown = (e) => { if (e.key === "Enter") el.click(); }; });
   $(".psc-new").onclick = () => { PSC.draft = { name: "", description: "", tags: [], type: "rigged-2d", joints: [{ part: "arm-r", deg: -60 }] }; renderPoses(); };
   if (!cur) return;

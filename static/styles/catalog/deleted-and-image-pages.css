@@ -216,8 +216,8 @@ body:has(#main > nav.sub-nav:first-child) #topbar { border-bottom-color: transpa
 .ct-all { margin: 4px 0 0; padding: 6px 10px; border: 0; border-top: 1px solid var(--line); border-radius: 0 0 8px 8px; background: none; color: var(--accent); font-size: 12px; cursor: pointer; text-align: center; }
 #main .tb-toolbar .ct-menu { order: 1; }
 /* (2026-12-18) a picture's warnings: ⚠ on its card, and a box in its ✎ Edit */
-.im-warn { background: color-mix(in srgb, var(--warn, #c98a00) 18%, transparent); color: var(--warn, #c98a00); }
-.im-warn-box { border: 1px solid color-mix(in srgb, var(--warn, #c98a00) 45%, transparent); border-radius: 8px; padding: 8px 10px; margin: 4px 0 8px; font-size: 13px; }
+.im-warn { background: color-mix(in srgb, var(--warn) 18%, transparent); color: var(--warn); }
+.im-warn-box { border: 1px solid color-mix(in srgb, var(--warn) 45%, transparent); border-radius: 8px; padding: 8px 10px; margin: 4px 0 8px; font-size: 13px; }
 .im-warn-box .cp-problems { margin: 4px 0 0; }
 /* (2026-12-18) the section tab row reaches the right edge like the top bar (the page itself stops at 1100px) */
 .main-col { container-type: inline-size; }

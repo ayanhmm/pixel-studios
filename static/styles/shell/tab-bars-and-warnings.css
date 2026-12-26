@@ -12,7 +12,7 @@
 .vis-row { margin: 0; font-size: 12px; }
 .vis-pop .vis-o { display: flex; gap: 8px; align-items: center; white-space: nowrap; }   /* (2026-12-08) Staging → Layers: Visibility, a searchable tick-list */
 .vis-pop .vis-o input { width: auto; margin: 0; }
-.vis-pop .vis-o:hover { background: var(--hover, rgba(127,127,127,.15)); color: inherit; }
+.vis-pop .vis-o:hover { background: rgba(127,127,127,.15); color: inherit; }
 .vis-pop .vis-o:hover .muted { color: var(--muted); }
 .vis-pop-foot { padding: 6px 8px; border-top: 1px solid var(--line); }
 .vis-btn { min-width: 160px; text-align: left; }
@@ -43,12 +43,12 @@
 .rw-on > span { display: grid; gap: 2px; font-size: 13px; text-align: left; flex: 1; }
 .rw-on .muted { font-size: 12px; font-weight: 400; }
 .rw-kinds { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; }
-.rw-chip { font-size: 12px; padding: 3px 10px; border-radius: 999px; background: color-mix(in srgb, var(--warn, #d97706) 14%, transparent); border: 1px solid color-mix(in srgb, var(--warn, #d97706) 35%, transparent); }
+.rw-chip { font-size: 12px; padding: 3px 10px; border-radius: 999px; background: color-mix(in srgb, var(--warn) 14%, transparent); border: 1px solid color-mix(in srgb, var(--warn) 35%, transparent); }
 .rw-none { padding: 18px 8px; text-align: center; }
 .rw-scene { border-radius: 12px; padding: 0; background: var(--panel); }
 .rw-scene > summary { display: flex; align-items: center; gap: 4px; padding: 9px 12px; }
 .rw-scene .rw-go { margin-left: auto; }
 .rw-items { list-style: none; margin: 0; padding: 0 12px 10px 30px; display: grid; gap: 8px; font-size: 13px; }
 .rw-items li { display: grid; gap: 2px; }
-.rw-tag { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; color: var(--warn, #b45309); }
+.rw-tag { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; color: var(--warn); }
 .rw-foot { margin-top: 14px; justify-content: flex-end; gap: 8px; }

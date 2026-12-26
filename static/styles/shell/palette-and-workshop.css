@@ -32,6 +32,6 @@
 .cmdk-fold:hover { color: var(--text); }
 .cmdk-caret { width: 1em; display: inline-block; }
 .cmdk-c { opacity: .7; text-transform: none; }
-.cmdk-pin { all: unset; cursor: pointer; margin-left: 6px; padding: 0 4px; opacity: 0; font-size: 14px; color: var(--muted, inherit); }
+.cmdk-pin { all: unset; cursor: pointer; margin-left: 6px; padding: 0 4px; opacity: 0; font-size: 14px; color: var(--muted); }
 .cmdk-i:hover .cmdk-pin, .cmdk-i.on .cmdk-pin, .cmdk-pin.pinned { opacity: 1; }
 .cmdk-pin.pinned { color: var(--accent); }

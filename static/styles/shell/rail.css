@@ -87,7 +87,7 @@ body.guide-mode aside#sidebar { display: flex; }
 .tb-tabs { display: flex; gap: 4px; flex: none; }
 .tb-tab { padding: 6px 12px; border-radius: 8px; color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 600; }
 .tb-tab:hover { color: var(--text); background: var(--panel2); }
-.tb-tab.on { color: var(--accent); background: var(--bg-accent-soft, rgba(79, 140, 255, .12)); }
+.tb-tab.on { color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
 body.guide-mode #topbar { display: none; }
 .tb-moved { display: none !important; }
 /* what is left of a page's heading card once the heading is in the top bar: a plain line of text and buttons, not a box */
@@ -95,7 +95,7 @@ body.guide-mode #topbar { display: none; }
 #main .tb-head > .row:not(:has(*:not(.tb-moved))) { display: none; }
 /* (2026-12-17) an info card: the page's description on top, and under it the "?", its count and its add button */
 #main .tb-head:has(> .tb-sub) { display: flex; flex-direction: column; align-items: stretch; gap: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; margin: 0 0 14px; }
-#main .tb-head > .tb-sub { margin: 0 !important; flex: none; min-width: 0; color: var(--muted, #8b93a7); font-size: 13px; line-height: 1.5; display: block; }
+#main .tb-head > .tb-sub { margin: 0 !important; flex: none; min-width: 0; color: var(--muted); font-size: 13px; line-height: 1.5; display: block; }
 #main .tb-head:has(> .tb-sub) > .row { flex: none; margin-left: 0; justify-content: flex-start; gap: 10px; }
 #main .tb-head:has(> .tb-sub) > .row > .row, #main .tb-head:has(> .tb-sub) > .row > span.row { justify-content: flex-start; }
 /* …and its bare "＋" becomes a button that says what it adds (the name it already has for the screen reader) */
@@ -124,7 +124,7 @@ body.guide-mode { --topbar-h: 0px; }
 #main .tb-toolbar > .row { flex: 0 1 auto; flex-wrap: wrap; gap: 6px !important; }
 #main .tb-toolbar button.small { border-radius: 999px; border: 0; padding: 4px 12px; background: var(--panel2); color: var(--text); font-size: 12px; }
 #main .tb-toolbar button.small.ghost { background: var(--panel); color: var(--muted); }
-#main .tb-toolbar button.small:not(.ghost) { background: var(--bg-accent-soft, rgba(79, 140, 255, .16)); color: var(--accent); }
+#main .tb-toolbar button.small:not(.ghost) { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); }
 #main .tb-toolbar .f-q { width: 280px; flex: 0 1 280px; border-radius: 999px; padding-left: 14px; }
 #main .tb-toolbar select { border-radius: 8px; padding: 5px 10px; font-size: 12px; }
 #main .tb-toolbar .grow { flex: 1; }

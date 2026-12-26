@@ -8,7 +8,7 @@
 .p3q-view { height: 320px; border-radius: 8px; background: repeating-conic-gradient(var(--line) 0 25%, transparent 0 50%) 0 0/16px 16px; position: relative; overflow: hidden; }
 .p3-tools { display: inline-flex; gap: 6px; flex-wrap: wrap; }
 .p3d-list { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
-.p3d-item.on { outline: 2px solid var(--accent, #6aa8ff); }
+.p3d-item.on { outline: 2px solid var(--accent); }
 .p3d-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
 
 /* the two view angles under (or beside) a 3D preview (PS3D.orbit) */

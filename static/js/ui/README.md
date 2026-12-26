@@ -16,6 +16,7 @@
 - `command-palette.js`: ⌘K (Ctrl+K) opens a box to jump to any page, project, video or action; lists what the rail, its menus and the shortcuts offer (2026-12-18)
 - `workshop-menu.js`: the one list of the Workshop's tools (`WORKSHOP`), the second side column that shows it, and `openWorkshopTool(id, words)`; a new tool is one line there (2026-12-25)
 - `workshop-sections.js`: on a tool's page, windows show in a section of the page (`#ws-pane`, with ‹ Back) instead of as pop-ups (`modal()` asks `workshopInline()`) (2026-12-18; 2026-12-25: a row of tabs only for a tool with `tabs` in `WORKSHOP`)
+- `searched-list.js`: (2026-12-26) the search box, Sort and tag filter over a page's cards, and the list they leave (Templates, blocks, Movements, Poses, Movable aspects, Motion effects, Explainer blocks, Thumbnails).
 - `workshop-cards.js`: (2026-12-19) a Workshop page's list of what you made as cards, like the Catalog: a search box, a Show menu when the list holds kinds, Sort (newest, oldest, name) and its own Contents list (preview, created time). The add-on draws each card; `workshopCards(key, items, {card, fields, filters, wide})` adds the bar and the grid.
 
 `maker-parts.js` (2026-12-26): what every maker uses: `canvasPng`, `saveFile`, `saveImage`, `rangeBox` / `setRange` (a slider with its number). Use these rather than writing them again.

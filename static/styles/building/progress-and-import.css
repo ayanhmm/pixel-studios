@@ -4,7 +4,7 @@ dialog#modal .modal-x { top: 8px; right: 10px; }
 
 /* An open API's Test result (Connections → a card → Test): what came back, kept short */
 .api-test-pre { margin: 6px 0 0; padding: 8px 10px; max-height: 120px; overflow: auto; white-space: pre-wrap; word-break: break-all;
-  font-size: 11px; background: var(--bg2, rgba(127,127,127,.08)); border-radius: 8px; }
+  font-size: 11px; background: rgba(127,127,127,.08); border-radius: 8px; }
 
 /* Compile video: the progress on the final video (a bar, what it's doing, and each step under Details) */
 .cp-bar { height: 10px; border-radius: 6px; background: var(--panel2); overflow: hidden; margin-top: 8px; }

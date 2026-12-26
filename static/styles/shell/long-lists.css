@@ -1,7 +1,7 @@
 /* Long lists show 10 rows at a time with a thin scroll bar (2026-12-21, owner). js/ui/long-lists.js sets the height. */
 .cap10 { overflow-y: auto; scrollbar-width: thin; overscroll-behavior: contain; }
 .cap10::-webkit-scrollbar { width: 6px; }
-.cap10::-webkit-scrollbar-thumb { background: var(--border, #8884); border-radius: 3px; }
+.cap10::-webkit-scrollbar-thumb { background: var(--line); border-radius: 3px; }
 /* a marked list not yet on screen: about 10 rows until its rows can be measured */
 .cap-list.cap10:not([style*="max-height"]) { max-height: 22em; }
 .list-q { width: 100%; margin: 2px 0 6px; }

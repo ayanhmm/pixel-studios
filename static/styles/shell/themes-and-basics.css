@@ -14,6 +14,7 @@
   --on-accent: #0b1220; --ok-bg: #1d3b29; --warn-bg: #3a2f17; --bad-bg: #3d1e1a; --bad-line: #5a2b26;
   --ok-ink: var(--ok); --warn-ink: var(--warn); --bad-ink: var(--bad);
   --crop-bg: #2a3a4f; --mark: #6b5a1c;
+  --rv-open: #d64545; --rv-picked: #e0b020; --rv-picked-ink: #c99a10; --rv-done: #3aa655;   /* a review comment: open, picked, resolved (the same in both themes) */
   --glow1: rgba(138, 92, 246, .30); --glow2: rgba(244, 125, 72, .20); --dots: rgba(255, 255, 255, .085); --glow3: rgba(106, 168, 255, .07); --topbar: rgba(17, 19, 22, .82);
   /* sections in sections (shell/section-shading.css, 2026-12-26): the outer card, a card on it, a control on that, their soft shadow, a work table */
   --sec-1: linear-gradient(180deg, #191c21, #16191d); --sec-2: linear-gradient(180deg, #20242a, #1c2025); --sec-3: linear-gradient(180deg, #282d34, #242930); --sec-shadow: 0 1px 3px rgba(0, 0, 0, .25); --sec-table: #15181c;

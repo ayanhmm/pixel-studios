@@ -46,6 +46,7 @@
 
 .tp-tags { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0 2px; }
 .tp-search { margin: 2px 0 8px; justify-content: flex-end; align-items: center; gap: 8px; }
+.tp-search-note { font-size: 12px; }
 #modal.src-pop #modal-body > .card { margin: 0; border: 0; padding: 0; background: transparent; box-shadow: none; }
 
 /* a video card's two buttons: 📁 open its project, ✎ edit it (2026-11-28) */

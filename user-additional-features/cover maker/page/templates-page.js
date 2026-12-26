@@ -17,7 +17,8 @@ async function thumbs(main) {
   await loadTemplates();
   if (main.id === "main" && at !== location.pathname + onCoverDesk()) return;   // another page (or the desk) was opened meanwhile
   const sk = "cv-thumbs", f = CVM.filter;
-  const list = sortList(sk, CVM.tpls.filter((t) => sizeMatch(t, f) && matches(sk, [t.name, t.description, sizeName(sizeOf(t)), t.builtin ? "built in" : "yours"].join(" "))));
+  const found = searchedList(sk, CVM.tpls.filter((t) => sizeMatch(t, f)), { textOf: (t) => [t.name, t.description, sizeName(sizeOf(t)), t.builtin ? "built in" : "yours"], placeholder: "Search thumbnail templates…",
+    before: `<select class="cvt-size" aria-label="Size" style="width:auto"><option value="">All sizes</option>${CM_SIZES.map(([id, n, w, h]) => `<option value="${id}" ${f === id ? "selected" : ""}>${esc(n)} (${w}×${h})</option>`).join("")}<option value="custom" ${f === "custom" ? "selected" : ""}>Custom sizes</option></select>` }), list = found.list;
   const card = (t) => { const z = sizeOf(t); return `<div class="tp-card cvt-card" data-cvt="${esc(t.id)}" tabindex="0" role="button" aria-label="${esc(t.name)}">
       <div class="cvt-pv" data-ct="preview"><canvas class="cvt-cv" width="${z.w}" height="${z.h}" aria-hidden="true"></canvas></div>
       <div class="tp-card-body"><div class="row between" style="gap:4px;align-items:flex-start"><b class="tp-name grow">${esc(t.name)}</b>
@@ -26,11 +27,11 @@ async function thumbs(main) {
         <div class="row" data-ct="details" style="gap:4px;margin-top:auto;flex-wrap:wrap"><span class="badge ${t.builtin ? "" : "ready"}">${t.builtin ? "built in" : "yours"}</span><span class="badge">${esc(sizeName(z))} · ${z.w}×${z.h}</span>${(t.layout.chars || []).length ? `<span class="badge">${t.layout.chars.length} character${t.layout.chars.length === 1 ? "" : "s"}</span>` : ""}</div>${ctWhen(t)}</div></div>`; };
   main.innerHTML = `<div class="card"><div class="row between"><div class="row" style="gap:6px"><h2>Thumbnails</h2>${help("Cover templates: where a video's cover puts its background (a frame of the video or a scene's place), up to three characters (each may hold a pose) and its title, how the title looks, and the cover's size (a YouTube thumbnail, a Shorts or Reels cover, an Instagram or Pinterest post, or your own). A video's 🎨 Cover maker (Branding → YouTube thumbnail) lays its cover out by one. Built-in ones are duplicated to change. Drawn here with sample pictures.")}</div>
       <button type="button" class="icon-only cvt-new" data-tip="New thumbnail template" aria-label="New thumbnail template">＋</button></div>
-    <div class="row tp-search" style="gap:8px;margin:8px 0"><select class="cvt-size" aria-label="Size" style="width:auto"><option value="">All sizes</option>${CM_SIZES.map(([id, n, w, h]) => `<option value="${id}" ${f === id ? "selected" : ""}>${esc(n)} (${w}×${h})</option>`).join("")}<option value="custom" ${f === "custom" ? "selected" : ""}>Custom sizes</option></select><span class="grow"></span>${searchBox(sk, "Search thumbnail templates")}${sortSelect(sk, CVM.tpls)}</div>
+    ${found.bar}
     <div class="card-grid tp-grid cvt-grid" data-ct-page="thumbnails">${list.map(card).join("") || emptyBox(CVM.tpls.length ? "No thumbnail template matches." : "No thumbnail templates.")}</div></div>`;
   tabs();
   main.querySelectorAll(".cvt-card").forEach((el) => { const t = CVM.tpls.find((x) => x.id === el.dataset.cvt); if (t) drawSample($(".cvt-cv", el), t); });
-  wireSearch(sk, () => thumbs(main));
+  found.wire(() => thumbs(main));
   $(".cvt-size", main).onchange = (e) => { CVM.filter = e.target.value; thumbs(main); };
   $(".cvt-new", main).onclick = () => openWorkshopTool("cover-maker", "Cover desk");   // (2026-12-25, owner) making a cover is the Workshop page
   const act0 = async (id, what) => {

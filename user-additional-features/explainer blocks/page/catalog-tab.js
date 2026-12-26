@@ -72,7 +72,7 @@ function xbCatalog(main) {
   if (XB_TAB && !groups.some(([g]) => g === XB_TAB)) XB_TAB = "";
   const shown = (XB_TAB ? groups.filter(([g]) => g === XB_TAB) : groups).flatMap(([, , bs]) => bs);
   const what = (b) => xbList().find((x) => x.id === b.id)?.what || "";
-  const list = sortList("xb", shown.filter((b) => matches("xb", [b.name, what(b)].join(" "))));
+  const found = searchedList("xb", shown, { textOf: (b) => [b.name, what(b)], placeholder: "Search explainer blocks…", note: `${XB_BLOCKS.length} block${XB_BLOCKS.length === 1 ? "" : "s"}, up to ${XB_MAX} per scene.` }), list = found.list;
   const card = (b) => `<div class="tp-card" data-xb="${xbE(b.id)}" tabindex="0" role="button" aria-label="Play ${xbE(b.name)}">
       <div class="tp-card-body"><div class="row between" style="gap:4px;align-items:flex-start">${xbSample(b) ? PLAY_BTN : ""}<b class="tp-name grow">${xbE(b.icon)} ${xbE(b.name)}</b>
         ${kebab([...(xbSample(b) || b.form ? [["try", "✎ Change and try"]] : []), ["scene", "＋ Add to a scene…"]])}</div>
@@ -85,10 +85,10 @@ function xbCatalog(main) {
     <div class="card"><div class="row between"><div class="row" style="gap:6px"><h2>Explainer blocks</h2>${help("Blocks from the explainer blocks add-on, in groups along the top. Press a card to play its sample in the play area on the right; its ⋮ lets you change it and try it, or add it to a scene. A scene made from a template takes up to 3 blocks, each coming in at a moment of the scene (its start, a word), set with 📊 Explainer blocks… in the scene's Scene tab.")}</div>
       <button type="button" class="icon-only" id="xb-new" data-tip="Add an explainer block to a scene" aria-label="Add an explainer block to a scene">＋</button></div></div>
     ${tabs}
-    <div class="tp-layout"><div class="tp-list"><div class="row tp-search"><span class="muted" style="font-size:12px">${XB_BLOCKS.length} block${XB_BLOCKS.length === 1 ? "" : "s"}, up to ${XB_MAX} per scene.</span><span class="grow"></span>${searchBox("xb", "Search explainer blocks…")}${sortSelect("xb", [])}</div>
+    <div class="tp-layout"><div class="tp-list">${found.bar}
       <div class="card-grid tp-grid" data-ct-page="explainers">${list.map(card).join("") || emptyBox()}</div></div>
     ${playAreaHtml("With a sample scene. Only one plays at a time.")}</div>`;
-  wireSearch("xb", () => xbCatalog(main));
+  found.wire(() => xbCatalog(main));
   $$("[data-xb-tab]", main).forEach((x) => x.onclick = () => { XB_TAB = x.dataset.xbTab; xbCatalog(main); });
   $("#xb-new", main).onclick = () => xbToScene();
   const pa = wirePlayArea(main);
