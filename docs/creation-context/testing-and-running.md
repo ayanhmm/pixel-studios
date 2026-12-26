@@ -22,6 +22,7 @@ Notes further down that say `tests/…` are from before the move: it is `src/tes
 - `src/test/check-pages.sh` for page syntax (`node --check` on every page file under `static/` and the add-ons).
 
 ## On GitHub (2026-12-15)
+- Both workflows end with `src/test/say-failures.sh`: each failed group and its first lines show on the run's own page, readable without signing in (2026-12-26). Look there after every push.
 - `.github/workflows/tests.yml` runs on every pull request and every push to `master` (and by hand from the Actions tab): Ubuntu, Java 21, Node 22, ffmpeg, rsvg-convert, numpy and Google Chrome (the runner's own), `LC_ALL=C.UTF-8`; first `src/test/check-pages.sh`, then the whole `src/test/run.sh`. The result shows on the PR (Checks tab) and as the badge on the README. A failed run keeps its output and the studios' logs as the run's `test-log` download for 14 days. A newer push to the same PR stops the older run.
 - **Mac-only:** `Env.MAC` is false there. A whole group that needs the Mac goes in `Order.MAC_ONLY` (group → why; none today); a part goes inside `if (TestEnvironment.macOnly("what")) { … }`. Either way it is listed as skipped at the end, never failed. Today's Mac-only part: `brand`'s check that the Mac's own fonts are offered.
 - **test_map** fails on a Mac when the map is stale, and only warns elsewhere. Warnings are listed at the end and shown on the run's page.
