@@ -126,12 +126,25 @@ A **rigged** SVG character is an SVG drawing whose moving parts are groups with 
 - **3D characters** (3D player and 3D characters add-ons) need no drawing: their face shapes are used. The mouth opens as far as each shape needs, and rounds for E and F with a pucker shape (`mouthPucker`, `viseme_O`, `viseme_U`) or the studio's own `f-mouth-pursing`. A model with only a mouth-open shape still opens and shuts in time, and one with no mouth shapes but a jaw bone drops its jaw for each sound (with lip sync on). Lip sync and Talks are set in the same two places.
 - **Checking a character:** in **Catalog → Images → ＋ → Paste SVG code → 🦴 Make it move (rig)** a table (the same list the Drawing desk's rig step uses) lists the layer names a rigged drawing may use, the nine mouth shapes among them as *Mouth · Lip sync A* to *X*; a layer already named `ps-mouth-a`… is found by itself. Then pick the character in a scene, set **Talks: Yes** and **Lip sync: On**, choose the **Talking character** template and press **▶ Generate on this Mac** to see it speak. The other rig parts are in the table of *SVG characters* above.
 
-## Your own pictures on 3D things (2026-12-26)
+## Your own pictures and text on 3D things (2026-12-26)
 
 Any 3D character, prop or world, smooth or blocky, can wear your own pictures: a logo on a shirt, a sign on a house, a poster on a wall, a label on a box.
 
-- **While you make it:** the **Pictures** tab of the character and world makers; **Pictures on it** in the prop makers.
-- **On something you already have:** Library → Images → **Edit** → **Pictures** (3D characters, props and imported `.glb` models; a blocky character's pictures are in its maker).
+- **While you make it:** the **Pictures and text** tab of the character and world makers; **Pictures and text on it** in the prop makers.
+- **On something you already have:** Library → Images → **Edit** → **Pictures and text** (3D characters, props and imported `.glb` models; a blocky character's pictures are in its maker).
 - **Add a picture from a file**, or choose one of your library's. Press **Click where it goes**, then the spot on the preview. Size, left and right, up and down, turn and flip have sliders, and the list chooses the side (front, back, left, right, top).
+- **Add text** (in the same list) puts words on it instead: up to 3 short lines in any language, five kinds of letters, a colour, and a board behind them if you like. Edit → Pictures and text changes the words later.
 - Up to 8 pictures on a thing, 12 on a world. A picture bends with the body and follows it when it moves. If nothing is under it, its row says so.
 - Taking a picture off gives the thing back exactly as it was. Use only pictures you made or are allowed to use.
+
+## 3D words in your lands and scenes (2026-12-26)
+
+Solid letters that stand in a 3D world like a house or a tree does: a shop's name, a town sign, THE END over the roofs. Any language works, Hindi too.
+
+**Five fonts:** **Blocks** (small cubes, for blocky lands), **Bubble** (soft and rounded), **Carved** (gold or stone, with a cut edge), **Neon** (glowing tubes), **Movie title** (tall, with deep sides in a second colour).
+
+- **Straight into a world:** World maker (smooth or blocky) → **3D things** → **Write 3D words**: type them, pick a font, colour and height, **Put them in**. Then Size, Right, Forward, Faces and **Up** (blocks above the ground, to float them over a roof) place them. They are there in the picture, the camera flight and when you walk around.
+- **Straight into a 3D scene:** 3D scene maker → **Things** → **Write 3D words**; then drag them in the picture.
+- **With every choice:** **Workshop → Basic art → 3D words**: also the sides' colour, matte, shiny, metal or glowing, how thick, and a board behind. Saved as a 3D thing in the library.
+- **Changing the words later:** Library → Images → **Edit** → **Words**. Lands and scenes show the new words the next time they are opened or built.
+

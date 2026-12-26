@@ -67,6 +67,7 @@ The 3D player holds four add-ons of its own (the three below and, since 2026-12-
 | `sculta prop maker/` | an optional second engine for the same form (Sculta, for shapes with hollows and cut-outs) | **GPL-3.0**: kept apart, never imported elsewhere |
 | `blocky characters/` | 🧱 **Blocky character maker** (2026-12-25): blocky-world style people (10 looks), four-legged animals (4) and stalkers (4) of our own design, from colours or (a person) a skin you bring; a rigged .glb made in the page | ours, no third-party code |
 | `basic world/` | 🌄 **World maker** (2026-12-26): smooth lands as background pictures, to walk around and to record flights in; made in the page | ours, no third-party code |
+| `3d words/` | **3D words** (2026-12-26): solid letters in five 3D fonts, for lands and scenes | ours, no third-party code, no font files |
 | `3d scenes/` | 🎬 **3D scene maker** (2026-12-26): characters walking and talking in a town, with camera cuts, to use as a scene's background; played by `page/stages/` | ours, no third-party code |
 | `blocky world/` | 🌍 **Blocky world maker** (2026-12-25): blocky lands (meadow, forest, desert, snow; day or night; four camera angles) as background pictures, and blocky props (trees, a house, a chest, a campfire…) as 3D models; made in the page | ours, no third-party code |
 

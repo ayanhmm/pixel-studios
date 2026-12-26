@@ -1,5 +1,9 @@
 # Status
 
+## 2026-12-26 (night): text on 3D things, and 3D words
+
+Built: **Add text** in the pictures list of every 3D maker (and Auto-pilot's `words`); the add-on **3D words** (five fonts), **Write 3D words** in both World makers and the 3D scene maker, the Words tab of Edit, `make_3d_words`. Not tried: Safari.
+
 ## 2026-12-26 (evening): seven jobs the studio does itself, and pictures on every 3D item
 - Built: in 3D scenes a Things tab (hold, give, drop), a Voice tab (hear it, fit to it) and warnings about shots; Overview sheet, Report and a suggested equaliser on a video; 2D pictures on smooth and blocky characters, props and worlds. Auto-pilot has them too. Reasons in [history.md](history.md).
 - Checked on a scratch copy: each maker opened and a picture put on in it, a real render of a 3D scene with a sign on a house and a thing handed over, the suggestion on real voices. Not checked: Safari, a chat where a real model picks the new tools itself.
