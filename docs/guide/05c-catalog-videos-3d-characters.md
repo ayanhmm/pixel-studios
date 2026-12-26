@@ -141,7 +141,7 @@ Any 3D character, prop or world, smooth or blocky, can wear your own pictures: a
 
 Solid letters that stand in a 3D world like a house or a tree does: a shop's name, a town sign, THE END over the roofs. Any language works, Hindi too.
 
-**Five fonts:** **Blocks** (small cubes, for blocky lands), **Bubble** (soft and rounded), **Carved** (gold or stone, with a cut edge), **Neon** (glowing tubes), **Movie title** (tall, with deep sides in a second colour).
+**Five fonts:** **Blocky** (small cubes, for blocky lands), **Bubble** (soft and rounded), **Carved** (gold or stone, with a cut edge), **Neon** (glowing tubes), **Movie title** (tall, with deep sides in a second colour).
 
 - **Straight into a world:** World maker (smooth or blocky) → **3D things** → **Write 3D words**: type them, pick a font, colour and height, **Put them in**. Then Size, Right, Forward, Faces and **Up** (blocks above the ground, to float them over a roof) place them. They are there in the picture, the camera flight and when you walk around.
 - **Straight into a 3D scene:** 3D scene maker → **Things** → **Write 3D words**; then drag them in the picture.

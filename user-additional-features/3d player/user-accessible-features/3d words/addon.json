@@ -1,7 +1,7 @@
 {
   "id": "3d-words",
   "name": "3D words",
-  "what": "Write words in five 3D fonts (Blocks, Bubble, Carved, Neon, Movie title), in any language, and keep them as 3D things: stand them in a 3D scene or a 3D world, or use them in a scene like any picture. Made in the page: no model, no download, no cost.",
+  "what": "Write words in five 3D fonts (Blocky, Bubble, Carved, Neon, Movie title), in any language, and keep them as 3D things: stand them in a 3D scene or a 3D world, or use them in a scene like any picture. Made in the page: no model, no download, no cost.",
   "scripts": [
     "page/letter-shapes.js",
     "page/pixel-letters.js",

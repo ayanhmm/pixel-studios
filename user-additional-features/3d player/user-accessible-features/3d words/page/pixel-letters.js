@@ -1,4 +1,4 @@
-// 3D words: the Blocks font's own letters (2026-12-26): five squares wide, seven high. A letter is seven signs, one for each row from the top; a sign is a number from 0 to 31 (0-9, then a-v)
+// 3D words: the Blocky font's own letters (2026-12-26): five squares wide, seven high. A letter is seven signs, one for each row from the top; a sign is a number from 0 to 31 (0-9, then a-v)
 // whose five bits are the squares of that row. A text with anything else in it (Hindi, an accent) is drawn with the computer's letters and cut into squares instead. Names start with w3.
 const W3_PIXELS = {
   A: "ehhvhhh", B: "uhhuhhu", C: "ehggghe", D: "uhhhhhu", E: "vgguggv", F: "vgguggg", G: "ehgnhhe", H: "hhhvhhh", I: "e44444e", J: "72222ic", K: "hikokih", L: "ggggggv", M: "hrllhhh", N: "hhpljhh", O: "ehhhhhe", P: "uhhuggg", Q: "ehhhlid", R: "uhhukih", S: "fgge11u",

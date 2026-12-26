@@ -10,7 +10,7 @@
     { "key": "board", "label": "Board behind", "options": ["none", "wood", "dark", "white"], "names": { "none": "None", "wood": "Wood", "dark": "Dark", "white": "White" }, "def": "none" }
   ],
   "fonts": [
-    { "id": "blocks", "name": "Blocks", "what": "Letters built from small cubes. They suit blocky worlds.", "values": { "colour": "#7ac74f", "side": "#5c8a3a", "depth": 0.3 } },
+    { "id": "blocks", "name": "Blocky", "what": "Letters built from small cubes. They suit blocky worlds.", "values": { "colour": "#7ac74f", "side": "#5c8a3a", "depth": 0.3 } },
     { "id": "bubble", "name": "Bubble", "what": "Fat, soft, rounded letters: playful, for children and food.", "values": { "colour": "#ff6b9d", "side": "#ff6b9d", "finish": "shiny", "depth": 0.45 } },
     { "id": "carved", "name": "Carved", "what": "Classic letters with a cut edge, like gold or stone: for history, temples and titles.", "values": { "colour": "#e0ac3b", "side": "#9a6a1b", "finish": "metal", "depth": 0.25 } },
     { "id": "neon", "name": "Neon", "what": "Glowing tubes that draw the outline of each letter: night streets, shops, music.", "values": { "colour": "#23e5ff", "side": "#23e5ff", "finish": "glow", "depth": 0.1, "board": "dark" } },
