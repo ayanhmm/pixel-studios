@@ -87,10 +87,7 @@
       else md.push(`_${t}_`, "");
     }
     if ((c.made || []).length) md.push("", "## Made or changed", ...c.made.map((m) => `- ${m.action || "made"} ${m.kind} “${m.name || m.id}” (${m.id})`));
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([md.join("\n") + "\n"], { type: "text/markdown" }));
-    a.download = `${(c.title || "chat").replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "-").slice(0, 60) || "chat"}.md`;
-    a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    saveFile(md.join("\n") + "\n", `${(c.title || "chat").replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "-").slice(0, 60) || "chat"}.md`, "text/markdown");
   }
 
   // Jobs: an ordered list of models per job; the first that can answer does; on a limit it moves down the list.

@@ -4,6 +4,8 @@ import pixelstudios.addons.autopilot.api.AutopilotKeys;
 import pixelstudios.addons.autopilot.tools.AutopilotContext;
 import pixelstudios.addons.autopilot.tools.AutopilotRouteTools;
 import pixelstudios.addons.autopilot.tools.AutopilotTools;
+import pixelstudios.addons.autopilot.tools.PageJobKind;
+import pixelstudios.addons.autopilot.tools.WorldChoices;
 import pixelstudios.addons.AddOns;
 import pixelstudios.config.AddOnFolders;
 import pixelstudios.util.Json;
@@ -23,7 +25,6 @@ import java.util.Map;
  */
 public final class AutopilotBlockyTools implements AddOns.Server, AutopilotTools.Part {
     static final String CATALOG = "3d player/user-accessible-features/blocky world/catalog/blocky-catalog.json";
-    static final List<String> WORLD_CHOICES = List.of("biome", "water", "centre", "time", "weather", "view", "shape");
 
     static final List<AutopilotTools.Tool> TOOLS = List.of(
         new AutopilotTools.Tool("list_blocky_options", "blocky", "What the Blocky prop maker and world maker can make: every prop recipe (id, group, name, what it is, its sliders and choices with their limits, the values make_blocky_prop takes) and every world choice (land, water, main building, time of day, weather, camera, shape, size, what is scattered about). Read it before making anything; ids and words must be exactly as listed.", AutopilotTools.schema(
@@ -84,17 +85,11 @@ public final class AutopilotBlockyTools implements AddOns.Server, AutopilotTools
             c.put("type", Util.str(a, "kind")); for (String k : List.of("look", "colors", "hairStyle", "slim", "pictures")) if (a.get(k) != null) c.put(k, a.get(k));
             spec = Util.clean(c);
         } else {
-            String bad = worldProblem(Util.map(cat.get("world")), Util.map(a.get("world")));
-            if (bad == null && a.get("flight") != null) bad = flightProblem(Util.map(cat.get("flights")), Util.map(a.get("flight")));
+            String bad = WorldChoices.problem(cat, a);
             if (bad != null) return AutopilotTools.Out.err(bad);
-            Map<String, Object> w = new java.util.LinkedHashMap<>(Util.map(a.get("world")));
-            if (a.get("flight") != null) w.put("flight", Util.map(a.get("flight")));
-            spec = w;
+            spec = WorldChoices.spec(a);
         }
-        List<Object> aliases = new ArrayList<>(Util.list(a.get(Keys.ALIASES)));
-        String kind = name.equals("make_blocky_prop") ? "blockyprop" : name.equals("make_blocky_character") ? "blockychar" : "blockyworld";
-        return new AutopilotTools.Out((name.equals("make_blocky_prop") ? "The blocky prop" : name.equals("make_blocky_character") ? "The blocky character" : "The blocky world") + " waits for an Auto-pilot page to draw it (the studio opens a hidden one itself when none is open); call wait_for_page_jobs to get its id.", false, null,
-                Util.clean(Util.obj(Keys.KIND, kind, Keys.TITLE, nm, Keys.SPEC, spec, Keys.DESCRIPTION, Util.str(a, Keys.DESCRIPTION).strip(), Keys.TAGS, a.get(Keys.TAGS), Keys.ALIASES, aliases.isEmpty() ? null : aliases)));
+        return PageJobKind.ask(name.equals("make_blocky_prop") ? "blockyprop" : name.equals("make_blocky_character") ? "blockychar" : "blockyworld", nm, spec, a);
     }
 
     /** Null when every value of a prop recipe is one of its sliders' or choices'. */
@@ -107,42 +102,6 @@ public final class AutopilotBlockyTools implements AddOns.Server, AutopilotTools
                     return e.getKey() + " is a number from " + trim(Util.num(p, "min")) + " to " + trim(Util.num(p, "max")) + ".";
             } else if (!Util.list(p.get("options")).contains(e.getValue())) return e.getKey() + " is one of " + Util.list(p.get("options")) + ".";
         }
-        return null;
-    }
-
-    /** Null when every choice of a world is one list_blocky_options gives. */
-    static String worldProblem(Map<String, Object> world, Map<String, Object> w) {
-        if (w.isEmpty()) return "Send world (an object), e.g. {biome: \"forest\", centre: \"village\"}.";
-        for (String k : WORLD_CHOICES) if (w.containsKey(k) && !Util.map(world.get(k)).containsKey(String.valueOf(w.get(k))))
-            return k + " is one of " + Util.map(world.get(k)).keySet() + ".";
-        if (w.containsKey("size") && !Util.map(world.get("size")).containsKey(String.valueOf(w.get("size")).replaceAll("\\.0$", ""))) return "size is one of " + Util.map(world.get("size")).keySet() + ".";
-        for (String k : List.of("trees", "hills")) if (w.containsKey(k) && !(w.get(k) instanceof Number n && n.doubleValue() >= 0 && n.doubleValue() <= 1)) return k + " is a number from 0 to 1.";
-        for (String k : List.of("path", "clouds")) if (w.containsKey(k) && !(w.get(k) instanceof Boolean)) return k + " is true or false.";
-        if (w.containsKey("seed") && !(w.get("seed") instanceof Number)) return "seed is a whole number.";
-        if (w.containsKey("scatter")) for (Map.Entry<String, Object> e : Util.map(w.get("scatter")).entrySet()) {
-            if (!Util.map(world.get("scatter")).containsKey(e.getKey())) return "scatter has no “" + e.getKey() + "”. Kinds: " + Util.map(world.get("scatter")).keySet() + ".";
-            if (!(e.getValue() instanceof Number n) || n.intValue() < 0 || n.intValue() > 3) return "scatter levels are 0 (none) to 3 (lots).";
-        }
-        if (w.containsKey("models")) {
-            if (!(w.get("models") instanceof List<?> ms) || ms.size() > 8) return "models is a list of up to 8 things: [{image, x, z, scale, turn, walk}].";
-            for (Object o : ms) {
-                if (!(o instanceof Map<?, ?> m) || !(m.get("image") instanceof String s) || s.isBlank()) return "each of models needs image: the name (or id) of a 3D model in Catalog → Images.";
-                for (String k : List.of("x", "z", "scale")) if (m.containsKey(k) && !(m.get(k) instanceof Number)) return "models: " + k + " is a number.";
-                if (m.containsKey("turn") && !(m.get("turn") instanceof Number t && t.intValue() >= 0 && t.intValue() <= 3)) return "models: turn is 0 (faces the camera), 1 (its right), 2 (away) or 3 (its left).";
-                if (m.containsKey("walk") && !(m.get("walk") instanceof Boolean)) return "models: walk is true or false.";
-                for (Object k : m.keySet()) if (!List.of("image", "x", "z", "scale", "turn", "walk").contains(String.valueOf(k))) return "a model has no “" + k + "”.";
-            }
-        }
-        Object nameKey = w.get("name"); if (nameKey != null) return "Leave name out of world: the tool's name is used.";
-        for (String k : w.keySet()) if (!List.of("biome", "water", "centre", "time", "weather", "view", "shape", "size", "seed", "trees", "hills", "path", "clouds", "scatter", "models").contains(k)) return "world has no “" + k + "”.";
-        return null;
-    }
-
-    /** Null when a flight is {move: one of the catalog's, seconds: 3 to 20}. */
-    static String flightProblem(Map<String, Object> flights, Map<String, Object> f) {
-        if (!flights.containsKey(Util.str(f, "move"))) return "flight.move is one of " + flights.keySet() + ".";
-        if (f.get("seconds") != null && !(f.get("seconds") instanceof Number n && n.doubleValue() >= 3 && n.doubleValue() <= 20)) return "flight.seconds is a number from 3 to 20.";
-        for (String k : f.keySet()) if (!List.of("move", "seconds").contains(k)) return "flight has no “" + k + "”.";
         return null;
     }
 
@@ -200,12 +159,7 @@ public final class AutopilotBlockyTools implements AddOns.Server, AutopilotTools
             t.append("- hairStyle (a person): ").append(Util.list(ch.get("hairStyles"))).append("; slim: true|false.\n");
         }
         if (world) {
-            t.append("\nBlocky world choices (make_blocky_world world: key → word):\n");
-            Map<String, Object> w = Util.map(cat.get("world"));
-            for (Map.Entry<String, Object> e : w.entrySet()) t.append("- ").append(e.getKey()).append(": ").append(e.getValue() instanceof Map<?, ?> m ? m.toString() : String.valueOf(e.getValue())).append('\n');
-            t.append("- also: seed (whole number), trees 0-1, hills 0-1, path true|false, clouds true|false; scatter levels 0 none, 1 a few, 2 some, 3 lots.\n");
-            t.append("- models: your own 3D things from Catalog → Images stand in the land: [{image: its name or id, x: blocks right of the building (-30..30), z: blocks toward the camera (-12..12), scale (0.1-8, 1 as made), turn 0-3 quarter turns (0 faces the camera), walk: true|false (walks to the building)}], up to 8.\n");
-            t.append("- flight (make_blocky_world flight.move): ").append(Util.map(cat.get("flights")).toString()).append(", flight.seconds 3-20.\n");
+            t.append("\nBlocky world choices (make_blocky_world world: key → word):\n").append(WorldChoices.listing(cat));
         }
         return t.toString();
     }

@@ -29,6 +29,8 @@ public final class AutopilotRouteTools {
 
     /** The tools that add a new picture to Catalog → Images. */
     static final List<String> NEW_ITEM = List.of("draw_picture", "compose_from_shapes");
+    /** …by a page job: 3D things (their tags must include 3d), and pictures drawn of a world or a cover. */
+    static final List<String> NEW_3D = List.of("save_3d_character", "make_3d_prop", "make_blocky_prop", "make_blocky_character"), NEW_VIEW = List.of("make_blocky_world", "make_3d_world", "make_cover");
     static final List<String> KINDS = List.of("character", "place", "thing");
 
     /**
@@ -38,17 +40,17 @@ public final class AutopilotRouteTools {
      * Null when fine (or not a new picture).
      */
     public static String detailsProblem(String tool, Map<String, Object> a) {
-        if ((!NEW_ITEM.contains(tool) && !tool.equals("save_3d_character") && !tool.equals("make_3d_prop") && !tool.equals("make_blocky_prop") && !tool.equals("make_blocky_world") && !tool.equals("make_blocky_character")) || !Util.str(a, Keys.IMAGE_ID).isBlank()) return null;
+        if ((!NEW_ITEM.contains(tool) && !NEW_3D.contains(tool) && !NEW_VIEW.contains(tool)) || !Util.str(a, Keys.IMAGE_ID).isBlank()) return null;
         String d = Util.str(a, Keys.DESCRIPTION).strip();
         if (d.length() < 20 || d.length() > 2000) return "Nothing saved: give it a description (20–2,000 characters: what it shows, its look, who or what it is, how it is meant to be used) so the owner and later chats can find and judge it.";
         List<String> tags = new ArrayList<>();
         for (Object o : Util.list(a.get(Keys.TAGS))) tags.add(String.valueOf(o).strip().toLowerCase(java.util.Locale.ROOT));
         if (tags.size() < 2 || tags.size() > 12 || tags.stream().anyMatch(t -> t.isBlank() || t.length() > 30))
             return "Nothing saved: give 2–12 tags (each at most 30 characters): character, place or thing first, then what it is (boy, grandmother, fox, village, jointed, 3d…).";
-        if (!KINDS.contains(tags.get(0))) return "Nothing saved: the first tag must be character, place or thing (what kind of picture it is); then what it is.";
+        if (!tool.equals("make_cover") && !KINDS.contains(tags.get(0))) return "Nothing saved: the first tag must be character, place or thing (what kind of picture it is); then what it is.";
         if (tags.stream().anyMatch(t -> List.of("wikimedia commons", "commons", "openverse", "ai", "ai generated", "auto-pilot", "autopilot").contains(t)))
             return "Nothing saved: where it came from is its source, not a tag; leave it out of the tags (the studio sets the source).";
-        if ((tool.equals("save_3d_character") || tool.equals("make_3d_prop") || tool.equals("make_blocky_prop") || tool.equals("make_blocky_character")) && !tags.contains("3d")) return "Nothing saved: a 3D object's tags must include 3d.";
+        if (NEW_3D.contains(tool) && !tags.contains("3d")) return "Nothing saved: a 3D object's tags must include 3d.";
         return null;
     }
 

@@ -1,0 +1,76 @@
+package pixelstudios.addons.autopilot.tools;
+
+import pixelstudios.util.Util;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * What a 3D world may hold, the same for every kind of world (blocky, smooth): its words come from that maker's own catalog file ({world: {biome, water…}, flights}),
+ * which a page check keeps equal to the page's. Used by make_blocky_world and make_3d_world.
+ */
+public final class WorldChoices {
+    private WorldChoices() {}
+
+    static final List<String> WORLD_CHOICES = List.of("biome", "water", "centre", "time", "weather", "view", "shape");
+
+    /** Null when a call's world, and its flight if it asks for one, are ones the maker can make. */
+    public static String problem(Map<String, Object> cat, Map<String, Object> a) {
+        String bad = worldProblem(Util.map(cat.get("world")), Util.map(a.get("world")));
+        return bad == null && a.get("flight") != null ? flightProblem(Util.map(cat.get("flights")), Util.map(a.get("flight"))) : bad;
+    }
+
+    /** What the page is asked to make: the world, with its flight inside. */
+    public static Map<String, Object> spec(Map<String, Object> a) {
+        Map<String, Object> w = new LinkedHashMap<>(Util.map(a.get("world")));
+        if (a.get("flight") != null) w.put("flight", Util.map(a.get("flight")));
+        return w;
+    }
+
+    /** Every choice, as an options tool lists it. */
+    public static String listing(Map<String, Object> cat) {
+        StringBuilder t = new StringBuilder();
+        Map<String, Object> w = Util.map(cat.get("world"));
+        for (Map.Entry<String, Object> e : w.entrySet()) t.append("- ").append(e.getKey()).append(": ").append(e.getValue() instanceof Map<?, ?> m ? m.toString() : String.valueOf(e.getValue())).append('\n');
+        t.append("- also: seed (whole number), trees 0-1, hills 0-1, path true|false, clouds true|false; scatter levels 0 none, 1 a few, 2 some, 3 lots.\n");
+        t.append("- models: your own 3D things from Catalog → Images stand in the land: [{image: its name or id, x: blocks right of the building (-30..30), z: blocks toward the camera (-12..12), scale (0.1-8, 1 as made), turn 0-3 quarter turns (0 faces the camera), walk: true|false (walks to the building)}], up to 8.\n");
+        t.append("- flight (flight.move): ").append(Util.map(cat.get("flights")).toString()).append(", flight.seconds 3-20.\n");
+        return t.toString();
+    }
+
+    /** Null when every choice of a world is one the catalog lists. */
+    private static String worldProblem(Map<String, Object> world, Map<String, Object> w) {
+        if (w.isEmpty()) return "Send world (an object), e.g. {biome: \"forest\", centre: \"village\"}.";
+        for (String k : WORLD_CHOICES) if (w.containsKey(k) && !Util.map(world.get(k)).containsKey(String.valueOf(w.get(k))))
+            return k + " is one of " + Util.map(world.get(k)).keySet() + ".";
+        if (w.containsKey("size") && !Util.map(world.get("size")).containsKey(String.valueOf(w.get("size")).replaceAll("\\.0$", ""))) return "size is one of " + Util.map(world.get("size")).keySet() + ".";
+        for (String k : List.of("trees", "hills")) if (w.containsKey(k) && !(w.get(k) instanceof Number n && n.doubleValue() >= 0 && n.doubleValue() <= 1)) return k + " is a number from 0 to 1.";
+        for (String k : List.of("path", "clouds")) if (w.containsKey(k) && !(w.get(k) instanceof Boolean)) return k + " is true or false.";
+        if (w.containsKey("seed") && !(w.get("seed") instanceof Number)) return "seed is a whole number.";
+        if (w.containsKey("scatter")) for (Map.Entry<String, Object> e : Util.map(w.get("scatter")).entrySet()) {
+            if (!Util.map(world.get("scatter")).containsKey(e.getKey())) return "scatter has no “" + e.getKey() + "”. Kinds: " + Util.map(world.get("scatter")).keySet() + ".";
+            if (!(e.getValue() instanceof Number n) || n.intValue() < 0 || n.intValue() > 3) return "scatter levels are 0 (none) to 3 (lots).";
+        }
+        if (w.containsKey("models")) {
+            if (!(w.get("models") instanceof List<?> ms) || ms.size() > 8) return "models is a list of up to 8 things: [{image, x, z, scale, turn, walk}].";
+            for (Object o : ms) {
+                if (!(o instanceof Map<?, ?> m) || !(m.get("image") instanceof String s) || s.isBlank()) return "each of models needs image: the name (or id) of a 3D model in Catalog → Images.";
+                for (String k : List.of("x", "z", "scale")) if (m.containsKey(k) && !(m.get(k) instanceof Number)) return "models: " + k + " is a number.";
+                if (m.containsKey("turn") && !(m.get("turn") instanceof Number t && t.intValue() >= 0 && t.intValue() <= 3)) return "models: turn is 0 (faces the camera), 1 (its right), 2 (away) or 3 (its left).";
+                if (m.containsKey("walk") && !(m.get("walk") instanceof Boolean)) return "models: walk is true or false.";
+                for (Object k : m.keySet()) if (!List.of("image", "x", "z", "scale", "turn", "walk").contains(String.valueOf(k))) return "a model has no “" + k + "”.";
+            }
+        }
+        Object nameKey = w.get("name"); if (nameKey != null) return "Leave name out of world: the tool's name is used.";
+        for (String k : w.keySet()) if (!List.of("biome", "water", "centre", "time", "weather", "view", "shape", "size", "seed", "trees", "hills", "path", "clouds", "scatter", "models").contains(k)) return "world has no “" + k + "”.";
+        return null;
+    }
+
+    /** Null when a flight is {move: one of the catalog's, seconds: 3 to 20}. */
+    private static String flightProblem(Map<String, Object> flights, Map<String, Object> f) {
+        if (!flights.containsKey(Util.str(f, "move"))) return "flight.move is one of " + flights.keySet() + ".";
+        if (f.get("seconds") != null && !(f.get("seconds") instanceof Number n && n.doubleValue() >= 3 && n.doubleValue() <= 20)) return "flight.seconds is a number from 3 to 20.";
+        for (String k : f.keySet()) if (!List.of("move", "seconds").contains(k)) return "flight has no “" + k + "”.";
+        return null;
+    }
+}

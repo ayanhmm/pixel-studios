@@ -1,0 +1,6 @@
+{
+  "id": "autopilot-worlds3d",
+  "name": "Auto-pilot: 3D worlds",
+  "what": "Lets Auto-pilot list what the World maker can make and make smooth 3D worlds (lands, buildings, weather, cameras, a camera flight) as pictures in Catalog → Images. Part of the agent autopilot add-on (its Permissions tab sets it to Allowed, Ask me or Never).",
+  "server": "pixelstudios.addons.autopilot.worlds3d.AutopilotWorld3dTools"
+}

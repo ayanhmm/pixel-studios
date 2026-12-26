@@ -180,11 +180,17 @@
     const down = $("#ap-down"), showDown = () => { const far = lg.scrollHeight - lg.scrollTop - lg.clientHeight > 80; down.hidden = !far; if (!far) AP.newBelow = false; down.textContent = AP.newBelow ? "↓ New messages" : "↓ Newest"; };
     lg.onscroll = showDown; showDown();
     down.onclick = () => { lg.scrollTo({ top: lg.scrollHeight, behavior: "smooth" }); AP.newBelow = false; };
-    $$("[data-copy]", box).forEach((b) => b.onclick = () => { const l = AP.log.find((x) => x.n === +b.dataset.copy); if (l) copyToast(l.text, "Copied."); });
-    wireUndo(box);
+    wireLog(box);
     const titleEl = $(".ap-title", box);
     // (2026-12-09, owner) the title renames on a double-click; Rename, Pin, Export and Delete are in the side panel's This chat
     if (titleEl && c) titleEl.ondblclick = () => renameInline($(".ap-title-row", box), c.id, c.title);
+    a11y($("#ap-log", box)); a11y($(".ap-top", box));
+    if (c) drawSide();
+  }
+  /** What can be pressed in a chat's lines: copy, undo, a step's details, and a question's boxes and buttons (the Auto-pilot page and the pinned box). */
+  function wireLog(box) {
+    $$("[data-copy]", box).forEach((b) => b.onclick = () => { const l = AP.log.find((x) => x.n === +b.dataset.copy); if (l) copyToast(l.text, "Copied."); });
+    wireUndo(box);
     $$("details.ap-step", box).forEach((d) => d.addEventListener("toggle", () => { const n = +d.dataset.n; d.open ? AP.openSteps.add(n) : AP.openSteps.delete(n); }));
     $$(".ap-ask.open", box).forEach((card) => {
       const id = card.dataset.ap;
@@ -196,8 +202,6 @@
         else b.onclick = () => answer(id, b.dataset.how, card);
       });
     });
-    a11y($("#ap-log", box)); a11y($(".ap-top", box));
-    if (c) drawSide();
   }
   // A button that only acts once held down for a moment (deleting).
   function holdButton(b, run) {

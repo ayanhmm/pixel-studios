@@ -78,6 +78,7 @@ Keys are pasted by the owner into the page and never leave the server again. A p
 - **Music beds and sound effects** (2026-12-09): the Sounds and music group has `music_moods`, `render_music_bed`, `save_music_bed`, `sfx_starters`, `render_sound_effect`, `save_sound_effect`, `check_abc_tune` and the sfxr tools (`sfxr_presets`, `make_sfxr_sound`, `render_sfxr_sound`, `save_sfxr_sound`) (voice studio add-on routes); a saved bed is a video's music through `background_music {track}`. See agents/media.md.
 - **Equaliser** (2026-12-18): `equalisers`, `try_equaliser`, `equalise_audio`, `save_equaliser` (voice studio add-on routes), and `equaliser` in `set_video_settings`. See agents/media.md.
 - **3D props and movements** (2026-12-09): `agents/media.md` lists the eight built-in clip movements (`m3d-clip-…`) and the owner's page-side makers (**🎞 Make a movement**, **🧱 Make a prop**: not API calls; a new prop is a new recipe file in the prop maker's `recipes/`). Sculta's guide text now lives in the Sculta prop maker's README.
+- **3D worlds, covers, studio packs** (2026-12-26): folders `3d worlds/` (in the group "3D props, worlds and movements"), `covers/` (in "Pictures and cards") and `studio packs/` (a group of its own, Ask me at first; listing is reading). Every page job's kind and words are in `server/tools/PageJobKind.java`, done by `page/page-jobs.js` (`JOBS`).
 - **3D** (2026-12-10): groups `3d props and movements/` (make props from recipes or shapes, keep recipes, make or import movements; page jobs) and `looking at 3d objects/` (`look_at_3d_object`, read-only, the picture shows in the chat). Agents look at a 3D object from several sides before using it.
 - **Accuracy scores** (2026-12-10): shown in Catalog search; `accuracy_scores`, `list_scorers` (reading), `score_catalog_item` (Models on this Mac: asks first).
 
@@ -131,7 +132,7 @@ rather than sending the entire index in the prompts", and the same for the AI ag
 The owner: "if some addons are absent for a user, the auto pilot will be able to handle those scenarios for all addons
 right?" Auto-pilot never imports another add-on; it asks core whether one is on (`AddOns.has`).
 
-- **A whole group that works through another add-on** (film editor, watermarks, 3D characters, 3D props and movements,
+- **A whole group that works through another add-on** (film editor, watermarks, 3D characters, 3D props, worlds and movements, studio packs,
   looking at 3D objects, models on this Mac) shows under "Not available" in the Permissions tab with the add-on it needs.
   It isn't under "More tools", and `load_tools` says it needs that add-on and to contact the app administrator.
 - **A single tool that works through another add-on** (the drawing desk's ready-made shapes, the voice studio, Openverse,

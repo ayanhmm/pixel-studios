@@ -136,20 +136,7 @@
   }
   async function rmImport(p) {
     const go = $("#rm-go"); go.disabled = true; go.textContent = "Importing…";
-    let done = 0; const failed = [], ids = {};   // ids: a movement's or guide's old id → its new one, for the templates and workflows that use it
-    // a workflow brings the pack's guides its steps read, when you haven't got them
-    for (const i of [...RM.pick]) if (p.items[i].kind === "workflows") for (const g of spkGd(p.items[i].data)) { const at = p.items.findIndex((x) => x.kind === "guides" && x.ref === g); if (at >= 0 && !spkHave("guides", p.items[at].title)) RM.pick.add(at); }
-    for (const i of [...RM.pick].sort((a, b) => SPK_ORDER.indexOf(p.items[a].kind) - SPK_ORDER.indexOf(p.items[b].kind) || a - b)) {
-      const it = p.items[i], k = SPK_KINDS[it.kind], lib = LIBS[it.kind];
-      try {
-        if (k.lib) {
-          if (!lib) throw new Error(`this studio has no “${it.kind}” cards`);
-          const made = await spkApi("POST", lib.api, { ...it.data, by: `studio pack: ${p.name}`, ...(it.kind === "instructions" ? { enabled: true } : {}) });
-          if (it.kind === "guides" && it.ref && made?.id) ids[it.ref] = made.id;
-        } else { const nid = await k.make(it, p, ids); if (it.kind === "movements" && it.ref) ids[it.ref] = nid; }
-        done++;
-      } catch (e) { failed.push(`${it.title}: ${e.message}`); }
-    }
+    const { made, failed } = await spkImport(p, [...RM.pick]), done = made.length;
     RM.pick = new Set();
     toast(`${done} card${done === 1 ? "" : "s"} imported${failed.length ? `, ${failed.length} not` : ""}. Each is tagged “${SPK_TAG}”.`);
     if (failed.length) alert(`Not imported:\n${failed.join("\n")}`);
@@ -209,5 +196,7 @@
     m.busy = false; made ? rmGo("") : rmPage();
   }
 
-  ADDONS["studio-packs"] = { page: () => { rmPage(); rmWorkflows(); if (typeof a11y === "function") a11y($("#main")); } };   // a Workshop page (left menu → Workshop), /addon/studio-packs
+  /** Cards of a pack imported without the page (Auto-pilot's import_studio_pack): their places in the pack's list. */
+  const importPack = async (id, picks, opts) => { await spkWfLoad(); const got = await spkImport(await rmApi("GET", `packs/${encodeURIComponent(id)}`), picks, opts); await refresh(true); return got; };
+  ADDONS["studio-packs"] = { importPack, page: () => { rmPage(); rmWorkflows(); if (typeof a11y === "function") a11y($("#main")); } };   // a Workshop page (left menu → Workshop), /addon/studio-packs
 })();

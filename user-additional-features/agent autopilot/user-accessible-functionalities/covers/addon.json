@@ -1,0 +1,6 @@
+{
+  "id": "autopilot-covers",
+  "name": "Auto-pilot: covers",
+  "what": "Lets Auto-pilot make a cover (a YouTube thumbnail, a Shorts or Instagram cover) from one of the Cover maker's templates, with pictures from the library and a title, and save it to Catalog → Images. Part of the agent autopilot add-on (its Permissions tab sets it to Allowed, Ask me or Never).",
+  "server": "pixelstudios.addons.autopilot.covers.AutopilotCoverTools"
+}

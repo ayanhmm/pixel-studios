@@ -4,6 +4,7 @@ import pixelstudios.addons.autopilot.api.AutopilotKeys;
 import pixelstudios.addons.autopilot.tools.AutopilotContext;
 import pixelstudios.addons.autopilot.tools.AutopilotRouteTools;
 import pixelstudios.addons.autopilot.tools.AutopilotTools;
+import pixelstudios.addons.autopilot.tools.PageJobKind;
 import pixelstudios.util.Keys;
 import pixelstudios.http.Response;
 import pixelstudios.util.Util;
@@ -122,9 +123,6 @@ public final class AutopilotCharacter3dTools extends AutopilotTools.RoutePart {
         if (lacking != null) return AutopilotTools.Out.err(lacking);
         Response r = AutopilotTools.api("POST", Util.obj(Keys.SPEC, spec), "3d-characters", "build");
         if (r.status() != 200) return AutopilotTools.Out.err(AutopilotTools.bad(r));
-        String id = Util.str(a, Keys.IMAGE_ID);
-        return new AutopilotTools.Out("The body builds. An Auto-pilot page saves it to Catalog → Images (the studio opens a hidden one itself when none is open); "
-                + "call wait_for_page_jobs to get its picture id, then look at it.", false, null,
-                Util.clean(Util.obj(Keys.KIND, "character3d", Keys.TITLE, nm, Keys.SPEC, spec, Keys.IMAGE, id, Keys.DESCRIPTION, Util.str(a, Keys.DESCRIPTION).strip(), Keys.TAGS, a.get(Keys.TAGS), Keys.ALIASES, a.get(Keys.ALIASES))));
+        return PageJobKind.ask("character3d", nm, Util.map(spec), a);
     }
 }

@@ -8,7 +8,7 @@ Loaded in the order `../addon.json` lists them (one shared global scope, so a na
 - `chat-list.js`: the chat list, and how a chat's messages are drawn
 - `saved-prompts.js`: saved prompts (/name), sending and answering
 - `side-panel.js`: the side panel and the Settings pop-up
-- `page-jobs.js`: builds and 3D saves the model asked for, done by an open page
+- `page-jobs.js`: what the model asked an open page to do: builds, 3D things and worlds, covers, studio packs (`JOBS`: one entry for each kind)
 - `connections.js`: Connections → AI agents
 - `workflows-page.js`: (2026-12-19) the Workflows section: its shared state and addresses, the cards page, New, Copy, Delete, the Run pop-up, Site Settings → Workflows and ⌘⇧U
 - `workflow-editor.js`: one workflow's editor: its header, the Diagram and Chats tabs, saving

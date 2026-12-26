@@ -28,7 +28,7 @@ Base URL: `http://127.0.0.1:8765/api`. Request bodies are JSON (`Content-Type: a
 | `GET /outline?since=<rev>` | | What the page polls. Returns `{same: true, rev}` when nothing changed since `rev`; otherwise `rev`, `full`, `reel_ids` (all, in order), `reels` (only the changed ones unless `full`; light: clips as `{id, status}`, no `script` but `has_script`, publish records without `details` except YouTube `privacy`), light `ideas` (`text` cut to 280 characters, no `html`, `more: true` when there's more) and the rest as in `/state`. |
 | `GET /reels/<rid>` | | One video in full (as in `/state`) |
 | `GET /ideas/<iid>` | | One idea in full |
-| `GET /ideas?q=<words>` | | `{ids}` of ideas whose title, notes or picture captions contain the words |
+| `GET /ideas?q=<words>` | | `{ids}` of ideas whose title, notes, tags or picture captions contain the words |
 | `POST /save` | | Write every held-back page edit now. Returns `{saved, saved_at}`. |
 | `POST /agent-scripts` | a script (see **Writing scripts for the owner to review** in [scripts.md](scripts.md)) | Put a script in the inbox. Returns it with its file `name`. |
 | `POST /agent-scripts/refresh` | | The AI Scripts page's **⟳ Refresh** (the folder isn't watched): answers as the GET. |
@@ -135,7 +135,7 @@ Base URL: `http://127.0.0.1:8765/api`. Request bodies are JSON (`Content-Type: a
 | `POST /reels/<rid>/publish/<platform>/<aid>/forget` | | Forget a post the owner deleted on the platform, so it can be posted again (ask first) |
 | `POST /publish/<platform>/stats`, `POST /publish/<platform>/<aid>/stats` | | Fetch stats for everything posted to every account (or one). Returns `{updated, errors}`. |
 | `POST /reels/<rid>/reveal` | `{what: "final" \| "downloads" \| "reel"}` | Open it in Finder (for the human) |
-| `POST /ideas` | `{title?, text?, html?, color?: "#rrggbb", pinned?, project_id?, expect_pictures?}` | Add an idea to the Idea Board (needs a title, text, or `expect_pictures: true` before uploading pictures) |
+| `POST /ideas` | `{title?, text?, html?, tags?: "a, b", color?: "#rrggbb", pinned?, project_id?, expect_pictures?}` | Add an idea to the Idea Board (needs a title, text, or `expect_pictures: true` before uploading pictures) |
 | `POST /ideas/<iid>` | same fields | Edit |
 | `DELETE /ideas/<iid>` | | Delete it and its pictures (videos made from it stay) |
 | `POST /ideas/<iid>/images` | raw image bytes, header `X-Filename` | Add a picture (at most 20; shrunk to 1600 px) |
@@ -149,7 +149,7 @@ Base URL: `http://127.0.0.1:8765/api`. Request bodies are JSON (`Content-Type: a
 
 Connecting (`POST /accounts/<platform>`, `/youtube/client`, a channel's sign-in) and disconnecting are for the owner, in the dashboards.
 
-**Idea fields (`/state` → `ideas`, pinned first, then most recently changed):** `id`, `title`, `text` (plain; always present, used for search and scripts), `html` (formatted notes with fonts, sizes, colours; optional, filtered to a safe set of tags and styles when shown; send only `text` to replace it with plain text), `color`, `pinned`, `project_id`, `images` (`[{id, file, caption}]`, `file` served at `/user-data/<file>`), `videos` (reel ids made from it), `created`, `updated`.
+**Idea fields (`/state` → `ideas`, pinned first, then most recently changed):** `id`, `title`, `text` (plain; always present, used for search and scripts), `html` (formatted notes with fonts, sizes, colours; optional, filtered to a safe set of tags and styles when shown; send only `text` to replace it with plain text), `tags` (a list, only when it has some; 2026-12-26), `color`, `pinned`, `project_id`, `images` (`[{id, file, caption}]`, `file` served at `/user-data/<file>`), `videos` (reel ids made from it), `created`, `updated`.
 
 **Video (reel) fields in `/state`:** `setup` (the voice & style that applies: its own, else the project's, else the default; it was `scene_settings`), `images` (its characters, places and things), `id`, `project_id`, `title`, `script`, `stage`, `format` (the project's shape), `phase` (`script`, `in progress`, `ready` = built and current), `clips`, `downloads_folder`, `final_file`, `final_format`, `final_duration`, `final_stale`, `final_versions` (`[{id, name, shape, file, built, duration}]`: the finished video in the project's other crop versions), `versions_missing` (names of versions not built yet: re-crop, then rebuild), and `publish`:
 

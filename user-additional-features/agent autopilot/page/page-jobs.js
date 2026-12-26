@@ -18,9 +18,10 @@
     };
     setTimeout(tick, 1500);
   }
+  /** The add-on that makes it, or a sentence saying it isn't here. */
+  const maker = (id, name) => { if (!ADDONS[id]) throw new Error(`The ${name} add-on isn't installed. Contact the app administrator to get it.`); return ADDONS[id]; };
   async function makePropJob(j) {
-    const player = ADDONS["3d-player"], s = j.spec || {};
-    if (!player) throw new Error("The 3D player add-on isn't installed. Contact the app administrator to get it.");
+    const player = maker("3d-player", "3D player"), s = j.spec || {};
     const engine = (player.propEngines || []).find((e) => e.id === (s.engine || "builtin"));
     if (!engine) throw new Error("That prop maker add-on isn't installed. Contact the app administrator to get it.");
     const base = { x: 0, y: 0.5, z: 0, w: 0.4, h: 0.4, d: 0.4, rx: 0, ry: 0, rz: 0, color: "#b8862f", finish: "matte", hole: false, part: "", pivot: "" };
@@ -34,11 +35,11 @@
     if (s.save_recipe) await engine.save({ ...recipe, name: j.title });
     return { made: [im.id], failed: [], image: im.id };
   }
-  /** A blocky prop (a recipe and its values), world (its choices, and a camera flight through it as a video if asked) or character (a body, its colours and the pictures on it) made with the
-   *  Blocky makers' own code, then described and tagged as Auto-pilot's. A world keeps its recipe in its description (so it opens as a 3D place), so it is described by the maker itself. */
-  async function makeBlockyJob(j) {
-    const s = j.spec || {}, world = j.kind === "blockyworld", chr = j.kind === "blockychar", bw = ADDONS[chr ? "blocky-characters" : "blocky-world"];
-    if (!bw) throw new Error(`The ${chr ? "Blocky character maker" : "Blocky world maker"} add-on isn't installed. Contact the app administrator to get it.`);
+  /** A smooth 3D world, or a blocky prop (a recipe and its values), world (its choices, and a camera flight through it as a video if asked) or character (a body, its colours and the pictures on it) made with the
+   *  makers' own code, then described and tagged as Auto-pilot's. A world keeps its recipe in its description (so it opens as a 3D place), so it is described by the maker itself. */
+  async function makeArtJob(j) {
+    const s = j.spec || {}, world = j.kind === "blockyworld" || j.kind === "world3d", chr = j.kind === "blockychar";
+    const bw = j.kind === "world3d" ? maker("basic-world", "World maker") : chr ? maker("blocky-characters", "Blocky character maker") : maker("blocky-world", "Blocky world maker");
     const { flight, ...land } = s, [first0, ...rest0] = j.tags || [];
     if (world && land.models) {   // a model named by its name: found in the library (one that isn't there is said, not left out)
       land.models = land.models.map((m) => { const im = (S.images || []).find((x) => x.model && !x.hidden && (x.id === m.image || String(x.name).toLowerCase() === String(m.image).toLowerCase())); if (!im) throw new Error(`There is no 3D model “${m.image}” in Catalog → Images (it needs a model file).`); return { ...m, image: im.id, name: im.name }; });
@@ -89,49 +90,47 @@
       return await save(res.steps, !res.loops, `${from}, fitted on a 3D character`);
     } finally { stage?.dispose(); host.remove(); }
   }
+  /** (2026-12-09) A 3D character the model built, saved as the builder saves one (its poster needs WebGL), with the description, tags and other names the model gave. */
+  async function saveCharacterJob(j) {
+    const player = maker("3d-player", "3D player");
+    const r = await (await fetch("/api/3d-characters/build", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ spec: j.spec }) })).json();
+    if (r.error) throw new Error(r.error);
+    const bytes = await fetch(`/user-data/${r.file}`).then((x) => x.arrayBuffer());
+    const im = await player.import(new File([bytes], `${j.title}.glb`), j.title, j.image ? { id: j.image, rename: true } : {});
+    if (!im) throw new Error("The model couldn't be read.");
+    await call("POST", "3d-characters/spec", { id: im.id, spec: { ...j.spec, name: j.title } });
+    // (2026-12-09) the description, tags and aliases the model gave, kept with what the import set; the source is Auto-pilot
+    if (j.description || (j.tags || []).length) {
+      const have = (await call("GET", `images/${im.id}`).catch(() => null))?.tags || im.tags || [];
+      await call("POST", `images/${im.id}`, { description: j.description, source: "Auto-pilot", ...(j.aliases ? { aliases: j.aliases } : {}), tags: [...new Set([...(j.tags || []), ...have])].slice(0, 12) });
+    }
+    return { made: [im.id], failed: [], image: im.id };
+  }
+  /** (2026-12-26) A cover from a cover template, drawn and saved as the Cover desk does it. */
+  async function makeCoverJob(j) {
+    const im = await maker("cover-maker", "Cover maker").makeCover({ ...j.spec, name: j.title });
+    if (!im?.id) throw new Error("It couldn't be saved.");
+    await call("POST", `images/${im.id}`, { description: j.description, source: "Auto-pilot", ...(j.aliases ? { aliases: j.aliases } : {}), tags: [...new Set(["thumbnail", ...(j.tags || [])])].slice(0, 12) });
+    return { made: [im.id], failed: [], image: im.id };
+  }
+  /** (2026-12-26) Cards of a studio pack, brought in by the Studio packs page's own import; agent instructions switched off. */
+  const importPackJob = (j) => maker("studio-packs", "Studio packs").importPack(j.spec.pack, j.spec.picks, { instructionsOn: false });
+  /** What a page can be asked to do besides building a video: a job's kind (server/tools/PageJobKind.java lists the same ones) → who does it. Each answers {made, failed, image?, video?, movement?}. */
+  const JOBS = { character3d: saveCharacterJob, prop3d: makePropJob, movement3d: makeMovementJob, world3d: makeArtJob, blockyprop: makeArtJob, blockyworld: makeArtJob, blockychar: makeArtJob, cover: makeCoverJob, pack: importPackJob };
   async function runJob(j) {
     const path = `/chats/${encodeURIComponent(j.chat)}/jobs/${encodeURIComponent(j.id)}`;
     try { await api("POST", path, { state: "taken" }); } catch { return; }   // another page took it
     AP.jobBusy = j.id;
     toast(`Auto-pilot: making “${j.title}”…`);
     let report = null, ok = false;
-    if (j.kind === "character3d") {   // (2026-12-09) a 3D character the model built: saved as the builder saves one (the poster needs WebGL)
-      try {
-        const player = ADDONS["3d-player"];
-        if (!player) throw new Error("The 3D player add-on isn't installed. Contact the app administrator to get it.");
-        const r = await (await fetch("/api/3d-characters/build", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ spec: j.spec }) })).json();
-        if (r.error) throw new Error(r.error);
-        const bytes = await fetch(`/user-data/${r.file}`).then((x) => x.arrayBuffer());
-        const im = await player.import(new File([bytes], `${j.title}.glb`), j.title, j.image ? { id: j.image, rename: true } : {});
-        if (!im) throw new Error("The model couldn't be read.");
-        await call("POST", "3d-characters/spec", { id: im.id, spec: { ...j.spec, name: j.title } });
-        // (2026-12-09) the description, tags and aliases the model gave, kept with what the import set; the source is Auto-pilot
-        if (j.description || (j.tags || []).length) {
-          const have = (await call("GET", `images/${im.id}`).catch(() => null))?.tags || im.tags || [];
-          await call("POST", `images/${im.id}`, { description: j.description, source: "Auto-pilot", ...(j.aliases ? { aliases: j.aliases } : {}), tags: [...new Set([...(j.tags || []), ...have])].slice(0, 12) });
-        }
-        report = { made: [im.id], failed: [], image: im.id }; ok = true;
-      } catch (e) { report = { made: [], failed: [String(e.message || e)] }; }
-      try { await api("POST", path, { state: ok ? "done" : "failed", report }); } catch { /* reported next time */ }
+    const tell = async () => {
+      try { await api("POST", path, { state: ok ? "done" : "failed", report }); } catch { /* reported next time the chat is read */ }
       AP.jobBusy = "";
       if (onPage() && AP.cid === j.chat) pollChat();
-      return;
-    }
-    if (j.kind === "blockyprop" || j.kind === "blockyworld" || j.kind === "blockychar") {   // (2026-12-25) a blocky prop, world or character: drawn by the Blocky makers' own code
-      try { report = await makeBlockyJob(j); ok = true; }
-      catch (e) { report = { made: [], failed: [String(e.message || e)] }; }
-      try { await api("POST", path, { state: ok ? "done" : "failed", report }); } catch { /* reported next time */ }
-      AP.jobBusy = "";
-      if (onPage() && AP.cid === j.chat) pollChat();
-      return;
-    }
-    if (j.kind === "prop3d" || j.kind === "movement3d") {   // (2026-12-10) a 3D prop or movement: made with the 3D player's own engines
-      try { report = await (j.kind === "prop3d" ? makePropJob(j) : makeMovementJob(j)); ok = true; }
-      catch (e) { report = { made: [], failed: [String(e.message || e)] }; }
-      try { await api("POST", path, { state: ok ? "done" : "failed", report }); } catch { /* reported next time */ }
-      AP.jobBusy = "";
-      if (onPage() && AP.cid === j.chat) pollChat();
-      return;
+    };
+    if (JOBS[j.kind]) {
+      try { report = await JOBS[j.kind](j); ok = true; } catch (e) { report = { made: [], failed: [String(e.message || e)] }; }
+      return tell();
     }
     try { report = await window.pixelStudios.makeAllScenes(j.video, { build: true }); ok = !!report && !(report.failed || []).length; }
     catch (e) { report = { failed: [String(e.message || e)] }; }
@@ -142,7 +141,5 @@
       const r = await call("GET", `reels/${j.video}`);   // (2026-12-18) the full video, fresh after the build: S.reels only holds each video's outline (no scene details), which made every scene read "no template"
       report.warnings = (await reelWarnings(r, { force: true })).slice(0, 40).map((w) => ({ scene: w.scene, kind: w.kind, text: String(w.text).slice(0, 300) }));
     } catch { /* the review reads the server's own checks without them */ }
-    try { await api("POST", path, { state: ok ? "done" : "failed", report }); } catch { /* reported next time the chat is read */ }
-    AP.jobBusy = "";
-    if (onPage() && AP.cid === j.chat) pollChat();
+    return tell();
   }

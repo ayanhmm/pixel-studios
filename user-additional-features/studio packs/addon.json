@@ -7,6 +7,7 @@
     "page/pack-kinds.js",
     "page/pack-workflows.js",
     "page/pack-blocky.js",
+    "page/pack-import.js",
     "page/studio-packs.js"
   ],
   "styles": [

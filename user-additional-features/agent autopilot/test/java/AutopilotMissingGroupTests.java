@@ -60,13 +60,14 @@ final class AutopilotMissingGroupTests {
      * installed and name it; groups that work partly through one keep their own tools and drop the ones that need it.
      */
     private static void addOnsMissing(Map<String, JsonValue> groups, List<String> tools) {
-        for (String g : List.of("film", "watermarks", "characters3d", "props3d", "blocky", "look3d", "localmodels"))
+        for (String g : List.of("film", "watermarks", "characters3d", "props3d", "blocky", "look3d", "localmodels", "packs"))
             check(groups.get(g).get("installed").isFalse() && groups.get(g).str("needs").endsWith(" add-on"), g, groups.get(g));
-        check(groups.get("props3d").str("needs").equals("the Prop maker, Sculta prop maker or Movement maker add-on"), groups.get("props3d"));
+        check(groups.get("props3d").str("needs").equals("the Prop maker, Sculta prop maker, Movement maker or World maker add-on"), groups.get("props3d"));
         check(groups.get("reading").str("needs").isEmpty() && groups.get("voices").get("installed").isTrue() && groups.get("drawing").get("installed").isTrue(), groups.get("voices"));
         check(tools.contains("make_scene_voice") && !tools.contains("voice_presets") && !tools.contains("voice_studio_save"), "voice studio's tools leave");
         check(!tools.contains("drawing_shapes") && !tools.contains("compose_from_shapes") && !tools.contains("search_open_pictures")
-                && !tools.contains("search_commons") && !tools.contains("search_open_sounds") && !tools.contains("save_watermark"), "other add-ons' tools leave");
+                && !tools.contains("search_commons") && !tools.contains("search_open_sounds") && !tools.contains("save_watermark")
+                && !tools.contains("make_cover") && !tools.contains("list_studio_packs"), "other add-ons' tools leave");
         check(tools.contains("search_studio") && tools.contains("search_catalog"), "reading stays whole");
     }
 

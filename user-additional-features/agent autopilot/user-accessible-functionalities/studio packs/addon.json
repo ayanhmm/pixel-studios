@@ -1,0 +1,6 @@
+{
+  "id": "autopilot-packs",
+  "name": "Auto-pilot: studio packs",
+  "what": "Lets Auto-pilot look through the studio packs and import cards from one into the library. Part of the agent autopilot add-on (its Permissions tab sets importing to Allowed, Ask me or Never; Ask me at first).",
+  "server": "pixelstudios.addons.autopilot.packs.AutopilotPackTools"
+}

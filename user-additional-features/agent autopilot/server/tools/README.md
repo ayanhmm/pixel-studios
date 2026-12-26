@@ -5,6 +5,8 @@ What a tool is, which tools a chat is offered, and what the tool groups share. E
 ## Classes
 
 - `AutopilotTools`: the tool types (`Part`, `Tool`, `RouteTool`, `Out`) and what every group uses: calling the studio's own API, cutting long answers into parts.
+- `PageJobKind`: every kind of work an open page does for a tool (its words, what it saves), and `ask`, the answer that asks for one. The page's side is `page/page-jobs.js` (`JOBS`); a unit test keeps the two the same.
+- `WorldChoices`: checks and lists what a 3D world may hold, for the smooth and the blocky maker alike.
 - `AutopilotContext`: what a running tool can ask of its chat.
 - `AutopilotToolOffering`: which tools exist and which a chat is offered (`load_tools`).
 - `AutopilotAddOnNeeds`: which tools and groups work through another add-on (the drawing desk, voice studio, film editor, watermarks, the 3D add-ons, Openverse, Commons, local models, publishing), so they leave the offer while it is off or missing (2026-12-16).

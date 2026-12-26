@@ -73,15 +73,7 @@
     const prevTop = lg.scrollTop;   // (2026-12-21) stays where you were reading when new lines come (apLogPut, chat-list.js)
     apLogPut(lg, c ? AP.log.map(entry).join("") : `<div class="ap-hello muted">Say what you'd like made or fixed. Try “fix the open reviews on this video”.</div>`, atEnd);
     if (atEnd) lg.scrollTop = lg.scrollHeight; else lg.scrollTop = prevTop;
-    $$("[data-copy]", lg).forEach((b) => b.onclick = () => { const l = AP.log.find((x) => x.n === +b.dataset.copy); if (l) copyToast(l.text, "Copied."); });
-    wireUndo(lg);
-    $$("details.ap-step", lg).forEach((x) => x.addEventListener("toggle", () => { const n = +x.dataset.n; x.open ? AP.openSteps.add(n) : AP.openSteps.delete(n); }));
-    $$(".ap-ask.open", lg).forEach((card) => {
-      const id = card.dataset.ap;
-      $$("[data-k]", card).forEach((f) => f.addEventListener(f.type === "checkbox" ? "change" : "input", () => { (AP.edits[id] ||= {})[f.dataset.k] = f.type === "checkbox" ? f.checked : f.value; }));
-      $("[data-reason]", card)?.addEventListener("input", (e) => { AP.reasons[id] = e.target.value; });
-      $$("[data-how]", card).forEach((b) => { if (b.classList.contains("ap-hold")) holdButton(b, () => answer(id, b.dataset.how, card)); else b.onclick = () => answer(id, b.dataset.how, card); });
-    });
+    wireLog(lg);
   }
   async function dockSend() {
     const inp = $("#apd-input"); let text = inp.value.trim(); if (!text) return;

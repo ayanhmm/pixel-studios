@@ -4,6 +4,7 @@ import pixelstudios.addons.autopilot.api.AutopilotKeys;
 import pixelstudios.addons.autopilot.tools.AutopilotContext;
 import pixelstudios.addons.autopilot.tools.AutopilotRouteTools;
 import pixelstudios.addons.autopilot.tools.AutopilotTools;
+import pixelstudios.addons.autopilot.tools.PageJobKind;
 import pixelstudios.util.Keys;
 import pixelstudios.http.Response;
 import pixelstudios.addons.AddOns;
@@ -14,7 +15,6 @@ import pixelstudios.util.Util;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -97,7 +97,7 @@ public final class AutopilotProp3dTools implements AddOns.Server, AutopilotTools
             if (!recipe.isBlank() && Util.maps(Util.map(r.body()).get(Keys.RECIPES)).stream().noneMatch(x -> Util.str(x, Keys.ID).equals(recipe))) return AutopilotTools.Out.err("No recipe " + recipe + ". list_prop_recipes shows them.");
             String lacking = AutopilotRouteTools.detailsProblem("make_3d_prop", a);
             if (lacking != null) return AutopilotTools.Out.err(lacking);
-            return job("prop3d", nm, "The prop waits for an Auto-pilot page to build it", Util.clean(Util.obj(AutopilotKeys.ENGINE, engine, Keys.RECIPE, recipe, Keys.VALUES, a.get(Keys.VALUES), Keys.SHAPES, shapes.isEmpty() ? null : a.get(Keys.SHAPES), AutopilotKeys.SAVE_RECIPE, Util.truthy(a, AutopilotKeys.SAVE_RECIPE))), a);
+            return PageJobKind.ask("prop3d", nm, Util.clean(Util.obj(AutopilotKeys.ENGINE, engine, Keys.RECIPE, recipe, Keys.VALUES, a.get(Keys.VALUES), Keys.SHAPES, shapes.isEmpty() ? null : a.get(Keys.SHAPES), AutopilotKeys.SAVE_RECIPE, Util.truthy(a, AutopilotKeys.SAVE_RECIPE))), a);
         }
         if (!name.equals("make_3d_movement") && !name.equals("import_3d_clip")) return AutopilotTools.Out.err("No tool " + name);
         if (nm.isEmpty() || nm.length() > 80) return AutopilotTools.Out.err("Give it a name of at most 80 characters.");
@@ -106,18 +106,12 @@ public final class AutopilotProp3dTools implements AddOns.Server, AutopilotTools
         if (glb.isBlank()) return AutopilotTools.Out.err("model must be the picture id of a 3D character (search_catalog finds them).");
         if (name.equals("make_3d_movement")) {
             if (!MOVES.contains(Util.str(a, Keys.KIND))) return AutopilotTools.Out.err("kind is one of " + MOVES + ".");
-            return job("movement3d", nm, "The movement waits for an Auto-pilot page to make it", Util.clean(Util.obj(Keys.MODEL, model, Keys.KIND, Util.str(a, Keys.KIND), Keys.VALUES, a.get(Keys.VALUES))), a);
+            return PageJobKind.ask("movement3d", nm, Util.clean(Util.obj(Keys.MODEL, model, Keys.KIND, Util.str(a, Keys.KIND), Keys.VALUES, a.get(Keys.VALUES))), a);
         }
         String file = Util.str(a, Keys.FILE);
         Path p = Config.ud().resolve(file).normalize();
         if (file.isBlank() || !file.toLowerCase(java.util.Locale.ROOT).endsWith(".glb") || !p.startsWith(Config.ud().normalize()) || !Files.isRegularFile(p)) return AutopilotTools.Out.err("file must be a .glb that is already in the studio's user data.");
         if (Files.size(p) > 8_000_000) return AutopilotTools.Out.err("A clip file is at most 8 MB.");
-        return job("movement3d", nm, "The clip waits for an Auto-pilot page to fit it", Util.clean(Util.obj(Keys.MODEL, model, Keys.FILE, Config.ud().normalize().relativize(p).toString().replace('\\', '/'), Keys.ONCE, a.get(Keys.ONCE))), a);
-    }
-
-    private static AutopilotTools.Out job(String kind, String title, String say, Map<String, Object> spec, Map<String, Object> a) {
-        List<Object> aliases = new ArrayList<>(Util.list(a.get(Keys.ALIASES)));
-        return new AutopilotTools.Out(say + " (the studio opens a hidden one itself when none is open); call wait_for_page_jobs to get its id.", false, null,
-                Util.clean(Util.obj(Keys.KIND, kind, Keys.TITLE, title, Keys.SPEC, spec, Keys.DESCRIPTION, Util.str(a, Keys.DESCRIPTION).strip(), Keys.TAGS, a.get(Keys.TAGS), Keys.ALIASES, aliases.isEmpty() ? null : aliases)));
+        return PageJobKind.ask("movement3d", nm, Util.clean(Util.obj(Keys.MODEL, model, Keys.FILE, Config.ud().normalize().relativize(p).toString().replace('\\', '/'), Keys.ONCE, a.get(Keys.ONCE))), a);
     }
 }

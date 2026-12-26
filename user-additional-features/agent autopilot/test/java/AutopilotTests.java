@@ -68,7 +68,7 @@ final class AutopilotTests {
         Map<String, String> expected = new LinkedHashMap<>();
         for (String k : List.of("reading", "guides", "pictures", "drafting", "creating", "scenes", "images", "drawing", "templates", "movements", "voices", "sounds", "film", "watermarks",
                 "characters3d", "ideas", "reviews", "props3d", "blocky", "look3d", "workflows", "debugging", "issues")) expected.put(k, "allowed");
-        for (String k : List.of("building", "localmodels", "instructions", "deleting")) expected.put(k, "ask");
+        for (String k : List.of("building", "localmodels", "instructions", "packs", "deleting")) expected.put(k, "ask");
         for (String k : List.of("publishing", "settings")) expected.put(k, "never");
         Map<String, String> defaults = new LinkedHashMap<>();
         for (JsonValue g : st0.get("groups")) defaults.put(g.str("id"), g.str("default"));

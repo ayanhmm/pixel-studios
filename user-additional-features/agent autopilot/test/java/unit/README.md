@@ -23,3 +23,4 @@ The studio's `unit` group (`testsupport.unit.UnitGroups`).
 ## Tests
 
 These are the tests.
+- `AutopilotInStepTest`: what must be added together: a page job on the server and on the page, a folder of tools and its on/off flag, a tool group and its name in the user guide (see `docs/creation-context/when-you-add-something.md`).

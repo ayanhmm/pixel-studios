@@ -10,6 +10,7 @@ import pixelstudios.addons.autopilot.tools.AutopilotDocumentFixes;
 import pixelstudios.addons.autopilot.tools.AutopilotResources;
 import pixelstudios.addons.autopilot.tools.AutopilotStudioSearch;
 import pixelstudios.addons.autopilot.tools.AutopilotTools;
+import pixelstudios.addons.autopilot.tools.PageJobKind;
 import pixelstudios.util.Keys;
 import pixelstudios.store.SiteData;
 import pixelstudios.http.Response;
@@ -162,13 +163,13 @@ public final class AutopilotReadingTools implements AddOns.Server, AutopilotTool
                     String st = Util.str(j, Keys.STATE);
                     if (!List.of("done", "failed").contains(st)) open = true;
                     jobs.add(Util.clean(Util.obj(Keys.TITLE, Util.str(j, Keys.TITLE), Keys.KIND, Util.str(j, Keys.KIND), Keys.STATE, st.isBlank() ? "waiting" : st,
-                            Keys.PICTURE, Util.str(Util.map(j.get(AutopilotKeys.REPORT)), Keys.IMAGE), Keys.FAILED, Util.map(j.get(AutopilotKeys.REPORT)).get(Keys.FAILED))));
+                            Keys.PICTURE, Util.str(Util.map(j.get(AutopilotKeys.REPORT)), Keys.IMAGE), Keys.VIDEO, Util.map(j.get(AutopilotKeys.REPORT)).get(Keys.VIDEO), Keys.MADE, Util.map(j.get(AutopilotKeys.REPORT)).get(Keys.MADE), Keys.FAILED, Util.map(j.get(AutopilotKeys.REPORT)).get(Keys.FAILED))));
                 }
             }
             if (jobs.isEmpty()) return AutopilotTools.Out.ok("This chat has no page jobs.");
             java.util.Collections.reverse(jobs);   // newest first (found testing: an old failed build led the list)
-            boolean c3 = jobs.stream().anyMatch(j -> "character3d".equals(Util.str(Util.map(j), Keys.KIND)));
-            if (!open) return AutopilotTools.Out.ok(AutopilotTools.json(Util.obj(Keys.JOBS, jobs)) + (c3 ? "\nA saved 3D character's picture (its poster) can be looked at with look_at_picture." : "\nbuild_status says how a build went, scene by scene."));
+            boolean pics = jobs.stream().map(j -> PageJobKind.of(Util.str(Util.map(j), Keys.KIND))).anyMatch(k -> k != null && k.picture());
+            if (!open) return AutopilotTools.Out.ok(AutopilotTools.json(Util.obj(Keys.JOBS, jobs)) + (pics ? "\nA saved picture (a 3D thing's is its poster) can be looked at with look_at_picture." : "\nbuild_status says how a build went, scene by scene."));
             if (System.currentTimeMillis() > until || AutopilotSpending.stopping(ctx.c))
                 return AutopilotTools.Out.ok(AutopilotTools.json(Util.obj(Keys.JOBS, jobs)) + "\nStill going after five minutes; call again to wait longer.");
             try { Thread.sleep(2000); } catch (InterruptedException e) { Thread.currentThread().interrupt(); return AutopilotTools.Out.err("Interrupted."); }

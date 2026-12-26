@@ -38,6 +38,8 @@ public final class AutopilotTools {
         Out run(AutopilotContext ctx, String name, Map<String, Object> a) throws IOException;
         /** A one-line description of a call for the chat ("Opened video r-1a2b3c"), or null for the tool's name. */
         default String summary(String name, Map<String, Object> a) { return null; }
+        /** The id of the add-on all its tools work through (they aren't offered without it), or null. Route tools say it by their route instead. */
+        default String needs() { return null; }
     }
 
     public record Tool(String name, String group, String description, Map<String, Object> schema) {}

@@ -6,7 +6,7 @@ A folder taken away takes its tools with it: Auto-pilot isn't offered them, and 
 
 ## Classes
 
-- `AutopilotBlockyTools`: its tools (`AutopilotTools.Part`) and the checks of a recipe's values, a world's choices and flight, and a character's kind, look, colours and pictures against the catalog.
+- `AutopilotBlockyTools`: its tools (`AutopilotTools.Part`) and the checks of a recipe's values and a character's kind, look, colours and pictures against the catalog (a world's are `tools.WorldChoices`).
 
 ## Over MCP
 
