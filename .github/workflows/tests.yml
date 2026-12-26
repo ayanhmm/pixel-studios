@@ -109,7 +109,7 @@ jobs:
         run: |
           # the same as the tests job below
           sudo apt-get update -q
-          sudo apt-get install -y -q --no-install-recommends ffmpeg librsvg2-bin python3-numpy fonts-liberation fonts-dejavu-core
+          sudo apt-get install -y -q --no-install-recommends ffmpeg librsvg2-bin python3-numpy fonts-liberation fonts-dejavu-core fonts-lohit-deva fonts-nanum
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
           java -version
           ffmpeg -version | head -1
@@ -232,7 +232,8 @@ jobs:
           sudo apt-get update -q
           # ffmpeg for every build, rsvg-convert for Auto-pilot's SVG pictures, numpy for the 3D test model,
           # and Linux fonts for text watermarks (the Mac's own fonts aren't there)
-          sudo apt-get install -y -q --no-install-recommends ffmpeg librsvg2-bin python3-numpy fonts-liberation fonts-dejavu-core
+          # (Hindi and Korean ones too: Ubuntu has none, and the 3D words checks write both)
+          sudo apt-get install -y -q --no-install-recommends ffmpeg librsvg2-bin python3-numpy fonts-liberation fonts-dejavu-core fonts-lohit-deva fonts-nanum
           # headless Chrome's sandbox needs user namespaces, which Ubuntu 24.04 limits by default
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
           java -version
