@@ -17,6 +17,7 @@
 |---|---|
 | [status.md](status.md) | **Always, first.** Where it stands now: last commit, what's uncommitted, what's live, open threads. |
 | [rules.md](rules.md) | **Always, before changing anything.** the owner's rules, how to work with him and with the other session, actions that are blocked. |
+| **[when-you-add-something.md](when-you-add-something.md)** | **Always, when adding or renaming anything** (an add-on, a tool, a page, a maker, a setting, an icon…): everything that must change with it, and the one place each shared piece lives. |
 | [owner-vocabulary.md](owner-vocabulary.md) | The names the owner uses when prompting (pages, buttons, menus, features) and what each means; old names marked "was". Use his words. |
 | [history.md](history.md) | You need to know *why* something is the way it is: every round in date order, with the reasons. |
 | [architecture.md](architecture.md) | Changing code: the Java files, routing and the lock, the build queue, the page's structure. |

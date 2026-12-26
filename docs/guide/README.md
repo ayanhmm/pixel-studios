@@ -10,6 +10,7 @@ How to use Pixel Studios, one file per part. Start with the studio's front page,
 - [Catalog: images](05b-catalog-images.md): pictures, SVG and code images.
 - [Catalog: videos, 3D and characters](05c-catalog-videos-3d-characters.md): moving backgrounds, 3D objects, rigged SVG characters.
 - [Catalog: movements and downloads](05d-catalog-movements-downloads.md): things that move; where downloads go.
+- [The drawing desk](05e-drawing-desk.md): draw characters, places and things that move; tools, layers, a first character.
 - [AI Scripts and Auto-pilot](06-ai-scripts-and-auto-pilot.md): scripts from AI agents; chatting with a model that makes things.
 - [Project defaults, editing and sound](07-video-settings.md): defaults, editing, scheduling, thumbnails, scene voices, music.
 - [Local models](08-local-models.md): tools and models on your own Mac; the locally hosted models add-on, whose own guide takes this chapter's place while it's installed.

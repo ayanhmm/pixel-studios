@@ -1,5 +1,18 @@
 # Status
 
+## 2026-12-26 (night): shaded sections, better desks, flights played before saving, one source for shared pieces
+- Built, not committed: section shading on every page (the gentle one of two shown), the Cover and Watermark desks, the camera flight preview, Auto-pilot tools for 3D worlds, covers and studio packs, shared code merged, [when-you-add-something.md](when-you-add-something.md). Reasons in [history.md](history.md).
+- Checked on a scratch copy: every test group, the test map rebuilt, desks and makers looked at in light and dark at 1440, 1024, 768 and phone width, and one job of each new kind done by a real page from a chat's list. Not checked: a chat where a real model picks the new tools itself, and Safari. The 3D character builder's own checks are skipped where MakeHuman's data isn't there.
+- New script files: restart the studio after taking this change.
+
+## 2026-12-26 (later): Details as a card of its own; sound, drawing and SVG windows laid out anew
+- Built and checked on a scratch copy, light and dark, 1440, 1024, 768 and phone width; page checks and the add-on, layout, ideas, 3D and music groups pass. Not checked: Safari, a real recording from the microphone, the full test suite (before the next push).
+
+## 2026-12-26: Details at the bottom, a smooth World maker, preview pictures
+- Twelve requests of the owner, all built; the list and the reasons are in [history.md](history.md).
+- Checked on a scratch copy in a real browser: every maker opened in light and dark, at 1440, 1024, 768 and phone width; saving from each; walking speed; a recorded flight. Not checked: building a new body in the 3D character maker (its source data is not in the scratch copy), and Safari.
+- New scripts are read at start: restart the studio after taking this change.
+
 ## 2026-12-25: the Workshop page and its side column
 - Workshop opens a page with every tool as a card; a second column beside the left menu lists the tools on every tool's page. The drop-down and the group tab rows are gone. Details in [history.md](history.md).
 - Checked: every card's buttons pressed in a real browser on a scratch copy, light and dark, 1440, 1024 and phone width.

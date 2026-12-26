@@ -1,0 +1,99 @@
+# When you add something: what else to update
+
+Many parts of the studio now lean on each other. This page says, for each kind of thing you may add, **everything that has to change with it**, and **where each shared thing lives** so it isn't written twice (the owner, 2026-12-26: "whenever a new add-on or something is added, what all needs to be updated"). Find your row, do it all in the same change, then run the checks at the end.
+
+**Bold = a test fails if you forget it.** The rest nobody will tell you about.
+
+## Every change, whatever it is
+1. The user guide (`docs/guide/`, shown under How to use), with a *How to* when a person has steps to follow.
+2. The agents' guides (`user-additional-features/agent autopilot/agents/`): what an agent can now do, and what it can't.
+3. This folder: [status.md](status.md), [history.md](history.md) (why), the topic file, [pending.md](pending.md), and [owner-vocabulary.md](owner-vocabulary.md) for a new name.
+4. The README of each folder you added a file to (**a folder without one fails**).
+5. The owner's preferences folder, when he said how he likes something in general.
+6. A test, and the test map (**a stale map fails** on a Mac).
+
+## An add-on
+| Update | Where |
+|---|---|
+| Its folder, `addon.json`, READMEs, `start.sh` | [creating-a-website/add-ons.md](creating-a-website/add-ons.md) has the shape |
+| **Its on/off switch** | `src/main/resources/configs/features/feature-flags.json` |
+| Its name and what the "contact the app administrator" box says | `ADDON_INFO` in `static/js/core/addons.js` |
+| Its entry in the Workshop, if it makes something: name, picture, one line, tabs | `WORKSHOP` in `static/js/ui/workshop-menu.js`; the tab's picture in `TAB_SYMBOLS` (`static/js/ui/tab-symbols.js`), or `nameTabSymbols` from the add-on; **no two alike in one row** |
+| Auto-pilot: a folder of tools (below), and what it needs | `AutopilotAddOnNeeds` (names, routes, groups) |
+| Settings, import, export, duplicate, backup and Recently deleted, for what it stores | the add-on's own hooks |
+| Its row, and why it exists | [creating-a-website/add-ons-catalogue.md](creating-a-website/add-ons-catalogue.md); the guide's chapter 14 |
+| New script or style files | listed in its `addon.json`, which is read **at start: restart the studio** |
+
+## A tool for Auto-pilot
+| Update | Where |
+|---|---|
+| The tool: a folder with `addon.json` and a `Part` | `agent autopilot/user-accessible-functionalities/<name>/` |
+| **The folder's switch** | `feature-flags.json` (`autopilot-<name>`) |
+| Its permission group: an existing one, or a new `ToolGroup` with a safe start (Ask me for whatever changes rules, deletes or costs; Never for posting) | `server/api/ToolGroup.java`; **its name in the Permissions list of `docs/guide/06`**; **the expected modes in `AutopilotTests`** |
+| The add-on it works through | `needs()` on the part, or its route in `AutopilotAddOnNeeds.ROUTES` |
+| Whether an assistant over **MCP** gets the group from the start | `McpData.READ_GROUPS` / `EDIT_GROUPS`; the list in guide 06. Leave out what builds, deletes or changes rules |
+| **Workflows**: nothing. A step's list of tool groups is read from the server | (check that it shows on a node) |
+| A new picture it saves needs a description and tags | `NEW_ITEM`, `NEW_3D` or `NEW_VIEW` in `AutopilotRouteTools` |
+| What the model is told | the tool's own description first; `AutopilotPrompt` only for something every chat needs |
+
+**Work only a page can do** (WebGL, a canvas, the page's import): add a `PageJobKind` in Java and **the same id in `JOBS`** in `page/page-jobs.js`, which calls the add-on's own function. Never a second copy of how the maker does it.
+
+## A choice in a 3D maker (a land, a building, a prop recipe, a flight, a body place)
+- Add it to the maker's list in the page, then **to its catalog file**: `blocky world/catalog/blocky-catalog.json` or `basic world/catalog/world-catalog.json`. Auto-pilot reads only the file.
+- A new **kind of world**: register it in `WD_KITS`, give it a catalog, add it to the check in `selftest/blocky-makers.js`, and a tool that uses `WorldChoices`.
+- A new camera flight: `WD_FLIGHTS`, its line in `WD_FLIGHT_SAYS`, its drawing in `wdFlightPic`, its way in `wdFlightCam`, both catalog files.
+
+## A maker (a window or desk where something is made)
+- `modal()` or a Workshop page, the settings as `.mk-side` tabs, **one Details card at the bottom** (`detailsBoard`, `detailsApart`): name, tags, description, Save. Never a tab for it.
+- Saves to the library with `keepDetails`; its cards on the tool's Overview with `workshopCards`.
+- A "?" (`help(…)`) that says what it is for and links to a how-to.
+- Can Auto-pilot make the same thing? Give it a tool. Can a pack hold it? See below.
+
+## A kind of card a studio pack can hold
+`SPK_KINDS` and `SPK_ORDER` in `studio packs/page/` (what it needs comes before it), `KINDS` in `StudioPacksRoutes.java`, and, if it changes what agents follow, `RULES` in `AutopilotPackTools`.
+
+## Something on the page
+| Adding | Update |
+|---|---|
+| A page | `PAGES` and the router; its title, its "?" (`page-help.js`), ⌘K |
+| A kind of section or card | the lists in `static/styles/shell/section-shading.css`, so it is shaded like the rest |
+| A colour or shade | a variable in `themes-and-basics.css`, in the dark **and both light blocks, which must be equal** |
+| An icon | `static/js/ui/line-icons.js`; no emoji in names |
+| A script or style file of the studio | `static/index.html`, in the order it is needed; **no style sheet writes a rule for `[hidden]`** |
+| A setting | Site Settings, its default, import and export of settings, the guide |
+
+## Something on the server
+| Adding | Update |
+|---|---|
+| A route | the area's `…Routes` class, `agents/api.md`; **its layer (web, service, dao) as `layout_guard` wants** |
+| A stored field | [data-and-names.md](data-and-names.md); optional, so old files open; import, export, duplicate, backup |
+| An outside address | a config file under `resources/configs/`, never in the code |
+| A test group | its `…Groups.java` and `runner/Order.java` |
+
+## The one place each shared thing lives
+Look here before you write something that may exist. If you need it slightly different, give the shared one an option.
+
+| What | Where |
+|---|---|
+| The tools of the Workshop, their tabs and side column | `static/js/ui/workshop-menu.js` |
+| Tabs of any kind | `tabBar`, `wireTabBar` in `static/js/pages/guides.js` |
+| A maker's name, tags, description and Save | `static/js/dialogs/details-board.js` |
+| A slider with its number, a canvas as a PNG, giving a file, saving a picture | `static/js/ui/maker-parts.js`, `static/styles/popups/maker-parts.css` |
+| Side tabs of a desk, round colour boxes | `.mk-sided`, `.mk-side`, `.mk-pane`, `.col-dot` in `maker-parts.css` |
+| Line icons; the "?" button; what folds | `line-icons.js`, `help-button.js`, `folding.js` (all in `static/js/ui/`) |
+| Shades of sections; colours of the themes | `section-shading.css`, `themes-and-basics.css` (both in `static/styles/shell/`) |
+| Both kinds of 3D world: builder, walk, flights, preview, saving | `3d player/page/worlds/` |
+| Writing a `.glb`; movements from key moments; a prop's live preview | `glb-file.js`, `key-moments.js`, `prop-preview.js` in `3d player/page/` |
+| Bringing a pack's cards in | `spkImport` in `studio packs/page/pack-import.js` |
+| Auto-pilot's groups and their first permission | `server/api/ToolGroup.java` (the page, workflows and MCP all read it) |
+| Page jobs and their words | `server/tools/PageJobKind.java` |
+| What a world may hold | `server/tools/WorldChoices.java` and the two catalog files |
+| Field names on the server | `util/Keys.java`, an add-on's `…Keys.java` |
+
+**Copies that are meant to be:** Java import lines; each local model's `serve.py` and `start.sh` (each is a program that must run alone); borrowed code kept as its authors wrote it.
+
+## Checks before you say it is done
+1. `src/test/check-pages.sh`, then `src/test/run.sh --changed` (`layout_guard`, `page_checks`, `unit` and `autopilot` hold the bold rules above).
+2. Look at it: light and dark, 1440, 1024, 768 and phone width.
+3. Take the add-on's folder away on a scratch copy: the rest still works, and its buttons say who to ask.
+4. Search for the old name if you renamed or moved something: code, guides, READMEs, tests.

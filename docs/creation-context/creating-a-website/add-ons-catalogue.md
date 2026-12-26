@@ -58,6 +58,7 @@ All are in `user-additional-features/`. "Alone" means `start.sh` runs it without
 ## Watermarks
 - **Why:** he asked for "option to add your own watermark" (2026-11-26) and later for it as an add-on. He chose: "Build without it: you still get the video, with a clear warning that it has no watermark" (2026-12-03).
 - **Useful for:** pictures or text as marks, in folders, placed for every video shape, for a project, a video or one clip, or as a layer in a template.
+- **How it changed:** styles, colours and nine places to press, seen on a picture, light and dark (2026-12-26).
 - **Worth copying:** made in one place, picked everywhere else; place dragged on the real preview; the maker sits in Workshop and is also reachable from the work.
 
 ## Film editor
@@ -69,7 +70,7 @@ All are in `user-additional-features/`. "Alone" means `start.sh` runs it without
 ## Cover maker
 - **Why:** "cover maker: built from the video's own frames, characters and title, using the template system" (2026-12-09).
 - **Useful for:** thumbnails in several sizes for each platform, several covers per video, cover templates, characters with a chosen look, pose and angle, or your own picture.
-- **How it changed:** first a plain form ("very bad improve it"), then cards and a big preview, a "who" dropdown, then the same maker in the video, the project and Workshop.
+- **How it changed:** first a plain form ("very bad improve it"), then cards and a big preview, a "who" dropdown, then the same maker in the video, the project and Workshop; then templates pressed as pictures, and empty places pressed on the cover itself (2026-12-26).
 - **Worth copying:** made from what the item already has; templates of one's own; one piece of code in three places.
 
 ## Locally hosted models

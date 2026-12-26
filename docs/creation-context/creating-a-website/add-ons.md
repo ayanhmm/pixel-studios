@@ -78,5 +78,7 @@ Folder present and allowed by the administrator's list and switched on by the us
 7. Test: with it; **without it**; alone; with old data; each other add-on taken away.
 8. Write its README, guide chapter, agents' notes and a catalogue row in [add-ons-catalogue.md](add-ons-catalogue.md).
 
+For Pixel Studios itself, the full list of what changes with an add-on is [../when-you-add-something.md](../when-you-add-something.md). In a new app, start such a page when the second add-on arrives.
+
 ## Moving an existing feature out
 List every place that uses its names. Move or guard each one. Keep old addresses working. Prove it with a test that takes the folder away. Afterwards search the core for leftovers: he will ask "is anything still present inside the main app?"

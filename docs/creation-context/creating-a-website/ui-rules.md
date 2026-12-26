@@ -97,3 +97,12 @@ Things repeated for each item (style, sound, captions, crop) are set once on the
 - Works by keyboard: Tab, Enter, Space, Esc, arrow keys in menus.
 - Symbol buttons have names for screen readers. Text has enough contrast in both themes.
 - Motion is small, and respects "less motion".
+
+- **What a thing is called goes at the bottom, not in a tab** (2026-12-26): a maker's name, tags, description and Save are one Details section at the end of the window, the same in every maker. Never a tab, never at the top.
+- **Details must look apart from the tools** (2026-12-26): a separate card below them with its own heading and button bar, never one more panel among the editing tools. A maker shows its result beside (or above) what changes it, live.
+- **A symbol alone is enough when it is clear** (2026-12-26): no words beside it, but always an explanation on hover.
+- **Lists show pictures; heavy things open on request** (2026-12-26): a 3D model is a preview picture in a list and is drawn in 3D only when opened.
+- **A "?" on a big tool explains it and links to a how-to page in depth** (2026-12-26); write the page if there is none.
+
+- **Sections are told apart by a slight gradient** (2026-12-26): each section a touch lighter at its top, with a soft shadow, in light and dark; only variables, so it can be made stronger in one place.
+- **Choosing something with a look is done by pressing its picture** (2026-12-26: cover templates, watermark styles, camera flights), not from a drop-down; and what is moving is played before it is saved.

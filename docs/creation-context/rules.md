@@ -31,6 +31,7 @@ The owner's general rules for every app are in `../app creation via claude/rules
 - **The row of tabs pinned under the top bar shows round symbols that slide open to their names** (2026-12-25; the open tab stays open). A new tab there needs its own picture in `TAB_SYMBOLS` (or `nameTabSymbols` from an add-on), different from the others in its row and in the style of `static/icons`: a coloured disc with a solid white picture, never a thin line one.
 - **Every left-menu entry and tab has an icon.** No emojis in section, tab or collapsible names. Dropdown menus show names only. Pop-ups use tabs along the top, not ⋮ menus, and keep a band at the top for their × (nothing under it).
 - **Every change updates**: the user guide (the `README.md` front page and `docs/guide/`), the agents' guide (`agents/ (main.md)`), the owner's preferences folder (new preferences, dated), and **this folder** (status, history, the topic file).
+- **One source for each shared thing, and everything that depends on it changes together** (the owner, 2026-12-26: "share the same source of truth or source code wherever possible, so that the website has a common like look"). The list of both is [when-you-add-something.md](when-you-add-something.md); keep it true when you add a kind of thing.
 - **He reviews before commits.** End a round with what changed, what's verified, what isn't, and ask before committing.
 
 ## The other session ("script generation")

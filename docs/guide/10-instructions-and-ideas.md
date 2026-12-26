@@ -36,9 +36,10 @@ It has two tabs (2026-11-30): **🧭 Global Instructions** (the rules below, eac
 - **Write an idea** in the box at the top: an optional title, notes (links become clickable), a colour, and optionally the project it's for. **Add pictures** with the button, by **dropping** them on the box, or by **pasting** a screenshot (⌘V). Press **Save idea**. The box keeps what you typed if the page refreshes.
 - **Fonts and formatting** in the notes: the bar above the notes has **Font** (Sans-serif, Serif, Typewriter, Monospace, Handwriting, Marker, Display, Rounded, Elegant), **Size** (Small to Giant), **B** bold, **I** italic, **U** underline, **S** strike-through, **A** text colour, **ab** highlight, bullet and numbered lists, **🔗** link, and **Tx** to clear formatting. Select words, then press a button. **With nothing selected, Font and Size change the whole note.** ⌘B, ⌘I and ⌘U work too. Pasted text keeps the words but drops the source's formatting. The fonts are ones built into macOS, so nothing is downloaded.
 - **Each idea is a card** showing its pictures (click one to see it large, with ← →), its notes, its project and date. **☆/★ pins** it to the top.
-- **Edit** changes the title, notes, colour, project and pin, adds pictures, gives them captions or removes them.
+- **Tags** (2026-12-26): an idea has tags, in the **Details** section under its notes with the title, colour and project. The search finds an idea by its tags too.
+- **Edit** changes the title, tags, notes, colour, project and pin, adds pictures, gives them captions or removes them.
 - **Make a video** creates a **script-only** video in a project you pick: the idea's title becomes the video's title and its notes become the script. You can add clip ideas there too. Nothing is generated until you press **Start making clips** on the video. The card then links to the videos made from it.
-- **Find ideas** with the search box (titles, notes and captions), the filters (Pinned, With pictures, Made into videos, Not used yet), a project, and the sort (recently changed, newest, oldest, title).
+- **Find ideas** with the search box (titles, notes, tags and captions), the filters (Pinned, With pictures, Made into videos, Not used yet), a project, and the sort (recently changed, newest, oldest, title).
 
 Pictures are shrunk to at most 1600 px (never enlarged) and kept in `user-data/media/images/ideas/`. HEIC from an iPhone works too. Deleting an idea deletes its pictures; videos made from it stay.
 

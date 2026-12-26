@@ -1,6 +1,6 @@
 # The owner's words
 
-The names Ayan uses when he prompts, and what each one means in the studio, so every session keeps the same words.
+The names the owner uses when prompting, and what each one means in the studio, so every session keeps the same words.
 Collected 2026-12-24 from the sessions that worked with him (3D characters, agent autopilot, script - story writing,
 Personal preference app making skill, Personal pref Before models created, code review). Only words he used himself.
 "Was" marks a name the app has since changed: read the old one as the new one.
@@ -68,5 +68,7 @@ Personal preference app making skill, Personal pref Before models created, code 
 
 ## Not heard from
 - script generation - features declined to send its list; ask it directly for a glossary if wanted.
+- **library** (2026-12-26): his word on buttons for where made things are kept: "Add from library", "Save to library", not Catalog.
 - **SVG art** (2026-12-25): the Workshop entry of the drawing desk add-on; its **Drawing desk** tab is where a drawing is made.
 - **… desk** (2026-12-25): his word for the tab where a thing is made: Drawing, Cover, Watermark, Film, Character, World, Props and Movements desk. One Props desk holds both prop makers.
+- **source of truth** (2026-12-26): the one place a shared thing is written; listed in [when-you-add-something.md](when-you-add-something.md). **section shading**: the slight gradient that sets sections apart. **camera flight preview**: playing a flight in the world maker before saving.

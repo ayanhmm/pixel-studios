@@ -234,3 +234,11 @@ Note: rows above that say "BG tab", "Images tab" or "Clip panel tabs" now mean s
 | **Two sides** | `page/inspector.js` `feLeft` (the video, the Final video, On the screen), `feInsp` (the selected piece) | The right side was too long. |
 | **Short right-click menus** | `page/timeline/tracks.js` `feMenuShow(x, y, title, parts)`, `feSubOpen`, `feMenuKey`; `feContext` (a piece), `feTrackMenu` (a track, also from its empty part) | Parts: a row of symbols, a line, a line with `sub`, or any html. Add a choice to a line's `sub`, not a line of its own. |
 | **Pop-ups stay where they were opened** | `feAt`, `feLeaves` (tracks.js) | A part of the page, so they scroll with it; closed once out of sight. |
+
+## Added 2026-12-26 (night)
+| Feature | Where | How |
+|---|---|---|
+| **Section shading** | `static/styles/shell/section-shading.css`, `--sec-…` in `themes-and-basics.css` | Lists of outer and inner sections; change the variables to make it stronger |
+| **Camera flight preview** | `3d player/page/worlds/world-3d.js` (`wdFlightPreview`), `world-builder.js` | Draws the land once, moves the camera; stops on a change of land or tab, on save and on close |
+| **Cover and Watermark desks** | `cover maker/page/`, `watermarks/page/mark-editor.js` | Shared parts in `ui/maker-parts.js` and `popups/maker-parts.css` |
+| **Auto-pilot: worlds, covers, packs** | `agent autopilot/user-accessible-functionalities/{3d worlds,covers,studio packs}/` | Page jobs: `PageJobKind` (server), `JOBS` (page) |

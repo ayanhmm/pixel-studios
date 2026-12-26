@@ -52,11 +52,12 @@ Recipes, not models: the app ships none. **Goonj** and **Kokoro** (voices, Hindi
 | Reading the studio; reading the guides; looking at pictures; looking at 3D objects | So it knows before it acts, and checks what it made by eye. They change nothing |
 | Writing video documents | Drafts first, checked, before anything is made |
 | Creating videos and projects; scenes and video settings; pictures and cards | The main work |
-| Drawing pictures; 3D characters; 3D props and movements; movements and movable parts; templates and blocks | "all functionalities that the website provides, the agent should have option to access them" (2026-12-08) |
+| Drawing pictures; 3D characters; 3D props, worlds and movements; blocky 3D art; covers; movements and movable parts; templates and blocks | "all functionalities that the website provides, the agent should have option to access them" (2026-12-08) |
 | Voices; sounds and music; film editor; watermarks | The rest of the tools |
 | Building videos; watching compiled videos | Make it, then look at the result and say what to fix |
 | Reviews | "Auto-pilot can be told to fix all open comments"; only the owner marks one resolved |
 | Publishing; deleting | Risky, so they ask |
+| Importing studio packs | A pack can hold instructions, so it asks first (2026-12-26) |
 | Changing instructions, styles and guides | It can improve its own guides, with permission |
 | Ideas; models on this Mac | Small helpers |
 | Workflows | Chains of steps, each with its own tools, models and checks |

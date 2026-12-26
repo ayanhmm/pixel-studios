@@ -922,3 +922,35 @@ Owner: "add 3D worlds" (all of: save the world, open it in 3D, use it in videos,
   - A style rule for `[hidden]` in the Cover maker removed (the studio has one for everything).
 - Page checks brought in line with the new names and links (Ideas keeper in the tool list, the Add pop-ups' Workshop links, the music bed's tune tab), and one added: Back between tabs, and the idea window staying.
 
+## 2026-12-26: Details at the bottom, a smooth World maker, preview pictures
+Owner's list of twelve:
+- **Walking around a world has a speed** ("allow increasing/decreasing movement speed aswell"): a quarter to six times, slider, − ＋ and the [ ] keys. Measured: 5, 11 and 22 metres a second at half, usual and double.
+- **Worlds windows**: "separate 3d things and flight tabs into 2, and also add a walk around tab". The walk-around view was a section under the builder; it is a tab now.
+- **"lets add a fully functional basic art > worlds tab aswell"**: new add-on `basic world`. What both world makers share moved from `blocky world/page/` to `3d player/page/worlds/`, each maker registering itself in `WD_KITS`; the blocky recipes and saved worlds are unchanged.
+- **Preview pictures** ("thats what will show on the overview/images pages to save computing while only when opening a 3d picture will it render in 3d"): a file of its own beside the poster, because scenes take a model's place and proportions from the poster. The 3D overview shows pictures only; one model at a time opens in 3D.
+- **The Details section** ("have the template details at the bottom as a separate section, do that in voice studio aswell rather than having as a tab, same goes for drawing desk", and at the top in the cover and watermark makers "move that to bottom aswell"): one kit, `js/dialogs/details-board.js`, used by every maker, so all have name, tags and description; "Made from" and Size moved down with it. Ideas have tags. The drawing desk's old Details tab is Preview; the 3D character maker's is Fine shape.
+- **Covers can be saved** from the Cover desk without a video (library, tag `thumbnail`).
+- **Words**: "Add from library", "Save to library"; a symbol alone where it is enough, with what it does on hover.
+- **The drawing desk has its own guide chapter** (05e) and a **?** that links to it; `help()` takes a `link`.
+- Found while checking: snow and fog gave colours past white (a pink sky); the drawing desk's one-column rule for narrow windows stood before the rule it changes, so it never worked.
+- Backward compatible: `preview` on a picture and `tags` on an idea are optional.
+
+## 2026-12-26 (later): Details stands apart; the voice, music, text-to-sound, drawing and SVG windows laid out anew
+Owner: "the name details sections … looks like it's part of the rest of Editing tools. It should not look like that", and the voice studio, music bed, Sound from text, drawing desk, SVG movements and SVG code "can still be improved".
+- **Two cards**: `detailsApart` (called by `modal()`) puts a maker's tools in one card and leaves Details as another below it, with its own heading strip and button bar; the cover and watermark makers use the same.
+- **Voice studio**: one big recorder beside the words, takes, one player with its wave always there; cleaning switches say what they do; sliders name their two ends.
+- **Music bed**: the three tabs became one page; pressing a mood plays it.
+- **Sound from text**: kinds with pictures, the shared player, and sliders that agree with the text both ways.
+- **Drawing desk**: tool rail, page on a table, sections on the right; line icons instead of signs.
+- **SVG movements and SVG code**: a live character (or the picture) beside what you make; files can be dropped; Build from skeleton keeps its name and tags in Details too.
+- Same settings and files as before: nothing saved changes shape.
+
+## 2026-12-26 (night): shading, desks, flights, and everything in step
+Owner: the shading preview "looks fine start implementing it throughout the website"; bring docs, how-tos, agent instructions, MCP, tools, workflows and permissions up to date for everything since 24 December; "make sure there is no repetition of code"; a readme of what to update when something is added.
+- **Shading**: two strengths were shown on one window; the gentle one is used ("a slight gradient difference"). Only `--sec-…` variables and one file.
+- **Cover desk and Watermark desk**: templates, styles, colours and places are pressed as pictures; empty places on a cover are pressed on the cover itself; a watermark is seen on a picture, light and dark.
+- **Camera flight tab**: plays the flight over the land being built; nothing is recorded.
+- **What agents could not do yet** (found by listing every feature since 24 December): smooth worlds, covers without a video, studio packs. Each now has tools. Packs got a permission of their own, Ask me at first, because a pack can carry instructions; those come only when named and switched off.
+- **Workflows and MCP** read the groups from the server, so the new ones showed by themselves; page jobs still need a page, so over MCP only the lists work.
+- **Merged**: the `.glb` writer (4 copies), key moments of movements (2), a prop's preview (2), page jobs' reporting (4) and their words (4 places), world checks (would have been 2), sliders, colour boxes and side tabs (3 to 5 each), PNG and file saving (9), folding (2), the chat's lines (2), a pack's import.
+- **Checks that fail when something is forgotten**: page jobs on both sides, tool folders without a switch, groups missing from the guide, each world's catalog, the two light themes being equal.
