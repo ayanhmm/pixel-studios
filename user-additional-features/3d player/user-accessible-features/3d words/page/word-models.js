@@ -1,7 +1,7 @@
 // 3D words: the five 3D fonts (2026-12-26, owner: "create 4-5 3d fonts which can be used to insert 3d words in a 3d video"). w3Build makes a .glb of some words: they stand on the ground, face the
 // front, and carry what they were made from (extras.words), so they can be opened and changed again. What can be chosen is in catalog/word-fonts.json. Names start with w3.
 
-const W3_LETTERS = { blocks: `800 100px "Avenir Next", "Segoe UI", "Helvetica Neue", Arial, sans-serif`, bubble: `700 100px "Arial Rounded MT Bold", ui-rounded, "Hiragino Maru Gothic ProN", "Trebuchet MS", sans-serif`, carved: `700 100px Georgia, "Times New Roman", serif`, neon: `600 100px "Avenir Next", "Segoe UI", "Trebuchet MS", sans-serif`, title: `400 100px Impact, "Arial Black", "Haettenschweiler", sans-serif` };
+const W3_LETTERS = { blocks: `600 100px "Avenir Next", "Segoe UI", "Helvetica Neue", Arial, sans-serif`, bubble: `700 100px "Arial Rounded MT Bold", ui-rounded, "Hiragino Maru Gothic ProN", "Trebuchet MS", sans-serif`, carved: `700 100px Georgia, "Times New Roman", serif`, neon: `600 100px "Avenir Next", "Segoe UI", "Trebuchet MS", sans-serif`, title: `400 100px Impact, "Arial Black", "Haettenschweiler", sans-serif` };
 const W3_BOARDS = { wood: ["#8a5a33", 0, 0.9], dark: ["#1b1d24", 0, 0.8], white: ["#f3f1ea", 0, 0.8] }, W3_FINISH = { matte: [0, 0.85], shiny: [0, 0.22], metal: [0.35, 0.3], glow: [0, 0.6] };
 const w3Shade = (hex, k) => `#${[1, 3, 5].map((i) => Math.max(0, Math.min(255, Math.round(parseInt(hex.slice(i, i + 2), 16) * k))).toString(16).padStart(2, "0")).join("")}`;
 
