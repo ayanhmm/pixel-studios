@@ -60,21 +60,18 @@ function editTemplate(main, t, from) {
   const st = { layout: clone(base.layout), size: sizeOf(base) };
   modal(`<h2>${isNew ? "New thumbnail template" : ro ? `👁 ${esc(t.name)}` : `✎ ${esc(t.name)}`}</h2>
     <div class="muted" style="font-size:13px">${ro ? "A built-in template: change it here and save it as a copy of your own." : "Drag the background, characters and title; the corner of each resizes it. Shown with sample pictures."}</div>
-    <div class="cvm-grid"><div class="cvm-left">
-      ${segBar([["tpl", "📝 Template"], ["chars", "🧍 Characters"], ["title", "🔤 Title"], ["bg", "🖼 Background"]], "tpl").replace('class="re-tabs cvm-tabs"', 'class="re-tabs cvm-tabs cvm-side"')}
-      <div class="cvm-card cvm-pane" data-pane="tpl"><div class="cvm-sec"><h3>Template</h3>
-      ${field("Name", `<input class="cvt-name" maxlength="40" value="${esc(isNew || ro ? `${base.name} (mine)`.slice(0, 40) : t.name)}">`)}
-      ${field("About", `<input class="cvt-desc" maxlength="200" value="${esc(base.description || "")}">`)}
-      <div class="cvm-toprow"><span class="cvm-lbl">Size</span>${sizePick(st.size)}</div></div></div>
-      <div class="cvm-card cvm-pane" data-pane="chars" hidden><div class="cvm-sec"><h3>Characters</h3>
+    <div class="cvm-grid"><div class="cvm-left mk-sided">
+      ${segBar(SEGS.filter(([k]) => ["chars", "title", "bg"].includes(k)), "chars")}
+      <div class="cvm-card cvm-pane mk-pane" data-pane="chars"><div class="cvm-sec"><h3>Characters</h3>
       ${field("Characters", `<select class="cvt-n">${[0, 1, 2, 3].map((k) => `<option value="${k}" ${(st.layout.chars || []).length === k ? "selected" : ""}>${k}</option>`).join("")}</select>`)}
       <div class="cvm-chars"></div></div></div>
-      <div class="cvm-card cvm-pane" data-pane="title" hidden><div class="cvm-sec"><h3>Title</h3>
+      <div class="cvm-card cvm-pane mk-pane" data-pane="title" hidden><div class="cvm-sec"><h3>Title</h3>
       ${field("Title (sample)", `<input class="cvm-title" maxlength="120" value="${SAMPLE_TITLE}">`)}
         ${styleTitle(st.layout)}</div></div>
-      <div class="cvm-card cvm-pane" data-pane="bg" hidden><div class="cvm-sec"><h3>Background</h3>${styleBg(st.layout)}</div></div>
+      <div class="cvm-card cvm-pane mk-pane" data-pane="bg" hidden><div class="cvm-sec"><h3>Background</h3>${styleBg(st.layout)}</div></div>
     </div><div class="cvm-right">${stageHtml(st.size)}</div></div>
-    <div class="row" style="margin-top:14px;justify-content:flex-end;gap:8px"><button value="cancel" class="ghost" formnovalidate>Close</button><button type="button" class="cvt-save">${ro || isNew ? "＋ Save as my template" : "💾 Save"}</button></div>`, () => {}, { cls: "wide", nodirty: true });
+    ${detailsBoard({ title: "Template details", name: isNew || ro ? `${base.name} (mine)`.slice(0, 40) : t.name, nameCls: "cvt-name", nameMax: 40, about: base.description || "", aboutHint: "when to use it (optional)", aboutMax: 200, extra: coverMadeOf(st.size),
+      buttons: `<button value="cancel" class="ghost" formnovalidate>Close</button><button type="button" class="cvt-save">${ro || isNew ? "＋ Save as my template" : "💾 Save"}</button>` })}`, () => {}, { cls: "wide", nodirty: true });
   const root = $("#modal-body");
   wireTabBar(root, "cvmseg", null, { panes: [".cvm-pane", "data-pane"] });
   let tSel = 0;   // which character place's form shows
@@ -111,7 +108,7 @@ function editTemplate(main, t, from) {
     const name = $(".cvt-name", root).value.trim();
     if (!name) return toast("Give the template a name.");
     e.target.disabled = true;
-    const body = { name, description: $(".cvt-desc", root).value.trim(), size: { w: st.size.w, h: st.size.h }, layout: tplLayout(cmReadStyle(root, st.layout)) };
+    const body = { name, description: detailsOf(root).about, size: { w: st.size.w, h: st.size.h }, layout: tplLayout(cmReadStyle(root, st.layout)) };
     if (t && !ro) body.id = t.id;
     const d = await call("POST", "cover-maker/templates", body).catch(() => null);
     e.target.disabled = false;

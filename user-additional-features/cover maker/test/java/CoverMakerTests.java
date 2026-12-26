@@ -91,7 +91,7 @@ final class CoverMakerTests {
         check(Text.read(TestEnvironment.ROOT.resolve("user-additional-features/cover maker/page/cover-maker.css")).contains(".cvm-card"));
         for (String part : List.of("class=\"cvm-who\"", "const rotField =", "slot.rot", "wireRot(root", "ed.onPick"))   // (2026-12-09) one character's form at a time, and a turn angle
             check(cmjs.contains(part), part);
-        check(cmjs.contains("[\"scene\", \"🎬\", \"From a scene template\"]") && cmjs.contains("async function sceneStill(") && cmjs.contains("sceneDoc(parts.slots") && cmjs.contains("subtitles: false")
+        check(cmjs.contains("[\"scene\", \"videos\", \"From a scene template\"]") && cmjs.contains("async function sceneStill(") && cmjs.contains("sceneDoc(parts.slots") && cmjs.contains("subtitles: false")
                 && cmjs.contains("class=\"cvm-fit\""), "scene way");
     }
 

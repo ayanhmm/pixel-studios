@@ -9,3 +9,5 @@ Loaded in the order `../addon.json` lists them (one shared global scope).
 - `video-dialog.js`: a video's cover pop-up
 - `templates-page.js`: Branding → Thumbnails
 - `covers.js`: a video's covers; registers the add-on
+
+The side tabs, sliders and colour boxes are the shared ones (`static/styles/popups/maker-parts.css`, `static/js/ui/maker-parts.js`). `makeCover` (covers.js) makes a cover without the desk, for Auto-pilot.

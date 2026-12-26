@@ -2,8 +2,8 @@
 // the form on the left, a large preview canvas in the middle with the shapes above it, its place on the right. Text uses
 // the same Mac font the build uses, so what you see is what's stamped. Its place: one for every shape, and optionally its
 // own for a shape ("Only for this shape"). Changes wait in memory (WMED) until Save, so a redraw or a visit elsewhere keeps them.
-// (2026-12-24, owner) laid out like the cover maker: a bar on top (name, folder, and for a new one "Made from": the watermark creator here, or
-// created externally on an image site), then the settings as side tabs (What it is, Where it sits) beside the large preview. A new
+// (2026-12-24, owner) laid out like the cover maker: the settings as side tabs (What it is, Where it sits) beside the large preview, and at the
+// bottom its Details (2026-12-26, owner): name, folder, and for a new one "Made from" (the watermark creator here, or an image site). A new
 // watermark is made on the Watermark maker page itself (host); an existing one opens on its own page (/watermarks/<id>).
 const WMED = { id: "", st: null, file: null, tab: "vertical", dirty: false, way: "creator", seg: "what" };
 const WMED_KEPT = {};   // watermark id → its unsaved changes, while another one is on the page (a video's Branding tab draws a new one; 2026-12-25)
@@ -17,21 +17,10 @@ function renderMarkPage(id, host = null) {
     st: m ? { ...m, place: { ...BRAND_DEFAULT, ...(m.place || {}) }, places: JSON.parse(JSON.stringify(m.places || {})) }
       : { kind: "text", name: "", text: "", color: "#ffffff", font: fonts[0]?.id || "", style: "shadow", folder: "", place: { ...BRAND_DEFAULT, size: 5 }, places: {} } });
   const st = WMED.st, ext = !m && WMED.way === "site", sites = pageSites("images");
-  const WAYS = [["creator", "✏️", "Watermark creator", "Make it here: a line of text in a font, colour and style of your choice, or a picture, with a live preview"], ["site", "🎨", "Create externally", sites.length ? "Describe a logo and an image site from Connections draws it; it arrives here as a picture watermark" : "Describe a logo and an image site draws it. Add an image site in Connections first"]];
-  const SEGS = [["what", "🧩 What it is"], ["place", "📍 Where it sits"]];
+  const WAYS = [["creator", "watermark", "Watermark creator", "Make it here: a line of text in a font, colour and style of your choice, or a picture, with a live preview"], ["site", "link", "Create externally", sites.length ? "Describe a logo and an image site from Connections draws it; it arrives here as a picture watermark" : "Describe a logo and an image site draws it. Add an image site in Connections first"]];
+  const SEGS = [["what", `<span>${lineIcon("watermark", 22)}</span> What it is`], ["place", `<span>${lineIcon("pin", 22)}</span> Where it sits`]];
   top.innerHTML = `<div class="wm-page ${WMED.dirty ? "dirty" : ""}">
-    <div class="wm-top">
-      <div class="wm-toprow">
-        ${m && !host ? `<a href="/watermarks" class="re-back" data-tip="Back to the watermarks">←</a>` : ""}
-        <span class="wm-lbl">Name</span><input class="we-name" maxlength="40" value="${esc(st.name)}" placeholder="Name, e.g. My logo" aria-label="Name">
-        <span class="wm-lbl">Folder</span><select class="we-folder" aria-label="Folder"><option value="">No folder</option>${(S.watermark_folders || []).map((f) => `<option ${f === st.folder ? "selected" : ""}>${esc(f)}</option>`).join("")}</select>
-        ${m ? `<span class="badge">editing</span>` : ""}<span class="grow"></span>
-        <span class="muted we-state" style="font-size:12px">${WMED.dirty ? "not saved yet" : ""}</span>
-        ${m ? `<button type="button" class="danger small icon-only we-del" data-tip="Delete it" aria-label="Delete">🗑</button>` : ""}
-        ${ext ? "" : `<button type="button" class="ghost we-cancel">${WMED.dirty ? "Discard changes" : m ? "Close" : "Start again"}</button><button type="button" class="we-save">Save watermark</button>`}
-      </div>
-      ${m ? "" : `<div class="wm-toprow"><span class="wm-lbl">Made from</span><div class="seg wm-ways" role="group" aria-label="How the watermark is made">${WAYS.map(([k, ic, l, tip]) => `<button type="button" class="seg-b wm-way ${k === WMED.way ? "on" : ""}" data-way="${k}" aria-pressed="${k === WMED.way}" data-tip="${esc(tip)}">${ic} ${l}</button>`).join("")}</div></div>`}
-    </div>
+    ${m ? `<div class="wm-toprow">${host ? "" : `<a href="/watermarks" class="re-back" data-tip="Back to the watermarks">←</a>`}<h2>Edit “${esc(m.name)}”</h2></div>` : host?.closest("#modal") ? "" : `<h2>Make a watermark ${help("Your own mark on your videos: a line of text, a picture, or a logo an image site draws for you. It is kept with your watermarks (Overview here, and Branding, Watermarks); add it to any project, video or clip.")}</h2>`}
     ${ext ? `<div class="wm-ext card"><b style="font-size:13px">Create it on an image site</b>
       <label>Describe it</label><textarea class="we-desc" rows="3" maxlength="400" placeholder="e.g. a minimal orange fox head, flat vector style">${esc(WMED.desc || "")}</textarea>
       <label>Site</label><select class="we-site" ${sites.length ? "" : "disabled"}>${sites.length ? byPlace(sites, (x) => `<option value="${esc(x.id)}" ${x.id === WMED.site ? "selected" : ""}>${esc(x.name)}${limitOf(x) ? ` (${esc(limitText(x))})` : ""}</option>`) : `<option>No image site yet (Connections)</option>`}</select>
@@ -39,37 +28,45 @@ function renderMarkPage(id, host = null) {
       <div class="muted" style="font-size:12px">The prompt is copied and the site opens. Make the picture there and download it: the first picture downloaded from that site becomes this watermark (it shows on Branding → Watermarks, then you can place it).</div>
       <div class="row" style="justify-content:flex-end"><button type="button" class="we-go" ${sites.length ? "" : "disabled"}>Copy prompt &amp; open the site</button></div></div>`
     : `<div class="wm-body">
-      <div class="wm-left">${tabBar(SEGS, WMED.seg, { attr: "wmseg", cls: "wm-side", label: "Watermark settings" })}
-        <div class="wm-pane card" data-pane="what" ${WMED.seg === "what" ? "" : "hidden"}>
-          <div class="row" style="gap:14px">${[["text", "Aa Text"], ["picture", "🖼 Picture"]].map(([k, l]) => `<label class="check" style="margin:0"><input type="radio" name="we-kind" value="${k}" ${st.kind === k ? "checked" : ""}> ${l}</label>`).join("")}</div>
+      <div class="wm-left mk-sided">${tabBar(SEGS, WMED.seg, { attr: "wmseg", cls: "mk-side", label: "Watermark settings" })}
+        <div class="wm-pane mk-pane card" data-pane="what" ${WMED.seg === "what" ? "" : "hidden"}>
+          <div class="we-kinds">${[["text", `<b class="we-aa">Aa</b>`, "Text"], ["picture", lineIcon("photo", 24), "Picture"]].map(([k, ic, l]) => `<label class="we-kind"><input type="radio" name="we-kind" value="${k}" ${st.kind === k ? "checked" : ""}>${ic}<span>${l}</span></label>`).join("")}</div>
           <div class="we-text" ${st.kind === "text" ? "" : "hidden"}>
             <label>Text</label><input class="we-words" maxlength="60" value="${esc(st.text || "")}" placeholder="e.g. @pixel.studios">
             <label>Font</label><select class="we-font">${fonts.map((f) => `<option value="${esc(f.id)}" ${f.id === st.font ? "selected" : ""} style="font-family:'${esc(f.css)}';font-weight:${f.weight}">${esc(f.name)}</option>`).join("")}</select>
-            <div class="row" style="gap:10px;margin-top:8px"><label class="b-range">Colour <input type="color" class="we-color" value="${esc(st.color || "#ffffff")}" style="width:44px;height:30px;padding:2px"></label>
-              <label class="b-range">Style <select class="we-style">${Object.entries(TEXT_STYLES).map(([k, l]) => `<option value="${k}" ${k === (st.style || "shadow") ? "selected" : ""}>${l}</option>`).join("")}</select></label></div>
+            <label>Style</label><div class="we-styles">${Object.entries(TEXT_STYLES).map(([k, l]) => `<label class="we-stl"><input type="radio" name="we-style" class="we-style" value="${k}" ${k === (st.style || "shadow") ? "checked" : ""}><span class="we-stl-pv"><span data-stl="${k}">Aa</span></span><span>${l}</span></label>`).join("")}</div>
+            <label>Colour</label><div class="we-cols">${["#ffffff", "#111111", "#ffd23f", "#ff5a4f", "#4fc3ff", "#5bd68a"].map((c) => `<button type="button" class="we-col" data-col="${c}" style="background:${c}" aria-label="Colour ${c}"></button>`).join("")}<label class="we-anycol" data-tip="Any colour"><input type="color" class="we-color col-dot" value="${esc(st.color || "#ffffff")}" aria-label="Any colour"></label></div>
           </div>
           <div class="we-pic" ${st.kind === "picture" ? "" : "hidden"}>
             <label>Picture</label>
-            <div class="row" style="gap:8px;flex-wrap:wrap"><label class="ghost-btn small" style="cursor:pointer">${m?.file || WMED.file ? "Replace the picture…" : "⬆ Choose a picture…"}<input type="file" class="we-file" accept="image/png,image/jpeg,image/webp,image/heic" hidden></label>
+            <div class="row" style="gap:8px;flex-wrap:wrap"><label class="ghost-btn we-choose">${m?.file || WMED.file ? "Replace the picture…" : "Choose a picture…"}<input type="file" class="we-file" accept="image/png,image/jpeg,image/webp,image/heic" hidden></label>
             </div>
             <span class="muted we-file-name" style="font-size:12px">${WMED.file ? esc(WMED.file.name) : m?.file ? "" : "a PNG with a see-through background works best"}</span>
           </div>
         </div>
-        <div class="wm-pane card" data-pane="place" ${WMED.seg === "place" ? "" : "hidden"}>
+        <div class="wm-pane mk-pane card" data-pane="place" ${WMED.seg === "place" ? "" : "hidden"}>
+          <div class="row between"><b class="we-h">Its place</b>${help("Its place on every video it's added to: drag it on the preview or press one of the nine places, then set its size (a picture: % of the width; text: % of the height) and how see-through it is. Pick a shape above the preview to see it there.")}</div>
+          ${posGrid()}
+          <div class="we-rng"><span>Size</span>${rangeBox("we-size", 2, 60, 5, { label: "Size" })}</div>
+          <div class="we-rng"><span>Opacity</span>${rangeBox("we-op", 5, 100, 80, { step: 5, label: "Opacity" })}</div>
+          <label class="check"><input type="checkbox" class="we-own"> A place of its own in this shape</label>
           <div class="muted we-for" style="font-size:12px"></div>
-          <label class="check" style="margin:6px 0 0"><input type="checkbox" class="we-own"> Only for this shape</label>
-          <label class="b-range" style="margin-top:10px">Size <input type="range" class="we-size" min="2" max="60" step="1"><span class="b-v"></span></label>
-          <label class="b-range">Opacity <input type="range" class="we-op" min="5" max="100" step="5"><span class="b-v"></span></label>
-          <div style="margin-top:8px">${posGrid()}</div>
-          <div class="muted" style="font-size:12px;margin-top:6px">Its place on every video it's added to: drag it on the preview, use the arrows, and set its size (a picture: % of the width; text: % of the height) and opacity. Pick a shape above the preview to see it there. “Only for this shape” gives that shape a place of its own.</div>
         </div>
       </div>
       <section class="re-stage wm-canvas">
-        <div class="we-tabs">${WM_TABS.map((k) => `<button type="button" class="ghost small we-tab" data-shape="${k}">${esc(SHAPES[k][0])}</button>`).join("")}</div>
-        <div class="we-stage-box"><div class="we-stage"><div class="we-sample"><span>Your video</span></div></div></div>
+        <div class="we-tabs" role="group" aria-label="The shape of the video">${WM_TABS.map((k) => `<button type="button" class="ghost small we-tab" data-shape="${k}"><i style="aspect-ratio:${SHAPES[k][1]}"></i>${esc(SHAPES[k][0])}</button>`).join("")}</div>
+        <div class="we-stage-box"><div class="we-stage"></div></div>
+        <div class="we-seebar">See it on ${[["photo", "A picture"], ["light", "Something light"], ["dark", "Something dark"]].map(([k, l]) => `<button type="button" class="ghost small we-see-on" data-see="${k}" aria-pressed="false">${l}</button>`).join("")}</div>
       </section>
     </div>`}
+    ${detailsBoard({ name: st.name, nameCls: "we-name", nameMax: 40, namePlaceholder: "e.g. My logo",
+      extra: `<div class="dt-f"><label>Folder</label><select class="we-folder" aria-label="Folder"><option value="">No folder</option>${(S.watermark_folders || []).map((f) => `<option ${f === st.folder ? "selected" : ""}>${esc(f)}</option>`).join("")}</select></div>
+        ${m ? "" : `<div class="dt-f dt-wide"><label>Made from</label><div class="seg wm-ways" role="group" aria-label="How the watermark is made">${WAYS.map(([k, ic, l, tip]) => `<button type="button" class="seg-b wm-way ${k === WMED.way ? "on" : ""}" data-way="${k}" aria-pressed="${k === WMED.way}" data-tip="${esc(tip)}">${lineIcon(ic, 16)} ${l}</button>`).join("")}</div></div>`}`,
+      buttons: `<span class="muted we-state" style="font-size:12px">${WMED.dirty ? "not saved yet" : ""}</span>
+        ${m ? `<button type="button" class="danger small icon-only we-del" data-tip="Delete it" aria-label="Delete">${lineIcon("trash", 16)}</button>` : ""}
+        ${ext ? "" : `<button type="button" class="ghost we-cancel">${WMED.dirty ? "Discard changes" : m ? "Close" : "Start again"}</button><button type="button" class="we-save" data-tip="Keeps it with your watermarks, to add to any project or video">Save watermark</button>`}` })}
   </div>`;
+  detailsApart($(".wm-page", top));   // the tools in one card, its Details in another, as in every maker
   const root = $(".wm-page", top), stage = $(".we-stage", root);
   $$(".wm-way", root).forEach((b) => b.onclick = () => { if (b.dataset.way === WMED.way) return; WMED.way = b.dataset.way; renderMarkPage(id, host); });
   $(".we-name", root).addEventListener("input", (e) => { st.name = e.target.value; });
@@ -86,10 +83,15 @@ function renderMarkPage(id, host = null) {
     stage.style.width = R >= 1 ? "min(520px, 100%)" : `min(${Math.round(440 * R)}px, 100%)`;
     $$(".we-tab", root).forEach((b) => { b.classList.toggle("on", b.dataset.shape === tab); b.classList.toggle("own", !!st.places[b.dataset.shape]); });
     $(".we-own", root).checked = !!st.places[tab];
-    $(".we-for", root).textContent = `${SHAPES[tab][0]}: ${st.places[tab] ? "its own place" : "the place it has in every shape"}`;
-    const pl = cur();
-    $(".we-size", root).value = pl.size; $(".we-size", root).nextElementSibling.textContent = Math.round(pl.size) + "%";
-    $(".we-op", root).value = pl.opacity; $(".we-op", root).nextElementSibling.textContent = Math.round(pl.opacity) + "%";
+    $(".we-for", root).textContent = `${SHAPES[tab][0]}: ${st.places[tab] ? "its own place" : "the same place as in every shape"}`;
+    const pl = cur(), see = WMED.see_on || "photo";
+    stage.dataset.see = see; stage.style.backgroundImage = see === "photo" ? `url("${SAMPLE.place}")` : "";
+    $$(".we-see-on", root).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.see === see)));
+    $$("[data-stl]", root).forEach((x) => { x.style.cssText = markTextCss({ ...st, style: x.dataset.stl }); });
+    $$(".we-col", root).forEach((b) => b.classList.toggle("on", b.dataset.col === String(st.color || "#ffffff").toLowerCase()));
+    $(".we-color", root).value = st.color || "#ffffff";
+    $$("[data-pos]", root).forEach((b) => b.classList.toggle("on", b.dataset.pos === `${pl.x},${pl.y}`));
+    setRange($(".we-size", root), pl.size); setRange($(".we-op", root), pl.opacity);
     $$(".brand-mark", stage).forEach((x) => x.remove());
     const el = markEl(st, pl, true);
     stage.append(el); fitInside(el, stage);
@@ -121,6 +123,9 @@ function renderMarkPage(id, host = null) {
   });
   root.addEventListener("click", (e) => {
     const tb = e.target.closest(".we-tab"), pos = e.target.closest("[data-pos]");
+    const col = e.target.closest(".we-col"), sees = e.target.closest(".we-see-on");
+    if (col) { st.color = col.dataset.col; dirty(); draw(); }
+    if (sees) { WMED.see_on = sees.dataset.see; draw(); }
     if (tb) { WMED.tab = tb.dataset.shape; draw(); }
     if (pos) { const [x, y] = pos.dataset.pos.split(",").map(Number); Object.assign(cur(), { x, y }); dirty(); draw(); }
   });
@@ -197,7 +202,7 @@ const onMarkDesk = () => onMarkMaker() && markDesk() !== null;
 function makerPage(main) {
   const want = markAlone() ? "new" : markDesk();
   if (want === null) return marksPage();
-  main.innerHTML = `<div class="muted tb-desc">Make a watermark: a line of text or a picture, or have an image site draw it. Choose its Folder before saving; it is added to your watermarks (Overview here, and Branding → Watermarks).</div><div id="wm-maker-host"></div>`;
+  main.innerHTML = `<div id="wm-maker-host"></div>`;
   const id = want !== "1" ? want : WMED.st && markOf(WMED.id) ? WMED.id : "new";
   renderMarkPage(id !== "new" && !markOf(id) ? "new" : id, $("#wm-maker-host", main));
 }

@@ -19,23 +19,21 @@ async function coverOpen(r, k = 0, host = null) {   // host: drawn in that box (
   const sceneK = Math.max(0, scenes.findIndex((x) => x.c.id === was?.scene?.clip));
   const fitDef = was?.scene?.fit || ((r.format || r.final_format) === "landscape" ? "fill" : "whole");
   const at0 = was?.scene?.at ?? (scenes[sceneK]?.dur || 4) * 0.6;
-  const html = `<h2>🎨 Cover maker</h2>
+  const html = `<h2>Cover maker</h2>
     <div class="muted" style="font-size:13px">A cover for “${esc(r.title)}” from its frames, its characters and its title, laid out by a cover template. The design is kept with the video.</div>
-    <div class="cvm-top">
-      <div class="cvm-toprow cvm-covers"><span class="cvm-lbl">Cover</span><select class="cvm-cover-pick" aria-label="Which cover of this video" style="width:auto">${[r.cover ? "Main cover" : "Main cover", ...extra.map((x) => x.name)].map((n, i) => `<option value="${i}" ${i === k ? "selected" : ""}>${esc(short(n, 30))}</option>`).join("")}</select>
+    <div class="cvm-toprow cvm-covers"><span class="cvm-lbl">Cover</span><select class="cvm-cover-pick" aria-label="Which cover of this video" style="width:auto">${[r.cover ? "Main cover" : "Main cover", ...extra.map((x) => x.name)].map((n, i) => `<option value="${i}" ${i === k ? "selected" : ""}>${esc(short(n, 30))}</option>`).join("")}</select>
       <button type="button" class="ghost small cvm-cover-add" ${extra.length >= 10 ? "disabled" : ""} data-tip="Another cover of this video (a copy of this one to change: another size, another look)">＋ Add a cover</button>
       <button type="button" class="ghost small cvm-cover-name" ${k ? "" : "hidden"} data-tip="Rename this cover">✎ Rename</button><button type="button" class="ghost small cvm-cover-del" ${k ? "" : "hidden"} data-tip="Take this cover off the video">🗑 Remove</button></div>
-      <div class="cvm-toprow"><span class="cvm-lbl">Size</span>${sizePick(st.size)}<span class="cvm-lbl" style="margin-left:8px">Made from</span>${waysBar(CVM_WAYS, way, scenes.length ? {} : { scene: "None of the video's scenes is made from a template" })}</div></div>
-    <div class="cvm-grid"><div class="cvm-left">
-      ${segBar(SEGS, "tpl").replace('class="re-tabs cvm-tabs"', 'class="re-tabs cvm-tabs cvm-side"')}
-      <div class="cvm-card cvm-pane" data-pane="tpl"><div class="cvm-sec"><h3>Cover template</h3><div class="cvm-tpls">${tplCards()}</div>
+    <div class="cvm-grid"><div class="cvm-left mk-sided">
+      ${segBar(SEGS, "tpl")}
+      <div class="cvm-card cvm-pane mk-pane" data-pane="tpl"><div class="cvm-sec"><h3>Cover template</h3><div class="cvm-tpls">${tplCards()}</div>
       <div class="row" style="gap:6px;margin-top:6px"><button type="button" class="ghost small cvm-save-tpl" data-tip="Keep this layout, its size, places and colours as a cover template of your own (Branding → Thumbnails)">＋ Save as my template</button><button type="button" class="ghost small cvm-del-tpl" ${CVM.tpls.find((t) => t.id === CVM.sel)?.builtin ? "hidden" : ""}>🗑 Delete template</button></div></div></div>
-      <div class="cvm-card cvm-pane" data-pane="chars" hidden><div class="cvm-sec"><h3>Characters</h3><div class="cvm-chars"></div></div></div>
-      <div class="cvm-card cvm-pane" data-pane="title" hidden><div class="cvm-sec"><h3>Title</h3>
+      <div class="cvm-card cvm-pane mk-pane" data-pane="chars" hidden><div class="cvm-sec"><h3>Characters</h3><div class="cvm-chars"></div></div></div>
+      <div class="cvm-card cvm-pane mk-pane" data-pane="title" hidden><div class="cvm-sec"><h3>Title</h3>
 ${field("Title", `<input class="cvm-title" maxlength="120" value="${esc(was?.title ?? r.title ?? "")}">`)}
         ${styleTitle(st.layout)}</div></div>
       ${picturePane((S.images || []).length)}
-      <div class="cvm-card cvm-pane" data-pane="bg" hidden>
+      <div class="cvm-card cvm-pane mk-pane" data-pane="bg" hidden>
       <div class="cvm-scenebox cvm-sec" hidden><h3>Scene</h3>
         ${field("Scene", `<select class="cvm-scene">${scenes.map((x, k) => `<option value="${k}" ${k === sceneK ? "selected" : ""}>${esc(short(x.label, 40))}</option>`).join("")}</select>`)}
         ${field("Fit", `<select class="cvm-fit"><option value="whole" ${fitDef === "whole" ? "selected" : ""}>The whole scene, sides blurred</option><option value="fill" ${fitDef === "fill" ? "selected" : ""}>Fill the cover (cut to fit)</option></select>`)}
@@ -46,14 +44,15 @@ ${field("Title", `<input class="cvm-title" maxlength="120" value="${esc(was?.tit
       ${pics.places.length > 1 ? field("Place", `<select class="cvm-place">${pics.places.map((p) => `<option value="${esc(p.id)}" ${p.id === was?.place ? "selected" : ""}>${esc(short(p.name, 30))}</option>`).join("")}</select>`) : ""}</div>
         <div class="cvm-sec"><h3>Look</h3>${styleBg(st.layout)}</div></div>
     </div><div class="cvm-right">${stageHtml(st.size)}</div></div>
-    <div class="row" style="margin-top:14px;justify-content:flex-end;gap:8px"><button value="cancel" class="ghost" formnovalidate>Close</button><button type="button" class="ghost cvm-dl0" data-tip="Download this cover as a PNG (any size)">⬇ PNG</button><button type="button" class="ghost cvm-keep" data-tip="Keep this design with the video (it opens like this next time) without changing its thumbnail">💾 Keep the design</button><button type="button" class="cvm-use">Use as the thumbnail</button></div>`;
+    ${detailsBoard({ extra: coverMadeOf(st.size, waysBar(CVM_WAYS, way, scenes.length ? {} : { scene: "None of the video's scenes is made from a template" })), buttons: `<button value="cancel" class="ghost" formnovalidate>Close</button><button type="button" class="ghost cvm-dl0" data-tip="Download this cover as a PNG (any size)">⬇ PNG</button><button type="button" class="ghost cvm-keep" data-tip="Keep this design with the video (it opens like this next time) without changing its thumbnail">💾 Keep the design</button><button type="button" class="cvm-use">Use as the thumbnail</button>` })}`;
   let root;
   if (host) {   // a fresh box each time, as the pop-up has: no listeners from the cover shown before (2026-12-25)
     const box = host.cloneNode(false); host.replaceWith(box); host = box; host.classList.remove("dirty");
     host.innerHTML = html; root = host; host.classList.add("cvm-inline");
-    $("h2", root)?.remove(); $('button[value="cancel"]', root)?.remove();
+    $("h2", root)?.remove(); $('button[value="cancel"]', root)?.remove(); detailsApart(host);
     host.addEventListener("input", () => host.classList.add("dirty")); host.addEventListener("click", (e) => { if (e.target.closest("button, [data-cm], .cvm-ov")) host.classList.add("dirty"); });
   } else { modal(html, () => {}, { cls: "wide", nodirty: true }); root = $("#modal-body"); }
+  showTpls(root);
   let curSeg = "tpl";
   const segPick = wireTabBar(root, "cvmseg", (k) => { curSeg = k; }, { panes: [".cvm-pane", "data-pane"] });
   let frame = null, still = null;
@@ -94,7 +93,7 @@ ${field("Title", `<input class="cvm-title" maxlength="120" value="${esc(was?.tit
     st.layout = clone(t.layout); st.size = sizeOf(t);
     (st.layout.chars || []).forEach((c, i) => { c.pic = keep[i]?.pic ?? pics.chars[i]?.id ?? ""; if (keep[i]?.variant) c.variant = keep[i].variant; });
     ed.setSize(st.size, true);
-    $(".cvm-tpls", root).innerHTML = tplCards();
+    showTpls(root);
     restyle(root, st.layout);
     $(".cvm-del-tpl", root).hidden = !!t.builtin;
     charRows(); redraw();
@@ -153,7 +152,7 @@ ${field("Title", `<input class="cvm-title" maxlength="120" value="${esc(was?.tit
     const l = extra.filter((_, i) => i !== k - 1);
     if (await call("POST", `reels/${r.id}`, { covers: l.length ? l : null }).catch(() => null)) reopen(0);
   };
-  $(".cvm-dl0", root).onclick = () => ed.cv.toBlob((b) => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = `${(k ? extra[k - 1].name : "cover").replace(/[^\w-]+/g, "-")}-${st.size.w}x${st.size.h}.png`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }, "image/png");
+  $(".cvm-dl0", root).onclick = () => canvasPng(ed.cv).then((b) => saveFile(b, `${(k ? extra[k - 1].name : "cover").replace(/[^\w-]+/g, "-")}-${st.size.w}x${st.size.h}.png`));
   root.addEventListener("click", async (e) => {
     if (e.target.closest(".cvm-pic-pick")) { const id = pickParts(await pickImage({ title: "A picture for the cover", kind: "thumbnail" })).id, im = id && imageOf(id); if (im) setPic("/" + im.url, id, im.name); return; }
     const wb = e.target.closest(".cvm-way"); if (wb && !wb.disabled) return setWay(wb.dataset.way); const b = e.target.closest("[data-cm]"); if (b) pick(b.dataset.cm); });
@@ -175,7 +174,7 @@ ${field("Title", `<input class="cvm-title" maxlength="120" value="${esc(was?.tit
     if (!name) return;
     const d = await call("POST", "cover-maker/templates", { name: name.trim(), size: { w: st.size.w, h: st.size.h }, layout: tplLayout(design().layout) }).catch(() => null);
     if (!d) return;
-    const l = st.layout; await loadTemplates(); CVM.sel = d.id; $(".cvm-tpls", root).innerHTML = tplCards(); $(".cvm-del-tpl", root).hidden = false; st.layout = l; toast(`Saved the cover template “${d.name}”`);
+    const l = st.layout; await loadTemplates(); CVM.sel = d.id; showTpls(root); $(".cvm-del-tpl", root).hidden = false; st.layout = l; toast(`Saved the cover template “${d.name}”`);
   };
   $(".cvm-del-tpl", root).onclick = async () => {
     const t = CVM.tpls.find((x) => x.id === CVM.sel);
@@ -187,7 +186,7 @@ ${field("Title", `<input class="cvm-title" maxlength="120" value="${esc(was?.tit
   $(".cvm-use", root).onclick = async (e) => {
     e.target.disabled = true;
     await redraw();
-    const blob = await new Promise((ok) => ed.cv.toBlob(ok, "image/png"));
+    const blob = await canvasPng(ed.cv);
     const d = blob && await thumbStep(r, `Made the thumbnail of “${short(r.title)}” with the cover maker`, () => upload(`reels/${r.id}/thumbnail/upload`, new File([blob], "cover.png", { type: "image/png" })));
     if (d) await keep();
     e.target.disabled = false;

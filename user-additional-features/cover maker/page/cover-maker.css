@@ -1,9 +1,8 @@
 /* Cover maker (an add-on): its pop-up and its page on its own */
 .cvm-grid { display: grid; grid-template-columns: minmax(300px, 360px) 1fr; gap: 14px; margin-top: 6px; align-items: start; }
-.cvm-left { display: flex; flex-direction: column; min-width: 0; }
+.cvm-left { min-width: 0; }
 .cvm-right { position: sticky; top: 0; min-width: 0; }
 .cvm-tpls { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-.cvm-tpl { display: grid; gap: 2px; text-align: left; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line, #3334); background: transparent; color: inherit; cursor: pointer; font-size: 12px; }
 .cvm-tpl.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
 .cvm-f { display: grid; grid-template-columns: 96px 1fr; gap: 8px; align-items: center; font-size: 13px; margin: 0; }
 .cvm-style { display: grid; gap: 6px; margin-top: 6px; }
@@ -23,14 +22,13 @@
 .cvt-cv { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; }
 .cvt-card { cursor: pointer; }
 @media (max-width: 760px) { .cvm-grid { grid-template-columns: 1fr; } }
-.cvm-f input[type="color"] { width: 44px; height: 26px; padding: 0 2px; flex: none; }
 .cvm-f input[type="checkbox"] { width: auto; margin: 0; flex: none; }
 .cvm-f > span.row { display: inline-flex; align-items: center; justify-self: start; }
 .cvm-sizepick .size-form input { width: 84px; }
 .cvm-sizepick .size-menu { width: 300px; }
 
-/* (2026-12-09) the pop-ups in segments: a bar on top (cover, size, how it is made), tabs, one card at a time, a preview that stays in view */
-.cvm-top { display: grid; gap: 10px; margin-top: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel2, #0002); }
+/* (2026-12-09) the pop-ups in segments: tabs, one card at a time, a preview that stays in view; the cover's size and what it is made from are the Details section at the bottom (2026-12-26) */
+.cvm-covers { margin: 12px 0; }
 .cvm-toprow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
 .cvm-lbl { font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
 .cvm-tabs { border: 1px solid var(--line); border-bottom: 0; border-radius: 12px 12px 0 0; }
@@ -44,26 +42,28 @@
 @media (max-width: 760px) { .cvm-right { position: static; } }
 
 .cvm-left, .cvm-right { margin: 0; }
-.cvm-left { gap: 8px; }
 
-/* (2026-12-24, owner) the settings of the way picked are side tabs (a bar down the left, one card beside it) */
-.cvm-grid:has(.cvm-side) { grid-template-columns: minmax(380px, 470px) 1fr; }
-.cvm-left:has(> .cvm-side) { display: grid; grid-template-columns: 120px minmax(0, 1fr); align-items: start; gap: 0; }
-.cvm-left > .cvm-side { flex-direction: column; border: 1px solid var(--line); border-right: 0; border-radius: 12px 0 0 12px; padding: 4px; gap: 2px; grid-column: 1; grid-row: 1 / span 6; }
-.cvm-left > .cvm-side .re-tab { flex: none; text-align: left; padding: 8px 8px; white-space: normal; border-radius: 8px; border-bottom: 0; }
-.cvm-left > .cvm-side .re-tab.on { background: var(--panel2); box-shadow: 0 0 0 1px var(--accent) inset; }
-.cvm-left > .cvm-side + .cvm-pane, .cvm-left > .cvm-pane { grid-column: 2; border-top: 1px solid var(--line); border-radius: 0 12px 12px 0; }
-@media (max-width: 760px) { .cvm-left:has(> .cvm-side) { grid-template-columns: 1fr; } .cvm-left > .cvm-side { flex-direction: row; flex-wrap: wrap; border-right: 1px solid var(--line); border-radius: 12px 12px 0 0; grid-row: auto; grid-column: 1; } .cvm-left > .cvm-side + .cvm-pane, .cvm-left > .cvm-pane { grid-column: 1; border-radius: 0 0 12px 12px; } }
+.cvm-grid:has(.mk-side) { grid-template-columns: minmax(380px, 470px) 1fr; }
+@media (max-width: 760px) { .cvm-grid:has(.mk-side) { grid-template-columns: minmax(0, 1fr); } }
 
-/* (2026-12-25, owner: "like the ones in the templates desk") the side tabs as the Templates desk's Blocks column: a small card with a heading, each tab a picture over its name, and a gap before the card beside it (on a phone the tabs stay a row above, as they were) */
-@media (min-width: 761px) {
-  .cvm-left:has(> .cvm-side) { grid-template-columns: 96px minmax(0, 1fr); gap: 10px; }
-  .cvm-left > .cvm-side { border: 1px solid var(--line); border-radius: var(--radius, 14px); background: var(--panel); padding: 8px 6px; gap: 4px; align-content: start; }
-  .cvm-left > .cvm-side::before { content: "Settings"; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); text-align: center; margin: 0 0 2px; }
-  .cvm-left > .cvm-side .re-tab { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; padding: 8px 2px; font-size: 12px; line-height: 1.2; border: 1px solid transparent; }
-  .cvm-left > .cvm-side .re-tab > span:first-child { font-size: 20px; line-height: 1; }
-  .cvm-left > .cvm-side .re-tab:hover { background: var(--panel2); }
-  .cvm-left > .cvm-side .re-tab.on { border-color: var(--accent); box-shadow: none; }
-  .cvm-left > .cvm-side + .cvm-pane, .cvm-left > .cvm-pane { border: 1px solid var(--line); border-radius: var(--radius, 14px); }
-}
-@media (max-width: 760px) { .cvm-grid:has(.cvm-side) { grid-template-columns: minmax(0, 1fr); } }
+/* (2026-12-26, owner: "scope in improvement of UI of cover desk") templates as pictures, the cover on a quiet table, empty places to press on it */
+.cvm-tpls { gap: 10px; }
+.cvm-tpl { display: grid; gap: 2px; align-content: start; text-align: left; padding: 0 0 8px; overflow: hidden; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: inherit; cursor: pointer; font-size: 11.5px; }
+.cvm-tpl > :not(.cvm-tpv) { padding: 0 9px; font-weight: 400; }
+.cvm-tpl > b { font-size: 12.5px; font-weight: 600; padding-top: 5px; }
+.cvm-tpl:hover { border-color: var(--accent); filter: none; }
+.cvm-tpv { display: grid; place-items: center; height: 84px; background: var(--panel2); overflow: hidden; }
+.cvm-tpv img { max-width: 100%; max-height: 84px; display: block; }
+.cvm-table { padding: 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel2); }
+.cvm-table .cvm-stagebox { box-shadow: 0 6px 22px rgba(0, 0, 0, .22); }
+.cvm-under { gap: 10px; margin-top: 10px; align-items: center; font-size: 12.5px; }
+.cvm-under .cvm-undo { display: inline-flex; align-items: center; gap: 6px; }
+.cvm-style { gap: 10px; }
+.cvm-ways .seg-b { display: inline-flex; align-items: center; gap: 7px; }
+.cvm-pickrow { display: grid; gap: 6px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 13px; }
+.cvm-has { margin-left: 6px; font-size: 11.5px; color: var(--ok); }
+.cvm-pc { height: auto; padding: 5px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; }
+.cvm-empty { position: absolute; display: grid; place-content: center; justify-items: center; gap: 2px; padding: 0; border: 1.5px dashed rgba(255, 255, 255, .5); border-radius: 12px; background: rgba(255, 255, 255, .07); color: rgba(255, 255, 255, .85); font-size: 12px; font-weight: 600; }
+.cvm-empty:hover { background: rgba(255, 255, 255, .16); border-color: #fff; filter: none; }
+.cvm-empty.wide { left: 12px; top: 12px; width: auto; height: auto; padding: 7px 12px; }
+@media (max-width: 520px) { .dt-board .cvm-ways { display: grid; grid-template-columns: minmax(0, 1fr); } .dt-f > * { max-width: 100%; min-width: 0; } }
