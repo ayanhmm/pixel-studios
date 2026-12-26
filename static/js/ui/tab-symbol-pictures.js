@@ -21,6 +21,7 @@ const TAB_PICTURES = {
   bring: ["#33c0a6", "#2b86cf", `<path d="M32 11.500v19" stroke="#fff" stroke-width="5.500"/><path d="M21.500 26.500h21L32 38.500z" stroke="#fff" stroke-width="2.500"/><path d="M12 35h8.500a2 2 0 0 1 1.700 1c2 3.700 5.500 6 9.800 6s7.800-2.300 9.800-6a2 2 0 0 1 1.700-1H52v12a5 5 0 0 1-5 5H17a5 5 0 0 1-5-5z"/>`],
   runner: ["#f5a13c", "#e8583f", `<circle cx="39" cy="15.500" r="5.500"/><g fill="none" stroke="#fff" stroke-width="5.600"><path d="M33.500 24L28 37l9 5.500-2 11"/><path d="M28 37l-4.500 8.500H14"/><path d="M33.500 24.500l-10 2-4 7.500M34 25l6 7.500 8-1.500"/></g>`],
   sword: ["#e0b13c", "#c76a2c", `<path d="M51.500 12.500l-1.300 9L30 41.700 22.300 34 42.500 13.800z"/><path d="M45.500 18.500L28 36" stroke="C" stroke-width="2.400"/><path d="M17.500 31.500l15 15" stroke="#fff" stroke-width="5.500"/><path d="M23 41l-7.500 7.500" stroke="#fff" stroke-width="6"/><circle cx="14.500" cy="49.500" r="4"/>`],
+  compass: ["#4bb8d8", "#2f6fd8", `<circle cx="32" cy="32" r="20"/><path d="M41 23l-5.500 12.500L23 41l5.500-12.500z" fill="C"/>`],
   person: ["#f0709a", "#c04bd0", TAB_BUST], personadd: ["#f0709a", "#c04bd0", TAB_BUST + TAB_ADD],
   blocky: ["#6cc24a", "#2f9455", TAB_BLOCKY], blockyadd: ["#6cc24a", "#2f9455", TAB_BLOCKY + TAB_ADD],
   mic: ["#f2657a", "#d2408f", `<rect x="24" y="10" width="16" height="27" rx="8"/><path d="M16.500 30a15.500 15.500 0 0 0 31 0M32 45.500V53M24 53h16" fill="none" stroke="#fff" stroke-width="4.200"/>`],

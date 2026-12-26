@@ -51,6 +51,7 @@ const WORKSHOP = [
     { id: "3d-player", name: "Basic art", pic: "cube", say: "3D people, worlds, things and movements for your scenes: make them, turn them, try their moves.", does: ["Import a 3D model"], tabs: [
       { name: "Characters", addon: "3d-characters", run: () => ADDONS["3d-characters"].build() },
       { name: "Worlds", addon: "basic-world", run: () => ADDONS["basic-world"].build() },
+      { name: "Walk around", addon: "basic-world", holds: ".wd-walkdesk", run: () => ADDONS["basic-world"].walkDesk() },
       { name: "Props", any: ["prop-maker", "sculta-prop-maker"], button: "Make a prop", ways: [
         ["Prop maker: with sliders", () => m3dHost().makeProp({ engine: "builtin" }), "prop-maker"], ["Prop maker: from shapes", () => m3dHost().drawProp({ engine: "builtin" }), "prop-maker"],
         ["Sculta: with sliders", () => m3dHost().makeProp({ engine: "sculta" }), "sculta-prop-maker"], ["Sculta: from shapes", () => m3dHost().drawProp({ engine: "sculta" }), "sculta-prop-maker"]] },
@@ -59,6 +60,7 @@ const WORKSHOP = [
     { id: "blocky-world", name: "Blocky art", pic: "blocky", or: "blocky-characters", say: "Blocky people, animals, lands and things, in a blocky-world style of our own.", tabs: [
       { name: "Characters", addon: "blocky-characters", run: () => ADDONS["blocky-characters"].build() },
       { name: "Worlds", addon: "blocky-world", button: "Build a blocky world" },
+      { name: "Walk around", addon: "blocky-world", holds: ".wd-walkdesk", run: () => ADDONS["blocky-world"].walkDesk() },
       { name: "Props", addon: "blocky-world", button: "Make blocky props" },
       { name: "Movements", addon: "blocky-characters", run: () => ADDONS["blocky-characters"].moves ? ADDONS["blocky-characters"].moves() : showError("Blocky movements isn't loaded yet: Pixel Studios has to be restarted once to load it.") },
     ] },

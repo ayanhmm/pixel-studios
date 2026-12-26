@@ -1,6 +1,6 @@
 // 3D worlds: 🌍 Build a world (2026-12-25, for blocky worlds; 2026-12-26 for every kind of world: the kits of world-looks.js). Pick the land, the
 // water, the main building, the time of day, the weather, the camera, the shape and size, and what is scattered about, see it, and save it as a
-// picture (tagged background, place, the kind of world) to use behind a scene. The tabs (2026-12-26, owner): Land, Scenery, Sky and camera, 3D things,
+// picture (tagged background, place, the kind of world) to use behind a scene. The side menu (2026-12-26, owner): Land, Scenery, Sky and camera, 3D things,
 // Camera flight and Walk around, where the world on screen opens as a real 3D place; its name, tags and description are the Details section at the
 // bottom. The recipe is kept on this Mac (the kit's prefsKey), so "Build another like this" starts from it. Names start with wd.
 
@@ -35,24 +35,22 @@ async function wdSaveWorld(spec, extra = {}) {
   return got;
 }
 
-const WD_TABS = [["land", "Land"], ["scenery", "Scenery"], ["sky", "Sky and camera"], ["things", "3D things"], ["flight", "Camera flight"], ["walk", "Walk around"]];
+const WD_TABS = [["land", "land", "Land"], ["scenery", "tree", "Scenery"], ["sky", "sun", "Sky and camera"], ["things", "cube", "3D things"], ["flight", "clip", "Camera flight"], ["walk", "movement", "Walk around"]];
 /** The builder's window. opts: {kit (which kind of world), spec (a recipe to start from), tab}. */
 async function wdBuilder(opts = {}) {
   const st = wdModern({ ...(opts.spec || {}), kit: opts.spec?.kit || opts.kit }), K = wdKit(st);
   const T = { biome: K.biomes, water: K.waters, centre: K.centres, time: WD_TIMES, weather: WD_WEATHER, view: WD_VIEWS, shape: WD_SHAPES, size: K.sizes };
-  let busy = false, again = false, live = true, timer = 0, pane = opts.tab || "land";
+  let live = true, timer = 0, pane = opts.tab || "land";
   const fl = { on: false, kind: "path", secs: 6 };   // (a camera flight to record too: not part of the land's recipe)
   const root = () => $("#modal-body");
   const note = (t) => { const n = $(".wd-note", root()); if (n && n.textContent !== t) n.textContent = t; };
-  const show = async () => {
-    if (busy) { again = true; return; }
-    busy = true; again = false; note("Building the land…");
+  const show = oneAtATime(async () => {
+    note("Building the land…");
     try {
       const [, w, h] = WD_SHAPES[st.shape], k = 480 / Math.max(w, h), cv = await wdRender(st, Math.round(w * k), Math.round(h * k));
       if (live) { const img = $(".wd-prev", root()); img.src = cv.toDataURL(); img.style.aspectRatio = `${w} / ${h}`; note("Drawn small here; saved full size."); }
     } catch (e) { note("The land couldn't be drawn: " + String(e.message || e).slice(0, 200)); }
-    finally { busy = false; if (again && live) show(); }
-  };
+  }, () => live);
   // the flight playing in the picture's place (world-3d.js, wdFlightPreview): it stops when the land changes or another tab opens
   let flight = null, turn = 0;
   const stopFlight = () => { turn++; flight?.stop(); flight = null; const r = root(), b = $(".wd-fplay", r); $(".wd-fhost", r)?.replaceChildren(); $(".wd-left", r)?.classList.remove("flying"); if (b) b.textContent = "Preview the flight"; };
@@ -85,12 +83,12 @@ async function wdBuilder(opts = {}) {
       <div class="row" style="gap:12px;flex-wrap:wrap;align-items:center;margin-top:12px"><button type="button" class="wd-fplay">Preview the flight</button>
         <label class="check" style="margin:0"><input type="checkbox" class="wd-fon" ${fl.on ? "checked" : ""}> Record it too when I save ${help("Saving then also makes the flight as a video, in the library's Videos (it takes about as long as the flight). Use it as a scene's background in its BG tab.")}</label></div></div>`);
   modal(`<h2>${K.icon} Build ${esc(K.noun)}</h2><div class="muted" style="font-size:var(--size-small);margin-bottom:6px">${esc(K.intro)}</div>
-    ${tabBar(WD_TABS, pane, { attr: "bwt", cls: "imp-tabs dc-tabs", label: `Building ${K.noun}` })}
-    <div class="wd-main ${pane === "walk" ? "walking" : ""}"><div class="wd-left"><div class="wd-fhost"></div><img class="wd-prev" alt="The world as it is now" style="width:100%;border-radius:12px;background:var(--panel2);min-height:120px;aspect-ratio:9/16"><div class="muted wd-note" role="status" style="font-size:var(--size-small);margin-top:6px"></div>
+    <div class="mk-sided wd-sided">${tabBar(WD_TABS.map(([k, ic, l]) => [k, sideTab(ic, l)]), pane, { attr: "bwt", cls: "mk-side", label: `Building ${K.noun}`, navAttrs: 'data-head="World"' })}
+    <div class="wd-build ${pane === "walk" ? "walking" : ""}"><div class="wd-left"><div class="wd-fhost"></div><img class="wd-prev" alt="The world as it is now" style="width:100%;border-radius:12px;background:var(--panel2);min-height:120px;aspect-ratio:9/16"><div class="muted wd-note" role="status" style="font-size:var(--size-small);margin-top:6px"></div>
         <div class="row" style="margin-top:8px;gap:8px"><button type="button" class="ghost small wd-seed">🎲 Another land</button><button type="button" class="ghost small wd-surprise">✨ Surprise me</button></div></div>
       <div class="wd-right"><div class="wd-body">${body()}</div>
         <div class="wd-pane wd-walkpane" data-bp="walk" ${pane === "walk" ? "" : "hidden"}><div class="muted" style="font-size:var(--size-small)">The land as it is now (saved or not) as a real 3D place: look around, preview and record a camera flight. It loads when you press Preview.</div>
-          <div class="row" style="margin-top:8px"><button type="button" class="wd-walkpv">▶ Preview</button></div><div class="wd-walkhost"></div></div></div></div>
+          <div class="row" style="margin-top:8px"><button type="button" class="wd-walkpv">▶ Preview</button></div><div class="wd-walkhost"></div></div></div></div></div>
     ${detailsBoard({ name: st.name, namePlaceholder: K.title, tags: "", about: "", note: "The kind of world, its land and its time of day are added to the tags by themselves.",
       buttons: `<button value="cancel" class="ghost" formnovalidate>Close</button><button value="save" data-save class="wd-save" data-tip="Draws it full size and keeps it in the library's Images, to use behind a scene">Save to library</button>` })}`,
   async () => {
@@ -108,7 +106,7 @@ async function wdBuilder(opts = {}) {
   pv.onclick = () => { stopWalk(); st.name = detailsOf(root()).name || st.name; pv.textContent = "↻ Preview again"; wdWalk({ spec: st, host, onStop: () => { pv.textContent = "▶ Preview"; } }); };
   $$("[data-bwt]", root()).forEach((b) => b.onclick = () => {
     pane = b.dataset.bwt; if (pane !== "flight") endFlight(); $$("[data-bwt]", root()).forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-selected", String(x === b)); });
-    $$("[data-bp]", root()).forEach((x) => { x.hidden = x.dataset.bp !== pane; }); $(".wd-main", root()).classList.toggle("walking", pane === "walk");
+    $$("[data-bp]", root()).forEach((x) => { x.hidden = x.dataset.bp !== pane; }); $(".wd-build", root()).classList.toggle("walking", pane === "walk");
   });
   const wire = () => {
     const r = $(".wd-body", root()), now = (k) => { const e = $(`.wd-now[data-for="${k}"]`, r); if (e) e.textContent = wdLabel(T[k][st[k]] ?? ""); };

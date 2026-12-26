@@ -76,7 +76,7 @@ async function wdWalk(opts = {}) {
     ${host ? "" : `<details class="wd-sec" open><summary>Your own 3D things in it: <b class="wd-now wd3-mnow">${st.models.length || "none"}</b></summary><div class="wd3-models wd-models">${wdModelsHtml(st)}</div></details>`}
     <div class="wd3-bar"><label>Save the view as <select class="wd3-shape">${Object.entries(WD_SHAPES).map(([k, v]) => `<option value="${k}" ${k === st.shape ? "selected" : ""}>${esc(v[0])}</option>`).join("")}</select></label><button type="button" class="ghost small wd3-shot">📷 Save this view as a picture</button></div>
     <div class="wd3-bar"><label>Camera flight <select class="wd3-flight">${optionList(Object.entries(WD_FLIGHTS))}</select></label>
-      <label>Seconds <input type="number" class="wd3-secs" min="3" max="20" value="6" style="width:64px"></label><button type="button" class="ghost small wd3-prev">▶ Preview the flight</button><button type="button" class="ghost small wd3-rec">🎬 Record the flight as a video</button><span class="muted wd3-prog" style="font-size:var(--size-small)"></span></div>
+      <label>Seconds <input type="number" form="none" class="wd3-secs" min="3" max="20" value="6" style="width:64px"></label><button type="button" class="ghost small wd3-prev">▶ Preview the flight</button><button type="button" class="ghost small wd3-rec">🎬 Record the flight as a video</button><span class="muted wd3-prog" style="font-size:var(--size-small)"></span></div>
     <div class="muted" style="font-size:var(--size-small)">The video goes to the library's Videos (tags: background, ${esc(wdKit(st).tag)}, camera flight): use it as a scene's background in its BG tab. Recording runs in real time and needs the studio open in Chrome or Safari.</div>
     ${host ? `<div class="row window-buttons"><button type="button" class="ghost wd3-stop">■ Close the preview</button></div>` : `<div class="row window-buttons"><button value="cancel" class="ghost" formnovalidate>Close</button></div>`}`;
   const teardown = () => { live = false; cancelAnimationFrame(raf); document.removeEventListener("keydown", onKey); document.removeEventListener("keyup", onKey); removeEventListener("blur", still); S3?.dispose(); S3 = null; };
@@ -109,4 +109,35 @@ async function wdWalk(opts = {}) {
   };
   if (host) $(".wd3-stop", r).onclick = () => { teardown(); host.innerHTML = ""; opts.onStop?.(); };
   build();
+}
+
+/** Can this picture be walked in: one of our worlds, with its recipe (a picture taken while walking has the tag, but no recipe). */
+const wdWalkable = (x, K) => (x.tags || []).includes(K.tag) && !!(prefs[K.prefsKey]?.[x.id] || WD_RECIPE.test(x.description || ""));
+/** Walk around in the Library's ✎ Edit of a saved world (2026-12-26, owner): the core's edit pop-up shows it as one of its tabs. */
+function wdEditTabs(kind, x) {
+  if (kind !== "images" || !Object.values(WD_KITS).some((K) => wdWalkable(x, K))) return [];
+  let at = null;
+  return [{ key: "walk", icon: "compass", label: "Walk around", wide: true, open: (host, leave) => { at = host; wdWalk({ image: x, host, onStop: leave }); }, close: () => $(".wd3-stop", at || document.createElement("div"))?.click() }];
+}
+
+/** The Workshop's Walk around tab (2026-12-26, owner: "for 3d worlds, add a new tab for walk around as well"): your saved worlds of one kind down
+ *  the side, and the picked one as a place to walk in beside them. It is only made in 3D once you pick one. opts: {kit, image (the one to start in)}. */
+function wdWalkDesk({ kit, image = null }) {
+  const K = WD_KITS[kit], mine = (S.images || []).filter((x) => wdWalkable(x, K)).sort((a, b) => (b.created || "").localeCompare(a.created || ""));
+  const list = mine.map((x) => `<button type="button" class="wd-place" data-id="${esc(x.id)}" aria-pressed="false" data-find="${esc([x.name, ...(x.tags || [])].join(" "))}"><img src="/${esc(x.url)}" alt="" loading="lazy"><span>${esc(x.name)}</span></button>`).join("");
+  const host = () => $(".wd-walkhost", $("#modal-body")), stop = () => host()?.querySelector(".wd3-stop")?.click();
+  const pickOne = `<div class="wd-pickone">${sfEmpty({ icon: "compass", title: mine.length ? "Pick a world to walk in" : `You have no ${K.tag} yet`, text: mine.length ? "It opens here as a real 3D place: look around, change the time and the weather, take pictures and record a camera flight." : "Build one and save it; then it is here to walk in.", button: mine.length ? null : ["wd-buildone", "Build one"] })}</div>`;
+  modal(`<h2>${K.icon} Walk around</h2><div class="muted" style="font-size:var(--size-small);margin-bottom:10px">Your saved worlds as real 3D places.</div>
+    <div class="wd-walkdesk ${mine.length ? "" : "none"}">${mine.length ? `<div class="wd-places"><input type="search" class="wd-find" placeholder="Search your worlds…" aria-label="Search your worlds"><div class="wd-placelist">${list}</div></div>` : ""}
+      <div class="wd-walkmain"><h3 class="wd-herename" hidden></h3>${pickOne}<div class="wd-walkhost"></div></div></div>`, () => {}, { cls: "wide xwide", nodirty: true, onClose: () => { stop(); refresh(true); } });
+  const r = $("#modal-body"); r.dataset.nodirty = "";
+  const open = (x) => {
+    stop(); $$(".wd-place", r).forEach((b) => { const on = b.dataset.id === x.id; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
+    $(".wd-pickone", r).hidden = true; $(".wd-herename", r).hidden = false; $(".wd-herename", r).textContent = x.name;
+    wdWalk({ image: x, host: host(), onStop: () => { if (!$(".wd-pickone", r)) return; $(".wd-pickone", r).hidden = false; $(".wd-herename", r).hidden = true; $$(".wd-place", r).forEach((b) => { b.classList.remove("on"); b.setAttribute("aria-pressed", "false"); }); } });
+  };
+  $$(".wd-place", r).forEach((b) => b.onclick = () => open(mine.find((x) => x.id === b.dataset.id)));
+  $(".wd-find", r) && ($(".wd-find", r).oninput = (e) => filterShown(e.target.value, $$(".wd-place", r)));
+  $(".wd-buildone", r) && ($(".wd-buildone", r).onclick = async () => { await closeModal(); openWorkshopTool(kit, "Worlds"); });
+  if (image) open(image);
 }

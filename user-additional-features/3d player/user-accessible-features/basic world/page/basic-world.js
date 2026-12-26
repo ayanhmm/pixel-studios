@@ -81,18 +81,14 @@ WD_KITS["basic-world"] = { id: "basic-world", tag: "3d world", noun: "a 3D world
 
 /** The page: every world made here, as cards (its picture; the 3D place opens when you press Walk around it). */
 function wbPage(main) {
-  const mine = (S.images || []).filter((x) => (x.tags || []).includes("3d world")), of = (id) => (S.images || []).find((x) => x.id === id);
-  const card = (m) => `<div class="ws-card vr-card" data-id="${esc(m.id)}"><div class="vr-pic ws-pic" data-ct="preview"><img src="/${esc(m.url)}" alt="" loading="lazy"></div><b class="ws-name" data-tip="${esc(m.name)}">${esc(m.name)}</b>
-    <div class="row ws-acts" style="gap:4px" data-ct="actions"><button type="button" class="ghost small wb-walk" data-id="${esc(m.id)}">🧊 Walk around it</button><button type="button" class="ghost small wb-again" data-id="${esc(m.id)}">↻ Build another like this</button></div>${ctWhen(m)}</div>`;
+  const mine = (S.images || []).filter((x) => (x.tags || []).includes("3d world"));
+  const card = (m) => madeCard(m, { src: "/" + m.url, actions: cardButtons([["wb-walk", "🧊 Walk around it"], ["wb-again", "↻ Build another like this"]]) });
   const list = workshopCards("basic-world", mine, { card, fields: [["preview", "Picture"], ["actions", "Buttons (walk around, build another)"]], filters: { all: ["All", () => true] }, empty: "Nothing yet: build a 3D world.", placeholder: "Search your 3D worlds…" });
-  main.innerHTML = `<div class="card"><div class="row between"><h2 style="margin:0">🌄 World maker</h2><button type="button" class="wb-new">🌄 Build a 3D world</button></div>
-    <div class="muted" style="margin-top:6px">A land to use behind a scene, and a real 3D place: walk around it, stand your characters in it, and record a camera flight through it as a video background.</div></div><div class="card">${list.html}</div>`;
-  list.wire();
-  $(".wb-new", main).onclick = () => wbBuild();
-  $$(".wb-walk", main).forEach((b) => b.onclick = () => wdWalk({ image: of(b.dataset.id) }));
-  $$(".wb-again", main).forEach((b) => b.onclick = () => wbAgain(of(b.dataset.id)));
+  workshopPage(main, { title: "🌄 World maker", buttons: [{ cls: "wb-new", label: "🌄 Build a 3D world", run: () => wbBuild() }],
+    about: "A land to use behind a scene, and a real 3D place: walk around it, stand your characters in it, and record a camera flight through it as a video background.",
+    list, items: mine, acts: { ".wb-walk": (m) => wdWalkDesk({ kit: "basic-world", image: m }), ".wb-again": (m) => wbAgain(m) } });
 }
 /** Build another like this one: its recipe, with another land. */
 async function wbAgain(im) { const was = await wdRecipeOf(im); return wbBuild({ spec: { ...(was || {}), kit: "basic-world", seed: undefined, name: `${im?.name || "3D world"} 2` } }); }
 const wbBuild = (opts = {}) => wdBuilder({ kit: "basic-world", ...opts });
-ADDONS["basic-world"] = { build: wbBuild, makeWorld: (spec, extra) => wdSaveWorld({ ...spec, kit: "basic-world" }, extra), walk: wdWalk, again: wbAgain, flight: wdSaveFlight, page: wbPage, sections: ["Build a 3D world"] };
+ADDONS["basic-world"] = { build: wbBuild, makeWorld: (spec, extra) => wdSaveWorld({ ...spec, kit: "basic-world" }, extra), walk: wdWalk, walkDesk: (image) => wdWalkDesk({ kit: "basic-world", image }), again: wbAgain, flight: wdSaveFlight, page: wbPage, sections: ["Build a 3D world"] };

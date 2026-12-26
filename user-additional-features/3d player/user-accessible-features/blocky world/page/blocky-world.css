@@ -11,7 +11,7 @@
 .bw-prop canvas { width: 110px; height: 110px; }
 .bw-prop b { font-size: var(--size-small); font-weight: 600; }
 .bw-grp { padding: 4px 12px; }
-@media (max-width: 600px) { .bw-controls .p3-row { grid-template-columns: minmax(80px, 1fr) minmax(0, 2fr) 40px; } }
+@media (max-width: 600px) { .bw-controls .setting-row { grid-template-columns: minmax(80px, 1fr) minmax(0, 2fr) 40px; } }
 
 
 .bw-grp { margin: 0 0 14px; }

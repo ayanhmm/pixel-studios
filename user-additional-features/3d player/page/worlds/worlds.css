@@ -38,8 +38,9 @@
 .wd-lab .wd-now { text-transform: none; letter-spacing: 0; color: var(--text); font-size: var(--size-note); }
 .wd-pane { padding: 2px 2px 6px; }
 .wd-right .wd-sliders { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 18px; }
-.wd-main { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; margin-top: 8px; }
-.wd-main.walking > .wd-left { display: none; }
+.wd-sided { margin-top: 10px; column-gap: 18px; }
+.wd-build { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; min-width: 0; }
+.wd-build.walking > .wd-left { display: none; }
 .wd3-speedbox { display: flex; align-items: center; gap: 6px; font-size: var(--size-note); }
 .wd3-speedbox input[type=range] { width: 120px; }
 .wd3-pace { min-width: 42px; }
@@ -57,3 +58,19 @@
 .wd-flen { display: grid; grid-template-columns: auto minmax(0, 340px); align-items: center; gap: 12px; font-size: var(--size-note); }
 .wd-left.flying > .wd-prev { display: none; }
 .wd-fcv { display: block; width: 100%; border-radius: var(--round-card); background: var(--panel2); }
+/* the Walk around tab: your worlds down the side, the picked one beside them */
+.wd-walkdesk { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 18px; align-items: start; }
+.wd-walkdesk.none { grid-template-columns: minmax(0, 1fr); }
+.wd-places { display: grid; gap: 8px; min-width: 0; }
+.wd-placelist { display: grid; gap: 6px; max-height: 66vh; overflow-y: auto; scrollbar-width: thin; padding-right: 4px; }
+.wd-place { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 10px; align-items: center; padding: 6px; text-align: left; border: 1px solid var(--line); border-radius: var(--round-card); background: var(--panel); color: var(--text); font-size: var(--size-note); font-weight: 500; }
+.wd-place img { width: 44px; height: 56px; object-fit: cover; border-radius: var(--round-box); }
+.wd-place span { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.3; }
+.wd-place:hover { border-color: var(--accent); filter: none; }
+.wd-place.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--panel)); }
+.wd-herename { margin: 0 0 4px; }
+.wd-walkmain { min-width: 0; }
+@media (max-width: 900px) {
+  .wd-walkdesk { grid-template-columns: minmax(0, 1fr); }
+  .wd-placelist { grid-auto-flow: column; grid-auto-columns: 180px; overflow: auto; }
+}

@@ -23,16 +23,15 @@ function p3ViewOf(model) {
 
 async function p3Read(file, view = P3_FRONT) {   // a .glb read on a hidden canvas: its poster and what it has
   const buffer = await file.arrayBuffer();
-  const host = document.createElement("div");
-  host.style.cssText = "position:fixed;left:-10000px;top:0;width:512px;height:768px";
-  document.body.append(host);
-  let stage = null;
-  try {
-    stage = await PS3D.stage(host, { buffer, still: true, view });
-    if (view.turn || view.tilt || view.spin) stage.setView(view);   // (framed for that angle, as the View angle pop-up does)
-    const i = stage.info;
-    return { buffer, poster: stage.poster(512), meta: { view, bones: i.bones, joints: i.joints, clips: i.clips, shapes: i.shapes, units: i.units, aspect: Math.round(i.aspect * 1000) / 1000, height: Math.round(i.height * 1000) / 1000, three: "0.170" } };
-  } finally { stage?.dispose(); host.remove(); }   // (code review 2026-12-08 #36) its graphics context let go
+  return offScreen(512, 768, async (host) => {
+    let stage = null;
+    try {
+      stage = await PS3D.stage(host, { buffer, still: true, view });
+      if (view.turn || view.tilt || view.spin) stage.setView(view);   // (framed for that angle, as the View angle pop-up does)
+      const i = stage.info;
+      return { buffer, poster: stage.poster(512), meta: { view, bones: i.bones, joints: i.joints, clips: i.clips, shapes: i.shapes, units: i.units, aspect: Math.round(i.aspect * 1000) / 1000, height: Math.round(i.height * 1000) / 1000, three: "0.170" } };
+    } finally { stage?.dispose(); }   // (code review 2026-12-08 #36) its graphics context let go
+  });
 }
 
 /** Add a model file as a picture of Library → Images; returns the picture (null when the file couldn't be read). */
@@ -234,5 +233,5 @@ document.addEventListener("click", (e) => {   // 🧊 View angle in a model's �
 /** What the add-ons inside this one bring to the player's page (2026-12-09): tools = buttons {id, label, tip, open()}; propEngines =
  *  the ways to make a prop {id, label, recipes: [{id, name, params}], build(recipe, values) → a .glb as an ArrayBuffer}. */
 const P3_TOOLS = [], P3_PROP_ENGINES = [];
-ADDONS["3d-player"] = { tools: P3_TOOLS, propEngines: P3_PROP_ENGINES, makeProp: (o) => p3PropMaker(o), drawProp: (o) => p3PropDraw(o), import: p3Import, attrs: p3Attrs, scene: p3Scene, play: p3Play, parts: p3Parts, stage: (host, opts) => PS3D.stage(host, opts), models: p3Models, viewAngle: p3ViewDialog, previewField: (...a) => p3vField(...a), previewWire: (...a) => p3vWire(...a), previewShot: (...a) => p3vShot(...a), mount: (root) => PS3D.mountAll(root), page: (main) => p3Page(main), get help() { return P3_HELP; },
+ADDONS["3d-player"] = { tools: P3_TOOLS, editTabs: (kind, x) => wdEditTabs(kind, x), propEngines: P3_PROP_ENGINES, makeProp: (o) => p3PropMaker(o), drawProp: (o) => p3PropDraw(o), import: p3Import, attrs: p3Attrs, scene: p3Scene, play: p3Play, parts: p3Parts, stage: (host, opts) => PS3D.stage(host, opts), models: p3Models, viewAngle: p3ViewDialog, previewField: (...a) => p3vField(...a), previewWire: (...a) => p3vWire(...a), previewShot: (...a) => p3vShot(...a), mount: (root) => PS3D.mountAll(root), page: (main) => p3Page(main), get help() { return P3_HELP; },
   sections: () => ["Import a 3D model", ...P3_TOOLS.map((t) => t.label), "Make a prop"] };   // the tabs its page shows, tools of the add-ons inside it too (named on the 3D character maker's page before this one is opened)
