@@ -2,7 +2,12 @@
 
 ## 2026-12-26 (night): text on 3D things, and 3D words
 
-Built: **Add text** in the pictures list of every 3D maker (and Auto-pilot's `words`); the add-on **3D words** (five fonts), **Write 3D words** in both World makers and the 3D scene maker, the Words tab of Edit, `make_3d_words`. Not tried: Safari.
+Built: **Add text** in the pictures list of every 3D maker (and Auto-pilot's `words`); the add-on **3D words** (five fonts), **Write 3D words** in both World makers and the 3D scene maker, the Words tab of Edit, `make_3d_words`.
+
+Checked afterwards, and fixed:
+- **Safari's engine** (WebKit): a line mixing Hindi and Latin letters was cut off in 3D words and flat text, because Safari centres such a line wrongly; lines are now placed from their left edge (`poLine`), and the size is read from the drawn letters. Colour boxes were empty in Safari and a thin line in Chrome; they are now filled. All page checks pass there.
+- **A real chat with a free model**: it picked `make_3d_words` by itself, but for "a crate with FRESH BREAD on it" it found no way to write on the crate. `make_blocky_prop` and `make_3d_prop` now take `pictures` (`PicturesOn.onNew`).
+- The voice button of a scene's background, the voice under ▶, and the smooth character maker's Pictures and text tab (saved, opened again): fine.
 
 ## 2026-12-26 (evening): seven jobs the studio does itself, and pictures on every 3D item
 - Built: in 3D scenes a Things tab (hold, give, drop), a Voice tab (hear it, fit to it) and warnings about shots; Overview sheet, Report and a suggested equaliser on a video; 2D pictures on smooth and blocky characters, props and worlds. Auto-pilot has them too. Reasons in [history.md](history.md).
