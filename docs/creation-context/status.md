@@ -1,5 +1,10 @@
 # Status
 
+## 2026-12-27: more for 3D scenes
+- Built: twelve more steps for people (riding too), *Looks at whoever talks*, things that move by themselves, ten effects, Film style per shot, four more views, Ready scenes, Undo and Redo in the 3D scene maker; Auto-pilot and MCP take all of it (`make_3d_scene`), which can start from a ready scene as well. Reasons in [history.md](history.md).
+- Checked on a scratch copy: every pose, effect and colour look seen in frames, on blocky and smooth characters; scenes made over a real MCP connection and rendered, the same as their preview; the most a scene holds (8 people, 20 steps each, 10 effects, 20 shots, 60 s) at full size. Not checked: a chat where a real model makes one itself.
+- New script files and a changed validator: restart the studio after taking this change.
+
 ## 2026-12-26 (last): 3D tools over MCP, Lean, the preview box, a template's own preview
 - Built: the 3D, blocky and looking tools over MCP; **Lean** in every 3D preview and in View angle; maker previews that fill their box; the **Preview** tab of a template. Reasons in [history.md](history.md).
 - Checked on a scratch copy: each kind of 3D thing and a cover made over a real MCP connection with the hidden page; looked at in the browser; page checks in `selftest/previews-3d.js`, MCP page work in the group `autopilot_mcp`. Not checked: Claude Desktop itself making a 3D thing.
@@ -7,7 +12,7 @@
 
 ## 2026-12-26 (last): toy-style characters
 - Built: the blocky character maker has two tabs, **Pixel style** (as before) and **Toy style**: smooth, rounded people with 10 looks, 9 faces, 9 kinds of hair, 8 hats, 9 shirts, 4 trousers, a backpack or cape, and clothing pictures of your own. Auto-pilot and MCP make them with `make_blocky_character`, kind `toy`.
-- Checked on a scratch copy: every choice looked at, seven movements, the face shapes, saving and ✎ Edit, a 3D scene with both styles. Not checked: Safari, a chat where a real model picks the kind itself.
+- Checked on a scratch copy: every choice looked at, seven movements, the face shapes, saving and ✎ Edit, a 3D scene with both styles. (2026-12-27) Also: acting, riding and carrying in 3D scenes, tall hats in every view, all 17 blocky movements, clothes of your own put on and taken off, made over a real MCP connection, a scene rendered, page checks in WebKit. Not checked: a chat where a real model picks the kind itself.
 - New script files and new tool inputs: restart the studio after taking this change.
 
 ## 2026-12-26 (late night): the Sound part no longer redraws the page for ever; Backgrounds has side tabs
