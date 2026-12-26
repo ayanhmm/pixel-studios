@@ -3,7 +3,7 @@
 The general list for all of the owner's apps is `app creation via claude/pending-ideas.md`; Pixel Studios' older list is `app creation via claude/projects/pixel-studios/later-and-suggestions.md`. Pixel Studios items as of 2026-11-29:
 
 ## Next / open
-- **(2026-12-26) 3D scenes, next:** the town kit, expressions on blocky faces, the soft light in the world builder ([status.md](status.md)). Not tried: Safari, a chat where a real model makes a scene itself, very long scenes with eight people.
+- **(2026-12-26) 3D scenes, not tried:** Safari, a chat where a real model makes a scene itself, very long scenes with eight people.
 - **(2026-12-24) From the Karna and Shravan videos, not built:** a ground line on place cards, so feet stand on it; the seconds a script will take, said at import; a movement previewed in its scene's framing before it is rendered; ready-made lying and sitting pictures of a character; a worn part that comes off as a movement; mirrored versions of the one-sided movements those sessions made.
 - **(2026-12-25) Windows, the next run on GitHub:** at c4ec2841 the last two Windows failures passed; `backup` failed once, a race in the test on any computer (fixed since, see [history.md](history.md)). A run with every part green is still to be seen.
 - **(2026-12-24) Windows, what else is left:** a person on a real PC to try the folder window, File Explorer opening, Claude Desktop with `stdio-bridge.bat`, goonj, and one Anything V3 picture.

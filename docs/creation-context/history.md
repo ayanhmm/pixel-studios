@@ -1003,3 +1003,12 @@ The owner asked for characters inside the town with camera cuts, after a plan wa
 - **People find their own way** round houses and trees; a blocked spot moves to the nearest open one, never into a shut house.
 - **Found on the way:** the first real render was a still picture without any error. A land's script named a function only the studio's page has, so the packed script stopped at its first line. Those names are now used lazily, and a page check starts the packed scripts on their own.
 - **Auto-pilot plans in words** (places in hundredths of the land, people by name, "close", "full"): the page works out ground and cameras with the desk's own framing, so the model never writes camera numbers.
+
+### Town kit, feelings and light (the same day)
+
+- **Shop signs are pictures, not words**, so a town fits a video in any language.
+- **The street is one of the main buildings** (`town`), so the world maker, 3D scenes, packs and Auto-pilot all got it without code of their own. The road is levelled once for the whole width; a smaller land leaves out the outer houses.
+- **Feelings are face shapes with the names the 3D player already knew** (smile, angry, surprised, worried), so its movements that smile or frown now work on blocky faces too. The pieces are shut to a point at rest: a character looks the same until a feeling is asked for. Painted brows are covered with skin while the moving ones show; a face without brows gets dark ones.
+- **A feeling is a step that takes no time and stays until the next one**, so it can be put before a talk without moving anything.
+- **Light is a choice only for blocky lands**: the smooth ones already have sun and shadows. A world without the choice is drawn flat, as before.
+

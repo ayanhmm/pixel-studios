@@ -2,7 +2,7 @@
 
 ## 2026-12-26: 3D scenes
 - Built: Workshop → 3D scenes (town, characters with steps, camera shots), a 3D scene as a scene's background, cues on spoken words, Auto-pilot's `make_3d_scene`. Reasons in [history.md](history.md).
-- Next, in this order (agreed): a town kit (houses, shops, street, props, and a town preset), more facial expressions on blocky faces, the soft light as a choice in the world builder.
+- Then, the same day: the **town kit** (shop, town house, clock tower, flower box, post box; the main building “Town street”; the pack “Blocky town kit”), **feelings** on blocky faces and as a step in a 3D scene, and **light** (soft or flat) as a choice in the blocky world maker.
 - New script files, a new add-on and a new Auto-pilot tool: restart the studio after taking this change.
 
 ## 2026-12-26 (last of the day): Walk around tab, the Edit pop-up, Site Settings, no flash on redraw
