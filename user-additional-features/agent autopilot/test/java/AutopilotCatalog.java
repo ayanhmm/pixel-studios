@@ -132,16 +132,22 @@ final class AutopilotCatalog {
         JsonValue place = JsonValue.obj("town", "market", "time", "golden"), shot = JsonValue.obj("secs", 2, "view", "front");
         java.util.function.Function<JsonValue, JsonValue> scene = cast -> JsonValue.obj("name", "Market talk", "place", place, "cast", JsonValue.arr(cast), "shots", JsonValue.arr(shot),
                 "description", "Asha walks to the stall and talks.", "tags", JsonValue.arr("place", "market"));
+        JsonValue bomb = scene.apply(JsonValue.obj("character", none, "name", "Asha"));
+        bomb.put("effects", JsonValue.arr(JsonValue.obj("kind", "bomb", "x", 50, "z", 70)));
+        JsonValue flying = scene.apply(JsonValue.obj("character", none, "name", "Asha"));
+        flying.put("ready", "fly");
         AutopilotChats.local(AutopilotChats.use("load_tools", JsonValue.obj("groups", JsonValue.arr("props3d"))),
                 AutopilotChats.use("list_3d_scene_options", JsonValue.obj()),
                 AutopilotChats.use("make_3d_scene", scene.apply(JsonValue.obj("character", none, "name", "Asha"))),
+                AutopilotChats.use("make_3d_scene", bomb),
+                AutopilotChats.use("make_3d_scene", flying),
                 AutopilotChats.use("put_pictures_on_3d", JsonValue.obj("image_id", none, "pictures", JsonValue.arr(JsonValue.obj("image", none)))),
                 AutopilotChats.use("make_3d_words", JsonValue.obj("text", "ROTI", "font", "comic", "description", "A sign that says roti in 3D", "tags", JsonValue.arr("thing", "sign", "3d"))),
                 AutopilotChats.use("make_3d_words", JsonValue.obj("text", "ROTI", "font", "blocks", "look", JsonValue.obj("size", 2), "description", "A sign that says roti in 3D", "tags", JsonValue.arr("thing", "sign", "3d"))), AutopilotChats.say("They need a 3D model."));
         JsonValue c = AutopilotChats.message(cid, "make a 3D scene in the market");
-        List<JsonValue> steps = Support.tail(c.get("log").filter(x -> List.of("list_3d_scene_options", "make_3d_scene", "put_pictures_on_3d", "make_3d_words").stream().anyMatch(t -> x.opt("tool").is(t))), 5);
-        check(JsonValue.of(steps.stream().map(x -> x.get("ok")).toList()).is(List.of(true, false, false, false, true)) && steps.get(0).str("detail").contains("village") && steps.get(0).str("detail").contains("hold")
-                && steps.get(1).str("detail").contains("3D character") && steps.get(2).str("detail").contains(".glb model") && steps.get(3).str("detail").contains("neon"), steps);
+        List<JsonValue> steps = Support.tail(c.get("log").filter(x -> List.of("list_3d_scene_options", "make_3d_scene", "put_pictures_on_3d", "make_3d_words").stream().anyMatch(t -> x.opt("tool").is(t))), 7);
+        check(JsonValue.of(steps.stream().map(x -> x.get("ok")).toList()).is(List.of(true, false, false, false, false, false, true)) && steps.get(0).str("detail").contains("village") && steps.get(0).str("detail").contains("hold") && steps.get(0).str("detail").contains("confetti")
+                && steps.get(1).str("detail").contains("3D character") && steps.get(2).str("detail").contains("fireflies") && steps.get(3).str("detail").contains("ride") && steps.get(4).str("detail").contains(".glb model") && steps.get(5).str("detail").contains("neon"), steps);
         JsonValue words = Api.get("/api/autopilot/jobs").get("jobs").find(j -> j.str("title").equals("ROTI"));
         check(words.get("spec").str("engine").equals("words") && words.get("spec").str("recipe").equals("blocks") && words.get("spec").get("values").str("text").equals("ROTI"), words);
     }
