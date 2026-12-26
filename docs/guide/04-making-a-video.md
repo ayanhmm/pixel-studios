@@ -89,3 +89,9 @@ Getting videos ready to be made by the studio itself, with a voice and a templat
 - The camera move is also added to the prompt copied to a video site.
 - The lists are suggestions; you can type your own voice, template, mood or camera move. Voices are made on this Mac by a voice model (Connections → Audio → Locally hosted), and scenes by the studio's own renderer (**▶ Generate on this Mac**): these settings are what they use.
 - **AI Scripts** carry all of this: each scene with its narration, characters, places, things, text, camera, length and maker; the video's voice & style; and its characters, places and things with their descriptions. Open a script to change any of it. **Create** makes the video with it all: the characters, places and things become its images (names the project already has are used from there).
+
+## Look a video over before posting (2026-12-26)
+
+- **Overview sheet** (the video's page): four moments of every scene on one page, taken from the made clips. A scene where hardly anything moves says so. Click a scene to open it; **Save as a picture** keeps the sheet.
+- **Report** (after Compile): loudness, how far the music is under the voice, silent gaps, black or frozen pictures, and everything the video uses: voices, music, sounds, 3D scenes, pictures, templates. The numbers are measured on the finished file; watch the video once yourself as well.
+- **Suggest one for these voices** (Sound settings → Equaliser; needs the Voice studio): measures the video's voices through each equaliser and shows them side by side with ▶, equally loud. Nothing changes until you press **Use it**.

@@ -125,3 +125,13 @@ A **rigged** SVG character is an SVG drawing whose moving parts are groups with 
 - **Turning lip sync off** (it is on by default since 2026-12-12; videos saved before then that never set it now play and compile with it): a template's cast has **Lip sync: On / Off**, and a scene's Images tab has **Lip sync: As its cast says / On / Off** (the scene's choice wins, so Off there switches it off for that scene, and On there switches a cast's Off back on). It needs a timed voice (a Whisper word-timing model, [Local models](08-local-models.md)); with words that aren't timed the mouth opens and shuts as before.
 - **3D characters** (3D player and 3D characters add-ons) need no drawing: their face shapes are used. The mouth opens as far as each shape needs, and rounds for E and F with a pucker shape (`mouthPucker`, `viseme_O`, `viseme_U`) or the studio's own `f-mouth-pursing`. A model with only a mouth-open shape still opens and shuts in time, and one with no mouth shapes but a jaw bone drops its jaw for each sound (with lip sync on). Lip sync and Talks are set in the same two places.
 - **Checking a character:** in **Catalog → Images → ＋ → Paste SVG code → 🦴 Make it move (rig)** a table (the same list the Drawing desk's rig step uses) lists the layer names a rigged drawing may use, the nine mouth shapes among them as *Mouth · Lip sync A* to *X*; a layer already named `ps-mouth-a`… is found by itself. Then pick the character in a scene, set **Talks: Yes** and **Lip sync: On**, choose the **Talking character** template and press **▶ Generate on this Mac** to see it speak. The other rig parts are in the table of *SVG characters* above.
+
+## Your own pictures on 3D things (2026-12-26)
+
+Any 3D character, prop or world, smooth or blocky, can wear your own pictures: a logo on a shirt, a sign on a house, a poster on a wall, a label on a box.
+
+- **While you make it:** the **Pictures** tab of the character and world makers; **Pictures on it** in the prop makers.
+- **On something you already have:** Library → Images → **Edit** → **Pictures** (3D characters, props and imported `.glb` models; a blocky character's pictures are in its maker).
+- **Add a picture from a file**, or choose one of your library's. Press **Click where it goes**, then the spot on the preview. Size, left and right, up and down, turn and flip have sliders, and the list chooses the side (front, back, left, right, top).
+- Up to 8 pictures on a thing, 12 on a world. A picture bends with the body and follows it when it moves. If nothing is under it, its row says so.
+- Taking a picture off gives the thing back exactly as it was. Use only pictures you made or are allowed to use.

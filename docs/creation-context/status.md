@@ -1,5 +1,10 @@
 # Status
 
+## 2026-12-26 (evening): seven jobs the studio does itself, and pictures on every 3D item
+- Built: in 3D scenes a Things tab (hold, give, drop), a Voice tab (hear it, fit to it) and warnings about shots; Overview sheet, Report and a suggested equaliser on a video; 2D pictures on smooth and blocky characters, props and worlds. Auto-pilot has them too. Reasons in [history.md](history.md).
+- Checked on a scratch copy: each maker opened and a picture put on in it, a real render of a 3D scene with a sign on a house and a thing handed over, the suggestion on real voices. Not checked: Safari, a chat where a real model picks the new tools itself.
+- New script files, a new route and new Auto-pilot tools: restart the studio after taking this change.
+
 ## 2026-12-26: 3D scenes
 - Built: Workshop → 3D scenes (town, characters with steps, camera shots), a 3D scene as a scene's background, cues on spoken words, Auto-pilot's `make_3d_scene`. Reasons in [history.md](history.md).
 - Then, the same day: the **town kit** (shop, town house, clock tower, flower box, post box; the main building “Town street”; the pack “Blocky town kit”), **feelings** on blocky faces and as a step in a 3D scene, and **light** (soft or flat) as a choice in the blocky world maker.
