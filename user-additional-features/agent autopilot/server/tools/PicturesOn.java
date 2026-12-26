@@ -12,6 +12,12 @@ public final class PicturesOn {
     /** One of them, as a tool's description shows it. */
     public static final String SAYS = "{image: a picture's name or id in Catalog → Images (or, for text, words: {text: up to 60 letters on 3 lines, font: plain|poster|round|classic|hand, colour: #rrggbb, back: #rrggbb for a board behind it, left out for none}), side: front|back|left|right|top (which side it is seen from), x and y: -50 to 50 (% from that side's middle, right and up), size: 1-200 (% of that side's longer edge), turn: degrees, flip}";
 
+    /** What a maker's tool says of the pictures it can put on the thing it makes. */
+    public static final String ON_IT = "Text or pictures on it, up to 8: [" + SAYS + "]";
+
+    /** Null when a thing about to be made asks for no pictures, or for right ones. */
+    public static String onNew(Map<String, Object> a) { return a.get("pictures") == null ? null : problem(Util.list(a.get("pictures")), 8); }
+
     /** Null when these are words that can be put on something: {text, font?, colour?, back?}. */
     public static String wordsProblem(Object words) {
         if (!(words instanceof Map<?, ?> w) || !(w.get("text") instanceof String t) || t.isBlank() || t.length() > 60 || t.split("\n", -1).length > 3) return "words is {text, font, colour, back}: its text has 1 to 60 letters, on at most 3 lines.";

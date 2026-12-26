@@ -30,10 +30,10 @@
     const glb = await engine.build(recipe, s.values || {});
     const im = await player.import(new File([glb], `${j.title.replace(/[^\w -]+/g, "") || "prop"}.glb`), j.title);
     if (!im) throw new Error("The model couldn't be read.");
-    const have = im.tags || [];
+    const have = im.tags || [], look = await pressOn(im.id, s.pictures);
     await call("POST", `images/${im.id}`, { description: j.description, source: "Auto-pilot", ...(j.aliases ? { aliases: j.aliases } : {}), tags: [...new Set([...(engine.tag ? [engine.tag] : []), ...(j.tags || []), ...have])].slice(0, 12) });
     if (s.save_recipe) await engine.save({ ...recipe, name: j.title });
-    return { made: [im.id], failed: [], image: im.id };
+    return { made: [im.id], failed: [], image: im.id, ...look };
   }
   /** A smooth 3D world, or a blocky prop (a recipe and its values), world (its choices, and a camera flight through it as a video if asked) or character (a body, its colours and the pictures on it) made with the
    *  makers' own code, then described and tagged as Auto-pilot's. A world keeps its recipe in its description (so it opens as a 3D place), so it is described by the maker itself. */
@@ -49,10 +49,11 @@
       : chr ? await bw.make({ ...s, name: j.title }, { tags: j.tags || [] })
       : await bw.makeWorld({ ...land, name: j.title }, { description: j.description, source: "Auto-pilot", ...(j.aliases ? { aliases: j.aliases } : {}), tags: rest0.slice(0, 4), ...(flight ? { flight: { flight: flight.move, seconds: flight.seconds, shape: land.shape || "vertical" } } : {}) });
     if (!im?.id) throw new Error("It couldn't be saved.");
+    const look = j.kind === "blockyprop" ? await pressOn(im.id, s.pictures) : {};
     // its kind (thing, place) first, then the maker's own tags: Blocky art's list is found by them, so they mustn't be cut off at 12
     const tags = [...new Set([first0, ...(im.tags || []), ...rest0])].filter(Boolean).slice(0, 12);
     await call("POST", `images/${im.id}`, { ...(world ? {} : { description: j.description, source: "Auto-pilot", ...(j.aliases ? { aliases: j.aliases } : {}) }), tags });
-    return { made: [im.id, ...(im.flight?.id ? [im.flight.id] : [])], failed: [], image: im.id, ...(im.flight?.id ? { video: im.flight.id } : {}) };
+    return { made: [im.id, ...(im.flight?.id ? [im.flight.id] : [])], failed: [], image: im.id, ...look, ...(im.flight?.id ? { video: im.flight.id } : {}) };
   }
   async function makeMovementJob(j) {
     const player = ADDONS["3d-player"], s = j.spec || {};
@@ -125,10 +126,13 @@
   /** A picture named by its id or its name, found in the library (one that isn't there is said, not left out). */
   const pictureOf = (p) => { if (p.words) return p; const im = (S.images || []).find((x) => x.url && !x.model && !x.hidden && (x.id === p.image || String(x.name).toLowerCase() === String(p.image).toLowerCase())); if (!im) throw new Error(`There is no picture “${p.image}” in Catalog → Images.`); return { ...p, image: im.id }; };
   /** (2026-12-26) Pictures pressed onto a saved 3D thing, by the 3D player's own code. */
-  async function picturesJob(j) {
-    const got = await maker("3d-player", "3D player").putPictures(j.image, (j.spec.pictures || []).map(pictureOf));
-    return { made: [j.image], failed: [], image: j.image, ...(got.missed.length ? { look: got.missed.map((i) => `Picture ${i + 1} has nothing under it there: move it, or pick another side.`) } : {}) };
+  async function pressOn(id, pictures) {
+    if (!pictures) return {};
+    if (!(S.images || []).some((x) => x.id === id)) await refresh();   // (just made)
+    const got = await maker("3d-player", "3D player").putPictures(id, pictures.map(pictureOf));
+    return got.missed.length ? { look: got.missed.map((i) => `Picture ${i + 1} has nothing under it there: move it, or pick another side.`) } : {};
   }
+  const picturesJob = async (j) => ({ made: [j.image], failed: [], image: j.image, ...await pressOn(j.image, j.spec.pictures || []) });
   /** (2026-12-26) Cards of a studio pack, brought in by the Studio packs page's own import; agent instructions switched off. */
   const importPackJob = (j) => maker("studio-packs", "Studio packs").importPack(j.spec.pack, j.spec.picks, { instructionsOn: false });
   /** What a page can be asked to do besides building a video: a job's kind (server/tools/PageJobKind.java lists the same ones) → who does it. Each answers {made, failed, image?, video?, movement?}. */

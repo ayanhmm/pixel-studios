@@ -53,7 +53,7 @@ final class AutopilotCatalog {
 
     /** (2026-12-25) Blocky props and worlds: the list, words and values it doesn't know refused, then a page job for each. */
     private static void blocky(String cid) {
-        JsonValue prop = JsonValue.obj("name", "Red hut", "recipe", "house", "values", JsonValue.obj("w", 7), "description", "A small blocky house for a village scene.", "tags", JsonValue.arr("thing", "house", "3d"));
+        JsonValue prop = JsonValue.obj("name", "Red hut", "recipe", "house", "values", JsonValue.obj("w", 7), "pictures", JsonValue.arr(JsonValue.obj("words", JsonValue.obj("text", "FRESH BREAD"), "side", "front")), "description", "A small blocky house for a village scene.", "tags", JsonValue.arr("thing", "house", "3d"));
         JsonValue land = JsonValue.obj("name", "Snowy camp", "world", JsonValue.obj("biome", "snow", "centre", "camp", "size", 32, "scatter", JsonValue.obj("tents", 1)),
                 "description", "A snowy land of blocks with a camp in it.", "tags", JsonValue.arr("place", "snow"));
         JsonValue knight = JsonValue.obj("name", "Logo knight", "kind", "person", "look", "knight", "colors", JsonValue.obj("shirt", "#224488"), "pictures", JsonValue.arr(JsonValue.obj("image", "img-1", "spot", "body.front", "size", 60)),
@@ -66,16 +66,17 @@ final class AutopilotCatalog {
                 AutopilotChats.use("make_blocky_prop", JsonValue.obj("name", "X", "recipe", "house", "values", JsonValue.obj("w", 900), "description", "A house far too wide to be made.", "tags", JsonValue.arr("thing", "x", "3d"))),
                 AutopilotChats.use("make_blocky_world", JsonValue.obj("name", "X", "world", JsonValue.obj("biome", "moon"), "description", "A land that the maker doesn't have.", "tags", JsonValue.arr("place", "x"))),
                 AutopilotChats.use("make_blocky_prop", prop), AutopilotChats.use("make_blocky_world", land),
+                AutopilotChats.use("make_blocky_prop", JsonValue.obj("name", "X", "recipe", "house", "pictures", JsonValue.arr(JsonValue.obj("words", JsonValue.obj("text", ""))), "description", "A house with words that say nothing.", "tags", JsonValue.arr("thing", "x", "3d"))),
                 AutopilotChats.use("make_blocky_world", JsonValue.obj("name", "X", "world", JsonValue.obj("biome", "snow"), "flight", JsonValue.obj("move", "teleport"), "description", "A land with a flight that does not exist.", "tags", JsonValue.arr("place", "x"))),
                 AutopilotChats.use("make_blocky_character", JsonValue.obj("name", "X", "kind", "dragon", "description", "A kind of body the maker doesn't have.", "tags", JsonValue.arr("character", "x", "3d"))),
                 AutopilotChats.use("make_blocky_character", JsonValue.obj("name", "X", "kind", "person", "pictures", JsonValue.arr(JsonValue.obj("image", "img-1", "spot", "tail.front")), "description", "A person with a picture on a place it does not have.", "tags", JsonValue.arr("character", "x", "3d"))),
                 AutopilotChats.use("make_blocky_character", knight), AutopilotChats.use("make_blocky_world", flown), AutopilotChats.say("Queued."));
         JsonValue c = AutopilotChats.message(cid, "make a blocky house and a land");
-        List<JsonValue> steps = Support.tail(c.get("log").filter(x -> List.of("list_blocky_options", "make_blocky_prop", "make_blocky_world", "make_blocky_character").stream().anyMatch(t -> x.opt("tool").is(t))), 11);
-        check(JsonValue.of(steps.stream().map(x -> x.get("ok")).toList()).is(List.of(true, false, false, false, true, true, false, false, false, true, true)), steps);
+        List<JsonValue> steps = Support.tail(c.get("log").filter(x -> List.of("list_blocky_options", "make_blocky_prop", "make_blocky_world", "make_blocky_character").stream().anyMatch(t -> x.opt("tool").is(t))), 12);
+        check(JsonValue.of(steps.stream().map(x -> x.get("ok")).toList()).is(List.of(true, false, false, false, true, true, false, false, false, false, true, true)), steps);
         check(steps.get(0).str("detail").contains("castle") && steps.get(3).str("detail").contains("meadow"), steps);
         JsonValue jobs = Api.get("/api/autopilot/jobs").get("jobs"), house = jobs.find(j -> j.str("kind").equals("blockyprop")), world = jobs.find(j -> j.str("kind").equals("blockyworld"));
-        check(house.get("spec").str("recipe").equals("house") && house.get("spec").get("values").has("w") && world.get("spec").str("biome").equals("snow") && world.get("tags").contains("place"), jobs);
+        check(house.get("spec").str("recipe").equals("house") && house.get("spec").get("values").has("w") && house.get("spec").get("pictures").get(0).get("words").str("text").equals("FRESH BREAD") && world.get("spec").str("biome").equals("snow") && world.get("tags").contains("place"), jobs);
         JsonValue knightJob = jobs.find(j -> j.str("kind").equals("blockychar")), flightJob = jobs.find(j -> j.str("kind").equals("blockyworld") && j.get("spec").has("flight"));
         check(knightJob.get("spec").str("type").equals("person") && knightJob.get("spec").str("look").equals("knight") && knightJob.get("spec").get("pictures").get(0).str("spot").equals("body.front") && knightJob.get("tags").contains("3d"), knightJob);
         check(flightJob.get("spec").get("flight").str("move").equals("orbit") && flightJob.get("spec").str("biome").equals("snow"), flightJob);
