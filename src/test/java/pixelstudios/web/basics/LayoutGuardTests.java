@@ -1,6 +1,7 @@
 package pixelstudios.web.basics;
 
 import pixelstudios.web.basics.layout.AddOnIndependence;
+import pixelstudios.web.basics.layout.PageNames;
 import pixelstudios.web.basics.layout.SharedState;
 import pixelstudios.web.basics.layout.FeatureData;
 import pixelstudios.web.basics.layout.Sources;
@@ -76,6 +77,10 @@ final class LayoutGuardTests {
         eq((long) AddOnIndependence.naming("a/b.js", "if (!ADDONS[\"film-editor\"]) return; // user-additional-features/film editor/ is not read\n/* pixelstudios.addons.filmeditor */", beside).size(), 0L);
         eq((long) AddOnIndependence.naming("a/B.java", "if (AddOns.has(\"film-editor\")) { fetch(\"/api/film-editor/projects\"); } pixelstudios.addons.autopilot.filmeditor.X x;", beside).size(), 0L);
 
+        Map<String, String> pages = Map.of("0-studio.js", "function card() {}", "a.js", "const mine = (x) => card(x) + theirs(x);", "b.js", "function theirs() {}\nfunction card() {}");
+        List<String> shared = PageNames.problems(new TreeMap<>(pages), Map.of("0-studio.js", PageNames.CORE, "a.js", "a", "b.js", "b"));
+        eq((long) shared.size(), 2L);   // b's second card(), and a calling b's theirs(); a calling the studio's card() is as it should be
+
         List<Source> java = Sources.core();
         check(java.size() > 100, "the sources weren't found", java.size());
         List<String> problems = new ArrayList<>();
@@ -127,6 +132,7 @@ final class LayoutGuardTests {
             problems.add(path + " routes requests; a request is matched in web and handled by a service");
         for (String path : Sources.writingTheirOwnHelpButton())
             problems.add(path + " writes a ? button by hand; call help(\"…\") from ui/help-button.js, the one source of them");
+        problems.addAll(PageNames.problems());
         problems.addAll(FeatureData.problems());
         problems.addAll(SharedState.problems());
         Sources.live().forEach((path, lines) -> {

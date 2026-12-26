@@ -84,7 +84,7 @@ final class AddonsTests {
                 .filter(f -> f.getFileName().toString().endsWith(".js") && f.getParent().getFileName().toString().equals("page")).toList();
         List<String> names = pages.stream().map(f -> f.getFileName().toString()).toList();
         check(names.contains("ai-scripts.js"));
-        check(names.containsAll(List.of("search.js", "openverse-sounds.js", "openverse-pictures.js", "lottiefiles-animations.js", "commons-pictures.js", "commons-videos.js", "commons-shared.js")));
+        check(names.containsAll(List.of("openverse-sounds.js", "openverse-pictures.js", "lottiefiles-animations.js", "commons-pictures.js", "commons-videos.js", "commons-shared.js")));
         for (Path f : pages) {
             Set<String> both = top(Text.read(f));
             both.retainAll(core);

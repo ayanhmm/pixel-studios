@@ -54,7 +54,7 @@
 .cvm-tpl:hover { border-color: var(--accent); filter: none; }
 .cvm-tpv { display: grid; place-items: center; height: 84px; background: var(--panel2); overflow: hidden; }
 .cvm-tpv img { max-width: 100%; max-height: 84px; display: block; }
-.cvm-table { padding: 18px; border: 1px solid var(--line); border-radius: var(--round-card); background: var(--panel2); }
+.cvm-table { padding: 18px; border: 1px solid var(--line); border-radius: var(--round-card); }
 .cvm-table .cvm-stagebox { box-shadow: 0 6px 22px rgba(0, 0, 0, .22); }
 .cvm-under { gap: 10px; margin-top: 10px; align-items: center; font-size: var(--size-small); }
 .cvm-under .cvm-undo { display: inline-flex; align-items: center; gap: 6px; }

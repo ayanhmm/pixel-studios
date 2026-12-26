@@ -50,14 +50,15 @@ function p3Page(main) {
       <span class="p3-tools">${P3_TOOLS.map((t) => `<button type="button" class="ghost p3-tool" data-tool="${esc(t.id)}" data-tip="${esc(t.tip || "")}">${esc(t.label)}</button>`).join("")}<button type="button" class="ghost p3-tool" data-tool="prop" data-tip="Make a simple 3D prop (a sword, a wheel, a throne…) from sliders and save it as a 3D thing">🧱 Make a prop</button></span></div>
     <div class="card">${list.html}</div>`;
   list.wire();
-  const of = (b) => ms.find((x) => x.id === b.closest(".p3-card").dataset.id), on = (sel, fn) => $$(sel, main).forEach((b) => { b.onclick = () => fn(of(b), b.closest(".p3-card"), b); });
   $$(".p3-tool", main).forEach((b) => b.onclick = () => (b.dataset.tool === "prop" ? p3PropMaker() : P3_TOOLS.find((t) => t.id === b.dataset.tool)?.open()));
   $(".p3-import", main).onclick = () => p3ImportDialog();
-  on(".p3-edit", (m) => ADDONS["3d-characters"].build({ image: m }));   // (2026-12-25) the character maker is a tab of this page
-  on(".p3-view-btn", (m) => p3ViewDialog(m));
-  on(".p3-walk", (m) => worlds.walk({ image: m }));
-  on(".p3-again", (m) => worlds.again(m));
-  on(".p3-live", (m, card, b) => { const open = b.getAttribute("aria-expanded") === "true"; P3_OPEN.close(); if (!open) p3OpenCard(m, card, b); });
+  wireMadeCards(main, ms, {
+    ".p3-edit": (m) => ADDONS["3d-characters"].build({ image: m }),   // (2026-12-25) the character maker is a tab of this page
+    ".p3-view-btn": (m) => p3ViewDialog(m),
+    ".p3-walk": (m) => worlds.walk({ image: m }),
+    ".p3-again": (m) => worlds.again(m),
+    ".p3-live": (m, card, b) => { const open = b.getAttribute("aria-expanded") === "true"; P3_OPEN.close(); if (!open) p3OpenCard(m, card, b); },
+  });
   if (was) $$(".p3-card", main).find((c) => c.dataset.id === was)?.querySelector(".p3-live")?.click();
 }
 /** One card's model, live in its place. */

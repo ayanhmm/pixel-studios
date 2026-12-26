@@ -1,8 +1,6 @@
 {
   "id": "open-apis-search",
   "name": "Open APIs",
-  "what": "What every open API here needs (the search box they're all made with). The APIs are in user-accessible-apis/.",
-  "holds": "user-accessible-apis",
-  "scripts": ["page/search.js"],
-  "styles": ["page/search.css"]
+  "what": "What the open APIs share: the names of their fields on the server. The APIs are in user-accessible-apis/; their search box is the studio's (static/js/ui/library-search.js).",
+  "holds": "user-accessible-apis"
 }

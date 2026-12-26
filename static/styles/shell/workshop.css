@@ -60,3 +60,10 @@ html:not(.alone) body.has-sub-rail:not(.guide-mode) .layout { grid-template-colu
 .wk-ask { grid-column: 1 / -1; }
 .wk-gone { cursor: help; }
 .wk-gone .wk-pic { filter: grayscale(1); opacity: .5; }
+
+/* A Workshop page's heading card and its cards' buttons (js/ui/workshop-page.js) */
+.page-title { margin: 0; }
+.page-buttons { gap: 8px; }
+.page-credit { font-size: var(--size-small); margin-top: 6px; }
+.page-about { margin-top: 6px; }
+.ws-acts { gap: 4px; }

@@ -3,6 +3,7 @@
 import fs from "fs"; import vm from "vm"; import path from "path"; import os from "os"; import assert from "assert"; import { fileURLToPath, pathToFileURL } from "url";
 const here = path.dirname(fileURLToPath(import.meta.url)), mm = path.join(here, "../.."), player = path.join(mm, "../../page"), vendor = path.join(player, "vendor");
 const ctx = { console, TextEncoder, TextDecoder, ADDONS: {} }; ctx.window = ctx; vm.createContext(ctx);
+vm.runInContext(fs.readFileSync(path.join(mm, "../../../..", "static/js/ui/setting-rows.js"), "utf8"), ctx, { filename: "setting-rows.js" });
 vm.runInContext(fs.readFileSync(path.join(player, "glb-file.js"), "utf8"), ctx, { filename: "glb-file.js" });
 vm.runInContext(fs.readFileSync(path.join(mm, "page/prop-engine.js"), "utf8"), ctx, { filename: "prop-engine.js" });
 vm.runInContext("this.t = { p3pFromShapes, p3pBuild, p3pMesh, p3pExpr, p3pValues, P3P_MATERIALS }", ctx);

@@ -25,7 +25,7 @@ async function p3PropMaker(opts = {}) {
   let engine = engines[0], recipe = null, values = {}, glb = null, busy = 0, timer = 0;
   const shown = p3PropPreview(root, q(".p3q-view"));
   wireTagEditors(root); const preview = p3vWire(root, { shot: () => p3vShot(shown.stage()) });
-  const say = (t) => { q(".p3q-state").textContent = t; };
+  const named = suggestName(q(".p3q-name")), say = (t) => { q(".p3q-state").textContent = t; };
   async function pickEngine() {
     engine = engines.find((e) => e.id === (q(".p3q-engine")?.value || engines[0].id)) || engines[0];
     q(".p3q-credit").textContent = engine.credit || "";
@@ -35,20 +35,9 @@ async function p3PropMaker(opts = {}) {
   }
   function pickRecipe() {
     recipe = (lists[engine.id] || [])[Number(q(".p3q-recipe").value) || 0]; if (!recipe) return;
-    q(".p3q-what").textContent = recipe.what || ""; values = {};
-    q(".p3q-controls").innerHTML = (recipe.params || []).map((p) => {
-      values[p.key] = p.def;
-      if (p.type === "choice") return `<label class="p3-row">${esc(p.label)}<select data-k="${esc(p.key)}">${p.options.map((o) => `<option${o === p.def ? " selected" : ""}>${esc(o)}</option>`).join("")}</select></label>`;
-      if (p.type === "color") return `<label class="p3-row">${esc(p.label)}<input type="color" data-k="${esc(p.key)}" value="${esc(p.def)}"></label>`;
-      return `<label class="p3-row">${esc(p.label)}<input type="range" data-k="${esc(p.key)}" min="${p.min}" max="${p.max}" step="${p.step}" value="${p.def}"><input type="number" data-n="${esc(p.key)}" min="${p.min}" max="${p.max}" step="${p.step}" value="${p.def}"></label>`;
-    }).join("");
-    q(".p3q-controls").querySelectorAll("[data-k]").forEach((el) => el.oninput = el.onchange = () => {
-      values[el.dataset.k] = el.type === "range" ? Number(el.value) : el.value;
-      const n = q(`[data-n="${el.dataset.k}"]`); if (n && el !== n) n.value = el.value;
-      schedule();
-    });
-    q(".p3q-controls").querySelectorAll("[data-n]").forEach((el) => el.onchange = () => { const r = q(`[data-k="${el.dataset.n}"]`); r.value = el.value; values[el.dataset.n] = Number(r.value); schedule(); });
-    if (!q(".p3q-name").value || q(".p3q-name").dataset.auto !== "0") { q(".p3q-name").value = recipe.name; q(".p3q-name").dataset.auto = "1"; }
+    q(".p3q-what").textContent = recipe.what || ""; values = heldValues(recipe.params);
+    q(".p3q-controls").innerHTML = settingRows(recipe.params || []); wireSettingRows(q(".p3q-controls"), values, () => schedule());
+    named(recipe.name);
     schedule(0);
   }
   const schedule = (ms = 220) => { clearTimeout(timer); timer = setTimeout(build, ms); };
@@ -64,7 +53,6 @@ async function p3PropMaker(opts = {}) {
       q(".p3q-go").disabled = false;
     } catch (e) { if (my === busy) { glb = null; say("✗ " + (e?.message || e)); } }
   }
-  q(".p3q-name").oninput = () => { q(".p3q-name").dataset.auto = "0"; };
   q(".p3q-engine")?.addEventListener("change", pickEngine);
   q(".p3q-recipe").onchange = pickRecipe;
   q(".p3q-go").onclick = async (e) => {

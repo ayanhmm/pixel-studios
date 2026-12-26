@@ -112,12 +112,7 @@ const P3G_KINDS = {
 function p3gValues(type, values = {}) {
   const t = P3G_KINDS[type];
   if (!t) throw new Error("Unknown kind of movement: " + String(type).slice(0, 30));
-  return Object.fromEntries(t.params.map((p) => {
-    const v = values[p.key];
-    if (p.options) return [p.key, p.options.includes(v) ? v : p.def];
-    const n = v === "" || v == null ? NaN : Number(v);
-    return [p.key, Number.isFinite(n) ? Math.max(p.min, Math.min(p.max, n)) : p.def];
-  }));
+  return heldValues(t.params, values);
 }
 /** The movement: {steps (an ordinary 3D movement's), loops, held, seconds}. has: the character's parts (left out: all); a
  *  step of a part it hasn't (a model without finger bones) is left out. Throws, in plain words, when nothing would move. */

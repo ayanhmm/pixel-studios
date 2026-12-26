@@ -8,6 +8,7 @@ Reads the source files so the `layout_guard` group can check the code's shape.
 - `FeatureData`: finds a feature's DAO used by anyone else.
 - `SharedState`: finds a public static field that can be set again, or a collection others could change.
 - `AddOnIndependence`: finds an add-on's code naming a sibling add-on's folder, Java package or served files, or an `addon.json` that requires something (add-ons stay independent; only an add-on's own inner folders may need it).
+- `PageNames`: finds two page scripts giving one name to different things, and an add-on calling a function only another add-on has (2026-12-26: what two add-ons need lives in `static/js`).
 
 ## Depends on
 

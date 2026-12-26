@@ -6,6 +6,7 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "sculta-"));
 fs.copyFileSync(path.join(dir, "sculta/edge.js"), path.join(tmp, "edge.mjs"));   // (the studio serves it as .js; node wants .mjs)
 const mod = await import(pathToFileURL(path.join(tmp, "edge.mjs"))), wasm = new Uint8Array(fs.readFileSync(path.join(dir, "sculta/sculta.wasm")));
 const ctx = { console, ADDONS: {}, TextEncoder, TextDecoder, ArrayBuffer, Uint8Array, DataView }; ctx.window = ctx; vm.createContext(ctx);
+vm.runInContext(fs.readFileSync(path.join(dir, "../../../..", "static/js/ui/setting-rows.js"), "utf8"), ctx, { filename: "setting-rows.js" });
 vm.runInContext(fs.readFileSync(path.join(dir, "../../page/glb-file.js"), "utf8"), ctx, { filename: "glb-file.js" });
 vm.runInContext(fs.readFileSync(path.join(dir, "page/sculta-engine.js"), "utf8"), ctx, { filename: "sculta-engine.js" });
 vm.runInContext("this.t = { p3sFromShapes, p3sBuild, p3sScript, p3sValues }", ctx);

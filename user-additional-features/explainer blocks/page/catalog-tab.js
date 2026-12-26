@@ -81,11 +81,10 @@ function xbCatalog(main) {
         <div class="tp-needs" data-ct="needs">Set in: a scene's template editor → Staging → 📊 Explainer blocks</div>${ctWhen(b)}</div></div>`;
   const tabs = tabBar([["", "All", XB_BLOCKS], ...groups].map(([g, name, bs]) => [g, `${xbE(name)} <span class="muted">${bs.length}</span>`]), XB_TAB, { attr: "xb-tab", cls: "sub-nav mi-nav", label: "Groups of explainer blocks" });
   main.innerHTML = `${catalogNav("explainers")}${tplSubNav("explainers")}
-    <div class="card"><div class="row between"><div class="row" style="gap:6px"><h2>Explainer blocks</h2>${help("Blocks from the explainer blocks add-on, in groups along the top. Press a card to play its sample in the play area on the right; its ⋮ lets you change it and try it, or add it to a scene. A scene made from a template takes up to 3 blocks, each coming in at a moment of the scene (its start, a word), set with 📊 Explainer blocks… in the scene's Scene tab.")}</div>
-      <button type="button" class="icon-only" id="xb-new" data-tip="Add an explainer block to a scene" aria-label="Add an explainer block to a scene">＋</button></div></div>
+    <div class="card">${pageHead("Explainer blocks", help("Blocks from the explainer blocks add-on, in groups along the top. Press a card to play its sample in the play area on the right; its ⋮ lets you change it and try it, or add it to a scene. A scene made from a template takes up to 3 blocks, each coming in at a moment of the scene (its start, a word), set with 📊 Explainer blocks… in the scene's Scene tab."),
+      addButton({ id: "xb-new", tip: "Add an explainer block to a scene" }))}</div>
     ${tabs}
-    <div class="tp-layout"><div class="tp-list">${found.bar}
-      <div class="card-grid tp-grid" data-ct-page="explainers">${list.map(card).join("") || emptyBox()}</div></div>
+    <div class="tp-layout">${playList("explainers", found, list.map(card))}
     ${playAreaHtml("With a sample scene. Only one plays at a time.")}</div>`;
   found.wire(() => xbCatalog(main));
   $$("[data-xb-tab]", main).forEach((x) => x.onclick = () => { XB_TAB = x.dataset.xbTab; xbCatalog(main); });

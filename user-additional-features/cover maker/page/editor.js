@@ -27,8 +27,7 @@ const styleTitle = (l) => `<div class="cvm-style cvm-style-title">
     ${field("Capitals", `<input type="checkbox" class="cvm-caps" ${l.title.caps ? "checked" : ""}>`)}
     ${field("Align", `<select class="cvm-align">${optionList([["left", "Left"], ["center", "Centre"], ["right", "Right"]], l.title.align || "center")}</select>`)}</div>`;
 const restyle = (root, l) => { const bg = $(".cvm-style-bg", root), tt = $(".cvm-style-title", root); if (bg) bg.outerHTML = styleBg(l); if (tt) tt.outerHTML = styleTitle(l); };
-const segName = (ic, l) => `<span>${lineIcon(ic, 22)}</span> ${l}`;
-const SEGS = [["tpl", segName("templates", "Template")], ["chars", segName("person", "Characters")], ["pic", segName("photo", "Picture")], ["title", segName("letter", "Title")], ["bg", segName("palette", "Background")]];
+const SEGS = [["tpl", sideTab("templates", "Template")], ["chars", sideTab("person", "Characters")], ["pic", sideTab("photo", "Picture")], ["title", sideTab("letter", "Title")], ["bg", sideTab("palette", "Background")]];
 // (2026-12-24, owner) how a cover is made, along the top; each way has its own side tabs (WAY_SEGS)
 const CVM_WAYS = [["layout", "templates", "A cover layout"], ["scene", "videos", "From a scene template"], ["image", "photo", "Your image"], ["upload", "upload", "Upload a picture"]];
 const WAY_SEGS = { layout: ["tpl", "chars", "title", "bg"], scene: ["title", "bg"], image: ["pic", "title", "bg"], upload: ["pic", "title", "bg"] };   // the pop-ups' tabs

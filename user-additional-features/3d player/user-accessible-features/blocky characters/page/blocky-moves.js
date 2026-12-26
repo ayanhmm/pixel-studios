@@ -110,9 +110,7 @@ const BM_GROUPS = ["Getting around", "Arms", "Fighting", "Head and body"];
 /** A kind's values with every number held to its slider's range and every choice to its list (missing ones: the default). */
 function bmValues(type, values = {}) {
   const t = BM_KINDS[type]; if (!t) throw new Error("Unknown kind of blocky movement: " + String(type).slice(0, 30));
-  return Object.fromEntries(t.params.map((p) => { const v = values[p.key];
-    if (p.options) return [p.key, p.options.includes(v) ? v : p.def];
-    const n = v === "" || v == null ? NaN : Number(v); return [p.key, Number.isFinite(n) ? Math.max(p.min, Math.min(p.max, n)) : p.def]; }));
+  return heldValues(t.params, values);
 }
 /** The movement of a kind: {steps, loops, held, seconds}. Throws, in plain words, when nothing would move. */
 function bmMake(type, values = {}) {
@@ -137,40 +135,27 @@ function bmOpen() {
     <div class="muted bm-what" style="font-size:var(--size-note);margin:6px 0"></div><div class="bm-sliders"></div>
     <div class="muted bm-state" style="font-size:var(--size-small);margin:8px 0"></div><div class="bm-view p3m-view" hidden></div>
     ${detailsBoard({ name: "", nameCls: "bm-name", tags: "", about: "", note: "“3d”, “made” and “blocky” are added to the tags by themselves.", buttons: `<button value="cancel" class="ghost" formnovalidate>Close</button><button type="button" class="bm-go" disabled data-tip="Keeps it with your 3D movements: scenes and templates can use it">💾 Save as a movement</button>` })}`, () => true, { cls: "wide", nodirty: true });
-  const root = $("#modal-body"), q = (c) => root.querySelector(c), view = {};
+  const root = $("#modal-body"), q = (c) => root.querySelector(c), preview = p3MovePreview(root, q(".bm-view")), named = suggestName(q(".bm-name"));
   wireTagEditors(root);
-  let stage = null, stageFor = -1, result = null, cancelPlay = () => {}, values = {}, busy = 0, timer = 0;
-  const stop = () => { cancelPlay(); stage?.dispose(); stage = null; stageFor = -1; };
-  const watch = new MutationObserver(() => { if (!root.isConnected) { stop(); watch.disconnect(); } }); watch.observe(document.body, { childList: true, subtree: true });
+  let result = null, values = {}, busy = 0, timer = 0;
   const say = (t) => { q(".bm-state").textContent = t; };
-  function sliders() {
-    const k = BM_KINDS[q(".bm-kind").value]; q(".bm-what").textContent = k.what; values = {};
-    q(".bm-sliders").innerHTML = k.params.map((p) => p.options
-      ? `<label class="p3-row">${esc(p.label)}<select data-k="${p.key}">${p.options.map((o) => `<option value="${esc(o)}"${o === p.def ? " selected" : ""}>${esc(p.names?.[o] || o)}</option>`).join("")}</select></label>`
-      : `<label class="p3-row">${esc(p.label)}<input type="range" data-k="${p.key}" min="${p.min}" max="${p.max}" step="${p.step}" value="${p.def}"><input type="number" data-n="${p.key}" min="${p.min}" max="${p.max}" step="${p.step}" value="${p.def}"></label>`).join("");
-    k.params.forEach((p) => { values[p.key] = p.def; });
-    q(".bm-sliders").querySelectorAll("[data-k]").forEach((el) => el.oninput = el.onchange = () => {
-      values[el.dataset.k] = el.type === "range" ? Number(el.value) : el.value; const n = q(`[data-n="${el.dataset.k}"]`); if (n && el !== n) n.value = el.value; schedule(); });
-    q(".bm-sliders").querySelectorAll("[data-n]").forEach((el) => el.onchange = () => { const r = q(`[data-k="${el.dataset.n}"]`); r.value = el.value; values[el.dataset.n] = Number(r.value); schedule(); });
-  }
   const schedule = () => { clearTimeout(timer); timer = setTimeout(run, 150); };
+  function sliders() {
+    const k = BM_KINDS[q(".bm-kind").value]; q(".bm-what").textContent = k.what; values = heldValues(k.params);
+    q(".bm-sliders").innerHTML = settingRows(k.params); wireSettingRows(q(".bm-sliders"), values, schedule);
+  }
   async function run() {
     const my = ++busy, m = people[Number(q(".bm-model").value) || 0], type = q(".bm-kind").value;
     try {
       result = bmMake(type, values);
-      if (stageFor !== Number(q(".bm-model").value)) {
-        stop(); const host = q(".bm-view"); host.hidden = false; host.innerHTML = `<div class="p3m-stage"></div>`; const inner = host.firstElementChild;
-        stage = await PS3D.stage(inner, { buffer: `/user-data/${m.model}`, view: m.model_meta?.view, room: true }); stageFor = Number(q(".bm-model").value);
-        PS3D.orbit(inner, view, () => stage?.set(view), { after: host }); stage.set(view);
-      }
-    } catch (e) { if (my !== busy) return; result = null; q(".bm-go").disabled = true; cancelPlay(); say(e?.message === "Nothing would move with those settings." || /^Choose/.test(e?.message || "") ? e.message : "✗ " + (e?.message || e)); return; }
+      await preview.show(m);
+    } catch (e) { if (my !== busy) return; result = null; q(".bm-go").disabled = true; preview.rest(); say(e?.message === "Nothing would move with those settings." || /^Choose/.test(e?.message || "") ? e.message : "✗ " + (e?.message || e)); return; }
     if (my !== busy || !root.isConnected) return;
     say(`✓ ${BM_KINDS[type].label}, ${result.seconds} s; ${result.loops ? "loops" : result.held ? "plays once and stays there" : "plays once"}.`);
-    if (!q(".bm-name").value || q(".bm-name").dataset.auto === "1") { q(".bm-name").value = "Blocky " + BM_KINDS[type].label.toLowerCase(); q(".bm-name").dataset.auto = "1"; }
+    named("Blocky " + BM_KINDS[type].label.toLowerCase());
     q(".bm-go").disabled = false;
-    cancelPlay(); cancelPlay = p3PlayMade(stage, result);
+    preview.play(result);
   }
-  q(".bm-name").oninput = () => { q(".bm-name").dataset.auto = "0"; };
   q(".bm-kind").onchange = () => { sliders(); schedule(); }; q(".bm-model").onchange = run;
   q(".bm-go").onclick = async (e) => {
     const name = q(".bm-name").value.trim();
@@ -179,7 +164,7 @@ function bmOpen() {
     e.target.disabled = true;
     const d = await bmSave(name, q(".bm-kind").value, values, detailsOf(root)).catch(() => null);
     if (!d) { e.target.disabled = false; return; }
-    toast(`“${name}” is in Catalog → Templates → Movements (3D)`); stop(); MODAL.dirty = false; $("#modal").close();
+    toast(`“${name}” is in Catalog → Templates → Movements (3D)`); preview.stop(); MODAL.dirty = false; $("#modal").close();
   };
   sliders(); run();
 }

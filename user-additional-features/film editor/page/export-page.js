@@ -87,9 +87,9 @@ async function filmEditorPage(main) {
     Promise.resolve(filmEditorInline($(".fe-page-host", main), { project: pid })).then(() => { const n = $(".fe-page-name", main); if (n && FE.doc) n.textContent = FE.doc.name || ""; });
     return;
   }
-  main.innerHTML = `<div class="card"><div class="row between"><h2 style="margin:0">🎞 Film editor</h2></div><div class="muted" style="font-size:var(--size-small);margin-top:4px">Videos are cut and saved with FFmpeg.</div>
-    <div class="muted" style="margin-top:6px">Edit videos on a timeline: bring in videos, sounds and pictures from your Mac, trim, split and move them, fade them, change their speed and volume, then export an mp4. Everything runs on this Mac (ffmpeg).${alone ? " What you make is kept in this folder's user-data/." : " A studio video's post production opens from its Final video → 🎞 Post production."}</div></div>
-    <div class="card"><div class="fep-list muted">Loading…</div></div>`;
+  workshopPage(main, { title: "🎞 Film editor", credit: "Videos are cut and saved with FFmpeg.",
+    about: `Edit videos on a timeline: bring in videos, sounds and pictures from your Mac, trim, split and move them, fade them, change their speed and volume, then export an mp4. Everything runs on this Mac (ffmpeg).${alone ? " What you make is kept in this folder's user-data/." : " A studio video's post production opens from its Final video → 🎞 Post production."}`,
+    body: `<div class="fep-list muted">Loading…</div>` });
   let d;
   try { d = await feGet("film-editor/projects"); } catch { return; }
   // (2026-12-19, owner) the projects as cards like the Catalog's: search, Sort, Contents (the list is drawn again on its own, from
@@ -98,7 +98,7 @@ async function filmEditorPage(main) {
   const card = (p) => `<div class="ws-card fep-card" data-id="${esc(p.id)}"><b class="ws-name" data-tip="${esc(p.name)}">🎞 ${esc(p.name)}</b>
       <div class="muted ws-sub" data-ct="details">${esc(shape(p))} ${p.w}×${p.h} · ${p.items} piece${p.items === 1 ? "" : "s"}</div>
       <div class="muted ws-sub" data-ct="changed">${p.changed ? `Changed ${esc(fmtDate(p.changed))}` : ""}</div>
-      <div class="row ws-acts" style="gap:4px" data-ct="actions"><button type="button" class="ghost small fep-open" data-id="${esc(p.id)}">🎞 Open</button><button type="button" class="ghost small icon-only fep-del" data-id="${esc(p.id)}" data-tip="Move it to Recently deleted" aria-label="Delete">🗑</button></div>${ctWhen(p)}</div>`;
+      <div class="row ws-acts" style="gap:4px" data-ct="actions">${cardButtons([["fep-open", "🎞 Open"]])}<button type="button" class="ghost small icon-only fep-del" data-tip="Move it to Recently deleted" aria-label="Delete">🗑</button></div>${ctWhen(p)}</div>`;
   const draw = () => {
     const box = $(".fep-list", main);
     if (!box) return;
@@ -110,8 +110,7 @@ async function filmEditorPage(main) {
     // (2026-12-25, owner) New project is a ＋ symbol at the end of the search / Filters / Sort / Contents line, as on the other pages (not a tab)
     const bar = crSearchRow(box) || box.firstElementChild;
     if (bar && !$(".fep-new", bar)) { bar.insertAdjacentHTML("beforeend", `<button type="button" class="ghost icon-btn fep-new" data-tip="New project" aria-label="New project">${ICON.plus}</button>`); $(".fep-new", bar).onclick = feNewProject; }
-    $$(".fep-open", box).forEach((b) => b.onclick = () => feOpenPage(b.dataset.id));
-    $$(".fep-del", box).forEach((b) => b.onclick = async () => { if (!confirm("Move this project (its edit and the files brought into it) to Recently deleted?")) return; await feSend("DELETE", `film-editor/projects/${b.dataset.id}`).catch(() => {}); filmEditorPage(main); });
+    wireMadeCards(box, d.projects, { ".fep-open": (p) => feOpenPage(p.id), ".fep-del": async (p) => { if (!confirm("Move this project (its edit and the files brought into it) to Recently deleted?")) return; await feSend("DELETE", `film-editor/projects/${p.id}`).catch(() => {}); filmEditorPage(main); } });
   };
   draw();
 }

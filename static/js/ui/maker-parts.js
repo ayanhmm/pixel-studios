@@ -16,3 +16,34 @@ const rangeBox = (cls, min, max, value, { step = 1, unit = "%", label = "" } = {
   `<span class="rng"><input type="range" class="${cls}" min="${min}" max="${max}" step="${step}" value="${value}" data-unit="${unit}"${label ? ` aria-label="${esc(label)}"` : ""}><output>${value}${unit}</output></span>`;
 const setRange = (el, value) => { el.value = value; el.nextElementSibling.value = Math.round(value * 100) / 100 + el.dataset.unit; };
 document.addEventListener("input", (e) => { if (e.target.matches?.(".rng > input")) setRange(e.target, Number(e.target.value)); });
+/** A name that follows what is being made until the person types their own. → suggest(name, always): always replaces a typed one too. */
+function suggestName(el) {
+  el.addEventListener("input", () => { el.dataset.auto = "0"; });
+  return (name, always = false) => { if (always || !el.value || el.dataset.auto === "1") { el.value = name; el.dataset.auto = "1"; } };
+}
+/** Calls gone() once root has left the page (a closed window's preview lets go of its graphics). */
+function whenGone(root, gone) {
+  const watch = new MutationObserver(() => { if (!root.isConnected) { gone(); watch.disconnect(); } });
+  watch.observe(document.body, { childList: true, subtree: true });
+}
+/** Runs draw(host) with a box of that size nobody sees, and takes the box away after. → what draw answers. */
+async function offScreen(width, height, draw) {
+  const host = document.createElement("div");
+  host.style.cssText = `position:fixed;left:-10000px;top:0;width:${width}px;height:${height}px`;
+  document.body.append(host);
+  try { return await draw(host); } finally { host.remove(); }
+}
+/** A slow preview, one at a time: asked for again while it is made, it is made once more after (if live() still says so), with what is set by then. */
+function oneAtATime(make, live = () => true) {
+  let busy = false, again = false;
+  return async function run() {
+    if (busy) { again = true; return; }
+    busy = true; again = false;
+    try { await make(); } finally { busy = false; if (again && live()) run(); }
+  };
+}
+/** A maker's preview with its settings beside it (below it on a narrow window). */
+const besidePreview = (preview, settings) => `<div class="row mk-beside"><div>${preview}</div>
+      <div class="mk-settings">${settings}</div></div>`;
+/** The words of one tab of a side menu (.mk-side): its symbol, its name, and how many it holds when that says something. */
+const sideTab = (icon, name, count = 0) => `<span>${lineIcon(icon, 22)}</span> ${name}${count ? `<i class="mk-n">${count}</i>` : ""}`;

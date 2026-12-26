@@ -5,7 +5,7 @@ Every built-in open API: the free online libraries (no account or key; searched 
 scoring, background removal and rendering (cards in config files, no code).
 
 ```
-open apis/                      what every API needs: the search box (page/)
+open apis/                      what they share: field names (the search box is the studio's, static/js/ui/library-search.js)
   user-accessible-apis/
     wikimedia commons api/      what Commons' parts share: search, licence checks, commonsApi
       user-accessible-api-functionalities/

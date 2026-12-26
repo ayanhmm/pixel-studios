@@ -20,26 +20,21 @@ async function bwSaveProp(prop, name, extraTags = [], about = "") {
 
 async function bwPropsBuilder() {
   if (!needAddOn("3d-player")) return;
-  let live = true, group = "All", recipe = BW_PROPS[0], values = {}, angle = 36, timer = 0, busy = false, again = false;
+  let live = true, group = "All", recipe = BW_PROPS[0], values = {}, angle = 36, timer = 0;
   const root = () => $("#modal-body"), q = (c) => $(c, root());
   const optionsOf = () => (group === "All" ? BW_GROUPS : [group]).map((g) => `<optgroup label="${esc(g)}">${BW_PROPS.filter((p) => p.group === g).map((p) => `<option value="${esc(p.id)}" ${p === recipe ? "selected" : ""}>${esc(p.name)}</option>`).join("")}</optgroup>`).join("");
-  const controls = () => (recipe.params || []).map((p) => p.type === "choice"
-    ? `<label class="p3-row">${esc(p.label)}<select data-k="${esc(p.key)}">${p.options.map((o) => `<option${o === values[p.key] ? " selected" : ""}>${esc(o)}</option>`).join("")}</select></label>`
-    : `<label class="p3-row">${esc(p.label)}<input type="range" data-k="${esc(p.key)}" min="${p.min}" max="${p.max}" step="${p.step}" value="${values[p.key]}"><output>${values[p.key]}</output></label>`).join("");
-  const preview = async () => {
-    if (busy) { again = true; return; }
-    busy = true; again = false; q(".bw-state").textContent = "Making it…";
+  const preview = oneAtATime(async () => {
+    q(".bw-state").textContent = "Making it…";
     try {
       const prop = bwMake(recipe, values), cv = await bwThumb(prop, 360, angle);
       if (live) { const c = q(".bw-view"); c.getContext("2d").clearRect(0, 0, 360, 360); c.getContext("2d").drawImage(cv, 0, 0); q(".bw-state").textContent = `${prop.cells.length + (prop.boxes || []).length} parts`; }
     } catch (e) { q(".bw-state").textContent = "✗ " + String(e.message || e).slice(0, 160); }
-    finally { busy = false; if (again && live) preview(); }
-  };
+  }, () => live);
   const later = (ms = 200) => { clearTimeout(timer); timer = setTimeout(preview, ms); };
   const pickRecipe = (keepName) => {
-    values = bwDefaults(recipe); q(".bw-what").textContent = recipe.what || ""; q(".bw-controls").innerHTML = controls();
+    values = bwDefaults(recipe); q(".bw-what").textContent = recipe.what || ""; q(".bw-controls").innerHTML = settingRows(recipe.params || [], values, { number: false });
     if (!keepName) { q(".bw-name").value = recipe.name; q(".bw-name").dataset.auto = "1"; }
-    $$("[data-k]", q(".bw-controls")).forEach((el) => el.oninput = el.onchange = () => { values[el.dataset.k] = el.type === "range" ? Number(el.value) : el.value; if (el.nextElementSibling?.tagName === "OUTPUT") el.nextElementSibling.textContent = el.value; later(); });
+    wireSettingRows(q(".bw-controls"), values, () => later());
     later(0);
   };
   modal(`<h2>🧱 Make blocky props</h2>
@@ -47,7 +42,7 @@ async function bwPropsBuilder() {
     <div class="bw-pane" data-p="recipe"><div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px">${["All", ...BW_GROUPS].map((g) => `<button type="button" class="bw-card bw-grp ${g === "All" ? "on" : ""}" data-g="${esc(g)}"><b>${esc(g)}</b></button>`).join("")}</div>
       <div class="row" style="gap:18px;flex-wrap:wrap;align-items:flex-start"><div style="flex:1;min-width:min(280px,100%)"><label>Prop<br><select class="bw-recipe" style="width:100%">${optionsOf()}</select></label><div class="muted bw-what" style="font-size:var(--size-note);margin:6px 0"></div><div class="bw-controls"></div>
         <div class="row" style="gap:8px;margin-top:8px"><button type="button" class="ghost small bw-random">🎲 Surprise me</button><button type="button" class="ghost small bw-reset">Start again</button></div></div>
-        <div style="width:360px;max-width:100%"><canvas class="bw-view" width="360" height="360" style="width:100%;border-radius:12px;background:var(--panel2)"></canvas><label class="p3-row">Turn <input type="range" class="bw-turn" min="0" max="360" value="36"></label><div class="muted bw-state" style="font-size:var(--size-small)"></div></div></div>
+        <div style="width:360px;max-width:100%"><canvas class="bw-view" width="360" height="360" style="width:100%;border-radius:12px;background:var(--panel2)"></canvas><label class="setting-row">Turn <input type="range" class="bw-turn" min="0" max="360" value="36"></label><div class="muted bw-state" style="font-size:var(--size-small)"></div></div></div>
       </div>
     <div class="bw-pane" data-p="blocks" hidden></div>
     <div class="muted bw-note" role="status" style="font-size:var(--size-small);margin-top:8px"></div>
@@ -64,11 +59,11 @@ async function bwPropsBuilder() {
   $$(".bw-grp", root()).forEach((b) => b.onclick = () => { group = b.dataset.g; $$(".bw-grp", root()).forEach((x) => x.classList.toggle("on", x === b)); q(".bw-recipe").innerHTML = optionsOf(); recipe = bwPropById(q(".bw-recipe").value) || recipe; pickRecipe(); });
   q(".bw-recipe").onchange = () => { recipe = bwPropById(q(".bw-recipe").value); pickRecipe(); };
   q(".bw-turn").oninput = (e) => { angle = +e.target.value; later(120); };
-  q(".bw-name").oninput = () => { q(".bw-name").dataset.auto = "0"; };
+  suggestName(q(".bw-name"));
   q(".bw-reset").onclick = () => pickRecipe(true);
   q(".bw-random").onclick = () => {
     for (const p of recipe.params || []) values[p.key] = p.type === "choice" ? p.options[Math.floor(Math.random() * p.options.length)] : Math.min(p.max, p.min + Math.round((Math.random() * (p.max - p.min)) / p.step) * p.step);
-    q(".bw-controls").innerHTML = controls(); $$("[data-k]", q(".bw-controls")).forEach((el) => el.oninput = el.onchange = () => { values[el.dataset.k] = el.type === "range" ? Number(el.value) : el.value; if (el.nextElementSibling?.tagName === "OUTPUT") el.nextElementSibling.textContent = el.value; later(); }); later(0);
+    q(".bw-controls").innerHTML = settingRows(recipe.params || [], values, { number: false }); $$("[data-k]", q(".bw-controls")).forEach((el) => el.oninput = el.onchange = () => { values[el.dataset.k] = el.type === "range" ? Number(el.value) : el.value; if (el.nextElementSibling?.tagName === "OUTPUT") el.nextElementSibling.textContent = el.value; later(); }); later(0);
   };
   q(".bw-go").onclick = async (e) => {
     const name = q(".bw-name").value.trim(); if (!name) { toast("Give the prop a name first."); return; }

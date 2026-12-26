@@ -36,7 +36,7 @@ async function soundMaker(opts = {}) {
     <div class="sd-card"><div class="row between" style="flex-wrap:wrap;gap:8px"><h3 class="sd-h" style="margin:0">Layers</h3><div class="row" style="gap:6px;flex-wrap:wrap;align-items:center"><span class="muted" style="font-size:var(--size-small)">Add</span>${["sine", "square", "noise-white", "noise-brown"].map((k) => `<button type="button" class="ghost small sx-add" data-add="${k}">＋ ${SX_SOURCES[k][0]}</button>`).join("")}</div></div>
       <div class="sx-layers"></div><div class="sx-times" aria-hidden="true"></div><div class="sx-panel"></div></div>
     ${detailsBoard({ name: opts.name || "", nameCls: "sx-name", namePlaceholder: "Name this sound", tags: "", buttons: `<button value="cancel" class="ghost" formnovalidate>Close</button><button type="button" class="sx-save" data-save data-tip="Keeps it with your audios in the library: any video can use it, as music, a voice or a sound effect">Save to library</button>` })}`, () => true, { cls: "wide xwide" });
-  const root = $("#modal-body"), q = (c) => root.querySelector(c), say = (t) => { q(".sx-state").textContent = t; }; wireTagEditors(root); sdEnter(root);
+  const root = $("#modal-body"), q = (c) => root.querySelector(c), named = suggestName(q(".sx-name")), say = (t) => { q(".sx-state").textContent = t; }; wireTagEditors(root); sdEnter(root);
   // ---- hearing it: the studio makes the sound, unless this very one is already made
   async function hear(play = true) {
     const now = JSON.stringify(st), n = ++asked; clearTimeout(timer);
@@ -83,9 +83,8 @@ async function soundMaker(opts = {}) {
   q(".sx-starts").onclick = (e) => {
     const x = cat.starters.find((o) => o.id === e.target.closest(".sx-start")?.dataset.s); if (!x) return;
     const dirty = MODAL.dirty; sel = 0; put({ ...x.recipe, seed: st.seed }); lit(x.id); changed(); MODAL.dirty = dirty && undo.length > 0; hear();
-    const nm = q(".sx-name"); if (!nm.value || nm.dataset.auto === "1") { nm.value = x.name; nm.dataset.auto = "1"; }
+    named(x.name);
   };
-  q(".sx-name").oninput = (e) => { e.target.dataset.auto = "0"; };
   q(".sx-auto").onchange = (e) => { prefs.soundAuto = e.target.checked; savePrefs(); };
   q(".sx-undo").onclick = () => { if (!undo.length) return; put(JSON.parse(undo.pop())); last = JSON.stringify(st); q(".sx-undo").disabled = !undo.length; lit(""); again(); };
   q(".sx-vary").onclick = () => {

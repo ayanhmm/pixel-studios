@@ -18,12 +18,11 @@
     if (!look) throw new Error(`“${pic.name}” has no 3D variant “${variant}”`);
     const buffer = await PS3D.fetchModel(`/user-data/${look.model}`), cols = views.length > 4 ? 3 : Math.min(2, views.length), shots = [];
     for (const v of views) {
-      const host = document.createElement("div");
-      host.style.cssText = "position:fixed;left:-10000px;top:0;width:512px;height:512px";
-      document.body.append(host);
-      const stage = await PS3D.stage(host, { buffer, still: true, view: { turn: v.turn, tilt: v.tilt, spin: 0 } });
-      shots.push({ url: stage.poster(512), label: `${v.label ? v.label + " · " : ""}horizontal ${v.turn}° · vertical ${v.tilt}°` });
-      stage.dispose(); host.remove();
+      await offScreen(512, 512, async (host) => {
+        const stage = await PS3D.stage(host, { buffer, still: true, view: { turn: v.turn, tilt: v.tilt, spin: 0 } });
+        shots.push({ url: stage.poster(512), label: `${v.label ? v.label + " · " : ""}horizontal ${v.turn}° · vertical ${v.tilt}°` });
+        stage.dispose();
+      });
     }
     grid.style.gridTemplateColumns = `repeat(${cols}, 400px)`;
     grid.textContent = "";

@@ -10,17 +10,7 @@
 const P3S_BASE = "/addons/sculta-prop-maker/sculta/";
 
 /** The values a recipe will use: its defaults, then the given ones, each number held to its range, each choice to its options, each colour #rrggbb. */
-function p3sValues(recipe, given = {}) {
-  const out = {};
-  for (const p of recipe.params || []) {
-    const v = given[p.key];
-    if (p.type === "number") { const n = Number(v); out[p.key] = Number.isFinite(n) ? Math.max(p.min, Math.min(p.max, p.integer ? Math.round(n) : n)) : p.def; }
-    else if (p.type === "choice") out[p.key] = p.options.includes(v) ? v : p.def;
-    else if (p.type === "color") out[p.key] = /^#[0-9a-f]{6}$/i.test(String(v)) ? String(v).toLowerCase() : p.def;
-    else throw new Error("A recipe slider has a kind the maker doesn't know: " + p.type);
-  }
-  return out;
-}
+const p3sValues = (recipe, given = {}) => heldValues(recipe.params, given);
 
 /** The Sculta script of a recipe with the values. Every placeholder must be a slider of the recipe, and a choice gives the recipe's own text for it. */
 function p3sScript(recipe, given) {

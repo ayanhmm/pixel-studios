@@ -31,7 +31,7 @@ const bwLog = (wood) => (wood === "Birch planks" ? BW.birchLog : BW.log);
 /** Add a recipe: bwAdd(group, id, name, what, params, make). */
 function bwAdd(group, id, name, what, params, make) { BW_PROPS.push({ id, group, name, what, params, make }); }
 /** The values a recipe starts with. */
-const bwDefaults = (p) => Object.fromEntries((p.params || []).map((q) => [q.key, q.def]));
+const bwDefaults = (p) => heldValues(p.params);
 /** A recipe's prop at its starting values (or the given ones). */
 const bwMake = (p, v = {}) => p.make({ ...bwDefaults(p), ...v });
 const bwPropById = (id) => BW_PROPS.find((p) => p.id === id);

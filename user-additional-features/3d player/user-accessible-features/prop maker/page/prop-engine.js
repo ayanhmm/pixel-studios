@@ -136,17 +136,7 @@ function p3pNormals(s) {
 
 // ---- the recipe's parameters
 /** The values a recipe will use: its own defaults, then the given ones, each number held to its slider's range, each choice to its options, each colour to #rrggbb. */
-function p3pValues(recipe, given = {}) {
-  const out = {};
-  for (const p of recipe.params || []) {
-    const v = given[p.key];
-    if (p.type === "number") { const n = Number(v); out[p.key] = Number.isFinite(n) ? Math.max(p.min, Math.min(p.max, n)) : p.def; }
-    else if (p.type === "choice") out[p.key] = p.options.includes(v) ? v : p.def;
-    else if (p.type === "color") out[p.key] = /^#[0-9a-f]{6}$/i.test(String(v)) ? String(v).toLowerCase() : p.def;
-    else throw new Error("A recipe slider has a kind the maker doesn't know: " + p.type);
-  }
-  return out;
-}
+const p3pValues = (recipe, given = {}) => heldValues(recipe.params, given);
 const p3pHex = (h) => [1, 3, 5].map((i) => Math.pow(parseInt(h.slice(i, i + 2), 16) / 255, 2.2));   // sRGB to the linear colour glTF wants
 
 /** The prop of a recipe as {materials, primitives: [{mat, pos, normal, idx}]} (nothing written yet). */

@@ -36,29 +36,19 @@ function p3mOpen(opts = {}) {
     ${detailsBoard({ name: "", nameCls: "p3m-name", tags: "", about: "", note: "“3d” and “made” are added to the tags by themselves.", buttons: `<button value="cancel" class="ghost" formnovalidate>Close</button><button type="button" class="p3m-go" disabled data-tip="Keeps it with your 3D movements: scenes and templates can use it">💾 Save as a movement</button>` })}`, () => true, { cls: "wide", nodirty: true });
   const root = $("#modal-body"), q = (c) => root.querySelector(c);
   wireTagEditors(root);
-  const view = {};   // how the preview is turned, kept from one character to the next
-  let stage = null, stageFor = -1, result = null, cancelPlay = () => {}, mode = "make", values = {}, busy = 0, clip = null, label = "";
-  const stop = () => { cancelPlay(); stage?.dispose(); stage = null; stageFor = -1; };
-  const watch = new MutationObserver(() => { if (!root.isConnected) { stop(); watch.disconnect(); } }); watch.observe(document.body, { childList: true, subtree: true });
+  const preview = p3MovePreview(root, q(".p3m-view")), named = suggestName(q(".p3m-name"));
+  let result = null, mode = "make", values = {}, busy = 0, clip = null, label = "";
   const say = (t) => { q(".p3m-state").textContent = t; };
   const kindOf = () => p3mKind(q(".p3m-kind").value), modelNow = () => models[Number(q(".p3m-model").value) || 0];
   function sliders() {
-    const t = kindOf(); q(".p3m-what").textContent = t.what; values = {};
+    const t = kindOf(); q(".p3m-what").textContent = t.what;
     const rows = t.params.slice();
     if (t.length) rows.push({ key: "length", label: "Length (seconds)", min: t.length.min, max: t.length.max, step: 0.1, def: t.length.def });
-    q(".p3m-sliders").innerHTML = rows.map((p) => p.options
-      ? `<label class="p3-row">${esc(p.label)}<select data-k="${p.key}">${p.options.map((o) => `<option value="${esc(o)}"${o === p.def ? " selected" : ""}>${esc(p.names?.[o] || o)}</option>`).join("")}</select></label>`
-      : `<label class="p3-row">${esc(p.label)}<input type="range" data-k="${p.key}" min="${p.min}" max="${p.max}" step="${p.step}" value="${p.def}"><input type="number" data-n="${p.key}" min="${p.min}" max="${p.max}" step="${p.step}" value="${p.def}"></label>`).join("");
-    rows.forEach((p) => { values[p.key] = p.def; });
+    values = heldValues(rows); q(".p3m-sliders").innerHTML = settingRows(rows);
     q(".p3m-pose").innerHTML = "";
     q(".p3m-view").classList.toggle("p3m-stays", q(".p3m-kind").value === "pose");   // its many sliders: the preview stays in sight
     if (q(".p3m-kind").value === "pose") p3pForm(q(".p3m-pose"), values, p3Parts(modelNow()), () => schedule());
-    q(".p3m-sliders").querySelectorAll("[data-k]").forEach((el) => el.oninput = el.onchange = () => {
-      values[el.dataset.k] = el.type === "range" ? Number(el.value) : el.value;
-      const n = q(`[data-n="${el.dataset.k}"]`); if (n && el !== n) n.value = el.value;
-      if (el.tagName === "SELECT" || el.type === "range") schedule();
-    });
-    q(".p3m-sliders").querySelectorAll("[data-n]").forEach((el) => el.onchange = () => { const r = q(`[data-k="${el.dataset.n}"]`); r.value = el.value; values[el.dataset.n] = Number(r.value); schedule(); });
+    wireSettingRows(q(".p3m-sliders"), values, schedule);
   }
   let timer = 0;
   const schedule = () => { clearTimeout(timer); timer = setTimeout(run, 180); };
@@ -74,22 +64,17 @@ function p3mOpen(opts = {}) {
         const sel = q(".p3m-once").value; opt = { once: sel === "once" ? true : sel === "loop" ? false : undefined };
       }
       if (my !== busy) return;
-      if (stageFor !== Number(q(".p3m-model").value)) {
-        stop(); const host = q(".p3m-view"); host.hidden = false; host.innerHTML = `<div class="p3m-stage"></div>`;   // room above for raised arms
-        const inner = host.firstElementChild;
-        stage = await PS3D.stage(inner, { buffer: `/user-data/${m.model}`, view: m.model_meta?.view, room: true }); stageFor = Number(q(".p3m-model").value);
-        PS3D.orbit(inner, view, () => stage?.set(view), { after: host }); stage.set(view);
-      }
+      await preview.show(m);
       if (my !== busy) return;
       if (own) result = p3gMake(type, values, p3Parts(m));
       else {
         if (mode === "make") opt = { once: kindOf().once };
-        result = await p3cRetarget(buf, stage, opt);
+        result = await p3cRetarget(buf, preview.stage(), opt);
       }
     } catch (e) {
       if (my !== busy) return;
-      result = null; q(".p3m-go").disabled = true; cancelPlay();
-      stage?.set({ moves: [], said: [], idle: false, blink: false }); stage?.seek(0);
+      result = null; q(".p3m-go").disabled = true; preview.rest();
+      const stage = preview.stage(); stage?.set({ moves: [], said: [], idle: false, blink: false }); stage?.seek(0);
       say(own && e?.message === kindOf().nothing ? e.message : "✗ " + (e?.message || e));
       return;
     }
@@ -97,15 +82,14 @@ function p3mOpen(opts = {}) {
     const r = result.report;
     say(!r ? `✓ ${label}, ${result.seconds} s, ${result.steps.length} part${result.steps.length === 1 ? "" : "s"}; ${result.loops ? "loops" : result.held ? "plays once and stays there" : "plays once"}.`
       : `✓ ${r.rig} “${r.clip}”, ${r.seconds} s, ${result.steps.length} parts, ${r.keys} keys; ${result.loops ? "loops" : "plays once"}. Fitting error ${r.worstSolveDeg}°${r.clamped ? "; a turn past 360° was held at 360°" : ""}.`);
-    if (!q(".p3m-name").value || q(".p3m-name").dataset.auto === "1") { q(".p3m-name").value = label; q(".p3m-name").dataset.auto = "1"; }
+    named(label);
     q(".p3m-go").disabled = false;
-    cancelPlay(); cancelPlay = p3PlayMade(stage, { ...result, always: !!r });
+    preview.play({ ...result, always: !!r });
   }
-  q(".p3m-name").oninput = () => { q(".p3m-name").dataset.auto = "0"; };
   root.querySelectorAll(".p3m-tab").forEach((b) => b.onclick = () => {
     mode = b.dataset.tab; q(".p3m-view").classList.toggle("p3m-stays", mode === "make" && q(".p3m-kind").value === "pose"); root.querySelectorAll(".p3m-tab").forEach((x) => x.classList.toggle("on", x === b));
     root.querySelectorAll(".p3m-pane").forEach((p) => { p.hidden = p.dataset.pane !== mode; });
-    result = null; q(".p3m-go").disabled = true; cancelPlay(); say("");
+    result = null; q(".p3m-go").disabled = true; preview.rest(); say("");
     if (mode === "make") run();
   });
   q(".p3m-kind").onchange = () => { sliders(); schedule(); };
@@ -119,7 +103,7 @@ function p3mOpen(opts = {}) {
     const d = await call("POST", "movements", { name, description: det.about || `3D: ${from}${r ? ", fitted on a 3D character" : ""}. Edit its steps like any movement.`, tags: [...new Set(["3d", "made", ...det.tags])].slice(0, 12), type: "3d", steps: result.steps, when: "always", ...(result.loops ? {} : { once: true }) }).catch(() => null);
     if (!d) { e.target.disabled = false; return; }
     toast(`“${name}” is in Catalog → Templates → Movements (3D)`);
-    stop(); MODAL.dirty = false; $("#modal").close(); opts.saved?.(d);
+    preview.stop(); MODAL.dirty = false; $("#modal").close(); opts.saved?.(d);
   };
   sliders();
   if (opts.mode === "import") root.querySelector('.p3m-tab[data-tab="import"]').click();

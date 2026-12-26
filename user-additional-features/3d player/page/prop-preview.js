@@ -5,7 +5,7 @@ function p3PropPreview(root, box) {
   const view = {};
   let stage = null;
   const drop = () => { stage?.dispose(); stage = null; };
-  const watch = new MutationObserver(() => { if (!root.isConnected) { drop(); watch.disconnect(); } }); watch.observe(document.body, { childList: true, subtree: true });
+  whenGone(root, drop);
   return {
     stage: () => stage,
     clear() { drop(); box.hidden = true; box._psBar?.remove(); },
@@ -17,5 +17,24 @@ function p3PropPreview(root, box) {
       stage.set(view); stage.seek(0);
       return true;
     },
+  };
+}
+/** A movement played on one of your characters, for the movement windows inside the 3D player. → {show(picture) (its model, once), play(movement), rest() (stops it), stage(), stop()}. */
+function p3MovePreview(root, box) {
+  const view = {};
+  let stage = null, shown = "", cancel = () => {};
+  const stop = () => { cancel(); stage?.dispose(); stage = null; shown = ""; };
+  whenGone(root, stop);
+  return {
+    stop, stage: () => stage, rest: () => cancel(),
+    async show(m) {
+      if (shown === m.id) return stage;
+      stop(); box.hidden = false; box.innerHTML = `<div class="p3m-stage"></div>`;   // room above for raised arms
+      const inner = box.firstElementChild;
+      stage = await PS3D.stage(inner, { buffer: `/user-data/${m.model}`, view: m.model_meta?.view, room: true }); shown = m.id;
+      PS3D.orbit(inner, view, () => stage?.set(view), { after: box }); stage.set(view);
+      return stage;
+    },
+    play(movement) { cancel(); cancel = p3PlayMade(stage, movement); },
   };
 }

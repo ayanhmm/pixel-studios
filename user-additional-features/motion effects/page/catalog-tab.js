@@ -71,11 +71,10 @@ function renderMotionEffects() {
   $("#main").innerHTML = `
     ${catalogNav("motion")}
     ${tplSubNav("motion-effects")}
-    <div class="card"><div class="row between"><div class="row" style="gap:6px"><h2>Motion effects</h2>${help("Effects from the motion effects add-on, with a tab for each. Press a card to play it in the play area on the right; its ⋮ lets you change it and try it with your own words, or make a big text or captions block of your own with it (＋ at the top too). To use an effect on a template or a scene, pick its Big text or Captions part and set the effect in its Settings tab (each effect starts as None, so nothing changes until you pick one). Motion paths also add Smooth curve and Turns along the way to a cast member's path.")}</div>
-      <button type="button" class="icon-only" id="mfx-new" data-tip="A new block of your own with a motion effect" aria-label="New block with a motion effect">＋</button></div></div>
+    <div class="card">${pageHead("Motion effects", help("Effects from the motion effects add-on, with a tab for each. Press a card to play it in the play area on the right; its ⋮ lets you change it and try it with your own words, or make a big text or captions block of your own with it (＋ at the top too). To use an effect on a template or a scene, pick its Big text or Captions part and set the effect in its Settings tab (each effect starts as None, so nothing changes until you pick one). Motion paths also add Smooth curve and Turns along the way to a cast member's path."),
+      addButton({ id: "mfx-new", tip: "A new block of your own with a motion effect", label: "New block with a motion effect" }))}</div>
     ${tabs}
-    <div class="tp-layout"><div class="tp-list">${found.bar}
-      <div class="card-grid tp-grid" data-ct-page="motion-effects">${looks.map(card).join("") || emptyBox()}</div></div>
+    <div class="tp-layout">${playList("motion-effects", found, looks.map(card))}
     ${playAreaHtml("With a sample scene. Only one plays at a time.")}</div>`;
   found.wire(() => renderMotionEffects());
   $$("[data-mfx-tab]").forEach((x) => x.onclick = () => { MFX_TAB = x.dataset.mfxTab; renderMotionEffects(); });

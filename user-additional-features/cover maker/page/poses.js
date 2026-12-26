@@ -38,18 +38,17 @@ async function posed3d(pic, pose) {
   const plan = pl.scene(pic.model, { mv: pic.moves || {}, tags: pic.tags || [], said: [], speaks: false, motion: "still", x: 50, i: 0, start: 0, delay: 0, enter: 0, walk: false, pose });
   const tmp = document.createElement("div"); tmp.innerHTML = `<img ${plan.attrs}>`;
   const el = tmp.firstElementChild, o = JSON.parse(el?.dataset.ps3dOpts || "{}");
-  const host = document.createElement("div");
-  host.style.cssText = "position:fixed;left:-10000px;top:0;width:512px;height:768px";
-  document.body.append(host);
-  let st = null;
-  try {
-    st = await PS3D.stage(host, { buffer: `/user-data/${pic.model}`, view: o.view });
-    st.set({ ...o, moves: JSON.parse(el?.dataset.ps3dMoves || "[]"), said: [] });
-    const img = await loadImg(st.poster(720, 2));
-    if (!img) return null;
-    const cv = document.createElement("canvas"); cv.width = img.width; cv.height = img.height; cv.getContext("2d").drawImage(img, 0, 0);
-    return trim(cv) || cv;
-  } finally { st?.dispose(); host.remove(); }
+  return offScreen(512, 768, async (host) => {
+    let st = null;
+    try {
+      st = await PS3D.stage(host, { buffer: `/user-data/${pic.model}`, view: o.view });
+      st.set({ ...o, moves: JSON.parse(el?.dataset.ps3dMoves || "[]"), said: [] });
+      const img = await loadImg(st.poster(720, 2));
+      if (!img) return null;
+      const cv = document.createElement("canvas"); cv.width = img.width; cv.height = img.height; cv.getContext("2d").drawImage(img, 0, 0);
+      return trim(cv) || cv;
+    } finally { st?.dispose(); }
+  });
 }
 /** A character's picture for the cover: pic {url, model?, moves?, tags?}, pose (an id, or ""). */
 function charImage(pic, pose) {

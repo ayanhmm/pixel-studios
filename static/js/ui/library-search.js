@@ -1,4 +1,5 @@
-// ---- What the open APIs' search boxes share (each box is in its own folder beside this one): the results part's waiting/error/not-searched states, the licence badge, Save (or "saved"), "More like"
+// ---- The search box over an open library (pictures, sounds, videos, animations). An add-on in user-additional-features/open apis gives its filters, request, cards and save call
+// (2026-12-26, owner: shared from the core; before, in the open APIs' own folder). Here: the results part's waiting/error/not-searched states, the licence badge, Save (or "saved"), "More like"
 // and the page buttons; sourceSearch wires the search, Enter, paging, "more like this" and Save. Each source keeps its
 // own filters, request, cards and save call. A source's state (st) holds q, results, busy and error, plus page (paging
 // "page") or a stack of offsets (paging: ["offsets", 0]).

@@ -49,23 +49,15 @@ function p3PropDraw(opts = {}) {
   function edit() {
     const s = shapes[sel], box = q(".p3d-edit");
     if (!s) { box.innerHTML = `<div class="muted" style="font-size:var(--size-note);margin-top:8px">Add a shape above to start. Then move, resize and colour it here.</div>`; return; }
-    box.innerHTML = `<label class="p3-row">Part name<input type="text" class="p3d-part" maxlength="31" value="${esc(s.part || "")}" placeholder="e.g. lid, handle (optional)"></label>
+    box.innerHTML = `<label class="setting-row">Part name<input type="text" class="p3d-part" maxlength="31" value="${esc(s.part || "")}" placeholder="e.g. lid, handle (optional)"></label>
       <div class="muted" style="font-size:var(--size-small);margin:-2px 0 8px">A named part can be moved by a movement later. Shapes with the same name move together.</div>
-      ${s.part ? `<label class="p3-row">Turns around<select class="p3d-pivot">${optionList(P3D_PIVOTS, s.pivot || "")}</select></label>
+      ${s.part ? `<label class="setting-row">Turns around<select class="p3d-pivot">${optionList(P3D_PIVOTS, s.pivot || "")}</select></label>
       <div class="muted" style="font-size:var(--size-small);margin:-2px 0 8px">An edge works like a hinge. A door: left edge, then use “twist” in the movement. A lid: left or right edge, then “turn”.</div>` : ""}
-      ${P3D_FIELDS.map(([k, label, lo, hi]) => { const step = k[0] === "r" ? 5 : 0.01; return `<label class="p3-row">${label}<input type="range" data-k="${k}" min="${lo}" max="${hi}" step="${step}" value="${s[k]}"><input type="number" data-n="${k}" min="${lo}" max="${hi}" step="${step}" value="${s[k]}"></label>`; }).join("")}
-      <label class="p3-row">Colour<input type="color" data-k="color" value="${esc(s.color)}"></label>
-      <label class="p3-row">Finish<select data-k="finish">${optionList(Object.entries(P3D_FINISH), s.finish)}</select></label>
+      ${settingRows([...P3D_FIELDS.map(([key, label, min, max]) => ({ key, label, min, max, step: key[0] === "r" ? 5 : 0.01 })), { key: "color", label: "Colour", type: "color" }], s)}
+      <label class="setting-row">Finish<select data-k="finish">${optionList(Object.entries(P3D_FINISH), s.finish)}</select></label>
       ${engine.holes ? `<label class="check"><input type="checkbox" data-k="hole"${s.hole ? " checked" : ""}> Cut this shape out of the others (a hole, a window, a hollow)</label>` : ""}
       <div class="row" style="gap:6px;margin-top:6px"><button type="button" class="ghost small p3d-copy">⧉ Duplicate</button><button type="button" class="ghost small p3d-del">🗑 Remove this shape</button></div>`;
-    box.querySelectorAll("[data-k]").forEach((el) => el.oninput = el.onchange = () => {
-      const k = el.dataset.k;
-      s[k] = el.type === "checkbox" ? el.checked : el.type === "range" ? Number(el.value) : el.value;
-      const n = box.querySelector(`[data-n="${k}"]`); if (n) n.value = el.value;
-      if (k === "color" || k === "hole") list();
-      MODAL.dirty = true; schedule();
-    });
-    box.querySelectorAll("[data-n]").forEach((el) => el.onchange = () => { const r = box.querySelector(`[data-k="${el.dataset.n}"]`); r.value = el.value; el.value = r.value; s[el.dataset.n] = Number(r.value); MODAL.dirty = true; schedule(); });
+    wireSettingRows(box, s, (k) => { if (k === "color" || k === "hole") list(); MODAL.dirty = true; schedule(); });
     box.querySelector(".p3d-part").onchange = (e) => {   // a shape joining a part takes where that part turns
       s.part = p3dPartName(e.target.value);
       s.pivot = s.part ? shapes.find((x) => x !== s && x.part === s.part)?.pivot ?? s.pivot ?? "" : "";
