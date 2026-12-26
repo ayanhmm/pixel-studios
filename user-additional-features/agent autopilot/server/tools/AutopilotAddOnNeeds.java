@@ -27,14 +27,14 @@ final class AutopilotAddOnNeeds {
     /** Groups that work only through other add-ons: any one of these makes the group usable. */
     static final Map<String, List<String>> GROUPS = Map.of(
             "film", List.of("film-editor"), "watermarks", List.of("watermarks"), "characters3d", List.of("3d-characters"),
-            "props3d", List.of("prop-maker", "sculta-prop-maker", "movement-maker", "basic-world"), "look3d", List.of("3d-player"), "blocky", List.of("blocky-world"),
+            "props3d", List.of("prop-maker", "sculta-prop-maker", "movement-maker", "basic-world", "3d-scenes"), "look3d", List.of("3d-player"), "blocky", List.of("blocky-world"),
             "localmodels", List.of("locally-hosted-models"), "packs", List.of("studio-packs"));
 
     /** Names the owner knows the add-ons by. */
     static final Map<String, String> NAMES = Map.ofEntries(
             Map.entry("drawing-desk", "Drawing desk"), Map.entry("voice-studio", "Voice studio"), Map.entry("film-editor", "Film editor"),
             Map.entry("watermarks", "Watermarks"), Map.entry("3d-characters", "3D characters"), Map.entry("3d-player", "3D player"),
-            Map.entry("blocky-world", "Blocky world maker"), Map.entry("basic-world", "World maker"), Map.entry("cover-maker", "Cover maker"), Map.entry("studio-packs", "Studio packs"), Map.entry("prop-maker", "Prop maker"), Map.entry("sculta-prop-maker", "Sculta prop maker"), Map.entry("movement-maker", "Movement maker"),
+            Map.entry("blocky-world", "Blocky world maker"), Map.entry("basic-world", "World maker"), Map.entry("3d-scenes", "3D scene maker"), Map.entry("cover-maker", "Cover maker"), Map.entry("studio-packs", "Studio packs"), Map.entry("prop-maker", "Prop maker"), Map.entry("sculta-prop-maker", "Sculta prop maker"), Map.entry("movement-maker", "Movement maker"),
             Map.entry("locally-hosted-models", "Locally hosted models"), Map.entry("publishing", "Publishing"),
             Map.entry("openverse-pictures", "Openverse pictures"), Map.entry("openverse-sounds", "Openverse sounds"),
             Map.entry("wikimedia-commons-pictures", "Wikimedia Commons pictures"));

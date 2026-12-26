@@ -113,10 +113,17 @@
     await call("POST", `images/${im.id}`, { description: j.description, source: "Auto-pilot", ...(j.aliases ? { aliases: j.aliases } : {}), tags: [...new Set(["thumbnail", ...(j.tags || [])])].slice(0, 12) });
     return { made: [im.id], failed: [], image: im.id };
   }
+  /** (2026-12-26) A 3D scene from a plan in words, made by the 3D scene maker itself: it finds the ground and works out the cameras. */
+  async function makeSceneJob(j) {
+    const im = await maker("3d-scenes", "3D scene maker").make(j.spec, j.title, { tags: j.tags || [], about: j.description });
+    if (!im?.id) throw new Error("It couldn't be saved.");
+    await call("POST", `images/${im.id}`, { source: "Auto-pilot", ...(j.aliases ? { aliases: j.aliases } : {}) });
+    return { made: [im.id], failed: [], image: im.id };
+  }
   /** (2026-12-26) Cards of a studio pack, brought in by the Studio packs page's own import; agent instructions switched off. */
   const importPackJob = (j) => maker("studio-packs", "Studio packs").importPack(j.spec.pack, j.spec.picks, { instructionsOn: false });
   /** What a page can be asked to do besides building a video: a job's kind (server/tools/PageJobKind.java lists the same ones) → who does it. Each answers {made, failed, image?, video?, movement?}. */
-  const JOBS = { character3d: saveCharacterJob, prop3d: makePropJob, movement3d: makeMovementJob, world3d: makeArtJob, blockyprop: makeArtJob, blockyworld: makeArtJob, blockychar: makeArtJob, cover: makeCoverJob, pack: importPackJob };
+  const JOBS = { character3d: saveCharacterJob, prop3d: makePropJob, movement3d: makeMovementJob, world3d: makeArtJob, scene3d: makeSceneJob, blockyprop: makeArtJob, blockyworld: makeArtJob, blockychar: makeArtJob, cover: makeCoverJob, pack: importPackJob };
   async function runJob(j) {
     const path = `/chats/${encodeURIComponent(j.chat)}/jobs/${encodeURIComponent(j.id)}`;
     try { await api("POST", path, { state: "taken" }); } catch { return; }   // another page took it

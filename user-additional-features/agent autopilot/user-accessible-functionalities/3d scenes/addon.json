@@ -1,0 +1,6 @@
+{
+  "id": "autopilot-scenes3d",
+  "name": "Auto-pilot: 3D scenes",
+  "what": "Lets Auto-pilot make 3D scenes: your 3D characters in a town, walking, talking and waving, filmed with camera cuts, to play as a scene's background. Part of the agent autopilot add-on (its Permissions tab sets it to Allowed, Ask me or Never).",
+  "server": "pixelstudios.addons.autopilot.scenes3d.AutopilotScene3dTools"
+}

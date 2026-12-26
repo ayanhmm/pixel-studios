@@ -25,6 +25,7 @@ final class AutopilotCatalog {
         props(cid);
         blocky(cid);
         worldsCoversAndPacks(cid);
+        scenes3d(cid);
         scores(cid);
         noCover(cid);
         pictureDetails(cid);
@@ -116,6 +117,20 @@ final class AutopilotCatalog {
             ok(path, JsonValue.obj("state", "taken"));
             ok(path, JsonValue.obj("state", "failed", "report", JsonValue.obj("failed", JsonValue.arr("no page in the test"))));
         }
+    }
+
+    /** (2026-12-26) 3D scenes: the words a plan may use, what it can't have refused in a sentence, then a page job with the plan as it was given. */
+    static void scenes3d(String cid) {
+        String none = AutopilotChats.state().get("images").find(i -> !i.truthy("model")).str("id");
+        JsonValue place = JsonValue.obj("town", "market", "time", "golden"), shot = JsonValue.obj("secs", 2, "view", "front");
+        java.util.function.Function<JsonValue, JsonValue> scene = cast -> JsonValue.obj("name", "Market talk", "place", place, "cast", JsonValue.arr(cast), "shots", JsonValue.arr(shot),
+                "description", "Asha walks to the stall and talks.", "tags", JsonValue.arr("place", "market"));
+        AutopilotChats.local(AutopilotChats.use("load_tools", JsonValue.obj("groups", JsonValue.arr("props3d"))),
+                AutopilotChats.use("list_3d_scene_options", JsonValue.obj()),
+                AutopilotChats.use("make_3d_scene", scene.apply(JsonValue.obj("character", none, "name", "Asha"))), AutopilotChats.say("It needs a 3D character."));
+        JsonValue c = AutopilotChats.message(cid, "make a 3D scene in the market");
+        List<JsonValue> steps = Support.tail(c.get("log").filter(x -> List.of("list_3d_scene_options", "make_3d_scene").stream().anyMatch(t -> x.opt("tool").is(t))), 2);
+        check(JsonValue.of(steps.stream().map(x -> x.get("ok")).toList()).is(List.of(true, false)) && steps.get(0).str("detail").contains("village") && steps.get(1).str("detail").contains("3D character"), steps);
     }
 
     /** (2026-12-17, owner) With "Use accuracy scores when picking Catalog items" on, each hit says use, review or (left out) create. */

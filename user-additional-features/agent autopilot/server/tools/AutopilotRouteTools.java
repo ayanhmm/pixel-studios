@@ -30,7 +30,7 @@ public final class AutopilotRouteTools {
     /** The tools that add a new picture to Catalog → Images. */
     static final List<String> NEW_ITEM = List.of("draw_picture", "compose_from_shapes");
     /** …by a page job: 3D things (their tags must include 3d), and pictures drawn of a world or a cover. */
-    static final List<String> NEW_3D = List.of("save_3d_character", "make_3d_prop", "make_blocky_prop", "make_blocky_character"), NEW_VIEW = List.of("make_blocky_world", "make_3d_world", "make_cover");
+    static final List<String> NEW_3D = List.of("save_3d_character", "make_3d_prop", "make_blocky_prop", "make_blocky_character"), NEW_VIEW = List.of("make_blocky_world", "make_3d_world", "make_3d_scene", "make_cover");
     static final List<String> KINDS = List.of("character", "place", "thing");
 
     /**

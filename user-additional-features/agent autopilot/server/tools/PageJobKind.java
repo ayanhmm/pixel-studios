@@ -22,6 +22,7 @@ public record PageJobKind(String id, String doing, String noun, String saves) {
         new PageJobKind("prop3d", "Making the 3D prop", "The 3D prop", "picture"),
         new PageJobKind("movement3d", "Making the movement", "The movement", "movement"),
         new PageJobKind("world3d", "Making the 3D world", "The 3D world", "picture"),
+        new PageJobKind("scene3d", "Making the 3D scene", "The 3D scene", "picture"),
         new PageJobKind("blockyprop", "Making the blocky prop", "The blocky prop", "picture"),
         new PageJobKind("blockyworld", "Making the blocky world", "The blocky world", "picture"),
         new PageJobKind("blockychar", "Making the blocky character", "The blocky character", "picture"),
