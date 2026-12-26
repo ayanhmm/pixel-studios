@@ -63,7 +63,9 @@ export default async function (check) {
   await check("Workshop: Back returns to the tab open before, and a new idea's window stays when a picture redraws its page", async () => {
     const bad = [], m = document.querySelector("#modal"), until = async (ok) => { for (let i = 0; i < 60 && !ok(); i++) await wait(100); return ok(); };
     try {
-      await openWorkshopTool("music-beds"); await openWorkshopTool("drawing-desk", "SVG code"); await openWorkshopTool("drawing-desk", "Movements");
+      await openWorkshopTool("music-beds"); await openWorkshopTool("drawing-desk", "SVG code");
+      if (!await until(() => location.pathname === "/workshop/drawing-desk/svg-code" && m.open)) bad.push("SVG code didn't open: " + location.pathname);   // (2026-12-26) a tab left before its window opened is not one Back returns to
+      await openWorkshopTool("drawing-desk", "Movements"); await until(() => location.pathname === "/workshop/drawing-desk/movements" && m.open);
       if (location.pathname !== "/workshop/drawing-desk/movements") bad.push("at " + location.pathname);
       history.back();
       if (!await until(() => location.pathname === "/workshop/drawing-desk/svg-code" && WS.tab === "SVG code" && m.open)) bad.push("Back: " + location.pathname + " " + WS.tab);

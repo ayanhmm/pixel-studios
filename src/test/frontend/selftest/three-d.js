@@ -41,7 +41,7 @@ export default async function (check) {
     const titles = () => [...body().querySelectorAll("[data-m3d] b")].map((b) => b.textContent).join("|");
     const pick = (k) => body().querySelector(`[data-m3d="${k}"]`).click();
     model3dDialog();
-    if (titles() !== "Build from skeleton|Draw from scratch|Make a 3D movement") return titles();
+    if (titles() !== "Build from skeleton" + (installed("basic-world") || installed("blocky-world") ? "|Build a 3D world" : "") + "|Draw from scratch|Make a 3D movement") return titles();
     pick("skeleton"); if (titles() !== "Build a prop|Build a character") return titles();
     pick("prop"); if (titles() !== "Sculta|Pixel Studios 3D props maker" + (installed("blocky-world") ? "|Blocky props" : "")) return titles();
     body().querySelector(".m3d-back").click(); pick("character"); if (titles() !== "Pixel Studios 3D character maker" + (installed("blocky-characters") ? "|Blocky character maker" : "")) return titles();

@@ -21,6 +21,17 @@ import static testsupport.helpers.Check.eq;
 final class IdeasTests {
     private IdeasTests() {}
 
+    /** (2026-12-26) an idea has tags: from text with commas, kept when something else changes, changed, taken off. */
+    private static void ideaTags() {
+        JsonValue idea = ok("/api/ideas", JsonValue.obj("title", "Lamps", "tags", "festival, lamps"));
+        String at = "/api/ideas/" + idea.str("id");
+        check(idea.get("tags").is(JsonValue.arr("festival", "lamps")), idea);
+        check(ok(at, JsonValue.obj("title", "Many lamps")).get("tags").is(JsonValue.arr("festival", "lamps")));
+        check(ok(at, JsonValue.obj("tags", "diwali")).get("tags").is(JsonValue.arr("diwali")));
+        check(!ok(at, JsonValue.obj("tags", "")).toString().contains("diwali"));
+        Api.delete(at);
+    }
+
     static void ideas(TestContext ctx) {
         Path tmp = ctx.tmp();
         Path photo = PicturesTests.makeImage(tmp.resolve("mood.jpg"), 2400, 1600);
@@ -30,6 +41,7 @@ final class IdeasTests {
         check(a.str("id").matches("i-[0-9a-f]{16}") && a.get("pinned").isFalse() && a.get("images").is(JsonValue.arr())
                 && Files.exists(ctx.data.resolve("work/ideas/" + a.str("id") + ".json")));
         formattedNotes();
+        ideaTags();
         // an idea that starts as pictures only
         JsonValue b = ok("/api/ideas", JsonValue.obj("expect_pictures", true, "project_id", "cinematic-nature"));
         String bid = b.str("id"), images = "/api/ideas/" + bid + "/images";

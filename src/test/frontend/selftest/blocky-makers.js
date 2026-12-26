@@ -13,32 +13,38 @@ export default async function (check) {
     return !off.length || off.slice(0, 4).join("\n");
   });
 
-  await check("the blocky catalog lists the same lands, water, buildings, times, weathers, cameras, shapes, sizes and scattered things as the page", () => {
-    const page = { biome: BW_BIOMES, water: BW_WATERS, centre: BW_CENTRES, time: BW_TIMES, weather: BW_WEATHER, view: BW_VIEWS, shape: BW_SHAPES, size: BW_SIZES, scatter: BW_SCATTER };
-    const off = Object.keys(page).filter((k) => { const names = Object.fromEntries(Object.entries(page[k]).map(([id, v]) => [id, bwLabel(v)])); return show(names) !== show(catalog.world[k]); });
-    return !off.length && show(catalog.world.scatterLevels) === show(BW_LEVELS) || off.join();
+  await check("each kind of 3D world's catalog lists the same lands, water, buildings, times, weathers, cameras, shapes, sizes, scattered things and flights as the page", async () => {
+    const names = (o) => show(Object.fromEntries(Object.entries(o).map(([id, v]) => [id, wdLabel(v)]))), off = [];
+    for (const [id, file] of [["blocky-world", "blocky-catalog"], ["basic-world", "world-catalog"]]) {
+      const K = WD_KITS[id]; if (!K) continue;   // (that maker isn't here)
+      const c = await fetch(`/addons/${id}/catalog/${file}.json`).then((r) => r.json());
+      const page = { biome: K.biomes, water: K.waters, centre: K.centres, time: WD_TIMES, weather: WD_WEATHER, view: WD_VIEWS, shape: WD_SHAPES, size: K.sizes, scatter: K.scatter };
+      off.push(...Object.keys(page).filter((k) => names(page[k]) !== show(c.world[k])).map((k) => `${id}: ${k}`));
+      if (show(c.world.scatterLevels) !== show(WD_LEVELS) || show(c.flights) !== show(WD_FLIGHTS)) off.push(`${id}: levels or flights`);
+    }
+    return !off.length || off.join();
   });
 
   await check("the blocky catalog lists the same camera flights, character kinds, looks, colours and body places as the page", () => {
-    if (typeof BW_FLIGHTS === "undefined" || typeof bkSpots === "undefined") return true;   // (the character maker isn't here)
+    if (typeof WD_FLIGHTS === "undefined" || typeof bkSpots === "undefined") return true;   // (the character maker isn't here)
     const types = Object.fromEntries(BK_TYPES.map(([t, n]) => [t, { name: n, looks: bkLooksOf(t).map((l) => [l.id, l.name]), colours: BK_FIELDS[t].map(([k, n2]) => [k, n2]), spots: bkSpots({ type: t, slim: false }).map((s) => [s.id, s.label, !!s.over]) }]));
     const file = Object.fromEntries(Object.entries(catalog.characters.types).map(([t, v]) => [t, { name: v.name, looks: v.looks.map((l) => [l.id, l.name]), colours: v.colours.map((c) => [c.key, c.label]), spots: v.spots.map((s) => [s.id, s.label, s.over]) }]));
     const off = [];
-    if (show(catalog.flights) !== show(BW_FLIGHTS)) off.push("flights");
+    if (show(catalog.flights) !== show(WD_FLIGHTS)) off.push("flights");
     for (const t of new Set([...Object.keys(types), ...Object.keys(file)])) if (show(types[t]) !== show(file[t])) off.push(t);
     if (show(catalog.characters.hairStyles) !== show(["short", "long", "none"]) || catalog.characters.pictureMax !== BK_DECAL_MAX) off.push("hair or picture limit");
     return !off.length || off.join();
   });
 
   await check("a blocky world picture's description carries a recipe that opens it again as a 3D place", async () => {
-    const spec = { biome: "desert", centre: "pyramid", time: "dawn", weather: "fog", seed: 77, name: "Recipe check", scatter: { rocks: 2 } }, back = await bwRecipeOf({ id: "none", description: bwDescribe(spec, "A check.") });
+    const spec = { biome: "desert", centre: "pyramid", time: "dawn", weather: "fog", seed: 77, name: "Recipe check", scatter: { rocks: 2 } }, back = await wdRecipeOf({ id: "none", description: wdDescribe(spec, "A check.") });
     return (back && back.biome === "desert" && back.centre === "pyramid" && back.seed === 77 && back.weather === "fog" && back.scatter.rocks === 2 && back.name === "Recipe check") || show(back);
   });
 
   await check("a camera flight keeps above the ground and inside the land, from its first moment to its last", () => {
-    const w = bwGenerate(bwModern({ seed: 5, biome: "forest", centre: "village", size: 40 })), bad = [];
-    for (const f of Object.keys(BW_FLIGHTS)) for (let i = 0; i <= 10; i++) {
-      const c = bwFlightCam(w, f, i / 10);
+    const w = bwGenerate(wdModern({ seed: 5, biome: "forest", centre: "village", size: 40 })), bad = [];
+    for (const f of Object.keys(WD_FLIGHTS)) for (let i = 0; i <= 10; i++) {
+      const c = wdFlightCam(w, f, i / 10);
       if (![...c.pos, ...c.look].every(Number.isFinite) || c.pos[0] < 0 || c.pos[0] > w.size + 1 || !(c.fov > 20 && c.fov < 100)) bad.push(`${f} ${i}`);
     }
     return !bad.length || bad.slice(0, 4).join();
@@ -69,7 +75,7 @@ export default async function (check) {
       n++;
       if (it.kind === "blockyworld") {
         lands++; const w = it.data?.world || {};
-        for (const [k, t] of [["biome", BW_BIOMES], ["water", BW_WATERS], ["centre", BW_CENTRES], ["time", BW_TIMES], ["weather", BW_WEATHER], ["view", BW_VIEWS], ["shape", BW_SHAPES]]) if (w[k] !== undefined && !t[w[k]]) bad.push(`${p.id}: ${it.title}: ${k} ${w[k]}`);
+        for (const [k, t] of [["biome", BW_BIOMES], ["water", BW_WATERS], ["centre", BW_CENTRES], ["time", WD_TIMES], ["weather", WD_WEATHER], ["view", WD_VIEWS], ["shape", WD_SHAPES]]) if (w[k] !== undefined && !t[w[k]]) bad.push(`${p.id}: ${it.title}: ${k} ${w[k]}`);
         for (const k of Object.keys(w.scatter || {})) if (!BW_SCATTER[k]) bad.push(`${p.id}: ${it.title}: scatter ${k}`);
         continue;
       }

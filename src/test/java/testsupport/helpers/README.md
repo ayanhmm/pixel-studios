@@ -12,6 +12,7 @@ What many test groups share.
 - `TestEnvironment`: ports and paths. `Fixtures`: files fed to the studio.
 - `FileModes`: whether only the owner may open a file, on a Mac, Linux or Windows.
 - `Media`: test videos and pictures. `Programs`: running other programs. `Text`: files and patterns.
+- `ChromePage`: opens a page in headless Chrome on the ordinary clock and reads what it wrote.
 - `Steps`: steps several of the review-fix groups use.
 - `TempDirs`: temporary folders.
 
