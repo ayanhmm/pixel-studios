@@ -1,14 +1,13 @@
 // ---- the polish tabs
-// (2026-12-24, owner) the studio's top-level sections: Recording (the recorder, its words, the takes and clips), Clean, Voice, Sound effects
+// (2026-12-24, owner) the studio's sections, a side menu of symbols like the templates editor's (2026-12-26, owner): Recording (the recorder, its words, the takes and clips), Clean, Voice, Sound effects
 // and Finish; its name and tags are the section at the bottom (2026-12-26, owner). Clean to Finish are the polish tabs; VS.page says which of Recording / polish shows.
 function vsPages(root) {
   const bar = $(".vs-pagebar", root);
   if (!bar) return;
   const st = VS.st, page = VS.page || "rec", cur = page === "polish" ? VS.tab : page;
-  // (2026-12-26, owner) the same tab strip as the drawing desk's window (tabBar, imp-tabs dc-tabs): one place draws them
-  bar.innerHTML = tabBar([["rec", `Recording${st.pieces.length ? ` · ${st.pieces.length}` : ""}`, 'data-vpage="rec"'], ["clean", "Clean", 'data-vst="clean"'], ["voice", "Voice", 'data-vst="voice"'],
-    ["sfx", `Sound effects${st.sfx.length ? ` · ${st.sfx.length}` : ""}`, 'data-vst="sfx"'], ["finish", "Finish", 'data-vst="finish"']], cur,
-    { attr: "vtab", cls: "imp-tabs dc-tabs", label: "The voice studio's sections" });
+  bar.outerHTML = tabBar([["rec", sideTab("mic", "Recording", st.pieces.length), 'data-vpage="rec"'], ["clean", sideTab("effects", "Clean"), 'data-vst="clean"'], ["voice", sideTab("person", "Voice"), 'data-vst="voice"'],
+    ["sfx", sideTab("sound", "Sound effects", st.sfx.length), 'data-vst="sfx"'], ["finish", sideTab("aspects", "Finish"), 'data-vst="finish"']], cur,
+    { attr: "vtab", cls: "mk-side vs-pagebar", label: "The voice studio's sections", navAttrs: 'data-head="Studio"' });
   $$(".vs-page", root).forEach((p) => { p.hidden = p.dataset.page !== page; });
   if (page === "rec" && root.dataset.vsShown !== "rec") vsTakes(root);   // its waves are drawn at their width once they show
   root.dataset.vsShown = page;

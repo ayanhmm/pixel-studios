@@ -11,10 +11,6 @@
 .pp-menu .size-grp .pp-item { padding-left: 22px; }
 
 /* Script inbox grouped by project */
-.ib-group { margin-top: 12px; }
-.ib-group > summary { cursor: pointer; display: flex; align-items: center; gap: 8px; font-weight: 600; padding: 10px 14px;
-  background: var(--panel); border: 1px solid var(--line); border-radius: var(--round-box); }
-.ib-group > .card { margin-left: 14px; }
 
 /* Clip names */
 .c-name { cursor: text; }
@@ -27,9 +23,6 @@
 .b-add { width: auto; max-width: 240px; }
 
 .wm-move { width: auto; max-width: 150px; }
-.wm-folder > summary { cursor: pointer; display: flex; align-items: center; gap: 6px; padding: 8px 4px; font-weight: 600; }
-.wm-folder > summary:hover .folder-acts, .wm-folder > summary:focus-within .folder-acts { display: inline-flex; }
-.wm-folder > .folder-empty { margin-left: 18px; }
 .we-tabs { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0; }
 .we-tab.on, .m-tab.on, .bk-tab.on { border-color: var(--accent); font-weight: 600; }
 .we-tab.own::after, .m-tab.own::after { content: "•"; color: var(--accent); margin-left: 3px; }

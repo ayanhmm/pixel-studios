@@ -18,7 +18,7 @@ async function equaliserDialog(opts = {}) {
     <div class="sd-keep"><div class="sd-card"><h3 class="sd-h">Save the new sound</h3><div class="sd-line"><input class="eq-name" maxlength="80" aria-label="The new sound's name" placeholder="Its name"><input class="eq-tags" maxlength="200" aria-label="Tags" placeholder="Tags, e.g. narration, clean"></div>
         <button type="button" class="eq-keep-audio" data-save data-tip="The whole sound through this equaliser, as a new one in the library's Audios. The one you started from stays">💾 Save to library</button></div>
       <div class="sd-card eq-mine"></div></div>`, () => true, { cls: "wide xwide" });
-  const root = $("#modal-body"), q = (s) => root.querySelector(s); sdEnter(root);
+  const root = $("#modal-body"), q = (s) => root.querySelector(s), named = suggestName(q(".eq-name")); sdEnter(root);
   const play = sdPlayer(root, () => { live(); }), au = play.au;
   const ed = eqEditor(q(".eq-host"), cur === "custom" ? opts.start : eqOf(cur), () => { cur = "custom"; MODAL.dirty = true; chips(); if (!au.paused) live(); });
   const live = () => ed.listen(au, eqLive(au, ed.st, bypass));
@@ -26,8 +26,8 @@ async function equaliserDialog(opts = {}) {
   const chips = () => {   // which card is picked, and the words that follow from it
     $$(".eq-chip", root).forEach((b) => { const on = b.dataset.e === cur; b.classList.toggle("on", on); b.classList.toggle("was", cur === "custom" && b.dataset.e === from); b.setAttribute("aria-pressed", String(on)); });
     q(".eq-about").textContent = cur !== "custom" ? eqOf(cur)?.about || "One of yours." : eqOf(from) ? `Your own settings, started from ${eqOf(from).name}. Press it again to go back to it.` : "Your own settings.";
-    const aud = audioOf(q(".eq-aud").value), nm = q(".eq-name");
-    if (aud && (!nm.value || nm.dataset.auto === "1")) { nm.value = `${short(aud.name, 60)} (${cur === "custom" ? "equalised" : eqName(cur).toLowerCase()})`; nm.dataset.auto = "1"; }
+    const aud = audioOf(q(".eq-aud").value);
+    if (aud) named(`${short(aud.name, 60)} (${cur === "custom" ? "equalised" : eqName(cur).toLowerCase()})`);
     q(".eq-keep-audio").disabled = !aud;
   };
   const cards = () => {   // the ready-made cards and what can be kept: drawn when the list or the card picked changes
@@ -40,7 +40,6 @@ async function equaliserDialog(opts = {}) {
   q(".eq-chips").onclick = (e) => { const b = e.target.closest(".eq-chip"); if (!b) return; cur = from = b.dataset.e; ed.set(eqOf(cur)); MODAL.dirty = false; cards(); if (!au.paused) live(); };
   q(".eq-aud").onchange = load;
   q(".eq-ab").onclick = (e) => { const b = e.target.closest("[data-by]"); if (!b) return; bypass = b.dataset.by === "1"; $$("[data-by]", root).forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", String(x === b)); }); if (!au.paused) live(); };
-  q(".eq-name").oninput = (e) => { e.target.dataset.auto = "0"; };
   q(".eq-mine").onclick = async (e) => {
     const t = e.target.closest("button"), m = mine(), name = q(".eq-mname").value.trim(), now = { bands: ed.st.bands, gain: ed.st.gain }; if (!t) return;
     let d = null;

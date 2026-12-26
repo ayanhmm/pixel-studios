@@ -1,7 +1,7 @@
 /* ===== Each kind of collapsible has its own look (2026-11-27) =====
    1 page sections (.card.fold)          : cards with an accent chevron (as before)
    2 settings groups (.ep-sec .pd-sec)    : a panel with a tinted header and a blue stripe, "⚙"-like
-   3 folders (.side-folder .wm-folder .ib-group, menu groups): folder tabs with 📁, no chevron
+   3 folders (.side-folder, menu groups): folder tabs with 📁, no chevron
    4 small "more" disclosures (.clip-prompt .d-box .clip-idea): muted links with ＋ / −
    5 guide sections (.doc-sec)            : chapters with a numbered left rule */
 .ep-sec, .pd-sec { border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: var(--round-box); margin-top: 10px; padding: 0;
@@ -13,12 +13,7 @@
 .pd-sec[open] { padding-bottom: 10px; }
 .ep-sec > summary::before, .pd-sec > summary::before { border-color: var(--accent) !important; }
 
-.wm-folder > summary::before, .ib-group > summary::before, .size-grp > summary::before { content: none !important; display: none !important; }
-.wm-folder, .ib-group { border-radius: var(--round-box); margin-top: 8px; }
-.wm-folder > summary, .ib-group > summary { background: color-mix(in srgb, var(--warn) 10%, var(--panel)); border: 1px solid color-mix(in srgb, var(--warn) 30%, var(--line));
-  border-radius: var(--round-small) var(--round-box) var(--round-box) var(--round-box); padding: 8px 12px; position: relative; }
-.wm-folder[open] > summary, .ib-group[open] > summary { border-radius: var(--round-small) var(--round-box) 0 0; }
-.wm-folder[open], .ib-group[open] { background: color-mix(in srgb, var(--warn) 4%, transparent); border-radius: var(--round-box); padding-bottom: 6px; }
+.size-grp > summary::before { content: none !important; display: none !important; }
 .size-grp > summary::after { content: "▾"; margin-left: 6px; color: var(--muted); font-size: var(--size-tiny); }
 .size-grp[open] > summary::after { content: "▴"; }
 

@@ -52,15 +52,13 @@ function aiScriptsPage() {
   if (inbox.list === null) loadInbox();
   const list = inbox.list;
   const ctl = list ? cardControls("inbox", INBOX_SORTS, INBOX_FILTERS, list, (x) => [x.title, x.name, x.script, x.by, x.notes, ...(x.prompts || []).map((p) => typeof p === "string" ? p : [p.visual, p.narration, p.on_screen_text].join(" "))].join(" ")) : null;
+  const shelf = ctl && sideFolders({ key: "inbox", page: "inbox", label: "Projects", all: { name: "All scripts", icon: "robot", lead: "Handed in by your AI agents. Read one, change what you like, then make it a video." }, ...projectFoldersOf(ctl.list, (x) => x.ok ? inboxValue(x, "project") : "", "No project chosen", "script"), items: ctl.list, card: scriptCard });
   $("#main").innerHTML = `
-    <div class="card">
-      <div class="row between"><div class="row" style="gap:6px"><h2>📥 AI Scripts</h2>${help("AI agents (Claude Code and others) write video scripts here. Open one, change what you like, pick a project, then make it a video. Nothing is created until you press a Create button. Files live in user-data/work/agent-scripts/.")}</div>
-        <span class="row" style="gap:8px"><span class="muted">${list ? `${list.length} to review` : "Loading…"}</span>
-          <button type="button" class="ghost small" id="ib-refresh" data-tip="Look for scripts your agent has handed in">⟳ Refresh</button>
-          <button type="button" class="icon-only" id="ib-ask" data-tip="Ask an AI agent for scripts" aria-label="Ask an AI agent for scripts">＋</button></span></div>
-    </div>
-    ${list === null ? `<div class="empty">Loading…</div>` : list.length ? ctl.html + (ctl.list.length ? inboxGroups(ctl.list, ctl.searching) : emptyBox())
-      : `<div class="empty">No AI scripts waiting. Press <b>＋</b> to ask an agent for some.</div>`}`;
+    <div class="card">${pageHead("AI Scripts", help("AI agents (Claude Code and others) write video scripts here. Open one, change what you like, pick a project, then make it a video. Nothing is created until you press a Create button. Files live in user-data/work/agent-scripts/."), `<span class="row" style="gap:8px"><button type="button" class="ghost small" id="ib-refresh" data-tip="Look for scripts your agent has handed in">⟳ Refresh</button>${addButton({ id: "ib-ask", tip: "Ask an AI agent for scripts" })}</span>`)}</div>
+    ${list === null ? `<div class="empty">Loading…</div>` : list.length ? ctl.html + shelf.html
+      : sfEmpty({ icon: "robot", title: "No scripts waiting", text: "Ask an AI agent for some: pick a project and how many, and copy the message to it. Press Refresh when it is done.", button: ["ib-first", "Ask for scripts"] })}`;
+  shelf?.wire(aiScriptsPage);
+  $(".ib-first")?.addEventListener("click", askAgentDialog);
   pageTabs();
   ctl?.wire(aiScriptsPage);
   $("#ib-ask").onclick = askAgentDialog;
@@ -174,21 +172,13 @@ function openInboxScript(name) {
   };
 }
 
-// The scripts grouped by the project they're for (in the left menu's order), each group a dropdown; scripts without a
-// project (or naming one that isn't here) come last.
-function inboxGroups(list, open = false) {
-  const pidOf = (x) => { const v = x.ok ? inboxValue(x, "project") : ""; return projectOf(v) ? v : ""; };
-  const groups = [...S.projects.map((p) => [p, list.filter((x) => pidOf(x) === p.id)]), [null, list.filter((x) => !pidOf(x))]].filter(([, xs]) => xs.length);
-  return groups.map(([p, xs]) => `<details class="ib-group" id="ibg-${esc(p ? p.id : "none")}" ${open ? "open" : ""}><summary>${p ? avatar(p, 20) : "📄"} ${esc(p ? p.name : "No project chosen")}<span class="ep-hint">${xs.length} script${xs.length === 1 ? "" : "s"}</span></summary>
-    <div class="card-grid script-grid">${xs.map(scriptCard).join("")}</div></details>`).join("");
-}
 // A script in the inbox as a small card; click it to open it.
 function scriptCard(x) {
   const n = x.ok ? inboxValue(x, "prompts").length : 0, edited = !!inboxDraft[x.name];
   return `<button type="button" class="scard ${x.ok ? "" : "bad"}" data-script-card="${esc(x.name)}">
     <span class="scard-title">${esc(x.ok ? inboxValue(x, "title") || "Untitled script" : x.name)}</span>
     <span class="scard-text">${esc(x.ok ? short(inboxValue(x, "script"), 150) : x.error)}</span>
-    <span class="scard-sub">${x.ok ? `${n} scene${n === 1 ? "" : "s"}${inboxValue(x, "prompts").some((sc) => sc.narration) ? " · 🎙 narration" : ""}` : "can't be read"}${x.notes ? " · 🗒 notes" : ""}${edited ? " · ✎ changed" : ""}</span>
+    <span class="scard-sub">${x.ok ? `${n} scene${n === 1 ? "" : "s"}${inboxValue(x, "prompts").some((sc) => sc.narration) ? " · narration" : ""}` : "can't be read"}${x.notes ? " · agent's notes" : ""}${edited ? " · changed" : ""}</span>
     <span class="scard-sub muted">${x.by ? `by ${esc(x.by)} · ` : ""}${esc(fmtDate(x.modified))}</span></button>`;
 }
 function inboxCard(x) {

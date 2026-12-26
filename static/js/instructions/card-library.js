@@ -7,37 +7,37 @@
 // picks one per header). The page, the samples pop-up, the folder-name pop-up and the card pop-up are shared; LIBS says
 // what differs.
 const UI_GROUPS = ["Language & voice", "Tools & models", "Pictures & media", "Scripts & style", "Projects & videos", "Posting & safety", "Other"];
-const UI_GROUP_ICON = { "Language & voice": "🗣", "Tools & models": "🧰", "Pictures & media": "🖼", "Scripts & style": "✍️", "Projects & videos": "🎬", "Posting & safety": "🛡", Other: "📌" };
-const UI_COLOR = { "Language & voice": "#6aa8ff", "Tools & models": "#4fbf7a", "Pictures & media": "#e0a33a", "Scripts & style": "#d6609a", "Projects & videos": "#9b7ae0", "Posting & safety": "#e5604f", Other: "#8a93a3" };
+// each folder's line icon and colour (js/ui/side-folders.js): a folder of your own gets the plain folder
+const UI_LOOK = { "Language & voice": ["mic", "#6aa8ff"], "Tools & models": ["chip", "#4fbf7a"], "Pictures & media": ["photo", "#e0a33a"], "Scripts & style": ["script", "#d6609a"], "Projects & videos": ["clip", "#9b7ae0"], "Posting & safety": ["shield", "#e5604f"] };
 const uiTopics = () => S.instruction_topics || UI_GROUPS;   // the built-in topics, then your own
-const UI_OPEN = new Set();   // topics opened this visit (each starts closed)
-const ST_ICON = { "Visual style": "🎨", "Character design": "🧑‍🎨", "Colour & light": "💡", "Places & backgrounds": "🏞", "Camera & framing": "🎥", "Animation & motion": "🌀",
-  "Narration & tone": "🗣", "Story & script": "📖", "Music & sound": "🎵", "Pacing & editing": "✂️", "Text & captions": "🔤", "Thumbnails & covers": "🖼" };
-const ST_BUILTIN = Object.keys(ST_ICON);
-const ST_OPEN = new Set();
+const ST_LOOK = { "Visual style": ["palette", "#d6609a"], "Character design": ["person", "#e0a33a"], "Colour & light": ["sun", "#e0a33a"], "Places & backgrounds": ["land", "#4fbf7a"], "Camera & framing": ["clip", "#6aa8ff"], "Animation & motion": ["movement", "#9b7ae0"],
+  "Narration & tone": ["mic", "#6aa8ff"], "Story & script": ["script", "#d6609a"], "Music & sound": ["music", "#4fbf7a"], "Pacing & editing": ["scissors", "#e5604f"], "Text & captions": ["captions", "#9b7ae0"], "Thumbnails & covers": ["thumbnail", "#e5604f"] };
+const ST_BUILTIN = Object.keys(ST_LOOK);
 const stHeaders = () => S.style_headers || ST_BUILTIN;
 // Guides (2026-12-01): how-to knowledge for every project, read by agents when a task needs it (not always-on rules,
 // not a style a project picks one of)
 const GD_GROUPS = ["Characters & rigs", "Animals & things", "Places & scenes", "Movement & timing", "Other"];
-const GD_ICON = { "Characters & rigs": "🦴", "Animals & things": "🐦", "Places & scenes": "🏞", "Movement & timing": "🌀", Other: "📁" };
-const GD_OPEN = new Set();
+const GD_LOOK = { "Characters & rigs": ["person", "#e0a33a"], "Animals & things": ["cube", "#4fbf7a"], "Places & scenes": ["land", "#6aa8ff"], "Movement & timing": ["movement", "#9b7ae0"] };
 const gdTopics = () => S.guide_topics || GD_GROUPS;
 const stUsers = (x) => (S.projects || []).filter((p) => Object.values(p.styles || {}).includes(x.id));
 const BY_DATE = { newest: ["Newest first", (a, b) => (b.created || "").localeCompare(a.created || "")], changed: ["Recently changed", (a, b) => (b.updated || "").localeCompare(a.updated || "")] };
+const lookOf = (looks, g) => looks[g] || ["folder", "#8a93a3"];
+/** The picture of a Creation style header (a project's Prompts tab shows it too). */
+const stylePic = (h) => folderPic(...lookOf(ST_LOOK, h), 16);
 const LIBS = {
   instructions: {
-    api: "instructions", key: "group", folder: "topic", Folder: "Topic", noun: "instruction", Noun: "Instruction", title: "🧭 Global Instructions", tab: "",
-    groups: uiTopics, builtin: UI_GROUPS, open: UI_OPEN, icon: (g) => UI_GROUP_ICON[g] || "📁",
+    api: "instructions", key: "group", folder: "topic", Folder: "Topic", noun: "instruction", Noun: "Instruction", title: "Global Instructions", pic: "compass", tab: "",
+    groups: uiTopics, builtin: UI_GROUPS, look: (g) => lookOf(UI_LOOK, g),
     items: () => (S.instructions || []).filter((x) => !x.project), textMax: 0, rows: 6, searchKey: "instructions",
     sorts: { group: ["By topic", () => 0], ...BY_DATE }, filters: { all: ["All", () => true], on: ["On", (x) => x.enabled], off: ["Off", (x) => !x.enabled] }, filterLabel: "Status",
     builtinAdd: false, showEmptyBuiltin: false,   // a built-in topic: no ＋ on it, and hidden while empty
     help: "Your own instructions for AI agents (Claude and others) connected to the studio: how you like scripts written, projects set up and videos made. Turn a card on to make agents follow it, off to set it aside. Agents read the ones that are on from user-data/work/user-instructions.md, before the agents guide's defaults (agents/main.md) (never above its safety rules).",
-    intro: (all) => `User's custom agent instructions: extra rules of your own, so an agent makes scripts and projects the way you like them. ${all.length ? "" : "Press Create to write the first one, or add a Studio pack that has some (Workshop → Studio packs)."}`,
+    lead: "Rules every AI agent follows when it writes scripts or makes videos for you. Switch one off to set it aside.",
     count: (all) => `${all.filter((x) => x.enabled).length} of ${all.length} on`, guide: () => guideLink("help-agents", "How agents use them"),
-    empty: `<div class="empty">No instructions yet. Press <b>Create</b> to write one, for example “Write narration in Hinglish”.</div>`,
+    empty: ["No instructions yet", "Write the first one, for example “Write narration in Hinglish”, or add a Studio pack that has some (Workshop → Studio packs).", "Write an instruction"],
     folderHelp: "Topics group your instructions, like folders, for example “Mythology videos” or “Thumbnails”.",
     hint: (xs) => xs.length ? `${xs.filter((x) => x.enabled).length} of ${xs.length} on` : "empty",
-    card: (x) => ({ border: UI_COLOR[x.group] || "var(--accent)", on: !!x.enabled, sub: `${x.enabled ? "✅ on" : "⏸ off"} · ${x.by && x.by !== "you" ? `suggested by ${esc(x.by)} · ` : ""}${esc(fmtDate(x.updated || x.created))}` }),
+    card: (x) => ({ on: !!x.enabled, sub: `${x.enabled ? "On" : "Off"} · ${x.by && x.by !== "you" ? `suggested by ${esc(x.by)} · ` : ""}${esc(fmtDate(x.updated || x.created))}` }),
     dupBody: (x) => ({ title: x.title + " (copy)", text: x.text, group: x.group, enabled: false }),
     delText: (x) => `Delete “${x.title}”? It moves to Recently deleted (⚙ ▾), where you can restore it.`,
     sample: (x) => ({ title: x.title, text: x.text, group: x.group, enabled: true, by: "sample" }), samplesTitle: "Sample instructions",
@@ -47,18 +47,18 @@ const LIBS = {
     titlePh: "e.g. Hinglish narration by default", textLabel: "Instruction", textPh: "e.g. Write narration in Hinglish unless the project says otherwise: Hindi words in Devanagari, English words in English letters.",
   },
   guides: {
-    api: "guides", key: "group", folder: "topic", Folder: "Topic", noun: "guide", Noun: "Guide", title: "📘 Guides", tab: "guides",
-    groups: gdTopics, builtin: GD_GROUPS, open: GD_OPEN, icon: (g) => GD_ICON[g] || "📁",
+    api: "guides", key: "group", folder: "topic", Folder: "Topic", noun: "guide", Noun: "Guide", title: "Guides", pic: "script", tab: "guides",
+    groups: gdTopics, builtin: GD_GROUPS, look: (g) => lookOf(GD_LOOK, g),
     items: () => S.guides || [], textMax: 0, rows: 14, searchKey: "guides", when: true, noSamples: true,
     sorts: { group: ["By topic", () => 0], ...BY_DATE, title: ["Title A–Z", (a, b) => (a.title || "").localeCompare(b.title || "")] }, filters: { all: ["All", () => true] },
     builtinAdd: true, showEmptyBuiltin: false,
     help: "How-to knowledge for every project: how to draw and rig a jointed character, an animal's moving parts, a kind of scene… Not rules that always apply (Global Instructions) and not a taste a project picks one of (Creation style): every project's agents see the list, with when to read each, and read a guide's full text when a task needs it (user-data/work/guides.md). Agents also improve a guide themselves when they find it wrong, out of date or missing something that would have helped, and say what they changed in their reply; each card shows when it last changed.",
-    intro: (all) => `Guides every project's agents can use: each says when to read it, and agents open the full text only when a task needs it. Agents keep them up to date too: when one turns out wrong or missing something, they improve it and say what they changed. ${all.length ? "" : "Press Create to write the first one."}`,
+    lead: "How-to knowledge. An agent opens a guide only when a task needs it, and improves it when it finds something missing.",
     count: (all) => `${all.length} guide${all.length === 1 ? "" : "s"}`, guide: () => "",
-    empty: `<div class="empty">No guides yet. Press <b>Create</b> to write one, for example “How to draw a jointed character”.</div>`,
+    empty: ["No guides yet", "Write the first one, for example “How to draw a jointed character”.", "Write a guide"],
     folderHelp: "Topics group your guides, like folders, for example “Characters & rigs” or “Animals & things”.",
     hint: (xs) => xs.length ? `${xs.length} guide${xs.length === 1 ? "" : "s"}` : "empty",
-    card: (x) => ({ sub: `${x.when ? `📖 read it when ${esc(short(x.when.replace(/^read it when\s*/i, ""), 90))} · ` : ""}${x.by && x.by !== "you" ? `from ${esc(x.by)} · ` : ""}${esc(fmtDate(x.updated || x.created))}` }),
+    card: (x) => ({ sub: `${x.when ? `Read it when ${esc(short(x.when.replace(/^read it when\s*/i, ""), 90))} · ` : ""}${x.by && x.by !== "you" ? `from ${esc(x.by)} · ` : ""}${esc(fmtDate(x.updated || x.created))}` }),
     dupBody: (x) => ({ title: x.title + " (copy)", text: x.text, group: x.group, when: x.when || "" }),
     delText: (x) => `Delete the guide “${x.title}”? It moves to Recently deleted (⚙ ▾), where you can restore it.`,
     sample: (x) => x, samplesTitle: "", samplesNote: "",
@@ -67,19 +67,19 @@ const LIBS = {
     titlePh: "e.g. Jointed characters: elbows and knees", textLabel: "The guide", textPh: "e.g. 1. What it is… 2. Where the joints are… 3. How to check it…",
   },
   styles: {
-    api: "styles", key: "header", folder: "header", Folder: "Header", noun: "style", Noun: "Style", title: "🎨 Creation style", tab: "styles",
-    groups: stHeaders, builtin: ST_BUILTIN, open: ST_OPEN, icon: (h) => ST_ICON[h] || "📁",
+    api: "styles", key: "header", folder: "header", Folder: "Header", noun: "style", Noun: "Style", title: "Creation style", pic: "effects", tab: "styles",
+    groups: stHeaders, builtin: ST_BUILTIN, look: (h) => lookOf(ST_LOOK, h),
     items: () => S.styles || [], textMax: 0, rows: 10, searchKey: "styles",
     sorts: { header: ["By header", () => 0], ...BY_DATE, title: ["Title A–Z", (a, b) => (a.title || "").localeCompare(b.title || "")] },
     filters: { all: ["All", () => true], used: ["Picked by a project", (x) => stUsers(x).length > 0], unused: ["Not picked", (x) => !stUsers(x).length] },
     builtinAdd: true, showEmptyBuiltin: true,
     help: "Your styles, kept like skills: under each header (visual style, character design, colour, camera, narration…) write the ways you like things made. Each project then picks one style per header (its page → Prompts → Creation style), and AI agents keep to those picks when they write its scripts and make its videos. Agents read the picks in user-data/work/project-instructions/<project id>.md, and the whole library in user-data/work/creation-styles.md.",
-    intro: (all) => `How you like videos made, written once and picked per project: for example a “Flat cel anime” visual style, “Grown-up proportions” for characters, a “Warm storyteller” narration.${all.length ? "" : " Press Create to write the first one, or add a Studio pack that has some (Workshop → Studio packs)."}`,
+    lead: "How you like videos made, written once. Each project picks one style under each header.",
     count: (all) => `${all.length} style${all.length === 1 ? "" : "s"} under ${stHeaders().length} headers`, guide: () => "",
-    empty: "",
+    empty: ["No styles yet", "Write the first one, such as a “Flat cel anime” look or a “Warm storyteller” narration, or add a Studio pack that has some (Workshop → Studio packs).", "Write a style"],
     folderHelp: "A header is a kind of style (a folder), for example “Lettering”, “Transitions” or “Mascot”. A project picks one style under each.",
     hint: (xs) => xs.length ? `${xs.length} style${xs.length === 1 ? "" : "s"}` : "empty",
-    card: (x) => { const us = stUsers(x); return { sub: `${us.length ? `✅ picked by ${esc(us.map((p) => p.name).join(", "))}` : "not picked by a project"} · ${x.by && x.by !== "you" ? `from ${esc(x.by)} · ` : ""}${esc(fmtDate(x.updated || x.created))}` }; },
+    card: (x) => { const us = stUsers(x); return { sub: `${us.length ? `Picked by ${esc(us.map((p) => p.name).join(", "))}` : "Not picked by a project"} · ${x.by && x.by !== "you" ? `from ${esc(x.by)} · ` : ""}${esc(fmtDate(x.updated || x.created))}` }; },
     dupBody: (x) => ({ title: x.title + " (copy)", text: x.text, header: x.header }),
     delText: (x) => { const us = stUsers(x); return `Delete “${x.title}”?${us.length ? ` ${us.map((p) => p.name).join(", ")} picked it: ${us.length === 1 ? "that project has" : "they have"} no ${x.header} style after this.` : ""} It moves to Recently deleted (⚙ ▾), where you can restore it.`; },
     sample: (x) => ({ title: x.title, text: x.text, header: x.header, by: "sample" }), samplesTitle: "Sample styles",
@@ -89,38 +89,29 @@ const LIBS = {
     titlePh: "e.g. Flat cel anime", textLabel: "How it's done", textPh: "e.g. Clean cel-shaded anime look: solid flat colours, one hard shadow tone, crisp dark outlines, no gradients on characters…",
   },
 };
-// User's instructions has two tabs: Global Instructions (rules, each on or off) and Creation style (a library of styles,
-// like skills, that a project picks from, one per header).
-const uiSubNav = () => "";   // (2026-12-17) Global Instructions / Creation style / Guides are chosen from the rail's Instructions menu (js/ui/rail-flyout.js), not a row on the page
+// (2026-12-17) Global Instructions, Creation style and Guides are chosen from the rail's Prompts menu (js/ui/rail-flyout.js), not a row on the page.
 function renderInstructions() { if (!agentsOn()) return noAgentPage("User's instructions"); renderCardLibrary(LIBS[view.reelId === "styles" ? "styles" : view.reelId === "guides" ? "guides" : "instructions"]); }
 function renderCardLibrary(L) {
   const all = L.items(), ctl = cardControls(L.searchKey, L.sorts, L.filters, all, (x) => `${x.title} ${x.text} ${x[L.key]} ${x.by || ""}`, "", { filterLabel: L.filterLabel });
-  const card = (x) => libCardHtml(L, x);
-  const searching = ctl.searching || (prefs[L.searchKey + "filter"] && prefs[L.searchKey + "filter"] !== "all");
+  const redraw = () => renderCardLibrary(L), order = L.groups(), groupOf = (x) => x[L.key] || "Other", yours = (g) => !L.builtin.includes(g);
   const byFolder = !prefs[L.searchKey + "sort"] || prefs[L.searchKey + "sort"] === Object.keys(L.sorts)[0];
-  const groups = L.groups().map((g) => [g, ctl.list.filter((x) => (x[L.key] || "Other") === g)]).filter(([g, xs]) => xs.length || (!searching && (L.showEmptyBuiltin || !L.builtin.includes(g))));
-  $("#main").innerHTML = `${uiSubNav(L.tab)}
-    <div class="card" data-ct-page="${L.api}">
-      <div class="row between"><div class="row" style="gap:6px"><h2>${L.title}</h2>${help(L.help)}</div>
-        <span class="row" style="gap:8px"><span class="muted">${L.count(all)}</span>${L.guide()}
-          <button type="button" class="ghost icon-btn lib-folder" data-tip="New ${L.folder} (a folder for ${L.noun}s)" aria-label="New ${L.folder}">${ICON.folderPlus}</button>
-          <button type="button" class="icon-only lib-new" data-tip="New ${L.noun}" aria-label="New ${L.noun}">＋</button></span></div>
-      <div class="muted" style="font-size:var(--size-note);margin-top:4px">${L.intro(all)}</div>
-    </div>
-    ${all.length || L.showEmptyBuiltin ? (all.length ? ctl.html : "") + (ctl.list.length || !all.length ? (byFolder
-      ? groups.map(([g, xs]) => `<details class="ib-group lib-folder-box" data-folder="${esc(g)}" ${L.open.has(g) || (ctl.searching && xs.length) ? "open" : ""}><summary>${L.icon(g)} ${esc(g)}<span class="ep-hint">${L.hint(xs)}</span>
-          ${!L.builtinAdd && L.builtin.includes(g) ? "" : `<span class="folder-acts"><button type="button" class="mini-btn" data-folder-add data-tip="New ${L.noun} in this ${L.folder}" aria-label="New ${L.noun} here">＋</button>${L.builtin.includes(g) ? "" : `<button type="button" class="mini-btn" data-folder-rename data-tip="Rename ${L.folder}" aria-label="Rename ${L.folder}">${ICON.pen}</button><button type="button" class="mini-btn" data-folder-remove data-tip="Remove ${L.folder}${L.api === "styles" ? " (only when it's empty)" : ` (its ${L.noun}s move to Other)`}" aria-label="Remove ${L.folder}">${ICON.cross}</button>`}</span>`}</summary>
-          <div class="card-grid script-grid">${xs.map(card).join("") || `<div class="empty" style="grid-column:1/-1">No ${L.noun}s here yet: press ＋ on this ${L.folder}${L.api === "instructions" ? ", or pick it when you write one" : ""}.</div>`}</div></details>`).join("")
-      : `<div class="card-grid script-grid">${ctl.list.map(card).join("")}</div>`) : emptyBox())
-      : L.empty}`;
-  if (all.length) ctl.wire(() => renderCardLibrary(L));
+  const list = byFolder ? [...ctl.list].sort((a, b) => order.indexOf(groupOf(a)) - order.indexOf(groupOf(b))) : ctl.list;
+  const act1 = (what, tip, face) => `<button type="button" class="mini-btn" data-folder-${what} data-tip="${tip}" aria-label="${tip}">${face}</button>`;
+  const folders = order.filter((g) => L.showEmptyBuiltin || yours(g) || all.some((x) => groupOf(x) === g)).map((g) => ({ id: g, name: g, pic: folderPic(...L.look(g)), hint: L.hint(all.filter((x) => groupOf(x) === g)),
+    acts: act1("add", `New ${L.noun} in this ${L.folder}`, "＋") + (yours(g) ? act1("rename", `Rename ${L.folder}`, ICON.pen) + act1("remove", `Remove ${L.folder}${L.api === "styles" ? " (only when it's empty)" : ` (its ${L.noun}s move to Other)`}`, ICON.cross) : ""),
+    empty: all.some((x) => groupOf(x) === g) ? "" : sfEmpty({ icon: L.look(g)[0], title: `No ${L.noun}s here yet`, text: `Press ＋ above to write one in “${esc(g)}”.` }) }));
+  const shelf = sideFolders({ key: L.searchKey, page: L.api, label: `${L.Folder}s`, all: { name: `All ${L.noun}s`, icon: L.pic, hint: L.count(all), lead: L.lead, acts: L.guide() }, folders, items: list, folderOf: groupOf, card: (x) => libCardHtml(L, x),
+    none: all.length ? emptyBox() : sfEmpty({ icon: L.pic, title: L.empty[0], text: L.empty[1], button: ["lib-first", L.empty[2]] }) });
+  $("#main").innerHTML = `<div class="card">${pageHead(L.title, help(L.help), `<span class="row" style="gap:8px"><button type="button" class="ghost icon-btn lib-folder" data-tip="New ${L.folder} (a folder for ${L.noun}s)" aria-label="New ${L.folder}">${ICON.folderPlus}</button>
+          <button type="button" class="icon-only lib-new" data-tip="New ${L.noun}" aria-label="New ${L.noun}">＋</button></span>`)}</div>
+    ${all.length ? ctl.html : ""}${shelf.html}`;
+  if (all.length) ctl.wire(redraw);
+  shelf.wire(redraw);
   pageTabs();
-  $(".lib-new").onclick = () => libCardDialog(L, null);   // one Create button: its pop-up is the card to write
+  $$(".lib-new, .lib-first").forEach((b) => b.onclick = () => libCardDialog(L, null, shelf.folder));   // the pop-up is the card to write, in the folder you are in
   $(".lib-folder").onclick = () => libFolderDialog(L);
-  $$(".lib-folder-box").forEach((d) => d.addEventListener("toggle", () => { if (d.open) L.open.add(d.dataset.folder); else L.open.delete(d.dataset.folder); }));
-  $$("[data-folder-add], [data-folder-rename], [data-folder-remove]").forEach((b) => b.onclick = (e) => {
-    e.preventDefault(); e.stopPropagation();   // don't open or close the folder
-    const g = b.closest(".lib-folder-box").dataset.folder;
+  $$("[data-folder-add], [data-folder-rename], [data-folder-remove]").forEach((b) => b.onclick = () => {
+    const g = shelf.folder;
     if (b.hasAttribute("data-folder-add")) libCardDialog(L, null, g);
     else if (b.hasAttribute("data-folder-rename")) libFolderDialog(L, g);
     else if (L.removeFolder(g, all.filter((x) => x[L.key] === g).length)) act(`Removed the ${L.folder} “${g}”`, () => call("POST", `${L.api}/${L.api === "styles" ? "headers" : "topics"}/remove`, { name: g })).catch(() => {});
@@ -128,9 +119,9 @@ function renderCardLibrary(L) {
   $$(".lib-card").forEach((el) => wireLibCard(L, el, all.find((y) => y.id === el.dataset.lc), addr("instructions", L.tab)));
 }
 function libCardHtml(L, x, opts = {}) {
-  const c = L.card(x), sub = opts.project ? `${x.enabled ? "✅ on" : "⏸ off"} · ${esc(x[L.key] || "Other")}${x.by && x.by !== "you" ? ` · suggested by ${esc(x.by)}` : ""}` : c.sub;
-  return `<div class="scard icard lib-card ${L.api === "instructions" ? "ui-card" : "st-card"} ${c.on === false ? "off" : ""}" data-lc="${esc(x.id)}" tabindex="0" role="button" ${c.border ? `style="border-top:4px solid ${c.border}"` : ""}>
-      <span class="icard-head"><span class="scard-title" style="padding:0">${esc(x.title)}</span>
+  const c = L.card(x), sub = opts.project ? `${x.enabled ? "On" : "Off"} · ${esc(x[L.key] || "Other")}${x.by && x.by !== "you" ? ` · suggested by ${esc(x.by)}` : ""}` : c.sub;
+  return `<div class="scard icard lib-card ${L.api === "instructions" ? "ui-card" : "st-card"} ${c.on === false ? "off" : ""}" data-lc="${esc(x.id)}" tabindex="0" role="button">
+      <span class="icard-head">${folderPic(...L.look(x[L.key] || "Other"))}<span class="scard-title" style="padding:0">${esc(x.title)}</span>
         <span class="row" style="gap:4px;flex:none">${"on" in c ? `<button type="button" class="ui-switch" role="switch" aria-checked="${!!c.on}" data-tip="${c.on ? `On: agents follow it${opts.project ? " for this project" : ""}. Click to turn it off` : "Off: agents ignore it. Click to turn it on"}" aria-label="${c.on ? "Turn off" : "Turn on"}"><i></i></button>` : ""}
           ${opts.project ? "" : kebab([["edit", "✎ Edit"], ["dup", "⧉ Duplicate"], ["del", "🗑 Delete", "danger"]])}</span></span>
       <span class="scard-text" data-ct="text">${esc(short(x.text, 260))}</span>
@@ -157,7 +148,7 @@ function libFolderDialog(L, old = "") {
   const path = `${L.api}/${L.api === "styles" ? "headers" : "topics"}`;
   nameDialog({ title: old ? `Rename ${L.folder}` : `New ${L.folder}`, note: L.folderHelp, old, max: 40, ok: old ? "Rename" : `Make ${L.folder}`,
     save: (name) => (old ? act(`Renamed the ${L.folder} “${old}” to “${name}”`, () => call("POST", `${path}/rename`, { from: old, to: name }), () => call("POST", `${path}/rename`, { from: name, to: old }))
-      : act(`Made the ${L.folder} “${name}”`, () => call("POST", path, { name }), () => call("POST", `${path}/remove`, { name }))).then((d) => { L.open.add(name); return d; }) });
+      : act(`Made the ${L.folder} “${name}”`, () => call("POST", path, { name }), () => call("POST", `${path}/remove`, { name }))).then((d) => { if (d) { sfPick(L.searchKey, name); render(); } return d; }) });
 }
 // A card: new or changed, in a folder (＋ New … in the menu makes a folder first). project: a project's own instruction.
 function libCardDialog(L, x, folder = "", project = "") {
@@ -183,7 +174,7 @@ function libCardDialog(L, x, folder = "", project = "") {
     const d = x ? await editStep(`Edited “${short(body.title, 40)}”`, `${L.api}/${x.id}`, body, was, location.pathname, false).catch(() => null)
       : await (() => { let made = null; return act(`Added the ${L.noun} “${short(body.title, 40)}”`, async () => (made = await call("POST", L.api, body)), () => call("DELETE", `${L.api}/${made.id}`)); })().catch(() => null);
     if (!d) return false;
-    L.open.add(g);
+    if (sfPicked(L.searchKey) && !project) { sfPick(L.searchKey, g); render(); }   // looking at one folder: go to the one it was put in
   });
   wireFolderSelect($("#modal-body"));
   if (tabs) wireLibNewNav(L, "new", folder);

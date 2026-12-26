@@ -74,7 +74,7 @@
 
 /* (2026-12-17) the Filters button beside the search: one pop-up, a row per filter; tags and accuracy open their lists inside their row */
 .fx-menu { position: relative; display: inline-block; margin: 0; }
-.fx-menu > summary { list-style: none; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; border-radius: var(--round-box); border: 1px solid var(--line); background: var(--panel2); padding: 5px 11px; font-size: var(--size-small); }
+.fx-menu > summary { list-style: none; white-space: nowrap; flex: none; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; border-radius: var(--round-box); border: 1px solid var(--line); background: var(--panel2); padding: 5px 11px; font-size: var(--size-small); }
 .fx-menu > summary::before, .fx-menu > summary::after { content: none !important; }
 .fx-menu > summary::-webkit-details-marker { display: none; }
 .fx-menu[open] > summary { border-color: var(--accent); }

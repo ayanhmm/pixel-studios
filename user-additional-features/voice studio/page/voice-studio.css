@@ -44,8 +44,10 @@
 /* (2026-12-08) lyrics typed on the studio on its own; the Voice tab's dropdown and your own voices */
 .vs-vpick { padding-bottom: 8px; border-bottom: 1px solid var(--line); }
 
-/* (2026-12-24, owner) the studio in sections along the top: Recording, Clean, Voice, Sound effects, Finish, Voice details */
-.vs-pagebar { margin-top: 10px; }   /* its tabs are the shared strip (tabBar, imp-tabs dc-tabs) */
+/* (2026-12-24, owner) the studio in sections, a side menu (.mk-side): Recording, Clean, Voice, Sound effects, Finish, Voice details */
+.vs .mk-sided { margin-top: 14px; }
+.vs .vs-page { min-width: 0; }
+.vs .vs-page .vs-top > .card, .vs .vs-page > .vs-polish { margin-top: 0; }
 .vs-pic { font-size: var(--size-lead); }
 .vs-paged .vs-ptabs { display: none; }
 

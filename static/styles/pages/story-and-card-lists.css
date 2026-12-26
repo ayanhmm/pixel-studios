@@ -25,8 +25,6 @@
 .scard { padding-top: 10px; min-height: 150px; }
 .scard.bad { border-color: var(--bad); }
 .scard-text { padding: 0 10px; font-size: var(--size-small); color: var(--muted); line-height: 1.4; flex: 1; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
-.wm-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
-.wm-folder > .wm-grid { margin: 8px 0 4px 18px; }
 .wm-card { display: flex; flex-direction: column; gap: 4px; padding-bottom: 8px; background: var(--panel2); border: 1px solid var(--line); border-radius: var(--round-box); overflow: hidden; cursor: pointer; }
 .wm-card[draggable="true"] { cursor: grab; }
 .wm-card.dragging { opacity: .4; }
@@ -34,8 +32,6 @@
 .wm-card-pic img { max-width: 100%; max-height: 80px; object-fit: contain; }
 .wm-card-name { padding: 0 10px; font-weight: 600; font-size: var(--size-note); }
 .wm-card-sub { padding: 0 10px; font-size: var(--size-tiny); }
-.wm-card-acts { padding: 0 8px; display: flex; gap: 4px; align-items: center; }
-.wm-card-acts select { flex: 1; min-width: 0; font-size: var(--size-small); padding: 3px 6px; }
 .lib-grid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); margin-bottom: 14px; }
 .lib-card { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--round-box); min-height: 120px; }
 .lib-card .lib-text { font-size: var(--size-small); white-space: pre-wrap; color: var(--muted); }

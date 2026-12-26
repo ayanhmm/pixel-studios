@@ -1,0 +1,53 @@
+/* Folders down the left and the picked one's cards beside them (js/ui/side-folders.js, 2026-12-26): Prompts, Concepts, Watermarks. */
+#main:has(.sf-wrap), #main:has(> .sf-empty) { max-width: none; }
+.sf-pic { --tone: var(--accent); flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: var(--round-box); color: var(--tone); background: color-mix(in srgb, var(--tone) 15%, transparent); }
+.sf-side .avatar, .sf-head .avatar { flex: none; margin: 0 3px; }
+
+.sf-wrap { display: grid; grid-template-columns: 236px minmax(0, 1fr); gap: 18px; align-items: start; margin-top: 12px; }
+.sf-side { position: sticky; top: 12px; display: flex; flex-direction: column; gap: 2px; padding: 8px; max-height: calc(100vh - 90px); overflow: auto; border: 1px solid var(--line); border-radius: var(--round-card); }
+.sf-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px 8px; text-align: left; font-size: var(--size-note); font-weight: 500; color: var(--text); background: transparent; border: 1px solid transparent; border-radius: var(--round-box); }
+.sf-item:hover { background: var(--panel2); filter: none; }
+.sf-item.on { background: var(--panel2); border-color: var(--accent); font-weight: 600; }
+.sf-item.none:not(.on) { color: var(--muted); }
+.sf-item.drop-on { outline: 2px dashed var(--accent); outline-offset: -2px; }
+.sf-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sf-n { font-size: var(--size-small); color: var(--muted); font-variant-numeric: tabular-nums; }
+.sf-line { height: 1px; margin: 4px 6px; background: var(--line); }
+
+.sf-main { min-width: 0; }
+.sf-head { display: flex; align-items: center; gap: 10px; min-height: 34px; margin-bottom: 10px; }
+.sf-head h3 { margin: 0; font-size: var(--size-lead); }
+.sf-head .muted { font-size: var(--size-small); font-weight: 400; }
+.sf-words { min-width: 0; }
+.sf-acts { margin-left: auto; gap: 4px; }
+.sf-cards { grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 12px; margin: 0; }
+
+.sf-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 44px 20px; text-align: center; border: 1px dashed var(--line); border-radius: var(--round-card); }
+.sf-empty > .sf-pic { width: 56px; height: 56px; border-radius: var(--round-panel); }
+.sf-empty > b { font-size: var(--size-lead); }
+.sf-empty > span:not(.sf-pic) { max-width: 460px; font-size: var(--size-note); color: var(--muted); }
+.sf-empty > button { margin-top: 6px; }
+
+/* the cards of these pages: a head with its picture, the words, and a quiet last line */
+.sf-cards .scard { min-height: 170px; gap: 8px; padding: 14px 0 12px; border-radius: var(--round-card); }
+.sf-cards .scard:hover, .sf-cards .scard:focus-visible, .sf-cards .wm-card:hover { border-color: var(--accent); }
+.sf-cards .scard-title { padding: 0 14px; font-size: var(--size-body); }
+.sf-cards .icard-head { align-items: center; gap: 10px; padding: 0 8px 0 14px; }
+.sf-cards .ui-card.off { opacity: .72; }
+.sf-cards .icard-head .scard-title { padding: 0; }
+.sf-cards .scard-text { padding: 0 14px; font-size: var(--size-note); line-height: 1.5; -webkit-line-clamp: 5; }
+.sf-cards .scard-sub, .sf-cards .icard-pics, .sf-cards .scard .ct-when { padding: 0 14px; }
+.sf-cards .icard-pics img { width: 72px; height: 72px; border-radius: var(--round-box); }
+.sf-chip { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border-radius: var(--round-full); font-size: var(--size-tiny); color: var(--tone, var(--muted)); background: color-mix(in srgb, var(--tone, var(--muted)) 13%, transparent); }
+.sf-cards .wm-card { padding-bottom: 12px; border-radius: var(--round-card); }
+.sf-cards .wm-card-pic { height: 132px; }
+.sf-cards .wm-card-pic img { max-height: 108px; }
+.sf-cards .wm-card-name { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 6px 6px 0 12px; font-size: var(--size-body); }
+.sf-cards .wm-card-sub { padding: 0 12px; font-size: var(--size-small); }
+
+@media (max-width: 900px) {
+  .sf-wrap { grid-template-columns: minmax(0, 1fr); }
+  .sf-side { position: static; flex-direction: row; max-height: none; overflow-x: auto; }
+  .sf-item { flex: none; width: auto; }
+  .sf-line { display: none; }
+}

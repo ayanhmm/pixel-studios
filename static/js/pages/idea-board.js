@@ -68,12 +68,10 @@ function renderIdeas() {
   const textOf = (i) => `${i.title} ${i.text} ${(i.tags || []).join(" ")} ${(i.images || []).map((x) => x.caption).join(" ")}` + (ideaHits?.q === q && ideaHits.ids.includes(i.id) ? " " + q : "");
   const ctl = cardControls("ideas", IDEA_SORTS, IDEA_FILTERS, ideas, textOf);
   const shown = ctl.list.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));   // pinned first, then the sort
+  const shelf = sideFolders({ key: "ideas", page: "ideas", label: "Projects", all: { name: "All ideas", icon: "bulb", lead: "Notes, links and pictures for later. Turn one into a video when you're ready." }, ...projectFoldersOf(shown, (i) => i.project_id, "For any project", "bulb"), items: shown, card: ideaCard,
+    none: `<div class="empty">No ideas match.</div>` });
   $("#main").innerHTML = `
-    <div class="card">
-      <div class="row between"><div class="row" style="gap:6px"><h2>💡 Idea Board</h2>${help("Keep anything for later: a title, notes, links and pictures. Pin the important ones (they stay first), and turn one into a video when you're ready. Ideas are grouped by the project they're for; click one to open it.")}</div>
-        <span class="row" style="gap:8px"><span class="muted">${ideas.length} idea${ideas.length === 1 ? "" : "s"}</span>
-          <button type="button" class="icon-only" id="ni-open" data-tip="New idea" aria-label="New idea">＋</button></span></div>
-    </div>
+    <div class="card">${pageHead("Idea Board", help("Keep anything for later: a title, notes, links and pictures. Pin the important ones (they stay first), and turn one into a video when you're ready. Ideas are sorted by the project they're for, in the menu on the left; click one to open it."), addButton({ id: "ni-open", tip: "New idea" }))}</div>
     <template id="ni-tpl">
       <div class="new-idea" id="new-idea">
         ${richEditor("ni-text", ideaDraft.html || plainToHtml(ideaDraft.text), "Write the idea… (you can paste or drop pictures here too)")}
@@ -83,9 +81,11 @@ function renderIdeas() {
           `<button value="cancel" class="ghost" formnovalidate>Close</button><button type="button" id="ni-save" data-save>Save idea</button>`)}
       </div>
     </template>
-    ${ideas.length ? ctl.html + (shown.length ? `<div data-ct-page="ideas">${ideaGroups(shown, ctl.searching)}</div>` : `<div class="empty">No ideas match.</div>`) : `<div class="empty">No ideas yet. Press <b>＋</b> to write the first one.</div>`}`;
+    ${ideas.length ? ctl.html + shelf.html : sfEmpty({ icon: "bulb", title: "No ideas yet", text: "Jot down a title, a link or a picture. It stays here until you make a video of it.", button: ["ni-first", "Write an idea"] })}`;
   ctl.wire(renderIdeas);
+  shelf.wire(renderIdeas);
   pageTabs();
+  $(".ni-first")?.addEventListener("click", newIdeaDialog);
   $("#ni-open").onclick = newIdeaDialog;   // (2026-12-26, owner) Concepts → Idea board writes its idea in a pop-up, as before; the Workshop → Ideas keeper has its own tab for it
   if (newIdeaDialog.open) {   // pictures were added: draw the pop-up again
     if (typeof workshopSections === "function") workshopSections();   // on the Workshop's Ideas keeper the window is in the page just drawn over: back into it first
@@ -158,25 +158,18 @@ function wireIdeaList(ideas) {
   });
 }
 
-// Ideas grouped by the project they're for (in the left menu's order), each group a folder; ideas for any project last.
-function ideaGroups(list, open = false) {
-  const pidOf = (i) => projectOf(i.project_id) ? i.project_id : "";
-  const groups = [...S.projects.map((p) => [p, list.filter((i) => pidOf(i) === p.id)]), [null, list.filter((i) => !pidOf(i))]].filter(([, xs]) => xs.length);
-  return groups.map(([p, xs]) => `<details class="ib-group" id="idg-${esc(p ? p.id : "none")}" ${open ? "open" : ""}><summary>${p ? avatar(p, 20) : "💡"} ${esc(p ? p.name : "For any project")}<span class="ep-hint">${xs.length} idea${xs.length === 1 ? "" : "s"}${xs.some((i) => i.pinned) ? ` · ${xs.filter((i) => i.pinned).length} pinned` : ""}</span></summary>
-    <div class="card-grid script-grid">${xs.map(ideaCard).join("")}</div></details>`).join("");
-}
 // An idea as a small card, like a script in AI Scripts: click it to open it; ☆ pins it; ⋮ for the rest.
 function ideaCard(i) {
   const pics = i.images || [];
   const vids = (i.videos || []).map((id) => reelOf(id)).filter(Boolean);
-  return `<div class="scard icard" data-idea="${esc(i.id)}" tabindex="0" role="button" style="${i.color ? `border-top:4px solid ${esc(i.color)}` : ""}">
+  return `<div class="scard icard" data-idea="${esc(i.id)}" tabindex="0" role="button" ${i.color ? `style="border-top:4px solid ${esc(i.color)}"` : ""}>
     <span class="icard-head"><span class="scard-title" style="padding:0">${esc(i.title) || `<span class="muted">Untitled</span>`}</span>
       <span class="row" style="gap:2px;flex:none"><button type="button" class="mini-btn i-pin ${i.pinned ? "pinned" : ""}" data-tip="${i.pinned ? "Unpin" : "Pin it: pinned ideas stay first"}" aria-label="${i.pinned ? "Unpin" : "Pin"}">${i.pinned ? "★" : "☆"}</button>
         ${kebab([["edit", "✎ Open"], ["video", "🎬 Make a video"], ["del", "🗑 Delete", "danger"]])}</span></span>
     ${pics.length ? `<span class="icard-pics" data-ct="pics">${pics.slice(0, 3).map((x, n) => `<img src="${imgUrl(x.file)}" alt="${esc(x.caption)}" data-view="${n}" loading="lazy">`).join("")}${pics.length > 3 ? `<span class="more" data-view="3">+${pics.length - 3}</span>` : ""}</span>` : ""}
     <span class="scard-text" data-ct="text">${esc(short(i.text || "", 180))}</span>
     ${(i.tags || []).length ? `<span class="scard-sub" data-ct="tags">${i.tags.map((t) => "#" + esc(t)).join("  ")}</span>` : ""}
-    <span class="scard-sub" data-ct="sub">${vids.length ? `🎬 ${vids.length} video${vids.length === 1 ? "" : "s"} · ` : ""}${pics.length ? `🖼 ${pics.length} · ` : ""}${esc(fmtDate(i.updated || i.created))}</span>${ctWhen(i)}</div>`;
+    <span class="scard-sub" data-ct="sub">${vids.length ? `${vids.length} video${vids.length === 1 ? "" : "s"} · ` : ""}${pics.length ? `${pics.length} picture${pics.length === 1 ? "" : "s"} · ` : ""}${esc(fmtDate(i.updated || i.created))}${projectOf(i.project_id) ? ` <span class="sf-chip">${avatar(projectOf(i.project_id), 14)} ${esc(projectOf(i.project_id).name)}</span>` : ""}</span>${ctWhen(i)}</div>`;
 }
 
 function editIdea(idea) {

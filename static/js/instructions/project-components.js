@@ -4,7 +4,7 @@ function projectStyles(p) {
   return `<div class="row between"><div class="row" style="gap:6px"><h3>Creation style</h3>${help("Pick one of your styles under each header: AI agents keep to them when they write this project's scripts and make its videos (they read them in user-data/work/project-instructions/<project id>.md). Leave a header on None to let the agent choose. Write and change styles in User's instructions → Creation style.")}</div>
       <span class="row" style="gap:8px"><span class="muted" style="font-size:var(--size-small)">${n} of ${stHeaders().length} picked</span><a href="${addr("instructions", "styles")}" class="small pst-all">Your styles ↗</a></span></div>
     <div class="pst-grid">${stHeaders().map((h) => { const xs = all.filter((x) => x.header === h), cur = xs.find((x) => x.id === picks[h]);
-      return `<div class="pst-row" data-header="${esc(h)}"><label>${ST_ICON[h] || "📁"} ${esc(h)}</label>
+      return `<div class="pst-row" data-header="${esc(h)}"><label>${stylePic(h)} ${esc(h)}</label>
         <span class="row" style="gap:6px"><select class="pst-pick" ${xs.length ? "" : "disabled"}><option value="">${xs.length ? "None: the agent chooses" : "No styles yet"}</option>${xs.map((x) => `<option value="${esc(x.id)}" ${cur?.id === x.id ? "selected" : ""}>${esc(x.title)}</option>`).join("")}</select>
           <button type="button" class="mini-btn pst-new" data-tip="Write a new ${esc(h)} style" aria-label="New style">＋</button></span>
         ${cur ? `<div class="muted pst-text">${esc(short(cur.text, 220))}</div>` : ""}</div>`; }).join("")}</div>`;

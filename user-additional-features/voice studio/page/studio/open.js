@@ -68,7 +68,7 @@ function vsHtml(opts, inline = false) {
   return `<div class="vs vs-paged">
     <div class="vs-head"><div>${inline ? "" : "<h2>Voice studio</h2>"}<div class="muted" style="font-size:var(--size-note)">For ${esc(opts.title)}. Record, trim, clean, shape, then save. ${help("Everything is done on this Mac and kept light: your browser records, and ffmpeg trims, joins and filters (no AI model, nothing uploaded anywhere). Takes you don't save are cleared after a day.")}</div></div>
       <div class="row" style="gap:4px"><button type="button" class="ghost small icon-only vs-undo" data-tip="Undo in the studio (⌘Z)" aria-label="Undo">${lineIcon("undo", 16)}</button><button type="button" class="ghost small icon-only vs-redo" data-tip="Redo (⇧⌘Z)" aria-label="Redo">${lineIcon("redo", 16)}</button></div></div>
-    <div class="vs-pagebar" role="tablist" aria-label="The voice studio's sections"></div>
+    <div class="mk-sided"><nav class="mk-side vs-pagebar"></nav>
     <div class="vs-page" data-page="rec">
     <div class="vs-top">
       <section class="vs-rec card">
@@ -92,7 +92,7 @@ function vsHtml(opts, inline = false) {
           <label class="ghost-btn small icon-only" style="cursor:pointer" data-tip="Add an audio file from your Mac (mp3, m4a, wav, aac, ogg or flac) as a clip">⬆<input type="file" class="vs-file" aria-label="Add an audio file from your Mac" hidden accept=".mp3,.m4a,.wav,.aac,.ogg,.flac,audio/*"></label></span></div>
       <div class="vs-takes"></div></section>
     </div>
-    <div class="vs-page" data-page="polish" hidden><section class="card vs-polish"><div class="vs-ptabs" role="tablist"></div><div class="vs-pbody"></div></section></div>
+    <div class="vs-page" data-page="polish" hidden><section class="card vs-polish"><div class="vs-ptabs" role="tablist"></div><div class="vs-pbody"></div></section></div></div>
     <section class="card vs-result"><button type="button" class="vs-hear" aria-label="Hear the result" data-tip="Joins your takes with their settings and plays the result">▶</button>
       <div class="vs-res-side"><div class="vs-res-top"><b>Hear the result</b><span class="vs-res-note muted">Hear it before you save: it's made from your takes and settings.</span></div>
         <canvas class="vs-res-wave" height="56"></canvas></div></section>

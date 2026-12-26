@@ -18,7 +18,7 @@ function renderMarkPage(id, host = null) {
       : { kind: "text", name: "", text: "", color: "#ffffff", font: fonts[0]?.id || "", style: "shadow", folder: "", place: { ...BRAND_DEFAULT, size: 5 }, places: {} } });
   const st = WMED.st, ext = !m && WMED.way === "site", sites = pageSites("images");
   const WAYS = [["creator", "watermark", "Watermark creator", "Make it here: a line of text in a font, colour and style of your choice, or a picture, with a live preview"], ["site", "link", "Create externally", sites.length ? "Describe a logo and an image site from Connections draws it; it arrives here as a picture watermark" : "Describe a logo and an image site draws it. Add an image site in Connections first"]];
-  const SEGS = [["what", `<span>${lineIcon("watermark", 22)}</span> What it is`], ["place", `<span>${lineIcon("pin", 22)}</span> Where it sits`]];
+  const SEGS = [["what", sideTab("watermark", "What it is")], ["place", sideTab("pin", "Where it sits")]];
   top.innerHTML = `<div class="wm-page ${WMED.dirty ? "dirty" : ""}">
     ${m ? `<div class="wm-toprow">${host ? "" : `<a href="/watermarks" class="re-back" data-tip="Back to the watermarks">←</a>`}<h2>Edit “${esc(m.name)}”</h2></div>` : host?.closest("#modal") ? "" : `<h2>Make a watermark ${help("Your own mark on your videos: a line of text, a picture, or a logo an image site draws for you. It is kept with your watermarks (Overview here, and Branding, Watermarks); add it to any project, video or clip.")}</h2>`}
     ${ext ? `<div class="wm-ext card"><b style="font-size:var(--size-note)">Create it on an image site</b>

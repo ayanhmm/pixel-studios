@@ -41,7 +41,7 @@ async function musicBed(opts = {}) {
         <div class="row" style="gap:10px;align-items:center;margin-top:8px;flex-wrap:wrap"><label class="mb-by">Played by <select class="mb-melody"><option value="flute">flute</option><option value="piano">piano</option></select></label><button type="button" class="ghost small mb-abc-clear">Without a tune</button></div><div class="muted mb-abc-state" role="status"></div></div>
         <div class="muted mb-abc-help"><b>How to write it</b><br>It uses ABC notation, plain text for tunes (abcnotation.com).<ul><li>Notes: <code>C D E F G A B c d</code></li><li>Longer, shorter: <code>C2 C/2</code></li><li>Rest: <code>z</code>, bar: <code>|</code>, repeat: <code>|: :|</code></li><li>Chords, for the pad and bass: <code>"Am"</code></li><li>First lines: <code>L:1/4</code> <code>Q:1/4=90</code>, and last the key <code>K:C</code></li></ul>Leave it empty and the mood makes the music. The tune repeats to fill the length.</div></div></details>
     ${detailsBoard({ name: opts.name || "", nameCls: "mb-name", namePlaceholder: "Name this music", tags: "", note: "Saved in the library's Audios as music.", buttons: `<button value="cancel" class="ghost" formnovalidate>Close</button><button type="button" class="mb-save" data-tip="Keeps it with your audios in the library: any video can use it, as music, a voice or a sound effect">Save to library</button>` })}`, () => true, { cls: "wide xwide", nodirty: true });
-  const root = $("#modal-body"), $$$ = (q) => root.querySelector(q); wireTagEditors(root); sdEnter(root);
+  const root = $("#modal-body"), $$$ = (q) => root.querySelector(q), named = suggestName($$$(".mb-name")); wireTagEditors(root); sdEnter(root);
   const player = sdPlayer(root, () => { if (heard && heard === JSON.stringify(st) && $$$(".mb-abc").value.trim() === (st.abc || "").trim()) return true; hear(); return false; });
   const changed = () => { heard = ""; player.clear("not made yet"); $(".sd-play", root).disabled = false; };
   const paint = () => {
@@ -50,14 +50,13 @@ async function musicBed(opts = {}) {
     $$$(".mb-key").value = st.key; $$$(".mb-seed").value = st.seed;
     sdRedraw($$$(".mb-sls"), SL.map((f) => sdSlider(f, st[f.k])).join(""));
     sdSliders($$$(".mb-sls"), SL, (f, v, done) => { st[f.k] = v; if (done) changed(); });
-    if (!$$$(".mb-name").value || $$$(".mb-name").dataset.auto === "1") { $$$(".mb-name").value = `${mood().name} bed`; $$$(".mb-name").dataset.auto = "1"; }
+    named(`${mood().name} bed`);
   };
   $$(".mb-mood", root).forEach((b) => b.onclick = () => { const m = cat.moods.find((x) => x.id === b.dataset.m); Object.assign(st, { mood: m.id, key: m.key, tempo: m.tempo, instruments: [...m.instruments] }); changed(); paint(); hear(); });
   $$(".mb-ins", root).forEach((b) => b.onclick = () => { const i = b.dataset.i, on = st.instruments.includes(i); if (on && st.instruments.length === 1) { toast("A bed needs at least one instrument."); return; } st.instruments = on ? st.instruments.filter((x) => x !== i) : [...st.instruments, i]; changed(); paint(); });
   $$$(".mb-key").onchange = (e) => { st.key = e.target.value; changed(); };
   $$$(".mb-seed").onchange = (e) => { st.seed = Math.max(0, Math.min(2147483647, Math.floor(Number(e.target.value) || 0))); changed(); };
   $$$(".mb-dice").onclick = () => { st.seed = Math.floor(Math.random() * 1e9); changed(); paint(); hear(); };
-  $$$(".mb-name").oninput = (e) => { e.target.dataset.auto = "0"; };
   // ABC notation: the text is read by the studio; its key, tempo and length fill the boxes, and the melody instrument is chosen here
   const abcPaint = () => { $$$(".mb-abc").value = st.abc || ""; $$$(".mb-melody").value = st.melody || "flute"; };
   const abcCheck = async () => {
