@@ -16,6 +16,7 @@
   const MOUNTED = new WeakMap();
   /** Put a live model over each picture of root that names one (data-ps3d = the .glb's address; data-ps3d-moves, data-ps3d-said = JSON). */
   PS3D.mountAll = async (root = document) => {
+    PS3D.mountLands?.(root);   // 3D scenes behind the scene (page/stages/stage-play.js)
     for (const img of root.querySelectorAll("img[data-ps3d]")) {
       if (MOUNTED.has(img)) continue;
       const rec = { t0: performance.now() };
@@ -34,9 +35,13 @@
 
   // ---- inside a scene that is being rendered: the studio's renderer drives it with hf-seek ------------------------------------
   /** Called from a scene's own script: sources and models are inside the page (base64). */
+  PS3D.unpack = async (b64) => {   // a file inside the page: base64 of a gzip (squeezed, to fit the renderer)
+    const s = atob(b64), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
+    return new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer());
+  };
   PS3D.boot = (srcs64, models64) => {
-    const dec = (b) => { const s = atob(b), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; };
-    const open = async (b) => new Uint8Array(await new Response(new Blob([dec(b)]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer());   // (squeezed, to fit the renderer)
+    PS3D.srcs64 = srcs64;
+    const open = PS3D.unpack;
     const txt = async (b) => new TextDecoder().decode(await open(b));
     const stages = [];
     const ready = (async () => {

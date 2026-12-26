@@ -13,7 +13,7 @@
 const WD_RECIPE = /\[3D recipe\]\s*(\{.*\})/s;
 /** The description of a saved world: a sentence for people and, after it, its recipe as one line. */
 function wdDescribe(spec, words = "") {
-  const st = wdModern(spec), K = wdKit(st), keep = ["kit", "name", "seed", "biome", "water", "centre", "time", "weather", "view", "shape", "size", "trees", "hills", "path", "clouds", "scatter", "models"];
+  const st = wdModern(spec), K = wdKit(st), keep = ["kit", "name", "seed", "biome", "water", "centre", "time", "weather", "view", "shape", "size", "trees", "hills", "path", "clouds", "scatter", "models", "light"];
   const line = JSON.stringify(Object.fromEntries(keep.filter((k) => st[k] !== undefined).map((k) => [k, st[k]])));
   return `${words || `${K.noun[0].toUpperCase() + K.noun.slice(1)}: ${K.biomes[st.biome].name.toLowerCase()}, ${WD_TIMES[st.time].name.toLowerCase()}. Open it in 3D with 🧊 Walk around it.`}\n[3D recipe] ${line}`;
 }

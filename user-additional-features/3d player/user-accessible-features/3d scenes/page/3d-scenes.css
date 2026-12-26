@@ -1,0 +1,66 @@
+/* 3D scenes: the desk. The picture stays in view on the left while the tabs beside it change it. */
+.s3-desk { display: grid; grid-template-columns: minmax(240px, 380px) minmax(0, 1fr); gap: 20px; align-items: start; margin-top: 10px; }
+.s3-left { position: sticky; top: 8px; min-width: 0; }
+.s3-stage { position: relative; overflow: hidden; border-radius: var(--round-card); background: var(--panel2); aspect-ratio: 9 / 16; max-height: 66vh; margin: 0 auto; max-width: 100%; }
+.s3-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; outline: none; }
+.s3-cv:active { cursor: grabbing; }
+.s3-cv:focus-visible { box-shadow: 0 0 0 2px var(--accent) inset; }
+.s3-strip { display: flex; gap: 3px; margin-top: 10px; }
+.s3-bit { min-width: 22px; padding: 5px 2px; border: 1px solid var(--line); border-radius: var(--round-box); background: var(--panel2); color: var(--muted); font-size: var(--size-small); }
+.s3-bit.now { background: color-mix(in srgb, var(--accent) 22%, var(--panel)); color: var(--text); }
+.s3-bit[aria-pressed="true"] { border-color: var(--accent); }
+.s3-bar { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; margin-top: 8px; }
+.s3-clock { font-size: var(--size-small); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.s3-note, .s3-say { font-size: var(--size-small); }
+.s3-note { min-height: 1.5em; margin-top: 4px; }
+.s3-say { margin-top: 6px; }
+.s3-pane { padding: 14px 16px; min-width: 0; }
+.s3-sec { margin-bottom: 18px; }
+.s3-lab { font-size: var(--size-note); font-weight: 600; margin: 4px 0 8px; }
+.s3-towns { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; }
+.s3-mine { max-height: 300px; overflow-y: auto; scrollbar-width: thin; }
+.s3-town { display: grid; gap: 6px; padding: 6px; text-align: left; font-weight: 500; font-size: var(--size-note); color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: var(--round-card); }
+.s3-town img, .s3-townpic { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--round-box); background: var(--panel2); }
+.s3-town:hover, .s3-face:hover, .s3-who:hover { border-color: var(--accent); filter: none; }
+.s3-town[aria-pressed="true"], .s3-who[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.s3-find, .s3-findface { margin-bottom: 8px; }
+.s3-fields { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; min-width: 0; }
+.s3-fields select { width: auto; max-width: 100%; }
+.s3-f { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: var(--size-note); max-width: 100%; }
+.s3-f input[type="number"] { width: 74px; }
+.s3-cue input { width: 150px; }
+.s3-castdesk { display: grid; grid-template-columns: minmax(180px, 300px) minmax(0, 1fr); gap: 16px; margin-bottom: 16px; }
+.s3-plan { position: relative; aspect-ratio: 1; border-radius: var(--round-card); overflow: hidden; background: var(--panel2); }
+.s3-plan img, .s3-plan svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.s3-plan svg { touch-action: none; }
+.s3-plan.picking { box-shadow: 0 0 0 3px var(--accent); }
+.s3-plan.picking svg { cursor: crosshair; }
+.s3-dot { cursor: grab; }
+.s3-whos { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.s3-who { display: flex; align-items: center; gap: 8px; padding: 5px 12px 5px 6px; font-size: var(--size-note); font-weight: 500; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: var(--round-card); min-width: 0; }
+.s3-who::before { content: ""; width: 10px; height: 10px; border-radius: var(--round-full); background: var(--tone); }
+.s3-who img { width: 26px; height: 34px; object-fit: contain; }
+.s3-add > summary { cursor: pointer; font-size: var(--size-note); font-weight: 600; padding: 4px 0 8px; }
+.s3-faces { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; max-height: 250px; overflow-y: auto; scrollbar-width: thin; }
+.s3-face { display: grid; gap: 4px; padding: 6px; font-size: var(--size-small); font-weight: 500; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: var(--round-card); min-width: 0; }
+.s3-face img { width: 100%; height: 74px; object-fit: contain; }
+.s3-face span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.s3-steps { list-style: none; margin: 0 0 10px; padding: 0; }
+.s3-step { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 10px; align-items: start; padding: 10px 0; border-top: 1px solid var(--line); }
+.s3-step:first-child { border-top: 0; }
+.s3-num { width: 24px; line-height: 24px; margin-top: 4px; text-align: center; font-size: var(--size-small); border-radius: var(--round-full); background: var(--panel2); color: var(--muted); }
+.s3-stepacts { display: flex; gap: 4px; }
+.s3-stepacts button { padding: 5px 7px; }
+.s3-spot.on, .s3-place.on { border-color: var(--accent); color: var(--accent); }
+.s3-warn { flex-basis: 100%; font-size: var(--size-small); color: var(--warn); }
+.s3-moved { padding: 12px 14px; margin-bottom: 16px; border: 1px solid var(--accent); border-radius: var(--round-card); background: color-mix(in srgb, var(--accent) 8%, var(--panel)); }
+.s3-moved b { display: block; font-size: var(--size-note); margin-bottom: 8px; }
+.s3-none { display: grid; gap: 8px; justify-items: start; margin-bottom: 18px; }
+.s3-exact { margin: 12px 0; }
+.s3-exact > summary { cursor: pointer; font-size: var(--size-note); }
+.s3-nums { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 8px; font-size: var(--size-small); }
+.s3-nums b { min-width: 40px; }
+.s3-nums input { width: 68px; }
+@media (max-width: 1100px) { .s3-castdesk { grid-template-columns: minmax(0, 1fr); } .s3-plan { max-width: 320px; } }
+@media (max-width: 860px) { .s3-desk { grid-template-columns: minmax(0, 1fr); } .s3-left { position: static; } .s3-stage { max-height: 56vh; } }
+@media (max-width: 600px) { .s3-stage { max-height: 40vh; } }

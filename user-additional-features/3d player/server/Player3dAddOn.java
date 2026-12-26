@@ -13,6 +13,7 @@ import pixelstudios.addons.player3d.service.LookServiceImpl;
 import pixelstudios.addons.player3d.service.ModelServiceImpl;
 import pixelstudios.addons.player3d.service.PreviewServiceImpl;
 import pixelstudios.addons.player3d.service.SceneEmbedderImpl;
+import pixelstudios.addons.player3d.service.StageServiceImpl;
 import pixelstudios.addons.player3d.web.Player3dRoutes;
 import java.io.IOException;
 import java.nio.file.Path;
@@ -33,7 +34,7 @@ import java.util.Map;
 public final class Player3dAddOn implements AddOns.Server, AddOns.SceneHtml {
     private final ModelService models = new ModelServiceImpl();
     private final SceneEmbedder scenes = new SceneEmbedderImpl();
-    private final Player3dRoutes routes = new Player3dRoutes(models, new LookServiceImpl(), new PreviewServiceImpl());
+    private final Player3dRoutes routes = new Player3dRoutes(models, new LookServiceImpl(), new PreviewServiceImpl(), new StageServiceImpl());
 
     public Player3dAddOn() {}
 

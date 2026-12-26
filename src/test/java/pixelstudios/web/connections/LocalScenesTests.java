@@ -113,6 +113,11 @@ final class LocalScenesTests {
         String bad3 = tscene.replace(file, "media/images/models/../../../settings.txt");
         Http.Res r = Http.call("POST", render, JsonValue.obj("html", bad3, "duration", 1.5));
         check(r.status() == 502 && (r.error().contains("3D model was not put inside") || r.error().contains("pictures were not put inside")), r);   // a path outside the models folder is left alone, never read
+        // (2026-12-26) a 3D scene behind it: its land's own scripts and its cast go inside; a land nobody makes is refused in words, not left as a still picture
+        String land = "<div class=\"ps-scene\"><div class=\"ps3d-land\" data-ps3d-kit=\"blocky-world\" data-ps3d-glbs=\"[&quot;" + file + "&quot;]\" data-ps3d-land=\"{}\"></div></div>";
+        if (testsupport.helpers.Api.addonThere("blocky-world")) ok(render, JsonValue.obj("html", land, "duration", 1.5));
+        r = Http.call("POST", render, JsonValue.obj("html", land.replace("blocky-world", "no-such-land"), "duration", 1.5));
+        check(r.status() == 502 && r.error().contains("no-such-land"), r);
         // (code review 2026-12-08 #35) a model too big for the renderer: a warning when it's added, a clear refusal when rendered
         Path big = run.ctx.tmp().resolve("big-model.glb");
         byte[] bytes = new byte[4 + 16_000_000];   // (random bytes don't squeeze: about 21 MB packed)

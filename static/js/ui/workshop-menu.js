@@ -64,6 +64,9 @@ const WORKSHOP = [
       { name: "Props", addon: "blocky-world", button: "Make blocky props" },
       { name: "Movements", addon: "blocky-characters", run: () => ADDONS["blocky-characters"].moves ? ADDONS["blocky-characters"].moves() : showError("Blocky movements isn't loaded yet: Pixel Studios has to be restarted once to load it.") },
     ] },
+    { id: "3d-scenes", name: "3D scenes", pic: "film", say: "Your 3D characters walking and talking in a town, filmed with camera cuts.", tabs: [
+      { name: "Scene desk", addon: "3d-scenes", button: "Make a 3D scene", run: () => ADDONS["3d-scenes"].build() },
+    ] },
   ]],
   ["Miscellaneous", [
     { id: "ideas-keeper", name: "Ideas keeper", pic: "ideas", sitePage: "ideas", say: "Keep ideas for later: its Overview is your idea board, its Idea board tab writes a new one.",

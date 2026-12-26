@@ -1,0 +1,14 @@
+# 3D scenes: the player
+
+Plays a 3D scene: a land, a cast walking and talking on it, and the camera's shots with cuts between them. The maker (`user-accessible-features/3d scenes`) makes them; this folder plays them everywhere, so a video keeps working without the maker.
+
+- `stage-data.js`: what a 3D scene is made of (`st3Clean` makes one whole and safe), when a word is said (`st3Said`), what the player needs to play it (`st3Play`) and the box a scene's background gets (`st3Backdrop`).
+- `stage-ground.js`: where one can stand and walk: free ground, its height, and the way round houses and trees.
+- `stage-actors.js`: when each step happens, where somebody is and faces at a moment, and how their body stands.
+- `stage-play.js`: `st3Stage` builds it and answers `show(t)`; `PS3D.mountLands` plays the ones in the studio's previews, `PS3D.bootLands` the one in a scene being rendered.
+
+**Everything follows from the time alone** (no randomness, nothing kept from the frame before), so a preview and a render are the same picture and any moment can be drawn first.
+
+**A name that only the studio's page has must not be used while these files, or a land's own scripts, load**: `server/service/LandPacker.java` puts them alone into a scene being rendered, and one missing name leaves a still picture. A page check (`selftest/scenes-3d.js`) starts them alone.
+
+A 3D scene is kept as `scene3d` on a picture of the library (see `docs/creation-context/data-and-names.md`); the picture is one moment of it.

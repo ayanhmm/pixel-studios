@@ -45,7 +45,7 @@ export default async function (check) {
 
   await check("Workshop: every tool that makes things has its row of tabs, Overview first; each tab names a button of the page that is then not shown twice, and every button named on a card is there", async () => {
     const bad = [], rows = workshopTools().filter((t) => t.tabs).map((t) => t.id).join();
-    if (rows !== "voice-studio,music-beds,sound-effects,drawing-desk,cover-maker,watermarks,film-editor,3d-player,blocky-world,ideas-keeper") bad.push("tabs on: " + rows);
+    if (rows !== "voice-studio,music-beds,sound-effects,drawing-desk,cover-maker,watermarks,film-editor,3d-player,blocky-world,3d-scenes,ideas-keeper") bad.push("tabs on: " + rows);
     for (const t of workshopTools().filter((x) => !x.page && !wsMissing(x) && ADDONS[wsPageId(x)]?.page)) {
       const words = [...(t.tabs || []).map((x) => x.button), ...(t.does || [])].filter((w) => typeof w === "string");
       wsGo(wsToolHref(t));

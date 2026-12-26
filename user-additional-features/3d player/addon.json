@@ -23,7 +23,12 @@
     "page/worlds/world-models.js",
     "page/worlds/world-3d.js",
     "page/worlds/world-builder.js",
-    "page/worlds/world-viewer.js"
+    "page/worlds/world-viewer.js",
+    "page/worlds/world-light.js",
+    "page/stages/stage-data.js",
+    "page/stages/stage-ground.js",
+    "page/stages/stage-actors.js",
+    "page/stages/stage-play.js"
   ],
   "styles": [
     "page/3d-player.css",

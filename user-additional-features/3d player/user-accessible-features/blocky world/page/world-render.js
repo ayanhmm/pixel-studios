@@ -16,7 +16,24 @@ async function bwScene(spec, canvas, width, height) {
   scene.add(new THREE.Mesh(geo(solid), mat)); if (water.idx.length) scene.add(new THREE.Mesh(geo(water), wmat));
   const camera = new THREE.PerspectiveCamera(60, width / height, 0.1, 400);
   const at = (x, z) => w.top[Math.max(0, Math.min(w.size - 1, Math.round(x))) * w.size + Math.max(0, Math.min(w.size - 1, Math.round(z)))];
-  return wdStage({ THREE, renderer, scene, camera, w, t, spec, at, width, height, trash: [...geos, mat, wmat, tex, sky] });
+  const S = wdStage({ THREE, renderer, scene, camera, w, t, spec, at, width, height, trash: [...geos, mat, wmat, tex, sky] });
+  S.floor = bwFloor(w); S.stepped = true;
+  if (spec.light === "soft") wdSoftLight(S);
+  return S;
+}
+
+/** The ground characters stand on (3D scenes): floor(x, z) → its height, or null where a tree, a wall, a fence or water is in the way. (at() above is the highest block, a treetop too.) */
+function bwFloor(w) {
+  const S = w.size, H = w.height, solid = (x, y, z) => y < H && w.vox[w.at(x, y, z)] !== 0, taken = new Uint8Array(S * S);
+  for (const { ext: [x0, y0, z0, x1, y1, z1] } of w.boxes) {   // thin parts: a fence, a post, a table; not a flower
+    if (y1 - y0 < 12) continue;
+    for (let x = Math.floor(x0 / 16); x <= Math.floor((x1 - 0.01) / 16); x++) for (let z = Math.floor(z0 / 16); z <= Math.floor((z1 - 0.01) / 16); z++) if (x >= 0 && z >= 0 && x < S && z < S && y0 / 16 < w.hh[x * S + z] + 2.8 && y1 / 16 > w.hh[x * S + z] + 1.3) taken[x * S + z] = 1;
+  }
+  return (px, pz) => {
+    const x = Math.max(0, Math.min(S - 1, Math.floor(px))), z = Math.max(0, Math.min(S - 1, Math.floor(pz))), h = w.hh[x * S + z]; if (taken[x * S + z]) return null;
+    const y = solid(x, h + 1, z) && w.vox[w.at(x, h + 1, z)] !== BW.water ? h + 1 : h;   // (one block up: a doorstep, a floor)
+    return solid(x, y + 1, z) || solid(x, y + 2, z) ? null : y + 1;
+  };
 }
 
 /** One prop drawn small (a canvas), from a corner above, for its card. */

@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   const PS3D = window.PS3D;
-  const { faceShapes, SHOW, hash, keyAt, KINDS } = PS3D.parts;
+  const { faceShapes, SHOW, hash, keyAt, KINDS, LIP_OPEN, LIP_ROUND } = PS3D.parts;
 
   const MODELS = new Map();
   PS3D.fetchModel = (url) => {
@@ -121,7 +121,6 @@
     const raiseMorph = (list, v) => { for (const s of list || []) s.mesh.morphTargetInfluences[s.idx] = Math.max(s.mesh.morphTargetInfluences[s.idx], Math.max(0, Math.min(1, v))); };
     // (2026-12-11, owner) lip sync: how open and how round the lips are for each of the nine mouth shapes (Rhubarb's A to
     // H, X at rest), eased into over 60 ms from the shape before; round uses a pucker shape, else the studio's f-mouth-pursing
-    const LIP_OPEN = { A: 0, B: 0.12, C: 0.45, D: 0.85, E: 0.5, F: 0.25, G: 0.1, H: 0.35, X: 0 }, LIP_ROUND = { E: 0.45, F: 1 };
     // (2026-12-12, owner: lip sync on by default) with lip sync, a model with no mouth-open face shape opens its jaw bone
     // instead, if it has one, so its mouth still moves with the sounds. The hinge is worked out from the jaw bone itself
     // (across the line from its joint to its tip, the way that moves the tip down, or forward for a jaw that points down),

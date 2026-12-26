@@ -51,7 +51,7 @@ function slotPicOf(r, id, vid) {
   const p = picOf(r, id);
   if (!p) return null;
   const im = p.image, cardV = p.card?.variant || "";
-  const base = { url: p.url, moves: (cardV && variantOf(im, cardV)?.moves) || im?.moves, tags: im?.tags, model: (cardV && variantOf(im, cardV)?.model) || im?.model };
+  const base = { url: p.url, moves: (cardV && variantOf(im, cardV)?.moves) || im?.moves, tags: im?.tags, model: (cardV && variantOf(im, cardV)?.model) || im?.model, ...(im?.scene3d && !cardV ? { scene3d: im.scene3d } : {}) };
   if (!vid || !im || vid === cardV) return base;
   const v = variantOf(im, vid);
   if (!v || (v.default && !cardV)) return base;

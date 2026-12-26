@@ -24,9 +24,16 @@ class H(BaseHTTPRequestHandler):
             req = json.loads(body)
             if "slow-render" in req["html"]:   # (2026-12-08) a long render, to stop midway
                 import time; time.sleep(8)
-            if "/template-samples/" in req["html"] or "/user-data/" in req["html"]:
+            seen = req["html"]
+            if 'class="ps3d-land"' in seen:   # (2026-12-26) a 3D scene: its land's scripts, and each of its cast packed under its address (there the address is only a name)
+                import re
+                cast = [u for g in re.findall(r'data-ps3d-glbs="([^"]*)"', seen) for u in json.loads(g.replace("&quot;", '"'))]
+                if "PS3D.bootLands(" not in seen or "WD_KITS[" not in seen or any(f'"/user-data/{u}":"H4sI' not in seen for u in cast):
+                    return self.send(400, {"error": "a 3D scene was not put inside the scene"})
+                seen = re.sub(r'<script>.*?</script>|data-ps3d-(glbs|land)="[^"]*"', "", seen, flags=re.S)
+            if "/template-samples/" in seen or "/user-data/" in seen:
                 return self.send(400, {"error": "pictures were not put inside the scene"})
-            if "data-ps3d=" in req["html"] and not ('data-ps3d="m0"' in req["html"] and "PS3D.boot(" in req["html"] and "hf-seek" in req["html"] and '"m0":"H4sI' in req["html"]):
+            if "data-ps3d=" in seen and not ('data-ps3d="m0"' in req["html"] and "PS3D.boot(" in req["html"] and "hf-seek" in req["html"] and '"m0":"H4sI' in req["html"]):
                 return self.send(400, {"error": "a 3D model was not put inside the scene"})   # (2026-12-03) the 3D player's runtime, three.js and the model (gzip, in base64)
             for name, p in (req.get("files") or {}).items():   # a background video: a file on this Mac, named in the scene
                 if not os.path.isfile(p) or f'src="{name}"' not in req["html"]:

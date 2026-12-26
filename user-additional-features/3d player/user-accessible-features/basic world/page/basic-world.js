@@ -34,7 +34,7 @@ function wbFill(p, L, spec, W) {
     }
   }
   if (spec.clouds !== false) p.clouds(() => { for (let i = 0; i < Math.round(S / 3); i++) { const x = rnd() * (S + 90) - 45, z = rnd() * (S + 50) - 55, y = (B.peaks ? 34 : 25) + rnd() * 7, s = 1.6 + rnd() * 1.8; for (let k = 0; k < 5; k++) p.ball("#ffffff", x + (k - 2) * s * 0.9, y + rnd() * 0.5, z + (rnd() - 0.5) * s, s * (1 - Math.abs(k - 2) * 0.22), { sy: 0.55, detail: 2 }); } });
-  return { path, hx: Math.round(c), hz: Math.round(cz), tall: W.tall };
+  return { path, zones, hx: Math.round(c), hz: Math.round(cz), tall: W.tall };
 }
 
 /** The sky all around: the time's colours, stars, and a sun or a moon. */
@@ -71,7 +71,10 @@ async function wbScene(spec, canvas, width, height) {
   const top = Float32Array.from(tops); if (Number.isFinite(F.tall)) top[F.hx * S + F.hz] = F.tall - 1;
   const w = { size: S, top, ground: at(L.c, L.c + 4), hx: F.hx, hz: F.hz }, camera = new THREE.PerspectiveCamera(60, width / height, 0.1, 600);
   const meshes = [ground, ...things, ...(water ? [water] : []), sky.dome, sky.sun];
-  return wdStage({ THREE, renderer, scene, camera, w, t, spec, at, over, width, height, lit: true, trash: [...meshes.flatMap((m) => [m.geometry, m.material.map, m.material]), sun.shadow] });
+  const stage = wdStage({ THREE, renderer, scene, camera, w, t, spec, at, over, width, height, lit: true, trash: [...meshes.flatMap((m) => [m.geometry, m.material.map, m.material]), sun.shadow] });
+  // the ground characters stand on (3D scenes): null in the water, inside a building and where a tree or a rock stands
+  stage.floor = (x, z) => { const h = L.height(x, z); return (L.wet && h < WB_SEA + 0.1) || tops[flat(x) * S + flat(z)] - (h - 1) > 0.9 || F.zones.some(([a, b, q, r]) => Math.abs(x - a) < q - 0.6 && Math.abs(z - b) < r - 0.6) ? null : h; };
+  return stage;
 }
 
 WD_KITS["basic-world"] = { id: "basic-world", tag: "3d world", noun: "a 3D world", icon: "🌄", title: "3D world", prefsKey: "basicWorlds",
@@ -91,4 +94,5 @@ function wbPage(main) {
 /** Build another like this one: its recipe, with another land. */
 async function wbAgain(im) { const was = await wdRecipeOf(im); return wbBuild({ spec: { ...(was || {}), kit: "basic-world", seed: undefined, name: `${im?.name || "3D world"} 2` } }); }
 const wbBuild = (opts = {}) => wdBuilder({ kit: "basic-world", ...opts });
-ADDONS["basic-world"] = { build: wbBuild, makeWorld: (spec, extra) => wdSaveWorld({ ...spec, kit: "basic-world" }, extra), walk: wdWalk, walkDesk: (image) => wdWalkDesk({ kit: "basic-world", image }), again: wbAgain, flight: wdSaveFlight, page: wbPage, sections: ["Build a 3D world"] };
+// (each named inside a function: a 3D scene being rendered has this file without the player's own windows, LandPacker.java)
+ADDONS["basic-world"] = { build: wbBuild, makeWorld: (spec, extra) => wdSaveWorld({ ...spec, kit: "basic-world" }, extra), walk: (...a) => wdWalk(...a), walkDesk: (image) => wdWalkDesk({ kit: "basic-world", image }), again: wbAgain, flight: (...a) => wdSaveFlight(...a), page: wbPage, sections: ["Build a 3D world"] };

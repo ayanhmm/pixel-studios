@@ -27,10 +27,12 @@ function sceneBackground(ctx) {
   const bgVidHtml = bgVid ? `<video class="bgv" data-start="0" data-duration="${D}" muted playsinline ${opts.preview ? "autoplay loop" : ""} src="${esc(bgVid.url)}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:${placeMorph?.focus_x ?? 50}% ${placeMorph?.focus_y ?? 50}%"></video>` : "";
   const over = !bgVid && place && bg.motion !== "colour" && !libPic ? motionList(content.motion ?? ctx.settings.bg_motion) : [];   // the scene's own, else its template's (2026-12-02)   // subtle motion over a picture (several at once), and a parallax drift
   const bgm = bgMotionHtml(over, id, D);
-  const pxBg = over.includes("parallax") ? A("px", "from{transform:scale(1.12) translate(-2.6%,-1%)}to{transform:scale(1.12) translate(2.6%,1%)}", D, 0, { easing: "ease-in-out" }) : "";
+  const pxBg = over.includes("parallax") && !content.stage3d ? A("px", "from{transform:scale(1.12) translate(-2.6%,-1%)}to{transform:scale(1.12) translate(2.6%,1%)}", D, 0, { easing: "ease-in-out" }) : "";
   const pxFg = over.includes("parallax") ? A("pxf", "from{transform:translateX(.8%)}to{transform:translateX(-.8%)}", D, 0, { easing: "ease-in-out" }) : "";
+  // (2026-12-26) a 3D scene: it plays over its picture, with its own camera, so the block's zoom, pan or drift stay off it
+  const stage = content.stage3d && !bgVid && !libPic && bg.motion !== "colour" ? addOn("3d-player")?.backdrop?.(content.stage3d, { said: ctx.said, from: Number(content.keepBgIn) || 0 }) || "" : "";
   const goOn = -(Number(content.keepBgIn) || 0);   // the scene before's background goes on from where it was
-  const bgAnim = bg.motion === "zoom" ? A("bg", `from{transform:scale(${num("background", "from", 100) / 100})}to{transform:scale(${num("background", "to", 112) / 100})}`, num("background", "duration", 6), goOn, { neg: true })
+  const bgAnim = stage ? "" : bg.motion === "zoom" ? A("bg", `from{transform:scale(${num("background", "from", 100) / 100})}to{transform:scale(${num("background", "to", 112) / 100})}`, num("background", "duration", 6), goOn, { neg: true })
     : bg.motion === "pan" ? (() => { const d = (val("background", "direction") === "right" ? 1 : -1) * num("background", "distance", 10); return A("bg", `from{transform:scale(1.25) translateX(${-d / 2}%)}to{transform:scale(1.25) translateX(${d / 2}%)}`, num("background", "duration", 6), goOn, { neg: true }); })() : "";
   const bgCu = ctx.CU("background", "bg");   // its own movement: made here, before the CSS collects the keyframes (made in sceneHtml it had none)
   const swPl = !bgVid && !libPic && place && bg.motion !== "colour" ? sceneSwitch(ctx, "pl", content.switchPlace, (u, k, an) => {   // (2026-12-03) the place's other variants, at their moments
@@ -44,7 +46,7 @@ function sceneBackground(ctx) {
   const swPlace = swPl ? swPl.extra + swPl.flash.replace("inset:-15%", "inset:0").replace("closest-side", "farthest-side") : "";
   ctx.placeSegs = placeSegs(ctx, content.placeVar);   // which variant the place shows when (for elements tied to one)
   const elHtml = sceneElements(ctx, bg.motion === "blur" ? `filter:${bgBlurFilter(num)};` : "");
-  return { bgLook, placeMorph, bgVidHtml: bgVidHtml + (placeRig?.html || "") + swPlace, bgm, pxBg, pxFg, bgAnim, bgCu, elHtml };
+  return { bgLook, placeMorph, bgVidHtml: bgVidHtml + (placeRig?.html || "") + stage + swPlace, bgm, pxBg, pxFg, bgAnim, bgCu, elHtml };
 }
 // A place picture with moving parts, as its SVG (covering the frame) with its movements: its elements' own (always) and
 // its scene timeline (each from a time, or after another ends, for some seconds or till the end).

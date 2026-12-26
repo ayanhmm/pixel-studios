@@ -128,5 +128,8 @@
   // (code review 2026-12-08 #36) a model's file, fetched once for the previews that redraw it (the last few kept; a
   // model made again has a new address); a failed fetch isn't kept
 
-  PS3D.parts = { faceShapes, SHOW, hash, keyAt, KINDS };   // for model.js
+  // how open and how round the lips are for each of lip sync's nine mouth shapes (Rhubarb's A to H, X at rest)
+  const LIP_OPEN = { A: 0, B: 0.12, C: 0.45, D: 0.85, E: 0.5, F: 0.25, G: 0.1, H: 0.35, X: 0 }, LIP_ROUND = { E: 0.45, F: 1 };
+
+  PS3D.parts = { faceShapes, SHOW, hash, keyAt, KINDS, LIP_OPEN, LIP_ROUND };   // for model.js and the 3D scenes (page/stages/)
 })();

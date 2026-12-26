@@ -1,0 +1,85 @@
+{
+ "towns": {
+  "village": "Little village",
+  "market": "Market square",
+  "farm": "Farm",
+  "castle": "Castle green",
+  "snow": "Snowy village",
+  "smooth": "Smooth village"
+ },
+ "steps": {
+  "walk": "Walk to a spot",
+  "talk": "Talk",
+  "wave": "Wave",
+  "nod": "Nod",
+  "turn": "Turn",
+  "move": "Do a movement",
+  "wait": "Stand still"
+ },
+ "paces": {
+  "stroll": "Slowly",
+  "walk": "Walking",
+  "run": "Running"
+ },
+ "turns": {
+  "camera": "To the camera",
+  "front": "To the front",
+  "right": "To its left side",
+  "back": "To the back",
+  "left": "To its right side"
+ },
+ "people": {
+  "close": "Close-up",
+  "half": "Half body",
+  "full": "Full body",
+  "far": "From afar",
+  "behind": "Over the shoulder"
+ },
+ "views": {
+  "front": "Front",
+  "side": "Side",
+  "high": "High up",
+  "path": "Along the path",
+  "wide": "Far back",
+  "low": "Low",
+  "close": "Close to the building",
+  "bird": "Bird's-eye"
+ },
+ "flights": {
+  "path": "Along the path",
+  "orbit": "Slow orbit",
+  "push": "Push in to the building",
+  "rise": "Rise over the land",
+  "across": "Slide across"
+ },
+ "lights": {
+  "soft": "Soft sun and shadows",
+  "flat": "Flat, as painted"
+ },
+ "time": {
+  "dawn": "Dawn",
+  "morning": "Morning",
+  "noon": "Noon",
+  "golden": "Golden hour",
+  "evening": "Evening",
+  "night": "Night"
+ },
+ "weather": {
+  "clear": "Clear",
+  "cloudy": "Cloudy",
+  "rain": "Rain",
+  "snow": "Snowfall",
+  "fog": "Fog"
+ },
+ "shape": {
+  "vertical": "Vertical 9:16",
+  "wide": "Wide 16:9",
+  "square": "Square"
+ },
+ "most": {
+  "cast": 8,
+  "steps": 20,
+  "shots": 20,
+  "secs": 60
+ }
+}

@@ -7,6 +7,8 @@ What the player does, behind the interfaces in `api`.
 - `ModelServiceImpl`: a model uploaded, added as a picture or made again, and posters put back whole at start.
 - `LookServiceImpl`: runs `tools/look.mjs` (Node and headless Chrome) for one model and keeps the picture.
 - `SceneEmbedderImpl`: the models, the runtime and three.js put inside a scene's page, within what the renderer takes.
+- `StageServiceImpl`: a 3D scene kept on its picture, and that picture drawn again.
+- `LandPacker`: the scripts a 3D scene behind a scene needs, packed for the renderer.
 
 ## Depends on
 

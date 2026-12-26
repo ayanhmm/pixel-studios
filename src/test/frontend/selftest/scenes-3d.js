@@ -1,0 +1,72 @@
+// Page checks: 3D scenes (2026-12-26): a cast on a land with camera shots, played behind a scene. Old scenes are drawn exactly as before.
+import { wait, draw, base } from "./helpers.js";
+export default async function (check) {
+  await check("a scene without a 3D scene is drawn exactly as it was, with the 3D player or without it", () => {
+    const b = base(), html = () => ["zoom", "pan", "still"].map((m) => { const bg = TPL().blocks.find((x) => x.kind === "background" && x.motion === m); return draw({ ...b.slots, ...(bg ? { background: bg.id } : {}) }, b.settings, { motion: ["parallax"] }).html; }).join("\n").replace(/\bps[a-z0-9]{6,9}\b/g, "ps");   // (each drawing has a name of its own)
+    const now = html(), player = ADDONS["3d-player"]; delete ADDONS["3d-player"];
+    try { return (now === html() && !now.includes("ps3d-land")) || "it changed"; } finally { if (player) ADDONS["3d-player"] = player; }
+  });
+  if (typeof st3Clean === "undefined" || !WD_KITS["blocky-world"]) return;   // (the 3D player or the blocky lands aren't here)
+  const cam = { pos: [20, 12, 34], look: [20, 8, 16], fov: 50 }, world = wdModern({ kit: "blocky-world", seed: 7, size: 32, biome: "meadow", centre: "village" });
+
+  await check("a scene whose place is a 3D scene plays it over its picture, and the block's zoom stays off it", () => {
+    const b = base(), zoom = TPL().blocks.find((x) => x.kind === "background" && x.motion === "zoom"), stage3d = { world, cast: [], shots: [{ secs: 2, from: cam }] };
+    const h = draw({ ...b.slots, background: zoom.id }, b.settings, { stage3d }).html, el = document.createElement("template"); el.innerHTML = h;
+    const land = el.content.querySelector(".ps3d-land"), play = land && JSON.parse(land.dataset.ps3dLand);
+    return (land?.dataset.ps3dKit === "blocky-world" && play.shots.length === 1 && play.world.light === "soft" && !/-bg\{from\{transform:scale/.test(h)) || h.slice(0, 200);
+  });
+
+  await check("a 3D scene is made whole and safe: numbers held to their range, unknown steps, shots and people left out", () => {
+    const s = st3Clean({ world, cast: [{ image: "img-a", x: "9e9", z: -4, scale: 99, steps: [{ do: "fly" }, { do: "walk", x: 5, z: 6, pace: "jet" }] }, { name: "no model" }], shots: [{ from: cam, secs: 900, follow: { who: "c9" } }, { from: { pos: [1, 2] } }, { flight: "orbit" }] });
+    const c = s.cast[0], ok = s.cast.length === 1 && c.x === 200 && c.z === 0 && c.scale === 8 && c.steps[0].do === "wait" && c.steps[1].pace === "walk" && s.shots.length === 2 && s.shots[0].secs === ST3_MAX.secs && !s.shots[0].follow && s.shots[1].flight === "orbit";
+    return (ok && JSON.stringify(st3Clean(s)) === JSON.stringify(s)) || JSON.stringify(s).slice(0, 600);
+  });
+
+  await check("steps and cuts start when their word is said: the first time, the second, several words, and in order when it isn't", () => {
+    const said = "Good morning! The bread is hot, the bread is ready.".split(" ").map((word, i) => ({ word, start: i / 2, end: i / 2 + 0.4 })), at = (w) => st3Said(said, w);
+    const o = st3Order([{ secs: 9 }, { secs: 2, at: 3 }, { secs: 1 }, { secs: 1, together: true }], (s) => s.secs).list.map((s) => [s.t0, s.t1]);
+    return ([at("bread"), at("BREAD 2"), at("the bread"), at("cake"), at("bread 3")].join() === "1.5,3.5,1," + "," && JSON.stringify(o) === "[[0,3],[3,5],[5,6],[5,6]]") || JSON.stringify([at("bread"), at("BREAD 2"), at("the bread"), at("cake"), at("bread 3"), o]);
+  });
+
+  await check("a walk keeps to free ground, goes round what is in the way, and ends where it was sent", () => {
+    const n = 20, wall = (x, z) => z > 8 && z < 10 && x > 3 && x < 20, S = { w: { size: n, hx: 10, hz: 10, ground: 1, top: [] }, at: () => 1, floor: (x, z) => wall(x, z) ? NaN : 1 };
+    const g = st3Ground(S), way = g.way([12.5, 4.5], [12.5, 15.5]), bad = [], w = st3Walk(g, way, 2.4, 0);
+    for (let t = 0; t <= w.secs; t += 0.05) { const [x, , z] = w.at(t); if (wall(x, z)) bad.push([x.toFixed(1), z.toFixed(1)].join()); }
+    const end = w.at(w.secs); return (way.reached && !bad.length && Math.hypot(end[0] - 12.5, end[2] - 15.5) < 0.1 && w.len > 20) || JSON.stringify({ r: way.reached, bad: bad.slice(0, 4), end, len: w.len });
+  });
+
+  await check("the same moment of a 3D scene is the same picture however it is reached, and another shot is another picture", async () => {
+    const cv = document.createElement("canvas"), box = document.createElement("div"); box.append(cv);
+    const stage = await st3Stage(cv, st3Play({ world, cast: [], shots: [{ secs: 1, from: cam, to: { ...cam, pos: [20, 12, 28] } }, { secs: 1, from: { ...cam, pos: [8, 14, 30] } }] }), 90, 160), at = (t) => { stage.show(t); return cv.toDataURL(); };
+    try { const a = at(0.4), b = at(0.9), c = at(1.5), again = at(0.4); return (a === again && a !== b && b !== c && stage.seconds === 2) || "pictures"; } finally { stage.dispose(); }
+  });
+
+  await check("the scripts a render gets start on their own, without the studio's page (a name only the page has would leave a still picture)", async () => {
+    const urls = (id, pick = () => true) => (S.addons.find((a) => a.id === id)?.scripts || []).filter(pick), at = (parts) => urls("3d-player", (u) => parts.some((x) => u.endsWith(`/${x}.js`)));
+    const runtime = at(["three-loader", "skeleton-names", "face-and-keys", "wearables", "model", "scene-driver"]), lands = [...at(["world-looks", "world-3d", "world-light"]), ...at(["stage-ground", "stage-actors", "stage-play"])], bad = [];
+    const text = async (list) => (await Promise.all(list.map((u) => fetch(u).then((r) => r.text())))).join("\n"), rows = await text(["/js/ui/setting-rows.js"]);
+    for (const kit of ["blocky-world", "basic-world"].filter((k) => WD_KITS[k])) {
+      const f = document.createElement("iframe"); f.style.display = "none"; document.body.append(f);
+      try { f.contentWindow.eval(await text(runtime)); f.contentWindow.eval(`(function(){const S={images:[]},ADDONS={},prefs={};\n${rows}\n${await text(lands)}\n${await text(urls(kit))}\nwindow.KITS=Object.keys(WD_KITS);})()`); if (f.contentWindow.KITS.join() !== kit) bad.push(`${kit}: not registered`); }
+      catch (e) { bad.push(`${kit}: ${e.message}`); } finally { f.remove(); }
+    }
+    return !bad.length || bad.join("; ");
+  });
+
+  if (!ADDONS["3d-scenes"]) return;   // (the maker isn't here)
+  await check("the 3D scene maker's catalog (read by Auto-pilot) lists the same towns, steps, views and flights as the page", async () => {
+    const c = await fetch("/addons/3d-scenes/catalog/scene-catalog.json").then((r) => r.json()), first = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, wdLabel(v)])), show = JSON.stringify;
+    const page = { towns: Object.fromEntries(SC3_TOWNS.map(([id, name]) => [id, name])), steps: ST3_DO, paces: first(ST3_PACES), turns: ST3_TURNS, people: SC3_FRAMES, views: first(WD_VIEWS), flights: WD_FLIGHTS, lights: ST3_LIGHTS, time: first(WD_TIMES), weather: first(WD_WEATHER), shape: first(WD_SHAPES), most: ST3_MAX };
+    const off = Object.keys(page).filter((k) => show(page[k]) !== show(c[k])); return !off.length || off.map((k) => `${k}: ${show(page[k])} / ${show(c[k])}`).join("; ").slice(0, 500);
+  });
+
+  await check("the 3D scene desk opens on a town, makes three shots, and cuts between them on its strip", async () => {
+    ADDONS["3d-scenes"].build({ tab: "camera" }); const root = () => document.querySelector("#modal-body"), till = async (f) => { for (let i = 0; i < 100 && !f(); i++) await wait(100); return f(); };
+    try {
+      if (!(await till(() => root().querySelector(".s3-cv")))) return "no picture: " + root().querySelector(".s3-note")?.textContent;
+      await wait(50); root().querySelector(".s3-three").click(); await wait(100);
+      const bits = root().querySelectorAll(".s3-bit").length, tabs = [...root().querySelectorAll("[data-s3tab]")].map((b) => b.dataset.s3tab).join();
+      return (bits >= 1 && tabs === "town,cast,camera" && root().querySelectorAll(".dt-board").length === 1) || JSON.stringify({ bits, tabs });
+    } finally { MODAL.dirty = false; document.querySelector("#modal").close(); await wait(50); }
+  });
+}

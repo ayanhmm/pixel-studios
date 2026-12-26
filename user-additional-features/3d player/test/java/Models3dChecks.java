@@ -65,10 +65,30 @@ final class Models3dChecks {
         check(turned.str("model").equals(up2.str("file")) && turned.get("model_meta").get("view").is(JsonValue.obj("turn", 35, "tilt", 20, "spin", 8)) && !turned.str("url").equals(im2.str("url")), turned);
         preview(turned);
         look(turned.str("id"));
+        stage(turned.str("id"));
         eq(magic("/user-data/" + up2.str("file")), "glTF");
         Set<String> ids = Support.set(state().get("movements"), "id");
         check(ids.containsAll(Set.of("m3d-obj-spin", "m3d-obj-bob", "m3d-obj-pulse", "m3d-obj-shake")), ids.stream().filter(i -> i.startsWith("m3d")).sorted().toList());
         Characters3dChecks.characters(glb, im.str("id"), up2.str("file"), PNG);
+    }
+
+    /** (2026-12-26) 3D scenes: kept on a picture (never on a model), with only what a 3D scene has; drawn again in the same file. */
+    private static void stage(String model) {
+        String at = "/api/3d-player/stage";
+        JsonValue cam = JsonValue.obj("pos", JsonValue.arr(20, 12, 34), "look", JsonValue.arr(20, 8, 16), "fov", 50), world = JsonValue.obj("kit", "blocky-world", "seed", 7);
+        JsonValue good = JsonValue.obj("world", world, "cast", JsonValue.arr(JsonValue.obj("id", "c1", "image", model, "x", 20, "z", 24, "steps", JsonValue.arr(JsonValue.obj("do", "talk", "secs", 3)))), "shots", JsonValue.arr(JsonValue.obj("secs", 2, "from", cam)));
+        JsonValue pic = Support.raw("/api/images/upload?name=Town&tags=place", java.util.Base64.getDecoder().decode(Support.TINY_PNG), "Town.png").json();
+        String id = pic.str("id");
+        check(Support.status("POST", at, JsonValue.obj("id", "img-nope", "scene", good)) == 404 && Support.status("POST", at, JsonValue.obj("id", model, "scene", good)) == 400, "only on a picture");
+        for (JsonValue bad : List.of(JsonValue.obj(), JsonValue.obj("world", world, "cast", JsonValue.arr(), "shots", JsonValue.arr(JsonValue.obj("secs", 2))),
+                JsonValue.obj("world", world, "cast", JsonValue.arr(JsonValue.obj("image", model, "steps", JsonValue.arr(JsonValue.obj("do", "fly")))), "shots", JsonValue.arr()),
+                JsonValue.obj("world", world, "cast", JsonValue.arr(JsonValue.obj("image", model, "name", "<b>x</b>")), "shots", JsonValue.arr())))
+            check(Support.status("POST", at, JsonValue.obj("id", id, "scene", bad)) == 400, bad);
+        check(Support.status("POST", at, JsonValue.obj("id", id, "scene", good, "picture", PNG)) == 400, "a plain picture isn't drawn over");
+        JsonValue kept = ok(at, JsonValue.obj("id", id, "scene", good));
+        check(kept.get("scene3d").is(good) && state().get("images").find(i -> i.str("id").equals(id)).get("scene3d").is(good), kept);
+        JsonValue again = ok(at, JsonValue.obj("id", id, "scene", good, "picture", PNG));
+        check(again.str("url").equals(kept.str("url")) && magicPng("/" + again.str("url")), again);   // the same file: videos' cards point at it
     }
 
     /** (2026-12-26) a preview picture of its own, beside the poster: set, changed, taken off; only a real picture, only for a model. */

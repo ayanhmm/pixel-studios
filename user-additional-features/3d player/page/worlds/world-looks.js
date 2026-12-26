@@ -47,11 +47,11 @@ function wdWeatherOf(t, weather) {
   return t;
 }
 /** Rain or snow drawn over the finished picture. */
-function wdFalling(cv, weather) {
+function wdFalling(cv, weather, t = 0) {   // t: seconds, for a moving picture
   if (weather !== "rain" && weather !== "snow") return;
   const g = cv.getContext("2d"), n = Math.round((cv.width * cv.height) / (weather === "rain" ? 4200 : 5200)), k = cv.height / 1000;
   for (let i = 0; i < n; i++) {
-    const x = wdHash(i, 1, 61) * cv.width, y = wdHash(i, 2, 61) * cv.height;
+    const x = wdHash(i, 1, 61) * cv.width, y = t ? (wdHash(i, 2, 61) * cv.height + t * cv.height * (weather === "rain" ? 1.5 : 0.13) * (0.8 + wdHash(i, 5, 61) * 0.4)) % cv.height : wdHash(i, 2, 61) * cv.height;
     if (weather === "rain") { g.strokeStyle = `rgba(210,222,255,${0.35 + wdHash(i, 3, 61) * 0.3})`; g.lineWidth = Math.max(1, 2 * k); g.beginPath(); g.moveTo(x, y); g.lineTo(x - 14 * k, y + 46 * k); g.stroke(); }
     else { g.fillStyle = `rgba(255,255,255,${0.6 + wdHash(i, 3, 61) * 0.4})`; const r = (2 + wdHash(i, 4, 61) * 4) * k; g.fillRect(x, y, r, r); }
   }

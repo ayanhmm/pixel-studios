@@ -1,9 +1,11 @@
 // ---- A scene's BG tab: its background, a picture (its place, with a morph and, if wanted, subtle motion on top:
 // drifting light particles, slow clouds or a parallax drift, all CSS, nothing to download) or a video (from the
 // video's and project's videos, from a start point, looped, muted, with a morph).
-const BG_KIND = {};   // clip id → "image" | "video" shown before anything is saved
+const BG_KIND = {};   // clip id → "image" | "video" | "stage" (a 3D scene) shown before anything is saved
+/** The library picture of a scene's place when it is a 3D scene, else null. */
+const stageOf = (r, c) => { const im = c.images?.place && picOf(r, c.images.place)?.image; return im?.scene3d ? im : null; };
 function sceneBg(r, c) {
-  const own = c.images || {}, bg = c.bg || {}, kind = bg.same ? "same" : BG_KIND[c.id] || (bg.video ? "video" : "image");
+  const own = c.images || {}, bg = c.bg || {}, kind = bg.same ? "same" : BG_KIND[c.id] || (bg.video ? "video" : stageOf(r, c) ? "stage" : "image");
   const img = (id) => { const p = picOf(r, id); return p && { name: p.name, url: (p.url || "").replace(/^\//, "") }; }, m = (own.morphs || {}).place, open = MORPH_OPEN.has(`${c.id}:place`);
   const vids = cardsOf(r).videos, vref = vidRefOf(r, bg.video), v = vref?.video;
   const morphB = (has) => has ? `<button type="button" class="ghost small icon-only sp-morph ${morphOn(m) ? "on" : ""}" data-mk="place" aria-expanded="${open}" data-tip="Morph: darken, soften, tint, flip… (this scene only)" aria-label="Morph the background">◐</button>` : "";
@@ -22,10 +24,14 @@ function sceneBg(r, c) {
     ${vref ? `<div class="ss-grid" style="margin-top:8px">${v ? `<label>Starts at</label><span class="row" style="gap:6px"><input type="number" class="bg-start" min="0" max="${Math.max(0, Math.floor(v.duration - 0.5))}" step="0.5" value="${secs(bg.start || 0)}" style="width:80px"><span class="muted" style="font-size:var(--size-small)">s into it (of ${secs(v.duration)} s); it loops for the scene's length, muted</span></span>` : `<label>Video</label><span class="muted" style="font-size:var(--size-small)">“${esc(vref.name)}” has no video yet${vref.card?.gen ? ": Compile generates it first" : ": link or generate one on its card"}.</span>`}
       <label>Look</label><span class="sp-row">${morphB(true)}<span class="muted" style="font-size:var(--size-small)">${esc(morphBadge(m) || "as it is")}</span><button type="button" class="ghost small bg-novid" data-tip="Back to the picture">✕ No video</button></span>
       ${open && v ? `<div class="sp-mpanel">${morphEditor("place", { url: (v.poster_url || v.url) }, m)}</div>` : ""}</div>` : ""}</div>`;
+  const st = stageOf(r, c);
+  const flat = st && (blockOf((c.overrides || {}).background || tplOf(c.template_effective)?.slots?.background)?.motion === "colour");
+  const stagePart = `<div style="margin-top:8px">${flat ? `<div style="margin-bottom:8px;color:var(--warn);font-size:var(--size-small)">This scene's background block is Solid colour, so the 3D scene is hidden behind it. Choose Still in Backgrounds → Block.</div>` : ""}${st ? `<div class="bg-vids"><span class="bg-vid on"><img src="/${esc(st.url)}" alt=""><span>${esc(short(st.name, 22))}</span></span></div>` : `<div class="muted" style="font-size:var(--size-small)">Your 3D characters walking and talking in a town, with camera cuts. Choose one you made, or make one first.</div>`}
+      <div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap"><button type="button" class="ghost small bg-stage">${st ? "Choose another" : "Choose a 3D scene"}</button>${addOn("3d-scenes") ? `<button type="button" class="ghost small bg-stage-make" data-tip="Opens the 3D scenes tool in the Workshop">${st ? "Open 3D scenes to change it" : "Make one"}</button>` : ""}${st ? `<button type="button" class="ghost small bg-nostage">✕ No 3D scene</button>` : ""}</div></div>`;
   return `<details class="pd-sec bg-box" id="cs-bg"><summary>BG <span class="ep-hint">${esc(hint)}</span> ${help("This scene's background: a picture (its place) or a video. Only this video's and its project's images and videos are offered: add more in Components → Images / Videos, or on the project's page. A video plays muted and loops for the scene's length; its morph darkens or softens it like a picture's.")}</summary>
-    <div class="row" style="gap:6px;margin-top:6px" role="group" aria-label="Kind of background"><button type="button" class="tog small bg-kind" data-k="image" aria-pressed="${kind === "image"}">Picture</button><button type="button" class="tog small bg-kind" data-k="video" aria-pressed="${kind === "video"}">Video</button>
+    <div class="row" style="gap:6px;margin-top:6px" role="group" aria-label="Kind of background"><button type="button" class="tog small bg-kind" data-k="image" aria-pressed="${kind === "image"}">Picture</button><button type="button" class="tog small bg-kind" data-k="video" aria-pressed="${kind === "video"}">Video</button>${addOn("3d-player")?.backdrop || st ? `<button type="button" class="tog small bg-kind" data-k="stage" aria-pressed="${kind === "stage"}" data-tip="A 3D scene: your characters in a town, with camera cuts">3D scene</button>` : ""}
       <button type="button" class="tog small bg-kind" data-k="same" aria-pressed="${kind === "same"}" ${prev ? "" : "disabled"} data-tip="${prev ? "Keep the scene before's background (its picture or video, look and motion), with no transition on it" : "The first scene has no scene before it"}">Same as the scene before</button></div>
-    ${kind === "same" ? `<div class="muted" style="font-size:var(--size-small);margin-top:8px">It keeps the background of ${from ? `<b>${esc(clipLabel(from, (r.clips || []).indexOf(from)))}</b>` : "the scene before"}: its picture or video, look and motion go on from where they were, and the transition between the two scenes moves only the people, things and words. Change it there.</div>` : kind === "video" ? videoPart : imagePart}${sceneBgElements(r, c)}</details>`;
+    ${kind === "same" ? `<div class="muted" style="font-size:var(--size-small);margin-top:8px">It keeps the background of ${from ? `<b>${esc(clipLabel(from, (r.clips || []).indexOf(from)))}</b>` : "the scene before"}: its picture or video, look and motion go on from where they were, and the transition between the two scenes moves only the people, things and words. Change it there.</div>` : kind === "video" ? videoPart : kind === "stage" ? stagePart : imagePart}${sceneBgElements(r, c)}</details>`;
 }
 // The BG tab's Elements (2026-12-01): the scene's background elements (its template's, or its own), and adding only the
 // ready ones of this video and its project (Components → BG Elements; a copy). Changing what one does or its picture is in
@@ -49,7 +55,7 @@ function wireSceneBg(el, r, c, i, base) {
     if (b.dataset.k === "same") { if (!bg.same) { KEEP_OPEN.add("cs-bg"); save({ same: true }, "Kept the scene before's background"); } return; }
     if (bg.same) { BG_KIND[c.id] = b.dataset.k; KEEP_OPEN.add("cs-bg"); save({}, "Gave the scene its own background"); return; }
     BG_KIND[c.id] = b.dataset.k; KEEP_OPEN.add("cs-bg");
-    if (b.dataset.k === "image" && bg.video) { const { video, start, ...rest } = bg; save(rest, "Changed the background to a picture"); } else render();
+    if (b.dataset.k !== "video" && bg.video) { const { video, start, ...rest } = bg; save(rest, "Took the background video off"); } else render();
   });
   $$(".bg-vid", el).forEach((b) => b.onclick = () => { if (b.dataset.vid !== bg.video) save({ ...(bg.motion ? { motion: bg.motion } : {}), video: b.dataset.vid }, "Changed the background video"); });
   $(".bg-start", el)?.addEventListener("change", (e) => save({ ...bg, start: Math.max(0, Number(e.target.value) || 0) }, "Changed where the background video starts"));
@@ -58,6 +64,17 @@ function wireSceneBg(el, r, c, i, base) {
     const b = $(".sc-tpl-ed"); if (b) b.click(); else toast("Pick a template for this scene first (its Scene tab).");
   });
   $(".bg-novid", el)?.addEventListener("click", () => { BG_KIND[c.id] = "image"; const { video, start, ...rest } = bg; save(rest, "Took the background video off"); });
+  // a 3D scene (2026-12-26): a picture of the library that plays; as every place it is one of the video's images, so choosing one adds its card when it has none
+  const place = (images, what) => { KEEP_OPEN.add("cs-bg"); BG_KIND[c.id] = "stage"; return editStep(`${what} in ${clipLabel(c, i)} of “${short(r.title)}”`, base, { images }, { images: c.images || {} }, pagePath(), false).catch(() => {}); };
+  const bare = () => { const now = JSON.parse(JSON.stringify(c.images || {})); delete now.place; for (const k of ["variants", "morphs"]) if (now[k]) { delete now[k].place; if (!Object.keys(now[k]).length) delete now[k]; } return now; };
+  $(".bg-stage", el)?.addEventListener("click", async () => {
+    const id = pickParts(await pickImage({ title: "Choose a 3D scene", only: (S.images || []).filter((x) => x.scene3d).map((x) => x.id), onlyEmpty: "No 3D scenes yet: make one in Workshop → 3D scenes." })).id; if (!id) return;
+    let card = cardsOf(r).images.find((x) => x.library === id)?.id;
+    if (!card) { const path = `reels/${r.id}/images`; let made = ""; await act(`Added “${short(imageOf(id).name)}” to “${short(r.title)}”`, async () => { made = (await call("POST", path, { from_image: id, kind: "place" })).id; }, () => call("DELETE", `${path}/${made}`)).catch(() => {}); card = made; }
+    if (card) place({ ...bare(), place: card }, "Chose a 3D scene as the background");
+  });
+  $(".bg-stage-make", el)?.addEventListener("click", () => openWorkshopTool("3d-scenes", stageOf(r, c) ? "" : "Scene desk"));
+  $(".bg-nostage", el)?.addEventListener("click", () => { place(bare(), "Took the 3D scene off"); BG_KIND[c.id] = "image"; });
   // its elements: a ready one added (a copy), one taken off, or back to the template's
   const els = () => JSON.parse(JSON.stringify(Array.isArray(c.elements) ? c.elements : tplOf(c.template_effective)?.elements || []));
   const saveEls = (now, what) => { KEEP_OPEN.add("cs-bg"); editStep(`${what} in ${clipLabel(c, i)} of “${short(r.title)}”`, base, { elements: now }, { elements: Array.isArray(c.elements) ? c.elements : null }, pagePath(), false).catch(() => {}); };

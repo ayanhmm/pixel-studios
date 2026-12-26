@@ -6,6 +6,7 @@
   "addons": {
     "3d-characters": true,
     "3d-player": true,
+    "3d-scenes": true,
     "agent-autopilot": true,
     "autopilot-blocky": true,
     "autopilot-building": true,
@@ -33,6 +34,7 @@
     "autopilot-reading": true,
     "autopilot-reviews": true,
     "autopilot-scenes": true,
+    "autopilot-scenes3d": true,
     "autopilot-sounds": true,
     "autopilot-templates": true,
     "autopilot-voices": true,

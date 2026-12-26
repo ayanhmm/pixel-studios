@@ -34,7 +34,8 @@ async function bwMakeProp(recipeId, values, name, tags = []) {
   const p = bwPropById(recipeId); if (!p) throw new Error(`no blocky prop recipe “${recipeId}”`);
   return bwSaveProp(bwMake(p, values), name || p.name, [p.group.toLowerCase(), ...tags]);
 }
-ADDONS["blocky-world"] = { build: bwBuild, props: bwPropsBuilder, makeProp: bwMakeProp, makeWorld: wdSaveWorld, walk: wdWalk, walkDesk: (image) => wdWalkDesk({ kit: "blocky-world", image }), flight: wdSaveFlight, page: bwPage, sections: ["Build a blocky world", "Make blocky props"] };
+// (each named inside a function: a 3D scene being rendered has this file without the player's own windows, LandPacker.java)
+ADDONS["blocky-world"] = { build: bwBuild, props: bwPropsBuilder, makeProp: bwMakeProp, makeWorld: (...a) => wdSaveWorld(...a), walk: (...a) => wdWalk(...a), walkDesk: (image) => wdWalkDesk({ kit: "blocky-world", image }), flight: (...a) => wdSaveFlight(...a), page: bwPage, sections: ["Build a blocky world", "Make blocky props"] };
 
 // The pinned tabs' pictures (ui/tab-symbols.js): a stepped hill with a sun, the same with a ＋, and a blocky tree. (If that file isn't
 // here, the tabs show two letters, as any tab without a picture does.)

@@ -1,0 +1,86 @@
+// 3D scenes: what one is made of (2026-12-26, owner: "characters inside the town with camera cuts"). A 3D scene is a picture of the library
+// that also carries `scene3d`: a land, a cast on it and the camera's shots. It is made in the Workshop (the add-on 3D scenes) and used as a
+// scene's background, where it plays. This file holds its shape, and turns a saved one into what the player needs (st3Play). Names start with st3.
+//
+// scene3d: {world (a land's whole recipe), light: "soft"|"flat", cast: [{id, image (a 3D model of Library → Images), name, x, z (where, in the
+//   land's own blocks), scale, turn (degrees, 0: towards the viewer), steps}], shots, seconds (how long it lasts, for lists)}
+// a step:  {do (ST3_DO), secs (0: as long as it takes), together (starts with the step before), word (starts when it is said), x, z, pace (walk), to (turn), movement (move)}
+// a shot:  {secs, from, to (cameras {pos, look, fov}; no `to`: it stands still), ease: "smooth"|"even", flight (one of WD_FLIGHTS, instead of from and to),
+//   follow: {who (a cast id), how: "look" (turns after them)|"along" (moves with them), at (where they stood when the shot was set, so it finds them wherever a cue put them)}, word (cuts when it is said)}
+const ST3_MAX = { cast: 8, steps: 20, shots: 20, secs: 60 };
+const ST3_DO = { walk: "Walk to a spot", talk: "Talk", wave: "Wave", nod: "Nod", turn: "Turn", move: "Do a movement", wait: "Stand still" };
+const ST3_SECS = { walk: 0, talk: 3, wave: 2.2, nod: 1.4, turn: 0.5, move: 3, wait: 1 };
+const ST3_PACES = { stroll: ["Slowly", 1.5], walk: ["Walking", 2.4], run: ["Running", 4.8] };
+const ST3_TURNS = { camera: "To the camera", front: "To the front", right: "To its left side", back: "To the back", left: "To its right side" };
+const ST3_LIGHTS = { soft: "Soft sun and shadows", flat: "Flat, as painted" };
+
+const st3Num = (v, lo, hi, d) => { const n = Number(v); return v !== null && v !== "" && Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : d; };
+const st3Round = (v) => Math.round(v * 100) / 100;
+/** A camera made safe: {pos, look, fov}; null when it isn't one. */
+function st3CamOf(c) {
+  const three = (v) => Array.isArray(v) && v.length === 3 && v.every((n) => Number.isFinite(Number(n))) ? v.map((n) => st3Round(st3Num(n, -200, 300, 0))) : null, pos = three(c?.pos), look = three(c?.look);
+  return pos && look ? { pos, look, fov: Math.round(st3Num(c.fov, 12, 100, 50)) } : null;
+}
+function st3StepOf(s = {}) {
+  const what = ST3_DO[s.do] ? s.do : "wait", word = String(s.word || "").trim().slice(0, 60), o = { do: what, secs: st3Round(st3Num(s.secs, 0, ST3_MAX.secs, ST3_SECS[what])) };
+  if (what !== "walk" && !o.secs) o.secs = ST3_SECS[what];
+  if (s.together) o.together = true;
+  if (word) o.word = word;
+  if (what === "walk") Object.assign(o, { x: st3Round(st3Num(s.x, 0, 200, 0)), z: st3Round(st3Num(s.z, 0, 200, 0)), pace: ST3_PACES[s.pace] ? s.pace : "walk" });
+  if (what === "turn") o.to = ST3_TURNS[s.to] || /^c\d+$/.test(s.to || "") ? s.to : "camera";
+  if (what === "move") o.movement = String(s.movement || "").slice(0, 80);
+  return o;
+}
+function st3ShotOf(s = {}, cast = []) {
+  const from = st3CamOf(s.from), to = st3CamOf(s.to), word = String(s.word || "").trim().slice(0, 60), o = { secs: st3Round(st3Num(s.secs, 0.3, ST3_MAX.secs, 3)), ease: s.ease === "even" ? "even" : "smooth" };
+  if (WD_FLIGHTS[s.flight]) o.flight = s.flight; else if (from) o.from = from; else return null;
+  if (to && !o.flight) o.to = to;
+  if (word) o.word = word;
+  if (cast.some((c) => c.id === s.follow?.who) && !o.flight) { const at = st3CamOf({ pos: s.follow.at, look: s.follow.at })?.pos; o.follow = { who: s.follow.who, how: s.follow.how === "along" ? "along" : "look", ...(at ? { at } : {}) }; }
+  return o;
+}
+/** A 3D scene made whole and safe (from a file, Auto-pilot or the maker): everything held to its range, what isn't known left out. */
+function st3Clean(scene = {}) {
+  const ids = new Set(), cast = (Array.isArray(scene.cast) ? scene.cast : []).filter((c) => c?.image).slice(0, ST3_MAX.cast).map((c, i) => {
+    let id = /^c\d+$/.test(c.id || "") && !ids.has(c.id) ? c.id : ""; for (let n = i + 1; !id; n++) if (!ids.has(`c${n}`)) id = `c${n}`;
+    ids.add(id);
+    return { id, image: String(c.image), name: String(c.name || "").slice(0, 80), x: st3Round(st3Num(c.x, 0, 200, 20)), z: st3Round(st3Num(c.z, 0, 200, 24)), scale: st3Num(c.scale, 0.1, 8, 1), turn: Math.round(st3Num(c.turn, -360, 360, 0)),
+      steps: (Array.isArray(c.steps) ? c.steps : []).slice(0, ST3_MAX.steps).map(st3StepOf) };
+  });
+  return { world: wdModern(scene.world || {}), light: scene.light === "flat" ? "flat" : "soft", cast, shots: (Array.isArray(scene.shots) ? scene.shots : []).slice(0, ST3_MAX.shots).map((s) => st3ShotOf(s, cast)).filter(Boolean), seconds: st3Round(st3Num(scene.seconds, 0, 600, 0)) };
+}
+
+// ---- when a word is said -------------------------------------------------------------------------------------------------------
+const st3Plain = (w) => String(w || "").toLowerCase().normalize("NFKC").replace(/[^\p{L}\p{N}\p{M}]+/gu, "");
+/** When these words are said: seconds, or null. "bread" is the first time it is said, "bread 2" the second; "fresh bread" both, one after the other. */
+function st3Said(said, cue) {
+  const m = /^(.*\S)\s+(\d{1,2})$/.exec(cue.trim()), all = said.map((w) => st3Plain(w.word));
+  const find = (text, nth) => { const want = text.split(/\s+/).map(st3Plain).filter(Boolean); if (!want.length) return null; let n = 0;
+    for (let i = 0; i + want.length <= all.length; i++) if (want.every((w, k) => all[i + k] === w) && ++n === nth) return said[i].start; return null; };
+  return find(cue, 1) ?? (m ? find(m[1], +m[2]) : null);
+}
+
+/** What the player needs to play it: every model's address, every movement's steps and every word's moment, looked up here, because a scene being
+ *  rendered has no library and no page around it. said: the scene's words [{word, start, end, mouth?}]; from: seconds already gone (a background kept from the scene before). */
+function st3Play(scene3d, { said = [], from = 0 } = {}) {
+  const s = st3Clean(scene3d), modelOf = (id) => (S.images || []).find((x) => x.id === id && x.model);
+  const cue = (x) => { const at = x.word ? st3Said(said, x.word) : null; return at == null ? {} : { at: st3Round(at) }; };
+  const steps = (list, tags) => list.map((x) => {
+    const o = { do: x.do, secs: x.secs, ...(x.together ? { together: true } : {}), ...cue(x) };
+    if (x.do === "walk") return { ...o, x: x.x, z: x.z, pace: ST3_PACES[x.pace][1] };
+    if (x.do === "turn") return { ...o, to: x.to };
+    if (x.do === "wave" || x.do === "nod") return { ...o, moves: p3Action(x.do) };
+    if (x.do === "move") { const got = x.movement ? moveSteps({ movement: x.movement }, tags) : null; return { ...o, moves: got?.steps || [], ...(got?.once ? { once: true } : {}) }; }
+    return o;
+  });
+  const { models = [], ...world } = s.world, things = models.map((m) => ({ ...wdModelOf(m), glb: modelOf(m.image)?.model })).filter((m) => m.glb);
+  return { world: { ...world, light: s.light }, walk: p3Action("walk"), ...(from ? { from: st3Round(from) } : {}), ...(things.length ? { things } : {}),
+    cast: s.cast.map((c) => { const im = modelOf(c.image); return im && { id: c.id, name: im.name, glb: im.model, x: c.x, z: c.z, scale: c.scale, turn: c.turn, steps: steps(c.steps, im.tags || []) }; }).filter(Boolean),
+    shots: s.shots.map(({ word, ...x }) => ({ ...x, ...cue({ word }) })),
+    ...(said.length && s.cast.some((c) => c.steps.some((x) => x.do === "talk")) ? { said: said.map((w) => ({ start: st3Round(w.start), end: st3Round(w.end), ...(w.mouth?.length ? { mouth: w.mouth } : {}) })) } : {}) };
+}
+/** A 3D scene behind a scene: the box the player draws it in (scene-render/background.js puts it over the picture). */
+function st3Backdrop(scene3d, { said = [], from = 0 } = {}) {
+  const play = st3Play(scene3d, { said, from }), glbs = [...new Set([...play.cast, ...(play.things || [])].map((c) => c.glb))];
+  return `<div class="ps3d-land" style="position:absolute;inset:0;overflow:hidden" data-ps3d-kit="${esc(play.world.kit)}" data-ps3d-glbs="${esc(JSON.stringify(glbs))}" data-ps3d-land="${esc(JSON.stringify(play))}"></div>`;
+}
