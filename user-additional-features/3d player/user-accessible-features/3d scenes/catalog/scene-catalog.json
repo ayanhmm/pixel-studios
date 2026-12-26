@@ -19,7 +19,19 @@
   "hold": "Pick up a thing",
   "give": "Give a thing",
   "drop": "Drop a thing",
-  "wait": "Stand still"
+  "wait": "Stand still",
+  "look": "Look at",
+  "point": "Point at",
+  "shake": "Shake the head",
+  "bow": "Bow",
+  "jump": "Jump",
+  "sit": "Sit down",
+  "lie": "Lie down",
+  "stand": "Stand up",
+  "show": "Appear",
+  "hide": "Disappear",
+  "ride": "Get on and ride",
+  "off": "Get off"
  },
  "paces": {
   "stroll": "Slowly",
@@ -45,7 +57,11 @@
   "half": "Half body",
   "full": "Full body",
   "far": "From afar",
-  "behind": "Over the shoulder"
+  "behind": "Over the shoulder",
+  "low": "From below",
+  "top": "From above",
+  "eyes": "Through their eyes",
+  "all": "Everyone"
  },
  "views": {
   "front": "Front",
@@ -88,11 +104,113 @@
   "wide": "Wide 16:9",
   "square": "Square"
  },
+ "looks_to": {
+  "camera": "To the camera",
+  "front": "To the front",
+  "right": "To its left side",
+  "back": "To the back",
+  "left": "To its right side",
+  "ahead": "Straight ahead again"
+ },
+ "thing_steps": {
+  "go": "Go to a spot",
+  "spin": "Spin",
+  "hop": "Hop",
+  "grow": "Grow or shrink",
+  "tip": "Fall over",
+  "show": "Appear",
+  "hide": "Disappear",
+  "wait": "Stay still"
+ },
+ "effects": {
+  "fire": "Fire",
+  "smoke": "Smoke",
+  "dust": "Dust cloud",
+  "sparkles": "Sparkles",
+  "burst": "Magic burst",
+  "confetti": "Confetti",
+  "petals": "Falling petals",
+  "leaves": "Falling leaves",
+  "fireflies": "Fireflies",
+  "hearts": "Hearts"
+ },
+ "cuts": {
+  "fade": "Melts in",
+  "black": "Through black",
+  "white": "Through a white flash"
+ },
+ "colours": {
+  "warm": "Warm",
+  "cold": "Cold",
+  "bright": "Bright colours",
+  "grey": "Black and white",
+  "old": "Old film",
+  "dream": "Dreamy",
+  "dark": "Dark and tense"
+ },
+ "blurs": {
+  "soft": "A little soft",
+  "strong": "Very soft"
+ },
+ "shakes": {
+  "light": "A little",
+  "strong": "A lot"
+ },
+ "rides": {
+  "astride": "Astride, as on a horse",
+  "sit": "Sitting",
+  "stand": "Standing"
+ },
+ "ready": {
+  "meet": {
+   "name": "Two friends meet",
+   "says": "One walks up to the other, they wave and talk",
+   "people": 2
+  },
+  "gift": {
+   "name": "A gift",
+   "says": "One picks something up and gives it to the other, who is delighted",
+   "people": 2,
+   "thing": true
+  },
+  "chase": {
+   "name": "A chase",
+   "says": "One runs away and the other runs after",
+   "people": 2
+  },
+  "magic": {
+   "name": "A magic arrival",
+   "says": "Somebody appears out of nowhere in a flash",
+   "people": 2
+  },
+  "fireside": {
+   "name": "A story by the fire",
+   "says": "Two people sit by a fire at night and one tells a story",
+   "people": 2
+  },
+  "ride": {
+   "name": "A ride",
+   "says": "Somebody walks up to a thing, gets on, and it carries them off across the land",
+   "people": 1,
+   "thing": true
+  },
+  "party": {
+   "name": "A celebration",
+   "says": "Everybody jumps for joy and the camera goes round them",
+   "people": 2
+  },
+  "alone": {
+   "name": "Alone with a thought",
+   "says": "Somebody sits down under falling leaves and thinks",
+   "people": 1
+  }
+ },
  "most": {
   "cast": 8,
   "steps": 20,
   "shots": 20,
   "secs": 60,
-  "props": 12
+  "props": 12,
+  "effects": 10
  }
 }

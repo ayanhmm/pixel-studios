@@ -25,18 +25,22 @@ function st3Order(list, lasts) {
   }
   return { list: out, end };
 }
-/** A cast member's whole plan: {steps, end, place(t) → [x, y, z], facing(t), short (walks that couldn't get there)}. eye(t): where the camera is; whereIs(id, t): another one's place. */
-function st3Plan(c, ground, eye, whereIs) {
-  const [sx, sz] = ground.near(c.x, c.z), start = [sx, ground.y(sx, sz), sz], walks = [];
-  const place = (t) => { let p = start; for (const w of walks) if (t >= w.t0) p = w.walk.at(Math.min(t, w.step?.t1 ?? Infinity) - w.t0); return p; };
+/** A cast member's whole plan: {steps, end, place(t) → [x, y, z], facing(t), short (walks that couldn't get there)}. eye(t): where the camera is; whereIs(id, t): another one's place; seats: st3Seats' (stage-rides.js). */
+function st3Plan(c, ground, eye, whereIs, seats = null) {
+  const [sx, sz] = ground.near(c.x, c.z), start = [sx, ground.y(sx, sz), sz], walks = [], rides = [], ways = [], riding = st3Riding(seats, ground); let up = null;   // up: the ride they are on by now
+  const place = (t) => { let p = null; for (const w of ways) if (t >= w.t0) p = w; return p ? p.at(t) : start; };
   const { list, end } = st3Order(c.steps, (s, t0, before) => {
-    if (s.do !== "walk") return s.secs;
+    if (!["walk", "ride", "off"].includes(s.do) || (s.do === "off" && !up)) return s.secs;
     for (const w of walks) w.step = before[w.i];   // (a walk cut short by a word stops where it was)
-    const p = place(t0), walk = st3Walk(ground, ground.way([p[0], p[2]], [s.x, s.z]), s.pace, s.secs); walks.push({ t0, walk, i: before.length }); return walk.secs;
+    const was = up, p = was && s.do !== "ride" ? riding.beside(was, t0) : place(t0); if (was) { was.until = t0; up = null; }
+    if (s.do === "ride") { up = riding.on(s, t0, p); up.i = before.length; rides.push(up); ways.push(up); return s.secs; }
+    if (s.do === "off") { ways.push({ t0, at: riding.off(was, t0, s.secs, () => p) }); return s.secs; }
+    const walk = st3Walk(ground, ground.way([p[0], p[2]], [s.x, s.z]), s.pace, s.secs), w = { t0, walk, i: before.length }, on = (t) => walk.at(Math.min(t, w.step?.t1 ?? Infinity) - t0); w.at = was ? riding.off(was, t0, 0.5, on) : on; walks.push(w); ways.push(w); return walk.secs;
   });
   for (const w of walks) w.step = list[w.i];
-  const turns = list.map((s, i) => ({ s, walk: walks.find((w) => w.i === i)?.walk })).filter((x) => x.s.do === "turn" || x.walk);
-  const target = ({ s, walk }, t) => {
+  const turns = list.map((s, i) => ({ s, walk: walks.find((w) => w.i === i)?.walk, ride: rides.find((r) => r.i === i) })).filter((x) => (x.s.do === "turn" && !rides.some((r) => x.s.t0 >= r.t0 && x.s.t0 < r.until)) || x.walk || x.ride);   // (who rides faces where it goes)
+  const target = ({ s, walk, ride }, t) => {
+    if (ride) return seats?.at(s, ride.t0) ? seats.facing(s.on, Math.min(t, ride.until)) : null;
     if (walk) return walk.len > 0.05 ? walk.facing(Math.min(t, s.t1) - s.t0) : null;
     if (ST3_SIDES[s.to] != null) return ST3_SIDES[s.to];
     const me = place(s.t0), it = s.to === "camera" ? eye(s.t0 + 0.01) : whereIs(s.to, s.t0); return it ? Math.atan2(it[0] - me[0], it[2] - me[2]) : null;
@@ -44,16 +48,16 @@ function st3Plan(c, ground, eye, whereIs) {
   const facing = (t) => { let h = c.turn * Math.PI / 180;
     for (let i = 0; i < turns.length && t >= turns[i].s.t0; i++) { const x = turns[i], till = Math.min(t, turns[i + 1]?.s.t0 ?? Infinity), to = target(x, till); if (to != null) h = st3Toward(h, to, st3Smooth((till - x.s.t0) / (x.walk ? 0.3 : Math.max(0.15, x.s.secs)))); }
     return h; };
-  return { steps: list, end, place, facing, walks, short: walks.filter((w) => !w.walk.reached).map((w) => w.i) };
+  return { steps: list, end, place, facing, walks, rides, short: walks.filter((w) => !w.walk.reached).map((w) => w.i) };
 }
 
-/** A cast member's body in the land: {plan, tall, stand(t), palm(hand) (where that hand is, as it stands now)}. walk: the steps of the walk; said: the words of the scene (a talk follows them); arms: what it carries (st3Carry), or null. */
-async function st3Actor(S, c, plan, walk, said = [], arms = null) {
+/** A cast member's body in the land: {plan, tall, stand(t), palm(hand) (where that hand is, as it stands now)}. walk: the steps of the walk; said: the words of the scene (a talk follows them); arms: what it carries (st3Carry), or null; land: {plans, whereIs, tall, eye} (the others and the camera, for looks and pointing). */
+async function st3Actor(S, c, plan, walk, said = [], arms = null, land = null) {
   const { THREE } = S, { faceShapes, SHOW, hash, keyAt, KINDS, LIP_OPEN } = PS3D.parts, { root } = await wdAddCharacter(S, { name: c.name, model: c.glb }, {});
   const body = new THREE.Group(), who = new THREE.Group(); S.scene.add(who); who.add(body); body.add(root); root.updateMatrixWorld(true);
   const bones = []; root.traverse((o) => { if (o.isBone) bones.push(o); });
   const joints = PS3D.mapSkeleton(bones), face = faceShapes(root), box = new THREE.Box3().setFromObject(root, true), high = Math.max(0.1, box.max.y - box.min.y);
-  root.position.y -= box.min.y; who.scale.setScalar(c.scale);
+  root.position.y -= box.min.y; root.updateMatrixWorld(true);
   const moving = Object.values(joints), rest = new Map(moving.map((b) => [b, { q: b.quaternion.clone(), p: b.parent.getWorldQuaternion(new THREE.Quaternion()).invert() }]));
   const X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0), Z = new THREE.Vector3(0, 0, 1);
   const turn = (b, axis, deg) => { if (b && deg) b.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(axis.clone().applyQuaternion(rest.get(b).p), deg * Math.PI / 180)); };
@@ -73,7 +77,10 @@ async function st3Actor(S, c, plan, walk, said = [], arms = null) {
     if (said.some((x) => x.end > talk.t0 && x.start < talk.t1) && !w) return 0;   // between two words
     const beat = (t - talk.t0) * 6.5, n = Math.floor(beat); return (0.2 + 0.8 * hash(n + Math.round(talk.t0 * 100))) * Math.sin((beat % 1) * Math.PI);
   };
-  const hands = arms && st3Hands(THREE, who, joints, arms);   // (stage-props.js)
+  const hands = st3Hands(THREE, who, joints, arms || []);   // (stage-props.js)
+  /** Where somebody's face, a thing, the camera or a side is: what a look or a pointing arm goes to. */
+  const aimAt = (to, t) => { if (!land) return null; if (to === "camera") return land.eye(t); const me = plan.place(t); if (ST3_SIDES[to] != null) return [me[0] + Math.sin(ST3_SIDES[to]) * 9, me[1] + high * c.scale * 0.85, me[2] + Math.cos(ST3_SIDES[to]) * 9]; const it = land.whereIs(to, t); return it && [it[0], it[1] + land.tall(to) * (land.plans.has(to) ? 0.88 : 0.5), it[2]]; };
+  const own = st3Gestures({ THREE, c, plan, all: land?.plans || new Map(), joints, turn, who, high, limbs: hands, aimAt }); who.scale.setScalar(c.scale);   // (stage-gestures.js; measured before it gets its size)
   const stand = (t) => {
     for (const b of moving) b.quaternion.copy(rest.get(b).q);
     for (const m of face.all) m.morphTargetInfluences.fill(0);
@@ -97,9 +104,9 @@ async function st3Actor(S, c, plan, walk, said = [], arms = null) {
     if (now >= 0) { shape(face[moods[now].feel], ease); if (now && ease < 1 && moods[now - 1].feel !== moods[now].feel) shape(face[moods[now - 1].feel], 1 - ease); }
     if (wink > 3.2) shape(face.blink, Math.sin((wink - 3.2) / 0.2 * Math.PI));
     if (open) { shape(face.mouth, open); turn(joints.head, X, -2.2 * (0.5 - 0.5 * Math.cos(t * 9))); }
-    const [x, y, z] = plan.place(t); who.position.set(x, y, z); who.rotation.y = plan.facing(t);
-    body.position.set(across / 100 * high, up / 100 * high, 0); body.scale.setScalar(big); body.rotation.set(tip * Math.PI / 180, round * Math.PI / 180, -lean * Math.PI / 180, "YXZ");
-    if (hands) hands.put(t);
+    const [x, y, z] = plan.place(t), g = own.pose(t); who.position.set(x, y, z); who.rotation.y = plan.facing(t); who.visible = g.shown > 0.01; who.scale.setScalar(c.scale * Math.max(0.01, g.shown)); tip += g.tip;
+    body.position.set(across / 100 * high, (up / 100 + g.up) * high, 0); body.scale.setScalar(big); body.rotation.set(tip * Math.PI / 180, round * Math.PI / 180, -lean * Math.PI / 180, "YXZ");
+    who.updateMatrixWorld(true); if (arms) hands.put(t); own.point(t);
   };
-  return { id: c.id, plan, root: who, tall: high * c.scale, stand, ...(hands ? { palm: hands.palm } : {}) };
+  return { id: c.id, plan, root: who, tall: high * c.scale, stand, low: (t) => own.pose(t, true).low * high * c.scale, rise: (t) => own.pose(t, true).up * high * c.scale, ...(arms ? { palm: hands.palm } : {}) };
 }

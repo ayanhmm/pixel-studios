@@ -1,5 +1,13 @@
 // 3D scenes: the desk's Camera tab (2026-12-26, owner: "camera moved by dragging, exact numbers available behind it"): the shots, one after the other with a cut
 // between them. The picture is the camera: drag it, then say what the view is for. Names start with sc3.
+/** How a shot is filmed: how it begins, its colours, what is behind, the camera's own movement. */
+function sc3FilmHtml(s, i) {
+  const some = ["cut", "look", "blur", "shake", "lean", "round"].filter((k) => s[k]).length, none = (list, first) => [["", first], ...Object.entries(list)];
+  return `<details class="s3-film" ${some ? "open" : ""}><summary>Film style${some ? ` · ${some} set` : ""}</summary><div class="s3-fields">
+      ${sc3Pick("s3-cut", "Begins", none(ST3_CUTS, i ? "With a plain cut" : "At once"), s.cut || "")}${sc3Pick("s3-look2", "Colours", none(ST3_LOOKS, "As they are"), s.look || "")}${sc3Pick("s3-blur", "Background", none(ST3_BLURS, "Sharp"), s.blur || "")}${sc3Pick("s3-shake", "Hand-held", none(ST3_SHAKES, "No, steady"), s.shake || "")}
+      ${s.flight ? "" : sc3Box("s3-round", "Circles round", s.round || "", { min: -720, max: 720, step: 15, unit: "°", hold: "0", tip: "The camera goes round what it looks at while the shot lasts: 90 is a quarter of the way, minus goes the other way" })}${sc3Box("s3-lean", "Leans", s.lean || "", { min: -60, max: 60, step: 1, unit: "°", hold: "0", tip: "A tilted picture feels uneasy: 8 to 15 is enough" })}
+      <button type="button" class="ghost small s3-lookall" data-tip="Every shot gets these colours">Same colours for every shot</button></div></details>`;
+}
 function sc3CameraHtml(D) {
   const shots = D.scene.shots, i = D.shot, s = shots[i], cast = D.scene.cast, cam = (label, which) => { const c = s?.[which]; return c ? `<div class="s3-nums"><b>${label}</b>${["pos", "look"].map((k) => `<span>${k === "pos" ? "stands at" : "looks at"}</span>${c[k].map((v, n) => `<input type="number" form="none" step="0.1" class="s3-num3" data-w="${which}" data-k="${k}" data-n="${n}" value="${v}" aria-label="${label}, ${k === "pos" ? "stands at" : "looks at"}, ${["across", "up", "towards the front"][n]}">`).join("")}`).join("")}<span>width of view</span><input type="number" form="none" step="1" min="12" max="100" class="s3-num3" data-w="${which}" data-k="fov" value="${c.fov}" aria-label="${label}, width of view in degrees"></div>` : ""; };
   const frames = `<div class="s3-sec"><div class="s3-lab">Find a view</div><div class="s3-fields">
@@ -11,7 +19,8 @@ function sc3CameraHtml(D) {
       ${s.flight ? "" : `<span class="s3-f">${s.to ? `Moves to a second view <button type="button" class="ghost small s3-noend">Stand still instead</button>` : "Stands still"}</span>`}
       ${s.to || s.flight ? "" : `<button type="button" class="ghost small s3-push">Push in slowly</button>`}${s.to ? sc3Pick("s3-ease", "Speed", [["smooth", "Soft start and stop"], ["even", "Even"]], s.ease) : ""}
       ${sc3Pick("s3-flight", "Ready flight", [["", "None"], ...Object.entries(WD_FLIGHTS)], s.flight || "")}
-      ${cast.length && !s.flight ? sc3Pick("s3-follow", "Follows", [["", "Nobody"], ...cast.flatMap((c) => [[`${c.id} look`, `${c.name}: turns after them`], [`${c.id} along`, `${c.name}: moves with them`]])], s.follow ? `${s.follow.who} ${s.follow.how}` : "") : ""}${sc3Cue(s.word, "It cuts to this shot")}</div>
+      ${(cast.length || D.scene.props?.length) && !s.flight ? sc3Pick("s3-follow", "Follows", [["", "Nobody"], ...[...cast, ...(D.scene.props || [])].flatMap((c) => [[`${c.id} look`, `${c.name}: turns after them`], [`${c.id} along`, `${c.name}: moves with them`]])], s.follow ? `${s.follow.who} ${s.follow.how}` : "") : ""}${sc3Cue(s.word, "It cuts to this shot")}</div>
+      ${sc3FilmHtml(s, i)}
       ${s.flight ? "" : `<details class="s3-exact"><summary>Exact numbers</summary>${cam("Start", "from")}${cam("End", "to")}</details>`}
       <div class="s3-fields"><button type="button" class="ghost small s3-earlier" ${i ? "" : "disabled"}>Earlier</button><button type="button" class="ghost small s3-later" ${i < shots.length - 1 ? "" : "disabled"}>Later</button><button type="button" class="ghost small s3-copyshot" ${shots.length < ST3_MAX.shots ? "" : "disabled"}>Duplicate</button><button type="button" class="ghost small s3-delshot">Delete</button></div></div>`;
   const none = shots.length ? "" : `<div class="s3-none"><b>No shots yet</b><div class="muted">Move the camera in the picture and press “New shot from here”, or start from three ready ones.</div><button type="button" class="small s3-three">Make three shots for me</button></div>`;
@@ -28,6 +37,8 @@ function sc3CameraWire(D, root) {
   on(".s3-framewho", (el) => { D.frameWho = el.value; }, "onchange"); on(".s3-view", (el) => { if (el.value) D.look(st3CamOf(wdCamera(D.stage.S.w, el.value, 1))); }, "onchange");
   if (!s) return;
   on(".s3-shotsecs", (el) => { s.secs = st3Num(el.value, 0.3, ST3_MAX.secs, 3); D.changed("shots"); D.strip(); }, "onchange"); on(".s3-noend", () => { delete s.to; done(); }); on(".s3-push", () => { s.to = sc3Nearer(s.from, 0.8); done(); });
+  for (const [sel, key] of [[".s3-cut", "cut"], [".s3-look2", "look"], [".s3-blur", "blur"], [".s3-shake", "shake"], [".s3-round", "round"], [".s3-lean", "lean"]]) on(sel, (el) => { const got = st3ShotOf({ ...s, [key]: el.value }, [...D.scene.cast, ...(D.scene.props || [])])?.[key]; if (got) s[key] = got; else delete s[key]; D.free = null; D.changed("shots"); if (key === "cut") D.go(D.stage.shots[i].t0 + 0.2); }, "onchange");
+  on(".s3-lookall", () => { shots.forEach((x) => { if (s.look) x.look = s.look; else delete x.look; }); D.changed("shots"); toast("Every shot has these colours now."); });
   on(".s3-ease", (el) => { s.ease = el.value; D.changed("shots"); }, "onchange"); on(".s3-word", (el) => { const w = el.value.trim(); if (w) s.word = w; else delete s.word; D.changed("shots"); }, "onchange");
   on(".s3-flight", (el) => { if (el.value) { s.from ||= here(); s.flight = el.value; delete s.follow; } else { delete s.flight; s.from ||= here(); } done(); }, "onchange");
   on(".s3-follow", (el) => { const [who, how] = el.value.split(" "); if (who) s.follow = { who, how, at: D.stage.whereIs(who, D.stage.shots[i].t0) }; else delete s.follow; done(); }, "onchange");

@@ -33,8 +33,13 @@
     "page/worlds/world-light.js",
     "page/stages/stage-data.js",
     "page/stages/stage-ground.js",
+    "page/stages/stage-movers.js",
+    "page/stages/stage-rides.js",
     "page/stages/stage-props.js",
+    "page/stages/stage-gestures.js",
     "page/stages/stage-actors.js",
+    "page/stages/stage-effects.js",
+    "page/stages/stage-lens.js",
     "page/stages/stage-play.js"
   ],
   "styles": [

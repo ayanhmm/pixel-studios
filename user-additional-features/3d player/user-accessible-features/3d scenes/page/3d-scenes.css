@@ -9,7 +9,7 @@
 .s3-bit { min-width: 22px; padding: 5px 2px; border: 1px solid var(--line); border-radius: var(--round-box); background: var(--panel2); color: var(--muted); font-size: var(--size-small); }
 .s3-bit.now { background: color-mix(in srgb, var(--accent) 22%, var(--panel)); color: var(--text); }
 .s3-bit[aria-pressed="true"] { border-color: var(--accent); }
-.s3-bar { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; margin-top: 8px; }
+.s3-bar { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 10px; margin-top: 8px; }
 .s3-clock { font-size: var(--size-small); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .s3-note, .s3-say { font-size: var(--size-small); }
 .s3-note { min-height: 1.5em; margin-top: 4px; }
@@ -76,3 +76,15 @@
 @media (max-width: 1100px) { .s3-castdesk { grid-template-columns: minmax(0, 1fr); } .s3-plan { max-width: 320px; } }
 @media (max-width: 860px) { .s3-desk { grid-template-columns: minmax(0, 1fr); } .s3-left { position: static; } .s3-stage { max-height: 56vh; } }
 @media (max-width: 600px) { .s3-stage { max-height: 40vh; } }
+.s3-acts { display: flex; gap: 4px; }
+.s3-acts button { padding: 5px 7px; }
+.s3-addrow { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 10px; align-items: baseline; padding: 6px 0; font-size: var(--size-small); }
+.s3-addmoves { margin-top: 8px; }
+.s3-moves, .s3-film { margin: 12px 0; }
+.s3-moves > summary, .s3-film > summary, .s3-addeffect > summary { cursor: pointer; font-size: var(--size-note); font-weight: 600; padding: 4px 0 8px; }
+.s3-effects { max-height: none; }
+.s3-face canvas { width: 100%; height: auto; display: block; border-radius: var(--round-box); }
+.s3-readies { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+.s3-ready { display: grid; gap: 4px; align-content: start; text-align: left; padding: 12px 14px; font-weight: 400; font-size: var(--size-note); color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: var(--round-card); }
+.s3-ready:hover { border-color: var(--accent); filter: none; }
+@media (max-width: 600px) { .s3-addrow { grid-template-columns: minmax(0, 1fr); gap: 4px; } }

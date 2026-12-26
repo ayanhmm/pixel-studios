@@ -9,8 +9,9 @@ import java.util.Map;
 public final class StageValidator {
     private StageValidator() {}
 
-    static final int MAX_CAST = 8, MAX_STEPS = 20, MAX_SHOTS = 20, MAX_PROPS = 12, MAX_TEXT = 120_000;
-    private static final List<String> STEPS = List.of("walk", "talk", "wave", "nod", "turn", "face", "move", "hold", "give", "drop", "wait");
+    static final int MAX_CAST = 8, MAX_STEPS = 20, MAX_SHOTS = 20, MAX_PROPS = 12, MAX_EFFECTS = 10, MAX_TEXT = 120_000;
+    private static final List<String> STEPS = List.of("walk", "talk", "wave", "nod", "turn", "face", "move", "hold", "give", "drop", "wait", "look", "point", "shake", "bow", "jump", "sit", "lie", "stand", "show", "hide", "ride", "off");
+    private static final List<String> THING_STEPS = List.of("go", "spin", "hop", "grow", "tip", "show", "hide", "wait"), EFFECTS = List.of("fire", "smoke", "dust", "sparkles", "burst", "confetti", "petals", "leaves", "fireflies", "hearts");
 
     /** Why this can't be kept as a 3D scene, or null. */
     public static String error(Object scene) {
@@ -28,7 +29,16 @@ public final class StageValidator {
         }
         if (stage.get("props") != null) {
             if (!(stage.get("props") instanceof List<?> props) || props.size() > MAX_PROPS) return "scene.props is a list of at most " + MAX_PROPS + " things.";
-            for (Map<String, Object> one : Util.maps(props)) if (Util.str(one, "image").isEmpty()) return "Each of the things names its 3D model: image.";
+            for (Map<String, Object> one : Util.maps(props)) {
+                if (Util.str(one, "image").isEmpty()) return "Each of the things names its 3D model: image.";
+                List<Map<String, Object>> steps = Util.maps(one.get("steps"));
+                if (steps.size() > MAX_STEPS) return "A thing has at most " + MAX_STEPS + " steps.";
+                for (Map<String, Object> step : steps) if (!THING_STEPS.contains(Util.str(step, "do"))) return "A thing's step's do is one of " + String.join(", ", THING_STEPS) + ".";
+            }
+        }
+        if (stage.get("effects") != null) {
+            if (!(stage.get("effects") instanceof List<?> effects) || effects.size() > MAX_EFFECTS) return "scene.effects is a list of at most " + MAX_EFFECTS + " effects.";
+            for (Map<String, Object> one : Util.maps(effects)) if (!EFFECTS.contains(Util.str(one, "kind"))) return "An effect's kind is one of " + String.join(", ", EFFECTS) + ".";
         }
         for (Map<String, Object> shot : Util.maps(shots)) if (!(shot.get("from") instanceof Map<?, ?>) && Util.str(shot, "flight").isEmpty()) return "A shot has a camera (from) or a flight.";
         return plain(stage, 0);

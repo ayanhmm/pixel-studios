@@ -90,6 +90,13 @@ final class Models3dChecks {
         check(kept.get("scene3d").is(good) && state().get("images").find(i -> i.str("id").equals(id)).get("scene3d").is(good), kept);
         JsonValue held = JsonValue.obj("world", world, "cast", JsonValue.arr(JsonValue.obj("id", "c1", "image", model, "steps", JsonValue.arr(JsonValue.obj("do", "hold", "prop", "p1"), JsonValue.obj("do", "drop", "prop", "p1")))), "props", JsonValue.arr(JsonValue.obj("id", "p1", "image", model, "x", 20, "z", 25)), "shots", JsonValue.arr());
         check(ok(at, JsonValue.obj("id", id, "scene", held)).get("scene3d").is(held), "things people use are kept");
+        JsonValue one = JsonValue.obj("id", "p1", "image", model, "steps", JsonValue.arr(JsonValue.obj("do", "go", "x", 9, "z", 9), JsonValue.obj("do", "spin")));
+        JsonValue lively = JsonValue.obj("world", world, "cast", JsonValue.arr(JsonValue.obj("id", "c1", "image", model, "looks", "speaker", "steps", JsonValue.arr(JsonValue.obj("do", "sit"), JsonValue.obj("do", "look", "to", "p1"), JsonValue.obj("do", "ride", "on", "p1", "how", "stand"), JsonValue.obj("do", "off")))), "props", JsonValue.arr(one),
+                "effects", JsonValue.arr(JsonValue.obj("kind", "fire", "on", "c1")), "shots", JsonValue.arr(JsonValue.obj("secs", 2, "from", cam, "cut", "fade", "blur", "soft", "round", 90)));
+        check(ok(at, JsonValue.obj("id", id, "scene", lively)).get("scene3d").is(lively), "poses, rides, things that move, effects and film style are kept");
+        for (JsonValue bad : List.of(JsonValue.obj("world", world, "cast", JsonValue.arr(), "shots", JsonValue.arr(), "effects", JsonValue.arr(JsonValue.obj("kind", "bomb"))),
+                JsonValue.obj("world", world, "cast", JsonValue.arr(), "shots", JsonValue.arr(), "props", JsonValue.arr(JsonValue.obj("image", model, "steps", JsonValue.arr(JsonValue.obj("do", "talk")))))))
+            check(Support.status("POST", at, JsonValue.obj("id", id, "scene", bad)) == 400, bad);
         JsonValue again = ok(at, JsonValue.obj("id", id, "scene", good, "picture", PNG));
         check(again.str("url").equals(kept.str("url")) && magicPng("/" + again.str("url")), again);   // the same file: videos' cards point at it
     }

@@ -1,19 +1,22 @@
 {
   "id": "3d-scenes",
   "name": "3D scene maker",
-  "what": "Make scenes that play inside a 3D land: pick a town, stand your 3D characters in it and give them steps (walk to a spot, talk, wave, turn), set the camera's shots with cuts between them, preview it, and use it as a scene's background. Made and played in the page and by the renderer: no model, no cost. The 3D player plays what was made, so a video keeps working without this add-on.",
+  "what": "Make scenes that play inside a 3D land: pick a town, stand your 3D characters in it and give them steps (walk, talk, wave, sit, point…), add things that move and effects such as fire or confetti, set the camera's shots, preview it, and use it as a scene's background. Made and played in the page and by the renderer: no model, no cost. The 3D player plays what was made, so a video keeps working without this add-on.",
   "scripts": [
     "page/framing.js",
     "page/desk-parts.js",
     "page/desk-town.js",
     "page/desk-cast.js",
+    "page/desk-movers.js",
     "page/desk-things.js",
+    "page/desk-effects.js",
     "page/desk-camera.js",
     "page/shot-checks.js",
     "page/voice-fit.js",
     "page/desk-voice.js",
     "page/scene-desk.js",
     "page/scene-plan.js",
+    "page/desk-ready.js",
     "page/3d-scenes.js"
   ],
   "styles": [

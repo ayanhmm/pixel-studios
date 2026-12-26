@@ -2,11 +2,11 @@
 // standing in the way. Each shot is looked at three times on the land itself, as it will be filmed. The desk lists them and asks before saving; Auto-pilot gets them with what it made. Names start with sc3.
 /** What may look wrong. stage: st3Stage's; scene: what it was built from. → [{shot (its place in the list), t, who (a cast id), kind: "edge"|"away"|"blocked", text}]. The stage is left showing another moment. */
 function sc3Checks(stage, scene) {
-  const { S } = stage, { THREE } = S, cam = S.camera, out = [], V = (p) => new THREE.Vector3(...p), ray = new THREE.Raycaster(), own = new Set([...stage.cast.map((a) => a.root), ...(stage.props?.list || []).map((x) => x.root)]);
+  const { S } = stage, { THREE } = S, cam = S.camera, out = [], V = (p) => new THREE.Vector3(...p), ray = new THREE.Raycaster(), own = new Set([...stage.cast.map((a) => a.root), ...(stage.props?.list || []).map((x) => x.root), ...(stage.effects?.roots || [])]);
   const land = S.scene.children.filter((o) => !own.has(o) && !o.isLight), name = (id) => scene.cast.find((c) => c.id === id)?.name || "Somebody", deg = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b))) * 180 / Math.PI;
   /** How somebody stands in the picture now. */
   const seen = (a, t) => {
-    const feet = stage.whereIs(a.id, t), h = a.tall, up = (k, side = 0) => { const right = new THREE.Vector3(1, 0, 0).applyQuaternion(cam.quaternion).multiplyScalar(side * h); return V(feet).add(new THREE.Vector3(0, h * k, 0)).add(right); }, on = (v) => { const front = v.clone().applyMatrix4(cam.matrixWorldInverse).z < -0.05, p = v.clone().project(cam); return { x: p.x, y: p.y, front }; };
+    const stood = stage.whereIs(a.id, t), h = a.tall, feet = [stood[0], stood[1] - (stage.low?.(a.id, t) || 0), stood[2]], up = (k, side = 0) => { const right = new THREE.Vector3(1, 0, 0).applyQuaternion(cam.quaternion).multiplyScalar(side * h); return V(feet).add(new THREE.Vector3(0, h * k, 0)).add(right); }, on = (v) => { const front = v.clone().applyMatrix4(cam.matrixWorldInverse).z < -0.05, p = v.clone().project(cam); return { x: p.x, y: p.y, front }; };
     const top = on(up(1)), chin = on(up(0.76)), mid = on(up(0.88)), left = on(up(0.88, -0.12)), right = on(up(0.88, 0.12)), foot = on(up(0));
     return { a, feet, head: up(0.88), mid, front: mid.front, size: Math.abs(top.y - foot.y) / 2, headIn: mid.front && Math.abs(mid.x) < 1 && Math.abs(mid.y) < 1,
       cut: mid.front && ((left.x < -1.02 && right.x > -1) || (right.x > 1.02 && left.x < 1)) && chin.y > -1 && top.y < 1 ? "side" : mid.front && Math.abs(mid.x) < 1 && top.y > 1.04 && chin.y < 1 && (top.y - 1) / (top.y - chin.y) > 0.3 ? "top" : "", away: deg(a.plan.facing(t), Math.atan2(cam.position.x - feet[0], cam.position.z - feet[2])) };
@@ -23,7 +23,7 @@ function sc3Checks(stage, scene) {
     const len = s.t1 - s.t0; if (len < 0.1) return; const found = new Map(), add = (kind, who, t, text) => { const k = `${kind} ${who}`, f = found.get(k) || { shot, t, who, kind, text, n: 0 }; f.n++; found.set(k, f); };
     for (const t of [s.t0 + Math.min(0.1, len / 4), (s.t0 + s.t1) / 2, s.t1 - Math.min(0.1, len / 4)]) {
       stage.show(t); cam.updateMatrixWorld(true); S.scene.updateMatrixWorld(true);
-      const all = stage.cast.map((a) => seen(a, t)), talks = all.filter((o) => o.headIn && o.size > 0.12 && o.a.plan.steps.some((x) => x.do === "talk" && t >= x.t0 && t < x.t1)), led = all.find((o) => o.a.id === s.follow?.who), main = [...new Set([...(led ? [led] : []), ...talks])];
+      const all = stage.cast.filter((a) => a.root.visible).map((a) => seen(a, t)), talks = all.filter((o) => o.headIn && o.size > 0.12 && o.a.plan.steps.some((x) => x.do === "talk" && t >= x.t0 && t < x.t1)), led = all.find((o) => o.a.id === s.follow?.who), main = [...new Set([...(led ? [led] : []), ...talks])];
       if (!main.length) { const mid = all.filter((o) => o.headIn && o.size > 0.25).sort((a, b) => Math.abs(a.mid.x) - Math.abs(b.mid.x))[0]; if (mid) main.push(mid); }
       for (const o of all) if (o.cut && (o.size > 0.25 || main.includes(o)) && !(o.away > 110 && main.some((m) => m !== o && near(m) > near(o)))) add("edge", o.a.id, t, `${name(o.a.id)}'s head is cut off at the ${o.cut === "top" ? "top" : "side"}.`);
       if (led && !led.headIn && !led.cut) add("edge", led.a.id, t, `It follows ${name(led.a.id)}, but their face isn't in the picture.`);

@@ -5,7 +5,12 @@ function sc3Desk(opts = {}) {
   const old = opts.image || null, from = old?.scene3d || opts.scene, first = sc3Towns()[0]; if (!first && !from) { needAddOn("blocky-world"); return; }
   const root = () => $("#modal-body"), D = { scene: st3Clean(from ? JSON.parse(JSON.stringify(from)) : { world: sc3World(first[2]), cast: [], shots: [] }), stage: null, t: 0, playing: false, free: null, tab: opts.tab || "town", who: "", pick: null, shot: 0, above: "", worldId: "", old, said: [], voice: null, thing: "", checks: [] }, tabs = [...SC3_TABS].sort((a, b) => a.at - b.at), speaker = typeof sc3Speaker === "function" ? sc3Speaker() : { start() {}, stop() {} };
   let live = true, timer = 0, last = 0, checking = 0;
-  D.who = D.scene.cast[0]?.id || ""; D.thing = D.scene.props?.[0]?.id || "";
+  D.who = D.scene.cast[0]?.id || ""; D.thing = D.scene.props?.[0]?.id || ""; D.effect = D.scene.effects?.[0]?.id || "";
+  // Undo and Redo: the scene as it was after each change (a drag, or typing, counts once)
+  let was = JSON.stringify(D.scene), keeping = 0; const past = [], next = [], history = () => { for (const [cls, list] of [["undo", past], ["redo", next]]) { const b = $(`.s3-${cls}`, root()); if (b) b.disabled = !list.length; } };
+  const kept = () => { clearTimeout(keeping); keeping = 0; const now = JSON.stringify(D.scene); if (now === was) return; past.push(was); if (past.length > 60) past.shift(); next.length = 0; was = now; history(); };
+  D.keep = () => { clearTimeout(keeping); keeping = setTimeout(kept, 350); };
+  const step = (from, to) => { kept(); if (!from.length) return; to.push(was); was = from.pop(); D.scene = JSON.parse(was); D.stop(); D.free = null; D.pick = null; const has = (list, id) => (list?.some((x) => x.id === id) ? id : list?.[0]?.id || ""); D.who = has(D.scene.cast, D.who); D.thing = has(D.scene.props, D.thing); D.effect = has(D.scene.effects, D.effect); D.shot = Math.max(0, Math.min(D.shot, D.scene.shots.length - 1)); D.changed("cast"); D.redraw(); history(); };
   const play = () => st3Play(D.scene, { said: D.said });
   const size = () => { const [, w, h] = WD_SHAPES[D.scene.world.shape], k = 720 / Math.max(w, h); return [Math.round(w * k), Math.round(h * k)]; };
   const note = (t) => { const n = $(".s3-note", root()); if (n) n.textContent = t; };
@@ -36,7 +41,7 @@ function sc3Desk(opts = {}) {
     } catch (e) { note("The town couldn't be built: " + String(e.message || e).slice(0, 200)); }
   }, () => live);
   /** After a change. what: "land" or "cast" (built again) or "shots" (only the camera). */
-  D.changed = (what) => { MODAL.dirty = true; if (what === "shots" && D.stage) { D.stage.shoot(play().shots); D.strip(); D.draw(); check(); return; } D.stale = what === "cast"; clearTimeout(timer); timer = setTimeout(build, 180); };
+  D.changed = (what) => { MODAL.dirty = true; D.keep(); if (what === "shots" && D.stage) { D.stage.shoot(play().shots); D.strip(); D.draw(); check(); return; } D.stale = what === "cast"; clearTimeout(timer); timer = setTimeout(build, 180); };
   /** Built again without anything of the scene having changed (another voice to hear it with). */
   D.quiet = (what) => { const was = MODAL.dirty; D.changed(what); MODAL.dirty = was; };
   D.redraw = () => {
@@ -57,13 +62,15 @@ function sc3Desk(opts = {}) {
   };
   modal(`<h2>${old ? "Change a 3D scene" : "Make a 3D scene"}</h2>
     <div class="s3-desk"><div class="s3-left"><div class="s3-stage"></div><div class="s3-strip" hidden></div>
-        <div class="s3-bar"><button type="button" class="s3-play">▶ Play</button><input type="range" form="none" class="s3-time" min="0" max="1" step="0.01" value="0" aria-label="The moment shown" data-nodirty><span class="muted s3-clock"></span></div><div class="muted s3-note" role="status" aria-live="polite"></div></div>
+        <div class="s3-bar"><button type="button" class="s3-play">▶ Play</button><input type="range" form="none" class="s3-time" min="0" max="1" step="0.01" value="0" aria-label="The moment shown" data-nodirty><span class="muted s3-clock"></span><span class="s3-acts"><button type="button" class="ghost small s3-undo" aria-label="Undo" data-tip="Undo (⌘Z)" disabled>${lineIcon("undo", 15)}</button><button type="button" class="ghost small s3-redo" aria-label="Redo" data-tip="Redo (⇧⌘Z)" disabled>${lineIcon("redo", 15)}</button></span></div><div class="muted s3-note" role="status" aria-live="polite"></div></div>
       <div class="mk-sided s3-sided">${tabBar(tabs.map((x) => [x.id, sideTab(x.icon, x.label)]), D.tab, { attr: "s3tab", cls: "mk-side", label: "Making a 3D scene", navAttrs: 'data-head="Scene"' })}<div class="mk-pane s3-pane"></div></div></div>
     ${detailsBoard({ name: old?.name || "My 3D scene", tags: (old?.tags || []).filter((t) => !SC3_TAGS.includes(t)).join(","), about: old?.description || "", note: "Its tags always include 3D scene and background. It is one place: a video can use several.",
       buttons: `<button value="cancel" class="ghost" formnovalidate>Close</button>${old ? `<button value="copy" class="ghost">Save as a new one</button>` : ""}<button value="save" data-save>${old ? "Save" : "Save to library"}</button>` })}`,
-    (fd, v) => save(v === "copy"), { cls: "wide xwide", onClose: () => { live = false; clearTimeout(timer); clearTimeout(checking); speaker.stop(); D.stage?.dispose(); D.stage = null; refresh(true); } });
+    (fd, v) => save(v === "copy"), { cls: "wide xwide", onClose: () => { live = false; clearTimeout(timer); clearTimeout(checking); clearTimeout(keeping); speaker.stop(); D.stage?.dispose(); D.stage = null; refresh(true); } });
   const r = root(); wireTagEditors(r);
   $(".s3-play", r).onclick = () => { if (!D.stage) return; D.free = null; if (!D.playing && D.t >= D.length() - 0.02) D.t = 0; D.playing = !D.playing; button(); if (D.playing) speaker.start(D.voice?.voices || [], D.t); else speaker.stop(); if (D.tab === "camera") D.redraw(); };
+  $(".s3-undo", r).onclick = () => step(past, next); $(".s3-redo", r).onclick = () => step(next, past);
+  $(".s3-desk", r).addEventListener("keydown", (e) => { if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== "z" || e.target.matches("input[type=text], input[type=search], input[type=number]")) return; e.preventDefault(); e.stopPropagation(); if (e.shiftKey) step(next, past); else step(past, next); });
   $(".s3-time", r).oninput = (e) => { e.stopPropagation(); D.stop(); D.free = null; D.go(+e.target.value); };
   $$("[data-s3tab]", r).forEach((b) => { b.onclick = () => { D.tab = b.dataset.s3tab; D.pick = null; D.redraw(); }; });
   D.redraw(); build(); if (opts.voice && typeof sc3UseVoice === "function") sc3UseVoice(D, ...opts.voice); requestAnimationFrame((t) => { last = t; tick(t); });

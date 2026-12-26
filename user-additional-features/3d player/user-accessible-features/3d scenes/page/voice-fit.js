@@ -1,6 +1,6 @@
 // 3D scenes: fitted to a voice (2026-12-26, owner: "stretch steps and shots to the real word times"). sc3Fit takes a scene and the words really said, and gives the shots and steps the lengths that voice asks for:
 // what has a word starts on it; what is between two words is stretched or squeezed to fill the time; cuts without a word move to the nearest pause. Pure: the desk and Auto-pilot use it. Names start with sc3.
-const SC3_STILL = ["wave", "nod", "turn", "face", "hold", "give", "drop"];   // gestures keep their length: a slow nod looks wrong
+const SC3_STILL = ["wave", "nod", "turn", "face", "hold", "give", "drop", "look", "point", "shake", "bow", "jump", "sit", "lie", "stand", "show", "hide", "ride", "off", "hop", "tip"];   // gestures keep their length: a slow nod looks wrong
 /** New lengths for a list (steps or shots). list: [{secs, at?, together?, kind}] with secs as they really last; end: when the scene ends. → their secs. */
 function sc3Stretch(list, end) {
   const secs = list.map((s) => s.secs), starts = list.map((s, i) => i).filter((i) => i === 0 || (list[i].at != null && !list[i].together));
@@ -19,9 +19,11 @@ function sc3Stretch(list, end) {
 const sc3Pauses = (said) => said.filter((w, i) => i && (w.start - said[i - 1].end > 0.22 || /[.!?,;:।…]["”’)]?$/.test(said[i - 1].word))).map((w) => w.start);
 /** A scene fitted. stage: built from this scene with these words; said: [{word, start, end}]; length: how long the video's scene is. → {scene, missing (cue words this voice never says)}. */
 function sc3Fit(scene, stage, said, length) {
-  const s = st3Clean(JSON.parse(JSON.stringify(scene))), end = Math.min(ST3_MAX.secs, Math.max(0.5, length)), at = (x) => (x.word ? st3Said(said, x.word) : null), missing = [...new Set([...s.cast.flatMap((c) => c.steps), ...s.shots].filter((x) => x.word && at(x) == null).map((x) => x.word))];
+  const s = st3Clean(JSON.parse(JSON.stringify(scene))), end = Math.min(ST3_MAX.secs, Math.max(0.5, length)), at = (x) => (x.word ? st3Said(said, x.word) : null), missing = [...new Set([...s.cast.flatMap((c) => c.steps), ...(s.props || []).flatMap((p) => p.steps || []), ...(s.effects || []), ...s.shots].filter((x) => x.word && at(x) == null).map((x) => x.word))];
   for (const c of s.cast) { const now = stage.plans.get(c.id)?.steps || [], secs = sc3Stretch(c.steps.map((x, i) => ({ kind: x.do, together: x.together, at: at(x), secs: x.do === "walk" && !x.secs && now[i] ? sc3Walks(stage, c.id, i) : x.secs })), end);
     c.steps.forEach((x, i) => { if (x.do !== "face") x.secs = x.do === "walk" ? Math.max(0.3, secs[i]) : Math.max(0.1, secs[i]); }); }
+  for (const p of (s.props || []).filter((x) => x.steps)) { const now = stage.movers?.get(p.id)?.steps || [], secs = sc3Stretch(p.steps.map((x, i) => ({ kind: x.do, together: x.together, at: at(x), secs: x.secs || (now[i] ? now[i].t1 - now[i].t0 : 1) })), end); p.steps.forEach((x, i) => { x.secs = Math.max(0.1, secs[i]); }); }
+  const long = Math.max(0.1, stage.seconds || end); for (const e of s.effects || []) if (at(e) == null) e.start = st3Round(e.start * Math.min(4, end / long));   // (an effect without a word keeps its place in the scene)
   const secs = sc3Stretch(s.shots.map((x) => ({ kind: "shot", at: at(x), secs: x.secs })), end), breath = sc3Pauses(said); let t = 0;
   s.shots.forEach((x, i) => { if (at(x) != null) t = at(x); const next = s.shots[i + 1], cut = t + secs[i];
     if (next && at(next) == null) { const b = breath.filter((p) => Math.abs(p - cut) < 0.8 && p - t > 0.6 && t + secs[i] + secs[i + 1] - p > 0.6).sort((p, q) => Math.abs(p - cut) - Math.abs(q - cut))[0]; if (b != null) { secs[i + 1] += cut - b; secs[i] = b - t; } }

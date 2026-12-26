@@ -44,8 +44,8 @@ final class Addons3dTests {
                 p + "runtime/scene-driver.js", p + "glb-file.js", p + "pictures-on/cut.js", p + "pictures-on/words.js", p + "pictures-on/land-pictures.js", p + "pictures-on/bake.js", p + "pictures-on/list.js",
                 p + "key-moments.js", p + "preview-picture.js", p + "3d-player.js", p + "overview.js", p + "prop-preview.js", p + "prop-form.js",
                 p + "prop-draw.js", p + "worlds/world-looks.js", p + "worlds/world-models.js", p + "worlds/world-3d.js", p + "worlds/world-pictures.js", p + "worlds/world-builder.js",
-                p + "worlds/world-viewer.js", p + "worlds/world-light.js", p + "stages/stage-data.js", p + "stages/stage-ground.js", p + "stages/stage-props.js", p + "stages/stage-actors.js",
-                p + "stages/stage-play.js")), by.get("3d-player").get("scripts"));
+                p + "worlds/world-viewer.js", p + "worlds/world-light.js", p + "stages/stage-data.js", p + "stages/stage-ground.js", p + "stages/stage-movers.js", p + "stages/stage-rides.js", p + "stages/stage-props.js",
+                p + "stages/stage-gestures.js", p + "stages/stage-actors.js", p + "stages/stage-effects.js", p + "stages/stage-lens.js", p + "stages/stage-play.js")), by.get("3d-player").get("scripts"));
         List<String> served = new ArrayList<>(by.get("3d-player").get("scripts").strs());
         served.addAll(by.get("3d-characters").get("scripts").strs());
         served.addAll(List.of(p + "vendor/three.module.js", p + "vendor/GLTFLoader.js", p + "vendor/BufferGeometryUtils.js"));
