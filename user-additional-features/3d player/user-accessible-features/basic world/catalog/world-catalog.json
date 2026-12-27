@@ -52,6 +52,21 @@
    "snow": "Snowfall",
    "fog": "Fog"
   },
+  "wind": {
+   "none": "None",
+   "gentle": "A gentle breeze",
+   "strong": "Strong wind"
+  },
+  "waves": {
+   "still": "Still",
+   "gentle": "Gentle waves",
+   "stormy": "Stormy"
+  },
+  "ground": {
+   "smooth": "Smooth",
+   "bumpy": "Bumpy",
+   "rocky": "Rocky"
+  },
   "view": {
    "front": "Front",
    "side": "Side",

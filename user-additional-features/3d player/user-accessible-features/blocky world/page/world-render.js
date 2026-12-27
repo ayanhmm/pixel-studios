@@ -13,12 +13,17 @@ async function bwScene(spec, canvas, width, height) {
   const geos = [], geo = (m) => { const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(m.pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(m.uv, 2)); g.setAttribute("color", new THREE.Float32BufferAttribute(m.col, 3)); g.setIndex(m.idx); geos.push(g); return g; };
   const scene = new THREE.Scene(), sky = new THREE.CanvasTexture(wdSky(t)); sky.colorSpace = THREE.SRGBColorSpace; scene.background = sky;
   const mat = new THREE.MeshBasicMaterial({ map: tex, vertexColors: true }), wmat = new THREE.MeshBasicMaterial({ map: tex, vertexColors: true, transparent: true, opacity: 0.78, depthWrite: false });
-  scene.add(new THREE.Mesh(geo(solid), mat)); if (water.idx.length) scene.add(new THREE.Mesh(geo(water), wmat));
+  const land = new THREE.Mesh(geo(solid), mat), sea = water.idx.length ? new THREE.Mesh(geo(water), wmat) : null; scene.add(land); if (sea) scene.add(sea);
+  // what moves (world-motion.js): the leaves in the wind (by whole blocks, so they never come apart) and the water's top with the waves, half as high
+  const clock = wdClock(), seed = (spec.seed | 0) || 1, windy = WD_WIND_PUSH[spec.wind] && solid.leaves.length, waves = wdWaveParts(spec.waves, seed).map(([a, b, k, f, h, p]) => [a, b, k, f, h * 0.5, p]);
+  if (windy) { const k = new Float32Array(solid.pos.length / 3); for (const i of solid.leaves) k.fill(0.45, i, i + 4); land.geometry.setAttribute("sway", new THREE.BufferAttribute(k, 1)); }
   const camera = new THREE.PerspectiveCamera(60, width / height, 0.1, 400);
   const at = (x, z) => w.top[Math.max(0, Math.min(w.size - 1, Math.round(x))) * w.size + Math.max(0, Math.min(w.size - 1, Math.round(z)))];
   const S = wdStage({ THREE, renderer, scene, camera, w, t, spec, at, width, height, trash: [...geos, mat, wmat, tex, sky] });
-  S.floor = bwFloor(w); S.stepped = true;
+  S.floor = bwFloor(w); S.stepped = true; S.time = clock.at; S.waves = (x, z, t) => wdWaveAt(waves, x, z, t)[0]; S.sunAt = [w.size / 2 - 60, w.ground + 70, w.size / 2 - 160];
   if (spec.light === "soft") wdSoftLight(S);
+  if (windy) wdWindy(THREE, land, spec.wind, seed, clock); if (sea) wdWavy(THREE, sea, waves, clock);   // (after the light: it makes new materials)
+  if (land.customDepthMaterial) S.trash.push(land.customDepthMaterial);
   return S;
 }
 

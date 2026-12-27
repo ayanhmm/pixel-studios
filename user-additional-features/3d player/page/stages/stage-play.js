@@ -44,6 +44,7 @@ async function st3Stage(canvas, play, width, height) {
     /** Other shots, on the same land and cast (the maker changes them all the time). */
     shoot(list) { ({ list: shots, end: shotsEnd } = st3Order(list, (s) => s.secs)); },
     show(t, cam = null) {
+      S.time(t);   // (the wind, the waves: world-motion.js)
       for (const a of cast) a.stand(t);
       if (props) props.show(t);
       const g = sky.getContext("2d"), film = (s, own) => { const c = own || filmed(s, t); st3Aim(S, ground, c); effects?.show(t, S.camera); if (own) S.draw(); else lens.draw(s, c); };

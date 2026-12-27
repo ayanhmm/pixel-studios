@@ -22,7 +22,7 @@ const WB_SIZES = { 32: "Small", 40: "Medium", 56: "Large" };
 
 function wbLand(spec) {
   const S = [32, 40, 56].includes(Number(spec.size)) ? Number(spec.size) : 40, seed = (spec.seed | 0) || 1, biome = WB_BIOMES[spec.biome] ? spec.biome : "meadow", B = WB_BIOMES[biome];
-  const c = S / 2, hills = spec.hills ?? 0.5, water = WB_WATERS[spec.water] ? spec.water : "none", GROUND = 7, pads = [];
+  const c = S / 2, hills = spec.hills ?? 0.5, water = WB_WATERS[spec.water] ? spec.water : "none", GROUND = 7, pads = [], bumps = WD_GROUNDS[spec.ground] && spec.ground !== "smooth" ? spec.ground : "";
   const riverX = (z) => c + 11 + Math.sin(z / 6 + seed) * 2.6, soft = (v) => wdSmooth(Math.max(0, Math.min(1, v)));
   const raw = (x, z) => {
     const out = Math.max(0, Math.max(-x, x - S, -z, z - S)), clear = soft((Math.hypot(x - c, z - (c + 4)) - 5) / 9);   // a flat open place in the middle, for the characters
@@ -31,6 +31,7 @@ function wbLand(spec) {
     h += soft(out / 30) * wdNoise(x / 13 + 90, z / 13 + 90, seed + 5) * (B.peaks ? 30 : 9) * (0.4 + hills);   // the land rises toward the horizon
     if (B.peaks) h += soft((c - 8 - z) / 14) * wdNoise(x / 8 + 40, z / 8 + 40, seed + 7) * 9 * hills;
     if (B.steps) { const k = h / B.steps, f = Math.floor(k); h = (f + soft((k - f - 0.35) / 0.3)) * B.steps; }
+    if (bumps) h += wdGroundBumps(bumps, x, z, seed) * (0.45 + 0.55 * clear);   // a bumpy or rocky ground (world-motion.js); gentler where the characters stand
     if (water === "river") h = wdMix(h, WB_SEA - 1.5, soft((3.8 - Math.abs(x - riverX(z))) / 2.6));
     if (water === "lake") h = wdMix(h, WB_SEA - 2, soft((8 - Math.hypot(x - (c + 12), (z - (c + 1)) * 1.15)) / 4));
     if (water === "sea") h = wdMix(h, WB_SEA - 4, soft((S * 0.27 - z) / (S * 0.13)));

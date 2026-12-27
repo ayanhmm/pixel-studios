@@ -41,7 +41,7 @@ async function wdWalk(opts = {}) {
       people.forEach((p) => p.update(((t % 8) / 8), t));
       let c = camera();
       if (view) { const u = (performance.now() - view.from) / 1000 / view.secs; if (u >= 1) stopView(); else { c = wdFlightCam(S3.w, view.flight, u); people.forEach((p) => p.update(u, t)); } }
-      S3.aim(c); S3.draw();
+      S3.time(t); S3.aim(c); S3.draw();
     }
     raf = requestAnimationFrame(loop);
   };

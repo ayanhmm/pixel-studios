@@ -42,7 +42,8 @@ const WD_TABS = [["land", "land", "Land"], ["scenery", "tree", "Scenery"], ["sky
 /** The builder's window. opts: {kit (which kind of world), spec (a recipe to start from), tab}. */
 async function wdBuilder(opts = {}) {
   const st = wdModern({ ...(opts.spec || {}), kit: opts.spec?.kit || opts.kit }), K = wdKit(st);
-  const T = { biome: K.biomes, water: K.waters, centre: K.centres, time: WD_TIMES, weather: WD_WEATHER, view: WD_VIEWS, shape: WD_SHAPES, size: K.sizes, ...(K.lights ? { light: WD_LIGHTS } : {}) };
+  const T = { biome: K.biomes, water: K.waters, centre: K.centres, time: WD_TIMES, weather: WD_WEATHER, view: WD_VIEWS, shape: WD_SHAPES, size: K.sizes, ...(K.lights ? { light: WD_LIGHTS } : {}), wind: WD_WIND, waves: WD_WAVES, ...(K.grounds ? { ground: K.grounds } : {}) };   // (wind, waves, ground: 2026-12-27; left out of the recipe until they are picked)
+  const at = (key) => String(st[key] ?? Object.keys(T[key])[0]);
   if (K.lights) st.light = WD_LIGHTS[st.light] ? st.light : "flat";
   let live = true, timer = 0, pane = opts.tab || "land";
   const fl = { on: false, kind: "path", secs: 6 };   // (a camera flight to record too: not part of the land's recipe)
@@ -69,14 +70,17 @@ async function wdBuilder(opts = {}) {
   const endFlight = () => { if ($(".wd-left", root())?.classList.contains("flying")) { stopFlight(); note("Drawn small here; saved full size."); } };
   const changed = () => { detailsOwn(root(), wdTags(st)); endFlight(); clearTimeout(timer); timer = setTimeout(show, 260); };
   const scattered = () => Object.entries(st.scatter).filter(([, v]) => v).map(([k]) => K.scatter[k]?.[0]).filter(Boolean).join(", ") || "nothing";
-  const cards = (key) => `<div class="wd-cards">${Object.entries(T[key]).map(([k, v]) => `<button type="button" class="wd-card ${String(st[key]) === k ? "on" : ""}" aria-pressed="${String(st[key]) === k}" data-k="${key}" data-v="${k}"><b>${esc(wdLabel(v))}</b></button>`).join("")}</div>`;
-  const section = (title, key) => `<div class="wd-grp"><div class="wd-lab">${title} <b class="wd-now" data-for="${key}">${esc(wdLabel(T[key][st[key]] ?? ""))}</b></div>${cards(key)}</div>`;
+  const cards = (key) => `<div class="wd-cards">${Object.entries(T[key]).map(([k, v]) => `<button type="button" class="wd-card ${at(key) === k ? "on" : ""}" aria-pressed="${at(key) === k}" data-k="${key}" data-v="${k}"><b>${esc(wdLabel(v))}</b></button>`).join("")}</div>`;
+  const section = (title, key) => `<div class="wd-grp"><div class="wd-lab">${title} <b class="wd-now" data-for="${key}">${esc(wdLabel(T[key][at(key)] ?? ""))}</b></div>${cards(key)}</div>`;
   const paneOf = (id, html) => `<div class="wd-pane" data-bp="${id}" ${pane === id ? "" : "hidden"}>${html}</div>`;
   const body = () => paneOf("land", section("Land", "biome") + section("Water", "water") + section("Main building", "centre") + section("Size of the land", "size"))
     + paneOf("scenery", `<div class="wd-grp"><div class="wd-lab">Scattered about <b class="wd-now" data-for="scatter">${esc(scattered())}</b></div>
       <div class="wd-scatter">${Object.entries(K.scatter).map(([k, d]) => `<label>${esc(d[0])}<select class="wd-sc" data-k="${k}">${WD_LEVELS.map((l, i) => `<option value="${i}" ${(st.scatter[k] || 0) === i ? "selected" : ""}>${l}</option>`).join("")}</select></label>`).join("")}</div></div>
       <div class="wd-grp"><div class="wd-lab">Trees and hills</div><div class="wd-sliders"><label>Trees <input type="range" class="wd-r" data-k="trees" min="0" max="100" value="${Math.round(st.trees * 100)}"></label><label>Hills <input type="range" class="wd-r" data-k="hills" min="0" max="100" value="${Math.round(st.hills * 100)}"></label></div>
-        <div class="row" style="gap:14px;flex-wrap:wrap;margin-top:6px">${[["path", "Path to the building"], ["clouds", "Clouds"]].map(([k, n]) => `<label class="check" style="margin:0"><input type="checkbox" role="switch" class="wd-c" data-k="${k}" ${st[k] ? "checked" : ""}> ${n}</label>`).join("")}</div></div>`)
+        <div class="row" style="gap:14px;flex-wrap:wrap;margin-top:6px">${[["path", "Path to the building"], ["clouds", "Clouds"]].map(([k, n]) => `<label class="check" style="margin:0"><input type="checkbox" role="switch" class="wd-c" data-k="${k}" ${st[k] ? "checked" : ""}> ${n}</label>`).join("")}</div></div>
+      <details class="wd-grp wd-moving" ${st.wind && st.wind !== "none" || st.waves && st.waves !== "still" || st.ground && st.ground !== "smooth" ? "open" : ""}><summary class="wd-lab">Wind, waves and ground</summary>
+        <div class="muted" style="font-size:var(--size-small)">Wind and waves move in the camera flight, when you walk around and in 3D scenes; the picture here stands still.</div>
+        ${section("Wind", "wind") + section("Waves", "waves") + (K.grounds ? section("Ground", "ground") : "")}</details>`)
     + paneOf("sky", section("Time of day", "time") + section("Weather", "weather") + (K.lights ? section("Light", "light") : "") + section("Camera", "view") + section("Shape of the picture", "shape"))
     + paneOf("things", `<div class="wd-grp"><div class="wd-lab">Your own 3D things</div>
       <div class="muted" style="font-size:var(--size-small)">They stand in the land: in the picture, in the camera flight and when you walk around.</div><div class="wd-models">${wdModelsHtml(st)}</div></div>`)

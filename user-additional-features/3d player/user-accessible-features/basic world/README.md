@@ -16,3 +16,5 @@ Smooth 3D lands of our own design, seen from a camera and saved as a **picture**
 | `catalog/world-catalog.json` | every land, water, building, time, weather, camera, size, scattered thing and flight, for Auto-pilot; a page check (`selftest/blocky-makers.js`) fails when it and the page differ |
 
 Adding a land or a building: add it to its table; the window, the surprise button and the walk-around view read the table.
+
+**Wind, waves and ground** (2026-12-27, all off at first): `shapes.js` keeps for each corner how much it sways (`pen.sway`, none at the foot, most at the tips) and puts floating things in their own part (`pen.floating`) that rides the waves; `basic-world.js` hands them to the 3D player's `world-motion.js`, which moves them on the GPU from the video's time. `land.js` adds bumpy or rocky ground away from houses, paths and water. The catalog lists the three choices.

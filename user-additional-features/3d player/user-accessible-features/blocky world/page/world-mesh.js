@@ -32,9 +32,10 @@ class BwMesh {
   }
 }
 
+const BW_LEAFY = /leaves|needles/i;
 /** The faces of a land: {solid, water} meshes (positions in blocks). tint: [r, g, b] for the time of day. */
 function bwMeshVoxels(w, tint = [1, 1, 1]) {
-  const S = w.size, H = w.height, solid = new BwMesh(0.004), water = new BwMesh(), v = w.vox, at = (x, y, z) => (x < 0 || z < 0 || y < 0 || x >= S || z >= S || y >= H ? 0 : v[(y * S + z) * S + x]);
+  const S = w.size, H = w.height, solid = Object.assign(new BwMesh(0.004), { leaves: [] }), water = new BwMesh(), v = w.vox, at = (x, y, z) => (x < 0 || z < 0 || y < 0 || x >= S || z >= S || y >= H ? 0 : v[(y * S + z) * S + x]);
   for (let y = 0; y < H; y++) for (let z = 0; z < S; z++) for (let x = 0; x < S; x++) {
     const b = v[(y * S + z) * S + x];
     if (!b) continue;
@@ -44,7 +45,7 @@ function bwMeshVoxels(w, tint = [1, 1, 1]) {
       if (isWater ? nb !== 0 : nb !== 0 && nb !== BW.water) continue;   // hidden by a block next to it (water shows only against air; a block shows through water)
       const tile = f[0] === "top" ? def[1] : f[0] === "bottom" ? def[2] : def[3];
       if (isWater) water.face(f, x, y - 0.12, z, 1, 1, 1, tile, 16, 16, f[4], tint);
-      else solid.face(f, x, y, z, 1, 1, 1, tile, 16, 16, f[4], tint);
+      else { if (BW_LEAFY.test(def[0])) solid.leaves.push(solid.pos.length / 3); solid.face(f, x, y, z, 1, 1, 1, tile, 16, 16, f[4], tint); }   // (leaves: where each leafy face starts, so it can bend in the wind)
     }
   }
   if (w.boxes?.length) solid.append(bwMeshProp({ cells: [], boxes: w.boxes }, tint, true));   // the thin parts of the things on the land

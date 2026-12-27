@@ -5,7 +5,7 @@
 /** What stands on the land: buildings, the path, trees, scattered things and clouds, drawn with the pen. Answers {path, hx, hz, tall}. */
 function wbFill(p, L, spec, W) {
   const { S, c, B } = L, rnd = wdRandom(L.seed * 7919 + 13), cz = c - (9 * S) / 40, zones = [], put = (x, z, ry, s, fn, sink = 0) => p.at(x, L.height(x, z) - sink, z, ry, s, fn);
-  W.r = rnd;
+  W.r = rnd; const windy = WD_WIND_PUSH[spec.wind], wavy = wdWaveParts(spec.waves, L.seed).length, plant = (h, fn) => (windy ? () => p.sway(h, fn) : fn);   // (world-motion.js)
   const [, rx, rz, draw, others = [], noPath] = WB_CENTRES[spec.centre] || WB_CENTRES.house, plan = draw ? [[rx, rz, 0, 0, 0, draw], ...others] : [];
   for (const [a, b, dx, dz] of plan) { L.level(c + dx, cz + dz, a, b); zones.push([c + dx, cz + dz, a + 1, b + 1]); }
   plan.forEach(([, , dx, dz, turn, fn], i) => { put(c + dx, cz + dz, turn, 1, () => fn(p, W)); if (!i) W.tall = p.top(); });
@@ -19,7 +19,7 @@ function wbFill(p, L, spec, W) {
     const out = x < 0 || x > S || z < 0 || z > S; if (rnd() > thick * (out ? 0.4 : 0.75)) continue;
     const X = x + rnd() * 0.8, Z = z + rnd() * 0.8, h = L.height(X, Z), steep = Math.abs(L.height(X + 1, Z) - h) + Math.abs(L.height(X, Z + 1) - h);
     if (!dry(h) || steep > 1.8 || (B.peaks && h > 15) || blocked(X, Z, 1) || !free(X, Z, 1.5)) continue;
-    used.push([X, Z, 0.9]); put(X, Z, rnd() * 6.28, 0.85 + rnd() * 0.45, () => wbTreeOf(B, rnd)(p, rnd), 0.1);
+    used.push([X, Z, 0.9]); put(X, Z, rnd() * 6.28, 0.85 + rnd() * 0.45, plant(4.5, () => wbTreeOf(B, rnd)(p, rnd)), 0.1);
   }
   // things scattered about, by the person's levels (0 none … 3 lots)
   for (const [key, level] of Object.entries(spec.scatter || {})) {
@@ -29,13 +29,15 @@ function wbFill(p, L, spec, W) {
       if (where === "air") { if (z > S * 0.5) continue; p.at(x, 14 + rnd() * 7, z - 8, rnd() - 0.5, 1, () => def[2](p, rnd, i, W)); i++; continue; }
       if (where === "water" ? !L.wet || h > WB_SEA - 0.9 : !dry(h) || (small ? path(x, z) > 0 || zones.some(([a, b, q, r]) => Math.abs(x - a) < q && Math.abs(z - b) < r) : blocked(x, z, 0.5))) continue;
       if (!free(x, z, small ? 0.4 : 1.2)) continue;
-      used.push([x, z, small ? 0.5 : 1.1]); const n = i++, one = () => def[2](p, rnd, n, W);
-      where === "water" ? p.at(x, WB_SEA, z, rnd() * 6.28, 1, one) : put(x, z, key === "snowmen" || key === "signs" ? 0 : rnd() * 6.28, 1, one);
+      used.push([x, z, small ? 0.5 : 1.1]); const n = i++, drawn = () => def[2](p, rnd, n, W), one = WB_BENDS[key] ? plant(WB_BENDS[key], drawn) : drawn;
+      where === "water" ? p.at(x, WB_SEA, z, rnd() * 6.28, 1, wavy ? () => p.floating(one) : one) : put(x, z, key === "snowmen" || key === "signs" ? 0 : rnd() * 6.28, 1, one);
     }
   }
   if (spec.clouds !== false) p.clouds(() => { for (let i = 0; i < Math.round(S / 3); i++) { const x = rnd() * (S + 90) - 45, z = rnd() * (S + 50) - 55, y = (B.peaks ? 34 : 25) + rnd() * 7, s = 1.6 + rnd() * 1.8; for (let k = 0; k < 5; k++) p.ball("#ffffff", x + (k - 2) * s * 0.9, y + rnd() * 0.5, z + (rnd() - 0.5) * s, s * (1 - Math.abs(k - 2) * 0.22), { sy: 0.55, detail: 2 }); } });
   return { path, zones, hx: Math.round(c), hz: Math.round(cz), tall: W.tall };
 }
+
+const WB_BENDS = { flowers: 0.6, grass: 0.9, bushes: 1.1 };   // the scattered plants that bend in the wind, and how high they are
 
 /** The sky all around: the time's colours, stars, and a sun or a moon. */
 function wbSky(THREE, t, c) {
@@ -56,7 +58,10 @@ async function wbScene(spec, canvas, width, height) {
   const THREE = await wdThree(), T0 = WD_TIMES[spec.time] || WD_TIMES.noon, t = wdWeatherOf(T0, spec.weather), L = wbLand(spec), pen = wbPen(THREE), dark = !!T0.stars, W = { lit: dark || spec.time === "evening" };
   const F = wbFill(pen, L, spec, W), S = L.S, scene = new THREE.Scene(), renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
   renderer.setPixelRatio(1); renderer.setSize(width, height, false); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; scene.background = new THREE.Color(t.fog);
-  const ground = wbGround(THREE, L, F.path), water = L.wet ? wbWater(THREE, L) : null, things = pen.meshes(), sky = wbSky(THREE, t, L.c);
+  const ground = wbGround(THREE, L, F.path), water = L.wet ? wbWater(THREE, L) : null, things = pen.meshes(), sky = wbSky(THREE, t, L.c), clock = wdClock(), waves = L.B.lava || L.B.ice ? [] : wdWaveParts(spec.waves, L.seed);
+  // what moves (world-motion.js): the plants in the wind, the water and what floats on it
+  for (const m of things) { if (m.name !== "cloud") wdWindy(THREE, m, spec.wind, L.seed, clock); if (m.name === "ride") wdWavy(THREE, m, waves, clock, { sheet: false }); }
+  if (water) wdWavy(THREE, water, waves, clock);
   scene.add(ground, sky.dome, ...things); if (water) scene.add(water); if (!spec.weather || spec.weather === "clear") scene.add(sky.sun);
   // light: the sky's from everywhere, and the sun's (the moon's) from the front left, with soft shadows
   const tone = new THREE.Color(...T0.tint), grey = { cloudy: 0.6, rain: 0.42, snow: 0.6, fog: 0.4 }[spec.weather] || 1, low = { dawn: 0.55, morning: 0.8, golden: 0.5, evening: 0.42 }[spec.time] || 1.15;
@@ -71,7 +76,8 @@ async function wbScene(spec, canvas, width, height) {
   const top = Float32Array.from(tops); if (Number.isFinite(F.tall)) top[F.hx * S + F.hz] = F.tall - 1;
   const w = { size: S, top, ground: at(L.c, L.c + 4), hx: F.hx, hz: F.hz }, camera = new THREE.PerspectiveCamera(60, width / height, 0.1, 600);
   const meshes = [ground, ...things, ...(water ? [water] : []), sky.dome, sky.sun];
-  const stage = wdStage({ THREE, renderer, scene, camera, w, t, spec, at, over, width, height, lit: true, trash: [...meshes.flatMap((m) => [m.geometry, m.material.map, m.material]), sun.shadow] });
+  const stage = wdStage({ THREE, renderer, scene, camera, w, t, spec, at, over, width, height, lit: true, trash: [...meshes.flatMap((m) => [m.geometry, m.material.map, m.material, m.customDepthMaterial]), sun.shadow] });
+  stage.time = clock.at; stage.sunAt = sky.sun.position.toArray(); stage.waves = (x, z, t) => wdWaveAt(waves, x, z, t)[0];
   // the ground characters stand on (3D scenes): null in the water, inside a building and where a tree or a rock stands
   stage.floor = (x, z) => { const h = L.height(x, z); return (L.wet && h < WB_SEA + 0.1) || tops[flat(x) * S + flat(z)] - (h - 1) > 0.9 || F.zones.some(([a, b, q, r]) => Math.abs(x - a) < q - 0.6 && Math.abs(z - b) < r - 0.6) ? null : h; };
   return stage;
@@ -79,7 +85,7 @@ async function wbScene(spec, canvas, width, height) {
 
 WD_KITS["basic-world"] = { id: "basic-world", tag: "3d world", noun: "a 3D world", icon: "🌄", title: "3D world", prefsKey: "basicWorlds",
   intro: "A land of our own design, drawn by the studio. A picture to use behind a scene, and a real 3D place to walk around and stand your characters in.",
-  biomes: WB_BIOMES, waters: WB_WATERS, centres: Object.fromEntries(Object.entries(WB_CENTRES).map(([k, v]) => [k, v[0]])), scatter: WB_SCATTER, sizes: WB_SIZES,
+  biomes: WB_BIOMES, waters: WB_WATERS, centres: Object.fromEntries(Object.entries(WB_CENTRES).map(([k, v]) => [k, v[0]])), scatter: WB_SCATTER, sizes: WB_SIZES, grounds: WD_GROUNDS,
   defaults: { scatter: { flowers: 1, bushes: 1, grass: 1 } }, scene: wbScene };
 
 /** The page: every world made here, as cards (its picture; the 3D place opens when you press Walk around it). */
