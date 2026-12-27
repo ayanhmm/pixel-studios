@@ -616,6 +616,28 @@
       "covers": [
         "Appearance"
       ]
+    },
+    {
+      "id": "no-counts-on-tabs-and-headings",
+      "name": "Tabs and headings show their name only",
+      "description": "Tabs and headings kept showing how many things they hold or how many are picked (Atmosphere · 2, Videos 5). The owner had asked for names only, more than once.\n\nFrom history.md 2026-12-27.",
+      "folders": [
+        "Whole website",
+        "Bugs you reported"
+      ],
+      "start": "A scene's Template editor",
+      "steps": [
+        "In Backdrop, Atmosphere, pick two",
+        "In Audio, SFX, add a sound",
+        "Read the tabs, side menus and headings of this page",
+        "Read them on a project's page, the Library, Concepts, Prompts, Branding, Workshop and Connections, and with sections folded"
+      ],
+      "expect": "No tab, side menu entry, folder or heading has a number beside its name. Counts are only in lists (12 results), in a filter's choices and in hover tips. A dot for 'changed here' is fine.",
+      "clean_up": "Close without saving.",
+      "covers": [
+        "Tabs",
+        "Template editor"
+      ]
     }
   ]
 }

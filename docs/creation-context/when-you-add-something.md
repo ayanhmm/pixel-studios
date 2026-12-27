@@ -69,6 +69,8 @@ The owner: whenever something is touched, the test studio is updated too. The bu
 
 ## A maker (a window or desk where something is made)
 - `modal()` or a Workshop page, the settings as `.mk-side` tabs, **one Details card at the bottom** (`detailsBoard`, `detailsApart`): name, tags, description, Save. Never a tab for it.
+- **Its own tags**: `detailsBoard({ own: [...] })`, general to exact (*3d*, *blocky 3d*, *blocky movement*), and `detailsOwn` when they change with a choice (2026-12-27).
+- **A choice between Catalog cards** gets `fromCatalog("<page>")` beside it (`ui/catalog-button.js`).
 - **A window that may be opened from a menu, a notice or a shortcut** passes `popup: true` to `modal()`, or is opened by a press on the studio's own frame: it then opens above an open window instead of in its place (`dialogs/window-over.js`). A part of an add-on that floats over the page and opens windows carries `data-over-windows`. Take `$("#modal")` **after** calling `modal()`, never before; a maker that looks its window up again later uses `windowWith(".a-class-of-its-own")`.
 - **An event the browser also sends from inside** (`cancel` and `close` of a dialog, `toggle` of a details): check `e.target` before acting. A file chooser's Cancel sends `cancel` too, and it travels up (case `cancel-file-chooser`).
 - **A picture of an exact size** isn't refused when it is another size: `await pictureFit(file, { title, why, sizes, sharp })` (`dialogs/picture-fit.js`) crops and resizes it and answers a canvas, or null for Cancel.

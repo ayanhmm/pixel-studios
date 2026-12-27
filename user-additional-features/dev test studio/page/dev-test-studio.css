@@ -27,7 +27,6 @@
 .dts-state[data-state=blocked] { color: var(--warn-ink); background: var(--warn-bg); }
 .dts-box { margin-top: 10px; }
 .dts-box > summary { cursor: pointer; padding: 6px 0; }
-.dts-box > summary .muted { font-size: var(--size-small); margin-left: 6px; }
 
 /* one case: its way back, its name, then what to do as one path beside how it stands */
 .dts-one { max-width: 1120px; }

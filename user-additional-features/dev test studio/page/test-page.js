@@ -17,7 +17,7 @@ function dtsSide(at) {
   const item = (path, name, icon, cases, deep, kids) => {
     const n = dtsCounts(cases), open = DTS.open.has(path);
     return `<div class="dts-side-row" style="--deep:${deep}">${kids ? `<button type="button" class="dts-caret" data-dts-fold="${esc(path)}" aria-expanded="${open}" aria-label="${open ? "Close" : "Open"} ${esc(name)}">${open ? "▾" : "▸"}</button>` : `<span class="dts-caret"></span>`}
-      <a class="sf-item ${path === at ? "on" : ""}" href="${esc(dtsAddr(path))}" data-dts-folder="${esc(path)}" ${path === at ? `aria-current="true"` : ""} data-tip="${esc(dtsCountText(cases))}">${folderPic(icon, n.fail ? "var(--bad)" : "")}<span class="sf-name">${esc(name)}</span><span class="sf-n">${cases.length}</span></a></div>`;
+      <a class="sf-item ${path === at ? "on" : ""}" href="${esc(dtsAddr(path))}" data-dts-folder="${esc(path)}" ${path === at ? `aria-current="true"` : ""} data-tip="${esc(dtsCountText(cases))}">${folderPic(icon, n.fail ? "var(--bad)" : "")}<span class="sf-name">${esc(name)}</span></a></div>`;
   };
   const tree = (path, deep) => dtsKids(path).map((f) => { const kids = dtsKids(f).length; return item(f, dtsLeaf(f), "folder", dtsIn(f), deep, kids) + (kids && DTS.open.has(f) ? tree(f, deep + 1) : ""); }).join("");
   const gone = (DTS.data.deleted || []).length;
@@ -32,7 +32,7 @@ function dtsList(at) {
   if (DTS.q || DTS.show !== "all") return seen.length ? rows(seen) : emptyBox("Nothing here fits. Try other words, or Show: All.");
   const direct = seen.filter((c) => at ? c.folders.includes(at) : !c.folders.length);
   const boxes = dtsKids(at).map((f) => { const xs = dtsIn(f);
-    return `<details class="dts-box" data-dts-box="${esc(f)}" ${DTS.open.has("box:" + f) ? "open" : ""}><summary><b>${esc(dtsLeaf(f))}</b> <span class="muted">${xs.length} · ${esc(dtsCountText(xs))}</span></summary><div class="dts-rows">${xs.map((c) => dtsRow(c, f)).join("") || emptyBox("No test cases in this folder yet.")}</div></details>`; }).join("");
+    return `<details class="dts-box" data-dts-box="${esc(f)}" ${DTS.open.has("box:" + f) ? "open" : ""}><summary data-tip="${esc(dtsCountText(xs))}"><b>${esc(dtsLeaf(f))}</b></summary><div class="dts-rows">${xs.map((c) => dtsRow(c, f)).join("") || emptyBox("No test cases in this folder yet.")}</div></details>`; }).join("");
   return (direct.length ? rows(direct) : "") + boxes || emptyBox(at ? "No test cases in this folder yet. Press Create to write one." : "No test cases yet. Press Create to write one.");
 }
 
@@ -51,7 +51,7 @@ function dtsDraw(main) {
   main.innerHTML = `<div class="card nofold dts-home"><div class="row between"><h2>Dev test studio</h2>
       <div class="row dts-acts"><button type="button" id="dts-new">＋ New test case</button></div></div>
     <div class="sf-wrap">${dtsSide(at)}<section class="sf-main">
-      <div class="sf-head">${folderPic(at ? "folder" : "listshow")}<div class="sf-words"><h3>${esc(at ? at.replaceAll("/", " › ") : "All test cases")} <span class="muted">${cases.length}</span></h3><div class="muted">${esc(dtsCountText(cases))}</div></div>
+      <div class="sf-head">${folderPic(at ? "folder" : "listshow")}<div class="sf-words"><h3>${esc(at ? at.replaceAll("/", " › ") : "All test cases")}</h3><div class="muted">${esc(dtsCountText(cases))}</div></div>
         <div class="row sf-acts">${mine ? `<button type="button" class="ghost small" id="dts-rename">Rename folder</button>${cases.length ? "" : `<button type="button" class="ghost small" id="dts-del-folder">Delete folder</button>`}` : ""}
           ${cases.length ? `<button type="button" class="ghost small" id="dts-agent" data-tip="Words to paste into Claude Code, so it runs these with the studio's MCP tools">Copy for an agent</button>` : ""}</div></div>
       <div class="row dts-find"><input type="search" id="dts-q" data-nodirty placeholder="Search test cases…" aria-label="Search test cases" value="${esc(DTS.q)}">

@@ -247,7 +247,7 @@ Nothing to see on the screen, or nothing an agent could press.
 - Faults of screens that were drawn anew since: the first film editor and drawing desk layouts, the earlier left menus and Videos tabs, Site Settings before 2026-12-18, the Components page (now Elements), the Python parts replaced by Java.
 
 ### Something built, where nothing had gone wrong
-- Most entries of the history: a new page, maker, movement or shape. **Explainer blocks, Motion effects, Semantic search and the start on Windows have no case**, because the notes name no fault an agent could look for. They are good first ones to write.
+- Most entries of the history: a new page, maker, movement or shape. **Smart overlays, Motion effects, Semantic search and the start on Windows have no case**, because the notes name no fault an agent could look for. They are good first ones to write.
 
 ## What was cut from the notes (2026-12-27, the owner: "trim the docs")
 - `history.md` (58 places) and `status.md` (12 places): the sentences that tell how a fault showed itself are gone where a case tells it, and point to it as "case `name`".

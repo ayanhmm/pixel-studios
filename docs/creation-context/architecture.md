@@ -91,15 +91,15 @@ The drawing desk's ready-made shapes are files in its own folder (`user-readymad
 have `block_settings: {kind: [setting]}` (keys `fx_…`, types number, colour, select), listed in the add-ons' `order`. `AddOnData.blockSettings(kind, motion)` adds
 them to every block of that kind (except motions in a setting's `skip_motions`; worked out once per set of add-ons) (`Templates.block`, so `/state`, agents and the Settings tab see them, each with
 `addon` = its add-on's name) and `TemplateSettingsChecks` checks them; an `fx_` key no installed add-on knows is kept
-only as a plain value (number, text of 200 letters at most, true/false). On the page, `sceneTextFx` asks every `ADDONS[id].sceneText(ctx, part, info)` for big text and caption
+only as a plain value (number, text of 200 letters at most, true/false). On the page, `sceneTextFx` asks every `ADDONS[id].sceneText(ctx, part, info)` for title text and caption
 groups (letters, a wrap, more animations, whether the block's own motion stays), `sceneCastMotion` asks
 `ADDONS[id].castPath` for a cast path with `curve: "smooth"`, `ADDONS[id].castPathFields()` shows the path's two boxes,
 and `addOnTplTab(key, {icon, label, count, render})` adds a Catalog → Templates sub-tab. With no add-on, every scene is
 byte for byte what it was.
 
-## Explainer blocks (2026-12-13)
+## Smart overlays (2026-12-13)
 - `user-additional-features/explainer blocks/` holds `user-accessible-functionalities/`: each block is a held add-on (`explainer-quiz`, `-timeline`, `-chart`, `-comic-panels`, `-map`, `-manim-clips`) whose page script calls `xbRegister` once; blocks never use each other. The add-on's `ADDONS["explainer-blocks"]` gives the studio `sceneSettings(r, c)` (the scene's blocks, pictures and clips resolved to addresses), `sceneLayer(ctx)`, `sceneReady(parts)` (a map's outlines read first), `edit`, `catalog`, `count`.
-- Core hooks, generic (any add-on may use them): `sceneAddOnSettings(r, c)` merged into `sceneParts`' settings; `sceneAddOnLayers(ctx)` drawn between things and big text in `sceneDoc`; `sceneAddOnsReady(parts)` awaited before a scene is rendered. Without add-ons they return nothing, so scenes are as before.
+- Core hooks, generic (any add-on may use them): `sceneAddOnSettings(r, c)` merged into `sceneParts`' settings; `sceneAddOnLayers(ctx)` drawn between things and title text in `sceneDoc`; `sceneAddOnsReady(parts)` awaited before a scene is rendered. Without add-ons they return nothing, so scenes are as before.
 - Server: `ExplainerBlocksAddOn` (video field `explainers`: `validation/ExplainerCheck` for errors, `service/ExplainerDocument` for scene numbers and picture names in video documents), `MapOutlinesAddOn` (serves `.geojson` from `user-data/explainer-blocks/maps`; `web/MapRoutes` `GET /explainer-blocks/maps`, `service/MapOutlines`), `ManimClipsAddOn` (`web/ManimRoutes`: `GET /explainer-blocks/manim`, `POST /explainer-blocks/manim/render`; `service/ManimClips`: the owner's venv runs `host/pixel_manim.py`, then `Videos.convert` + `Videos.add`).
 
 ## One studio search (2026-12-16)

@@ -29,7 +29,7 @@
       "start": "A template with characters, a sound and background elements",
       "steps": [
         "Duplicate it",
-        "Open the copy's Staging, Sound and Backgrounds"
+        "Open the copy's Staging, Audio and Backdrop"
       ],
       "expect": "All three have what the first one has.",
       "clean_up": "Delete the copy.",
@@ -113,7 +113,7 @@
     {
       "id": "template-editor-menus",
       "name": "Each part of a template is where its menu says",
-      "description": "The owner had Layouts moved to Staging, Explainer blocks to Blocks, and Transitions and Video style into Camera, which got a side menu. With two parts open at once, a pick could have gone to the wrong one.\n\nFrom history.md 2026-12-27 (the template editor's menus).",
+      "description": "The owner had Layouts moved to Staging, Smart overlays to Blocks, and Transitions and Video style into Camera, which got a side menu. With two parts open at once, a pick could have gone to the wrong one.\n\nFrom history.md 2026-12-27 (the template editor's menus).",
       "folders": [
         "Videos/Templates",
         "Videos/Clips editor"
@@ -121,17 +121,126 @@
       "start": "A scene made from a template, its Template editor",
       "steps": [
         "Read the entries of Blocks and of Staging",
+        "Press Backdrop and read its own menu, then press each entry",
         "Press Camera, then Transitions, and pick another block",
         "In Staging, Layouts, pick another layout",
         "Press Reset in Transitions (This part as the template)",
-        "Press Explainer blocks and add a quiz"
+        "Press Smart overlays and add a quiz"
       ],
-      "expect": "Blocks: Backgrounds, Big text, Captions, Camera, Sound, Explainer blocks. Staging: Layouts, Cast, Layers, Element-wise. Camera's own menu: Block, Settings, Transitions, Video style, Instruction. Each pick changes only its own part; a changed transition puts a dot on Transitions and on Camera, and the reset takes it off. The quiz shows when the scene plays.",
+      "expect": "Blocks: Backdrop, Text, Camera, Audio, Smart overlays. Staging: Layouts, Cast, Layers, Element-wise. Camera's own menu: Cam tracker, Transitions, Video style. Backdrop's own menu: Kinetics, Background, Atmosphere, Ambient motion. Both menus are left of the preview, beside Blocks. Text's own menu: Title text, Captions. Every entry has an Instruction tab that describes what is picked. Each pick changes only its own part; a changed transition puts a dot on Transitions and on Camera, and the reset takes it off. The quiz shows when the scene plays.",
       "clean_up": "Take the quiz off and close without saving.",
       "covers": [
         "Template editor",
         "Staging",
-        "Explainer blocks"
+        "Smart overlays"
+      ]
+    },
+    {
+      "id": "text-wording",
+      "name": "A scene's title text is typed in Wording",
+      "description": "The words shown big used to be typed in the Scene tab, away from their look.\n\nFrom history.md 2026-12-27 (evening).",
+      "folders": [
+        "Videos/Templates",
+        "Videos/Clips editor"
+      ],
+      "start": "A scene made from a template, its Template editor",
+      "steps": [
+        "Press Text, then Title text",
+        "Type TEST words in Wording and play the preview",
+        "Open Instruction",
+        "Save for this scene and reload the page"
+      ],
+      "expect": "The words show in the preview at once, Instruction says them, and they are there after the reload. The Scene tab has no On-screen text field for this scene.",
+      "clean_up": "Put the old words back and save.",
+      "covers": [
+        "Template editor"
+      ]
+    },
+    {
+      "id": "smart-overlays-layers",
+      "name": "Smart overlays can be arranged in Layers",
+      "description": "They were drawn at a fixed depth and Layers did not list them.\n\nFrom history.md 2026-12-27 (evening).",
+      "folders": [
+        "Videos/Templates"
+      ],
+      "start": "A scene with a character, its Template editor",
+      "steps": [
+        "In Blocks, Smart overlays, add a quiz and a chart",
+        "In Staging, Layers, find both in the list",
+        "Move the quiz below the character, then hide the chart",
+        "Pick the quiz and drag it on the screen",
+        "Save for this scene and reload the page"
+      ],
+      "expect": "The quiz is drawn behind the character, the chart is gone, and the quiz stands where it was dropped. All of it is the same after the reload and in the made video. The list (Order) and the box for the picked row (Place) stand side by side.",
+      "clean_up": "Take both off and save.",
+      "covers": [
+        "Smart overlays",
+        "Layers"
+      ]
+    },
+    {
+      "id": "smart-overlays-box",
+      "name": "The Smart overlays box is easy to fill in",
+      "description": "The owner found the box hard to read.\n\nFrom history.md 2026-12-27 (late night).",
+      "folders": [
+        "Videos/Templates"
+      ],
+      "start": "A scene's Template editor, Smart overlays",
+      "steps": [
+        "Pick a quiz in \"Add an overlay…\"",
+        "Mark another answer as right, move the Across, Down and Width sliders, and pick another panel",
+        "Press Play the scene",
+        "Add overlays until there are three",
+        "Take one out, narrow the window and look again"
+      ],
+      "expect": "The quiz opens with What it shows, When, and Place and look as separate groups; each option and its Right answer mark share one line. The sliders say their value, changes say Saved, and the scene plays on the editor's own screen with the quiz. At three, a line says to take one out. Nothing overlaps or runs out of the box.",
+      "clean_up": "Take the overlays off.",
+      "covers": [
+        "Smart overlays"
+      ]
+    },
+    {
+      "id": "settings-lines-say-whats-set",
+      "name": "Settings fold into lines that say what they're set to",
+      "description": "Four effects that were off took most of the Settings tab.\n\nFrom history.md 2026-12-27 (night, latest).",
+      "folders": [
+        "Videos/Templates"
+      ],
+      "start": "A template of your own, its editor",
+      "steps": [
+        "In Text, Title text, Settings, look at the effects",
+        "Open Motion paths and pick Arc",
+        "Save, reload the page and look again",
+        "In Staging, Element-wise, Motion, set how the character comes in and goes out",
+        "In Moves, add a movement"
+      ],
+      "expect": "Every effect says Off at first and is closed. Motion paths then says Arc and shows its other settings; the same after the reload. In Element-wise each line says what was just set, at once, without opening another.",
+      "clean_up": "Delete the template.",
+      "covers": [
+        "Template editor",
+        "Text",
+        "Element-wise"
+      ]
+    },
+    {
+      "id": "atmosphere-add-menu",
+      "name": "Atmosphere is added from a menu",
+      "description": "The 15 movements were a wall of buttons.\n\nFrom history.md 2026-12-27 (night, latest).",
+      "folders": [
+        "Videos/Templates"
+      ],
+      "start": "A template of your own, its editor, Backdrop, Atmosphere",
+      "steps": [
+        "Pick Falling snow in Add…, then Drifting mist",
+        "Open the menu again",
+        "Take Falling snow off with its ✕",
+        "Add until there are six"
+      ],
+      "expect": "Each one gets a row and shows in the preview; what is on is no longer in the menu; at six a line says so in place of the menu.",
+      "clean_up": "Delete the template.",
+      "covers": [
+        "Template editor",
+        "Atmosphere"
       ]
     }
   ]

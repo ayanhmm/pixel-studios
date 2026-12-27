@@ -29,7 +29,7 @@ function dtsStandsHtml(c) {
       <div class="muted">${last ? `${old}${esc(fmtWhen(last.at))} · ${esc(last.by)}` : "Follow the steps, then record what you saw."}</div></div></div>
     ${last?.reason ? `<div class="dts-reason">${esc(last.reason)}</div>` : ""}
     <button type="button" id="dts-record">Record a result</button>
-    ${c.results.length ? `<details class="dts-runs" ${DTS.open.has("runs:" + c.id) ? "open" : ""}><summary>${c.results.length} run${c.results.length === 1 ? "" : "s"}<span class="dts-dots" aria-hidden="true">${dots}</span></summary>${c.results.map(dtsRunHtml).join("")}</details>` : ""}</section>`;
+    ${c.results.length ? `<details class="dts-runs" ${DTS.open.has("runs:" + c.id) ? "open" : ""}><summary>Runs<span class="dts-dots" aria-hidden="true">${dots}</span></summary>${c.results.map(dtsRunHtml).join("")}</details>` : ""}</section>`;
 }
 function dtsCaseDraw(main) {
   const c = DTS.one, at = dtsFolderNow(), mates = dtsIn(at), n = mates.findIndex((x) => x.id === c.id), before = n > 0 ? mates[n - 1] : null, next = n >= 0 ? mates[n + 1] : null;

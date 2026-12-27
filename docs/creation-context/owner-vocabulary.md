@@ -15,7 +15,9 @@ Personal preference app making skill, Personal pref Before models created, code 
 - **commit**: he decides when. **creation context**: `docs/creation-context/`. **user instructions / guides**: his instruction cards and the Guides page.
 
 ## The left menu (the rail)
-- **left menu**: the sidebar. Groups: **Concepts** (AI scripts, Idea board), **Prompts** (Global instructions, Creation style, Guides), **Branding** (Hashtags, Captions, Watermarks, Thumbnails), **Catalog** (Templates, Template blocks, Movements, Poses, Movable aspects, Motion effects, Explainer blocks), **Library** (Audios, Images, Videos), **Connections**, **Workshop** (add-on tools; was "Tools"; since 2026-12-25 a page with every tool as a card, not a drop-down).
+- **card button** / **catalog button** (2026-12-27): the small round button with a cards picture beside a choice whose options are Catalog cards (`fromCatalog`).
+- Since 2026-12-27 **Catalog** is a word above **Workshop** at the bottom, and **Connections** a picture where Catalog was.
+- **left menu**: the sidebar. Groups: **Concepts** (AI scripts, Idea board), **Prompts** (Global instructions, Creation style, Guides), **Branding** (Hashtags, Captions, Watermarks, Thumbnails), **Catalog** (since 2026-12-27 a page with a second column, like Workshop: Templates and a page for each kind of block, motion effect and group of smart overlays, named as in the template editor), **Library** (Audios, Images, Videos), **Connections**, **Workshop** (add-on tools; was "Tools"; since 2026-12-25 a page with every tool as a card, not a drop-down).
 - **editing desk** (2026-12-25): the tab where a tool's work is done, beside its Overview (drawing desk, cover maker, watermark maker, film editor).
 - **Basic art** / **Blocky art** (2026-12-25; first "Basic 3D art" / "Blocky 3D art"): his names for the two entries of the Workshop's **3D player** section; the 3D player's makers are tabs of the first, everything blocky of the second. Its tabs: **Characters**, **Worlds**, **Props**, **Movements** (renamed 2026-12-25 from Character desk, 2D world desk, Props desk; Basic art's are **Characters**, **Props**, **Movements** too; the voice studio add-on's Workshop tool is **Music studio**, its record tab **Voice studio** and the sound effects' **SFX desk**).
 - **sub side column** (2026-12-25): the second column beside the left menu on the Workshop page and every tool's page, listing the tools (`#sub-rail`, `static/js/ui/workshop-menu.js`).
@@ -26,7 +28,7 @@ Personal preference app making skill, Personal pref Before models created, code 
 - **Save button**: the cloud in the rail (a cross when something is unsaved). **how to use / how to section**: the Guides in the docs.
 
 ## The row above a list
-- **Filters**, **Sort**, **Contents** (what each card shows), **Create** (the one add button; was ＋ Add…). They appear together on every list page. **Category** (a Catalog page's sections) is a dropdown of its own beside Filters (2026-12-27).
+- **Filters**, **Sort**, **Contents** (what each card shows), **Create** (the one add button; was ＋ Add…). They appear together on every list page. (**Category**, a dropdown for a day, became the Catalog's column on 2026-12-27.)
 - **warning pop-up**: a pop-up with choices instead of a refusal (the 30-minute tool limit, the 32 MB body cap). **live outline**: the page's copy of the studio's lists. **archive/**: never delete.
 - **? / help pop-up**: the explanation on each page. **pop-up**: a dialog; buttons that open one stay pop-ups.
 - **symbol-only buttons**: his rule that buttons show a symbol, not words. **headingless checkbox**: an unlabelled checkbox he wants labelled.
@@ -45,16 +47,20 @@ Personal preference app making skill, Personal pref Before models created, code 
 
 ## The templates editor
 - **templates editor / template editor**: the editor for a scene's template (in the video editor, and on the Catalog template page).
-- **templates blocks / left menu of the editor**: the list of parts: Layout, Background, Big text, Captions, Camera, Transition, Sound (the **sounds template block** is the Sound part, its SFX tab).
+- **templates blocks / left menu of the editor**: the list of parts: Layout, Background, Title text, Captions, Camera, Transition, Sound (the **sounds template block** is the Sound part, its SFX tab).
 - **preview box**: the middle pane. **right tab**: the Block / Settings / Instruction panel.
-- **Staging**: Cast, Layers, Element-wise and Explainer blocks tabs. **final video clip**: the "Final video" card in the video timeline.
+- **Backdrop** (was Backgrounds), **Audio** (was Sound): the template editor's names for those two parts (2026-12-27); **Kinetics** (Backdrop's Block, Settings and Instruction), **Background** (was This scene's), **Atmosphere** (was Motion on top; stored `bg_motion`), **Ambient motion** (was Elements; stored `elements`), **Cam tracker** (Camera's Block, Settings and Instruction). The Catalog uses the same names.
+- **Text** (Title text and Captions together), **Title text** (was Big text; stored `big_text`), **Wording** (its tab with the scene's words; was On-screen text in the Scene tab; stored `on_screen_text`): the owner's names, 2026-12-27.
+- **Rigging** (Movements, Poses and Movable aspects together) and **Browse all** (the page with every part of the Catalog as a card): the owner's names for the Catalog's pages, 2026-12-27. **Video narration** / **Custom**: the two choices of Captions → Wording.
+- **Smart overlays** (was Explainer blocks; the folder, the id `explainer-blocks` and the field `explainers` keep their names, so saved work and links go on working): the owner's name, 2026-12-27.
+- **Staging**: Cast, Layers, Element-wise and Smart overlays tabs. **final video clip**: the "Final video" card in the video timeline.
 
 ## Catalog and sounds
 - **catalog / catalog items**: the pictures, audio and videos kept in the studio. **tags / descriptions**: what every item needs. **accuracy score**: the score filter. **semantic search / search results**: search by meaning.
 - **bg / backgrounds / blur**: place pictures with their Soften and Blurred-behind effects. **characters / new characters / mouth positions / talking**: rigged jointed SVG cut-outs with mouth-open and mouth-closed parts.
 - **watermarks / watermarked areas / watermark windows / drag canvas / edit screen**: a site's marks, where and when they show, and the placing canvas.
 - **audio section / Images section**: Library → Audios, Images. **openverse**, **wikimedia commons**: free sources.
-- **idea board**, **captions and hashtags**, **AI scripts**, **resources**, **templates** (blocks: backgrounds, characters, big text).
+- **idea board**, **captions and hashtags**, **AI scripts**, **resources**, **templates** (blocks: backgrounds, characters, title text).
 
 ## Auto-pilot
 - **auto pilot / autopilot mode / agent autopilot**: the add-on; **Agent Chat** and **Agent Workflows** are its two sections. **chat / agent workflow run**: one chat or one run.

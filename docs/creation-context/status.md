@@ -1,5 +1,23 @@
 # Status
 
+## 2026-12-27 (night, latest): the template editor's settings redesigned
+- Built, as the owner asked: Title text and Captions settings and Element-wise's Motion and Moves are lines that fold and say what they're set to; Atmosphere and Smart overlays have an "Add" menu; Layers shows Order beside Place.
+- The template editor fits a phone: its top bar and lower tabs go into rows in a narrow window (in one row they made the page 551 pixels wide on a 375 pixel phone).
+
+## 2026-12-27 (night, later): tags from the start, Catalog in sections, "From the Catalog" buttons
+- Built, as the owner asked: every maker's Details shows the tags it gives (3d, blocky 3d, blocky movement…); the Catalog's column and Browse all have sections; Catalog and Connections changed places in the main menu; a round button beside every choice of Catalog cards, with a link to the card, and its switch in Site Settings. The voice studio's tags given by the server need a restart. The full tests wait for the next push.
+
+## 2026-12-27 (late night): Catalog in groups, captions' own words
+- Built, as the owner asked: the Catalog has 8 pages with tabs inside and **Browse all**; Camera is out of the Scene tab of scenes made on this Mac; the length note is a "?"; Captions has a "?" and a **Wording** tab (Video narration or Custom); the Smart overlays box is redesigned. Live since the restart that night; not committed.
+
+## 2026-12-27 (night): the script follows the scenes
+- Built, as the owner asked: a scene changed in the Clips editor, the template editor or by an agent changes its own lines on the Script tab; **↻ Update from the scenes** writes them all. One way only. Dry run over the owner's 84 scripts (nothing saved): no other line was lost. Needs a restart.
+
+## 2026-12-27 (evening): the Catalog's column, Text, one Camera, smart overlays in Layers
+- Built, as the owner asked: the Catalog is a page with a second column like Workshop's, one page for each kind of block, motion effect and group of smart overlays, named as in the template editor (Category is gone). **Text** holds **Title text** (was Big text) and **Captions**; a scene's words are typed in Title text → **Wording**. The Scene tab's Camera and Cam tracker are one setting. Every entry has an **Instruction** tab. **Explainer blocks** are **Smart overlays** everywhere on the site; they can be ordered, hidden, moved and sized in Staging → Layers. Layers shows **Order** and **Place** as two separate parts.
+- Kept: ids, folders and stored fields (`big_text`, `explainers`, `explainer-blocks`). A restart is needed for the server's part (camera defaults, an overlay's order, the names in kinds.json and addon.json).
+- Page checks: `catalog-column.js`, `scene-text-camera-layers.js`. The full tests wait for the next push.
+
 ## 2026-12-27: the template editor's menus rearranged
 - Built, as the owner asked: **Layouts** moved from Blocks to Staging (first there), **Explainer blocks** from Staging to Blocks (last there), **Transitions** and **Video style** inside **Camera**, which has a side menu like Backgrounds. The dot on Camera covers all three. Old names of places still lead to the new ones. Nothing stored changed; no restart for the pages.
 - Looked at on a template and a scene, dark, and at phone width. The full tests wait for the next push.

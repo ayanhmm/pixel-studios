@@ -29,7 +29,7 @@ Instructions for building a new website or local app, taken from everything the 
 | [public-site.md](public-site.md) | Only if strangers will open it: front page, privacy page, start page, hosting, feedback. |
 | [add-ons.md](add-ons.md) | How to split an app into add-ons, and the exact shape of one. |
 | [add-ons-catalogue.md](add-ons-catalogue.md) | Every add-on of Pixel Studios: why it was added, how it helps, what to copy. |
-| [add-ons-parts.md](add-ons-parts.md) | The parts inside add-ons: Auto-pilot's tool groups, open APIs, 3D makers, explainer blocks, motion effects. |
+| [add-ons-parts.md](add-ons-parts.md) | The parts inside add-ons: Auto-pilot's tool groups, open APIs, 3D makers, smart overlays, motion effects. |
 | [ai-and-agents.md](ai-and-agents.md) | Guides for agents, the in-app Auto-pilot, workflows, the MCP server, local models. |
 | [testing-docs-release.md](testing-docs-release.md) | Tests, checking by hand, documents, commits, GitHub, reviews. |
 | [lessons.md](lessons.md) | What was turned down, what went wrong, and what replaced it. |

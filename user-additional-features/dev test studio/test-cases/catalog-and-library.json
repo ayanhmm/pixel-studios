@@ -155,24 +155,72 @@
       ]
     },
     {
-      "id": "category-beside-filters",
-      "name": "Category has its own button beside Filters",
-      "description": "The owner asked for it to come out of the Filters list, so the sections of a page can be seen and changed in one click.\n\nFrom history.md 2026-12-27.",
+      "id": "catalog-column",
+      "name": "The Catalog has eight pages with tabs, and Browse all",
+      "description": "The owner wanted the Catalog to work like the Workshop: pages on the left and tabs inside them, named as in the template editor.\n\nFrom history.md 2026-12-27 (late night).",
       "folders": [
         "Catalog and Library"
       ],
-      "start": "Catalog, Template blocks",
+      "start": "Any page",
       "steps": [
-        "Press the button beside the search box that says Layouts",
-        "Pick Characters",
-        "Open Filters",
-        "Go to Catalog, Motion effects"
+        "Press the word Catalog near the bottom of the left menu, above Workshop",
+        "Point at the thin column beside it",
+        "On Browse all, press Poses on the Rigging card",
+        "Open each page from the column and press each of its tabs",
+        "On Text, Motion effects, pick one effect in the menu beside the search",
+        "Open Library"
       ],
-      "expect": "The list closes, the button says Characters and the cards are characters. Filters has no Category row. Motion effects has a Category button; it has a Filters button only when there is something else to filter by. No button of the row is under the Play area.",
+      "expect": "Browse all opens with a card for each page. The column and Browse all have the same sections: Ready-made (Templates), In the scene (Staging, Backdrop, Rigging), Over the scene (Text, Smart overlays), Camera and sound (Camera, Audio). Connections is a picture above Library in the left menu. Each page is headed by its name in the column, which stays marked; its tab is lit and shows only its own cards. The menu leaves only that effect's cards. Names carry no counts. The Library has no second column.",
       "clean_up": "",
       "covers": [
-        "Category",
+        "Catalog",
         "Filters"
+      ]
+    },
+    {
+      "id": "from-the-catalog-button",
+      "name": "A choice of Catalog cards has a button that opens the card",
+      "description": "The owner: 'a button telling that these options are appearing from the catalog cards, and a link taking you to that specific catalog card', and a switch to show or hide them.\n\nFrom history.md 2026-12-27.",
+      "folders": [
+        "Catalog and Library"
+      ],
+      "start": "Template editor, Text, Title text, a card such as Gold, fading in, Settings",
+      "steps": [
+        "Choose Arc under Flies in along",
+        "Press the round button with the cards picture beside Flies in along",
+        "Press the link in the small box",
+        "Go back, open Camera, and do the same beside its blocks",
+        "Open Site Settings, Appearance, and hide Catalog buttons",
+        "Hide the ? help buttons and show Catalog buttons"
+      ],
+      "expect": "The box names the Motion paths page and its link says Open Arc in the Catalog. It opens in a new tab with the Arc card outlined for a few seconds. Hiding Catalog buttons hides only those, and the ? buttons have their own switch.",
+      "clean_up": "Show both kinds of button again. Leave the template without saving.",
+      "covers": [
+        "Catalog",
+        "Template editor",
+        "Site Settings"
+      ]
+    },
+    {
+      "id": "tools-own-tags",
+      "name": "Every Workshop tool shows the tags it gives",
+      "description": "The owner saw no 3D tag on a blocky movement: 'make sure the necessary tags are already applied … Make sure it is done to all workshops'.\n\nFrom history.md 2026-12-27.",
+      "folders": [
+        "Catalog and Library"
+      ],
+      "start": "Workshop, Blocky art, Movements",
+      "steps": [
+        "Look at Tags in Details at the bottom",
+        "Pick another kind of movement",
+        "Type a tag of your own, then press Backspace several times in the empty box",
+        "Save it as TEST movement and find it in Catalog, Rigging, Movements",
+        "Look at Details in the other tools: 3D characters, props, worlds, drawings, covers, music beds, sound effects, recordings"
+      ],
+      "expect": "The blocky movement shows 3d, blocky 3d, blocky movement, made and its kind, which changes with the kind. Backspace takes off only your own tag. The saved movement has them all. Every other tool shows its general tag first, then the exact one.",
+      "clean_up": "Delete TEST movement.",
+      "covers": [
+        "Workshop",
+        "Movements"
       ]
     }
   ]

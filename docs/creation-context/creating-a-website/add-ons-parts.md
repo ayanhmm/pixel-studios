@@ -28,7 +28,7 @@ Parts are small add-ons in their parent's `user-accessible-…` folder: the same
 ## Publishing → `user-accessible-dashboards/`
 **Instagram** and **YouTube**: one folder each, because each has its own sign-in, rules and guide. The shared part (upload, schedule, numbers) is written once.
 
-## Explainer blocks → `user-accessible-functionalities/`
+## Smart overlays → `user-accessible-functionalities/`
 | Part | Shows |
 |---|---|
 | **Quiz** | A question, options, a countdown, then the answer |

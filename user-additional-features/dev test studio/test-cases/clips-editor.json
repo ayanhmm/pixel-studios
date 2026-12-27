@@ -180,7 +180,7 @@
     },
     {
       "id": "sound-tab-steady",
-      "name": "The Sound part suggests once and stays still",
+      "name": "The Audio part suggests once and stays still",
       "description": "Asking for suggested sounds drew the page again, which asked again, for ever.\n\nFrom history.md 2026-12-26.",
       "folders": [
         "Videos/Clips editor",
@@ -188,9 +188,9 @@
       ],
       "start": "A scene with words, its Template editor",
       "steps": [
-        "Press Sound",
+        "Press Audio",
         "Count the requests to the studio for 5 seconds",
-        "Press Backgrounds and then Sound again"
+        "Press Backdrop and then Audio again"
       ],
       "expect": "One question for suggestions at most each time, and no flicker.",
       "clean_up": "",
@@ -275,6 +275,72 @@
       "clean_up": "Remove the crop.",
       "covers": [
         "Branding"
+      ]
+    },
+    {
+      "id": "one-camera",
+      "name": "A scene has one camera setting",
+      "description": "The Scene tab's Camera and the template editor's could say different things; the owner had it taken out of the Scene tab.\n\nFrom history.md 2026-12-27 (late night).",
+      "folders": [
+        "Videos/Clips editor"
+      ],
+      "start": "A scene made on this Mac from a template, its Scene tab",
+      "steps": [
+        "Read the Scene tab's fields and press the ? beside Length",
+        "In its template editor, Camera, Cam tracker, pick another move and save",
+        "In Setup, pick a Camera and add a new clip"
+      ],
+      "expect": "The Scene tab has Narration, Length, Made and Template, and no Camera. The ? says an empty length follows the narration. The new clip starts with Setup's move and the older clips keep theirs.",
+      "clean_up": "Put the camera back and delete the new clip.",
+      "covers": [
+        "Camera",
+        "Setup"
+      ]
+    },
+    {
+      "id": "script-follows-scenes",
+      "name": "A scene changed in the Clips editor changes in the script",
+      "description": "The Script tab kept the old words after a scene was edited.\n\nFrom history.md 2026-12-27 (night).",
+      "folders": [
+        "Videos/Clips editor"
+      ],
+      "start": "A video whose script has Scene 1, Scene 2… headings and a note at the end",
+      "steps": [
+        "In the Clips editor, change a scene's narration and idea",
+        "In its template editor, Text, Title text, Wording, change the words and save",
+        "Open the Script tab",
+        "Undo until the scene is as it was and look at the Script tab again",
+        "Move the scene one place later and look again"
+      ],
+      "expect": "Only that scene's Visual, On-screen and VO lines changed; the headings, the other scenes and the note are the same. After the undo the script is exactly as before. After the move its block moved too and the scenes are numbered in order.",
+      "clean_up": "Move the scene back.",
+      "covers": [
+        "Script",
+        "Clips editor"
+      ]
+    },
+    {
+      "id": "captions-own-words",
+      "name": "Captions can say words of their own",
+      "description": "Captions could only be the narration.\n\nFrom history.md 2026-12-27 (late night).",
+      "folders": [
+        "Videos/Clips editor"
+      ],
+      "start": "A scene made on this Mac with a narration and its voice made",
+      "steps": [
+        "In its template editor, Text, Captions, press the ? beside the name",
+        "On Wording, press Change the narration",
+        "Pick Custom and say No to the question, then pick it again and say Yes",
+        "Type other words, play the scene, then Save for this scene",
+        "Look at the Scene tab and the Script tab, and play the scene",
+        "Pick Video narration and save"
+      ],
+      "expect": "The ? explains captions. Change the narration goes to the Scene tab's Narration box. No leaves everything as it was. With Custom the captions show the typed words, the narration and its line in the script are empty, no voice speaks and a warning says so. With Video narration the words, the voice and the script's line are back as they were.",
+      "clean_up": "",
+      "covers": [
+        "Captions",
+        "Template editor",
+        "Script"
       ]
     }
   ]

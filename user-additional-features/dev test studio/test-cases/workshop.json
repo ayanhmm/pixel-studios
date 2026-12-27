@@ -458,9 +458,9 @@
         "Rest the pointer on a card",
         "Press Edit, close the maker, then press Details",
         "Open Library, Images and search for the scene's name",
-        "Open a video's scene, Backgrounds, This scene's, 3D scene"
+        "Open a video's scene, Backdrop, Background, 3D scene"
       ],
-      "expect": "The card shows its length and number of shots and plays while pointed at. Edit opens the 3D scene maker and Details its name and tags. Images doesn't list it, and Backgrounds still offers it.",
+      "expect": "The card shows its length and number of shots and plays while pointed at. Edit opens the 3D scene maker and Details its name and tags. Images doesn't list it, and Backdrop still offers it.",
       "clean_up": "Close without saving.",
       "covers": [
         "3D scenes",

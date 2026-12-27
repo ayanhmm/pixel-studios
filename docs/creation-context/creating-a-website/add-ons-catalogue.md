@@ -17,7 +17,7 @@ All are in `user-additional-features/`. "Alone" means `start.sh` runs it without
 | Cover maker | Thumbnails from the video itself | 2026-12-09 | yes, 8788 |
 | Locally hosted models | Tools and models on this computer | 2026-12-13 | no |
 | Semantic search | Search by meaning | 2026-12-13 | no |
-| Explainer blocks | Quizzes, charts, maps, timelines, comics | 2026-12-13 | no |
+| Smart overlays | Quizzes, charts, maps, timelines, comics | 2026-12-13 | no |
 | Motion effects | Letters, lines, shapes and paths that move | 2026-12-15 | no |
 | Video styles | Whole looks for scenes (Silent Film, Paper Cutout Puppet, Limited Animation, Pixel Art, Minimal Counter Story, Stick Figure Story, Sketch Note, Whiteboard Explainer, Colored Shadow Puppetry, Stop Motion Play, Woodcut Print, Dark Pixel Grunge) | 2026-12-27 | no |
 | Studio packs | Ready things to take, and share | 2026-12-24 | no |
@@ -85,7 +85,7 @@ All are in `user-additional-features/`. "Alone" means `start.sh` runs it without
 - **Useful for:** finding things by what they are; smaller prompts; fewer duplicate drawings.
 - **Worth copying:** a small model read once per item, the index on disk, only changed items read again; ordinary word search when it is off, with a note saying so.
 
-## Explainer blocks
+## Smart overlays
 - **Why:** he asked how to make "New kinds of videos: for example explainers with charts, quizzes, comics-style panels, maps and timelines" (2026-12-09).
 - **Useful for:** teaching, news and facts, where a number or a map says it better.
 - **Worth copying:** each kind is a folder; up to three per scene; every step can land on a spoken word; drawn from settings, so an agent can write one.

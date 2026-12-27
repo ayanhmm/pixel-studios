@@ -39,6 +39,10 @@ The shell and colours are in [look-and-shell.md](look-and-shell.md); editors in 
 ## Lists and cards
 - Every list is **cards with search, Filters, Sort, Contents and Create**, in pages of 20 with a page bar (previous, a number you can type, next). Per-page is a choice.
 - Search runs on Enter, looks in names, descriptions, tags and other names, and understands `-word`.
+- **Tabs, side menus and headings show their name only** (2026-12-27, said more than once): never how many things are in them or how many are picked. A dot may mark "changed here" or "something must be fixed". Counts belong in the list itself ("12 results"), in a filter's choices or in a hover tip.
+- **A section of many kinds is a side column of pages, not a dropdown** (owner, 2026-12-27): the Catalog works like the Workshop. A page has the same name as the place where its things are used.
+- **One setting has one home** (owner, 2026-12-27): two places that change the same thing change the same stored value.
+- **A list and the settings of its picked row are two clearly separate parts**, each with a heading (owner, 2026-12-27).
 - **Filters** is one menu: tags, kind, status, created, accuracy, hidden, semantic search, all in the same style. It glows when something is on, and one button clears all. Tags have their own search box and a "not" toggle. The sections of a page (its **Category**) are not in it: they are a dropdown of their own beside it that says the one you are in (2026-12-27).
 - **Contents** chooses what cards show. The name always shows. Filters, Sort and Contents always come together, on every list page.
 - Site Settings can switch off options in these menus nobody needs, with "restore defaults".
