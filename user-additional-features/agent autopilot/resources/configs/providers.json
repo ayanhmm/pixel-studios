@@ -4,69 +4,108 @@
     "style": "openai",
     "url": "https://api.groq.com/openai/v1",
     "plan": "free + paid",
-    "keysAt": "https://console.groq.com/keys"
+    "keysAt": "https://console.groq.com/keys",
+    "usageNotes": [
+      "Use it for: fast answers in chats and small jobs; free with daily limits.",
+      "Watch out: long prompts hit the limit per minute. Let Gemini write whole video documents."
+    ]
   },
   {
     "name": "Google AI Studio (Gemini)",
     "style": "gemini",
     "url": "https://generativelanguage.googleapis.com/v1beta",
     "plan": "free + paid",
-    "keysAt": "https://aistudio.google.com/apikey"
+    "keysAt": "https://aistudio.google.com/apikey",
+    "usageNotes": [
+      "Use it for: writing whole videos and looking at pictures: it reads long prompts and sees images.",
+      "Watch out: on the free tier Google may use what you send to improve its products. Keep unreleased stories on a paid key or a model on this Mac."
+    ]
   },
   {
     "name": "OpenRouter",
     "style": "openai",
     "url": "https://openrouter.ai/api/v1",
     "plan": "free + paid",
-    "keysAt": "https://openrouter.ai/keys"
+    "keysAt": "https://openrouter.ai/keys",
+    "usageNotes": [
+      "Use it for: trying many models with one key; the ones marked free cost nothing.",
+      "Watch out: mark the paid models as paid, so Auto-pilot asks before using them."
+    ]
   },
   {
     "name": "Mistral",
     "style": "openai",
     "url": "https://api.mistral.ai/v1",
     "plan": "free + paid",
-    "keysAt": "https://console.mistral.ai/api-keys"
+    "keysAt": "https://console.mistral.ai/api-keys",
+    "usageNotes": [
+      "Use it for: a spare writer when Gemini or Groq has reached its limit; good at European languages."
+    ]
   },
   {
     "name": "Cerebras",
     "style": "openai",
     "url": "https://api.cerebras.ai/v1",
     "plan": "free + paid",
-    "keysAt": "https://cloud.cerebras.ai"
+    "keysAt": "https://cloud.cerebras.ai",
+    "usageNotes": [
+      "Use it for: very fast answers in chats.",
+      "Watch out: few models. Use it as a second choice behind Groq."
+    ]
   },
   {
     "name": "Anthropic",
     "style": "anthropic",
     "url": "https://api.anthropic.com/v1",
     "plan": "paid",
-    "keysAt": "https://platform.claude.com/settings/keys"
+    "keysAt": "https://platform.claude.com/settings/keys",
+    "usageNotes": [
+      "Use it for: the hardest writing and planning jobs, when quality matters most.",
+      "Watch out: paid. Set a spending cap in Auto-pilot first."
+    ]
   },
   {
     "name": "OpenAI",
     "style": "openai",
     "url": "https://api.openai.com/v1",
     "plan": "paid",
-    "keysAt": "https://platform.openai.com/api-keys"
+    "keysAt": "https://platform.openai.com/api-keys",
+    "usageNotes": [
+      "Use it for: a strong all-round model with pictures.",
+      "Watch out: paid. Set a spending cap in Auto-pilot first."
+    ]
   },
   {
     "name": "FreeLLMAPI",
     "style": "openai",
     "url": "http://127.0.0.1:31415/v1",
     "plan": "local",
-    "keysAt": ""
+    "keysAt": "",
+    "usageNotes": [
+      "Use it for: one local address that spreads work over your own free keys and moves on when one runs out.",
+      "Watch out: its app must be running on this Mac, and answers come from different models, so results vary."
+    ]
   },
   {
     "name": "Ollama",
     "style": "openai",
     "url": "http://127.0.0.1:11434/v1",
     "plan": "local",
-    "keysAt": "https://ollama.com/download"
+    "keysAt": "https://ollama.com/download",
+    "usageNotes": [
+      "Use it for: private work with no internet and no limits.",
+      "Watch out: on an 8 GB Mac only small models fit. Fine for short texts, not for whole videos."
+    ]
   },
   {
     "name": "LM Studio",
     "style": "openai",
     "url": "http://127.0.0.1:1234/v1",
     "plan": "local",
-    "keysAt": "https://lmstudio.ai"
+    "keysAt": "https://lmstudio.ai",
+    "usageNotes": [
+      "Use it for: trying local models with a window to manage them. Private, no limits.",
+      "Watch out: the same memory limit as Ollama; start its local server first."
+    ]
   }
 ]

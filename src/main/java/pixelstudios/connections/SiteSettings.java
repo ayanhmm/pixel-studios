@@ -19,6 +19,9 @@ public final class SiteSettings {
     /** The owner's own icon as a path in user-data, or "". */
     public static String icon(String id) { return Util.str(of(id), Keys.ICON); }
 
+    /** The owner's own usage notes, or null when there are none. */
+    public static Object usageNotes(String id) { return of(id).get(ConnectionKeys.USAGE_NOTES); }
+
     /** What the last Test said, or null when it was never tested. */
     public static Object lastTest(String id) { return of(id).get(Keys.LAST_TEST); }
 

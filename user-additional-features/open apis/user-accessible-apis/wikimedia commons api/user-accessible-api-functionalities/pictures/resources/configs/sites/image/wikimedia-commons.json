@@ -10,5 +10,10 @@
   "order": 10,
   "kind": "images",
   "type": "api",
-  "testUrl": "https://commons.wikimedia.org/w/api.php?action=query&list=search&srsearch=cat&srnamespace=6&srlimit=1&format=json"
+  "testUrl": "https://commons.wikimedia.org/w/api.php?action=query&list=search&srsearch=cat&srnamespace=6&srlimit=1&format=json",
+  "usageNotes": [
+    "Use it for: history, maps, flags, monuments, gods in old paintings, animals, science drawings.",
+    "Search with the proper name (Red Fort, Shivaji); SVG drawings stay sharp at any size and can be recoloured.",
+    "Watch out: check the date and place in the description before calling it a real photo of an event. Keep the credit line."
+  ]
 }

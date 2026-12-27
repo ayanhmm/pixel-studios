@@ -17,6 +17,9 @@ public interface ProviderService {
     /** Saves, adds or removes a provider's key. */
     Response key(String id, Map<String, Object> body);
 
+    /** Keeps the owner's usage notes on a provider: {usage_notes: text}, or null for the built-in ones back. */
+    Response notes(String id, Map<String, Object> body);
+
     /** Asks the provider itself: what = "models" (its list) or "test" (a tiny request). It waits on the network, so
      *  it is called without the lock. */
     Response ask(String id, String what, Map<String, Object> body);

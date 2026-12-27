@@ -1,5 +1,6 @@
 package pixelstudios.addons.autopilot.tools;
 
+import pixelstudios.connections.api.ConnectionKeys;
 import pixelstudios.addons.autopilot.api.AutopilotKeys;
 import static pixelstudios.addons.autopilot.tools.AutopilotTools.*;
 import static pixelstudios.addons.autopilot.tools.AutopilotDocumentFixes.*;
@@ -23,11 +24,28 @@ import java.util.Map;
 public final class AutopilotResources {
     private AutopilotResources() {}
 
+    /**
+     * The owner's guides, then the ones that come with Auto-pilot (resources/guides/gd-….md, 2026-12-27) whose id the owner
+     * has none of: a starter workflow can name a guide in every studio, and the owner's own copy of it always wins.
+     */
+    public static List<Map<String, Object>> guides() throws IOException {
+        List<Map<String, Object>> out = new ArrayList<>(Util.maps(Util.map(api("GET", null, "guides").body()).get(Keys.GUIDES)));
+        Path d = AddOns.folder("agent-autopilot").resolve("resources").resolve("guides");
+        if (Files.isDirectory(d)) try (var ds = Files.newDirectoryStream(d, "gd-*.md")) {
+            for (Path f : ds) {
+                String id = f.getFileName().toString().replaceFirst("\\.md$", ""), text = Files.readString(f);
+                if (out.stream().anyMatch(x -> Util.str(x, Keys.ID).equals(id))) continue;
+                String[] p = text.split("\\R\\R", 3);   // # title, when to read it, the text
+                if (p.length == 3) out.add(Util.obj(Keys.ID, id, Keys.TITLE, p[0].replaceFirst("^#\\s*", "").strip(), Keys.WHEN, p[1].replaceAll("^_Read it when |_$", "").strip(), Keys.TEXT, p[2].strip()));
+            }
+        }
+        return out;
+    }
+
     /** A guide file for agents (main.md…) or one of the owner's guides (gd-…): used by the guides' tools and by the writing model. */
     public static String guideText(String name) throws IOException {
         if (name.matches("gd-[a-z0-9]{4,16}")) {
-            Map<String, Object> g = Util.map(api("GET", null, "guides").body());
-            for (Map<String, Object> x : Util.maps(g.get(Keys.GUIDES))) if (Util.str(x, Keys.ID).equals(name)) return "# " + Util.str(x, Keys.TITLE) + "\n\n" + Util.str(x, Keys.TEXT);
+            for (Map<String, Object> x : guides()) if (Util.str(x, Keys.ID).equals(name)) return "# " + Util.str(x, Keys.TITLE) + "\n\n" + Util.str(x, Keys.TEXT);
             return null;
         }
         Path dir = AddOns.agentDocs();
@@ -125,6 +143,10 @@ public final class AutopilotResources {
         List<String> lm = new ArrayList<>();
         for (Map<String, Object> x : Util.maps(st.get(Keys.LOCAL_MODELS))) lm.add(Util.str(x, Keys.ID) + " " + Util.str(x, Keys.NAME) + " (" + Util.str(x, Keys.ROLE) + ", " + Util.str(x, Keys.STATUS) + ")");
         b.append("\n## Models on this Mac\n").append(lm.isEmpty() ? "none" : String.join("; ", lm)).append("\n");
+        // (2026-12-27) each voice model's voices with the owner's usage notes, so a voice is picked by how it sounds
+        for (Map<String, Object> x : Util.maps(st.get(Keys.LOCAL_MODELS))) if (Util.str(x, Keys.ROLE).equals("voice"))
+            b.append("\n## Voices of ").append(Util.str(x, Keys.ID)).append(" ").append(Util.str(x, Keys.NAME)).append("\n").append(String.join(", ", Util.list(x.get(Keys.VOICES)).stream().map(String::valueOf).toList())).append("\n")
+             .append(Util.cut(Util.str(x, ConnectionKeys.USAGE_NOTES), 3500)).append("\n");
         return b.toString();
     }
 

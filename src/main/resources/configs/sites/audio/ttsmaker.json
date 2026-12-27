@@ -13,5 +13,9 @@
     "count": 20,
     "per": "week",
     "note": "About 20,000 characters a week (estimate)."
-  }
+  },
+  "usageNotes": [
+    "Use it for: free speech you may use commercially, in many languages.",
+    "Watch out: it sounds more robotic than ElevenLabs. Try the voices on this Mac first."
+  ]
 }

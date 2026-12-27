@@ -27,5 +27,9 @@
     "note": "Fairly sure (medium): OpusClip's help confirms a semi-transparent logo on free clips; one review places it bottom-right.",
     "times": [],
     "times_note": "No timed mark: a constant logo."
-  }
+  },
+  "usageNotes": [
+    "Use it for: letting it choose the most shareable moments of a talk or podcast.",
+    "Watch out: free clips have a watermark and disappear after 3 days, so download them at once."
+  ]
 }

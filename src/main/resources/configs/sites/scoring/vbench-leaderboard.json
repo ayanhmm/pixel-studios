@@ -13,5 +13,9 @@
   "kind": "scoring",
   "type": "website",
   "status": "running",
-  "checkedOn": "2026-11-28"
+  "checkedOn": "2026-11-28",
+  "usageNotes": [
+    "Use it for: choosing which AI video maker to try next.",
+    "Watch out: it ranks the makers. It can't score one of your clips."
+  ]
 }

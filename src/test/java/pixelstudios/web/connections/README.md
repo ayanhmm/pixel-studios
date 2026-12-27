@@ -6,6 +6,7 @@ Tests outside sites and locally hosted models.
 
 - `ConnectionsGroups`: registers this folder's groups.
 - `SitesTests`, `SiteUsageTests`: groups `sites`, `site_usage`.
+- `UsageNotesTests`: group `usage_notes`: built-in notes everywhere, the owner's own, and the built-in ones back.
 - `ModelQueueTests`: group `model_queue_threads`.
 - `LocalModelsTests`: group `local_models`. Its parts:
   - `LocalEntriesTests`: renderer, background remover and web page entries, idle stop, entries as sites.

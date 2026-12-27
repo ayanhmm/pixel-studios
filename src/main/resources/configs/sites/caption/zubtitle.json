@@ -13,5 +13,9 @@
     "count": 2,
     "per": "month",
     "note": "2 free videos a month."
-  }
+  },
+  "usageNotes": [
+    "Use it for: plain captions with a headline bar above the video.",
+    "Watch out: two free videos a month, with a small watermark."
+  ]
 }

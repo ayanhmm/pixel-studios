@@ -8,5 +8,9 @@
   "order": 30,
   "kind": "render",
   "type": "api",
-  "checkedOn": "2026-11-30"
+  "checkedOn": "2026-11-30",
+  "usageNotes": [
+    "Use it for: turning a written list of scenes into a video without installing anything.",
+    "Watch out: free videos have a watermark."
+  ]
 }

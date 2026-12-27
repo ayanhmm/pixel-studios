@@ -13,5 +13,9 @@
     "count": 3,
     "per": "week",
     "note": "Free credits (estimate)."
-  }
+  },
+  "usageNotes": [
+    "Use it for: strong TikTok and Reels caption looks.",
+    "Watch out: export one short test first, to see whether it adds a watermark."
+  ]
 }

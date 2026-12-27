@@ -8,5 +8,9 @@
   "order": 610,
   "kind": "render",
   "type": "website",
-  "checkedOn": "2026-11-30"
+  "checkedOn": "2026-11-30",
+  "usageNotes": [
+    "Use it for: many pictures or videos of the same design with different words.",
+    "Watch out: a trial only. The renderer on this Mac does this for free."
+  ]
 }

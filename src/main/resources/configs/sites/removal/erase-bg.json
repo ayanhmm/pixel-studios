@@ -11,5 +11,8 @@
   "order": 440,
   "kind": "background-removal",
   "type": "website",
-  "checkedOn": "2026-11-29"
+  "checkedOn": "2026-11-29",
+  "usageNotes": [
+    "Use it for: large pictures, as it's free up to a high resolution."
+  ]
 }

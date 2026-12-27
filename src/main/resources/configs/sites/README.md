@@ -18,6 +18,7 @@ Your **own** sites are added in the app (Connections > any section > +) and kept
 | `freePlan` | Video websites: what the free plan gives (shown in the app). |
 | `description` | Every other site: the same text. Scorers start it with what they score ("Images:", "Video:", "Audio:"). |
 | `notes` | For whoever reads the file; not shown. |
+| `usageNotes` | What it's good for, what to watch out for and how to use it: a list of text lines, shown as Usage notes in the pop-up and read by Auto-pilot and MCP. The owner's own notes take their place (kept in `user-data/connections/site-settings/`). Only say what the site's own pages or a test showed. |
 | `plan` | `free`, `free + paid` (when left out) or `paid`. |
 | `domains` | Extra download domains. Your Mac tags every download with the page it came from; it is matched to a site by the site's own domain (e.g. klingai.com) plus these, for sites that serve their files from a different one. |
 | `order` | The place in the list: lowest first (the studio's sites, then each add-on's in folder order, each by its own `order`). The shipped ones go in tens, so a new one fits between two. |

@@ -11,5 +11,10 @@
   "kind": "images",
   "type": "api",
   "testUrl": "https://graphql.lottiefiles.com/2022-08",
-  "testBody": "{\"query\":\"{featuredPublicAnimations(first:1){edges{node{name}}}}\"}"
+  "testBody": "{\"query\":\"{featuredPublicAnimations(first:1){edges{node{name}}}}\"}",
+  "usageNotes": [
+    "Use it for: small moving things in a scene: an animal, a rocket, a loading heart, confetti.",
+    "Search with one or two plain English words (rocket, dancing cat).",
+    "Watch out: styles differ a lot. Take several from the same artist for one video. Not for main characters: they can't be posed."
+  ]
 }

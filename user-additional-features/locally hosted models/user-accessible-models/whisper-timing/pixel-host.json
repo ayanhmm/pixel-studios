@@ -10,5 +10,10 @@
   "start_timeout": 30,
   "languages": ["auto", "en", "hi", "hinglish"],
   "voices": [],
-  "note": "whisper.cpp (ggml-org, MIT) (built from source with Metal on a Mac; the ready-made whisper-cli.exe on Windows) and the multilingual base model (148 MB). For better Hindi, download ggml-small.bin into models/ and change MODEL in serve.py."
+  "note": "whisper.cpp (ggml-org, MIT) (built from source with Metal on a Mac; the ready-made whisper-cli.exe on Windows) and the multilingual base model (148 MB). For better Hindi, download ggml-small.bin into models/ and change MODEL in serve.py.",
+  "usage_notes": [
+    "Use it for: finding when each word is spoken, for captions, mouths and sound effects that follow a word. It runs by itself after a voice is made.",
+    "Good on clear English. Less exact on Hindi and on very short lines: check the captions of a Hindi video, and press Time again if words are off.",
+    "Tip: the larger small model (about 466 MB) is better at Hindi."
+  ]
 }

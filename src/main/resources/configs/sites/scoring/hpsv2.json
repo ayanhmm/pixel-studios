@@ -13,5 +13,9 @@
   "kind": "scoring",
   "type": "website",
   "status": "not running",
-  "checkedOn": "2026-11-28"
+  "checkedOn": "2026-11-28",
+  "usageNotes": [
+    "Use it for: choosing which of several pictures people would like best for a prompt.",
+    "Watch out: it wasn't running when last checked; open it first."
+  ]
 }

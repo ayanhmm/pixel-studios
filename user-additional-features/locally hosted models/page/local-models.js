@@ -29,7 +29,7 @@ const LM_LOG = {};   // each model's log as last read (kept when the pop-up is d
 function localCard(x) {
   const [ic, role] = LM_ROLES[x.role] || LM_ROLES.other, [cls, word] = LM_STATUS[x.status] || LM_STATUS.stopped, t = x.last_test;
   const up = ["running", "busy"].includes(x.status);
-  const tabs = [["overview", "Overview"], ["test", "Test"], ["log", "Log"], ["settings", "Settings"], ["remove", "Remove"]];
+  const tabs = [["overview", "Overview"], ["notes", "Usage notes"], ["test", "Test"], ["log", "Log"], ["settings", "Settings"], ["remove", "Remove"]];
   if (!tabs.some(([k]) => k === LM_TAB)) LM_TAB = "overview";
   const pane = (k, html) => `<div class="lm-pane" data-lmpane="${k}" ${k === LM_TAB ? "" : "hidden"}>${html}</div>`;
   return `<div class="lm-card" data-lm="${esc(x.id)}">
@@ -46,6 +46,7 @@ function localCard(x) {
       ${x.type === "page" ? `<button type="button" class="ghost small lm-open">Open ↗</button>` : ""}
       </div>
       <div class="muted" style="font-size:var(--size-small);margin-top:8px">${x.idle_minutes ? `Stops by itself after ${x.idle_minutes} minutes idle.` : "Never stopped when idle."}</div>`)}
+    ${pane("notes", usageNotesBox(x))}
     ${pane("test", `<div class="row" style="gap:6px">
       <button type="button" class="small lm-test" data-tip="${x.type === "page" ? "Check its page answers" : `Try it with a tiny sample (${x.role === "voice" ? "speaks a line" : x.role === "timing" ? "times the words of a short recording" : x.role === "render" ? "renders a 2-second scene" : x.role === "embedder" ? "reads three short texts and checks the two alike ones come out closest" : "checks it answers"})`}">Test</button>
       </div>
@@ -70,7 +71,7 @@ function wireLocal(kind) {
   $$("[data-lm-tile]").forEach((b) => b.onclick = () => openLocal(b.dataset.lmTile, kind));
   // the open pop-up drawn again with the page's new state (running, stopped, tested)
   const pop = $("#modal-body .lm-pop"), x = LM_POP && (S.local_models || []).find((y) => y.id === LM_POP);
-  if (pop && $("#modal").open && x) { pop.innerHTML = localCard(x); wireLocalCard($(".lm-card", pop), x, kind); }
+  if (pop && $("#modal").open && x && !usageNotesTyping(pop)) { pop.innerHTML = localCard(x); wireLocalCard($(".lm-card", pop), x, kind); }
 }
 function openLocal(id, kind) {
   const x = (S.local_models || []).find((y) => y.id === id);
@@ -91,6 +92,7 @@ function wireLocalCard(card, x, kind) {
     $(".lm-stop", card)?.addEventListener("click", (e) => run("stop", e.target));
     $(".lm-open", card)?.addEventListener("click", async (e) => { const tab = tabNow("pixelstudios-local-" + x.id); const d = await run("start", e.target); if (d) tab.go(d.address); else tab.close(); });
     $(".lm-test", card).addEventListener("click", (e) => x.role === "voice" && x.type !== "page" ? voiceTestDialog(x, (body) => run("test", e.target, body)) : run("test", e.target));
+    usageNotesWire($("[data-lmpane=notes]", card), x, (text) => call("POST", "local-models", { id: x.id, usage_notes: text }));
     const show = (t) => { LM_LOG[x.id] = t; const el = $("#modal-body .lm-log"); if (el) el.textContent = t; };   // the pop-up may have been drawn again meanwhile
     const log = () => fetch(`/api/local-models/${x.id}/log`).then((r) => r.json()).then((d) => show(d.log || "Nothing yet.")).catch(() => show("Couldn't read its log."));
     wireTabBar(card, "lmtab", (k) => { LM_TAB = k; if (k === "log") log(); }, { panes: ["[data-lmpane]", "data-lmpane"] });

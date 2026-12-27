@@ -13,5 +13,9 @@
     "count": 1,
     "per": "month",
     "note": "Free trial only."
-  }
+  },
+  "usageNotes": [
+    "Use it for: the viral look with emojis and highlighted words, if you pay for it.",
+    "Watch out: the free trial adds a watermark."
+  ]
 }

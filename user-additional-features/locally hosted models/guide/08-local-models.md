@@ -65,6 +65,8 @@ user-data/models/goonj-voice/
 }
 ```
 
+**`usage_notes`** (optional, a list of text lines): what the model is good for and, for a voice model, a line for each voice, its id, a colon, then what it sounds like and suits. They show in the card's **Usage notes** tab, where you can write your own over them, and Auto-pilot and MCP read them to choose a voice. A model set up before its folder had notes takes the ones of the app's own host with the same folder name.
+
 | Field | Meaning |
 |---|---|
 | `role` | `voice`, `timing`, `render`, `image`, `music`, `embedder` or `other` |

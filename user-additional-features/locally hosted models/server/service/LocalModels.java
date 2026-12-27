@@ -12,6 +12,8 @@ import pixelstudios.store.Store;
 import pixelstudios.store.StoreFiles;
 import pixelstudios.store.StoreLoader;
 import pixelstudios.config.Config;
+import pixelstudios.connections.UsageNotes;
+import pixelstudios.connections.api.ConnectionKeys;
 import pixelstudios.util.Util;
 import java.io.IOException;
 import java.net.http.HttpClient;
@@ -158,6 +160,7 @@ public final class LocalModels {
         o.put(Keys.ERROR, ERROR.getOrDefault(id, ""));
         o.put(Keys.LAST_TEST, LAST_TEST.get(id));
         o.put(Keys.ADDRESS, base(e) + (Util.str(e, Keys.TYPE).equals("page") ? Util.str(e, AiKeys.PAGE_PATH) : ""));
+        UsageNotes.addOut(o, e.get(ConnectionKeys.USAGE_NOTES), HostNotes.builtIn(f));
         o.put(AiKeys.SHOW_IN, defaultSection(Util.str(e, Keys.ROLE)));   // always from its role (entries saved before the 2026-11-29 renames said "generation" or "caption")
         return o;
     }
@@ -231,6 +234,7 @@ public final class LocalModels {
                 out.put(id, Util.obj(Keys.ID, id, Keys.NAME, Util.str(e, Keys.NAME), Keys.URL, "http://127.0.0.1:" + (long) Util.num(e, Keys.PORT) + (page.isEmpty() ? "/" : page),
                         Keys.NOTE, Util.str(e, Keys.NOTE), Keys.DOMAINS, List.of(), Keys.PLAN, "on " + Computer.THIS, Keys.CUSTOM, false, Keys.LOCAL, true,
                         Keys.ROLE, Util.str(e, Keys.ROLE), Keys.KIND, defaultSection(Util.str(e, Keys.ROLE))));
+                UsageNotes.addOut(out.get(id), e.get(ConnectionKeys.USAGE_NOTES), HostNotes.builtIn(folderOf(Util.str(e, Keys.FOLDER))));
                 if (e.get(Keys.MEDIA) != null) out.get(id).put(Keys.MEDIA, e.get(Keys.MEDIA));
             }
         }

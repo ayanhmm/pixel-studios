@@ -19,6 +19,7 @@ final class ConfigRegistry {
     private final Map<String, String> values = new LinkedHashMap<>();
     private final Map<String, Map<String, Object>> sites = new LinkedHashMap<>();
     private final Map<String, Object> limits = new LinkedHashMap<>(), watermarks = new LinkedHashMap<>();
+    private final Map<String, String> usageNotes = new LinkedHashMap<>();
     private final Map<Path, List<Provider>> providers = new LinkedHashMap<>();
 
     /** shipped: the studio's configs folder. overrides: the folders over it, the strongest last. */
@@ -54,6 +55,7 @@ final class ConfigRegistry {
             if (sites.putIfAbsent(id, e.site().builtIn()) != null) continue;
             if (e.limits() != null) limits.put(id, e.limits());
             if (e.watermarks() != null) watermarks.put(id, e.watermarks());
+            if (!e.usageNotes().isEmpty()) usageNotes.put(id, e.usageNotes());
         }
     }
 
@@ -63,5 +65,6 @@ final class ConfigRegistry {
     Map<String, Map<String, Object>> sites() { return sites; }
     Map<String, Object> limits() { return Collections.unmodifiableMap(limits); }
     Map<String, Object> watermarks() { return Collections.unmodifiableMap(watermarks); }
+    Map<String, String> usageNotes() { return Collections.unmodifiableMap(usageNotes); }
     List<Provider> providers(Path addOn) { return providers.getOrDefault(key(addOn), List.of()); }
 }

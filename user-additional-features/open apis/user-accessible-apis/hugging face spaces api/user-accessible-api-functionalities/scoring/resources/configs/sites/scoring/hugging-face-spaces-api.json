@@ -11,5 +11,9 @@
   "order": 10,
   "kind": "scoring",
   "type": "api",
-  "testUrl": "https://huggingface.co/api/spaces?search=clipscore&limit=1"
+  "testUrl": "https://huggingface.co/api/spaces?search=clipscore&limit=1",
+  "usageNotes": [
+    "Use it for: finding a free model for a job the studio has no tool for, such as another scorer.",
+    "Watch out: public pages sleep, move or break, and what you send is uploaded. Press Test before relying on one."
+  ]
 }

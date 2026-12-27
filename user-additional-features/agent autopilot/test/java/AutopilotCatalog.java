@@ -27,6 +27,7 @@ final class AutopilotCatalog {
         worldsCoversAndPacks(cid);
         scenes3d(cid);
         scores(cid);
+        AutopilotNotes.notes(cid);
         noCover(cid);
         pictureDetails(cid);
         casts(cid, still);

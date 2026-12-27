@@ -17,8 +17,8 @@ final class ProviderConfigReader {
         List<Provider> out = new ArrayList<>();
         for (int i = 0; i < list.size(); i++) {
             ConfigObject o = ConfigObject.of(list.get(i), where + " (provider " + (i + 1) + ")");
-            o.only(List.of("name", "style", "url", "plan", "keysAt"));
-            out.add(new Provider(o.required("name"), o.required("style"), o.required("url"), o.text("plan"), o.text("keysAt")));
+            o.only(List.of("name", "style", "url", "plan", "keysAt", "usageNotes"));
+            out.add(new Provider(o.required("name"), o.required("style"), o.required("url"), o.text("plan"), o.text("keysAt"), String.join("\n", o.texts("usageNotes"))));
         }
         return List.copyOf(out);
     }

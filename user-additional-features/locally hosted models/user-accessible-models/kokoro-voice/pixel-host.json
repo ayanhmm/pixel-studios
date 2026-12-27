@@ -24,5 +24,21 @@
     "bf_emma",
     "bm_george"
   ],
-  "note": "Kokoro-82M v1.0 (hexgrad, Apache 2.0), int8 ONNX build from kokoro-onnx, run with onnxruntime; espeak-ng phonemes from espeakng-loader. About 300 MB. Best in English; its Hindi voices (hf_*, hm_*) are rated lower."
+  "note": "Kokoro-82M v1.0 (hexgrad, Apache 2.0), int8 ONNX build from kokoro-onnx, run with onnxruntime; espeak-ng phonemes from espeakng-loader. About 300 MB. Best in English; its Hindi voices (hf_*, hm_*) are rated lower.",
+  "usage_notes": [
+    "Use it for: English with an American or British accent. It has no Indian accent: use goonj for that, and for Hindi and Hinglish.",
+    "Its maker grades af_heart (A) and af_bella (A-) far above the rest; the Hindi voices are graded C. No emotion control.",
+    "It speaks faster than goonj: about 0.8 for a story (women), 0.9 (men). Very short lines (one or two words) come out weak: join them to the next one.",
+    "Pitch in Hz was measured (lower = deeper).",
+    "",
+    "af_heart: American woman, warm with natural ups and downs (190 Hz). The best voice here: storytelling and narration. Speed 0.8.",
+    "af_bella: American woman, even and smooth (190 Hz). Explaining, facts, calm narration. Speed 0.85.",
+    "am_michael: American man, the deepest here (115 Hz), lively. Male narrator, heroes, angry or happy lines. Speed 0.9.",
+    "bf_emma: British woman, crisp, the fastest (175 Hz). History, documentary, formal parts. Speed 0.8.",
+    "bm_george: British man, slower, with wide ups and downs (140 Hz). Judges, teachers, dry humour. Speed 1.0.",
+    "hf_alpha: Hindi woman, higher (210 Hz). Only if goonj isn't there.",
+    "hf_beta: Hindi woman, lower and quicker (185 Hz). Only if goonj isn't there.",
+    "hm_omega: Hindi man, the deepest Hindi voice here (130 Hz), with big ups and downs. Only if goonj isn't there.",
+    "hm_psi: Hindi man, a little higher (140 Hz). Only if goonj isn't there."
+  ]
 }

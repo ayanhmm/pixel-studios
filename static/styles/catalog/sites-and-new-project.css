@@ -15,6 +15,12 @@
 .site-pop .sp-icon { cursor: pointer; }
 .sp-sec { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 10px; }
 .sp-sec .mark-ed { margin-top: 0; }
+/* Usage notes (2026-12-27): the same box in every connection's pop-up */
+.un-text { width: 100%; margin-top: 6px; resize: vertical; line-height: 1.5; field-sizing: content; min-height: 5em; max-height: 22em; }
+.pv-pane > .un-box { margin-top: 10px; }
+.un-box.dirty .un-text { border-color: var(--accent); }
+.un-left { font-size: var(--size-small); margin-top: 4px; }
+.un-buttons { gap: 8px; margin-top: 8px; }
 
 /* ===== New project: task first ===== */
 .ep-tasks { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }

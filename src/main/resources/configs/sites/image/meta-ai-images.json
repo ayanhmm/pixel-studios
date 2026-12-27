@@ -13,5 +13,9 @@
     "count": 20,
     "per": "day",
     "note": "Free with limits (estimate)."
-  }
+  },
+  "usageNotes": [
+    "Use it for: quick drafts to see an idea.",
+    "Watch out: a visible mark on every picture, so not for final ones."
+  ]
 }

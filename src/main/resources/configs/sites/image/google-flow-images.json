@@ -13,5 +13,9 @@
     "count": 20,
     "per": "day",
     "note": "Free daily credits; limits change often (estimate)."
-  }
+  },
+  "usageNotes": [
+    "Use it for: keeping the same character across pictures and changing a picture with words.",
+    "Watch out: pictures carry a small sparkle mark in a corner. If that matters, make the picture elsewhere."
+  ]
 }

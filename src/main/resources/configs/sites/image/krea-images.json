@@ -13,5 +13,9 @@
     "count": 20,
     "per": "day",
     "note": "100 free units a day (estimate)."
-  }
+  },
+  "usageNotes": [
+    "Use it for: exploring a look quickly, as the picture changes while you type.",
+    "Watch out: the free plan isn't for commercial use."
+  ]
 }

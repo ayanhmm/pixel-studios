@@ -10,5 +10,8 @@
   "order": 450,
   "kind": "background-removal",
   "type": "website",
-  "checkedOn": "2026-11-29"
+  "checkedOn": "2026-11-29",
+  "usageNotes": [
+    "Use it for: a small prop, where the free preview size is enough."
+  ]
 }

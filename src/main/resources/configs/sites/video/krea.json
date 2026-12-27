@@ -18,5 +18,8 @@
     "note": "Krea's free plan may not include video at all; paid plans have no watermark.",
     "times": [],
     "times_note": "Nothing timed reported."
-  }
+  },
+  "usageNotes": [
+    "Use it for: comparing several video makers with the same prompt in one place."
+  ]
 }

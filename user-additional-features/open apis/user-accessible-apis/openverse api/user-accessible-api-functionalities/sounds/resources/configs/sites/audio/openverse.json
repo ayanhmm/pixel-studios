@@ -8,5 +8,10 @@
   "order": 10,
   "kind": "audio",
   "type": "api",
-  "testUrl": "https://api.openverse.org/v1/audio/?q=rain&page_size=1"
+  "testUrl": "https://api.openverse.org/v1/audio/?q=rain&page_size=1",
+  "usageNotes": [
+    "Use it for: real recorded sounds: rain, a market, a door, a temple bell, and simple music.",
+    "Search in English for the sound itself (door creak, crowd market). Look in the Catalog first: it has ready effects with tested volumes.",
+    "Watch out: quality varies, so listen before using. Prefer CC0; CC BY needs its credit in the description."
+  ]
 }

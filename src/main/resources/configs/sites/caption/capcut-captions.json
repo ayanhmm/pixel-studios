@@ -13,5 +13,10 @@
     "count": 10,
     "per": "day",
     "note": "Free editor (estimate)."
-  }
+  },
+  "usageNotes": [
+    "Use it for: animated caption styles without a watermark.",
+    "Watch out: styles marked Pro are blocked when you export.",
+    "Tip: the studio's own word-by-word captions need no website. Use this only for a style it doesn't have."
+  ]
 }

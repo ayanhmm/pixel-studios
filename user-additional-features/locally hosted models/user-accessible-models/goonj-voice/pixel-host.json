@@ -10,5 +10,27 @@
   "start_timeout": 180,
   "languages": ["hi", "en", "hinglish"],
   "voices": ["hi_meera", "hi_shivani", "hi_atul", "hi_ravi", "en_priya", "en_tara", "en_ananya", "en_divya", "en_nisha", "en_aman", "en_arjun", "en_dev", "en_kabir", "en_sameer", "bed_hindi"],
-  "note": "goonj-1-82M (BH-Builds, Apache 2.0): Kokoro-82M fine-tuned for Hindi, Indian English and Hinglish. PyTorch on the CPU; about 1.4 GB with its packages."
+  "note": "goonj-1-82M (BH-Builds, Apache 2.0): Kokoro-82M fine-tuned for Hindi, Indian English and Hinglish. PyTorch on the CPU; about 1.4 GB with its packages.",
+  "usage_notes": [
+    "Use it for: Hindi, Hinglish and English with an Indian accent. For English that needn't sound Indian, compare Kokoro.",
+    "Every voice reads all three; hi_ voices were trained mostly on Hindi, en_ voices on Indian English. No emotion control: choose the voice, the punctuation and pauses instead.",
+    "Speed 1.0 to 1.1. A pause: end the sentence, or write [pause 0.4]; … and — give none. Rare Hindi words sound better in Devanagari.",
+    "Casting: only en_sameer is truly deep. en_dev, en_arjun and en_aman are high for men; en_kabir is as high as the women. Pitch in Hz was measured (lower = deeper).",
+    "",
+    "en_sameer: man, deep and even (105 Hz). The owner's pick for serious, grave and horror stories, at speed 1.1. Also judges, kings, villains.",
+    "en_dev: man, light and calm (175 Hz). Ordinary men, a teacher, a friend. Lower it with the Voice studio for an older man.",
+    "en_arjun: man, light and a little quicker (185 Hz). Young men, traders, lively or angry lines.",
+    "en_aman: man, light (190 Hz). A young man, or a second speaker beside en_sameer.",
+    "en_kabir: a man's name, but very high (280 Hz) and bright. Use it for a boy or a small creature, not a grown man.",
+    "en_divya: the lowest and softest of the women (180 Hz). Mothers, teachers, calm explaining.",
+    "en_tara: woman, mid-high and steady (250 Hz). Plain narration and facts.",
+    "en_priya: woman, mid-high with more ups and downs (255 Hz). Friendly storytelling and dialogue.",
+    "en_ananya: woman, high and bright, the slowest of the English voices (280 Hz). Excited or young characters, clear explaining.",
+    "en_nisha: the highest voice (305 Hz). Girls, children, playful parts.",
+    "hi_atul: man, the lowest Hindi voice, steady (150 Hz). The owner's pick for simple Hindi story narration, at speed 1.0.",
+    "hi_ravi: man, higher and lighter (185 Hz). Younger men and a second Hindi speaker.",
+    "hi_shivani: woman, mid-high and clear (235 Hz). Hindi narration and women in a story.",
+    "hi_meera: woman (265 Hz). The owner found it flat at speed 1.2, so don't take it by default.",
+    "bed_hindi: the model's plain base Hindi voice (185 Hz), no character of its own. Only for tests."
+  ]
 }

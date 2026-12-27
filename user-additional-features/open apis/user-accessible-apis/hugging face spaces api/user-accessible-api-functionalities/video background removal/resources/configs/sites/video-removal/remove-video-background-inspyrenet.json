@@ -16,5 +16,9 @@
   ],
   "testUrl": "https://huggingface.co/api/spaces/amirgame197/Remove-Video-Background",
   "status": "running",
-  "checkedOn": "2026-11-29"
+  "checkedOn": "2026-11-29",
+  "usageNotes": [
+    "Use it for: a see-through WebM to put over a scene.",
+    "Watch out: the page states no licence, so take BiRefNet for monetised videos."
+  ]
 }

@@ -8,5 +8,9 @@
   "order": 710,
   "kind": "audio",
   "type": "website",
-  "checkedOn": "2026-11-27"
+  "checkedOn": "2026-11-27",
+  "usageNotes": [
+    "Use it for: polished narration, if you pay for it.",
+    "Watch out: the free tier only lets you listen, not download."
+  ]
 }

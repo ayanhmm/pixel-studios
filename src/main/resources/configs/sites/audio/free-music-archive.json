@@ -8,5 +8,9 @@
   "order": 660,
   "kind": "audio",
   "type": "website",
-  "checkedOn": "2026-11-27"
+  "checkedOn": "2026-11-27",
+  "usageNotes": [
+    "Use it for: real songs by artists, with more character than library music.",
+    "Watch out: every track has its own licence. For monetised videos take only CC0 or CC BY, and put the credit in the description."
+  ]
 }

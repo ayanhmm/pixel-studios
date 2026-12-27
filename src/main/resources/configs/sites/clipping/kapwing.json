@@ -27,5 +27,9 @@
     "note": "Well documented: Kapwing's help says the watermark is in the bottom-right corner of exports. The size is an estimate.",
     "times": [],
     "times_note": "No timed mark: the logo stays bottom-right."
-  }
+  },
+  "usageNotes": [
+    "Use it for: short pieces you want to keep editing yourself.",
+    "Watch out: free exports are 720p, watermarked and at most 4 minutes."
+  ]
 }

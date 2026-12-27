@@ -13,5 +13,9 @@
     "count": 7,
     "per": "month",
     "note": "A few auto-subtitle minutes a month (estimate)."
-  }
+  },
+  "usageNotes": [
+    "Use it for: fixing caption text and timing by hand in the browser.",
+    "Watch out: free exports have a watermark and are 720p."
+  ]
 }

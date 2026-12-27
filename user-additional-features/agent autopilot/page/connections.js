@@ -22,7 +22,7 @@
         <button type="button" class="site-tile ap-preset" data-preset=""><span class="avatar letter" style="width:44px;height:44px;background:#888;font-size:var(--size-big)">＋</span><span class="st-name">Other</span><span class="st-used muted">any OpenAI-style address</span></button></div>`;
     pageTabs();
     $$("[data-prov]").forEach((b) => b.onclick = () => provModal(mine.find((p) => p.id === b.dataset.prov)));
-    $$("[data-preset]").forEach((b) => b.onclick = () => { const x = (st.presets || []).find((y) => y.id === b.dataset.preset); provModal(x ? { name: x.name, style: x.style, url: x.url, plan: x.plan, keys_at: x.keys_at, preset: x.id, models: [] } : { name: "", style: "openai", url: "https://", plan: "free + paid", models: [] }); });
+    $$("[data-preset]").forEach((b) => b.onclick = () => { const x = (st.presets || []).find((y) => y.id === b.dataset.preset); provModal(x ? { name: x.name, style: x.style, url: x.url, plan: x.plan, keys_at: x.keys_at, preset: x.id, models: [], usage_notes: x.usage_notes, usage_notes_default: x.usage_notes } : { name: "", style: "openai", url: "https://", plan: "free + paid", models: [] }); });
     if (!USAGE) loadUsage().then(() => { if (CONN_PAGE[view.page]?.kind === "llm" && !$("#modal").open) agentsPage(); });
   }
   // A provider's pop-up: Details (name, address, key), Models (fetch the list, what each can do, limits, prices), Test.
@@ -37,7 +37,7 @@
       <td><input type="checkbox" data-k="paid" ${m.paid ? "checked" : ""} aria-label="Paid"></td><td><input type="checkbox" data-k="disabled" ${m.disabled ? "checked" : ""} aria-label="Off"></td><td><button type="button" class="ghost icon-btn small" data-mdel="${i}" aria-label="Remove model">×</button></td></tr>`;
     const t = p.last_test;
     modal(`<h2>${isNew ? "Add a provider" : esc(p.name)}</h2>
-      ${tabBar([["details", "Details"], ["models", `Models <span class="muted">${models.length}</span>`], ["test", "Test"]], tab, { attr: "pvtab", label: "Provider" })}
+      ${tabBar([["details", "Details"], ["notes", "Usage notes"], ["models", `Models <span class="muted">${models.length}</span>`], ["test", "Test"]], tab, { attr: "pvtab", label: "Provider" })}
       <div class="pv-pane" data-pane="details">
         <label>Name</label><input name="name" value="${esc(p.name)}" maxlength="60" required>
         <div class="row" style="gap:10px"><div class="grow"><label>API style ${help("openai: most providers and local servers (Groq, OpenRouter, Mistral, Cerebras, OpenAI, FreeLLMAPI, Ollama, LM Studio). anthropic: Claude. gemini: Google Gemini.")}</label>
@@ -53,6 +53,7 @@
           <div class="row" style="gap:4px;flex-wrap:wrap;margin-top:4px">${Array.from({ length: p.key_count || 1 }, (_, i) => `<button type="button" class="ghost small pv-rmkey" data-n="${i + 1}" data-tip="Remove key ${i + 1}" aria-label="Remove key ${i + 1}">🗑 ${i + 1}</button>`).join("")}</div>` : ""}
         ${p.keys_at && !local ? `<div class="muted" style="font-size:var(--size-small);margin-top:4px">Get a key: ${outLink(p.keys_at)}</div>` : ""}
         <label class="ap-switch" style="margin-top:10px"><input type="checkbox" name="disabled" ${p.disabled ? "checked" : ""}> Turned off (Auto-pilot doesn't use it)</label></div>
+      <div class="pv-pane" data-pane="notes" hidden>${usageNotesBox(p)}</div>
       <div class="pv-pane" data-pane="models" hidden>
         <div class="row" style="gap:6px;margin:8px 0"><button type="button" class="ghost small" id="pv-fetch" data-tip="Ask the provider which models it has (needs the key saved first), then tick the ones to add or Add all">Fetch the list</button><span class="muted" style="font-size:var(--size-small)" id="pv-fetch-out"></span></div>
         <div id="pv-found"></div>
@@ -67,6 +68,7 @@
         <button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="ok">${isNew ? "Add" : "Save"}</button></div>`, async (fd) => {
       readRows();
       const body = { id: p.id || "", preset: p.preset || "", keys_at: p.keys_at || "", name: fd.get("name"), style: fd.get("style"), url: fd.get("url"), plan: fd.get("plan"), memory: fd.get("memory"), disabled: fd.get("disabled") === "on", models, last_test: p.last_test };
+      if (usageNotesTyping(root)) body.usage_notes = $(".un-text", root).value;
       const key = (fd.get("key") || "").trim();
       if (key) { body.key = key; if (p.has_key) body.add_key = true; }   // (2026-12-09) a key pasted for a provider that has one is added (several share the load)
       try { await api("POST", "/providers", body); await loadState(false); agentsPage(); toast(isNew ? "Added. Pick its models, then Test." : "Saved."); }
@@ -74,6 +76,8 @@
     }, { cls: "wide" });
     const root = $("#modal-body");
     $$("[data-pvtab]", root).forEach((b) => b.onclick = () => { readRows(); $$("[data-pvtab]", root).forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-selected", String(x === b)); }); $$(".pv-pane", root).forEach((x) => { x.hidden = x.dataset.pane !== b.dataset.pvtab; }); if (b.dataset.pvtab === "test") fillTestModels(); });
+    if (isNew) $$(".un-save", root).forEach((b) => { b.hidden = true; });   // a new provider's notes are saved with it (Add)
+    usageNotesWire($("[data-pane=notes]", root), p, async (text) => { const d = await api("POST", `/providers/${encodeURIComponent(p.id)}/notes`, { usage_notes: text }).catch((e) => { toast(e.message); return null; }); if (d) loadState(false); return d; });
     function readRows() { $$("#pv-rows tr", root).forEach((tr) => { const m = models[+tr.dataset.mi]; if (!m) return; $$("[data-k]", tr).forEach((i) => { m[i.dataset.k] = i.type === "checkbox" ? i.checked : i.type === "number" ? (+i.value || 0) : i.value.trim(); }); }); }
     function redrawRows() { $("#pv-rows", root).innerHTML = models.map(modelRow).join(""); wireRows(); $("[data-pvtab=models]", root).innerHTML = `Models <span class="muted">${models.length}</span>`; }
     function wireRows() { $$("[data-mdel]", root).forEach((b) => b.onclick = () => { readRows(); models.splice(+b.dataset.mdel, 1); redrawRows(); }); }

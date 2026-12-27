@@ -6,6 +6,7 @@ What the studio keeps about outside sites: their settings, limits and icons, and
 
 - `Sites`: each site's limit, how much was used, and its icon.
 - `SiteSettings`: the owner's own settings of a site.
+- `UsageNotes`: a connection's usage notes: the owner's own, else the built-in ones (sites, models on this computer and AI providers all use it).
 - `SiteFilesImpl`: where a site's record is, for other features (`api.SiteFiles`).
 - `Posts`: records of posting, uploads cut off by a quit, and the clock for scheduled posts.
 

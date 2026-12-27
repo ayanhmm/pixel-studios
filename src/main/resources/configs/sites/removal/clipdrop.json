@@ -10,5 +10,9 @@
   "order": 410,
   "kind": "background-removal",
   "type": "website",
-  "checkedOn": "2026-11-29"
+  "checkedOn": "2026-11-29",
+  "usageNotes": [
+    "Use it for: clean edges on products and objects.",
+    "Watch out: a daily limit, and smaller sizes on the free plan."
+  ]
 }

@@ -8,5 +8,9 @@
   "order": 10,
   "kind": "render",
   "type": "api",
-  "checkedOn": "2026-11-30"
+  "checkedOn": "2026-11-30",
+  "usageNotes": [
+    "Use it for: testing videos described as timed pieces.",
+    "Watch out: free renders have a watermark."
+  ]
 }

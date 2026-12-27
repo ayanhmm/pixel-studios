@@ -13,5 +13,9 @@
     "count": 10,
     "per": "day",
     "note": "Daily free credits: about 10 songs (non-commercial)."
-  }
+  },
+  "usageNotes": [
+    "Use it for: a song made for your story, with words or without.",
+    "Watch out: songs made on the free plan aren't for monetised videos, and paying later doesn't cover them."
+  ]
 }

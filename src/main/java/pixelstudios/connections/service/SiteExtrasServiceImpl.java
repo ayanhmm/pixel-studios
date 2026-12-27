@@ -1,6 +1,8 @@
 package pixelstudios.connections.service;
 
+import pixelstudios.config.Config;
 import pixelstudios.connections.SiteSettings;
+import pixelstudios.connections.UsageNotes;
 import pixelstudios.connections.api.ConnectionKeys;
 import pixelstudios.util.Keys;
 import pixelstudios.catalog.Images;
@@ -16,9 +18,10 @@ import pixelstudios.util.Net;
 import pixelstudios.util.Util;
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
-/** A site's limit, usage and icon, and an open API's Test. */
+/** A site's limit, usage, usage notes and icon, and an open API's Test. */
 public final class SiteExtrasServiceImpl implements SiteExtrasService {
     private static final String UA = "PixelStudios/1.0 (local video studio app)";
 
@@ -86,6 +89,20 @@ public final class SiteExtrasServiceImpl implements SiteExtrasService {
         if (add != 1 && add != -1) return Response.err(400, "add must be 1 or -1, or send {set: n}.");
         synchronized (Store.LOCK) { Sites.record(id, add); }
         return Response.ok(Util.obj(Keys.USED, Sites.used(id, Util.str(Sites.limit(id), ConnectionKeys.PER))));
+    }
+
+    @Override public Response saveUsageNotes(String id, Map<String, Object> body) {
+        Map<String, Object> site = SiteData.allSites().get(id);
+        if (site == null) return missing();
+        if (Util.truthy(site, Keys.LOCAL)) return Response.err(400, "A model on this computer keeps its notes with it: POST /local-models {id, usage_notes}.");
+        String bad = UsageNotes.error(body);
+        if (bad != null) return Response.err(400, bad);
+        String builtIn = Config.siteUsageNotes().getOrDefault(id, "");
+        Map<String, Object> s = SiteSettings.copy(id), out = new LinkedHashMap<>();
+        UsageNotes.keep(s, body, builtIn);
+        Sites.saveSettings(id, s);
+        UsageNotes.addOut(out, SiteSettings.usageNotes(id), builtIn);
+        return Response.ok(out);
     }
 
     @Override public Response saveIcon(String id, Path upload, String filename) throws IOException {

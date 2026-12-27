@@ -18,5 +18,9 @@
     "note": "A PixVerse logo in a corner on free downloads; no source says which corner. Mark it here after your first download.",
     "times": [],
     "times_note": "No timed mark: a hands-on test found a constant logo."
-  }
+  },
+  "usageNotes": [
+    "Use it for: vertical clips, as it makes 9:16 without cropping.",
+    "Watch out: lower resolution and a watermark on the free plan."
+  ]
 }

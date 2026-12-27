@@ -25,5 +25,9 @@
       }
     ],
     "times_note": "CapCut adds an Ending clip with its logo, about 2 s (a guide's figure; CapCut gives none): the last 2 s are cut. Turn it off in CapCut (Settings > Add default ending) or delete it on the timeline."
-  }
+  },
+  "usageNotes": [
+    "Use it for: cutting a long video by hand with its suggestions beside you.",
+    "Watch out: automatic reframing to vertical needs Pro. Don't upload anything private: its terms are broad."
+  ]
 }

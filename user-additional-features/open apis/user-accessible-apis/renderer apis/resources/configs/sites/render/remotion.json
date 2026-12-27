@@ -8,5 +8,9 @@
   "order": 50,
   "kind": "render",
   "type": "api",
-  "checkedOn": "2026-11-30"
+  "checkedOn": "2026-11-30",
+  "usageNotes": [
+    "Use it for: videos built from React code, rendered on your Mac.",
+    "Watch out: free only for companies of up to 3 people."
+  ]
 }

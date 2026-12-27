@@ -4,6 +4,8 @@ import pixelstudios.ai.api.AiKeys;
 import pixelstudios.util.Keys;
 import pixelstudios.addons.localmodels.api.LocalModelService;
 import pixelstudios.config.Config;
+import pixelstudios.connections.UsageNotes;
+import pixelstudios.connections.api.ConnectionKeys;
 import pixelstudios.http.Response;
 import pixelstudios.store.Bin;
 import pixelstudios.store.StoreChanges;
@@ -40,6 +42,11 @@ public final class LocalModelServiceImpl implements LocalModelService {
             List<Object> xs = new ArrayList<>();
             for (Object o : body.get(k) instanceof String s ? List.of((Object[]) s.split(",")) : Util.list(body.get(k))) { String v = String.valueOf(o).strip(); if (!v.isEmpty()) xs.add(v); }
             e.put(k, xs);
+        }
+        if (body.containsKey(ConnectionKeys.USAGE_NOTES)) {   // the owner's notes on it: what it's good for, and a line for each voice
+            String wrong = UsageNotes.error(body);
+            if (wrong != null) return Response.err(400, wrong);
+            UsageNotes.keep(e, body, HostNotes.builtIn(LocalModels.folderOf(Util.str(e, Keys.FOLDER))));
         }
         e.put(AiKeys.SHOW_IN, LocalModels.defaultSection(Util.str(e, Keys.ROLE)));   // the role decides Connections section
         if (was != null && !Util.str(was, Keys.ROLE).equals(Util.str(e, Keys.ROLE)) && LocalModels.usedBy(id) != null)

@@ -13,5 +13,9 @@
   "type": "api",
   "testUrl": "https://huggingface.co/api/spaces/KenjieDec/RemBG",
   "status": "running",
-  "checkedOn": "2026-11-29"
+  "checkedOn": "2026-11-29",
+  "usageNotes": [
+    "Use it for: simple pictures with a clear subject.",
+    "Watch out: less exact than BiRefNet on fine edges."
+  ]
 }

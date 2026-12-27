@@ -13,5 +13,9 @@
     "count": 1,
     "per": "month",
     "note": "One video a month to try."
-  }
+  },
+  "usageNotes": [
+    "Use it for: trying one video.",
+    "Watch out: a clean download needs a paid plan, so the others here are better free choices."
+  ]
 }

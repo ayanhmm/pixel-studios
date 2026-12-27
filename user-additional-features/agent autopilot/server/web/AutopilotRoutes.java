@@ -64,6 +64,7 @@ public final class AutopilotRoutes {
         if (!providers.has(id)) return Response.err(404, "No provider " + id);
         if (p.size() == 3 && m.equals("DELETE")) return providers.delete(id);
         if (p.size() == 4 && p.get(3).equals("key") && m.equals("POST")) return providers.key(id, b);
+        if (p.size() == 4 && p.get(3).equals("notes") && m.equals("POST")) return providers.notes(id, b);
         return Response.err(404, "No such route");
     }
 

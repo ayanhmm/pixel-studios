@@ -8,5 +8,10 @@
   "order": 10,
   "kind": "images",
   "type": "api",
-  "testUrl": "https://api.openverse.org/v1/images/?q=cat&page_size=1"
+  "testUrl": "https://api.openverse.org/v1/images/?q=cat&page_size=1",
+  "usageNotes": [
+    "Use it for: real photos and old illustrations: places, food, animals, history.",
+    "Search in English with the plain name of the thing. For people in history and monuments, Wikimedia Commons is often better.",
+    "Watch out: CC BY pictures need their credit in the video's description."
+  ]
 }

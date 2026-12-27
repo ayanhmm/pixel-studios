@@ -10,5 +10,9 @@
   "start_timeout": 600,
   "languages": [],
   "voices": [],
-  "note": "Cuts the subject out of a picture (transparent PNG) on Windows, a Mac or Linux. rembg (MIT) with the IS-Net model (Apache 2.0, about 180 MB, downloaded once into this folder), on the processor. On a Mac the Apple Vision one is lighter."
+  "note": "Cuts the subject out of a picture (transparent PNG) on Windows, a Mac or Linux. rembg (MIT) with the IS-Net model (Apache 2.0, about 180 MB, downloaded once into this folder), on the processor. On a Mac the Apple Vision one is lighter.",
+  "usage_notes": [
+    "Use it for: cut-outs on a computer without Apple's own tool (Windows, or an older Mac).",
+    "Slower than Apple Vision, and it downloads its model first."
+  ]
 }

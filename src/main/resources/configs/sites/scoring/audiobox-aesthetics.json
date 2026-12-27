@@ -13,5 +13,9 @@
   "kind": "scoring",
   "type": "website",
   "status": "running",
-  "checkedOn": "2026-11-28"
+  "checkedOn": "2026-11-28",
+  "usageNotes": [
+    "Use it for: comparing two takes of a voice or two pieces of music; higher is better.",
+    "Tip: it needs no description. Compare its scores only with each other, not with other scorers'."
+  ]
 }

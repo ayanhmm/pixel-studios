@@ -11,5 +11,9 @@
   "media": [
     "video"
   ],
-  "checkedOn": "2026-11-29"
+  "checkedOn": "2026-11-29",
+  "usageNotes": [
+    "Use it for: trying a clip without a green screen.",
+    "Watch out: free exports have a watermark, and the 3-day trial turns into a payment."
+  ]
 }

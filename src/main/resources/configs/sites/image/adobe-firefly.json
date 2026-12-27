@@ -13,5 +13,9 @@
     "count": 25,
     "per": "month",
     "note": "A few free generations a month (estimate)."
-  }
+  },
+  "usageNotes": [
+    "Use it for: pictures for monetised videos, as it's trained on licensed content.",
+    "Watch out: only a few free pictures a month, so write the prompt carefully first."
+  ]
 }

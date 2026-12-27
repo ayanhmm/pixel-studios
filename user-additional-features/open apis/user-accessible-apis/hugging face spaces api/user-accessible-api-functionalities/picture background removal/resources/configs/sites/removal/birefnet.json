@@ -13,5 +13,9 @@
   "type": "api",
   "testUrl": "https://huggingface.co/api/spaces/ZhengPeng7/BiRefNet_demo",
   "status": "running",
-  "checkedOn": "2026-11-29"
+  "checkedOn": "2026-11-29",
+  "usageNotes": [
+    "Use it for: the most exact cut-outs: fingers, straps, thin parts.",
+    "Watch out: pictures are uploaded and free time is limited each day. Try the tool on this Mac first."
+  ]
 }

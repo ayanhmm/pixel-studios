@@ -7,9 +7,12 @@ import pixelstudios.addons.autopilot.llm.AutopilotLlm;
 import pixelstudios.addons.autopilot.llm.AutopilotRouter;
 import pixelstudios.addons.autopilot.llm.AutopilotRouterNotes;
 import pixelstudios.addons.autopilot.validation.ProviderValidator;
+import pixelstudios.connections.UsageNotes;
+import pixelstudios.connections.api.ConnectionKeys;
 import pixelstudios.http.Response;
 import pixelstudios.util.Keys;
 import pixelstudios.util.Util;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -41,7 +44,21 @@ public final class ProviderServiceImpl implements ProviderService {
         return Response.ok(Util.obj(AutopilotKeys.HAS_KEY, AutopilotData.hasKey(id), AutopilotKeys.KEY_COUNT, AutopilotData.keyCount(id)));
     }
 
+    @Override public Response notes(String id, Map<String, Object> b) {
+        String bad = UsageNotes.error(b);
+        if (bad != null) return Response.err(400, bad);
+        List<Map<String, Object>> list = AutopilotData.providers();
+        Map<String, Object> out = new LinkedHashMap<>();
+        for (Map<String, Object> x : list) if (Util.str(x, Keys.ID).equals(id)) {
+            UsageNotes.keep(x, b, AutopilotServiceImpl.builtInNotes(x));
+            UsageNotes.addOut(out, x.get(ConnectionKeys.USAGE_NOTES), AutopilotServiceImpl.builtInNotes(x));
+        }
+        AutopilotData.saveProviders(list);
+        return Response.ok(out);
+    }
+
     static Map<String, Object> saveProvider(Map<String, Object> b) {
+        if (b.containsKey(ConnectionKeys.USAGE_NOTES) && UsageNotes.error(b) != null) throw new IllegalArgumentException(UsageNotes.error(b));
         ProviderValidator.Fields given = ProviderValidator.fields(b);
         List<Map<String, Object>> list = AutopilotData.providers();
         String id = Util.str(b, Keys.ID);
@@ -58,6 +75,7 @@ public final class ProviderServiceImpl implements ProviderService {
         prov.put(Keys.PRESET, Util.str(b, Keys.PRESET)); prov.put(AutopilotKeys.KEYS_AT, Util.cut(Util.str(b, AutopilotKeys.KEYS_AT), 300));
         prov.put(AutopilotKeys.DISABLED, Util.truthy(b, AutopilotKeys.DISABLED));
         prov.put(Keys.MODELS, given.models());
+        if (b.containsKey(ConnectionKeys.USAGE_NOTES)) UsageNotes.keep(prov, b, AutopilotServiceImpl.builtInNotes(prov));
         if (b.containsKey(Keys.LAST_TEST)) prov.put(Keys.LAST_TEST, b.get(Keys.LAST_TEST));
         AutopilotData.saveProviders(list);
         if (!Util.str(b, Keys.KEY).isBlank()) { if (Util.truthy(b, AutopilotKeys.ADD_KEY)) AutopilotData.addKey(id, Util.str(b, Keys.KEY)); else AutopilotData.setKey(id, Util.str(b, Keys.KEY)); }

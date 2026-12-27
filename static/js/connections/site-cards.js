@@ -55,6 +55,7 @@ function siteModal(x) {
     ${x.note ? `<p class="muted" style="margin:10px 0 0">${esc(x.note)}</p>` : ""}
     ${x.type === "api" ? apiTestBox(x) : ""}
     ${x.local ? `<div class="sp-sec muted" style="font-size:var(--size-small)">🖥 On this Mac. If its videos carry a mark (a logo, an intro or end card), set where and when below: new projects on it start with a crop that cuts the areas away, and the marked parts of each clip are trimmed, just as for a video site.</div>` : ""}
+    ${x.local ? "" : `<div class="sp-sec">${usageNotesBox(x)}</div>`}
     <div class="sp-sec" ${x.local ? "hidden" : ""}><div class="row" style="gap:6px"><b>Limit</b>${help(`How many you can make on ${x.name} before stopping, so you know when to switch sites. Counted from what arrives from it (videos, captioned versions, pictures); − / + correct the count for things made outside the studio. The default is an estimate from its free plan${ld.note ? ` (${ld.note})` : ""}; change it if you pay for more. 0 = no limit.`)}</div>
       <div class="row" style="gap:8px;margin-top:6px"><input type="number" class="sp-count" min="0" max="10000" step="1" value="${Number(l.count) || 0}" style="width:80px"> per
         <select class="sp-per" style="width:auto">${Object.entries(PERIODS).map(([k, v]) => `<option value="${k}" ${k === (l.per || "day") ? "selected" : ""}>${v.replace(/^an? /, "")}</option>`).join("")}</select>
@@ -72,6 +73,7 @@ function siteModal(x) {
       ${marks ? `<button type="button" class="ghost sp-make">Make a project</button>` : ""}
       <button value="cancel" formnovalidate>Close</button></div></div>`, () => {});
   const root = $("#modal-body"), page = addr(connPageOf(x));
+  usageNotesWire(root, x, (text) => call("POST", `sites/${encodeURIComponent(x.id)}/notes`, { usage_notes: text }));
   const lim = () => ({ count: Math.max(0, Math.round(Number($(".sp-count", root).value) || 0)), per: $(".sp-per", root).value });
   root.addEventListener("input", (e) => { if (e.target.closest(".sp-count, .sp-per")) $(".sp-save", root).disabled = false; });
   $(".sp-per", root).onchange = () => { $(".sp-save", root).disabled = false; };

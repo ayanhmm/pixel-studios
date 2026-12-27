@@ -13,5 +13,9 @@
     "count": 10,
     "per": "month",
     "note": "10 minutes of auto-subtitles a month."
-  }
+  },
+  "usageNotes": [
+    "Use it for: subtitles in many languages with easy editing.",
+    "Watch out: free exports have a VEED watermark."
+  ]
 }

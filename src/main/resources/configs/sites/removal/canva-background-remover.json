@@ -10,5 +10,9 @@
   "order": 480,
   "kind": "background-removal",
   "type": "website",
-  "checkedOn": "2026-11-29"
+  "checkedOn": "2026-11-29",
+  "usageNotes": [
+    "Use it for: pictures you're already editing in Canva Pro.",
+    "Watch out: a paid feature."
+  ]
 }

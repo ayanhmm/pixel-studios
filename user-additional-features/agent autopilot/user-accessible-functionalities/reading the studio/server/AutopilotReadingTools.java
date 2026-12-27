@@ -38,6 +38,7 @@ public final class AutopilotReadingTools implements AddOns.Server, AutopilotTool
         new AutopilotTools.Tool("pick_best_match", "reading", "Find the best item for one card, scene sound or video: give 2 to 4 descriptions of the same thing (name, look or sound, what it does, mood). Each is searched, by meaning where it can, and the items are merged: found by more descriptions and closer first. Use it before making anything new; look at the top ones (look_at_picture) and pick the one that fits.", AutopilotTools.schema("descriptions", "array", "2 to 4 ways to say the same thing you need (at most 5)", true, "source", "string", "images (default), audio, videos, or another source id (search_studio with sources_list: true lists them)", false, "tags", "array", "Tags each item must have (whole tags), e.g. [\"character\"]", false, "video_id", "string", "A video: each picture then says its card id in that video, or the call that adds it", false, "keep", "integer", "How many candidates to show, 1 to 10 (default 5)", false)),
         new AutopilotTools.Tool("catalog_tags", "reading", "Every tag used in the Catalog with how many items have it (images, audio or videos), most used first: pick tags here for search_catalog.", AutopilotTools.schema("kind", "string", "images, audio or videos (all when left out)", false)),
         new AutopilotTools.Tool("list_scorers", "reading", "The scorers that can give a Catalog item an accuracy score (how well the file matches its words): models on this Mac (score_catalog_item runs them) and scoring websites (the owner runs those and gives you their answer).", AutopilotTools.schema()),
+        new AutopilotTools.Tool("connection_notes", "reading", "What each connection is good for: the owner's usage notes on sites, open APIs, models on this Mac and AI providers. For a voice model they describe each voice: read them (kind audio) before you pick a voice or a voice model. No kind or id: one line for each connection.", AutopilotTools.schema("kind", "string", "audio, images, video, render, captions, clipping, scoring, background-removal, semantic-index or ai-agents: all the notes of that kind", false, "id", "string", "One connection's id: all its notes", false, "part", "integer", "Which part of a long answer (1, 2…)", false)),
         new AutopilotTools.Tool("accuracy_scores", "reading", "All the accuracy scores kept for one Catalog item (newest first, at most 20; the owner's own are by \"Your score\"; left-out ones are marked invalid): who scored it, when, the score and the scorer's answer.", AutopilotTools.schema("kind", "string", "images, audio or videos", true, "id", "string", "The item's id", true)),
         new AutopilotTools.Tool("studio_resources", "reading", "Everything a video can use, in short lines: templates and blocks, a project's voice cards and cards, voice emotions, movements, movable aspects, Catalog pictures (3D, rigged, variants), sounds and music, background videos, watermarks, generators, models on this Mac. The writing model gets the same list.", AutopilotTools.schema("project_id", "string", "A project, for its voice cards and cards (optional)", false, "part", "integer", "Which part of a long answer", false)),
         new AutopilotTools.Tool("build_status", "reading", "How a video's build is going or went.", AutopilotTools.schema("video_id", "string", "The video's id", true)),
@@ -56,6 +57,7 @@ public final class AutopilotReadingTools implements AddOns.Server, AutopilotTool
             case "build_status" -> "Checked the build of " + Util.str(a, Keys.VIDEO_ID);
             case "studio_resources" -> "Read the studio's resources";
             case "list_scorers" -> "Read the scorers";
+            case "connection_notes" -> "Read the usage notes of " + (Util.truthy(a, Keys.ID) ? Util.str(a, Keys.ID) : Util.truthy(a, Keys.KIND) ? "the " + Util.str(a, Keys.KIND) + " connections" : "the connections");
             case "accuracy_scores" -> "Read the scores of " + Util.str(a, Keys.ID);
             case "wait_for_page_jobs" -> "Waited for the page jobs";
             default -> null;
@@ -66,6 +68,7 @@ public final class AutopilotReadingTools implements AddOns.Server, AutopilotTool
         return switch (name) {
             case "studio_overview" -> overview();
             case "list_scorers" -> scorers();
+            case "connection_notes" -> AutopilotConnectionNotes.read(a);
             case "accuracy_scores" -> scores(Util.str(a, Keys.KIND), Util.str(a, Keys.ID));
             case "wait_for_page_jobs" -> waitJobs(ctx);
             case "studio_resources" -> AutopilotTools.Out.ok(AutopilotTools.part(AutopilotResources.studioResources(Util.str(a, Keys.PROJECT_ID)), a));

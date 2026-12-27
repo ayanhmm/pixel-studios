@@ -9,5 +9,9 @@
   "start_timeout": 30,
   "languages": [],
   "voices": [],
-  "note": "Cuts the subject out of a picture (transparent PNG). POST /cutout with the picture's bytes, ?crop=1 to trim to the subject. Uses Apple's Vision framework built into macOS 14+ (no model to download, runs on the Neural Engine, ~40-70 MB memory, ~0.4 s a picture after a ~5 s first warm-up). Build bin/cutout with ./build.sh."
+  "note": "Cuts the subject out of a picture (transparent PNG). POST /cutout with the picture's bytes, ?crop=1 to trim to the subject. Uses Apple's Vision framework built into macOS 14+ (no model to download, runs on the Neural Engine, ~40-70 MB memory, ~0.4 s a picture after a ~5 s first warm-up). Build bin/cutout with ./build.sh.",
+  "usage_notes": [
+    "Use it for: the first choice for any cut-out: private, free, under a second.",
+    "Best with one clear subject. If it finds no subject, or misses hair or thin parts, try BiRefNet."
+  ]
 }

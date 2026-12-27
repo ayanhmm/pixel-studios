@@ -15,6 +15,8 @@ import pixelstudios.addons.autopilot.tools.AutopilotToolOffering;
 import pixelstudios.addons.autopilot.tools.AutopilotTools;
 import pixelstudios.addons.autopilot.validation.ProviderValidator;
 import pixelstudios.addons.autopilot.validation.SettingsValidator;
+import pixelstudios.connections.UsageNotes;
+import pixelstudios.connections.api.ConnectionKeys;
 import pixelstudios.http.Response;
 import pixelstudios.util.Keys;
 import pixelstudios.util.Util;
@@ -31,7 +33,7 @@ public final class AutopilotServiceImpl implements AutopilotService {
         List<Object> out = new ArrayList<>();
         for (Provider p : PresetDao.all()) {
             if (!ProviderValidator.STYLES.contains(p.style()) || !p.url().matches("https?://.+")) continue;
-            out.add(Util.obj(Keys.ID, Util.slug(p.name(), "provider"), Keys.NAME, p.name(), Keys.STYLE, p.style(), Keys.URL, p.url(), Keys.PLAN, ProviderValidator.PLANS.contains(p.plan()) ? p.plan() : "free + paid", AutopilotKeys.KEYS_AT, p.keysAt()));
+            out.add(Util.obj(Keys.ID, Util.slug(p.name(), "provider"), Keys.NAME, p.name(), Keys.STYLE, p.style(), Keys.URL, p.url(), Keys.PLAN, ProviderValidator.PLANS.contains(p.plan()) ? p.plan() : "free + paid", AutopilotKeys.KEYS_AT, p.keysAt(), ConnectionKeys.USAGE_NOTES, p.usageNotes()));
         }
         return out;
     }
@@ -42,7 +44,14 @@ public final class AutopilotServiceImpl implements AutopilotService {
         o.put(AutopilotKeys.HAS_KEY, AutopilotData.hasKey(Util.str(p, Keys.ID)));
         o.put(AutopilotKeys.KEY_COUNT, AutopilotData.keyCount(Util.str(p, Keys.ID)));   // how many, never the keys
         o.put(Keys.LOCAL, AutopilotData.local(p));
+        UsageNotes.addOut(o, p.get(ConnectionKeys.USAGE_NOTES), builtInNotes(p));
         return o;
+    }
+
+    /** What providers.json says about the preset this provider was added from. */
+    public static String builtInNotes(Map<String, Object> p) {
+        for (Provider x : PresetDao.all()) if (Util.slug(x.name(), "provider").equals(Util.str(p, Keys.PRESET))) return x.usageNotes();
+        return "";
     }
 
     static Map<String, Object> stateMap() {

@@ -12,5 +12,8 @@
   "kind": "background-removal",
   "type": "website",
   "status": "running",
-  "checkedOn": "2026-11-29"
+  "checkedOn": "2026-11-29",
+  "usageNotes": [
+    "Use it for: private pictures, on a computer without the Apple Vision tool: nothing is uploaded."
+  ]
 }

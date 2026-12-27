@@ -8,5 +8,9 @@
   "order": 580,
   "kind": "render",
   "type": "website",
-  "checkedOn": "2026-11-30"
+  "checkedOn": "2026-11-30",
+  "usageNotes": [
+    "Use it for: trying a video described as a list of timed pieces.",
+    "Watch out: the free credits end after 30 days."
+  ]
 }

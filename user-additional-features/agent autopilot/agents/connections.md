@@ -47,3 +47,11 @@ Connections is grouped by the kind of file: **Video based** (generation `video`,
 
 
 **Where the built-in open APIs are listed (2026-12-10):** not among the studio's config files but in the open apis add-on, `user-additional-features/open apis/user-accessible-apis/<api>/…/resources/configs/sites/` (scoring and background removal under `hugging face spaces api/`, renderers under `renderer apis/`). A new built-in open API goes there. Routes and site ids are as before.
+
+## Usage notes (2026-12-27)
+
+Every connection has usage notes: what it is good for, what to watch out for and, for a voice model, a line for each voice. **Read them before you choose a site, a model or a voice**, and follow what the owner wrote over the built-in text.
+
+- In `GET /api/state`: `sites[]` and `local_models[]` have `usage_notes` (the ones to follow), `usage_notes_default` (built in) and `usage_notes_own` (true when the owner wrote them). Auto-pilot and MCP: `connection_notes {kind?, id?}`.
+- Change them only when the owner asks: a site or open API `POST /api/sites/<id>/notes {"usage_notes": "…"}`; a model on this Mac `POST /api/local-models {"id": "lm-…", "usage_notes": "…"}`; an AI provider `POST /api/autopilot/providers/<id>/notes`. Up to 6000 characters; `null` puts the built-in ones back.
+- A voice's line starts with its exact id and a colon: `en_sameer: man, deep and even…`.

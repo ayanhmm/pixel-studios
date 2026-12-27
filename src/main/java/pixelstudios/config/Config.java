@@ -63,6 +63,9 @@ public final class Config {
     /** Where each built-in site puts its watermark ({areas, note, times, times_note}), by site id. */
     public static Map<String, Object> siteWatermarks() { return registry == null ? Map.of() : registry.watermarks(); }
 
+    /** What each built-in site is good for and how to use it, in the words of its config file ("usageNotes"), by site id. */
+    public static Map<String, String> siteUsageNotes() { return registry == null ? Map.of() : registry.usageNotes(); }
+
     /** The AI providers this add-on's providers.json offers, in its order. */
     public static List<Provider> providers(Path addOnFolder) { return registry == null ? List.of() : registry.providers(addOnFolder); }
 

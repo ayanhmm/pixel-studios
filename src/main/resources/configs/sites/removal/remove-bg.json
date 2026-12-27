@@ -10,5 +10,9 @@
   "order": 390,
   "kind": "background-removal",
   "type": "website",
-  "checkedOn": "2026-11-29"
+  "checkedOn": "2026-11-29",
+  "usageNotes": [
+    "Use it for: hair and fur, where it does well.",
+    "Watch out: the free picture is small. Fine for a small thing in a scene, not for a full-height character."
+  ]
 }

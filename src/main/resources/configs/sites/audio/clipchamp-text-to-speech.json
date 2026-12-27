@@ -8,5 +8,9 @@
   "order": 700,
   "kind": "audio",
   "type": "website",
-  "checkedOn": "2026-11-27"
+  "checkedOn": "2026-11-27",
+  "usageNotes": [
+    "Use it for: a quick voice in a language the voices on this Mac can't speak.",
+    "Watch out: check its terms before you earn money from the voice."
+  ]
 }

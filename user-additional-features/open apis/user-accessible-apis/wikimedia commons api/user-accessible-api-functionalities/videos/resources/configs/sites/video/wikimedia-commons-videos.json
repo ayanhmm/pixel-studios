@@ -10,5 +10,10 @@
   "order": 10,
   "kind": "video",
   "type": "api",
-  "testUrl": "https://commons.wikimedia.org/w/api.php?action=query&list=search&srsearch=clouds%20filetype%3Avideo&srnamespace=6&srlimit=1&format=json"
+  "testUrl": "https://commons.wikimedia.org/w/api.php?action=query&list=search&srsearch=clouds%20filetype%3Avideo&srnamespace=6&srlimit=1&format=json",
+  "usageNotes": [
+    "Use it for: real footage behind a scene: clouds, space, sea, cities, old films.",
+    "Tip: choose 480 or 720 when it'll be blurred behind characters.",
+    "Watch out: many clips are long or shaky; look for time lapse or aerial in the name."
+  ]
 }

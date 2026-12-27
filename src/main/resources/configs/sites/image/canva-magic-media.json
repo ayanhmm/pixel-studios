@@ -13,5 +13,9 @@
     "count": 10,
     "per": "month",
     "note": "Small free allowance (estimate)."
-  }
+  },
+  "usageNotes": [
+    "Use it for: a picture you'll lay out in Canva straight away, with text around it.",
+    "Watch out: the free allowance is small."
+  ]
 }

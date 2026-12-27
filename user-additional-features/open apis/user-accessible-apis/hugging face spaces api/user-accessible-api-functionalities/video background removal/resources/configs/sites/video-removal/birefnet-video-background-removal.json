@@ -16,5 +16,10 @@
   ],
   "testUrl": "https://huggingface.co/api/spaces/innova-ai/video-background-removal",
   "status": "running",
-  "checkedOn": "2026-11-29"
+  "checkedOn": "2026-11-29",
+  "usageNotes": [
+    "Use it for: short clips with a clear subject; fine for monetised videos.",
+    "Tip: a green result can be keyed out in the film editor.",
+    "Watch out: the clip is uploaded, and long clips run out of free time."
+  ]
 }

@@ -13,5 +13,10 @@
     "count": 10,
     "per": "month",
     "note": "About 10 minutes of speech a month."
-  }
+  },
+  "usageNotes": [
+    "Use it for: the most natural and dramatic voices, when the ones on this Mac sound too flat.",
+    "Watch out: the free plan isn't for monetised videos and needs a credit; a paid plan is needed to earn from it.",
+    "In the studio: download the speech, then upload it as the scene's voice; its words are timed like any other voice."
+  ]
 }

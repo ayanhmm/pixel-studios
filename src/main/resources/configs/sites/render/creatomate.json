@@ -8,5 +8,9 @@
   "order": 590,
   "kind": "render",
   "type": "website",
-  "checkedOn": "2026-11-30"
+  "checkedOn": "2026-11-30",
+  "usageNotes": [
+    "Use it for: designing a video template in a visual editor.",
+    "Watch out: free renders are at most 480 px, so only for trying."
+  ]
 }

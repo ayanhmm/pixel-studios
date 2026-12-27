@@ -10,5 +10,8 @@
   "order": 420,
   "kind": "background-removal",
   "type": "website",
-  "checkedOn": "2026-11-29"
+  "checkedOn": "2026-11-29",
+  "usageNotes": [
+    "Use it for: a second try when the tool on this Mac misses part of the subject."
+  ]
 }

@@ -8,5 +8,9 @@
   "order": 70,
   "kind": "render",
   "type": "api",
-  "checkedOn": "2026-11-30"
+  "checkedOn": "2026-11-30",
+  "usageNotes": [
+    "Use it for: rendering many videos from one coded template, free on your own computer.",
+    "Watch out: for people who write code."
+  ]
 }

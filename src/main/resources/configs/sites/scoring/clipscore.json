@@ -13,5 +13,9 @@
   "kind": "scoring",
   "type": "website",
   "status": "running",
-  "checkedOn": "2026-11-28"
+  "checkedOn": "2026-11-28",
+  "usageNotes": [
+    "Use it for: checking that a picture shows what its description says.",
+    "Watch out: it measures the match, not how good the picture looks."
+  ]
 }

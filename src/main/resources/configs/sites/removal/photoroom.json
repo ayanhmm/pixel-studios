@@ -10,5 +10,9 @@
   "order": 400,
   "kind": "background-removal",
   "type": "website",
-  "checkedOn": "2026-11-29"
+  "checkedOn": "2026-11-29",
+  "usageNotes": [
+    "Use it for: people and products photographed with a phone.",
+    "Watch out: free downloads are standard size."
+  ]
 }

@@ -16,5 +16,9 @@
   ],
   "testUrl": "https://huggingface.co/api/spaces/PeiqingYang/MatAnyone",
   "status": "running",
-  "checkedOn": "2026-11-29"
+  "checkedOn": "2026-11-29",
+  "usageNotes": [
+    "Use it for: a person with moving hair, in personal videos only.",
+    "Watch out: not allowed in monetised videos."
+  ]
 }

@@ -10,5 +10,9 @@
   "start_timeout": 30,
   "languages": [],
   "voices": [],
-  "note": "HyperFrames (HeyGen, Apache 2.0) from npm, with its headless Chrome in ./cache. Needs Node 22+ and ffmpeg. Uses Google Chrome when installed, because HyperFrames' own Chrome 158 doesn't answer on some Macs."
+  "note": "HyperFrames (HeyGen, Apache 2.0) from npm, with its headless Chrome in ./cache. Needs Node 22+ and ffmpeg. Uses Google Chrome when installed, because HyperFrames' own Chrome 158 doesn't answer on some Macs.",
+  "usage_notes": [
+    "Use it for: every scene made from a template, 2D or 3D. This is the studio's normal way to make scenes: free, no watermark, full size.",
+    "A 3D scene of about 5 seconds takes roughly 20 seconds. Do one thing at a time on an 8 GB Mac."
+  ]
 }
