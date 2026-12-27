@@ -65,8 +65,9 @@ export default async function (check) {
         root.innerHTML = tplEditorGrid(ed); wireTplEditor(root, ed);
         const parts = [...root.querySelectorAll(".tpe-grid > .tpe-parts .tpe-part")], last = parts[parts.length - 1];
         if (last?.dataset.part !== "video_style" || !last.classList.contains("on") || root.querySelectorAll(".tpe-grid > .tpe-parts .tpe-part.on").length !== 1) out.push("not the last entry, picked");
-        if (gone) { if (!root.querySelector(".tpe-style-pane .vst-missing")) out.push("no contact-admin box without the add-on"); }
-        else if (was) {
+        // (a page without the add-on, or where another check stood in for it, has no box to pick in: it says who to ask)
+        if (gone || !was?.editorPane) { if (!root.querySelector(".tpe-style-pane .vst-missing")) out.push("no contact-admin box without the add-on"); }
+        else {
           const pick = root.querySelector(".tpe-style-pane .vst-pick"), id = [...pick.options].map((o) => o.value).find((v) => v && v !== "none");
           pick.value = id; pick.dispatchEvent(new Event("change"));
           if (st.video_style !== id || !root.querySelector(".tpe-style-pane [data-vst]")) out.push("a pick doesn't reach the draft or show its controls");
