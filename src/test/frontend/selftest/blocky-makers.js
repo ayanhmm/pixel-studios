@@ -13,7 +13,7 @@ export default async function (check) {
     return !off.length || off.slice(0, 4).join("\n");
   });
 
-  await check("each kind of 3D world's catalog lists the same lands, water, buildings, times, weathers, cameras, shapes, sizes, scattered things and flights as the page", async () => {
+  await check("each kind of 3D world's catalog lists the same lands, water, buildings, times, weathers, cameras, shapes, sizes, scattered things, surfaces and flights as the page", async () => {
     const names = (o) => show(Object.fromEntries(Object.entries(o).map(([id, v]) => [id, wdLabel(v)]))), off = [];
     for (const [id, file] of [["blocky-world", "blocky-catalog"], ["basic-world", "world-catalog"]]) {
       const K = WD_KITS[id]; if (!K) continue;   // (that maker isn't here)
@@ -21,6 +21,7 @@ export default async function (check) {
       const page = { biome: K.biomes, water: K.waters, centre: K.centres, time: WD_TIMES, weather: WD_WEATHER, view: WD_VIEWS, shape: WD_SHAPES, size: K.sizes, scatter: K.scatter, ...(K.lights ? { light: WD_LIGHTS } : {}), wind: WD_WIND, waves: WD_WAVES, ...(K.grounds ? { ground: K.grounds } : {}) };
       off.push(...Object.keys(page).filter((k) => names(page[k]) !== show(c.world[k])).map((k) => `${id}: ${k}`));
       if (show(c.world.scatterLevels) !== show(WD_LEVELS) || show(c.flights) !== show(WD_FLIGHTS)) off.push(`${id}: levels or flights`);
+      if (!!K.surface !== !!c.world.surface || K.surface && typeof WD_HANDMADE !== "undefined" && show(c.world.surface.made) !== show({ none: "As it is", ...Object.fromEntries(Object.entries(WD_HANDMADE).map(([k, d]) => [k, d.name])), ...Object.fromEntries(Object.entries(WD_PRESETS).map(([k, d]) => [k, d[0]])) })) off.push(`${id}: surface`);   // (2026-12-27)
     }
     return !off.length || off.join();
   });

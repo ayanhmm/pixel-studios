@@ -95,7 +95,7 @@ final class AutopilotCatalog {
 
     /** (2026-12-26) Smooth 3D worlds, covers and studio packs: the lists, words they don't know refused, then a page job for each. */
     static void worldsCoversAndPacks(String cid) {
-        JsonValue land = JsonValue.obj("name", "Beach town", "world", JsonValue.obj("biome", "beach", "centre", "village"), "flight", JsonValue.obj("move", "orbit", "seconds", 4),
+        JsonValue land = JsonValue.obj("name", "Beach town", "world", JsonValue.obj("biome", "beach", "centre", "village", "surface", JsonValue.obj("made", "card", "worn", 0.3)), "flight", JsonValue.obj("move", "orbit", "seconds", 4),
                 "description", "A smooth beach with a small village.", "tags", JsonValue.arr("place", "beach"));
         String pic = AutopilotChats.state().get("images").get(0).str("id"), template = Api.get("/api/cover-maker/templates").get("templates").get(0).str("id");
         JsonValue pack = Api.get("/api/studio-packs/packs").get("packs").find(p -> p.get("items").any(i -> !List.of("instructions", "guides", "styles", "workflows").contains(i.str("kind"))));
@@ -104,22 +104,24 @@ final class AutopilotCatalog {
                 AutopilotChats.use("list_3d_world_options", JsonValue.obj()),
                 AutopilotChats.use("make_3d_world", JsonValue.obj("name", "X", "world", JsonValue.obj("biome", "jungle"), "description", "A land that only the blocky maker has.", "tags", JsonValue.arr("place", "x"))),
                 AutopilotChats.use("make_3d_world", JsonValue.obj("name", "X", "world", JsonValue.obj("biome", "beach", "pictures", JsonValue.arr(JsonValue.obj("image", pic, "side", "under"))), "description", "A picture on a side there isn't.", "tags", JsonValue.arr("place", "x"))),
+                AutopilotChats.use("make_3d_world", JsonValue.obj("name", "X", "world", JsonValue.obj("biome", "beach", "surface", JsonValue.obj("made", "lava")), "description", "A land made of something there isn't.", "tags", JsonValue.arr("place", "x"))),
                 AutopilotChats.use("make_3d_world", land),
                 AutopilotChats.use("list_cover_templates", JsonValue.obj()),
                 AutopilotChats.use("make_cover", JsonValue.obj("name", "X", "template", "nope", "place", pic, "description", "A cover from no template at all.", "tags", JsonValue.arr("x", "y"))),
                 AutopilotChats.use("make_cover", cover),
                 AutopilotChats.use("list_studio_packs", JsonValue.obj()), AutopilotChats.say("Queued."));
         JsonValue c = AutopilotChats.message(cid, "make a beach world and a cover");
-        List<JsonValue> steps = Support.tail(c.get("log").filter(x -> List.of("list_3d_world_options", "make_3d_world", "list_cover_templates", "make_cover", "list_studio_packs").stream().anyMatch(t -> x.opt("tool").is(t))), 8);
-        check(JsonValue.of(steps.stream().map(x -> x.get("ok")).toList()).is(List.of(true, false, false, true, true, false, true, true)), steps);
-        check(steps.get(0).str("detail").contains("beach") && steps.get(2).str("detail").contains("side is one of") && steps.get(4).str("detail").contains(template) && steps.get(7).str("detail").contains(pack.str("id")), steps);
+        List<JsonValue> steps = Support.tail(c.get("log").filter(x -> List.of("list_3d_world_options", "make_3d_world", "list_cover_templates", "make_cover", "list_studio_packs").stream().anyMatch(t -> x.opt("tool").is(t))), 9);
+        check(JsonValue.of(steps.stream().map(x -> x.get("ok")).toList()).is(List.of(true, false, false, false, true, true, false, true, true)), steps);
+        check(steps.get(0).str("detail").contains("beach") && steps.get(0).str("detail").contains("surface: what the land") && steps.get(2).str("detail").contains("side is one of") && steps.get(3).str("detail").contains("surface.made is one of")
+                && steps.get(5).str("detail").contains(template) && steps.get(8).str("detail").contains(pack.str("id")), steps);
         AutopilotChats.local(AutopilotChats.use("import_studio_pack", JsonValue.obj("pack", pack.str("id"))), AutopilotChats.say("Queued."));
         JsonValue asked = AutopilotChats.message(cid, "import that pack");   // (its group is Ask me: nothing is queued until the owner says yes)
         check(AutopilotChats.open(asked).size() == 1, "importing a pack asks first", Support.tail(asked.get("log").toString(), 700));
         ok(AutopilotChats.CHATS + "/" + cid + "/answer", JsonValue.obj("approval", AutopilotChats.open(asked).get(0).str("id"), "how", "deny"));
         AutopilotChats.await(cid);
         List<JsonValue> jobs = Api.get("/api/autopilot/jobs").get("jobs").filter(j -> List.of("world3d", "cover", "pack").contains(j.str("kind")));
-        check(jobs.size() == 2 && jobs.stream().anyMatch(j -> j.get("spec").has("flight") && j.get("spec").str("biome").equals("beach")) && jobs.stream().anyMatch(j -> j.get("spec").opt("template").is(template)), jobs);
+        check(jobs.size() == 2 && jobs.stream().anyMatch(j -> j.get("spec").has("flight") && j.get("spec").str("biome").equals("beach") && j.get("spec").get("surface").str("made").equals("card")) && jobs.stream().anyMatch(j -> j.get("spec").opt("template").is(template)), jobs);
         for (JsonValue j : jobs) {
             String path = AutopilotChats.CHATS + "/" + j.str("chat") + "/jobs/" + j.str("id");
             ok(path, JsonValue.obj("state", "taken"));
