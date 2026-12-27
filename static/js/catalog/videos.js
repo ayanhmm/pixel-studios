@@ -9,22 +9,23 @@ const vidOf = (id) => (S.videos || []).find((x) => x.id === id);
 const vidUrl = (v) => "/" + String(v.url).split("/").map(encodeURIComponent).join("/");
 const vidPoster = (v) => v.poster_url ? "/" + String(v.poster_url).split("/").map(encodeURIComponent).join("/") : "";
 const vqName = (q) => q === "original" ? "original" : `${q}p`;
-const vidTagsOf = (x) => ["video", ...srcTagsOf(x), ...(x.tags || [])].filter(Boolean);   // (2026-12-17) its source tags
+const vidTagsOf = (x) => [...new Set([x.scene3d ? "3d scene" : "video", ...srcTagsOf(x), ...(x.tags || [])])].filter(Boolean);   // (2026-12-17) its source tags
 const qualitySelect = (cls, val, tip) => `<select class="${cls}" style="width:auto" data-tip="${esc(tip)}">${(S.video_qualities || Object.keys(VQ_LABEL)).map((k) => `<option value="${k}" ${String(val) === String(k) ? "selected" : ""}>${esc(VQ_LABEL[k] || k)}</option>`).join("")}</select>`;
 const spanFields = (cls) => `<span class="row" style="gap:4px;font-size:var(--size-small)" data-tip="Keep only part of it (empty = from the start, all of it). Shorter is smaller: a scene's background loops anyway."><span class="muted">From</span><input type="number" class="${cls}-start" min="0" step="0.5" value="${esc(VQ.start)}" placeholder="0" style="width:64px"><span class="muted">s, keep</span><input type="number" class="${cls}-len" min="0" max="600" step="0.5" value="${esc(VQ.length)}" placeholder="all" style="width:64px"><span class="muted">s</span></span>`;
 function videoLibrary() {
-  const vtab = mTab("videos"), every = (S.videos || []).filter((x) => inMTab("videos", vtab, x)), hiddenN = every.filter((x) => x.hidden).length, all = SHOW_HIDDEN_VID ? every : every.filter((x) => !x.hidden), tf = tagFilter("vid", all, vidTagsOf), af = accFilter("vid", tf.list);
+  const vtab = mTab("videos"), every = libraryVideos().filter((x) => inMTab("videos", vtab, x)), hiddenN = every.filter((x) => x.hidden).length, all = SHOW_HIDDEN_VID ? every : every.filter((x) => !x.hidden), tf = tagFilter("vid", all, vidTagsOf), af = accFilter("vid", tf.list);
   const shown = sortList("vid", byMeaning("vid", af.list) || af.list.filter((x) => matches("vid", [mediaText(x), ...vidTagsOf(x)].join(" "))));
-  const item = (x) => `<figure class="img-item vid-item ${x.hidden ? "is-hidden" : ""}" data-vid="${esc(x.id)}"><div class="vid-pic" data-ct="preview">${vidPoster(x) ? `<img data-src="${esc(vidPoster(x))}" alt="">` : ""}<span class="vid-len" data-ct="length">${secs(x.duration)} s</span></div>
+  const item = (x) => `<figure class="img-item vid-item ${x.hidden ? "is-hidden" : ""}" data-vid="${esc(x.id)}"><div class="vid-pic" data-ct="preview">${x.scene3d ? `<img data-src="/${esc(x.preview_url || x.url)}" alt="">` : vidPoster(x) ? `<img data-src="${esc(vidPoster(x))}" alt="">` : ""}<span class="vid-len" data-ct="length">${secs(x.duration)} s</span></div>
       <figcaption><span class="im-nm" data-tip="${esc(x.name)}">${esc(x.name)}</span>${meaningBadge("vid", x.id)}<span class="ct-wrap" data-ct="accuracy">${accBadge(af.valOf(x))}</span>
-        <button type="button" class="ghost small im-edit" data-tip="Edit: details, accuracy score" aria-label="Edit ${esc(x.name)}">✎ Edit</button>
+        <button type="button" class="ghost small im-edit" data-tip="${x.scene3d ? "Change it in the 3D scene maker" : "Edit: details, accuracy score"}" aria-label="Edit ${esc(x.name)}">✎ Edit</button>
+        ${x.scene3d ? `<button type="button" class="ghost small vid-details" data-tip="Its name, description, tags, accuracy score, hide, delete" aria-label="Details of ${esc(x.name)}">Details</button><span class="badge">3D scene</span>` : ""}
         ${x.hidden ? `<span class="badge im-hid">hidden</span>` : ""}
         <span class="im-tagline" data-ct="tags">${(x.tags || []).map((t) => `<span class="tag-chip small">${esc(t)}</span>`).join("") || `<span class="muted">no tags of yours</span>`}</span>
-        <span class="muted im-src" data-ct="source">${esc(vqName(x.quality))}${x.width ? ` · ${x.width}×${x.height}` : ""} · ${esc(fmtBytes(x.size))} · ${x.source === "commons" ? `<a href="${safeHref(x.landing || "#")}" target="_blank" rel="noopener" data-tip="${esc(x.credit || "")}">Commons ${esc(x.license === "cc0" ? "CC0" : x.license === "pd" ? "public domain" : x.license_name || "")}</a>` : "uploaded"}</span>${ctWhen(x)}</figcaption></figure>`;
+        <span class="muted im-src" data-ct="source">${x.scene3d ? `${sceneShots(x)} · plays in your videos, no video file` : `${esc(vqName(x.quality))}${x.width ? ` · ${x.width}×${x.height}` : ""} · ${esc(fmtBytes(x.size))} · ${x.source === "commons" ? `<a href="${safeHref(x.landing || "#")}" target="_blank" rel="noopener" data-tip="${esc(x.credit || "")}">Commons ${esc(x.license === "cc0" ? "CC0" : x.license === "pd" ? "public domain" : x.license_name || "")}</a>` : "uploaded"}`}</span>${ctWhen(x)}</figcaption></figure>`;
   const pg = pageOf("vid", shown), bar = pageBar("vid", pg, shown.length);
   return `<div class="card nofold" id="vid-lib">${mTabsBar("videos")}<div class="row between" style="margin-top:10px"><h3>${vtab ? esc(vtab.name) : "Your videos"}</h3><span class="muted" style="font-size:var(--size-small)" data-tip="${esc(`${all.length} video${all.length === 1 ? "" : "s"} · ${fmtBytes(all.reduce((a, x) => a + (x.size || 0), 0))}`)}">${resultsCount(shown.length)}</span></div>
     <div class="row" style="gap:8px;margin-top:6px;flex-wrap:wrap"><button type="button" class="small" id="vid-add" data-tip="Upload video files, or find free ones in Online libraries">＋ Add videos</button>
-      <span class="grow"></span><label class="check" style="margin:0" data-tip="Also show the hidden videos"><input type="checkbox" id="vid-hidden" ${SHOW_HIDDEN_VID ? "checked" : ""}> Show hidden${hiddenN ? ` (${hiddenN})` : ""}</label>${searchBox("vid", "Search names, descriptions, aliases, tags…")}${meaningToggle("vid")}${sortSelect("vid", all)}</div>
+      <span class="grow"></span><label class="check" style="margin:0" data-tip="Also show the hidden videos"><input type="checkbox" role="switch" id="vid-hidden" ${SHOW_HIDDEN_VID ? "checked" : ""}> Show hidden${hiddenN ? ` (${hiddenN})` : ""}</label>${searchBox("vid", "Search names, descriptions, aliases, tags…")}${meaningToggle("vid")}${sortSelect("vid", all)}</div>
     <span class="muted" id="vid-note" style="font-size:var(--size-small)"></span>${meaningNote("vid")}
     ${tf.html}${af.html}
     <div data-pg-anchor="vid"></div>${bar}<div class="img-grid" data-ct-page="videos">${pg.items.map(item).join("") || emptyBox(all.length ? NOTHING : "No videos yet: add some, or find free ones in Online libraries.")}</div>${bar}</div>`;
@@ -43,8 +44,9 @@ function wireVideoLibrary() {
   $("#vid-hidden")?.addEventListener("change", (e) => { SHOW_HIDDEN_VID = e.target.checked; again(); });
   wirePageBars(lib, () => { renderPage(); lazyMedia(); });
   $$(".vid-item", lib).forEach((fig) => {
-    const id = fig.dataset.vid, x = vidOf(id);
+    const id = fig.dataset.vid, x = vidOf(id) || imageOf(id);
     const pic = $(".vid-pic", fig);   // it plays while the pointer is on it
+    if (x.scene3d) { playSceneOn(pic, x); $(".im-edit", fig).onclick = () => makerOf(x).open(); $(".vid-details", fig).onclick = () => mediaEdit("images", id); return; }
     pic.addEventListener("mouseenter", () => { if ($("video", pic)) return; const v = Object.assign(document.createElement("video"), { src: vidUrl(x), muted: true, loop: true, playsInline: true, autoplay: true }); v.className = "vid-hover"; pic.prepend(v); });
     pic.addEventListener("mouseleave", () => dropMedia($("video", pic), true));
     $(".im-edit", fig).onclick = () => mediaEdit("videos", id);

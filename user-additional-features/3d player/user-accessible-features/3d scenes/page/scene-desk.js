@@ -58,7 +58,7 @@ function sc3Desk(opts = {}) {
     note("Keeping it…");
     const picture = await sc3Picture(D.scene, Math.min(D.length() / 2, (D.stage.shots[0]?.t1 ?? 1) * 0.6)), scene = { ...D.scene, seconds: st3Round(D.length()) };
     const got = await sc3Keep(old && !asNew ? old : null, name, picture, scene, d).catch((e) => { showError("The 3D scene couldn't be saved: " + String(e.message || e).slice(0, 200)); return null; });
-    note(""); if (!got) return false; toast(`“${name}” saved to the library's Images. Use it as a scene's background.`); return true;
+    note(""); if (!got) return false; toast(`“${name}” saved to the Video library. Use it as a scene's background.`); return true;
   };
   modal(`<h2>${old ? "Change a 3D scene" : "Make a 3D scene"}</h2>
     <div class="s3-desk"><div class="s3-left"><div class="s3-stage"></div><div class="s3-strip" hidden></div>

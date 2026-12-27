@@ -11,7 +11,7 @@ function mediaStage(kind, x) {
     <audio class="me-audio" src="${esc(audUrl(x))}" preload="none"></audio></div>`;
 }
 function mediaFacts(kind, x) {
-  const rows = [["Kind", kind === "audio" ? audKind(x)[1] : kind === "videos" ? "Video" : x.model ? "3D model" : (x.rig || []).length ? "Drawing with parts" : { svg: "Drawing", lottie: "Animation" }[x.kind] || "Picture"],
+  const rows = [["Kind", kind === "audio" ? audKind(x)[1] : kind === "videos" ? "Video" : x.scene3d ? "3D scene" : x.model ? "3D model" : (x.rig || []).length ? "Drawing with parts" : { svg: "Drawing", lottie: "Animation" }[x.kind] || "Picture"],
     ["Length", x.duration && kind !== "images" ? `${secs(x.duration)} s` : ""], ["Shape", x.width && x.height ? `${x.width} × ${x.height}` : ""], ["Quality", kind === "videos" ? vqName(x.quality) : ""], ["Size", x.size ? fmtBytes(x.size) : ""],
     ["Added", x.created ? fmtDate(x.created) : ""], ["Licence", x.license ? x.license_name || String(x.license).toUpperCase() : ""], ["Cut from", x.parent ? mediaOf("images", x.parent)?.name || "its picture" : ""]].filter(([, v]) => v);
   return `<dl class="me-facts">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>

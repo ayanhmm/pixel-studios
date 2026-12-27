@@ -88,6 +88,11 @@ final class Models3dChecks {
         check(Support.status("POST", at, JsonValue.obj("id", id, "scene", good, "picture", PNG)) == 400, "a plain picture isn't drawn over");
         JsonValue kept = ok(at, JsonValue.obj("id", id, "scene", good));
         check(kept.get("scene3d").is(good) && state().get("images").find(i -> i.str("id").equals(id)).get("scene3d").is(good), kept);
+        // (2026-12-27) kept as a picture, shown with the videos: a search in either list answers it, as the picture it is
+        for (String kind : List.of("videos", "images", "images,videos")) {
+            List<JsonValue> found = testsupport.helpers.Api.get("/api/library/search?q=town&by=words&kind=" + kind).get("results").filter(r -> r.str("id").equals(id));
+            check(found.size() == 1 && found.get(0).str("kind").equals("images") && found.get(0).str("type").equals("3d scene"), kind + ": " + found);
+        }
         JsonValue held = JsonValue.obj("world", world, "cast", JsonValue.arr(JsonValue.obj("id", "c1", "image", model, "steps", JsonValue.arr(JsonValue.obj("do", "hold", "prop", "p1"), JsonValue.obj("do", "drop", "prop", "p1")))), "props", JsonValue.arr(JsonValue.obj("id", "p1", "image", model, "x", 20, "z", 25)), "shots", JsonValue.arr());
         check(ok(at, JsonValue.obj("id", id, "scene", held)).get("scene3d").is(held), "things people use are kept");
         JsonValue one = JsonValue.obj("id", "p1", "image", model, "steps", JsonValue.arr(JsonValue.obj("do", "go", "x", 9, "z", 9), JsonValue.obj("do", "spin")));

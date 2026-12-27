@@ -21,7 +21,7 @@ const RAIL_GROUPS = {
     ...Object.entries(TPL_ADDON_TABS).map(([k, x]) => [k, x.label, x.line || "effects", () => x.count()]), ["explainers", "Explainer blocks", "explainer", () => ADDONS["explainer-blocks"]?.count?.() ?? 0],
     ["movements", "Movements", "movement", () => (S.movements || []).length], ["poses", "Poses", "pose", () => (S.poses || []).length], ["aspects", "Movable aspects", "aspects", () => (S.aspects || []).length]]
     .map(([k, l, ic, n]) => ({ href: addr("templates", k), label: l, ic: "line:" + ic, n: n(), on: onCatalogTab(k) })),
-  library: () => [["audios", "Audios", "music", (S.audio || []).length], ["images", "Images", "photo", (S.images || []).length], ["videos", "Videos", "clip", (S.videos || []).length]]
+  library: () => [["audios", "Audios", "music", (S.audio || []).length], ["images", "Images", "photo", libraryImages().length], ["videos", "Videos", "clip", libraryVideos().length]]
     .map(([k, l, ic, n]) => ({ href: addr("templates", k), label: l, ic: "line:" + ic, n, on: onCatalogTab(k) })),
 };
 let flyFor = null;

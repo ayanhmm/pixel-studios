@@ -46,6 +46,14 @@ final class AutopilotMeaningSearch {
         return out;
     }
 
+    /** (2026-12-27) A search among the videos: its 3D scenes come back as the pictures they are kept as; one list, closest first. */
+    static Map<String, List<Map<String, Object>>> asVideos(Map<String, List<Map<String, Object>>> hits) {
+        List<Map<String, Object>> all = new ArrayList<>(hits.getOrDefault(Keys.VIDEOS, List.of()));
+        all.addAll(hits.getOrDefault(Keys.IMAGES, List.of()));
+        all.sort((p, q) -> Double.compare(Util.num(q, Keys.SCORE), Util.num(p, Keys.SCORE)));
+        return Map.of(Keys.VIDEOS, all);
+    }
+
     /** Whether none of these hits is an item (shown, with all the tags) of these lists: then words answer instead. */
     static boolean none(Map<String, List<Map<String, Object>>> hits, Map<String, Object> state, List<String> kinds, List<String> tags) {
         for (String k : kinds)

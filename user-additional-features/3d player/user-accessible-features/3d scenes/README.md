@@ -1,6 +1,6 @@
 # 3D scene maker
 
-Workshop → 3D scenes: a town, your 3D characters in it with steps (walk, talk, wave, sit, point, jump, a feeling, a movement…), things that move by themselves, effects (fire, confetti…), and the camera's shots with cuts between them. Saved to the library's Images, and used as a scene's background (a video's scene → **BG** → 3D scene). One 3D scene is one place; a video can use several.
+Workshop → 3D scenes: a town, your 3D characters in it with steps (walk, talk, wave, sit, point, jump, a feeling, a movement…), things that move by themselves, effects (fire, confetti…), and the camera's shots with cuts between them. Shown in the Video library (tab 3D scenes; kept as a picture that carries the scene), and used as a scene's background (a video's scene → **BG** → 3D scene). One 3D scene is one place; a video can use several.
 
 | Part | What it is |
 |---|---|

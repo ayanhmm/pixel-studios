@@ -56,15 +56,22 @@ public final class CatalogSearch {
                     out.add(new Item(Util.str(x, Keys.ID), k, type(k, x), Util.str(x, Keys.NAME), text(k, x), tags(x), new LinkedHashMap<>(x)));
                 }
             }
+            // (2026-12-27) a 3D scene is kept as a picture and shown with the videos: looking in either list finds it, always as the picture it is
+            if (ks.contains("videos") && !ks.contains("images")) for (Map<String, Object> x : Store.IMAGES.values())
+                if (isScene(x) && !Util.truthy(x, Keys.HIDDEN)) out.add(new Item(Util.str(x, Keys.ID), "images", type("images", x), Util.str(x, Keys.NAME), text("images", x), tags(x), new LinkedHashMap<>(x)));
         }
         return out;
     }
 
+    /** Whether a picture is a 3D scene (3D player: it carries a land, a cast and the camera's shots). */
+    public static boolean isScene(Map<String, Object> x) { return x.get("scene3d") != null; }
+
     /** What kind of thing an item is, in plain words: picture, character, 3d model, drawing, animation; music, sound
-     *  effect, voiceover; video. */
+     *  effect, voiceover; video; 3d scene. */
     public static String type(String kind, Map<String, Object> x) {
         if (kind.equals("audio")) return switch (Util.str(x, Keys.KIND)) { case "effect" -> "sound effect"; case "voice" -> "voiceover"; default -> "music"; };
         if (kind.equals("videos")) return "video";
+        if (isScene(x)) return "3d scene";
         if (x.get(Keys.MODEL) != null) return "3d model";
         if (x.get(Keys.RIG) != null || tags(x).contains("character")) return "character";
         return switch (Util.str(x, Keys.KIND)) { case "svg" -> "drawing"; case "lottie" -> "animation"; default -> "picture"; };
@@ -187,7 +194,9 @@ public final class CatalogSearch {
         double close = m.close();
         // a few more: some may be gone since they were read; with tags, all of them, since the closest may lack the tags
         boolean tagged = tags.stream().anyMatch(t -> !t.isBlank());
-        for (Map<String, Object> hit : m.nearest(q, kinds, tagged ? Integer.MAX_VALUE : most + 20)) {
+        // (2026-12-27) among the videos only the pictures that are 3D scenes count: every picture is asked for, or closer ones would crowd them out
+        boolean scenes = kinds.contains("images") && now.values().stream().filter(it -> it.kind().equals("images")).allMatch(it -> isScene(it.item()));
+        for (Map<String, Object> hit : m.nearest(q, kinds, tagged || scenes ? Integer.MAX_VALUE : most + 20)) {
             Item it = now.get(Util.str(hit, Keys.KIND) + "/" + Util.str(hit, Keys.ID));
             if (it == null) continue;   // deleted, hidden or filtered out since it was read
             double s = Math.round(Util.num(hit, Keys.SCORE) * 1000) / 1000.0;

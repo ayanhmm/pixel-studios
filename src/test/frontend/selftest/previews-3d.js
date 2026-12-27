@@ -42,6 +42,15 @@ export default async function (check) {
     const flat = wdTipped(THREE, root, 90, 0), over = wdTipped(THREE, root, 0, 90), near = (a, b) => Math.abs(a - b) < 0.001, m = wdModelOf({ image: "x", turn: -0.5, tilt: 200 }), plain = wdModelOf({ image: "x", turn: 3 });
     return (near(flat.tall, 1) && near(flat.y, 0.5) && near(flat.z, -2) && near(over.tall, 2) && near(over.y, 1) && m.turn === 3.5 && m.tilt === 90 && plain.turn === 3 && !("tilt" in plain)) || JSON.stringify({ flat, over, m, plain });
   });
+  await check("a 3D scene is in the Video library (tab 3D scenes, its length and shots, Edit and Details), not in the Image library", async () => {
+    const id = "img-selftestscene2", made = $("#main").innerHTML, was = prefs.vidTab, cam = { pos: [20, 12, 34], look: [20, 8, 16], fov: 50 };
+    S.images.push({ id, name: "Selftest market talk", url: "a/b.png", kind: "picture", tags: ["place"], scene3d: { seconds: 9, world: {}, cast: [], shots: [{ secs: 4, from: cam }, { secs: 5, from: cam }] } });
+    try {
+      const inImages = libraryImages().some((x) => x.id === id), x = libraryVideos().find((v) => v.id === id), tab = MTAB.videos.fixed[0];
+      SEARCH.vid = "Selftest market talk"; prefs.vidTab = ""; $("#main").innerHTML = videoLibrary(); wireVideoLibrary(); const card = $(`[data-vid="${id}"]`), text = card?.textContent || "";
+      return (!inImages && x.duration === 9 && inMTab("videos", tab, x) && !inMTab("videos", tab, { id: "vid-x" }) && /2 shots/.test(text) && /3D scene/.test(text) && !!$(".im-edit", card) && !!$(".vid-details", card) && !$(".vid-play", card)) || JSON.stringify([inImages, x?.duration, text]);
+    } finally { S.images = S.images.filter((v) => v.id !== id); SEARCH.vid = ""; prefs.vidTab = was; $("#main").innerHTML = made; }
+  });
   await check("a template's preview shows its own picture and words; a 3D scene plays in it; without one, or once it's gone, the sample", async () => {
     const a = tplSample({ slots: { layout: "full-picture" } }), id = "img-selftestscene", scene = { seconds: 9 }; S.images.push({ id, name: "x", url: "a/b.png", scene3d: scene });
     try { const b = tplSample({ slots: { layout: "full-picture" }, preview: { place: id, text: "Hi" } }), gone = tplSample({ slots: {}, preview: { place: "img-gone" } }), t = { preview: { place: id } };

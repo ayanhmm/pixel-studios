@@ -18,7 +18,7 @@ function mediaEdit(kind, id, tab) {
   const x = mediaOf(kind, id);
   if (!x) return;
   const what = MEDIA_KINDS[kind][0], img = kind === "images";
-  const canCut = img && !x.parent && x.kind === "picture", canVar = img && x.kind !== "lottie";
+  const canCut = img && !x.parent && x.kind === "picture" && !x.scene3d, canVar = img && x.kind !== "lottie";
   const canMove = img && ((x.rig || []).length || x.model), score = accValue({ accuracy: x.accuracy || [] }, "");
   const extra = addonEditTabs(kind, x), wide = (k) => k === "moves" || !!extra.find((t) => t.key === k)?.wide;
   const tabs = [["about", what === "sound" ? "sound" : what === "video" ? "clip" : "photo", "About"], ...(canVar ? [["variants", "duplicate", "Variants", (x.variants || []).length ? x.variants.length + 1 : 0]] : []),
@@ -36,7 +36,7 @@ function mediaEdit(kind, id, tab) {
       ${field("Aliases", `<textarea name="aliases" rows="3" placeholder="e.g. horseshoe magnet">${esc((x.aliases || []).join("\n"))}</textarea>`, "other names for it, one per line")}
       ${field("Where it came from", tagEditor("sources", srcTagsOf(x).join(", "), { known: "sources", max: 40, placeholder: "Add a source, then Enter…", label: "Add a source tag" }), "pick or add, several are fine")}
       ${kind === "audio" ? `<div class="me-f me-wide"><label>Trigger words ${help("For a sound effect: words that, said in a scene (English or Hindi, in either script), make it a Suggested sound at that word in the scene's Sound effects. One per line, or separated by commas. Left empty, it uses the built-in words for what its name, aliases and tags say.")}</label><textarea name="triggers" rows="3" placeholder="${esc((x.built_in_triggers || []).length ? `Built-in: ${x.built_in_triggers.slice(0, 12).join(", ")}${x.built_in_triggers.length > 12 ? "…" : ""}` : "e.g. conch\nशंख\nshankh")}">${esc((x.triggers || []).join("\n"))}</textarea></div>` : ""}
-      <label class="check me-hide"><input type="checkbox" name="hidden" ${x.hidden ? "checked" : ""}><span>Hide it<small class="muted">${x.parent ? `A copy without its background: picked through “${esc(mediaOf("images", x.parent)?.name || "its picture")}”.` : "Left out of lists and pickers. What already uses it keeps it."}</small></span></label></div>`;
+      <label class="check me-hide"><input type="checkbox" role="switch" name="hidden" ${x.hidden ? "checked" : ""}><span>Hide it<small class="muted">${x.parent ? `A copy without its background: picked through “${esc(mediaOf("images", x.parent)?.name || "its picture")}”.` : "Left out of lists and pickers. What already uses it keeps it."}</small></span></label></div>`;
   // a 3D world keeps its recipe at the end of its description: the box shows the words only, and saving puts the recipe back
   const all = x.description || "", from = all.search(/\n?\[3D recipe\] \{/), words = from < 0 ? all : all.slice(0, from), recipe = from < 0 ? "" : all.slice(from);
   modal(`<h2>${esc(x.name)}</h2><div class="me-grid ${wide(on) ? "solo" : ""}">

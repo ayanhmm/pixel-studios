@@ -55,6 +55,15 @@ final class AutopilotFixes {
         check(none.startsWith("Nothing in the Catalog") && none.contains("catalog_tags"), "every tag must match: " + none);
         String counts = AutopilotChats.lastOf(c, "catalog_tags").str("detail");
         check(counts.contains("horses") && counts.contains("barn"), counts);
+        // (2026-12-27, owner) a 3D scene is kept as a picture and shown with the videos: found among them, plain pictures aren't
+        JsonValue cam = JsonValue.obj("pos", JsonValue.arr(20, 12, 34), "look", JsonValue.arr(20, 8, 16), "fov", 50);
+        String stage = picture("AP Zed market talk", JsonValue.arr("place", "zedscene")).str("id");
+        ok("/api/3d-player/stage", JsonValue.obj("id", stage, "scene", JsonValue.obj("world", JsonValue.obj("kit", "blocky-world", "seed", 7), "cast", JsonValue.arr(), "shots", JsonValue.arr(JsonValue.obj("secs", 2, "from", cam)))));
+        AutopilotChats.local(AutopilotChats.use("search_catalog", JsonValue.obj("query", "zed", "kind", "videos")), AutopilotChats.use("catalog_tags", JsonValue.obj("kind", "videos")), AutopilotChats.say("One."));
+        JsonValue among = AutopilotChats.message(cid, "any 3D scenes?");
+        String scenes = AutopilotChats.lastOf(among, "search_catalog").str("detail");
+        check(scenes.contains(stage) && scenes.contains("3d_scene") && !scenes.contains(barn) && AutopilotChats.lastOf(among, "catalog_tags").str("detail").contains("zedscene"), scenes);
+        Api.delete("/api/images/" + stage);
         // (review 2026-12-15 #13) a one-letter tag matches only that tag: it used to match every picture
         AutopilotChats.local(AutopilotChats.use("search_catalog", JsonValue.obj("tags", JsonValue.arr("x"), "kind", "images")), AutopilotChats.say("None."));
         String x = AutopilotChats.lastOf(AutopilotChats.message(cid, "anything tagged x?"), "search_catalog").str("detail");
