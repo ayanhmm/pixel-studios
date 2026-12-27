@@ -56,3 +56,5 @@ Run by opening the page with `?selftest=1` (test group `page_checks`). `index.js
 - `catalog-column.js`: the Catalog's side column: its pages, named as in the template editor, one for each kind, motion effect and group of smart overlays (2026-12-27)
 - `scene-text-camera-layers.js`: Text → Title text → Wording, the one Camera setting of a scene, Instruction in every part, and smart overlays in Staging → Layers (2026-12-27)
 - `dev-test-studio.js`: the Dev test studio: its row in Site Settings, folders and how they stand, a case's page, and that no menu lists it (2026-12-27)
+
+`?selftest=1` runs them all; `&part=1of2` and `&part=2of2` run half each, in two windows at once. In Safari a check waits when the address has changed often: Safari refuses more than 100 changes in 10 seconds.

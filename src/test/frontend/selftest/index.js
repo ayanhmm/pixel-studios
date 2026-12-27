@@ -57,10 +57,13 @@ import surface3d from "./surface-3d.js";
 import nature3d from "./nature-3d.js";
 import styles3d from "./styles-3d.js";
 import { wait } from "./helpers.js";
+import { addressRoom, wait } from "./helpers.js";
+const PART_AT = location.search;   // read now: a check moves to another page
 
 export async function run() {
   const results = [];
   const check = async (name, fn) => {
+    await addressRoom();
     window.selftestNow = `${results.length + 1}. ${name}`;   // which one is running, for finding one that hangs
     try { const v = await fn(); results.push({ name, ok: v === true, ...(v === true ? {} : { got: String(v) }) }); }
     catch (e) { results.push({ name, ok: false, got: String(e && e.stack || e) }); }

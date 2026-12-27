@@ -1,7 +1,8 @@
 # Status
 
 ## 2026-12-27 (night, latest): one folder column, connection pop-ups, Back closes a pop-up
-- Six points of the owner, done and checked (page checks in Chrome): ＋ New topic last in every folder column, one column code for all pages (`sfColumn`), the connections' pop-ups in boxes (their −, + and count work again), Back closes an open pop-up, the movements' menu stays in its box, "From the Catalog" buttons as big as the "?". Details in history.md. Not pushed yet.
+- Six points of the owner, done and checked (page checks in Chrome and Safari): ＋ New topic last in every folder column, one column code for all pages (`sfColumn`), the connections' pop-ups in boxes (their −, + and count work again), Back closes an open pop-up, the movements' menu stays in its box, "From the Catalog" buttons as big as the "?". Details in history.md. Not pushed yet.
+- The page checks pass in Safari again (388, as in Chrome): 12 had met Safari's limit on address changes.
 
 ## 2026-12-27 (draft PR): 3D effects, Stage 1: wind, waves, ground, light rays, wobble, rough
 - Written, as the owner asked (one draft PR, four stages): **Wind** and **Waves** for smooth and blocky worlds, **Ground** (bumpy, rocky) for smooth ones, **Light rays** as a shot's film style, **Wobble** for a 3D scene's things, **Rough** for props with sliders and 3D words. All start off: an old land, scene, prop or word keeps its recipe and its look (props and words byte for byte, a page check and a node test say so).

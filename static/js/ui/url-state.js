@@ -12,7 +12,9 @@ function urlPut(k, v) {   // v is already written for an address ("" takes it of
   const ps = urlPairs().filter(([n]) => n !== k);
   if (v) ps.push([k, v]);
   const q = ps.length ? "?" + ps.map(([n, x]) => (x === "" ? n : n + "=" + x)).join("&") : "";
-  if (q !== location.search) history.replaceState(history.state, "", location.pathname + q + location.hash);
+  if (q === location.search) return;
+  // Safari refuses more than 100 address changes in 10 seconds, with an error. What is on the page matters more than its address: it goes on, and the next change writes it.
+  try { history.replaceState(history.state, "", location.pathname + q + location.hash); } catch (e) { if (e.name !== "SecurityError") throw e; }
 }
 const urlEnc = (xs) => xs.map(encodeURIComponent).join("|"), urlDec = (s) => s.split("|").filter(Boolean).map((x) => { try { return decodeURIComponent(x); } catch { return x; } });
 const urlSlug = (t) => String(t || "").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");

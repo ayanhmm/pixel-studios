@@ -25,6 +25,13 @@ export default async function (check) {
     } finally { if (q.open) q.close(); await shut(); go("home"); }
     return !bad.length || bad.join("; ");
   });
+  await check("a browser that refuses to change the address (Safari, when it happens too often) doesn't stop a pop-up from opening", async () => {
+    const real = Object.getOwnPropertyDescriptor(history, "replaceState");
+    history.replaceState = () => { throw new DOMException("too often", "SecurityError"); };
+    try { modal(`<h2>TEST window</h2>`, () => {}); return $("#modal").open || "it stayed closed"; }
+    catch (e) { return String(e); }
+    finally { if (real) Object.defineProperty(history, "replaceState", real); else delete history.replaceState; await shut(); }
+  });
   await check("the folder column's last button makes a new topic, header or folder, and the page's toolbar has none", async () => {
     const bad = [];
     for (const [page, id, words] of [["instructions", "", "New topic"], ["instructions", "guides", "New topic"], ["instructions", "styles", "New header"], ["watermarks", "", "New folder"]]) {

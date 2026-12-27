@@ -1,4 +1,9 @@
 // What the checks share.
+// Safari refuses more than 100 address changes in 10 seconds (2026-12-27: 12 checks failed on it, since the checks open pages faster than
+// a person does). There, a check starts only when it has room for its own (the most any one makes is 44). Chrome isn't slowed.
+const SAFARI = navigator.vendor.startsWith("Apple"), CHANGED = [];
+if (SAFARI) for (const k of ["pushState", "replaceState"]) { const real = history[k].bind(history); history[k] = (...a) => { CHANGED.push(Date.now()); return real(...a); }; }
+export async function addressRoom() { while (CHANGED.length > 50 && CHANGED.at(-51) > Date.now() - 10500) await wait(100); }
 export const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 export const GLB_AT = new URLSearchParams(location.search).get("glb");   // read now: a check below moves to another page
 
