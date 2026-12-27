@@ -69,9 +69,9 @@ export default async function (check) {
   await check("Soft glow (2026-12-28): kept from 0 to 1, a land with it draws without a shader error, the same each time, and differs from one without it", async () => {
     if (!WD_KITS["basic-world"]) return true;
     const base = { kit: "basic-world", seed: 5, size: 40, biome: "meadow", trees: 0.5, clouds: false, surface: { made: "felt" } }, glowing = { ...base, surface: { made: "felt", glow: 0.8 } };
-    const cv = document.createElement("canvas"), wrong = [], was = console.error, warned = console.warn, at = [];
+    const wrong = [], was = console.error, warned = console.warn, at = [];   // (a canvas each: one let go loses its graphics context for good)
     console.error = console.warn = (...a) => { const t = a.map(String).join(" "); if (/WebGLProgram|Shader Error|ERROR: 0:/.test(t)) wrong.push(t.slice(0, 300)); (/warn/.test(String(a[0])) ? warned : was).apply(console, a); };
-    try { for (const w of [base, glowing, glowing]) { const stage = await st3Stage(cv, st3Play({ world: wdModern(w), cast: [], shots: [{ secs: 9, from: cam }] }), 90, 160); try { stage.show(0.5); at.push(cv.toDataURL()); } finally { stage.dispose(); } } }
+    try { for (const w of [base, glowing, glowing]) { const cv = document.createElement("canvas"), stage = await st3Stage(cv, st3Play({ world: wdModern(w), cast: [], shots: [{ secs: 9, from: cam }] }), 90, 160); try { stage.show(0.5); at.push(cv.toDataURL()); } finally { stage.dispose(); } } }
     finally { console.error = was; console.warn = warned; }
     const kept = wdSurfaceOf({ glow: 1.7 }), only = wdSurfaceOf({ glow: 0.4 });
     return (kept?.glow === 1 && only?.glow === 0.4 && wdSurfaceParams([]).some((p) => p.key === "glow" && p.def === 0) && at[1] === at[2] && at[1] !== at[0] && !wrong.length) || show([kept, only, at[1] === at[2], at[1] !== at[0], ...wrong]);
