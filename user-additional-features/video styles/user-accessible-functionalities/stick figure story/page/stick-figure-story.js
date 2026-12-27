@@ -37,7 +37,8 @@ const sfFigure = (pose, ink, width) => vstSvgUrl(`<svg xmlns='http://www.w3.org/
       } else rules.push(`${S_} ${P.cast}${i}::after{background-image:${sfFigure(still, ink, width)}}`);
     }
     // the rest: plain paper behind, things as pencil lines
-    rules.push(`${S_} ${P.background}{filter:grayscale(1) brightness(1.6) contrast(.5)!important;opacity:${vstRound(1 - set.paper / 100 * 0.85, 2)}}`);
+    rules.push(`${S_} ${P.background}{filter:grayscale(1) contrast(.45) brightness(1.5)!important;opacity:${vstRound(vstBackgroundLeft(ctx, 1 - set.paper / 100 * 0.85), 2)}}`);
+    rules.push(`${S_} ${P.bigText}{color:${set.ink}!important;text-shadow:none!important;-webkit-text-stroke:0!important}`, vstCaptionEdge(S_));
     rules.push(`${S_} ${P.things}{filter:grayscale(1) contrast(1.6) brightness(1.15)}`);
     out.css = rules.join("");
     out.cam = "background:#f7f4ec;";

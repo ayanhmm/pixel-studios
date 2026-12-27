@@ -18,11 +18,17 @@ const MC_FIGURES = { "As they are": "", "Flat dark shapes": "brightness(0)", "Fl
     const out = { css: "", cam: "", camAnims: [], over: "", root: "vst-minimal-counter-story" };
     // the plain background: one colour and the shapes, over the scene's own picture and its moving parts
     out.css = `${S_} ${P.background}{background:${[...shapes, set.background].join(",")}!important;filter:none!important}${S_} ${P.background}>*,${S_} ${P.elements}{visibility:hidden}`;
+    if (vstBackgroundLeft(ctx, 0)) {   // (a 3D scene: its people are in it, so it stays, paler, on the plain colour)
+      out.css = `${S_} ${P.background}{opacity:${vstBackgroundLeft(ctx, 0)};filter:saturate(.7) brightness(1.1)!important}`;
+      out.cam = `background:${set.background};`;
+    }
     const flat = MC_FIGURES[set.figures] || "";
     if (flat) out.css += `${S_} ${P.cast},${S_} ${P.things}{filter:${flat}}`;
     // the big text: a very large heavy number or word, with figures that all take the same width (so a count lines up)
-    const big = vstRound(1 + set.number_size / 100 * 1.5, 2);
-    out.css += `${S_} ${P.bigText}{color:${set.accent}!important;background:none!important;font-family:'Helvetica Neue',Arial,sans-serif!important;font-weight:900!important;font-size:${big}em;font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1;text-shadow:none!important;-webkit-text-stroke:0!important}`;
+    // The size is the template's own times Big text size, but never so large that its longest word leaves the picture.
+    const own = Number(ctx.num?.("big_text", "size", 6)) || 6, big = vstRound(own * (1 + set.number_size / 100 * 1.5), 2), longest = Math.max(1, ...String(ctx.content?.text || "").split(/\s+/).map((w) => w.length));
+    out.css += `${S_} ${P.bigText}{color:${set.accent}!important;background:none!important;font-family:'Helvetica Neue',Arial,sans-serif!important;font-weight:900!important;font-size:min(${big}cqh,${vstRound(86 / (longest * 0.6), 2)}cqw)!important;font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1;text-shadow:none!important;-webkit-text-stroke:0!important}`;
+    out.css += vstCaptionEdge(S_);
     out.over = `<div class="vst-look" style="position:absolute;inset:0;pointer-events:none"></div>`;
     return out;
   },

@@ -10,7 +10,7 @@
     "settings": [
       { "key": "ink", "label": "Ink colour", "type": "colour", "default": "#1d1a17", "help": "The colour of the darkest ink." },
       { "key": "paper", "label": "Paper colour", "type": "colour", "default": "#efe6d2", "help": "The colour of the paper, which shows where there is no ink." },
-      { "key": "shades", "label": "Ink shades", "type": "number", "default": 2, "min": 2, "max": 4, "step": 1, "help": "How many shades the print keeps, paper included. 2 is ink and paper only." },
+      { "key": "shades", "label": "Ink shades", "type": "number", "default": 3, "min": 2, "max": 4, "step": 1, "help": "How many shades the print keeps, paper included. 2 is ink and paper only." },
       { "key": "contrast", "label": "Contrast", "type": "number", "default": 40, "min": 0, "max": 100, "step": 5, "unit": "%", "help": "How hard the line is between ink and paper." },
       { "key": "lines", "label": "Carved lines", "type": "number", "default": 50, "min": 0, "max": 100, "step": 5, "unit": "%", "help": "Thin lines cut across the dark parts, as on a wood block. 0 for none; more makes them closer and clearer." },
       { "key": "second_ink", "label": "Second ink for characters", "type": "toggle", "default": false, "help": "Print the characters in a second colour, like a two-block print." },

@@ -45,20 +45,32 @@ is kept and shows "kept, not applied" with the contact-admin box; a style whose 
 ## Adding a style
 
 1. Make `user-accessible-functionalities/<name>/` with an `addon.json` (`id`, `name`, `what`, `order`, `scripts`, and
-   `video_style`: `works` ("any" or "own art"), `sample` (the sample scene's big text), `settings` (each `key`, `label`,
+   `video_style`: `works` ("any" or "artwork"), `sample` (the sample scene's big text), `settings` (each `key`, `label`,
    `type` number/select/toggle/colour, `default`, `help`; give it `movement` and `variation`) and `creation_style`
    (`header`, `title`, `text`)) and a README.
 2. In `page/<name>.js` call `vstRegister({ id, look(ctx, settings, seed) })` and return `{ css, cam, camAnims, over,
    root }`. Draw from the settings and the seed only, name keyframes `${ctx.id}-vst-…`, and use the shared part names
    (`SCENE_PART_CLASSES`), never a template's own.
-3. Add its checks to `test/frontend/video_styles.mjs`.
+3. Look at it in Catalog → Templates → Video styles, on a dark sunset and on a light picture, and render a scene: can the
+   captions and the big text be read, and are the people still to be made out? A light look adds `vstCaptionEdge`.
+4. Add its checks to `test/frontend/video_styles.mjs`.
 
 ## Styles
 
 | Folder | What it does | Settings |
 |---|---|---|
-| `silent film` | Grey or old brown, grain, flicker, dust and scratches, a dark edge, a little frame wobble; big text becomes a title card. 15 pictures a second. Works on any scene. | Colour, Grain, Flicker, Dark edge, Scratches and dust, Frame wobble, Big text as title cards, Movement, Variation |
-| `paper cutout puppet` | Torn paper edges and soft shadows on the cast and things, paper texture over the picture, a small hand wobble. 10 pictures a second. Works on any scene; looks best with jointed characters. | Paper, Rough edges, Shadow, Paper texture, Hand wobble, Movement, Variation |
+| `silent film` | A scene as an old film: grey or old brown, with grain, a flicker of light, a dark edge, scratches and dust, and a small wobble of the frame. The big text can become a title card, and the movement jumps 15 or 10 times a second. Works on any scene. | Colour, Grain, Flicker, Dark edge, Scratches and dust, Frame wobble, Big text as title cards, Movement, Variation |
+| `paper cutout puppet` | A scene as paper cutouts on a table: rough cut edges and soft shadows on the cast and things, a paper colour and fibres over the picture, and movement that jumps 10 or 15 times a second like puppets moved by hand. Jointed characters bend at their joints. Works on any scene. | Paper, Rough edges, Shadow, Paper texture, Hand wobble, Movement, Variation |
+| `limited animation` | A scene as quick TV cartoon animation: each pose held for two or three pictures, bold outlines, flat colours in a few bands, and speed lines if you like. Works on any scene. | Hold each pose, Outline, Outline colour, Colour bands, Colour strength, Speed lines, Variation |
+| `pixel art` | A scene as an old game screen: the pictures in big square pixels and a small set of colours, the big text in blocky letters, and thin lines across the screen if you like. Works on any scene. | Pixels down the picture, Colours, Colour strength, Blocky big text, Screen lines, Movement, Variation |
+| `minimal counter story` | A scene as a clean, flat explainer built round one number: a plain background with a few simple shapes, the characters and things as flat shapes if you like, and the big text as a very large number or word. Works on any scene. | Background colour, Accent colour, Simple shapes, Characters and things, Big text size, Movement, Variation |
+| `stick figure story` | A scene told with stick figures on paper: each character drawn as a stick figure in one of a set of poses (standing, waving, pointing, cheering, thinking), standing and moving where the character does, and swinging its arms and legs if you like. The background fades to paper. Works on any scene. | Ink colour, A colour for each figure, Line thickness, Swing arms and legs, Fade the background, Movement, Variation |
+| `sketch note` | A scene as hand-drawn notes in a notebook: the pictures in pencil on lined or squared paper, lines that shift a hair from frame to frame as drawn lines do, and the big text as a handwritten note on a sticky slip. Works on any scene. | Paper, Colour kept, Line wobble, Big text as a note, Note colour, Movement, Variation |
+| `whiteboard explainer` | A scene drawn on a whiteboard while you watch: the characters and things turn into marker drawings and appear one after another as a hand with a pen moves across them, and the big text is written in marker. Works on any scene. | Draw while you watch, Start drawing at, Drawing time, Overlap, Drawings, Pen colour, Board colour, Fade the background, Movement, Variation |
+| `colored shadow puppetry` | A scene as a shadow play with coloured puppets: a screen lit from behind, and the characters and things as see-through coloured shapes held against it, each in a colour of its own. Jointed characters bend at their joints. Works on any scene. | Light behind the screen, Puppet colour, See-through, Soft edges, Shadows of the set, Lamp flicker, Movement, Variation |
+| `stop motion play` | A scene as a little stop-motion film made on a table: fewer pictures a second, a tiny shift and change of light on every frame, characters and things standing a little crooked, a clay or felt surface, and a lamp's soft shadow in the corners. Works on any scene. | Movement, Frame jitter, Crooked pieces, Surface, Surface strength, Lamp shadow, Variation |
+| `woodcut print` | A scene as a print cut in wood: only a few ink shades from the ink colour to the paper, carved lines across the darks, the characters in a second ink if wanted, and the paper's grain showing through. Works on any scene. | Ink colour, Paper colour, Ink shades, Contrast, Carved lines, Second ink for characters, Second ink colour, Movement, Variation |
+| `dark pixel grunge` | A scene as a dark, dirty pixel game: big square pixels and few colours pushed dark and cold, grime and dust that change on every frame, a heavy shadow round the edges and hard blocky big text. Best with artwork made for it. | Pixels down the picture, Shades of each colour, Darkness, Tint, Grime, Edge shadow, Movement, Variation |
 
 ## Files
 

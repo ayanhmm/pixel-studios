@@ -17,7 +17,7 @@ const SCENE_FILES = ["frame-steps", "context", "timing", "background", "lip-sync
 // A page with the studio's scene drawing, and (with) the add-on and its styles listed as the studio lists add-ons.
 function page(withAddOn, only = null) {
   const c = { console, Intl, Math, JSON, Number, String, Object, Array, Set, Map, isFinite, setTimeout: () => 0, S: { addons: [] }, ADDONS: {},
-    blockOf: (id) => blocks[id] || null, imageOf: () => null, morphFilter: () => "", bgMotionHtml: () => "", morphLayers: () => "", MAX_THINGS: 6,
+    blockOf: (id) => blocks[id] || null, imageOf: () => null, morphFilter: () => "", facesMirror: () => false, fitOf: () => null, lottieOf: () => "", addOn: () => null, bgMotionHtml: () => "", morphLayers: () => "", MAX_THINGS: 6,
     fontOf: () => ({ css: "Georgia", weight: 700 }), watermarks: () => [] };
   vm.createContext(c);
   const load = (f) => vm.runInContext(fs.readFileSync(f, "utf8"), c, { filename: f });
@@ -81,22 +81,27 @@ for (const s of list) {
   assert.ok(ownKf(smooth).length && !/@keyframes psX-(?!vst-)[\w-]+\{[^@]*jump-end/.test(smooth), `${s.id}: Smooth leaves the scene's own keyframes smooth`);
   // a different Variation gives other grain
   const other = { video_style: { id: s.id, settings: P.vstSettings(s, { variation: 7 }), seed: P.vstSeed("v1", "s1", 7) } };
-  assert.notStrictEqual(draw(P, other).html, h, `${s.id}: another Variation looks different`);
+  const cast = { ...CONTENT, chars: ["a.png"] };   // (the whiteboard's hand moves only when there is someone to draw)
+  assert.notStrictEqual(draw(P, other, cast).html, draw(P, styled(P, s.id), cast).html, `${s.id}: another Variation looks different`);
 }
 
 // ---- what some styles promise, in the scene they draw
 {
   const h = (id, set = {}) => draw(P, styled(P, id, set)).html;
   // a look's own @keyframes reach the scene's CSS (they are written with the rest)
-  for (const [id, nm] of [["silent-film", "sf-grain"], ["paper-cutout-puppet", "pc-wobble"], ["whiteboard-explainer", "wb-wipe"]]) assert.ok(h(id).includes(`@keyframes psX-vst-${nm}{`), `${id}: its keyframes are in the scene`);
+  for (const [id, nm] of [["silent-film", "sf-grain"], ["paper-cutout-puppet", "pc-wobble"], ["whiteboard-explainer", "wb-pen"]]) assert.ok(h(id).includes(`@keyframes psX-vst-${nm}{`), `${id}: its keyframes are in the scene`);
   const px = h("pixel-art");
   assert.strictEqual((px.match(/primitiveUnits="objectBoundingBox"/g) || []).length, 3, "Pixel Art: one filter each for wide, square and tall pictures, sized in parts of the picture");
   assert.ok(/@container \(aspect-ratio < 0\.8\)/.test(px), "Pixel Art: the scene's frame picks the tall one");
   assert.notStrictEqual(h("pixel-art", { pixels: 60 }), px, "Pixel Art: Pixels down the picture changes the squares");
-  const wb = h("whiteboard-explainer", { start: 1, draw_time: 2, overlap: 50 });
-  assert.ok(/\.c0::after\{[^}]*animation:psX-vst-wb-wipe 2s steps\(30, jump-end\) 1s both/.test(wb), "Whiteboard: the first character is drawn from second 1 for 2 seconds, in 15 steps a second");
-  assert.ok(/\.c1::after\{[^}]*2s steps\(30, jump-end\) 2s both/.test(wb), "Whiteboard: the next starts half way through (Overlap 50%)");
-  assert.ok(!/vst-wb-wipe \d/.test(h("whiteboard-explainer", { reveal: false }).replace(/@keyframes[^}]*\}[^}]*\}/g, "")), "Whiteboard: Draw while you watch off: nothing is covered");
+  // (2026-12-27, seen in a browser: a cover in the board's colour was a white box) each picture is cut away and uncovered
+  const two = { ...CONTENT, chars: ["a.png"], things: ["b.png"] }, wbOf = (set, dur) => P.sceneDoc(story, styled(P, "whiteboard-explainer", set), two, { duration: dur }).html.replace(/ps[a-z0-9]{7}/g, "psX");
+  const wb = wbOf({ start: 1, draw_time: 2, overlap: 50 }, 10);
+  assert.ok(/psX-vst-wb-draw0 2s steps\(30, jump-end\) 1s both/.test(wb), "Whiteboard: the first character is drawn from second 1 for 2 seconds, in 15 steps a second");
+  assert.ok(/psX-vst-wb-draw1 2s steps\(30, jump-end\) 2s both/.test(wb), "Whiteboard: the next starts half way through (Overlap 50%)");
+  assert.ok(/\.c0>\*\{clip-path:inset\(/.test(wb) && /@property --psX-wb0\{/.test(wb), "Whiteboard: the picture is cut away, not covered");
+  { const m = [...wbOf({ start: 1, draw_time: 4 }, 6).matchAll(/vst-wb-draw\d ([\d.]+)s [^)]*\) ([\d.]+)s both/g)]; assert.ok(m.length === 2 && Number(m[1][1]) + Number(m[1][2]) <= 4.6, "Whiteboard: a short scene is drawn by three quarters of it: " + m.map((x) => x[0])); }
+  assert.ok(!/vst-wb-draw\d \d/.test(wbOf({ reveal: false }, 10)), "Whiteboard: Draw while you watch off: nothing is cut away");
   assert.ok(/\.c>\*\{opacity:0\}/.test(h("stick-figure-story")) && /\.c0::after\{background-image:url\("data:image\/svg\+xml/.test(h("stick-figure-story")), "Stick figures: the character's picture is hidden and a figure drawn in its box");
   assert.ok(/vst-stick-walk0/.test(h("stick-figure-story", { swing: true })), "Stick figures: Swing arms and legs steps through poses");
   assert.ok(/\.bg\{background:[^}]*#f4f1ea!important/.test(h("minimal-counter-story")), "Minimal Counter Story: the background becomes its plain colour");
@@ -104,13 +109,28 @@ for (const s of list) {
   const dpg = h("dark-pixel-grunge");
   assert.ok((dpg.match(/primitiveUnits="objectBoundingBox"/g) || []).length === 3 && /psX-vst-dpg-tall/.test(dpg) && /@keyframes psX-vst-dpg-grime\{/.test(dpg), "Dark Pixel Grunge: the shared pixels (its own filter names) and grime that moves each frame");
   assert.ok(!/vst-dpg-grime/.test(h("dark-pixel-grunge", { grime: 0 })), "Dark Pixel Grunge: no grime at 0");
-  { const c = h("colored-shadow-puppetry"); assert.ok(/\.c0\{filter:brightness\(0\) invert\(1\) sepia\(1\)[^}]*mix-blend-mode:multiply/.test(c) && /@keyframes psX-vst-csp-lamp\{/.test(c), "Shadow Puppetry: each puppet a see-through colour, and the lamp flickers"); }
+  { const c = h("colored-shadow-puppetry"); assert.ok(/\.c0\{filter:brightness\(0\) invert\(\.5\) sepia\(1\)[^}]*mix-blend-mode:multiply/.test(c) && /@keyframes psX-vst-csp-lamp\{/.test(c), "Shadow Puppetry: each puppet a see-through colour, and the lamp flickers"); }
   assert.ok(!/vst-csp-lamp/.test(h("colored-shadow-puppetry", { flicker: 0 })), "Shadow Puppetry: no flicker at 0");
   { const m = h("stop-motion-play"); assert.ok(/@keyframes psX-vst-smp-shift\{/.test(m) && /\.c0\{rotate:-?[\d.]+deg\}/.test(m) && /vst-smp-surface/.test(m), "Stop Motion: the frame shifts, pieces stand crooked, the clay shows"); }
   assert.ok(!/vst-smp-shift|vst-smp-surface|rotate:/.test(h("stop-motion-play", { jitter: 0, tilt: 0, surface: "None" })), "Stop Motion: all off at 0 and None");
-  { const w = h("woodcut-print"); assert.ok(/<filter id="psX-vst-wc-ink"/.test(w) && /tableValues="0\.11[0-9]* 0\.93[0-9]*"/.test(w) && !/vst-wc-second/.test(w), "Woodcut: two shades, ink to paper, no second ink by default"); }
+  { const w = h("woodcut-print"); assert.ok(/<filter id="psX-vst-wc-ink"/.test(w) && /tableValues="0\.11[0-9]* 0\.[0-9]+ 0\.93[0-9]*"/.test(w) && !/vst-wc-second/.test(w), "Woodcut: three shades, ink to paper, no second ink by default"); }
   assert.ok(/vst-wc-second/.test(h("woodcut-print", { second_ink: true })) && !/vst-wc-lines/.test(h("woodcut-print", { lines: 0 })), "Woodcut: second ink when on, no carved lines at 0");
   { const a = (h("sketch-note").match(/vst-sn-boil\d/g) || []).length, b = /vst-sn-boil/.test(h("sketch-note", { boil: 0 })); assert.ok(a >= 6 && !b, "Sketch Note: three wobble filters, none at 0: " + a + " " + b); }
+}
+
+// ---- found by looking at them (2026-12-27): what can't be read or made out
+{
+  const h = (id, set = {}) => draw(P, styled(P, id, set)).html;
+  for (const id of ["minimal-counter-story", "stick-figure-story", "sketch-note", "whiteboard-explainer", "woodcut-print"]) assert.ok(/\.cap\{text-shadow:0 0 \.05em #000/.test(h(id)), `${id}: a light look's captions have a dark edge`);
+  // a 3D scene is the background, with its people in it: no style may take it away
+  for (const id of ["minimal-counter-story", "stick-figure-story", "whiteboard-explainer", "colored-shadow-puppetry"]) {
+    const x = P.sceneDoc(story, styled(P, id), { ...CONTENT, stage3d: "scene.json" }, { duration: 4 }).html;
+    assert.ok(/\.bg\{[^}]*opacity:0\.75/.test(x) && !/\.bg>\*[^}]*visibility:hidden/.test(x), `${id}: a 3D scene stays to be seen`);
+  }
+  assert.strictEqual(P.vstLevels(2).split(" ").every((x) => Number(x) > 0.05 && Number(x) < 0.95), true, "few shades: none is pushed to black or full colour: " + P.vstLevels(2));
+  assert.ok(/vst-sn-pencil/.test(h("sketch-note")) && /mode="color-dodge"/.test(h("sketch-note")), "Sketch Note: lines from the picture, not only more contrast");
+  assert.ok(!/\.cam\{filter:url\(#psX-vst-wc-ink\)/.test(h("woodcut-print", { second_ink: true })) && /\.cam\{filter:url\(#psX-vst-wc-ink\)/.test(h("woodcut-print")), "Woodcut: with a second ink no filter lies over the whole picture (it would print it in the first ink)");
+  assert.ok(/slope="60"/.test(h("dark-pixel-grunge")), "pixels are made solid again, so a small preview isn't dark");
 }
 
 // ---- frame steps: the grid and the keyframes

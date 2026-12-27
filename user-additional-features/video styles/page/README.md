@@ -7,4 +7,4 @@
   style menu and the picked style's controls under it, each with hover help; only settings that differ from the
   style's own are saved. The preview beside it plays with them.
 - `catalog-tab.js`: Catalog → Templates → Video styles (cards, search, try, Creation style card).
-- `video-styles.css`: the style menu's width.
+- `video-styles.css`: the style menu's width, and a slider with its value beside it.

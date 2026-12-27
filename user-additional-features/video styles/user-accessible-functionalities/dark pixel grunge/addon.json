@@ -9,7 +9,7 @@
     "sample": "Don't look back",
     "settings": [
       { "key": "pixels", "label": "Pixels down the picture", "type": "number", "default": 100, "min": 40, "max": 320, "step": 10, "help": "How many pixels from top to bottom. Fewer means bigger, rougher pixels." },
-      { "key": "colours", "label": "Shades of each colour", "type": "number", "default": 3, "min": 2, "max": 8, "step": 1, "help": "How many shades of red, green and blue are kept. Fewer means a harsher, older look." },
+      { "key": "colours", "label": "Shades of each colour", "type": "number", "default": 4, "min": 2, "max": 8, "step": 1, "help": "How many shades of red, green and blue are kept. Fewer means a harsher, older look." },
       { "key": "darkness", "label": "Darkness", "type": "number", "default": 60, "min": 0, "max": 100, "step": 5, "unit": "%", "help": "How dark and drained of colour the picture gets." },
       { "key": "tint", "label": "Tint", "type": "select", "default": "Cold green", "options": ["Cold green", "Rust", "Night blue", "None"], "help": "The colour cast over everything." },
       { "key": "grime", "label": "Grime", "type": "number", "default": 50, "min": 0, "max": 100, "step": 5, "unit": "%", "help": "Dirt and dust over the picture, moving a little on every frame. 0 for none." },

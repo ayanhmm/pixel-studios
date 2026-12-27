@@ -11,7 +11,8 @@ function vstAboveText(above, scene) {
   if (!scene) return "None (its scenes follow their video)";
   const p = vstPicked(above[2], above[1], null, above[0]);
   const at = above.findIndex((x) => typeof x?.video_style === "string" && x.video_style);
-  return `Same as ${["the template", "the video", "the project"][at] || "the template"} (${p ? vstOf(p.id)?.name || p.id : "None"})`;
+  if (at < 0) return "None (its template, video and project have none)";
+  return `Same as ${["the template", "the video", "the project"][at]} (${p ? vstOf(p.id)?.name || p.id : "None"})`;
 }
 // The style's controls: one row per setting, from its addon.json.
 function vstControls(style, values, ro) {
@@ -19,9 +20,9 @@ function vstControls(style, values, ro) {
   return style.settings.map((x) => {
     const v = values[x.key], tip = x.help ? ` ${help(x.help)}` : "";
     if (x.type === "select") return `<label>${esc(x.label)}${tip}</label><select data-vst="${esc(x.key)}"${dis}>${(x.options || []).map((o) => `<option ${o === v ? "selected" : ""}>${esc(o)}</option>`).join("")}</select>`;
-    if (x.type === "toggle") return `<label>${esc(x.label)}${tip}</label><label class="check" style="margin:0"><input type="checkbox" data-vst="${esc(x.key)}" ${v ? "checked" : ""}${dis}> On</label>`;
+    if (x.type === "toggle") return `<label>${esc(x.label)}${tip}</label><label class="check" style="margin:0"><input type="checkbox" role="switch" data-vst="${esc(x.key)}" aria-label="${esc(x.label)}" ${v ? "checked" : ""}${dis}></label>`;
     if (x.type === "colour") return `<label>${esc(x.label)}${tip}</label><input type="color" data-vst="${esc(x.key)}" value="${esc(v)}"${dis}>`;
-    return `<label>${esc(x.label)}${tip}</label><span class="row" style="gap:6px"><input type="range" data-vst="${esc(x.key)}" min="${x.min ?? 0}" max="${x.max ?? 100}" step="${x.step ?? 1}" value="${esc(String(v))}"${dis}><span class="muted vst-v" style="font-size:var(--size-small);min-width:3em">${esc(String(v))}${x.unit ? " " + esc(x.unit) : ""}</span></span>`;
+    return `<label>${esc(x.label)}${tip}</label><span class="vst-range"><input type="range" data-vst="${esc(x.key)}" min="${x.min ?? 0}" max="${x.max ?? 100}" step="${x.step ?? 1}" value="${esc(String(v))}"${dis}><span class="muted vst-v" style="font-size:var(--size-small)">${esc(String(v))}${x.unit ? " " + esc(x.unit) : ""}</span></span>`;
   }).join("");
 }
 // What the controls say, keeping only what differs from the style's defaults (so a default changed later still applies).

@@ -13,11 +13,13 @@ const CSP_GLOWS = { "Warm lamp": ["#fff3cf", "#e9a94f"], "Candle": ["#ffe2b0", "
     const [light, edge] = CSP_GLOWS[set.screen] || CSP_GLOWS["Warm lamp"], see = vstRound(0.45 + (1 - set.see_through / 100) * 0.5, 2), soft = vstRound(set.softness / 100 * 0.6, 2);
     const rules = [];
     // the screen: the scene's own background shows faintly through it, as shadows of the set
-    rules.push(`${S_} ${P.background}{filter:grayscale(1) brightness(.35) contrast(1.4) blur(${vstRound(soft * 0.5, 2)}cqh)!important;opacity:${vstRound(set.set_shadows / 100, 2)}}`);
-    // each puppet a see-through colour: first made white, then given a hue of its own from the seed
-    const gel = (hue) => `brightness(0) invert(1) sepia(1) saturate(${vstRound(2.5 + set.colour / 100 * 4, 2)}) hue-rotate(${hue}deg) brightness(.8) blur(${soft}cqh)`;
-    for (let i = 0; i < 8; i++) rules.push(`${S_} ${P.cast}${i}{filter:${gel(Math.round(r() * 360))};opacity:${see};mix-blend-mode:multiply}`);
-    for (let i = 0; i < 6; i++) rules.push(`${S_} ${P.things}.t${i}{filter:${gel(Math.round(r() * 360))};opacity:${see};mix-blend-mode:multiply}`);
+    rules.push(`${S_} ${P.background}{mix-blend-mode:multiply;filter:grayscale(1) contrast(1.3) brightness(1.5) blur(${vstRound(soft * 0.5, 2)}cqh)!important;opacity:${vstRound(vstBackgroundLeft(ctx, set.set_shadows / 100), 2)}}`);
+    // each puppet a see-through colour: first one flat grey, then a hue of its own: the first from the seed, each next one a
+    // good way round the circle from it, so two puppets are never nearly the same
+    const first = r() * 360, hue = (k) => Math.round(first + k * 137.5) % 360;
+    const gel = (hue) => `brightness(0) invert(.5) sepia(1) saturate(${vstRound(1.5 + set.colour / 100 * 6, 2)}) hue-rotate(${hue}deg) blur(${soft}cqh)`;
+    for (let i = 0; i < 8; i++) rules.push(`${S_} ${P.cast}${i}{filter:${gel(hue(i))};opacity:${see};mix-blend-mode:multiply}`);
+    for (let i = 0; i < 6; i++) rules.push(`${S_} ${P.things}.t${i}{filter:${gel(hue(i + 3))};opacity:${see};mix-blend-mode:multiply}`);
     const out = { css: rules.join(""), cam: `background:radial-gradient(ellipse at 50% 45%,${light} 0 35%,${edge} 100%);`, camAnims: [], over: "", root: "vst-colored-shadow-puppetry" };
     // the lamp: a little brighter and darker from frame to frame
     let lamp = "";

@@ -36,6 +36,14 @@ function vstFrameLoop(seed, n, value) {
   out.push(`100%{${first}}`);   // (the loop ends where it starts)
   return out.join("");
 }
+// The captions on a light look (paper, a whiteboard): their own colours and timing, with a dark edge so white words can
+// be read on white (2026-12-27, seen in a browser: they all but vanished).
+const vstCaptionEdge = (S_) => `${S_} ${SCENE_PART_CLASSES.captions}{text-shadow:0 0 .05em #000,0 0 .1em rgba(0,0,0,.95),0 0 .22em rgba(0,0,0,.75),0 .06em .3em rgba(0,0,0,.6)}`;
+// A scene whose place is a 3D scene has its people in the background, so a style that hides or fades the background keeps
+// at least this much of it there (2026-12-27, seen in a made video: Minimal Counter Story came out empty).
+const vstBackgroundLeft = (ctx, left) => (ctx.content?.stage3d ? Math.max(left, 0.75) : left);
+// Four sharp shadows, one on each side: a thin outline of one colour round a cut-out picture (size in parts of the scene's height).
+const vstOutline = (size, colour) => { const o = `${size}cqh`; return [`${o} 0`, `-${o} 0`, `0 ${o}`, `0 -${o}`].map((d) => `drop-shadow(${d} 0 ${colour})`).join(" "); };
 // Pictures for a background, as data addresses: SVG noise (feTurbulence with its own seed), so nothing is downloaded.
 const vstSvgUrl = (svg) => `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 // Film grain: fine specks, dark or light; strength 0 to 1.
