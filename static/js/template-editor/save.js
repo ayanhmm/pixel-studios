@@ -5,7 +5,7 @@ function renderTemplatePage(key) {
   const src = t || tplOf(fromId) || TPL().templates[0];
   if (TPED.id !== key || !TPED.st) delete TPED.lyUndo;
   if (TPED.id !== key || !TPED.st) Object.assign(TPED, { id: key, dirty: !!fromId,
-    st: { name: t ? t.name : `${src.name} (mine)`, note: src.note || "", instructions_own: src.instructions_own || "", slots: { ...src.slots }, settings: JSON.parse(JSON.stringify(src.settings || {})), needs_own: { ...(src.needs_own || {}) }, cast: src.cast ? JSON.parse(JSON.stringify(src.cast)) : null, sfx: JSON.parse(JSON.stringify(src.sfx || [])), elements: JSON.parse(JSON.stringify(src.elements || [])), bg_motion: [...(src.bg_motion || [])], preview: { ...(src.preview || {}) } } });
+    st: { name: t ? t.name : `${src.name} (mine)`, note: src.note || "", instructions_own: src.instructions_own || "", slots: { ...src.slots }, settings: JSON.parse(JSON.stringify(src.settings || {})), needs_own: { ...(src.needs_own || {}) }, cast: src.cast ? JSON.parse(JSON.stringify(src.cast)) : null, sfx: JSON.parse(JSON.stringify(src.sfx || [])), elements: JSON.parse(JSON.stringify(src.elements || [])), bg_motion: [...(src.bg_motion || [])], preview: { ...(src.preview || {}) }, video_style: src.video_style || "", video_style_settings: { ...(src.video_style_settings || {}) } } });
   const st = TPED.st, ro = !!t?.builtin, needs = tplNeeds(st);
   const ed = { mode: "template", id: "tpl", st, ro, ui: TPED, base: t, content: () => tplSample(st), duration: () => tplSampleSecs(st), words: null,
     compEls: () => (S.projects || []).flatMap((p) => (p.elements || []).map((x) => ({ ...x, group: `Project “${p.name}”` }))),
@@ -70,9 +70,9 @@ function renderTemplatePage(key) {
     if (await call("DELETE", `templates/${t.id}`).catch(() => null)) { toast(`Deleted “${t.name}”`); close(); }
   });
   $(".tp-save", root).onclick = async () => {
-    const body = { name: st.name.trim(), note: st.note.trim(), slots: st.slots, settings: st.settings, needs_own: st.needs_own || {}, cast: st.cast || null, sfx: st.sfx || [], elements: st.elements || [], bg_motion: st.bg_motion || [], preview: st.preview || {}, instructions_own: (st.instructions_own || "").trim() };
+    const body = { name: st.name.trim(), note: st.note.trim(), slots: st.slots, settings: st.settings, needs_own: st.needs_own || {}, cast: st.cast || null, sfx: st.sfx || [], elements: st.elements || [], bg_motion: st.bg_motion || [], preview: st.preview || {}, instructions_own: (st.instructions_own || "").trim(), ...tpeStyleBody(st) };
     if (!body.name) return toast("Give the template a name.");
-    const d = await (t ? editStep(`Changed the template “${body.name}”`, "templates", { id: t.id, ...body }, { id: t.id, name: t.name, note: t.note || "", slots: t.slots, settings: t.settings || {}, needs_own: t.needs_own || {}, cast: t.cast || null, sfx: t.sfx || [], elements: t.elements || [], bg_motion: t.bg_motion || [], preview: t.preview || {}, instructions_own: t.instructions_own || "" }, "/templates", false)
+    const d = await (t ? editStep(`Changed the template “${body.name}”`, "templates", { id: t.id, ...body }, { id: t.id, name: t.name, note: t.note || "", slots: t.slots, settings: t.settings || {}, needs_own: t.needs_own || {}, cast: t.cast || null, sfx: t.sfx || [], elements: t.elements || [], bg_motion: t.bg_motion || [], preview: t.preview || {}, instructions_own: t.instructions_own || "", video_style: t.video_style || null, video_style_settings: t.video_style_settings || null }, "/templates", false)
       : (() => { let nid = ""; return act(`Made the template “${body.name}”`, async () => { const x = await call("POST", "templates", body); nid = x.id; return x; }, () => call("DELETE", `templates/${nid}`), "/templates"); })()).catch(() => null);
     if (!d) return;
     toast(`Template “${body.name}” saved. Projects can now use it.`);
@@ -137,7 +137,9 @@ function sceneTplDialog(r, c, i, base, keep = null, inline = null) {   // keep: 
     compEls: () => [...(r.elements || []).map((x) => ({ ...x, group: "This video" })), ...(projectOf(r.project)?.elements || []).map((x) => ({ ...x, group: `The project (${projectOf(r.project)?.name || ""})` }))],
     placeVariants: () => { const bc = c.bg?.same ? bgClipOf(r, c) || c : c, p = bc.images?.place ? picOf(r, bc.images.place) : null; return variantsOf(p?.image); },   // (2026-12-03) its place's variants
     parts: () => sceneParts(r, sceneNow()),
-    addOns: () => { const { rr, cc } = live(); return sceneAddOnSettings(rr, cc); },   // what add-ons draw in it (its explainer blocks, saved at once)
+    addOns: () => { const { rr, cc } = live(); return sceneAddOnSettings(rr, cc); },
+    // (2026-12-27) its Video style tab: empty follows its template, then its video, then its project
+    styleAbove: () => { const { rr } = live(); return [t, rr, typeof reelProject === "function" ? reelProject(rr) : null]; }, styleIds: () => [r.id, c.id],   // what add-ons draw in it (its explainer blocks, saved at once)
     content: () => { const p = sceneParts(r, sceneNow()); return p && (p.content.place || p.content.text || p.content.narration) ? p.content : null; },
     duration: () => sceneParts(r, sceneNow())?.duration || PREVIEW_SECS,
     layers: { read: (key) => ly[key] || {}, put: (key, f, v) => { ly[key] = { ...(ly[key] || {}) }; if (v == null) delete ly[key][f]; else ly[key][f] = v; if (!Object.keys(ly[key]).length) delete ly[key]; },
@@ -156,9 +158,9 @@ function sceneTplDialog(r, c, i, base, keep = null, inline = null) {   // keep: 
     <details class="clip-prompt stp-spec-box" style="margin-top:8px"><summary>Instructions for this scene (as saved)</summary><pre class="tp-instr stp-spec"></pre></details>`;
   const allBtn = `<button type="button" class="ghost stp-all" data-tip="Back to the template as it is: every part, the cast, layers and sounds">↺ All as the template</button>`;
   const save = async () => { const cn = live().cc, own = cn.images || {}, dif = sceneDiff(t, st), imgs = { ...imagesAfterDels(own), layers: lyClean() }; if (!Object.keys(imgs.layers).length) delete imgs.layers;
-    const bgChanged = !sameJson(bgNow(), cn.bg || {}), picsChanged = lyChanged() || dels.length > 0, vmNow = voiceAfterDels(cn.voice_more), vmChanged = dels.length > 0 && !sameJson(vmNow, cn.voice_more || []);
-    return editStep(`Changed the template in ${clipLabel(c, i)} of “${short(r.title)}”`, base, { overrides: dif.overrides, template_settings: dif.template_settings, cast: dif.cast, sfx: dif.sfx, elements: dif.elements, ...(picsChanged ? { images: imgs } : {}), ...(vmChanged ? { voice_more: vmNow } : {}), ...(bgChanged ? { bg: bgNow() } : {}) },
-      { overrides: cn.overrides || {}, template_settings: cn.template_settings || {}, cast: cn.cast || null, sfx: cn.sfx ?? null, elements: cn.elements ?? null, ...(picsChanged ? { images: own } : {}), ...(vmChanged ? { voice_more: cn.voice_more || [] } : {}), ...(bgChanged ? { bg: cn.bg || {} } : {}) }, pagePath(), false).then(() => { toast("Saved for this scene"); delete ui.lyUndo; return true; }).catch(() => false); };
+    const styleChanged = !sameJson(tpeStyleBody(st), { video_style: cn.video_style || null, video_style_settings: cn.video_style_settings && Object.keys(cn.video_style_settings).length ? cn.video_style_settings : null }), bgChanged = !sameJson(bgNow(), cn.bg || {}), picsChanged = lyChanged() || dels.length > 0, vmNow = voiceAfterDels(cn.voice_more), vmChanged = dels.length > 0 && !sameJson(vmNow, cn.voice_more || []);
+    return editStep(`Changed the template in ${clipLabel(c, i)} of “${short(r.title)}”`, base, { overrides: dif.overrides, template_settings: dif.template_settings, cast: dif.cast, sfx: dif.sfx, elements: dif.elements, ...(picsChanged ? { images: imgs } : {}), ...(vmChanged ? { voice_more: vmNow } : {}), ...(bgChanged ? { bg: bgNow() } : {}), ...(styleChanged ? tpeStyleBody(st) : {}) },
+      { overrides: cn.overrides || {}, template_settings: cn.template_settings || {}, cast: cn.cast || null, sfx: cn.sfx ?? null, elements: cn.elements ?? null, ...(picsChanged ? { images: own } : {}), ...(vmChanged ? { voice_more: cn.voice_more || [] } : {}), ...(bgChanged ? { bg: cn.bg || {} } : {}), ...(styleChanged ? { video_style: cn.video_style ?? null, video_style_settings: cn.video_style_settings ?? null } : {}) }, pagePath(), false).then(() => { toast("Saved for this scene"); delete ui.lyUndo; return true; }).catch(() => false); };
   if (inline) {
     inline.innerHTML = `<div class="re-tpl-h"><div class="re-tpl-text"><b>🧩 Template editor</b><span class="muted">${esc(clipLabel(c, i))}'s template, for this scene only: it starts as “${esc(t.name)}”.</span></div>
       <span class="row" style="gap:8px"><button type="button" class="ghost small stp-discard" disabled data-tip="Back to this scene as it was saved">Discard changes</button><button type="button" class="small stp-save" disabled>Save for this scene</button></span></div>
@@ -242,7 +244,7 @@ function sceneTplDialog(r, c, i, base, keep = null, inline = null) {   // keep: 
   if (root._stpAll) root.removeEventListener("click", root._stpAll);
   root._stpAll = (e) => {
     if (!e.target.closest(".stp-all")) return;
-    Object.assign(st, sceneDraft(t, { ...c, overrides: {}, template_settings: {}, cast: null, sfx: null, elements: null, bg: {} })); ed.layers.clear(); dirty(); draw();
+    Object.assign(st, sceneDraft(t, { ...c, overrides: {}, template_settings: {}, cast: null, sfx: null, elements: null, bg: {}, video_style: "", video_style_settings: null })); ed.layers.clear(); dirty(); draw();
   };
   root.addEventListener("click", root._stpAll);
   $(".stp-spec-box", root).addEventListener("toggle", async (e) => {

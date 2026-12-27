@@ -72,8 +72,8 @@ function defaultsCard(p) {
       <div class="ss-grid">${pdf.language}${pdf.voice}${pdf.voice_style}${pdf.voice_model}${pdf.voice_volume}${pdf.loudness}${pdf.equaliser}${pdf.auto_ducking}</div>
       ${projectVoices(p)}
       ${emotionTable(p)}</details>
-    <details class="pd-sec" id="pd-style"><summary>Style<span class="ep-hint">${esc([tplOf(p.template)?.name, videoStyleName(p.video_style), p.music_mood].filter(Boolean).join(" · ") || "how its scenes look")}</span></summary>
-      <div class="ss-grid">${pdf.subtitles}${pdf.template}${pdf.video_style}${pdf.camera}${pdf.maker}${pdf.music_mood}${pdf.video_checks}</div>
+    <details class="pd-sec" id="pd-style"><summary>Style<span class="ep-hint">${esc([tplOf(p.template)?.name, p.music_mood].filter(Boolean).join(" · ") || "how its scenes look")}</span></summary>
+      <div class="ss-grid">${pdf.subtitles}${pdf.template}${pdf.camera}${pdf.maker}${pdf.music_mood}${pdf.video_checks}</div>
       <div class="row" style="gap:6px;margin-top:10px"><b style="font-size:var(--size-note)">Templates this project uses</b>${help("They're offered first in its videos and scenes, so the project keeps one look; the default (above) is always one of them. All templates are in Resources → Templates.")}</div>
       ${tplChosen("data-ptpl", p.templates || [])}</details>
     <!-- (2026-12-21, owner) Thumbnails moved to the Branding tab: pages/project-thumbs.js -->
@@ -110,7 +110,7 @@ function wireDefaults(p) {
   $("#pd-save").onclick = () => {
     card.classList.remove("dirty");
     const was = { audio: p.audio ?? null, caption_site: p.caption_site ?? "", ...(timingModels().length ? { timing_model: p.timing_model ?? "" } : {}),
-      ...Object.fromEntries([...SS_KEYS, ...VIDEO_STYLE_KEYS].map((k) => [k, p[k] ?? null])), ...(EMO_EDITED.has(p.id) ? { emotions: p.emotions || null } : {}), templates: p.templates || [] };
+      ...Object.fromEntries(SS_KEYS.map((k) => [k, p[k] ?? null])), ...(EMO_EDITED.has(p.id) ? { emotions: p.emotions || null } : {}), templates: p.templates || [] };
     const body = { id: p.id, ...read() };
     editStep(`Changed the defaults of “${p.name}”`, "projects", body, { id: p.id, ...was }, pagePath(), false).then(() => { EMO_EDITED.delete(p.id); dirty.start(); toast("Defaults saved"); }).catch(() => dirty());   // (code review 2026-12-08 #46) a failed save keeps the emotion table's changes
   };

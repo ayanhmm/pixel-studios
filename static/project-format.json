@@ -157,7 +157,7 @@
         },
         "video_style": {
           "type": "string",
-          "description": "Defaults → Visuals → Video style: a video style's id (the video styles add-on: Silent Film is silent-film), or \"\" for none. Optional."
+          "description": "A video style's id, kept from before the style moved to the template editor (2026-12-27) and still followed by a project's scenes (the video styles add-on: Silent Film is silent-film), or \"\" for none. Optional."
         },
         "video_style_settings": {
           "type": "object",

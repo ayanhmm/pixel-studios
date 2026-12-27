@@ -52,7 +52,7 @@ final class TemplateSaving {
         t.put(Keys.SLOTS, slots);
         t.put(Keys.SETTINGS, settings);
         // (code review 2026-12-08 #27) a copy (from) keeps every part of its template the body leaves out, as ⧉ Duplicate does
-        if (from != null) for (String k : List.of("instructions_own", "cast", "sfx", "elements", "bg_motion", "needs_own", "preview"))
+        if (from != null) for (String k : List.of("instructions_own", "cast", "sfx", "elements", "bg_motion", "needs_own", "preview", "video_style", "video_style_settings"))
             if (!body.containsKey(k) && from.get(k) != null) t.put(k, Json.parse(Json.write(from.get(k))));
         applyParts(t, body);
         if (t.get(Keys.CAST) instanceof Map || t.get(Keys.SFX) instanceof List || Util.map(t.get(Keys.SETTINGS)).get(Keys.CAMERA) instanceof Map)   // (2026-12-08) nothing pointing at a character or thing it doesn't have
@@ -95,6 +95,9 @@ final class TemplateSaving {
             List<String> mo = Videos.motions(body.get(TemplateKeys.BG_MOTION));
             if (mo.isEmpty()) t.remove(TemplateKeys.BG_MOTION); else t.put(TemplateKeys.BG_MOTION, new ArrayList<Object>(mo));
         }
+        // (2026-12-27) its video style and that style's settings: empty (or null) leaves the scenes to their video's
+        if (body.containsKey(Keys.VIDEO_STYLE)) { if (body.get(Keys.VIDEO_STYLE) instanceof String v && !v.isEmpty()) t.put(Keys.VIDEO_STYLE, v); else t.remove(Keys.VIDEO_STYLE); }
+        if (body.containsKey(Keys.VIDEO_STYLE_SETTINGS)) { if (body.get(Keys.VIDEO_STYLE_SETTINGS) instanceof Map<?, ?> m && !m.isEmpty()) t.put(Keys.VIDEO_STYLE_SETTINGS, new LinkedHashMap<>(Util.map(m))); else t.remove(Keys.VIDEO_STYLE_SETTINGS); }
         if (body.containsKey(TemplateKeys.NEEDS_OWN)) {   // What it needs, as the owner set it (else worked out from its blocks)
             Map<String, Object> no = new LinkedHashMap<>();
             for (var e : Util.map(body.get(TemplateKeys.NEEDS_OWN)).entrySet()) if (e.getValue() != null) no.put(e.getKey(), e.getValue() instanceof Number n ? (Object) n.longValue() : e.getValue());

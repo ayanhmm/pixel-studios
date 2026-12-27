@@ -25,7 +25,7 @@ function page(withAddOn, only = null) {
   for (const f of SCENE_FILES) load(path.join(studio, "scene-render", f + ".js"));
   if (withAddOn) {
     const top = JSON.parse(fs.readFileSync(path.join(addon, "addon.json"), "utf8"));
-    for (const f of top.scripts.filter((f) => !/catalog-tab|style-settings/.test(f))) load(path.join(addon, f));   // (the page's windows need the studio's dialogs)
+    for (const f of top.scripts.filter((f) => !/catalog-tab/.test(f))) load(path.join(addon, f));   // (the page's windows need the studio's dialogs)
     for (const d of styleDirs().filter((d) => !only || only.includes(d))) {
       const m = manifest(d);
       for (const f of m.scripts) load(path.join(styles, d, f));
@@ -103,6 +103,15 @@ for (const s of list) {
   assert.strictEqual(P.vstPicked(pr, v, { video_style: "none" }), null, "None on a scene turns it off");
   assert.strictEqual(P.vstPicked(pr, { video_style: "" }, {}).id, "paper-cutout-puppet", "empty follows the level above");
   assert.strictEqual(P.vstPicked(null, null, null), null, "nothing: no style");
+  const tp = { video_style: "paper-cutout-puppet" };
+  assert.strictEqual(P.vstPicked(pr, v, {}, tp).id, "paper-cutout-puppet", "the template's comes before the video's");
+  assert.strictEqual(P.vstPicked(pr, v, { video_style: "silent-film" }, tp).id, "silent-film", "the scene's own comes before its template's");
+  assert.strictEqual(P.vstPicked(pr, v, {}, { video_style: "none" }), null, "None on a template turns it off for its scenes");
+  // the template editor's preview: the draft's own, else what it follows
+  const d = P.vstForDraft({ video_style: "", video_style_settings: {} }, [tp, v, pr], ["v1", "s1"]);
+  assert.ok(d.id === "paper-cutout-puppet" && d.seed === P.vstSeed("v1", "s1", d.settings.variation), "a scene's draft follows its template");
+  assert.strictEqual(P.vstForDraft({ video_style: "none" }, [tp, v, pr], ["v1", "s1"]), null, "a draft set to None has no style");
+  assert.strictEqual(P.vstForDraft({ video_style: "silent-film", video_style_settings: { grain: 0 } }, [], []).settings.grain, 0, "a template's draft on its own page");
   const s = P.vstOf("silent-film"), set = P.vstSettings(s, { grain: 500, tone: "Purple", scratches: "on", wings: 3 });
   assert.ok(set.grain === 100 && set.tone === "Grey" && set.scratches === true && !("wings" in set), "settings are checked: " + JSON.stringify(set));
   assert.strictEqual(P.vstSeed("a", "b", 1), P.vstSeed("a", "b", 1), "a seed is fixed");

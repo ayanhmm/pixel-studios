@@ -1,28 +1,27 @@
-// ---- Video styles: the Style row and its settings (2026-12-27). The row the studio's Setup → Visuals shows for a
-// project, a video or a scene (styleField): a menu of styles (the level above's, None, or one of them) and ⚙ Settings,
-// which opens the style's few controls with the scene playing beside them. The choice is kept in two fields of the
-// project, video or scene: video_style (the style's id; empty = the level above's, "none" = no style) and
-// video_style_settings (its settings, only the ones changed from the style's own defaults).
+// ---- Video styles: the template editor's Video style tab (2026-12-27). The studio's template editor has a Video style
+// entry at the end of its Blocks side menu (static/js/template-editor/video-style.js); this add-on fills its box
+// (editorPane): a menu of styles (what the level above has, None, or one of them) and, under it, the picked style's
+// few controls. The choice is kept in two fields of the template or the scene: video_style (the style's id; empty = the
+// level above's, "none" = no style) and video_style_settings (only the settings changed from the style's own defaults).
+// (owner, 2026-12-27: picked in the template editor, not in Setup → Visuals. What a project or video kept from before
+// still counts: a scene follows its template, then its video, then its project.)
 
-// The Style row: attr is "ss" (a project's or video's Setup) or "sc" (a scene's fields); own = its saved values;
-// aboveText = what empty means ("Same as the project (None)"…).
-function vstStyleField(attr, own = {}, aboveText = "None (default)") {
-  const list = vstList(), cur = typeof own.video_style === "string" ? own.video_style : "", set = own.video_style_settings && typeof own.video_style_settings === "object" ? own.video_style_settings : {};
-  const missing = cur && cur !== "none" && !list.some((s) => s.id === cur);
-  const opts = list.map((s) => `<option value="${esc(s.id)}" ${s.id === cur ? "selected" : ""}>${esc(s.name)}</option>`).join("");
-  return `<label>Video style ${help("A whole look for the scenes: Silent Film, Paper Cutout Puppet and more (Catalog → Templates → Video styles shows each one moving). It changes how the pictures look and can make the movement jump in whole frames; the captions stay clear. ⚙ Settings has the style's few controls. Empty follows the level above; None turns it off here.")}</label>
-    <span class="row vst-field" style="gap:6px"><select data-${attr}="video_style" class="vst-pick"><option value="" ${cur ? "" : "selected"}>${esc(aboveText)}</option><option value="none" ${cur === "none" ? "selected" : ""}>None</option>${opts}${missing ? `<option value="${esc(cur)}" selected>${esc(cur)} (not here: kept, not applied)</option>` : ""}</select>
-      <input type="hidden" data-${attr}="video_style_settings" value="${esc(JSON.stringify(set))}">
-      <button type="button" class="ghost small vst-set" ${list.some((s) => s.id === cur) ? "" : "hidden"} data-tip="The style's own settings, with a scene playing beside them">⚙ Settings</button></span>`;
+// What an empty choice follows, in words: "Same as the template (Silent Film)"…; above = [template, video, project].
+function vstAboveText(above, scene) {
+  if (!scene) return "None (its scenes follow their video)";
+  const p = vstPicked(above[2], above[1], null, above[0]);
+  const at = above.findIndex((x) => typeof x?.video_style === "string" && x.video_style);
+  return `Same as ${["the template", "the video", "the project"][at] || "the template"} (${p ? vstOf(p.id)?.name || p.id : "None"})`;
 }
 // The style's controls: one row per setting, from its addon.json.
-function vstControls(style, values) {
+function vstControls(style, values, ro) {
+  const dis = ro ? " disabled" : "";
   return style.settings.map((x) => {
     const v = values[x.key], tip = x.help ? ` ${help(x.help)}` : "";
-    if (x.type === "select") return `<label>${esc(x.label)}${tip}</label><select data-vst="${esc(x.key)}">${(x.options || []).map((o) => `<option ${o === v ? "selected" : ""}>${esc(o)}</option>`).join("")}</select>`;
-    if (x.type === "toggle") return `<label>${esc(x.label)}${tip}</label><label class="check" style="margin:0"><input type="checkbox" data-vst="${esc(x.key)}" ${v ? "checked" : ""}> On</label>`;
-    if (x.type === "colour") return `<label>${esc(x.label)}${tip}</label><input type="color" data-vst="${esc(x.key)}" value="${esc(v)}">`;
-    return `<label>${esc(x.label)}${tip}</label><span class="row" style="gap:6px"><input type="range" data-vst="${esc(x.key)}" min="${x.min ?? 0}" max="${x.max ?? 100}" step="${x.step ?? 1}" value="${esc(String(v))}"><span class="muted vst-v" style="font-size:var(--size-small);min-width:3em">${esc(String(v))}${x.unit ? " " + esc(x.unit) : ""}</span></span>`;
+    if (x.type === "select") return `<label>${esc(x.label)}${tip}</label><select data-vst="${esc(x.key)}"${dis}>${(x.options || []).map((o) => `<option ${o === v ? "selected" : ""}>${esc(o)}</option>`).join("")}</select>`;
+    if (x.type === "toggle") return `<label>${esc(x.label)}${tip}</label><label class="check" style="margin:0"><input type="checkbox" data-vst="${esc(x.key)}" ${v ? "checked" : ""}${dis}> On</label>`;
+    if (x.type === "colour") return `<label>${esc(x.label)}${tip}</label><input type="color" data-vst="${esc(x.key)}" value="${esc(v)}"${dis}>`;
+    return `<label>${esc(x.label)}${tip}</label><span class="row" style="gap:6px"><input type="range" data-vst="${esc(x.key)}" min="${x.min ?? 0}" max="${x.max ?? 100}" step="${x.step ?? 1}" value="${esc(String(v))}"${dis}><span class="muted vst-v" style="font-size:var(--size-small);min-width:3em">${esc(String(v))}${x.unit ? " " + esc(x.unit) : ""}</span></span>`;
   }).join("");
 }
 // What the controls say, keeping only what differs from the style's defaults (so a default changed later still applies).
@@ -36,34 +35,41 @@ function vstReadControls(root, style) {
   }
   return out;
 }
+// The tab's box. o = {own: {video_style, video_style_settings}, above, scene, ro, onChange({video_style, video_style_settings})}.
+function vstEditorPane(host, o) {
+  const list = vstList(), cur = o.own.video_style || "", missing = cur && cur !== "none" && !vstOf(cur);
+  let set = { ...(o.own.video_style_settings || {}) };
+  const opts = list.map((s) => `<option value="${esc(s.id)}" ${s.id === cur ? "selected" : ""}>${esc(s.name)}</option>`).join("");
+  host.innerHTML = `<div class="muted" style="font-size:var(--size-small);margin:6px 0">A whole look for ${o.scene ? "this scene" : "this template's scenes"}: how the pictures look, and whether the movement jumps in whole frames like hand-made animation. The captions stay clear. Catalog → Templates → Video styles shows each one moving.</div>
+    <div class="ss-grid"><label>Video style ${help("Empty follows the level above (a scene: its template, then its video, then its project). None turns styles off here.")}</label>
+      <select class="vst-pick"${o.ro ? " disabled" : ""}><option value="" ${cur ? "" : "selected"}>${esc(vstAboveText(o.above || [], o.scene))}</option><option value="none" ${cur === "none" ? "selected" : ""}>None</option>${opts}${missing ? `<option value="${esc(cur)}" selected>${esc(cur)} (not here: kept, not applied)</option>` : ""}</select></div>
+    <div class="vst-what muted" style="font-size:var(--size-small);margin:8px 0 4px"></div>
+    <div class="ss-grid vst-controls"></div>
+    <div class="row vst-foot" style="gap:6px;margin-top:8px"><button type="button" class="ghost small vst-reset"${o.ro ? " disabled" : ""}>Back to the style's own settings</button></div>`;
+  const pick = $(".vst-pick", host), box = $(".vst-controls", host);
+  const draw = () => {
+    const style = vstOf(pick.value);
+    $(".vst-what", host).textContent = style ? style.what || "" : "";
+    box.innerHTML = style ? vstControls(style, vstSettings(style, set), o.ro) : "";
+    $(".vst-foot", host).hidden = !style;
+  };
+  const tell = () => o.onChange({ video_style: pick.value, video_style_settings: vstOf(pick.value) ? set : {} });
+  draw();
+  if (o.ro) return;
+  pick.onchange = () => { set = {}; draw(); tell(); };   // (another style's settings aren't carried over)
+  const read = () => { const style = vstOf(pick.value); if (style) { set = vstReadControls(box, style); tell(); } };
+  box.addEventListener("input", (e) => { const sv = e.target.matches("[type=range]") && e.target.parentElement.querySelector(".vst-v"); if (sv) sv.textContent = e.target.value + (sv.textContent.match(/\s.*$/)?.[0] || ""); read(); });
+  box.addEventListener("change", read);
+  $(".vst-reset", host).onclick = () => { set = {}; draw(); tell(); };
+}
+// The style a draft in the template editor draws with: {id, settings, seed}, or null (none). st = the draft's
+// {video_style, video_style_settings}; above = [template, video, project] (a template's own page: none); ids = [video, scene].
+function vstForDraft(st, above, ids) {
+  const picked = vstPicked(above[2], above[1], st, above[0]), style = picked && vstOf(picked.id);
+  if (!style) return null;
+  const settings = vstSettings(style, picked.settings);
+  return { id: style.id, settings, seed: ids.length ? vstSeed(ids[0], ids[1], settings.variation) : vstSeed("sample", style.id, settings.variation) };
+}
 // A sample scene to play a style on: the Story card template (or the first one) with its sample pictures and words.
 function vstSampleSlots() { const t = TPL(), story = tplOf("story-card") || t.templates?.[0]; return story ? story.slots : null; }
 const vstPlay = (stage, style, saved, words) => { const slots = vstSampleSlots(); if (!slots) return; const set = vstSettings(style, saved); tplPreview(stage, slots, { video_style: { id: style.id, settings: set, seed: vstSeed("sample", style.id, set.variation) } }, true, words ? { ...tplSample({ slots }), text: words } : null, 4); };
-// ⚙ Settings: the style's controls and a scene playing beside them; OK writes them into the row (saved with the rest).
-function vstSettingsDialog(row) {
-  const pick = row.querySelector(".vst-pick"), keep = row.querySelector('input[type=hidden]'), style = vstOf(pick.value);
-  if (!style) return;
-  let saved = {};
-  try { saved = JSON.parse(keep.value || "{}") || {}; } catch { saved = {}; }
-  modal(`<h2>${esc(style.name)}: settings</h2><div class="muted" style="font-size:var(--size-note)">${esc(style.what)}</div>
-    <div class="bk-ed"><div class="ss-grid vst-controls">${vstControls(style, vstSettings(style, saved))}</div><div>${previewBox("tp-mid")}</div></div>
-    <div class="row window-buttons"><button type="button" class="ghost vst-reset">Back to the style's own</button><span class="grow"></span><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="ok">OK</button></div>`,
-  () => { keep.value = JSON.stringify(vstReadControls($("#modal-body"), style)); ["input", "change"].forEach((ev) => keep.dispatchEvent(new Event(ev, { bubbles: true }))); },
-  { cls: "wide", nodirty: true, onClose: () => $("#modal-body .tp-stage")?._stop?.() });
-  const root = $("#modal-body");
-  const pv = wirePreviewBox($(".tp-pv", root), () => [vstSampleSlots(), { video_style: (() => { const set = vstSettings(style, vstReadControls(root, style)); return { id: style.id, settings: set, seed: vstSeed("sample", style.id, set.variation) }; })() }, null, 4]);
-  const again = () => { clearTimeout(again.t); again.t = setTimeout(pv.refresh, 250); };
-  root.addEventListener("input", (ev) => { const sv = ev.target.matches("[data-vst][type=range]") && ev.target.parentElement.querySelector(".vst-v"); if (sv) sv.textContent = ev.target.value + (sv.textContent.match(/\s.*$/)?.[0] || ""); again(); });
-  root.addEventListener("change", again);
-  $(".vst-reset", root).onclick = () => { $(".vst-controls", root).innerHTML = vstControls(style, vstSettings(style, {})); again(); };
-  $(".tp-pv-play", root)?.click();
-}
-// The row's menu shows ⚙ Settings for a style that's here; a new style starts with its own settings.
-document.addEventListener("change", (e) => {
-  const pick = e.target.closest?.(".vst-pick");
-  if (!pick) return;
-  const row = pick.closest(".vst-field"), keep = row.querySelector("input[type=hidden]");
-  row.querySelector(".vst-set").hidden = !vstOf(pick.value);
-  if (keep.value !== "{}") { keep.value = "{}"; keep.dispatchEvent(new Event("change", { bubbles: true })); }   // (another style's settings aren't carried over)
-});
-document.addEventListener("click", (e) => { const b = e.target.closest?.(".vst-set"); if (!b) return; e.preventDefault(); vstSettingsDialog(b.closest(".vst-field")); });

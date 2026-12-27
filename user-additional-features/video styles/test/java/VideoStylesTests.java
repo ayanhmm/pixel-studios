@@ -79,6 +79,19 @@ final class VideoStylesTests {
         check(c.str("video_style").equals("woodcut-print") && c.get("video_style_settings").num("ink") == 40, c);
         c = ok(clip, JsonValue.obj("video_style", null, "video_style_settings", null));
         check(!c.has("video_style") && !c.has("video_style_settings"), c);
+        // (2026-12-27) a template keeps one too (the template editor's Video style tab), a copy keeps it, and empty takes it off
+        JsonValue tp = ok("/api/templates", JsonValue.obj("from", "story-card", "name", "TEST styled", "video_style", "silent-film", "video_style_settings", JsonValue.obj("grain", 0)));
+        String tid = tp.has("template") ? tp.get("template").str("id") : tp.str("id");
+        JsonValue tpl = Support.by(state().get("templates").get("templates"), "id").get(tid);
+        check(tpl != null && tpl.str("video_style").equals("silent-film") && tpl.get("video_style_settings").num("grain") == 0, tpl);
+        for (JsonValue bad : JsonValue.arr(JsonValue.obj("video_style", "Silent Film"), JsonValue.obj("video_style_settings", JsonValue.arr())))
+            check(Calls.post("/api/templates", bad.with("id", tid)) == 400, bad);
+        JsonValue cp = ok("/api/templates", JsonValue.obj("from", tid, "name", "TEST styled copy"));
+        String cid = cp.has("template") ? cp.get("template").str("id") : cp.str("id");
+        check(Support.by(state().get("templates").get("templates"), "id").get(cid).str("video_style").equals("silent-film"), "a copy keeps its style");
+        ok("/api/templates", JsonValue.obj("id", tid, "video_style", null, "video_style_settings", null));
+        check(!Support.by(state().get("templates").get("templates"), "id").get(tid).has("video_style"), "empty takes it off");
+        for (String x : List.of(tid, cid)) Api.delete("/api/templates/" + x);
         for (String x : List.of(rid, old.str("id"))) Api.delete("/api/reels/" + x);
         Api.delete("/api/projects/" + pid);
 

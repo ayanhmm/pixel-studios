@@ -161,12 +161,15 @@ Each warning says what to change. The list is only in the Warnings box: nothing 
 A video style is a whole look laid over any template: colours, grain, paper edges, shadows, and movement in steps of 10
 or 15 pictures a second, as in hand-made films. Captions and talking mouths stay smooth. It starts at **None**.
 
-**How to: give a video a style**
-1. Open the project's **Default settings** (for every new video) or a video's **Setup → Visuals**.
-2. In **Video style**, pick one (Silent Film, Paper Cutout Puppet).
-3. Press **⚙ Settings** to change its few controls (hover each for what it does); the preview moves as you change them.
-   **Back to the style's own** clears your changes.
-4. To change it for one scene, open the scene's **Setup** and pick another style, or **None** for no style in that scene.
+**How to: give a template or a scene a style**
+1. Open the template editor: a template's own page (Catalog → Templates, then the template) for all the scenes that
+   use it, or a scene's template editor (the box under the scene) for that scene only.
+2. In its **Blocks** side menu, press **Video style**, the last entry.
+3. Pick a style (Silent Film, Paper Cutout Puppet). Its few controls show under it (hover each for what it does), and
+   the preview beside them moves as you change them. **Back to the style's own settings** clears your changes.
+4. Press **Save**. In a scene, the first entry (**Same as the template**) follows the template; **None** turns the
+   style off for that scene.
 
-A project's new style reaches only its new videos; the videos it already has keep theirs. **Variation** gives the same
+(Owner, 2026-12-27: the style is picked in the template editor, not in Setup → Visuals.) A scene follows its own style,
+then its template's, then a style its video or project kept from before. **Variation** gives the same
 grain and wobble every time for the same number, so the preview and the made video match.

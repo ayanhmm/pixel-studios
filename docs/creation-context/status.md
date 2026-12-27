@@ -1,7 +1,7 @@
 # Status
 
 ## 2026-12-27: video styles, Stage 1 (branch feat/video-styles, draft)
-- Built: the **Video styles** add-on with **Silent Film** and **Paper Cutout Puppet**: Catalog → Templates → Video styles; Setup → Visuals → Video style on a project, a video and a scene (None by default), each style's ⚙ Settings with a moving preview; a Creation style card for agents; Auto-pilot and MCP set it through the scene and video settings tools.
+- Built: the **Video styles** add-on with **Silent Film** and **Paper Cutout Puppet**: Catalog → Templates → Video styles; the template editor's Video style tab (the last entry of its Blocks side menu: owner, 2026-12-27, not in Setup → Visuals) on a template or one scene (None by default), the style's controls under it and the preview beside them; a Creation style card for agents; Auto-pilot and MCP set it through the scene and video settings tools.
 - Checked on Linux: the scene with no style is exactly as before for all 7 templates; each style's output in node (steps, smooth captions, same every run); the server keeps and refuses settings; a studio with only Silent Film and with no add-on. Not checked yet: a real render, render times, samples, clicks in a browser, light and dark (no Chrome here).
 - New script files, `addon.json` and Java: restart the studio after taking this change.
 - Stages 2 and 3 (ten more styles) come next on the same branch; Stage 4 (3D) waits for the Surface picker.

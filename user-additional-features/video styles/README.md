@@ -11,12 +11,14 @@ can be added later. All of it is our own code and artwork; no library.
   has **Change and try** (nothing is saved) and **Add its Creation style card** (a card that tells agents how to write for the
   style; added only if no card has the same title, and never over one of yours). Each card says **Works on any scene**
   or **Needs its own artwork**.
-- **Setup → Visuals → Video style**, on a project and on a video, and on a scene's Setup (to change it for one scene).
+- **The template editor's Video style tab** (the last entry of its Blocks side menu), on a template's own page (all
+  its scenes) or in a scene's template editor (that scene only). A scene follows its own, then its template's, then
+  what its video or project kept from before (owner, 2026-12-27: not in Setup → Visuals).
   It starts at **None**, so nothing changes until you pick one (opt-in, rules.md). **⚙ Settings** next to it opens the
   style's few controls with a moving preview; **Back to the style's own** clears your changes.
 - A scene can say **None** to have no style even when its video has one.
 - Agents: `/state` → `addons[]` lists each style with its `video_style` (settings with help, `works`, `creation_style`)
-  and `order`; projects, videos and scenes keep `video_style` and `video_style_settings`.
+  and `order`; templates, scenes, videos and projects keep `video_style` and `video_style_settings`.
 
 When a project's style changes, the videos it already has keep the style they had (like its template and camera), so
 old videos look as they did. Without this folder the studio is as it was: no tab, scenes drawn as before. A saved style

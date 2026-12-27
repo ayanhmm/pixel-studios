@@ -113,7 +113,7 @@ function wireReelBoardTabs(v) {
     wireProjectVoices(r, { kind: "reels", project: v.p || reelProject(r) });   // its own voice cards (2026-12-02): saved by themselves
     $("#vs-save").onclick = () => { vs.classList.remove("dirty");
       editStep(`Changed the setup of “${short(r.title)}”`, `reels/${r.id}`, { ...readStyle(vs), sound: $("[data-vsound]", vs).value || null },
-        { ...Object.fromEntries([...SS_KEYS, ...VIDEO_STYLE_KEYS].map((k) => [k, r[k] ?? null])), sound: r.sound ?? null }, pagePath(), false).then(() => toast("Saved")).catch(() => vs.classList.add("dirty")); };
+        { ...Object.fromEntries(SS_KEYS.map((k) => [k, r[k] ?? null])), sound: r.sound ?? null }, pagePath(), false).then(() => toast("Saved")).catch(() => vs.classList.add("dirty")); };
   }
   wireSound(r);
   wireBgm(r);

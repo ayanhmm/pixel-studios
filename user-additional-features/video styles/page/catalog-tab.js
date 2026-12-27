@@ -2,12 +2,12 @@
 // style, saying whether it works on any scene or needs its own artwork, and the play area on the right, where pressing
 // a card plays a sample scene in that style. A card's ⋮ has ✎ Change and try (its settings, played as they change;
 // nothing is saved) and ＋ Add its Creation style card (for agents; added as your own only when you have no card of
-// that name, so nothing of yours is changed). A style is used from Setup → Visuals → Style.
+// that name, so nothing of yours is changed). A style is picked in the template editor's Video style tab.
 if (typeof cardFields === "function") cardFields("video-styles", [["works", "Where it works"], ["created", "Created time", true]]);
 const VST_WORKS = { any: "Works on any scene", artwork: "Needs its own artwork" };
 // ✎ Change and try: the style's controls beside the sample scene; nothing is kept.
 function vstTry(style) {
-  modal(`<h2>${esc(style.name)}</h2><div class="muted" style="font-size:var(--size-note)">Change it and see it play. Nothing is kept here: pick the style in a project's or a video's Setup → Visuals → Style to use it.</div>
+  modal(`<h2>${esc(style.name)}</h2><div class="muted" style="font-size:var(--size-note)">Change it and see it play. Nothing is kept here: pick the style in the template editor's Video style tab → Style to use it.</div>
     <div class="bk-ed"><div class="ss-grid vst-controls">${vstControls(style, vstSettings(style, {}))}</div><div>${previewBox("tp-mid")}</div></div>
     <div class="row window-buttons"><button value="cancel" formnovalidate>Close</button></div>`, () => {}, { cls: "wide", nodirty: true, onClose: () => $("#modal-body .tp-stage")?._stop?.() });
   const root = $("#modal-body");
@@ -29,7 +29,7 @@ function vstAddCard(style) {
 function renderVideoStyles() {
   const all = vstList(), slots = vstSampleSlots();
   const found = searchedList("vstyles", all, { textOf: (s) => [s.name, s.what, VST_WORKS[s.works] || ""], nameOf: (s) => s.name || "", placeholder: "Search video styles…",
-    note: `${all.length} style${all.length === 1 ? "" : "s"}. Pick one in a project's or a video's Setup → Visuals → Style.` });
+    note: `${all.length} style${all.length === 1 ? "" : "s"}. Pick one in the template editor's Video style tab.` });
   const card = (s) => `<div class="tp-card" data-vstyle="${esc(s.id)}" tabindex="0" role="button" aria-label="Play ${esc(s.name)}">
       <div class="tp-card-body"><div class="row between" style="gap:4px;align-items:flex-start">${slots ? PLAY_BTN : ""}<b class="tp-name grow">${esc(s.name)}</b>
         ${kebab([["try", "✎ Change and try"], ...(s.creation_style?.title ? [["card", vstHasCard(s) ? "✓ You have its Creation style card" : "＋ Add its Creation style card"]] : [])])}</div>

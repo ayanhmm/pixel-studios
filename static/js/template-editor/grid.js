@@ -12,7 +12,8 @@ function sceneDraft(t, c) {
   const ov = c.overrides || {}, ts = c.template_settings || {};
   return { slots: { ...t.slots, ...ov }, settings: Object.fromEntries(TPL_SLOTS.map((k) => [k, ov[k] ? { ...(ts[k] || {}) } : { ...(t.settings?.[k] || {}), ...(ts[k] || {}) }]).filter(([, v]) => Object.keys(v).length)),
     cast: JSON.parse(JSON.stringify(castWithLayers(c.cast, t.cast) || null)), sfx: JSON.parse(JSON.stringify(c.sfx ?? t.sfx ?? [])), elements: JSON.parse(JSON.stringify(c.elements ?? t.elements ?? [])), needs_own: { ...(t.needs_own || {}) },
-    bg_motion: [...(Array.isArray(c.bg?.motion) ? c.bg.motion : c.bg?.motion ? [c.bg.motion] : t.bg_motion || [])] };
+    bg_motion: [...(Array.isArray(c.bg?.motion) ? c.bg.motion : c.bg?.motion ? [c.bg.motion] : t.bg_motion || [])],
+    video_style: c.video_style || "", video_style_settings: { ...(c.video_style_settings || {}) } };   // (2026-12-27) the scene's own video style, else its template's (template-editor/video-style.js)
 }
 // … and back: only what differs from its template is kept on the scene
 function sceneDiff(t, st) {
@@ -52,12 +53,13 @@ function tplEditorGrid(ed) {
   if (ui.slot === "sfx") { ui.slot = "sound"; ui.itab = "sfx"; }   // (2026-12-02) SFX is a tab of 🔈 Sound
   if (!TPL_SLOTS.includes(ui.slot)) ui.slot = "layout";
   if (!STAGE_TABS.some(([k]) => k === ui.stab)) ui.stab = "cast";
-  const k0 = ui.slot, lyOn = ui.stab === "layers", slotOn = true, b0 = blockOf(st.slots[k0]), off = offBlock(k0);
+  // (2026-12-27) the Video style tab (template-editor/video-style.js) isn't a part: the parts' panes keep the layout's
+  const vstOn = ui.slot === TPE_STYLE, k0 = vstOn ? "layout" : ui.slot, lyOn = ui.stab === "layers", slotOn = true, b0 = blockOf(st.slots[k0]), off = offBlock(k0);
   const own = (k) => (scene ? st.slots[k] !== t.slots[k] || !sameJson(st.settings[k] || {}, t.settings?.[k] || {}) : Object.keys(st.settings[k] || {}).length)
     || (k === "sound" && (scene ? !sameJson(st.sfx || [], t.sfx || []) : !!(st.sfx || []).length));
   const ownBadge = (on) => on ? `<span class="badge ${scene ? "ready" : ""}" data-tip="${scene ? "Changed for this scene" : "Its settings changed for this template"}">${scene ? "this scene" : "own"}</span>` : "";
   // (2026-12-01) headings only; the block it uses (or what it holds) shows on hover
-  const part = (k) => { const b = blockOf(st.slots[k]); return `<button type="button" class="tpe-part ${k === k0 ? "on" : ""} ${own(k) ? "own" : ""}" data-part="${k}" aria-pressed="${k === k0}" data-tip="${esc(kindName(k))}: ${esc(b?.name || "?")}${b?.description ? `, ${esc(b.description)}` : ""}${own(k) ? (scene ? " (changed for this scene)" : " (its settings changed for this template)") : ""}${b && !b.builtin ? " (a block of yours)" : ""}">
+  const part = (k) => { const b = blockOf(st.slots[k]); return `<button type="button" class="tpe-part ${!vstOn && k === k0 ? "on" : ""} ${own(k) ? "own" : ""}" data-part="${k}" aria-pressed="${!vstOn && k === k0}" data-tip="${esc(kindName(k))}: ${esc(b?.name || "?")}${b?.description ? `, ${esc(b.description)}` : ""}${own(k) ? (scene ? " (changed for this scene)" : " (its settings changed for this template)") : ""}${b && !b.builtin ? " (a block of yours)" : ""}">
       <span class="tpe-ic">${KIND_ICON[k]}</span><span class="tpe-txt"><b>${esc(kindName(k))}</b></span></button>`; };
   const castOwn = scene ? !sameJson(st.cast, t.cast) : !!st.cast, lyOwn = scene ? !!Object.keys(ed.layers?.all() || {}).length : castLaid(st.cast), sfxOwn = scene ? !sameJson(st.sfx || [], t.sfx || []) : !!(st.sfx || []).length;
   const blocksOf = TPL().blocks.filter((x) => x.kind === k0);
@@ -77,13 +79,13 @@ function tplEditorGrid(ed) {
   const stageTab = STAGE_TABS.find(([k]) => k === ui.stab), stageOwn = { cast: castOwn, layers: lyOwn };
   return `<div class="tpe-wrap"><div class="tpe-grid">
       <aside class="tpe-parts card"><div class="re-pane-h" data-tip="${scene ? "This scene's template, part by part: change any of it for this scene only (the template stays as it is). A part with a dot is changed here." : "A template is one block for each part of a scene. Click a part to choose its block and change its settings on the right, for this template only (the block itself stays as it is). A part with a dot is changed for this template."}">Blocks</div>
-        ${TPL_SLOTS.filter((k) => k !== "character" && k !== "things").map(part).join("")}</aside>
+        ${TPL_SLOTS.filter((k) => k !== "character" && k !== "things").map(part).join("")}${tpeStylePart(st, vstOn, scene)}</aside>
       <section class="tpe-stage">${lyOn ? `<div class="tp-pv tp-big tpe-ly on"><div class="tp-stage ly-stage" tabindex="0" aria-label="The scene: drag a character or thing to move it"></div></div>
         <div class="row" style="gap:6px;justify-content:center;margin-top:8px"><button type="button" class="ghost small ly-play" data-tip="Play it with these layers">▶ Play</button><span class="muted" style="font-size:var(--size-small)">held when all are in, before anyone leaves${scene ? "" : " · sample pictures"}</span></div>` : `${previewBox("tp-big")}<div class="row" style="gap:6px;justify-content:center;margin-top:8px" role="group" aria-label="What plays">
           <button type="button" class="tog small tpe-solo" aria-pressed="${!ui.solo}" data-solo="">The whole ${scene ? "scene" : "template"}</button><button type="button" class="tog small tpe-solo" aria-pressed="${!!ui.solo}" data-solo="1" >${KIND_ICON[k0]} ${esc(kindName(k0))} only</button></div>
         <div class="re-stage-note">▶ plays it ${scene ? "with this scene's pictures and words" : "with sample pictures; scenes use their own characters and place"}${(st.sfx || []).length ? ", and its sounds" : ""}.</div>`}</section>
       ${sided ? `<div class="tpe-sided"><aside class="tpe-parts card tpe-iside" role="tablist" aria-orientation="vertical" aria-label="${esc(kindName(k0))}"><div class="re-pane-h">${esc(kindName(k0))}</div>${itabs.map(([k, l, icon, tip, own1]) => `<button type="button" class="tpe-part ${k === itab ? "on" : ""} ${own1 ? "own" : ""}" role="tab" aria-selected="${k === itab}" data-itab="${k}" data-tip="${esc(tip)}"><span class="tpe-ic">${icon}</span><span class="tpe-txt"><b>${l}</b></span></button>`).join("")}</aside>` : ""}
-      <aside class="tpe-insp card">
+      ${vstOn ? tpeStyleInsp() : `<aside class="tpe-insp card">
         <div class="re-pane-h tpe-insp-h">${sided ? insideHead(itabs.find(([k]) => k === itab)) : `${KIND_ICON[k0]} ${esc(kindName(k0))}`}</div>
         <div class="tpe-pane" data-tpe="part">
           ${sided ? "" : tabBar(itabs.map(([k, l]) => [k, l]), itab, { attr: "itab", cls: "imp-tabs tpe-itabs", label: kindName(k0) })}
@@ -106,7 +108,7 @@ function tplEditorGrid(ed) {
           ${k0 === "background" ? `<div class="tpe-ip" data-ip="elements" ${itab === "elements" ? "" : "hidden"}>${elementsPanel(ed)}</div>` : ""}
           ${k0 === "sound" ? `<div class="tpe-ip" data-ip="sfx" ${itab === "sfx" ? "" : "hidden"}><div class="muted" style="font-size:var(--size-small);margin:6px 0">Sound effects pinned to moments: when someone comes in, goes out, moves, or on a word.</div>${sfxPanel(ed, needs)}</div>` : ""}
           <div class="tpe-ip" data-ip="instr" ${itab === "instr" ? "" : "hidden"}><div class="muted" style="font-size:var(--size-small);margin:6px 0">What a renderer (or an AI model) follows for this part, with ${where}'s values.</div><pre class="tp-instr tpe-instr-part"></pre></div></div>
-      </aside>${sided ? "</div>" : ""}
+      </aside>`}${sided && !vstOn ? "</div>" : ""}
     </div>
     <section class="tpe-staging">
       <aside class="tpe-parts card stage-side" role="tablist" aria-orientation="vertical" aria-label="Staging"><div class="re-pane-h">Staging</div>
@@ -135,7 +137,7 @@ function wireTplEditor(root, ed) {
   const { st, ro, ui } = ed, scene = ed.mode === "scene", t = ed.base, needs = tplNeeds(st), lyOn = ui.stab === "layers";
   // (2026-12-20, owner: play broke "especially after adding explainer blocks") a scene's preview carries what add-ons draw in it
   // (its explainer blocks), and waits for what they read first (a map's outlines), as the scene's own video does
-  const settingsNow = () => ({ ...st.settings, ...(st.cast ? { cast: st.cast } : {}), ...((st.elements || []).length ? { elements: st.elements } : {}), bg_motion: st.bg_motion || [], ...(scene && ed.addOns ? ed.addOns() : {}) });
+  const settingsNow = () => ({ ...st.settings, ...(st.cast ? { cast: st.cast } : {}), ...((st.elements || []).length ? { elements: st.elements } : {}), bg_motion: st.bg_motion || [], ...(scene && ed.addOns ? ed.addOns() : {}), ...tpeStyleSettings(ed) });
   const pv = lyOn ? { refresh() {}, stop() {} } : wirePreviewBox($(".tp-big", root), () => {
     const c0 = ed.content(), dur = ed.duration?.() || PREVIEW_SECS;
     if (ui.solo && TPL_SLOTS.includes(ui.slot) && blockOf(st.slots[ui.slot])) return [partOnly(st.slots, ui.slot), { [ui.slot]: st.settings[ui.slot] || {}, ...(ui.slot === "layout" ? {} : { layout: st.settings.layout || {} }) }, c0, dur];
@@ -161,6 +163,7 @@ function wireTplEditor(root, ed) {
   }
   if (ui.slot === "sound") wireSfx(root, ed, needs, changed);   // its SFX tab (2026-12-02)
   if (ui.slot === "background") { wireElements(root, ed, changed); wireBgMotionPanel(root, ed, changed); }
+  if (ui.slot === TPE_STYLE) wireTpeStyle(root, ed, changed);   // (2026-12-27) its Video style tab
   play();
   if (ro) return { play };
   $(".tpe-edit-blk", root)?.addEventListener("click", () => blockDialog(blockOf(st.slots[ui.slot]), true));

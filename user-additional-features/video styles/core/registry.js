@@ -44,11 +44,11 @@ function vstSettings(style, saved) {
   }
   return out;
 }
-// Which style a scene has, and its saved settings: the scene's own, else its video's, else its project's ("" or
+// Which style a scene has, and its saved settings: the scene's own, else its template's, else its video's, else its project's ("" or
 // nothing = the level above; "none" = no style, whatever the level above says). Settings come with the level that
 // picked the style. null: no style.
-function vstPicked(project, video, scene) {
-  for (const x of [scene, video, project]) {
+function vstPicked(project, video, scene, template = null) {
+  for (const x of [scene, template, video, project]) {
     const id = x?.video_style;
     if (id === "none") return null;
     if (typeof id === "string" && id) return { id, settings: x.video_style_settings && typeof x.video_style_settings === "object" ? x.video_style_settings : {} };

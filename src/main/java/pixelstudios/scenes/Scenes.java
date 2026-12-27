@@ -70,13 +70,13 @@ public final class Scenes {
         return s.length() > max ? k + " is at most " + max + " characters" : null;
     }
 
-    /** (2026-12-27) A video style: "" (the level above's), "none" (no style, even if the level above has one) or a style's
+    /** (2026-12-27) A video style (a project's, video's, scene's or template's): "" (the level above's), "none" (no style, even if the level above has one) or a style's
      *  id. Any id is kept, so a style that isn't installed (or comes later) keeps its place; the add-on draws it. */
-    static String styleError(Object v) {
+    public static String styleError(Object v) {
         return v instanceof String s && (s.isEmpty() || s.matches("[a-z0-9][a-z0-9-]{0,59}")) ? null : "video_style must be none or a video style's id (small letters, digits and -)";
     }
     /** (2026-12-27) A video style's own settings: {name: text, number or true/false}, at most 40. */
-    static String styleSettingsError(Object v) {
+    public static String styleSettingsError(Object v) {
         if (!(v instanceof Map<?, ?> m)) return "video_style_settings must be an object: {setting: value}";
         if (m.size() > 40) return "video_style_settings has at most 40 settings";
         for (Map.Entry<?, ?> e : m.entrySet()) {
