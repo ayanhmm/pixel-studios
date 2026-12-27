@@ -18,6 +18,7 @@ The chats and their one worker: the owner's message, the model, the tools it cal
 - `AutopilotDebug`: (2026-12-21) a chat's or a workflow run's digest for the debugging tools: failed tool steps, tools that kept failing, the longest quiet gaps, what it waits on, its last lines and a one-line verdict. Read-only.
 - `AutopilotWorkflowRunner`: (2026-12-19) a workflow's run: which steps start next (side by side up to the setting), conditions, send-backs and their limits, gates, Stop and the owner's OK. A run file is described at its top.
 - `AutopilotWorkflowSteps`: (2026-12-19) a step's own chat: its instruction, inputs and output fields in its first message, only its tools, `finish_step` checked against its output, one nudge.
+- `AutopilotFreshReader`: (2026-12-27) a step with fresh eyes: its short instructions instead of the studio's, `next_line` (one line an answer, after it said what it expects), and its reading put with its output.
 
 ## Depends on
 

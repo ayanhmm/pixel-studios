@@ -50,6 +50,8 @@ final class AutopilotChatContext extends AutopilotContext {
 
     @Override public AutopilotTools.Out finishStep(Map<String, Object> a) { return AutopilotWorkflowSteps.finish(c, a); }
 
+    @Override public AutopilotTools.Out nextLine(Map<String, Object> a) { return AutopilotFreshReader.next(c, a); }
+
     @Override public void picture(String url, String caption) { synchronized (AutopilotData.LOCK) { log(c, "picture", caption, "url", url); save(c); } }
 
     @Override public AutopilotTools.Out writeDocument(Map<String, Object> a) throws IOException { return AutopilotWriteDocument.write(this, a); }

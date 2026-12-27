@@ -55,9 +55,8 @@ public final class AutopilotGuideTools implements AddOns.Server, AutopilotTools.
         Path dir = AddOns.agentDocs();
         List<Object> files = new ArrayList<>();
         if (dir != null) try (var ds = Files.newDirectoryStream(dir, "*.md")) { for (Path f : ds) files.add(f.getFileName() + " (" + Files.size(f) / 1000 + " kB)"); }
-        Map<String, Object> g = Util.map(AutopilotTools.api("GET", null, "guides").body());
         List<Object> own = new ArrayList<>();
-        for (Map<String, Object> x : Util.maps(g.get(Keys.GUIDES))) own.add(Util.clean(Util.obj(Keys.ID, Util.str(x, Keys.ID), Keys.TITLE, Util.str(x, Keys.TITLE), Keys.WHEN, Util.str(x, Keys.WHEN))));
+        for (Map<String, Object> x : AutopilotResources.guides()) own.add(Util.clean(Util.obj(Keys.ID, Util.str(x, Keys.ID), Keys.TITLE, Util.str(x, Keys.TITLE), Keys.WHEN, Util.str(x, Keys.WHEN))));
         return AutopilotTools.Out.ok(AutopilotTools.part(AutopilotTools.json(Util.obj(AutopilotKeys.AGENT_GUIDE_FILES, files, AutopilotKeys.START_WITH, "main.md", AutopilotKeys.OWNERS_GUIDES, own)), Map.of()));
     }
 }

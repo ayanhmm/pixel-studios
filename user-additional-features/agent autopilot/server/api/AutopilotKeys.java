@@ -70,4 +70,7 @@ public final class AutopilotKeys {
     public static final String WHEN_TAKEN = "taken", RESULT = "result", GATE_NODE = "gate_node";
     // (2026-12-20) a step's step-wise prompts: done in order after its instruction (workflow panel → Prompts)
     public static final String PROMPTS = "prompts";
+    // (2026-12-27) a step with fresh eyes, and one that reads an input line by line (AutopilotFreshReader)
+    public static final String FRESH = "fresh", ONE_BY_ONE = "one_by_one", EXPECT = "expect", SWIPE = "swipe", WHY = "why", LINE = "line";
+    public static final String WF_LINES = "wf_lines", WF_READ = "wf_read", WF_READ_AT = "wf_read_at", WF_READ_ALL = "wf_read_all";
 }

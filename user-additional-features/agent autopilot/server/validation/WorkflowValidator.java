@@ -132,6 +132,11 @@ public final class WorkflowValidator {
         // (the owner's default) a step that may build or delete waits for the owner's OK, unless it was turned off on purpose
         boolean risky = groups.contains("building") || groups.contains("deleting");
         c.put(AutopilotKeys.PAUSE_BEFORE, n.get(AutopilotKeys.PAUSE_BEFORE) instanceof Boolean p ? p : risky);
+        // (2026-12-27) fresh eyes, and one input read line by line; left out when not set, so older files stay as they were
+        if (Util.truthy(n, AutopilotKeys.FRESH)) c.put(AutopilotKeys.FRESH, true);
+        String oneByOne = Util.str(n, AutopilotKeys.ONE_BY_ONE).strip();
+        if (!oneByOne.isEmpty() && !oneByOne.matches("[a-z][a-z0-9_]{0,39}")) throw new IllegalArgumentException("Node " + id + ": one_by_one is the name of one of the step's input fields.");
+        if (!oneByOne.isEmpty()) c.put(AutopilotKeys.ONE_BY_ONE, oneByOne);
         long steps = (long) Util.num(n, AutopilotKeys.MAX_STEPS);
         if (steps != 0 && (steps < 1 || steps > 200)) throw new IllegalArgumentException("Node " + id + ": its step limit is 1–200.");
         if (steps > 0) c.put(AutopilotKeys.MAX_STEPS, steps);

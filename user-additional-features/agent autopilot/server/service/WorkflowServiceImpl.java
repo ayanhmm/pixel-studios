@@ -9,6 +9,7 @@ import pixelstudios.addons.autopilot.dao.AutopilotData;
 import pixelstudios.addons.autopilot.dao.WorkflowDao;
 import pixelstudios.addons.autopilot.llm.AutopilotRouter;
 import pixelstudios.addons.autopilot.tools.AutopilotToolOffering;
+import pixelstudios.addons.autopilot.tools.AutopilotResources;
 import pixelstudios.addons.autopilot.tools.AutopilotTools;
 import pixelstudios.addons.autopilot.validation.WorkflowAlerts;
 import pixelstudios.addons.autopilot.validation.WorkflowValidator;
@@ -38,7 +39,7 @@ public final class WorkflowServiceImpl implements WorkflowService {
     /** What a workflow's names are checked against. Reads the guides through the studio's route: call it outside the lock. */
     static WorkflowAlerts.Env env() {
         Set<String> guides = new LinkedHashSet<>();
-        try { for (Map<String, Object> g : Util.maps(Util.map(AutopilotTools.api("GET", null, "guides").body()).get(Keys.GUIDES))) guides.add(Util.str(g, Keys.ID)); }
+        try { for (Map<String, Object> g : AutopilotResources.guides()) guides.add(Util.str(g, Keys.ID)); }
         catch (IOException | RuntimeException e) { /* no guides known: any named one is flagged */ }
         Set<String> models = new LinkedHashSet<>();
         for (AutopilotRouter.Pick p : AutopilotRouter.allPicks()) models.add(p.pm());

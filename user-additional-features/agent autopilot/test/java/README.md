@@ -24,6 +24,7 @@ The tests of this add-on. Most run against a test studio, with `FakeLlm` standin
 - `AutopilotMeaning`: part of `autopilot`: search_catalog by meaning when the semantic search add-on has an embedder (skipped without it).
 - `AutopilotWorkflowTests`: group `autopilot_workflows` (2026-12-19): Workflows off by default, the starter and its copy, alerts, a run with a send-back, a refused output and a tool outside the step's groups, the owner's OK, the combined chat and history, a gate, Stop, delete.
 - `AutopilotMcpTests`: group `autopilot_mcp` (2026-12-24): the MCP server off by default, turned on, real MCP calls (initialize, tools/list, a read tool, save_draft, a tool not offered, a batch, ending a session), refused Host, Origin and other requests, Ask me and Never tools left out, pausing, fewer groups, the stdio bridge, the call log without arguments, turned off.
+- `AutopilotFreshReaderChecks`: part of `autopilot_workflows` (2026-12-27): a reader's chat holds no brief and no line it hasn't reached, a guess is asked before each line, its reading goes back to the writer, the second reader knows of no first; both story starters.
 - `AutopilotDebugChecks`: part of `autopilot_workflows` (2026-12-21): a run's and a step chat's digests (by id and by name), a failed run's verdict, 404 and 400, every starter without alerts, raising an issue (kept, not sent while the form is the placeholder).
 
 ## Depends on

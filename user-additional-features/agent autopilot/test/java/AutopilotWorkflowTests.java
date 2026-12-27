@@ -42,6 +42,7 @@ final class AutopilotWorkflowTests {
         try {
             starter();
             prompts();
+            AutopilotFreshReaderChecks.freshReader();   // (2026-12-27)
             String id = ok(W, obj("name", "Check flow", "tags", arr("test"), "inputs", arr(obj("name", "topic", "type", "text", "required", true)))).get("workflow").str("id");
             JsonValue saved = ok(W + "/" + id, obj("nodes", nodes(), "links", arr(link("n1", "n2"), link("n2", "n3"), link("n3", "n4"), link("n4", "n2").with("when", "no", "back", true, "max", 1))));
             check(saved.get("alerts").any(a -> a.str("level").equals("must") && a.str("text").contains("no yes link")), saved.get("alerts"));
@@ -114,7 +115,7 @@ final class AutopilotWorkflowTests {
         check(Support.status("POST", W + "/wf-make-a-video", obj("name", "Mine")) == 409, "a starter can't be changed");
         check(Support.status("DELETE", W + "/wf-make-a-video", null) == 409, "or deleted");
         JsonValue copy = ok(W, obj("from", "wf-make-a-video")).get("workflow");
-        check(copy.str("name").equals("Make a video (copy)") && !copy.truthy("built_in") && copy.get("nodes").size() == 9 && !copy.str("id").equals("wf-make-a-video"), copy);
+        check(copy.str("name").equals("Make a video (copy)") && !copy.truthy("built_in") && copy.get("nodes").size() == 12 && !copy.str("id").equals("wf-make-a-video"), copy);
         Api.delete(W + "/" + copy.str("id"));
         check(Support.status("GET", W + "/wf-nothere", null) == 404);
     }
@@ -122,7 +123,7 @@ final class AutopilotWorkflowTests {
     private static JsonValue run(String rid) { return Api.get(W + "/runs/" + rid); }
 
     /** The run once nothing in it is at work. */
-    private static JsonValue rest(String rid) {
+    static JsonValue rest(String rid) {
         return Api.waitFor(() -> {
             JsonValue r = run(rid);
             return !r.get("run").str("state").equals("running") && r.get("chats").values().stream().noneMatch(c -> c.truthy("running")) ? r : null;

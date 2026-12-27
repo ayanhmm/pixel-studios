@@ -58,6 +58,8 @@ final class AutopilotPrompt {
      * loading changes nothing here), and the summary (it changes only when the chat is shortened, which changes the history too).
      */
     static String system(Map<String, Object> c) {
+        // (2026-12-27) a step with fresh eyes: only its own task, output and guides
+        if (AutopilotFreshReader.fresh(c)) return AutopilotFreshReader.INTRO + AutopilotWorkflowSteps.system(c) + "\nToday is " + java.time.LocalDate.now() + ".\n";
         StringBuilder s = new StringBuilder(INTRO);
         try {
             Path ui = Instructions.textPath();

@@ -56,6 +56,10 @@ public final class AutopilotToolOffering {
             + "It is checked; if it's refused, fix what the answer says and call it again. Once it's accepted, end with one short line.",
             schema("output", "object", "The step's output: {field: value} as the instructions list", true, "summary", "string", "One line: what this step did", false));
 
+    /** (2026-12-27) How a workflow's step reads one of its inputs line by line (one_by_one; only such a step is offered it). */
+    public static final Tool NEXT_LINE = new Tool("next_line", "steps", "Read the next line. You see one line at a time, as a viewer does. The first call takes nothing; every later one says first what you made of the line you just read. One call an answer.",
+            schema("swipe", "boolean", "Would you swipe away at the line you just read?", false, "expect", "string", "Exactly what you think comes next, your best guess, before you see it", false, "why", "string", "Why you'd swipe or stay, in a few words", false));
+
     /** (2026-12-19, 2026-12-21) Tools that ask the owner first even when their group is allowed, until the owner sets them themselves. */
     static final Set<String> ASK_FIRST = Set.of("run_workflow", "raise_issue");   // (2026-12-21) raising an issue sends words out of the studio
 
@@ -111,11 +115,11 @@ public final class AutopilotToolOffering {
     /** "the Film editor add-on" when a group can't work because the add-on it works through is missing, else "". */
     public static String needs(String group) { return AutopilotAddOnNeeds.missingFor(group); }
 
-    public static Tool tool(String name) { if (FINISH.name().equals(name)) return FINISH; for (Tool t : tools()) if (t.name().equals(name)) return t; return null; }
+    public static Tool tool(String name) { if (FINISH.name().equals(name)) return FINISH; if (NEXT_LINE.name().equals(name)) return NEXT_LINE; for (Tool t : tools()) if (t.name().equals(name)) return t; return null; }
 
     /** allowed | ask | never for a tool: its own setting, else its group's. The pause switch makes every tool wait. */
     public static String mode(Map<String, Object> settings, Tool t) {
-        if (t == LOAD || t == FINISH) return "allowed";
+        if (t == LOAD || t == FINISH || t == NEXT_LINE) return "allowed";
         Map<String, Object> perm = Util.map(settings.get(AutopilotKeys.PERMISSIONS));
         String own = Util.str(perm, "tool:" + t.name());
         String m = List.of("allowed", "ask", "never").contains(own) ? own : Util.str(perm, t.group());
@@ -162,10 +166,11 @@ public final class AutopilotToolOffering {
     }
 
     /** Whether a step given these groups may use this tool (null: any chat that isn't a step). */
-    public static boolean stepMay(List<Object> groups, Tool t) { return groups == null || t == FINISH || (t != LOAD && groups.contains(t.group())); }
+    public static boolean stepMay(List<Object> groups, Tool t) { return groups == null || t == FINISH || t == NEXT_LINE || (t != LOAD && groups.contains(t.group())); }
 
     /** A one-line description of a call for the chat ("Imported a draft into video r-1a2b3c"). */
     public static String summary(String name, Map<String, Object> a) {
+        if (name.equals(NEXT_LINE.name())) return Util.str(a, AutopilotKeys.EXPECT).isBlank() ? "Read the first line" : (Util.truthy(a, AutopilotKeys.SWIPE) ? "Would swipe here" : "Stays") + "; expects: " + Util.cut(Util.str(a, AutopilotKeys.EXPECT), 200);
         Part p = partOf(name);
         String s = p == null ? null : p.summary(name, a);
         return s == null ? name : s;

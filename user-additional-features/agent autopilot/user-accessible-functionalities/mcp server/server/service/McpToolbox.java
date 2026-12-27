@@ -39,6 +39,7 @@ public final class McpToolbox {
     static final Map<String, String> HELD_BACK = Map.of(
             "load_tools", "every tool the owner allows is offered from the start",
             "finish_step", "only a workflow's step hands over output",
+            "next_line", "only a workflow's step reads line by line",
             "ask_guides", "it asks one of Auto-pilot's models; read the guide with read_guide instead",
             "write_video_document", "it has Auto-pilot's writing model write the document; write it yourself and keep it with save_draft",
             "review_video", "it has one of Auto-pilot's models watch the video; read check_built_video or build_status instead",

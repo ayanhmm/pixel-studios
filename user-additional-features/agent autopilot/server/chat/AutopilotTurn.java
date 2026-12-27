@@ -54,7 +54,7 @@ final class AutopilotTurn {
             c.put(AutopilotKeys.TURN_STEPS, (long) Util.num(c, AutopilotKeys.TURN_STEPS) + 1);
             synchronized (AutopilotData.LOCK) { AutopilotWorkflowSteps.fewLeft(c, most); }
             List<Object> stepGroups = AutopilotWorkflowSteps.groups(c);   // (2026-12-19) a workflow's step: only its own tools
-            List<Map<String, Object>> tools = stepGroups != null ? AutopilotToolOffering.offeredStep(s, stepGroups) : AutopilotToolOffering.offered(s, Util.list(c.get(AutopilotKeys.TOOL_GROUPS)));
+            List<Map<String, Object>> tools = stepGroups != null ? AutopilotFreshReader.tools(c, AutopilotToolOffering.offeredStep(s, stepGroups)) : AutopilotToolOffering.offered(s, Util.list(c.get(AutopilotKeys.TOOL_GROUPS)));
             AutopilotLlm.Answer a;
             try {
                 synchronized (AutopilotData.LOCK) { slim(c); }

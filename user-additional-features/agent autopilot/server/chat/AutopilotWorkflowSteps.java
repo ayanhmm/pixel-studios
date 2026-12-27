@@ -46,6 +46,8 @@ final class AutopilotWorkflowSteps {
     /** finish_step: the output is checked against the step's output schema; once accepted it is what the next steps get. */
     static AutopilotTools.Out finish(Map<String, Object> c, Map<String, Object> a) {
         if (groups(c) == null) return AutopilotTools.Out.err("finish_step is only for a workflow's step, and this chat isn't one.");
+        String unread = AutopilotFreshReader.unread(c);
+        if (unread != null) return AutopilotTools.Out.err(unread);
         Object o = a.get(Keys.OUTPUT);
         if (o instanceof String t && t.strip().startsWith("{")) try { o = Json.parse(t.strip()); } catch (RuntimeException e) { /* refused below */ }
         if (!(o instanceof Map<?, ?>)) return AutopilotTools.Out.err("output must be an object: {field: value} with the fields your instructions list.");
@@ -54,6 +56,7 @@ final class AutopilotWorkflowSteps {
         List<String> bad = WorkflowOutputs.problems(schema, out);
         if (!bad.isEmpty()) return AutopilotTools.Out.err("Not accepted: " + String.join("; ", bad) + ". Fix it and call finish_step again.");
         Map<String, Object> kept = schema.isEmpty() ? new LinkedHashMap<>() : WorkflowOutputs.keep(schema, out);
+        AutopilotFreshReader.keep(c, kept);
         synchronized (AutopilotData.LOCK) {
             c.put(AutopilotKeys.WF_OUTPUT, kept);
             log(c, "note", "Handed over this step's output" + (Util.str(a, Keys.SUMMARY).isBlank() ? "" : ": " + Util.cut(Util.str(a, Keys.SUMMARY), 300)), Keys.DETAIL, Util.cut(Json.write(kept), 1500));
@@ -155,7 +158,10 @@ final class AutopilotWorkflowSteps {
         // (2026-12-20) the step-wise prompts have room of their own: a long instruction no longer cuts every prompt off
         String instruction = (Util.cut(Util.str(n, AutopilotKeys.INSTRUCTION).strip(), 6000) + Util.cut(promptsText(Util.list(n.get(AutopilotKeys.PROMPTS))), 4000)).strip();
         Map<String, Object> state = Util.map(states.get(node));
-        long tries = (long) Util.num(state, AutopilotKeys.TRIES);
+        boolean fresh = Util.truthy(n, AutopilotKeys.FRESH);   // (2026-12-27) a new reader each time: not told there was an earlier try
+        String oneByOne = Util.str(n, AutopilotKeys.ONE_BY_ONE);
+        List<Object> lines = null;
+        long tries = fresh ? 1 : (long) Util.num(state, AutopilotKeys.TRIES);
         // (2026-12-20, found in a real run: each sent-back Write made a new video, and the review kept reading the first) a step
         // that was sent back sees what its last try handed over, so it changes that same work instead of making another copy
         Map<String, Object> before = Util.map(state.get(Keys.OUTPUT));
@@ -172,11 +178,12 @@ final class AutopilotWorkflowSteps {
             Map<String, Object> output = Util.map(src.get(Keys.OUTPUT));
             Object v = field.equals("*") ? (output.isEmpty() ? null : output) : output.get(field);
             String label = g.name(from) + "." + field;
-            if (v != null) in.append("- ").append(label).append(": ").append(Util.cut(Json.write(v), each)).append("\n");
+            if (v != null && !oneByOne.isEmpty() && field.equals(oneByOne)) { lines = AutopilotFreshReader.lines(v); in.append("- ").append(field).append(": read it line by line with next_line (the first call takes nothing)\n"); }
+            else if (v != null) in.append("- ").append(label).append(": ").append(Util.cut(Json.write(v), each)).append("\n");
             else if (!Util.truthy(i, AutopilotKeys.OPTIONAL)) in.append("- ").append(label).append(": (nothing: ").append(Util.str(src, Keys.STATE).equals("skipped") ? "that step was skipped" : "it gave no value").append(")\n");
         }
         Map<String, Object> st = Util.obj(Keys.NAME, g.name(node), AutopilotKeys.WORKFLOW, Util.str(wf, Keys.NAME), AutopilotKeys.INSTRUCTION, Util.str(n, AutopilotKeys.INSTRUCTION),
-                Keys.OUTPUT, Util.list(n.get(Keys.OUTPUT)), Keys.GUIDES, Util.list(n.get(Keys.GUIDES)), AutopilotKeys.MAX_STEPS, (long) Util.num(n, AutopilotKeys.MAX_STEPS));
+                Keys.OUTPUT, Util.list(n.get(Keys.OUTPUT)), Keys.GUIDES, Util.list(n.get(Keys.GUIDES)), AutopilotKeys.MAX_STEPS, (long) Util.num(n, AutopilotKeys.MAX_STEPS), AutopilotKeys.FRESH, fresh);
         String text = "Workflow “" + Util.str(wf, Keys.NAME) + "”, step “" + g.name(node) + "”" + (tries > 1 ? " (try " + tries + ": it was sent back)" : "") + ".\n\nYour task:\n" + instruction
                 + (in.length() == 0 ? "" : "\n\nInputs from earlier steps:\n" + in)
                 + why + last
@@ -188,6 +195,7 @@ final class AutopilotWorkflowSteps {
         more.put(AutopilotKeys.WF_GROUPS, new ArrayList<>(Util.list(n.get(AutopilotKeys.GROUPS))));
         more.put(AutopilotKeys.WF_MODELS, new ArrayList<>(Util.list(n.get(Keys.MODELS))));
         more.put(AutopilotKeys.WF_STEP, st);
+        if (lines != null) more.put(AutopilotKeys.WF_LINES, lines);
         AutopilotChat.start();
         Map<String, Object> c = AutopilotOwnerActions.create(text, Util.cut(Util.str(wf, Keys.NAME) + " · " + g.name(node), 60), more);
         return Util.str(c, Keys.ID);

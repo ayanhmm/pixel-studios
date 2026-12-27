@@ -70,6 +70,9 @@ public abstract class AutopilotContext {
     /** (2026-12-19) A workflow's step hands over its output; any other chat has no step to finish. */
     public AutopilotTools.Out finishStep(Map<String, Object> a) { return AutopilotTools.Out.err("finish_step is only for a workflow's step, and this chat isn't one."); }
 
+    /** (2026-12-27) The next line for a workflow's step that reads line by line; any other chat has none. */
+    public AutopilotTools.Out nextLine(Map<String, Object> a) { return AutopilotTools.Out.err("next_line is only for a workflow's step that reads line by line, and this chat isn't one."); }
+
     /** (2026-12-17) Undo what one owner message led to (this one, or the one before); where there is no chat, nothing to undo. */
     public AutopilotTools.Out undoTurn(boolean previous) throws IOException { return AutopilotTools.Out.err("There is nothing to undo here."); }
 }

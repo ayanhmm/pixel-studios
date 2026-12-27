@@ -13,6 +13,7 @@ What a tool is, which tools a chat is offered, and what the tool groups share. E
 - `AutopilotRouteTools`: tools that are one studio route.
 - `AutopilotCardIds`: card ids for lookups (search_catalog, open_video, open_project) and for change_scene, which turns a name or Catalog picture in a scene's images into the video's card id.
 - `AutopilotResources`: guides and studio resources as text for a model.
+- `AutopilotResources.guides()`: (2026-12-27) the owner's guides, then those in `resources/guides/` the owner has none of.
 - `AutopilotSteps`: (2026-12-17) building a video step by step: the stages (setup, audio, scenes, check; their rules in `agents/steps/`), and what a video has so far after each step (cards, voices, credit, scenes, warnings, the story so far). Served at `GET /api/docs/agents/steps…` and by step_guide.
 - `AutopilotStudioSearch`: the studio's one search (`GET /search`) as short lines for a model: search_studio and the writing model's need_search (2026-12-16).
 - `AutopilotWarnings`: the video's warnings (from the studio's `GET /api/reels/<id>/warnings`) as short lines after a tool saves or edits a video: only the scenes that changed and the whole video's, MUST FIX for what is left out.

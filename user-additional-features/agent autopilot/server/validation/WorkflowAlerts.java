@@ -62,7 +62,12 @@ public final class WorkflowAlerts {
         if (Util.str(n, AutopilotKeys.INSTRUCTION).isBlank() && Util.list(n.get(AutopilotKeys.PROMPTS)).isEmpty())
             add(out, "must", id, "“" + nm + "” has no instruction: say what this step must do (or add its prompts).");
         List<Object> groups = Util.list(n.get(AutopilotKeys.GROUPS));
-        if (groups.isEmpty()) add(out, "must", id, "“" + nm + "” has no tools: pick the tool groups it may use (Reading the studio at least).");
+        boolean fresh = Util.truthy(n, AutopilotKeys.FRESH);
+        if (groups.isEmpty() && !fresh) add(out, "must", id, "“" + nm + "” has no tools: pick the tool groups it may use (Reading the studio at least).");
+        if (fresh && !groups.isEmpty()) add(out, "should", id, "“" + nm + "” reads with fresh eyes but has tools: it could look up what it shouldn't know. Untick its tool groups.");
+        String oneByOne = Util.str(n, AutopilotKeys.ONE_BY_ONE);
+        if (!oneByOne.isEmpty() && Util.maps(n.get(AutopilotKeys.INPUTS)).stream().noneMatch(i -> Util.str(i, AutopilotKeys.FIELD).equals(oneByOne)))
+            add(out, "must", id, "“" + nm + "” reads " + oneByOne + " line by line, but that isn't one of its inputs: add it as an input, or choose another.");
         for (Object o : groups) {
             String gr = String.valueOf(o);
             if (!env.groups().contains(gr)) add(out, "should", id, "“" + nm + "” uses the tool group " + gr + ", which isn't installed in this studio (contact the app administrator).");
