@@ -5,12 +5,23 @@
 
 .sf-wrap { display: grid; grid-template-columns: 236px minmax(0, 1fr); gap: 18px; align-items: start; margin-top: 12px; }
 .sf-side { position: sticky; top: 12px; display: flex; flex-direction: column; gap: 2px; padding: 8px; max-height: calc(100vh - 90px); overflow: auto; border: 1px solid var(--line); border-radius: var(--round-card); }
-.sf-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px 8px; text-align: left; font-size: var(--size-note); font-weight: 500; color: var(--text); background: transparent; border: 1px solid transparent; border-radius: var(--round-box); }
+.sf-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px 8px; text-align: left; font-size: var(--size-note); font-weight: 500; color: var(--text); background: transparent; border: 1px solid transparent; border-radius: var(--round-box); text-decoration: none; }
 .sf-item:hover { background: var(--panel2); filter: none; }
 .sf-item.on { background: var(--panel2); border-color: var(--accent); font-weight: 600; }
 .sf-item.none:not(.on) { color: var(--muted); }
 .sf-item.drop-on { outline: 2px dashed var(--accent); outline-offset: -2px; }
+/* a folder inside another (--deep), and the arrow at the right end of one that has folders inside */
+.sf-nest { position: relative; padding-left: calc(var(--deep) * 14px); }
+.sf-nest:has(> .sf-fold) > .sf-item { padding-right: 34px; }
+.sf-fold { position: absolute; right: 4px; top: 50%; translate: 0 -50%; display: grid; place-items: center; width: 28px; height: 28px; padding: 0; background: none; border: 0; border-radius: var(--round-control); }
+.sf-fold:hover { background: var(--panel2); filter: none; }
+.sf-fold .chev { width: 8px !important; height: 8px; margin: 0 !important; border-color: var(--muted); }
+.sf-fold[aria-expanded="true"] .chev { transform: rotate(45deg); }
+.sf-add { color: var(--muted); }   /* the last button: ＋ New topic */
+.sf-add .sf-pic { --tone: var(--muted); background: transparent; border: 1px dashed var(--line); }
+.sf-add:hover { color: var(--text); }
 .sf-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sf-item, .sf-nest, .sf-line { flex: none; }   /* a long column scrolls, nothing in it is squeezed */
 .sf-line { height: 1px; margin: 4px 6px; background: var(--line); }
 
 .sf-main { min-width: 0; }
@@ -47,6 +58,7 @@
 @media (max-width: 900px) {
   .sf-wrap { grid-template-columns: minmax(0, 1fr); }
   .sf-side { position: static; flex-direction: row; max-height: none; overflow-x: auto; }
-  .sf-item { flex: none; width: auto; }
+  .sf-item, .sf-nest { flex: none; width: auto; }
+  .sf-nest { padding-left: 0; }
   .sf-line { display: none; }
 }

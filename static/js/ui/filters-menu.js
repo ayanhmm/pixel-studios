@@ -129,7 +129,7 @@ const crSearchRow = (main) => [...main.querySelectorAll(".f-q")].find((e) => !e.
 function createButtons() {
   const main = $("#main"); if (!main) return;
   const isAdd = (b) => (/^\s*[＋+]/.test(b.textContent) || b.classList.contains("cr-btn")) && !b.closest("nav, .re-tabs, [role=tablist], dialog, .fx-menu, .sx-menu, .ct-menu, .home-actions");
-  const isFolder = (b) => (/^new folder$/i.test((b.getAttribute("aria-label") || b.getAttribute("data-tip") || b.textContent || "").replace(/^[^\p{L}]+/u, "").trim()) || b.matches(".lib-folder, .nf-btn, #wm-newfolder")) && !b.closest("dialog, .fx-menu, .sx-menu, nav");
+  const isFolder = (b) => (/^new folder$/i.test((b.getAttribute("aria-label") || b.getAttribute("data-tip") || b.textContent || "").replace(/^[^\p{L}]+/u, "").trim()) || b.matches(".nf-btn")) && !b.closest("dialog, .fx-menu, .sx-menu, nav");
   const rows = new Set();
   main.querySelectorAll(".tb-toolbar, .tp-search, .list-bar, .proj-head .row, :scope > .card:first-child > .row.between, :scope > .card:first-child > .row.between > .row, :scope > .card:first-child > .row.between > span.row, :scope > .tb-head .row").forEach((r) => rows.add(r));
   const search = crSearchRow(main);

@@ -100,16 +100,14 @@ function renderCardLibrary(L) {
   const folders = order.filter((g) => L.showEmptyBuiltin || yours(g) || all.some((x) => groupOf(x) === g)).map((g) => ({ id: g, name: g, pic: folderPic(...L.look(g)), hint: L.hint(all.filter((x) => groupOf(x) === g)),
     acts: act1("add", `New ${L.noun} in this ${L.folder}`, "＋") + (yours(g) ? act1("rename", `Rename ${L.folder}`, ICON.pen) + act1("remove", `Remove ${L.folder}${L.api === "styles" ? " (only when it's empty)" : ` (its ${L.noun}s move to Other)`}`, ICON.cross) : ""),
     empty: all.some((x) => groupOf(x) === g) ? "" : sfEmpty({ icon: L.look(g)[0], title: `No ${L.noun}s here yet`, text: `Press ＋ above to write one in “${esc(g)}”.` }) }));
-  const shelf = sideFolders({ key: L.searchKey, page: L.api, label: `${L.Folder}s`, all: { name: `All ${L.noun}s`, icon: L.pic, hint: L.count(all), lead: L.lead, acts: L.guide() }, folders, items: list, folderOf: groupOf, card: (x) => libCardHtml(L, x),
+  const shelf = sideFolders({ key: L.searchKey, page: L.api, label: `${L.Folder}s`, all: { name: `All ${L.noun}s`, icon: L.pic, hint: L.count(all), lead: L.lead, acts: L.guide() }, folders, items: list, folderOf: groupOf, card: (x) => libCardHtml(L, x), add: { name: `New ${L.folder}`, go: () => libFolderDialog(L) },
     none: all.length ? emptyBox() : sfEmpty({ icon: L.pic, title: L.empty[0], text: L.empty[1], button: ["lib-first", L.empty[2]] }) });
-  $("#main").innerHTML = `<div class="card">${pageHead(L.title, help(L.help), `<span class="row" style="gap:8px"><button type="button" class="ghost icon-btn lib-folder" data-tip="New ${L.folder} (a folder for ${L.noun}s)" aria-label="New ${L.folder}">${ICON.folderPlus}</button>
-          <button type="button" class="icon-only lib-new" data-tip="New ${L.noun}" aria-label="New ${L.noun}">＋</button></span>`)}</div>
+  $("#main").innerHTML = `<div class="card">${pageHead(L.title, help(L.help), `<span class="row" style="gap:8px"><button type="button" class="icon-only lib-new" data-tip="New ${L.noun}" aria-label="New ${L.noun}">＋</button></span>`)}</div>
     ${all.length ? ctl.html : ""}${shelf.html}`;
   if (all.length) ctl.wire(redraw);
   shelf.wire(redraw);
   pageTabs();
   $$(".lib-new, .lib-first").forEach((b) => b.onclick = () => libCardDialog(L, null, shelf.folder));   // the pop-up is the card to write, in the folder you are in
-  $(".lib-folder").onclick = () => libFolderDialog(L);
   $$("[data-folder-add], [data-folder-rename], [data-folder-remove]").forEach((b) => b.onclick = () => {
     const g = shelf.folder;
     if (b.hasAttribute("data-folder-add")) libCardDialog(L, null, g);

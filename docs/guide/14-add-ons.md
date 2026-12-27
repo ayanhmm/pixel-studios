@@ -19,7 +19,7 @@ preparing a thumbnail keep working, what was posted stays on **All generations**
 your sign-ins stay in `user-data/accounts/` and `user-data/youtube-client.json`, untouched, for when the folder is back.
 See `publishing/README.md`.
 
-**Watermarks** (`watermarks/`) is your own watermarks, an add-on too. Folders are in the menu on the left: drag a watermark onto one, or use **Move to** in its **⋮** menu (2026-12-26). Without it **Resources → Branding → Watermarks**
+**Watermarks** (`watermarks/`) is your own watermarks, an add-on too. Folders are in the menu on the left, with **＋ New folder** last: drag a watermark onto one, or use **Move to** in its **⋮** menu (2026-12-26). Without it **Resources → Branding → Watermarks**
 stays and opens to **"Watermarks cannot connect. Ask the administrator."**, and the **Your watermarks** panels say the
 same while cropping beside them keeps working. Your saved watermarks and every project's, video's and clip's choice of
 them are kept as they are. A video set to carry watermarks **is still built, without them**, and says **This build has
@@ -253,7 +253,7 @@ name with a `data-name="…"` attribute, which wins over the guessed one.
 - **A case** says what it checks and why it exists, where to start, the steps, what you should see, and what to clean up, as one path from top to bottom. Beside it: how it stands, its runs, what it covers and its folders. The arrows go to the next case of the folder.
 - **To run one yourself:** open it, follow the steps, press **Record a result**: Passed, Failed or Blocked, one line of why, and a picture if you like. A pass counts for 30 days, or until the case is changed; after that it says *Not run lately*.
 - **To have an agent run them:** press **Copy for an agent** on a case or a folder and paste it into Claude Code, or let it use the group *Testing the studio* over MCP. Nothing runs by itself, and no paid model is used.
-- **To add your own:** **Create** for a case, **+ New folder** for a folder, **⋮ → Duplicate** on any case. Something went wrong? Turn on **I saw this go wrong** in Create: the case is saved as failed today and also goes in *Bugs you reported*.
+- **To add your own:** **Create** for a case, **＋ New folder**, the last button of the folder column, for a folder, **⋮ → Duplicate** on any case. Something went wrong? Turn on **I saw this go wrong** in Create: the case is saved as failed today and also goes in *Bugs you reported*.
 - **Changing a case that comes with the studio** keeps your own copy; the original can be brought back. Your cases, results and pictures are in the add-on's `user-data` folder, and stay there when the add-on is off.
 
 Auto-pilot follows along: tools that work through a switched-off or missing add-on aren't offered, and its Permissions tab

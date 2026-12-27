@@ -14,16 +14,14 @@ function dtsShown(cases) {
 }
 
 function dtsSide(at) {
-  const item = (path, name, icon, cases, deep, kids) => {
-    const n = dtsCounts(cases), open = DTS.open.has(path);
-    return `<div class="dts-side-row" style="--deep:${deep}">${kids ? `<button type="button" class="dts-caret" data-dts-fold="${esc(path)}" aria-expanded="${open}" aria-label="${open ? "Close" : "Open"} ${esc(name)}">${open ? "▾" : "▸"}</button>` : `<span class="dts-caret"></span>`}
-      <a class="sf-item ${path === at ? "on" : ""}" href="${esc(dtsAddr(path))}" data-dts-folder="${esc(path)}" ${path === at ? `aria-current="true"` : ""} data-tip="${esc(dtsCountText(cases))}">${folderPic(icon, n.fail ? "var(--bad)" : "")}<span class="sf-name">${esc(name)}</span></a></div>`;
+  const item = (path, name, icon, deep, kids) => {   // (the column is the core's, as on Prompts and Watermarks: js/ui/side-folders.js)
+    const cases = dtsIn(path), n = dtsCounts(cases);
+    return sfRow({ name, pic: folderPic(icon, n.fail ? "var(--bad)" : ""), on: path === at, none: !cases.length, href: dtsAddr(path), deep, fold: kids ? (DTS.open.has(path) ? "open" : "closed") : "",
+      foldAttrs: `data-dts-fold="${esc(path)}"`, attrs: `data-dts-folder="${esc(path)}" data-tip="${esc(dtsCountText(cases))}"` });
   };
-  const tree = (path, deep) => dtsKids(path).map((f) => { const kids = dtsKids(f).length; return item(f, dtsLeaf(f), "folder", dtsIn(f), deep, kids) + (kids && DTS.open.has(f) ? tree(f, deep + 1) : ""); }).join("");
-  const gone = (DTS.data.deleted || []).length;
-  return `<nav class="sf-side dts-side" aria-label="Folders of test cases">${item("", "All test cases", "listshow", dtsIn(""), 0, 0)}<div class="sf-line"></div>${tree("", 0)}
-    <button type="button" class="ghost small" id="dts-new-folder">＋ New folder</button>
-    ${gone ? `<button type="button" class="ghost small" id="dts-gone">Recently deleted (${gone})</button>` : ""}</nav>`;
+  const tree = (path, deep) => dtsKids(path).map((f) => { const kids = dtsKids(f).length; return item(f, dtsLeaf(f), "folder", deep, kids) + (kids && DTS.open.has(f) ? tree(f, deep + 1) : ""); }).join("");
+  return sfColumn({ label: "Folders of test cases", all: item("", "All test cases", "listshow", 0, 0), rows: tree("", 0),
+    foot: sfAdd("New folder", `id="dts-new-folder"`) + ((DTS.data.deleted || []).length ? sfAdd("Recently deleted", `id="dts-gone"`, "trash") : "") });
 }
 
 /** The cases of a folder: those directly in it, then each folder inside it, closed at first. While searching: one flat list. */

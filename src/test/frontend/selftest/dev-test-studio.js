@@ -36,7 +36,7 @@ export default async function (check) {
         if (boxes.length !== 2 || boxes.some((b) => b.open)) return `${boxes.length} folders, ${boxes.filter((b) => b.open).length} open`;
         if (!/Workshop: 1 failed, 1 passed/.test(sums)) return sums;
         $('[data-dts-fold="Workshop"]').click();
-        const shown = $$(".dts-side .sf-item").map((x) => x.dataset.dtsFolder).join();
+        const shown = $$("#main .sf-side [data-dts-folder]").map((x) => x.dataset.dtsFolder).join();
         return shown === ",Pushing,Workshop,Workshop/Desk" || "the column: " + shown;
       } finally { back(); }
     });

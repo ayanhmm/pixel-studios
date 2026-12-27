@@ -1,10 +1,6 @@
-/* Dev test studio (2026-12-27): the folder column is the shared one (.sf-side); these are its nested rows, the case rows and one case's page. */
+/* Dev test studio (2026-12-27): the folder column is the core's (js/ui/side-folders.js, styles/catalog/side-folders.css); these are the case rows and one case's page. */
 .dts-home .row.between h2 { margin: 0; }
 .dts-acts { margin-left: auto; gap: 6px; }
-.dts-side-row { display: flex; align-items: center; padding-left: calc(var(--deep) * 14px); }
-.dts-side-row .sf-item { text-decoration: none; min-width: 0; flex: 1; }
-.dts-caret { flex: none; width: 18px; padding: 0; background: none; border: 0; color: var(--muted); font-size: var(--size-small); text-align: center; }
-.dts-side > button { align-self: flex-start; margin: 6px 0 0 18px; }
 .dts-find { gap: 10px; margin-bottom: 10px; }
 .dts-find input[type=search] { flex: 1; min-width: 160px; }
 .dts-show { display: flex; align-items: center; gap: 6px; margin: 0; }

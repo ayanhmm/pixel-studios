@@ -2,6 +2,7 @@
 // good. Improve that"). One look for every page whose cards are kept in folders: Global Instructions, Creation style, Guides, Idea Board,
 // AI Scripts, Watermarks. The page gives the folders and draws its own cards; the side menu, the heading, the empty states and dragging a
 // card onto a folder are here. Style: styles/catalog/side-folders.css.
+// The column itself is sfColumn, made of sfRow and sfAdd: a page with a layout of its own beside it (the Dev test studio) draws its column with these.
 
 /** A folder's picture: a line icon on a tile of its colour. */
 const folderPic = (icon, tone = "", size = 18) => `<span class="sf-pic" ${tone ? `style="--tone:${esc(tone)}"` : ""} aria-hidden="true">${lineIcon(icon, size)}</span>`;
@@ -11,21 +12,37 @@ const sfPicked = (key) => prefs[key + "Shelf"] || "";
 const sfPick = (key, id) => { prefs[key + "Shelf"] = id; savePrefs(); };
 
 /**
+ * One folder of the column. pic: its picture (folderPic); on: the picked one; none: nothing in it (its name is grey); href: a link instead of a button;
+ * deep: how many folders it is inside; fold: "open" or "closed" when it has folders inside (an arrow at its right end, with foldAttrs); attrs: more attributes.
+ */
+function sfRow({ name, pic, on = false, none = false, href = "", deep = 0, fold = "", foldAttrs = "", attrs = "" }) {
+  const cls = `class="sf-item ${on ? "on" : ""} ${none ? "none" : ""}"`, inside = `${pic}<span class="sf-name">${esc(name)}</span>`;
+  const row = href ? `<a ${cls} href="${esc(href)}" ${on ? `aria-current="true"` : ""} ${attrs}>${inside}</a>` : `<button type="button" ${cls} aria-pressed="${on}" ${attrs}>${inside}</button>`;
+  if (!deep && !fold) return row;
+  return `<div class="sf-nest" style="--deep:${deep}">${row}${fold ? `<button type="button" class="sf-fold" aria-expanded="${fold === "open"}" aria-label="${fold === "open" ? "Close" : "Open"} ${esc(name)}" ${foldAttrs}><span class="chev"></span></button>` : ""}</div>`;
+}
+/** The column's last button: ＋ New topic, ＋ New folder… (icon: another picture, for a button that isn't "new"). */
+const sfAdd = (words, attrs = "", icon = "plus") => `<button type="button" class="sf-item sf-add" ${attrs}><span class="sf-pic" aria-hidden="true">${lineIcon(icon, 16)}</span><span class="sf-name">${esc(words)}</span></button>`;
+/** The column: the entry with everything, a line, the folders, then foot (sfAdd…). label: its name for a screen reader. */
+const sfColumn = ({ label = "Folders", all, rows, foot = "" }) => `<nav class="sf-side" aria-label="${esc(label)}">${all}<div class="sf-line"></div>
+      ${rows}${foot}</nav>`;
+
+/**
  * key: the page's name in what is remembered; page: its name for Contents (data-ct-page); all: {name, icon, lead, hint, acts}, the entry with every card;
  * folders: [{id, name, pic (html), acts (its buttons' html), hint, empty (html, for one with no cards)}]; items; folderOf(item) → a folder's id;
- * card(item) → html; none: the html when a search or a filter leaves nothing; foot: html under the menu; move(cardId, folderId): cards can be
+ * card(item) → html; none: the html when a search or a filter leaves nothing; add: { name, go }, the column's last button (＋ New topic) and what it does; move(cardId, folderId): cards can be
  * dragged onto a folder (a card then carries draggable and data-sfcard).
  */
-function sideFolders({ key, page, label = "Folders", all, folders, items, folderOf, card, none = "", foot = "", move = null }) {
+function sideFolders({ key, page, label = "Folders", all, folders, items, folderOf, card, none = "", add = null, move = null }) {
   const inIt = (id) => items.filter((x) => folderOf(x) === id), cur = folders.find((f) => f.id === sfPicked(key)) || null, list = cur ? inIt(cur.id) : items, at = cur || all;
-  const row = (id, name, pic, n) => `<button type="button" class="sf-item ${id === (cur?.id || "") ? "on" : ""} ${n ? "" : "none"}" data-sf="${esc(id)}" aria-pressed="${id === (cur?.id || "")}">${pic}<span class="sf-name">${esc(name)}</span></button>`;
-  const html = `<div class="sf-wrap" data-sfkey="${esc(key)}"><nav class="sf-side" aria-label="${esc(label)}">${row("", all.name, folderPic(all.icon), items.length)}<div class="sf-line"></div>
-      ${folders.map((f) => row(f.id, f.name, f.pic, inIt(f.id).length)).join("")}${foot}</nav>
+  const row = (id, name, pic, n) => sfRow({ name, pic, on: id === (cur?.id || ""), none: !n, attrs: `data-sf="${esc(id)}"` });
+  const html = `<div class="sf-wrap" data-sfkey="${esc(key)}">${sfColumn({ label, all: row("", all.name, folderPic(all.icon), items.length), rows: folders.map((f) => row(f.id, f.name, f.pic, inIt(f.id).length)).join(""), foot: add ? sfAdd(add.name) : "" })}
     <section class="sf-main"><div class="sf-head" ${cur ? `data-folder="${esc(cur.id)}"` : ""}>${cur ? cur.pic : folderPic(all.icon)}<div class="sf-words"><h3>${esc(at.name)}</h3>${at.lead ? `<div class="muted">${at.lead}</div>` : ""}</div>${at.acts ? `<span class="row sf-acts">${at.acts}</span>` : ""}</div>
       ${list.length ? `<div class="card-grid sf-cards" data-ct-page="${esc(page)}">${list.map(card).join("")}</div>` : (cur && cur.empty) || none || emptyBox()}</section></div>`;
   const wire = (redraw) => {
     const root = $(`.sf-wrap[data-sfkey="${CSS.escape(key)}"]`); if (!root) return;
-    $$(".sf-item", root).forEach((b) => { b.onclick = () => { sfPick(key, b.dataset.sf); redraw(); $(`.sf-wrap .sf-item[data-sf="${CSS.escape(b.dataset.sf)}"]`)?.focus({ preventScroll: true }); }; });
+    $$("[data-sf]", root).forEach((b) => { b.onclick = () => { sfPick(key, b.dataset.sf); redraw(); $(`.sf-wrap .sf-item[data-sf="${CSS.escape(b.dataset.sf)}"]`)?.focus({ preventScroll: true }); }; });
+    const plus = $(".sf-add", root); if (plus) plus.onclick = add.go;
     if (move) sfDragging(root, move);
   };
   return { html, wire, folder: cur?.id || "" };
@@ -37,7 +54,7 @@ function projectFoldersOf(items, projectId, restName, restIcon) {
 }
 // a card dragged onto a folder of the menu ("" is the first entry: out of its folder)
 function sfDragging(root, move) {
-  const clear = () => $$(".drop-on, .dragging", root).forEach((x) => x.classList.remove("drop-on", "dragging")), over = (e) => e.dataTransfer.types.includes("text/x-sf") && e.target.closest?.(".sf-item");
+  const clear = () => $$(".drop-on, .dragging", root).forEach((x) => x.classList.remove("drop-on", "dragging")), over = (e) => e.dataTransfer.types.includes("text/x-sf") && e.target.closest?.("[data-sf]");
   root.addEventListener("dragstart", (e) => { const c = e.target.closest?.("[data-sfcard]"); if (!c) return; e.dataTransfer.setData("text/x-sf", c.dataset.sfcard); e.dataTransfer.effectAllowed = "move"; c.classList.add("dragging"); hideTip(); });
   root.addEventListener("dragend", clear);
   root.addEventListener("dragover", (e) => { const f = over(e); $$(".drop-on", root).forEach((x) => x !== f && x.classList.remove("drop-on")); if (f) { e.preventDefault(); f.classList.add("drop-on"); } });
