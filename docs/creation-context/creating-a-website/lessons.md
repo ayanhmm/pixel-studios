@@ -85,6 +85,8 @@ Read this before you suggest or design something. Left: what was tried or offere
 - **Rewriting a file while reading it.** One script emptied a history file. Append, or write a new file and swap.
 - **Trusting a tool's summary of a licence.** One said MIT; it was GPL.
 - **Styling `display` on something that can be `hidden`.** It comes back into view. One global rule fixes it.
+- **Closing a file chooser closed the window.** `<input type=file>` sends `cancel`, which travels up to a dialog listening for Esc. Check `e.target`.
+- **One shared frame for every pop-up.** Settings opened from the menu wiped what was being made. A window from outside needs a frame of its own above.
 - **Shared listeners on a shared pop-up.** The second opening ran everything twice.
 - **Menus that work in one browser.** Safari clips and focuses differently.
 - **Tidying a page after it is drawn must happen before the screen is painted** (2026-12-26): in a MutationObserver's callback, not in a timer after it. A timer shows the untidied page for a moment at every redraw. Measure it frame by frame.

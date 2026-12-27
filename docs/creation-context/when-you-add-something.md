@@ -49,9 +49,18 @@ Many parts of the studio now lean on each other. This page says, for each kind o
 
 ## A maker (a window or desk where something is made)
 - `modal()` or a Workshop page, the settings as `.mk-side` tabs, **one Details card at the bottom** (`detailsBoard`, `detailsApart`): name, tags, description, Save. Never a tab for it.
+- **A window that may be opened from a menu, a notice or a shortcut** passes `popup: true` to `modal()`, or is opened by a press on the studio's own frame: it then opens above an open window instead of in its place (`dialogs/window-over.js`). A part of an add-on that floats over the page and opens windows carries `data-over-windows`. Take `$("#modal")` **after** calling `modal()`, never before; a maker that looks its window up again later uses `windowWith(".a-class-of-its-own")`.
+- **An event the browser also sends from inside** (`cancel` and `close` of a dialog, `toggle` of a details): check `e.target` before acting. A file chooser's Cancel sends `cancel` too, and it travels up.
+- **A picture of an exact size** isn't refused when it is another size: `await pictureFit(file, { title, why, sizes, sharp })` (`dialogs/picture-fit.js`) crops and resizes it and answers a canvas, or null for Cancel.
 - Saves to the library with `keepDetails`; its cards on the tool's Overview with `workshopCards`.
 - A "?" (`help(…)`) that says what it is for and links to a how-to.
 - Can Auto-pilot make the same thing? Give it a tool. Can a pack hold it? See below.
+
+## A maker of 3D things
+- **Three axes wherever it is turned** (2026-12-27, the owner's rule): Horizontal, Vertical, Lean. Live preview: `PS3D.orbit`. A preview that is a picture: `p3AngleBar` and `p3AngleWire`. In a land: `wdTipped`, so it still stands on the ground.
+- Keep how it was made in the model's file: `p3KeepMade(glb, {engine, recipe, values})` (or an entry of your own in `extras`), and answer `editsModel(json, opts, buffer)` in your registration, so ✎ Edit and every variant open your window again. If saving there would lose something, answer `{why}`.
+- Use `p3EditOf(opts)` and `p3SaveMade(…)` in the window: new, saved again and a variant are then one code path.
+- A card's Edit button is `editButton(x)` with `...EDIT_ACT` in the page's acts; never test for a field like `character_spec` yourself (`makerOf`, dialogs/item-maker.js).
 
 ## A kind of card a studio pack can hold
 `SPK_KINDS` and `SPK_ORDER` in `studio packs/page/` (what it needs comes before it), `KINDS` in `StudioPacksRoutes.java`, and, if it changes what agents follow, `RULES` in `AutopilotPackTools`.

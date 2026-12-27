@@ -271,6 +271,8 @@ What you made with a tool is listed on its page as cards like the Catalog's, wit
 2. **Workshop → Blocky art → Movements**: pick one of your blocky characters and a kind (walk, run, jump, turn, sit, raise an arm, wave, point, clap, shrug, punch, sword swing, hit reaction, nod or shake, bow, dance, idle breathing), set its sliders, watch it, name it and press **💾 Save as a movement**. It is an ordinary 3D movement card (Catalog → Templates → Movements, tag `blocky`).
 3. **Workshop → Music studio**: **Make a music bed** and **Sound from text** are now cards in numbered steps, each with a **?** that explains it.
 
+*Change one later* (2026-12-27): every 3D thing's card has **✎ Edit**, which opens the maker it was made in with the settings you chose, and **Save changes** puts it in its place. A prop saved before 27 December 2026 opens as well: a blocky one block by block, exactly as it was; one from the other prop makers with the usual settings (the window says so). Imported models, props drawn from shapes before that date and characters with a specially made outfit open **Pictures and text on it**.
+
 ### How to: make blocky props, worlds and characters (2026-12-25)
 1. **Workshop → Blocky art → Props**: pick a prop (more than 60), move its sliders, 🎲 Surprise me, then 💾 Save as a 3D thing. Or paint **Block by block**.
 2. **Workshop → Blocky art → Worlds** (or **Basic art → Worlds** for smooth lands): go through the menu on the left (**Land**, **Scenery**, **Sky and camera**, **3D things**, **Camera flight**, **Walk around**), give it a name and tags at the bottom, then **Save to library**; use it as a scene background.
@@ -279,7 +281,7 @@ What you made with a tool is listed on its page as cards like the Catalog's, wit
 
 ### How to: walk around a 3D world and record a camera flight (2026-12-25)
 1. **Workshop → Basic art** or **Blocky art**: open the **Walk around** tab and pick a world from the list, or press **🧊 Walk around it** on a saved world (it opens the same tab). In **Library → Images**, a saved world's **✎ Edit** has a **Walk around** tab too (2026-12-26). **↺ Reset position** takes you back to where you started; the time, weather and speed stay as you set them. Drag to look, **W A S D** to move, **Q / E** down and up, the wheel forward and back. **Speed** (2026-12-26) sets how fast you move, from a quarter to six times the usual pace: the slider, its − and ＋, or the **[** and **]** keys; hold **Shift** to run. **Go to** jumps to one of the eight cameras; **Time** and **Weather** change the light.
-2. **Your own 3D things in it**: add any 3D model of your library (a character, a prop, something you imported; up to eight). Each has a **Size**, **Right** and **Forward** (where it stands), **Faces**, and **Walks to the building**. The same list is in the world builder (tab **3D things**), and they are drawn into the saved picture, the views and the flights.
+2. **Your own 3D things in it**: add any 3D model of your library (a character, a prop, something you imported; up to eight). Each has a **Size**, **Right** and **Forward** (where it stands), **Horizontal**, **Vertical** and **Lean** (its three turns, in degrees: 90 Vertical lays it flat), and **Walks to the building**. The same list is in the world builder (tab **3D things**), and they are drawn into the saved picture, the views and the flights.
 3. **📷 Save this view as a picture** keeps what you see as a background (Library → Images).
 4. **▶ Preview the flight** plays the flight's camera right here before you record it (press again to stop). **🎬 Record the flight as a video**: pick a flight (along the path, slow orbit, push in to the building, rise over the land, slide across) and the seconds (3 to 20); it records in real time and saves a video to **the library's Videos** (tags: background, the kind of world, camera flight). Use it as a scene's background in the scene's **BG** tab. Keep the studio in front while it records.
 5. While building a world you can also open the **Camera flight** tab and tick **Record it too when I save** to save the picture and the flight together.
@@ -306,12 +308,23 @@ What you made with a tool is listed on its page as cards like the Catalog's, wit
 1. **Workshop → Blocky art → Characters → Build a blocky character**, then the tab **Toy style** at the top. What you chose under **Pixel style** stays there while the window is open.
 2. **Look**: press one of the ten pictures to start from; **Slim body** makes it narrower.
 3. **Face** (nine drawn faces, or none), **Hair and hat** (nine kinds of hair or none, eight hats or none), **Clothes** (nine shirts, four kinds of trousers, a backpack or cape), **Colours**. Every choice is shown on your own character.
-4. **Clothes of your own** (at the end of Clothes): press **⬇ Empty sheet**, draw on it in any drawing app, and bring it back with **⬆ Choose a picture**. It is a PNG in the usual 585×559 clothing layout; clear places show skin. Use only clothes you made or are allowed to use.
+4. **Clothes of your own** (at the end of Clothes): press **⬇ Empty sheet**, draw on it in any drawing app, and bring it back with **⬆ Choose a picture**. It is a picture in the usual 585×559 clothing layout; clear places show skin (a JPG has none). One of another size opens **Crop and resize** (below). Use only clothes you made or are allowed to use.
 5. **Pictures and text** puts a logo or words on any place, as on a pixel character. For a face of your own: Face → **No face**, then a picture on the place **Face**.
 6. Try **Blink**, **Mouth** and the feelings under the preview, then name it and save. It walks, waves, sits, talks and plays in 3D scenes like every other 3D character, and is tagged `toy style`.
 7. In Auto-pilot: “make a toy-style skater with curly hair and a cap” (`make_blocky_character`, kind `toy`).
 
 The designs are the studio's own. Before you earn money from videos that look like a certain game, read that game's own rules on its name and logo.
+
+### A skin of your own, and Crop and resize (2026-12-27)
+
+**Build a blocky character → Pixel style → Your skin → ⬆ Choose a skin picture** takes a PNG, JPG or WebP. A skin is 64×64 squares (128×128, 256×256, 512×512 and the old 64×32 work too) and goes straight on. A picture of any other size opens **Crop and resize**:
+
+1. Put the box round the skin: drag it, drag its edges, or type **Left**, **Top**, **Width** and **Height**. The arrow keys move it by one (Shift: ten), **+** and **−** resize it. **What you get** shows the result.
+2. Pick the **Size**. **Keep the shape** holds the box in that shape; off, what is in it is stretched. **Whole picture** takes everything.
+3. **Sharp squares** gives every small square one clean colour (for pixel pictures); off, colours are blended (for photos and drawings).
+4. **Use this picture**. **Cancel** changes nothing. **Crop or resize…** beside your skin opens it again.
+
+A skin with no see-through places (any JPG, or one on a white background) has its background colour left off the outer layer, so it doesn't cover the body.
 
 ### How to: put your own pictures on a blocky character (2026-12-25)
 1. **Workshop → Blocky art → Characters → Build a blocky character**, choose the body and the look.

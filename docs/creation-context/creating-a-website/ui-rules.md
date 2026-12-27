@@ -55,6 +55,8 @@ The shell and colours are in [look-and-shell.md](look-and-shell.md); editors in 
 - × in its own band at the top right, with nothing under it.
 - **Tabs along the top**, no ⋮ inside.
 - Short things only. A big or visual job gets a page, or opens in the page.
+- **Settings opened over unfinished work open above it** and give it back untouched; they never take its place (owner, 2026-12-27).
+- **A file of the wrong size isn't refused**: offer to crop and resize it there (owner, 2026-12-27).
 - Never open a pop-up from a pop-up; show the choice inside it, with **Back** to the step before.
 - Create opens here, over the page the user is on. It doesn't send them to another page.
 - Hover labels and small menus appear above the pop-up, never behind it.

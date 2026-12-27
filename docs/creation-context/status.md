@@ -15,6 +15,44 @@
 - Checked on Linux: the scene with no style is exactly as before for all 7 templates; each style's output in node (steps, smooth captions, same every run); the server keeps and refuses settings; a studio with only Silent Film and with no add-on. Not checked yet: a real render, render times, samples, clicks in a browser, light and dark (no Chrome here).
 - New script files, `addon.json` and Java: restart the studio after taking this change.
 - Stages 2 and 3 (ten more styles) come next on the same branch; Stage 4 (3D) waits for the Surface picker.
+## 2026-12-27: a fresh reader for scripts
+- Built (owner: "Have a fresh reader judge it … If it guesses the ending, rewrite", "their own step to write and review script … loop the review", "create a guide for reviewer and link it to that step"): **Make a video** and **Make a short from an idea** now go plan → **Write the script** → **Fresh reader** → *Reader says OK?*. A no sends the script back, up to three times, with a new reader each time; then the cards.
+- Any step can have **Fresh eyes** and **Reads line by line** (workflow panel → Setup). The studio itself keeps the next line back until the reader has said what it expects.
+- Guide *Fresh reader: judging a script one line at a time* (gd-359c6b9a104ef576, Story writing), also in `resources/guides/`.
+- MCP reads every guide (`list_guides`, `read_guide`); checked, nothing to add.
+- **Restart the studio** for it. The owner's own copies of the starters are as they were: copy the starters again to get the new steps. No real model has run it yet.
+
+## 2026-12-27 (late night): usage notes on every connection
+- Built: **Usage notes** in the pop-up of every site, open API, model on this Mac and AI provider: built-in text the owner can change and put back. A voice model's box names the voices that have no line yet. All built-in connections have notes; goonj and Kokoro have a line for each voice.
+- Auto-pilot and MCP: `connection_notes`; the video writer picks a voice by these notes.
+- Checked on a scratch copy: saving, putting back, typing while the page refreshes, phone width; groups `usage_notes`, `limits`, `site_usage`, `local_models`, `autopilot`, `autopilot_mcp`, `unit`, `layout_guard`, and all page checks. The full tests only before a push.
+- Voice lines were written from measurements: the owner's ear decides. **Restart the studio** to get it (Java and config files).
+
+## 2026-12-27 (night, later): the Build queue pop-up
+- Fixed (owner: "the ui of this popup … is bad and breaking"): a title was squeezed into a narrow column beside the status text. The pop-up now shows the Compiling page's own rows (`compilingList`): title, what it is doing, a bar, Cancel; its explanation sits behind the ?; **Open the Compiling page** leads to the failed ones.
+- The left menu's "Building 1 · 2 waiting" was cut off at both ends: a line each now.
+- The list is drawn again only when something changed (`queueRedraw`), so a button keeps the keyboard and says "Cancelling…" until it's gone. Page files only: reload.
+
+## 2026-12-27 (night): three axes wherever a 3D thing is turned
+- Built (owner: "3d images should have 3 axes for turning - everywhere where we turn 3d things, make sure we have 3 axes"): **Horizontal, Vertical, Lean**, the words of the View angle window, in: a scene's and a template's **Layers**; 3D scenes' people and things; a world's own 3D things (they had four directions); both blocky prop previews; a cover's 3D characters. Already had three: View angle, every live preview, ornaments, prop shapes, poses.
+- One turn stays for flat pictures, and for a picture put on a 3D thing (it lies on a surface).
+- Fields, all optional and left out when 0: `turn` and `tilt` on layers, cast members and cover characters (`rotate` / `rot` is the lean); `tilt` and `roll` in 3D scenes and worlds. A world's `turn` stays in quarter turns, now with parts of one. Old scenes look as before.
+- Checked on a scratch copy with real clicks: a scene's Layers (dragged, saved, opened again), a template's page, covers and cover templates, the 3D scene maker, a rendered scene, the light theme and a phone-wide window.
+- Fixed on the way: the clips editor was wider than a narrow window; a cover's turn sliders were stubs there; one page check still looked for a card's old Edit button.
+- The server's checks and Auto-pilot's words changed: **restart the studio**, or saving a Horizontal or Vertical turn on a layer is refused.
+
+## 2026-12-27 (evening): Edit on every 3D thing and every variant
+- Fixed: **3D prop cards had no Edit.** Nothing kept how a prop was made. Now every maker writes it into the model's own file, and **✎ Edit** opens that maker again. Cause and rules in [history.md](history.md).
+- Built: every variant (✎ Edit → Variants), the default too, has **Edit**: a drawing opens the drawing desk, a 3D thing its maker, a photo or flat picture the crop and resize window. **Build it** (＋ New variant) works for props and blocky characters too. One function answers it everywhere: `makerOf` (`dialogs/item-maker.js`).
+- Older things: blocky props are read back block by block from their own faces, exactly; a prop from a recipe opens with the usual settings and says so; drawn shapes, imported models and characters with a specially made outfit open **Pictures and text on it**.
+- Checked on a scratch copy with copies of real props: opened, changed, saved, as a variant too. Page check in `selftest/batch-fixes.js`. Not run yet: the full tests (only before a push).
+- One new route (`POST /images/<id>/variants/<vid>/upload`, a photo cropped in place): restart the studio for it. The rest needs only a page reload.
+
+## 2026-12-27 (later): windows above one another, file choosers, crop and resize
+- Fixed: **Cancel in a file chooser** closed the window it was opened from (in the Workshop: back to Overview). **Site Settings** (and Recently deleted, Export & import, anything from the menus, the top bar or the command palette) took the place of an open Workshop window; it now opens above it, and the window below is as it was when it closes. Causes and the two rules in [history.md](history.md) and [when-you-add-something.md](when-you-add-something.md).
+- Built: **Crop and resize** (`dialogs/picture-fit.js`), a window of the core for makers that need a picture of an exact size. Used by a blocky character's skin and a toy character's own clothes; PNG, JPG and WebP.
+- Checked on a scratch copy with real clicks: Site Settings above each of the 22 Workshop tabs that open a window, and back; the 13 file choosers in them; the crop window by dragging, typing and keys. Page checks in `selftest/windows-above.js`.
+- Only page files changed: reload the page to get it, no restart.
 
 ## 2026-12-27: more for 3D scenes
 - Built: twelve more steps for people (riding too), *Looks at whoever talks*, things that move by themselves, ten effects, Film style per shot, four more views, Ready scenes, Undo and Redo in the 3D scene maker; Auto-pilot and MCP take all of it (`make_3d_scene`), which can start from a ready scene as well. Reasons in [history.md](history.md).

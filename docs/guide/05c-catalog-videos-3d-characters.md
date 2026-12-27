@@ -82,7 +82,7 @@ A `.glb` you already have goes in with **Add images → Upload files → Choose 
 
 **The angle scenes use:** ✎ Edit → **🧊 View angle**, set Horizontal, Vertical and Lean, and save.
 
-**Editing a 3D character** (2026-12-12): a character built in the Pixel Studios 3D character maker has **🧍 Edit character** in its ✎ Edit pop-up (Details tab), next to 🧊 View angle, the way a drawing has **🎨 Edit drawing**: it opens the maker with that character's body, face, clothes, pieces and ornaments, and saving changes the same image. A variant opens the same way from ✎ Edit → Variants → 🧍. A 3D model brought in as a .glb file has no maker settings, so it has no Edit character (its name, tags, variants, movements and view angle still change in ✎ Edit).
+**Editing a 3D character** (2026-12-12): a character built in the Pixel Studios 3D character maker has **Edit** in its ✎ Edit pop-up (Details tab), next to 🧊 View angle, the way a drawing has **🎨 Edit drawing**: it opens the maker with that character's body, face, clothes, pieces and ornaments, and saving changes the same image. A variant opens the same way from ✎ Edit → Variants → 🧍. A 3D model brought in as a .glb file has no maker settings, so it has no Edit character (its name, tags, variants, movements and view angle still change in ✎ Edit).
 
 **Ask an AI agent:** it can make props and movements (Auto-pilot asks you first, as your permissions say) and look at a 3D object from any side before using it.
 
@@ -143,7 +143,7 @@ Solid letters that stand in a 3D world like a house or a tree does: a shop's nam
 
 **Five fonts:** **Blocky** (small cubes, for blocky lands), **Bubble** (soft and rounded), **Carved** (gold or stone, with a cut edge), **Neon** (glowing tubes), **Movie title** (tall, with deep sides in a second colour).
 
-- **Straight into a world:** World maker (smooth or blocky) → **3D things** → **Write 3D words**: type them, pick a font, colour and height, **Put them in**. Then Size, Right, Forward, Faces and **Up** (blocks above the ground, to float them over a roof) place them. They are there in the picture, the camera flight and when you walk around.
+- **Straight into a world:** World maker (smooth or blocky) → **3D things** → **Write 3D words**: type them, pick a font, colour and height, **Put them in**. Then Size, Right, Forward, the three turns (Horizontal, Vertical, Lean) and **Up** (blocks above the ground, to float them over a roof) place them. They are there in the picture, the camera flight and when you walk around.
 - **Straight into a 3D scene:** 3D scene maker → **Things** → **Write 3D words**; then drag them in the picture.
 - **With every choice:** **Workshop → Basic art → 3D words**: also the sides' colour, matte, shiny, metal or glowing, how thick, and a board behind. Saved as a 3D thing in the library.
 - **Changing the words later:** Library → Images → **Edit** → **Words**. Lands and scenes show the new words the next time they are opened or built.
