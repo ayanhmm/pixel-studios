@@ -36,7 +36,8 @@ function vstReadControls(root, style) {
   }
   return out;
 }
-// The tab's box. o = {own: {video_style, video_style_settings}, above, scene, ro, onChange({video_style, video_style_settings})}.
+// The tab's box. o = {own: {video_style, video_style_settings}, above, scene, ro, onChange({video_style, video_style_settings}), has3d (2026-12-28:
+// false when this scene has no 3D scene behind it, so a style made for 3D scenes says it changes nothing; left out on a template's page)}.
 function vstEditorPane(host, o) {
   const list = vstList(), cur = o.own.video_style || "", missing = cur && cur !== "none" && !vstOf(cur);
   let set = { ...(o.own.video_style_settings || {}) };
@@ -50,7 +51,7 @@ function vstEditorPane(host, o) {
   const pick = $(".vst-pick", host), box = $(".vst-controls", host);
   const draw = () => {
     const style = vstOf(pick.value);
-    $(".vst-what", host).textContent = style ? style.what || "" : "";
+    $(".vst-what", host).textContent = style ? `${style.works === "3d" ? `For 3D scenes. ${o.has3d === false ? "This scene's picture behind isn't a 3D scene, so this style changes nothing here. " : ""}` : ""}${style.what || ""}` : "";
     box.innerHTML = style ? vstControls(style, vstSettings(style, set), o.ro) : "";
     $(".vst-foot", host).hidden = !style;
   };
@@ -73,4 +74,12 @@ function vstForDraft(st, above, ids) {
 }
 // A sample scene to play a style on: the Story card template (or the first one) with its sample pictures and words.
 function vstSampleSlots() { const t = TPL(), story = tplOf("story-card") || t.templates?.[0]; return story ? story.slots : null; }
-const vstPlay = (stage, style, saved, words) => { const slots = vstSampleSlots(); if (!slots) return; const set = vstSettings(style, saved); tplPreview(stage, slots, { video_style: { id: style.id, settings: set, seed: vstSeed("sample", style.id, set.variation) } }, true, words ? { ...tplSample({ slots }), text: words } : null, 4); };
+// (2026-12-28) a style made for 3D scenes plays on a template whose preview is a 3D scene, when there is one (Blocky town's); else on the
+// usual sample, where it changes nothing. → {slots, sample (its pictures and words, or null: the usual), secs}, or null.
+function vstSampleOf(style) {
+  const t = style?.works === "3d" && typeof imageOf === "function" ? (TPL().templates || []).find((x) => imageOf(x.preview?.place)?.scene3d) : null;
+  if (t) return { slots: t.slots, sample: tplSample(t), secs: tplSampleSecs(t) };
+  const slots = vstSampleSlots(); return slots ? { slots, sample: null, secs: 4 } : null;
+}
+const vstPlay = (stage, style, saved, words) => { const at = vstSampleOf(style); if (!at) return; const set = vstSettings(style, saved), base = at.sample || (words ? tplSample({ slots: at.slots }) : null);
+  tplPreview(stage, at.slots, { video_style: { id: style.id, settings: set, seed: vstSeed("sample", style.id, set.variation) } }, true, base ? { ...base, ...(words && !at.sample ? { text: words } : {}) } : null, at.secs); };

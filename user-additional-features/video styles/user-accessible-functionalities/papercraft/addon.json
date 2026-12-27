@@ -1,0 +1,26 @@
+{
+  "id": "papercraft",
+  "name": "Papercraft",
+  "what": "A 3D scene as a model folded from paper: everything made of paper or card with its fibres and folds, flat faces like folded sheets, soft pale colours, a dark cut edge round every shape, a paper-coloured sky, and movement in whole frames like a model moved by hand. Parts that already have a surface keep it. For 3D scenes: on a scene without a 3D scene behind it, nothing changes. Captions stay clear above it. Part of the video styles add-on.",
+  "order": 140,
+  "scripts": ["page/papercraft.js"],
+  "video_style": {
+    "works": "3d",
+    "sample": "Folded town",
+    "settings": [
+      { "key": "paper", "label": "Made of", "type": "select", "default": "Paper", "options": ["Paper", "Card"], "help": "Paper has fine fibres and soft folds; card has corrugated edges and is a little stiffer. A land or a thing that already has a surface (Made of) keeps its own." },
+      { "key": "soft", "label": "Soft colours", "type": "number", "default": 40, "min": 0, "max": 100, "step": 5, "unit": "%", "help": "How far every colour is washed towards white, like coloured paper. 0 keeps the colours as they are." },
+      { "key": "edges", "label": "Cut edges", "type": "number", "default": 50, "min": 0, "max": 100, "step": 5, "unit": "%", "help": "How dark the edge round every shape is, like the cut edge of a sheet seen from the side. 0 has none." },
+      { "key": "facets", "label": "Folded faces", "type": "toggle", "default": true, "help": "Every surface shown as flat faces with sharp folds between them. Round things stay round in shape." },
+      { "key": "light", "label": "Light", "type": "number", "default": 110, "min": 60, "max": 150, "step": 5, "unit": "%", "help": "How bright the lamps and the sun are: paper looks best a little brighter than usual." },
+      { "key": "sky", "label": "Sky colour", "type": "colour", "default": "#efe6d4", "help": "The sky and the haze in the distance, like a sheet of paper behind the model." },
+      { "key": "movement", "label": "Movement", "type": "select", "default": "15 a second", "options": ["Smooth", "15 a second", "10 a second"], "help": "How often the pictures move on: 15 or 10 a second jumps in whole frames, the 3D scene too, like a model moved by hand; Smooth moves as usual. Captions and mouths stay smooth." },
+      { "key": "variation", "label": "Variation", "type": "number", "default": 1, "min": 1, "max": 99, "step": 1, "help": "Another number moves where the fibres and folds fall. The same number always looks the same." }
+    ],
+    "creation_style": {
+      "header": "Visual style",
+      "title": "Papercraft",
+      "text": "Scenes are 3D scenes made of folded paper: pick small, tidy lands (a village, a park, a table top), few characters with simple shapes, and calm camera moves. Warm, gentle words, like a story told with paper models. Pick Papercraft in the template editor under Camera → Video style, for a template or a scene whose picture behind is a 3D scene."
+    }
+  }
+}

@@ -122,8 +122,8 @@ function wdSkyMap(THREE, renderer, look = {}) {
 
 /** The same shader code for every material: a pattern seen from three sides (things have no flat map of their own), worn patches, dirt that settles low
  *  and on what faces up, small bumps from the pattern's height and a soft shine at felt's edges. */
-const WD_SURFACE_HEAD_V = "varying vec3 wdSP, wdSN; uniform float wdWorld, wdObjScale;";
-const WD_SURFACE_V = "wdSP = wdWorld > .5 ? (modelMatrix * vec4(transformed, 1.)).xyz : transformed * wdObjScale; wdSN = wdWorld > .5 ? mat3(modelMatrix) * objectNormal : objectNormal;";
+const WD_SURFACE_HEAD_V = "varying vec3 wdSP, wdSN; uniform float wdWorld, wdObjScale; uniform vec3 wdShift;";
+const WD_SURFACE_V = "wdSP = (wdWorld > .5 ? (modelMatrix * vec4(transformed, 1.)).xyz : transformed * wdObjScale) + wdShift; wdSN = wdWorld > .5 ? mat3(modelMatrix) * objectNormal : objectNormal;";
 const WD_SURFACE_HEAD_F = `varying vec3 wdSP, wdSN; uniform sampler2D wdPat, wdMapC, wdMapH; uniform float wdScale, wdBump, wdWorn, wdDirty, wdGlow, wdFuzz, wdEdge, wdFolds, wdMapped, wdToneMix, wdHasC, wdHasH; uniform vec3 wdTone;${WD_NOISE_GLSL}
 vec4 wdTri(sampler2D t, vec3 p, vec3 w) { return texture2D(t, p.zy) * w.x + texture2D(t, p.xz) * w.y + texture2D(t, p.xy) * w.z; }`;
 const WD_SURFACE_COLOR = `vec3 wdW = pow(abs(normalize(wdSN)), vec3(4.)); wdW /= (wdW.x + wdW.y + wdW.z + 1e-5);
@@ -164,7 +164,7 @@ function wdSurfaceMaps(THREE, def) {
 
 /** Dresses what is under root in a surface ({made, worn, dirty, glow}): each mesh gets its own copies of its materials, changed; nothing else is touched.
  *  opts: {images (your saved materials; the page's when left out), basic (unlit materials too: they get the pattern, wear and dirt, not the bumps), world (the pattern is fixed to the land, not to each thing), tone (a material's colour replaces the thing's
- *  own: the share, 0..1; a prop already has it in its file), renderer (for the sky that metal and glass show), look (that sky's colours), seed}. Answers a
+ *  own: the share, 0..1; a prop already has it in its file), keep (a part that has a surface already is left as it is), shift (moves where the pattern falls; 0: where it always was), renderer (for the sky that metal and glass show), look (that sky's colours), seed}. Answers a
  *  Promise once a saved material's maps are in (at once without one). Glowing (unlit) parts and see-through ones stay as they are. */
 async function wdDress(THREE, root, surface, opts = {}) {
   const s = wdSurfaceOf(surface); if (!s || !root) return root;
@@ -175,6 +175,7 @@ async function wdDress(THREE, root, surface, opts = {}) {
   for (const mesh of meshes) {
     const scale = (() => { const v = new THREE.Vector3(); mesh.getWorldScale(v); return (Math.abs(v.x) + Math.abs(v.y) + Math.abs(v.z)) / 3 || 1; })();
     const one = (m) => {
+      if (opts.keep && m?.userData?.wdKeys?.some((k) => k.startsWith("wd-surface"))) return m;   // (2026-12-28) keep: what has a surface already keeps it
       if (!m || m.isMeshBasicMaterial && !opts.basic || m.isShaderMaterial || m.isPointsMaterial || m.isSpriteMaterial || (m.transparent && m.opacity < 0.6) || m.userData?.glow || m.emissiveIntensity > 0 && Math.max(m.emissive?.r || 0, m.emissive?.g || 0, m.emissive?.b || 0) > 0.3) return m;   // (words' letters glow a little to look solid; glowing ones say so)
       let n = wdClone(m);   // (keeps what moves it)
       if (opts.tone && n.isMeshLambertMaterial) { const was = n; n = new THREE.MeshStandardMaterial({ vertexColors: was.vertexColors, side: was.side, color: was.color, map: was.map, roughness: 0.9, metalness: 0 }); }
@@ -186,7 +187,7 @@ async function wdDress(THREE, root, surface, opts = {}) {
       const U = { wdPat: { value: def.maps ? plain : pat }, wdMapC: { value: maps?.colour || plain }, wdMapH: { value: maps?.rest || plain }, wdScale: { value: def.scale || 1 }, wdBump: { value: (def.bump || 0) * 0.02 + (s.worn || 0) * 0.004 },
         wdWorn: { value: s.worn || 0 }, wdDirty: { value: s.dirty || 0 }, wdGlow: { value: s.glow || 0 }, wdFuzz: { value: def.fuzz || 0 }, wdEdge: { value: def.pattern === "card" ? 1 : 0 }, wdFolds: { value: def.pattern === "paper" ? 1 : 0 },
         wdMapped: { value: def.maps ? 1 : 0 }, wdHasC: { value: maps?.has.color ? 1 : 0 }, wdHasH: { value: maps?.has.rest ? 1 : 0 }, wdToneMix: { value: toneMix }, wdTone: { value: tone.clone().convertSRGBToLinear() },
-        wdWorld: { value: opts.world ? 1 : 0 }, wdObjScale: { value: scale } };
+        wdWorld: { value: opts.world ? 1 : 0 }, wdObjScale: { value: scale }, wdShift: { value: new THREE.Vector3(opts.shift || 0, 0, (opts.shift || 0) * 0.7) } };
       const was = n.onBeforeCompile, standard = !!n.isMeshStandardMaterial;
       n.onBeforeCompile = (sh, r) => { was?.call(n, sh, r); Object.assign(sh.uniforms, U);
         sh.vertexShader = WD_SURFACE_HEAD_V + "\n" + sh.vertexShader.replace("#include <project_vertex>", "#include <project_vertex>\n" + WD_SURFACE_V);

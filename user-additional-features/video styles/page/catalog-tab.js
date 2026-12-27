@@ -4,7 +4,7 @@
 // nothing is saved) and ＋ Add its Creation style card (for agents; added as your own only when you have no card of
 // that name, so nothing of yours is changed). A style is picked in the template editor under Camera → Video style.
 if (typeof cardFields === "function") cardFields("video-styles", [["works", "Where it works"], ["created", "Created time", true]]);
-const VST_WORKS = { any: "Works on any scene", artwork: "Needs its own artwork" };
+const VST_WORKS = { any: "Works on any scene", artwork: "Needs its own artwork", "3d": "For 3D scenes" };   // (2026-12-28: 3D, only listed when the 3D player is installed)
 // A style's words on its card: without the two sentences every style ends with (the page says them once).
 const vstShort = (s) => String(s.what || "").replace(/ (Captions stay clear above it|Part of the video styles add-on)\./g, "");
 // ✎ Change and try: the style's controls beside the sample scene; nothing is kept.
@@ -13,7 +13,8 @@ function vstTry(style) {
     <div class="bk-ed"><div class="ss-grid vst-controls">${vstControls(style, vstSettings(style, {}))}</div><div>${previewBox("tp-mid")}</div></div>
     <div class="row window-buttons"><button value="cancel" formnovalidate>Close</button></div>`, () => {}, { cls: "wide", nodirty: true, onClose: () => $("#modal-body .tp-stage")?._stop?.() });
   const root = $("#modal-body");
-  const pv = wirePreviewBox($(".tp-pv", root), () => { const set = vstSettings(style, vstReadControls(root, style)); return [vstSampleSlots(), { video_style: { id: style.id, settings: set, seed: vstSeed("sample", style.id, set.variation) } }, null, 4]; });
+  const at = vstSampleOf(style);
+  const pv = wirePreviewBox($(".tp-pv", root), () => { const set = vstSettings(style, vstReadControls(root, style)); return [at?.slots, { video_style: { id: style.id, settings: set, seed: vstSeed("sample", style.id, set.variation) } }, at?.sample || null, at?.secs || 4]; });
   const again = () => { clearTimeout(again.t); again.t = setTimeout(pv.refresh, 250); };
   root.addEventListener("input", (ev) => { const sv = ev.target.matches("[data-vst][type=range]") && ev.target.parentElement.querySelector(".vst-v"); if (sv) sv.textContent = ev.target.value + (sv.textContent.match(/\s.*$/)?.[0] || ""); again(); });
   root.addEventListener("change", again);
@@ -36,7 +37,8 @@ function renderVideoStyles() {
       <div class="tp-card-body"><div class="row between" style="gap:4px;align-items:flex-start">${slots ? PLAY_BTN : ""}<b class="tp-name grow">${esc(s.name)}</b>
         ${kebab([["try", "✎ Change and try"], ...(s.creation_style?.title ? [["card", vstHasCard(s) ? "✓ You have its Creation style card" : "＋ Add its Creation style card"]] : [])])}</div>
         <div class="muted tp-note">${esc(vstShort(s))}</div>
-        <div class="tp-needs" data-ct="works">${esc(VST_WORKS[s.works] || VST_WORKS.any)}</div></div></div>`;
+        <div class="tp-needs" data-ct="works">${esc(VST_WORKS[s.works] || VST_WORKS.any)}</div>
+        ${s.works === "3d" && !vstSampleOf(s)?.sample ? `<div class="muted tp-note">No template here has a 3D scene as its preview, so the sample plays as it is. Pick it on a scene whose picture behind is a 3D scene.</div>` : ""}</div></div>`;
   $("#main").innerHTML = `
     ${catalogNav("motion")}
     ${tplSubNav("video-styles")}

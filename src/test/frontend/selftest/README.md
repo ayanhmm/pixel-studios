@@ -41,6 +41,7 @@ Run by opening the page with `?selftest=1` (test group `page_checks`). `index.js
 - `motion-3d.js`: things that move in 3D lands and scenes: wind, waves, ground, light rays, wobble, rough 3D words (2026-12-27); corner shading (2026-12-28).
 - `surface-3d.js`: the Surface section: paper, card, felt, simple and measured materials, worn and dirty, on props, 3D words, smooth worlds, things and characters (2026-12-27); soft glow (2026-12-28).
 - `nature-3d.js`: branching trees with a meadow of grass and flowers, clear water and light patterns under it, in smooth lands (2026-12-28).
+- `styles-3d.js`: video styles made for 3D scenes (Low Poly Neon 3D, Papercraft; 2026-12-28): the plain values the 3D player gets, on smooth and blocky lands and on stand-ins for smooth, blocky and toy characters, with no shader error and the same moment twice the same; a land with its own surface keeps it.
 - `scenes-3d-more.js`: 3D scenes: poses, looks and pointing, things that move by themselves, riding, effects, film style, ready scenes, undo (2026-12-26).
 - `pictures-on.js`: 2D pictures on 3D things and lands: placed, written into the model, taken off (2026-12-26).
 - `toy-characters.js`: the toy style of the blocky character maker: its two tabs, every choice builds, the skeleton and the face, clothes pictures, what is kept for ✎ Edit (2026-12-26).

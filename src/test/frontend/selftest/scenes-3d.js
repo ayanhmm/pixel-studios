@@ -48,7 +48,7 @@ export default async function (check) {
 
   await check("the scripts a render gets start on their own, without the studio's page (a name only the page has would leave a still picture)", async () => {
     const urls = (id, pick = () => true) => (S.addons.find((a) => a.id === id)?.scripts || []).filter(pick), at = (parts) => urls("3d-player", (u) => parts.some((x) => u.endsWith(`/${x}.js`)));
-    const runtime = at(["three-loader", "skeleton-names", "face-and-keys", "wearables", "model", "scene-driver"]), lands = [...at(["world-looks", "world-motion", "world-3d", "world-light"]), ...at(["cut", "land-pictures"]), ...at(["stage-ground", "stage-movers", "stage-rides", "stage-props", "stage-gestures", "stage-actors", "stage-effects", "stage-lens", "stage-play"])], bad = [];
+    const runtime = at(["three-loader", "skeleton-names", "face-and-keys", "wearables", "model", "scene-driver"]), lands = [...at(["world-looks", "world-motion", "world-3d", "world-light"]), ...at(["cut", "land-pictures"]), ...at(["stage-ground", "stage-movers", "stage-rides", "stage-props", "stage-gestures", "stage-actors", "stage-effects", "stage-lens", "stage-style", "stage-play"])], bad = [];
     const text = async (list) => (await Promise.all(list.map((u) => fetch(u).then((r) => r.text())))).join("\n"), rows = await text(["/js/ui/setting-rows.js"]);
     for (const kit of ["blocky-world", "basic-world"].filter((k) => WD_KITS[k])) {
       const f = document.createElement("iframe"); f.style.display = "none"; document.body.append(f);

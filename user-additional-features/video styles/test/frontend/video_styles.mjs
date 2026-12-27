@@ -15,9 +15,10 @@ const manifest = (d) => JSON.parse(fs.readFileSync(path.join(styles, d, "addon.j
 const SCENE_FILES = ["frame-steps", "context", "timing", "background", "lip-sync", "characters", "things", "text-and-camera", "html", "blend", "moves"];
 
 // A page with the studio's scene drawing, and (with) the add-on and its styles listed as the studio lists add-ons.
-function page(withAddOn, only = null) {
+// with3d (2026-12-28): the 3D player is in the list of add-ons too, and draws a 3D scene as a box that shows the look it was given.
+function page(withAddOn, only = null, with3d = false) {
   const c = { console, Intl, Math, JSON, Number, String, Object, Array, Set, Map, isFinite, setTimeout: () => 0, S: { addons: [] }, ADDONS: {},
-    blockOf: (id) => blocks[id] || null, imageOf: () => null, morphFilter: () => "", facesMirror: () => false, fitOf: () => null, lottieOf: () => "", addOn: () => null, bgMotionHtml: () => "", morphLayers: () => "", MAX_THINGS: 6,
+    blockOf: (id) => blocks[id] || null, imageOf: () => null, morphFilter: () => "", facesMirror: () => false, fitOf: () => null, lottieOf: () => "", addOn: (id) => (with3d && id === "3d-player" ? { backdrop: (scene, o) => `<div class="ps3d-land" data-look='${JSON.stringify(o.look || null)}'></div>` } : null), bgMotionHtml: () => "", morphLayers: () => "", MAX_THINGS: 6,
     fontOf: () => ({ css: "Georgia", weight: 700 }), watermarks: () => [] };
   vm.createContext(c);
   const load = (f) => vm.runInContext(fs.readFileSync(f, "utf8"), c, { filename: f });
@@ -31,6 +32,7 @@ function page(withAddOn, only = null) {
       for (const f of m.scripts) load(path.join(styles, d, f));
       c.S.addons.push({ id: m.id, name: m.name, what: m.what, order: m.order, video_style: m.video_style });
     }
+    if (with3d) c.S.addons.push({ id: "3d-player", name: "3D player" });
   }
   return new Proxy(c, { get: (t, k) => (typeof k === "string" && /^[A-Za-z_$][\w$]*$/.test(k) ? vm.runInContext(k, t) : t[k]) });
 }
@@ -50,7 +52,7 @@ assert.ok(!/steps\(/.test(before), "no style: no stepped timing");
 
 // ---- the styles: listed from their addon.json, in their order, with plain settings
 const list = P.vstList();
-assert.strictEqual(JSON.stringify(list.map((s) => s.id)), JSON.stringify(styleDirs().map((d) => manifest(d)).sort((a, b) => a.order - b.order).map((m) => m.id)), "every style folder is listed, in its order");
+assert.strictEqual(JSON.stringify(list.map((s) => s.id)), JSON.stringify(styleDirs().map((d) => manifest(d)).filter((m) => m.video_style.works !== "3d").sort((a, b) => a.order - b.order).map((m) => m.id)), "every style folder is listed, in its order (without the 3D player, not the ones for 3D scenes)");
 for (const s of list) {
   assert.ok(["any", "artwork"].includes(s.works), `${s.id}: says where it works`);
   assert.ok(s.settings.length >= 3 && s.settings.every((x) => x.help), `${s.id}: a few settings, each with hover help`);
@@ -172,6 +174,51 @@ for (const s of list) {
   assert.strictEqual(JSON.stringify(one.vstList().map((s) => s.id)), '["silent-film"]', "only the style that's there is listed");
   assert.strictEqual(draw(one, styled(P, "paper-cutout-puppet")).html, before, "a scene with a style that's gone is drawn as before");
   assert.ok(draw(one, styled(P, "silent-film")).html.includes("vst-look"));
+}
+
+// ---- (2026-12-28) styles made for 3D scenes: listed only with the 3D player; plain values to what draws the 3D scene; nothing else changes
+{
+  const P3 = page(true, null, true), ids3d = styleDirs().map(manifest).filter((m) => m.video_style.works === "3d").map((m) => m.id);
+  assert.ok(ids3d.includes("low-poly-neon-3d") && ids3d.includes("papercraft"), "Low Poly Neon 3D and Papercraft are there");
+  const all3 = P3.vstList();
+  assert.strictEqual(all3.length, list.length + ids3d.length, "with the 3D player, the styles for 3D scenes are listed too");
+  const plain3 = P3.sceneDoc(story, {}, CONTENT, { duration: 4 }).html.replace(/ps[a-z0-9]{7}/g, "psX");
+  assert.strictEqual(plain3, before, "with the 3D player and no style, a scene is as before");
+  const land = { ...CONTENT, stage3d: { world: {}, cast: [], shots: [] } }, at3 = (set, content) => P3.sceneDoc(story, set, content, { duration: 4 }).html.replace(/ps[a-z0-9]{7}/g, "psX");
+  const plainLand = at3({}, land);
+  assert.ok(/data-look='null'/.test(plainLand), "a 3D scene with no style gets no look");
+  const st3 = (id, set = {}, v = 1) => ({ video_style: { id, settings: P3.vstSettings(P3.vstOf(id), { ...set, variation: v }), seed: P3.vstSeed("v1", "s1", v) } });
+  for (const id of ids3d) {
+    const s = P3.vstOf(id);
+    assert.ok(s && s.works === "3d" && s.settings.some((x) => x.key === "variation") && s.settings.some((x) => x.key === "movement") && s.creation_style?.title, `${id}: listed, for 3D scenes, with Movement, Variation and a Creation style card`);
+    assert.ok(s.settings.every((x) => x.help && (x.type !== "number" || (x.default >= x.min && x.default <= x.max))), `${id}: every setting has help and a default in range`);
+    // no 3D scene: nothing changes at all, not even the movement
+    assert.strictEqual(draw(P3, st3(id)).html, before, `${id}: on a scene without a 3D scene, nothing changes`);
+    assert.strictEqual(P3.sceneAddOnFrames(st3(id, { movement: "10 a second" }), CONTENT), 0, `${id}: no 3D scene, no steps`);
+    assert.strictEqual(P3.sceneAddOn3dLook(st3(id), CONTENT), null, `${id}: no 3D scene, no look`);
+    // a 3D scene: its plain values reach what draws it, the same twice; another Variation, another seed
+    const a = at3(st3(id), land), b = at3(st3(id), land), look = JSON.parse(a.match(/data-look='([^']*)'/)[1]);
+    assert.ok(a === b && look && Object.values(look).every((v) => ["number", "string", "boolean"].includes(typeof v)), `${id}: plain values, the same twice: ` + JSON.stringify(look));
+    assert.strictEqual(look.seed, P3.vstSeed("v1", "s1", 1), `${id}: the seed goes with it`);
+    assert.notStrictEqual(at3(st3(id, {}, 7), land), a, `${id}: another Variation, another look`);
+    const fps = P3.vstMovement(P3.vstSettings(s, {}).movement);
+    assert.strictEqual(look.fps || 0, fps, `${id}: the 3D scene moves in the same steps as the rest`);
+    assert.strictEqual(P3.sceneAddOnFrames(st3(id, { movement: "10 a second" }), land), 10, `${id}: with a 3D scene, the steps it asks for`);
+    assert.ok(!/class="vst-look"/.test(a), `${id}: no second filter or grain over the pictures (the 3D scene has the look)`);
+    // None on the scene: as before
+    assert.strictEqual(at3({ video_style: null }, land), plainLand, `${id}: None brings the 3D scene back as it was`);
+  }
+  const neon = JSON.parse(at3(st3("low-poly-neon-3d"), land).match(/data-look='([^']*)'/)[1]), paper = JSON.parse(at3(st3("papercraft"), land).match(/data-look='([^']*)'/)[1]);
+  assert.ok(neon.facets === true && neon.rim === "#29e3ff" && neon.grid === "#ff3fb4" && neon.rim_glow > 0 && neon.tint_mix > 0 && !neon.made && !neon.fps, "Low Poly Neon 3D: flat faces, neon edges and floor lines, darker, smooth: " + JSON.stringify(neon));
+  assert.ok(!("grid" in JSON.parse(at3(st3("low-poly-neon-3d", { grid: false }), land).match(/data-look='([^']*)'/)[1])), "Low Poly Neon 3D: no floor lines when off");
+  assert.ok(paper.made === "paper" && paper.fps === 15 && paper.ink > 0 && paper.pastel > 0 && paper.sky === "#efe6d4", "Papercraft: paper, 15 a second, cut edges, soft colours: " + JSON.stringify(paper));
+  assert.strictEqual(JSON.parse(at3(st3("papercraft", { paper: "Card" }), land).match(/data-look='([^']*)'/)[1]).made, "card", "Papercraft: card");
+  // only plain values pass: anything else is dropped by the studio
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(P3.scenePlainLook({ a: 1, B: 2, c: { d: 1 }, e: "x".repeat(41), f: true, g: NaN }))), { a: 1, f: true }, "the studio passes only small names and plain values");
+  // the 3D player gone: they aren't listed, and a scene with one is drawn as before (its saved choice is kept, not applied)
+  const P0 = page(true, null, false);
+  assert.ok(!P0.vstList().some((s) => ids3d.includes(s.id)) && !P0.vstOf("papercraft"), "without the 3D player, the styles for 3D scenes aren't listed");
+  assert.strictEqual(draw(P0, st3("papercraft"), land).html, draw(P0, {}, land).html, "without the 3D player, a scene with one is drawn as before");
 }
 
 // ---- no chance, no clock: the add-on's code never uses Math.random, Date or performance

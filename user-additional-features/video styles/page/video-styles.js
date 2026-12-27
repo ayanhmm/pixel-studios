@@ -16,10 +16,15 @@ function vstForScene(r, c) {
 // The style a scene's settings carry (sceneDoc's settings.video_style), if it's one that's here.
 const vstInScene = (settings) => { const v = settings?.video_style, s = v && vstOf(v.id); return s ? { s, set: vstSettings(s, v.settings), seed: Number.isFinite(v.seed) ? v.seed : vstSeed("", "", 1) } : null; };
 
+// (2026-12-28) a style made for 3D scenes changes only a scene with a 3D scene behind it; on any other it changes nothing
+const vstFits = (s, content) => s.works !== "3d" || !!content?.stage3d;
+
 ADDONS[VST_ADDON] = {
   sceneSettings: (r, c) => { const v = vstForScene(r, c); return v ? { video_style: v } : null; },
-  sceneFrames: (settings) => { const x = vstInScene(settings); return x ? x.s.frames?.(x.set) || 0 : 0; },
-  sceneLook: (ctx) => { const x = vstInScene(ctx.settings); return x ? x.s.look?.(ctx, x.set, x.seed) || null : null; },
+  sceneFrames: (settings, content) => { const x = vstInScene(settings); return x && vstFits(x.s, content) ? x.s.frames?.(x.set) || 0 : 0; },
+  sceneLook: (ctx) => { const x = vstInScene(ctx.settings); return x && vstFits(x.s, ctx.content) ? x.s.look?.(ctx, x.set, x.seed) || null : null; },
+  // (2026-12-28) a style made for 3D scenes: its plain values for whatever draws the 3D scene (the studio checks and passes them on)
+  scene3dLook: (settings, content) => { const x = vstInScene(settings); return x && vstFits(x.s, content) ? x.s.look3d?.(x.set, x.seed) || null : null; },
   editorPane: (host, o) => vstEditorPane(host, o),
   forDraft: (st, above, ids) => vstForDraft(st, above, ids),
   styleName: (id) => (id === "none" ? "None" : vstOf(id)?.name || ""),

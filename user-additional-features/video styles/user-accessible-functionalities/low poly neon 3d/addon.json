@@ -1,0 +1,27 @@
+{
+  "id": "low-poly-neon-3d",
+  "name": "Low Poly Neon 3D",
+  "what": "A 3D scene as a night of glowing lines: every surface in flat faces, the colours pushed dark, a neon edge round everything, glowing lines one block apart on the floor, and a dark sky. For 3D scenes: on a scene without a 3D scene behind it, nothing changes. Captions stay clear above it. Part of the video styles add-on.",
+  "order": 130,
+  "scripts": ["page/low-poly-neon-3d.js"],
+  "video_style": {
+    "works": "3d",
+    "sample": "Night run",
+    "settings": [
+      { "key": "neon", "label": "Edge colour", "type": "colour", "default": "#29e3ff", "help": "The colour of the glowing edge round every shape." },
+      { "key": "glow", "label": "Glow", "type": "number", "default": 70, "min": 0, "max": 100, "step": 5, "unit": "%", "help": "How bright the edges and the floor lines glow. 0 keeps only the flat faces and the dark colours." },
+      { "key": "grid", "label": "Floor lines", "type": "toggle", "default": true, "help": "Glowing lines one block apart on everything that faces up: the ground, roofs and tables." },
+      { "key": "grid_colour", "label": "Floor line colour", "type": "colour", "default": "#ff3fb4", "help": "The colour of the floor lines." },
+      { "key": "darkness", "label": "Darkness", "type": "number", "default": 70, "min": 0, "max": 100, "step": 5, "unit": "%", "help": "How far every colour is pushed towards a deep night blue, and how much the lights are turned down. The glow is never darkened." },
+      { "key": "sky", "label": "Sky colour", "type": "colour", "default": "#0a0620", "help": "The sky and the haze in the distance." },
+      { "key": "facets", "label": "Flat faces", "type": "toggle", "default": true, "help": "Every surface shown as flat faces with sharp edges between them, like a model made of few corners. Round things stay round in shape." },
+      { "key": "movement", "label": "Movement", "type": "select", "default": "Smooth", "options": ["Smooth", "15 a second", "10 a second"], "help": "How often the pictures move on: Smooth moves as usual; 15 or 10 a second jumps in whole frames, the 3D scene too. Captions and mouths stay smooth." },
+      { "key": "variation", "label": "Variation", "type": "number", "default": 1, "min": 1, "max": 99, "step": 1, "help": "Another number moves where the floor lines fall. The same number always looks the same." }
+    ],
+    "creation_style": {
+      "header": "Visual style",
+      "title": "Low Poly Neon 3D",
+      "text": "Scenes are 3D scenes at night, drawn with glowing edges and floor lines: pick lands with clear shapes (towns, streets, open ground), keep the camera moving slowly, and let one or two characters stand out against the dark. Short, punchy words. Pick Low Poly Neon 3D in the template editor under Camera → Video style, for a template or a scene whose picture behind is a 3D scene."
+    }
+  }
+}
