@@ -16,7 +16,7 @@
 .vp-pv { display: grid; place-items: center; }
 .vp-pv .vp-video { width: 100%; height: 100%; object-fit: contain; background: var(--behind-video); display: block; }
 .vp-pv.on .tp-pv-note { display: none; }
-.vp-pv:not(.on) .tp-pv-note { position: static; padding: 0 16px; font-size: var(--size-small); color: #bbb; }
+.vp-pv:not(.on) .tp-pv-note { position: static; margin-top: 96px; padding: 0 16px; font-size: var(--size-small); color: #bbb; }
 .vp-pv.none .tp-pv-note { color: var(--over-picture); font-weight: 600; }
 .vp-area .tp-play-pv { max-height: 70vh; }
 

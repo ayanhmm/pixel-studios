@@ -17,7 +17,7 @@
 .tp-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 14px; align-items: start; }
 .tp-play { position: sticky; top: 12px; display: flex; flex-direction: column; gap: 8px; margin: 0; }
 .tp-play .tp-play-pv { width: 100%; aspect-ratio: 9/16; }
-.tp-play .tp-play-pv:not(.on) .tp-pv-note { top: 50%; bottom: auto; transform: translateY(-50%); padding: 0 16px; }
+.tp-play .tp-play-pv:not(.on) .tp-pv-note { top: calc(50% + 40px); bottom: auto; padding: 0 16px; }
 .tp-play-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tp-card-play { flex: none; width: 26px; height: 26px; border-radius: 50%; font-size: var(--size-tiny); display: grid; place-items: center; background: var(--accent); color: var(--on-accent); }
 .tp-card.playing { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
