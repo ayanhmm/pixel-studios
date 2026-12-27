@@ -53,12 +53,16 @@ function wdMoving(THREE, mesh, key, U, head, move, turn = "") {
       let v = sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n" + move);
       if (withTurn && turn) v = v.replace("#include <beginnormal_vertex>", "#include <beginnormal_vertex>\n" + turn);
       sh.vertexShader = head + "\n" + v; };
-    m.customProgramCacheKey = () => key; m.needsUpdate = true;
+    wdKeyOn(m, key); m.needsUpdate = true;
   };
   for (const m of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) patch(m, true);
   if (mesh.castShadow) { const d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }); patch(d, false); mesh.customDepthMaterial = d; }
   return mesh;
 }
+/** A material changed more than once (it moves and it is made of paper) is told apart by all its changes: each adds its key. */
+/** A copy of a material that keeps what the changes above added (three.js's own copy leaves them out). */
+function wdClone(m) { const n = m.clone(); if (m.onBeforeCompile) n.onBeforeCompile = m.onBeforeCompile; if (n.userData.wdKeys?.length) n.customProgramCacheKey = () => n.userData.wdKeys.join("|"); return n; }
+function wdKeyOn(m, key) { const keys = (m.userData.wdKeys ||= []); if (!keys.includes(key)) keys.push(key); m.customProgramCacheKey = () => keys.join("|"); }
 /** One clock for all of a land's moving things: {U (uniforms), at(t)}. */
 function wdClock() { const U = { wdTime: { value: 0 } }; return { U, at(t) { U.wdTime.value = Number.isFinite(t) ? t : 0; } }; }
 

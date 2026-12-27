@@ -43,7 +43,7 @@ final class Addons3dTests {
         check(by.get("3d-player").get("scripts").is(List.of(p + "runtime/three-loader.js", p + "runtime/skeleton-names.js", p + "runtime/face-and-keys.js", p + "runtime/wearables.js", p + "runtime/model.js", p + "runtime/orbit.js",
                 p + "runtime/scene-driver.js", p + "glb-file.js", p + "pictures-on/cut.js", p + "pictures-on/words.js", p + "pictures-on/land-pictures.js", p + "pictures-on/bake.js", p + "pictures-on/list.js",
                 p + "key-moments.js", p + "preview-picture.js", p + "3d-player.js", p + "overview.js", p + "prop-preview.js", p + "prop-form.js",
-                p + "prop-draw.js", p + "worlds/world-looks.js", p + "worlds/world-motion.js", p + "worlds/world-models.js", p + "worlds/world-3d.js", p + "worlds/world-pictures.js", p + "worlds/world-builder.js",
+                p + "prop-draw.js", p + "worlds/world-looks.js", p + "worlds/world-motion.js", p + "worlds/surface-materials.js", p + "worlds/world-surface.js", p + "worlds/world-models.js", p + "worlds/world-3d.js", p + "worlds/world-pictures.js", p + "worlds/world-builder.js",
                 p + "worlds/world-viewer.js", p + "worlds/world-light.js", p + "stages/stage-data.js", p + "stages/stage-ground.js", p + "stages/stage-movers.js", p + "stages/stage-rides.js", p + "stages/stage-props.js",
                 p + "stages/stage-gestures.js", p + "stages/stage-actors.js", p + "stages/stage-effects.js", p + "stages/stage-lens.js", p + "stages/stage-play.js")), by.get("3d-player").get("scripts"));
         List<String> served = new ArrayList<>(by.get("3d-player").get("scripts").strs());
