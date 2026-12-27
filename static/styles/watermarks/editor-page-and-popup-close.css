@@ -78,7 +78,7 @@
 .modal-x { position: absolute; top: 10px; right: 10px; z-index: 2; width: 30px; height: 30px; padding: 0; border-radius: 50%; font-size: var(--size-big); line-height: 1;
   background: transparent; color: var(--muted); border: 1px solid transparent; display: grid; place-items: center; font-weight: 400; }
 .modal-x:hover { color: var(--text); border-color: var(--line); background: var(--panel2); filter: none; }
-#modal-body > h2:first-child, #modal-body > .site-pop:first-child { padding-right: 36px; }
+#modal-body > h2:first-child { padding-right: 36px; }
 #ask-save { width: min(400px, 90vw); }
 
 

@@ -23,7 +23,7 @@ function siteCard(x) {
 // An open API's Test (its pop-up): asks its Test address and shows what came back, like a local model's Test.
 function apiTestBox(x) {
   const t = x.last_test;
-  return `<div class="sp-sec api-test"><div class="row" style="gap:6px"><b>Test</b>${help("Asks the API a small question (its Test address: a short search) to check it answers, how fast, and what it sends back. Nothing is saved but the result. Free APIs can be busy or change: if it fails, try again later, or check its address.")}
+  return `<div class="api-test"><div class="sp-h"><b>Test</b>${help("Asks the API a small question (its Test address: a short search) to check it answers, how fast, and what it sends back. Nothing is saved but the result. Free APIs can be busy or change: if it fails, try again later, or check its address.")}
       <span class="grow"></span><button type="button" class="small api-test-go">▶ Test</button></div>
     <div class="muted" style="font-size:var(--size-small);margin-top:4px">Asks: <code>${esc(x.test || x.url)}</code>${x.test_body ? " (a POST)" : ""}</div>
     <div class="api-test-out" style="margin-top:6px">${t ? `<div class="row" style="gap:8px;flex-wrap:wrap"><span class="badge ${t.ok ? "ready" : "error"}">${t.ok ? "works" : "problem"}</span>
@@ -31,48 +31,60 @@ function apiTestBox(x) {
       ${t.error ? `<div class="err" style="font-size:var(--size-small);margin-top:4px">${esc(t.error)}</div>` : ""}
       ${t.preview ? `<pre class="api-test-pre">${esc(t.preview)}</pre>` : ""}` : `<span class="muted" style="font-size:var(--size-small)">Not tested yet.</span>`}</div></div>`;
 }
+// How much of its limit is used, in its pop-up: the words, the bar and the number between − and +.
+function showSiteUse(root, x) {
+  const l = limitOf(x), box = $(".sp-set", root);
+  $(".sp-used", root).textContent = limitText(x);
+  $(".sp-used", root).className = `sp-used ${atLimit(x) ? "err" : l ? "" : "muted"}`;
+  $(".sp-meter", root).hidden = !l; $(".sp-meter", root).classList.toggle("full", atLimit(x));
+  $(".sp-meter i", root).style.width = `${l ? Math.min(100, (x.used || 0) / l.count * 100) : 0}%`;
+  if (document.activeElement !== box) box.value = Number(x.used) || 0;
+}
 // An open site pop-up keeps its count of uses current (a download arrived, or an hour or day went by).
 function liveSitePop() {
-  const root = $("#modal[open] .site-pop");
-  const x = root && siteOf(root.dataset.site);
-  if (!x) return;
-  $(".sp-used", root).textContent = limitText(x);
-  $(".sp-used", root).className = `sp-used ${atLimit(x) ? "err" : "muted"}`;
-  const box = $(".sp-set", root);
-  if (box && document.activeElement !== box) box.value = Number(x.used) || 0;
+  const root = $("#modal[open] .site-pop"), x = root && siteOf(root.dataset.site);
+  if (x) showSiteUse(root, x);
+}
+// Its limit: how much is used (with a bar), what was made since, and the most it lets you make.
+function siteLimitBox(x) {
+  const l = x.limit || { count: 0, per: "day" }, ld = x.limit_default || { count: 0, per: "day" }, since = { hour: "in the last hour", day: "today", week: "in the last 7 days", month: "this month" };
+  return `<section class="sp-box" ${x.local ? "hidden" : ""}><div class="sp-h"><b>Limit</b>${help(`How many you can make on ${x.name} before stopping, so you know when to switch sites. Counted from what arrives from it (videos, captioned versions, pictures); − and + correct the count for things made outside the studio, or type the number. The default is an estimate from its free plan${ld.note ? ` (${ld.note})` : ""}; change it if you pay for more. Empty or 0 = no limit.`)}
+        <span class="grow"></span><span class="sp-used"></span></div>
+      <span class="st-meter sp-meter"><i></i></span>
+      <div class="sp-fields"><div class="sp-f" data-nodirty><span>Made ${since[l.count ? l.per || "day" : "day"]}</span>
+          <span class="sp-step"><button type="button" class="sp-minus" data-tip="One fewer" aria-label="One fewer">−</button><input type="number" class="sp-set" min="0" max="10000" step="1" aria-label="Made ${since[l.count ? l.per || "day" : "day"]}"><button type="button" class="sp-plus" data-tip="I made one elsewhere" aria-label="One more">+</button></span></div>
+        <div class="sp-f"><span>The most you can make</span>
+          <span class="row sp-most"><input type="number" class="sp-count" min="0" max="10000" step="1" value="${Number(l.count) || ""}" placeholder="No limit" aria-label="The most you can make"> a
+            <select class="sp-per" aria-label="In how long">${Object.entries(PERIODS).map(([k, v]) => `<option value="${k}" ${k === (l.per || "day") ? "selected" : ""}>${v.replace(/^an? /, "")}</option>`).join("")}</select></span></div></div>
+      <div class="row sp-keep"><button type="button" class="small sp-save" data-save disabled>Save limit</button>
+        ${x.limit_own ? `<button type="button" class="ghost small sp-default" data-tip="Back to the default: ${esc(Number(ld.count) ? `${ld.count} ${PERIODS[ld.per]}` : "no limit")}">Use the default</button>` : ""}</div></section>`;
 }
 function siteModal(x) {
-  const used = S.projects.filter((s) => s.site === x.id), l = x.limit || { count: 0, per: "day" }, ld = x.limit_default || { count: 0, per: "day" };
-  const marks = ["video", "clipping", "render"].includes(siteKind(x));
+  const used = S.projects.filter((s) => s.site === x.id), l = x.limit || { count: 0, per: "day" };
+  const marks = ["video", "clipping", "render"].includes(siteKind(x)), marked = (x.watermarks || []).length || (x.times || []).length || Object.values(x.watermarks_by_shape || {}).some((a) => a.length);
+  const more = (icon, name, state, inside) => `<details class="sp-more"><summary>${folderPic(icon, "", 16)}<b>${name}</b><span class="grow"></span><span class="muted">${state}</span></summary><div class="sp-in">${inside}</div></details>`;
   modal(`<div class="site-pop" data-site="${esc(x.id)}">
-    <div class="row" style="gap:14px;align-items:center">
+    <header class="sp-top">
       ${x.local ? `<span class="sp-icon">${siteIcon(x, 64)}</span>` : `<label class="sp-icon" data-tip="Change its icon (a picture of yours)">${siteIcon(x, 64)}<input type="file" class="sp-icon-file" accept="image/*,.heic" hidden></label>`}
-      <div class="grow"><h2 style="margin:0">${esc(x.name)}</h2>
-        <div class="row" style="gap:6px;margin-top:4px"><span class="badge ${x.plan === "paid" ? "waiting" : x.plan === "free" ? "ready" : ""}">${esc(x.plan || "free + paid")}</span>${x.custom ? `<span class="badge">yours</span>` : ""}
+      <div class="grow"><h2>${esc(x.name)}</h2>
+        <div class="row sp-tags"><span class="badge ${x.plan === "paid" ? "waiting" : x.plan === "free" ? "ready" : ""}">${esc(x.plan || "free + paid")}</span>${x.custom ? `<span class="badge">yours</span>` : ""}
           ${x.icon_own ? `<button type="button" class="ghost small sp-icon-reset" data-tip="Use its own logo again">↺ icon</button>` : ""}</div></div>
-      ${x.local ? "" : `<a href="${safeHref(x.url)}" target="_blank" rel="noopener" class="ghost-btn small">Open ↗</a>`}
-    </div>
-    ${x.note ? `<p class="muted" style="margin:10px 0 0">${esc(x.note)}</p>` : ""}
-    ${x.type === "api" ? apiTestBox(x) : ""}
-    ${x.local ? `<div class="sp-sec muted" style="font-size:var(--size-small)">🖥 On this Mac. If its videos carry a mark (a logo, an intro or end card), set where and when below: new projects on it start with a crop that cuts the areas away, and the marked parts of each clip are trimmed, just as for a video site.</div>` : ""}
-    ${x.local ? "" : `<div class="sp-sec">${usageNotesBox(x)}</div>`}
-    <div class="sp-sec" ${x.local ? "hidden" : ""}><div class="row" style="gap:6px"><b>Limit</b>${help(`How many you can make on ${x.name} before stopping, so you know when to switch sites. Counted from what arrives from it (videos, captioned versions, pictures); − / + correct the count for things made outside the studio. The default is an estimate from its free plan${ld.note ? ` (${ld.note})` : ""}; change it if you pay for more. 0 = no limit.`)}</div>
-      <div class="row" style="gap:8px;margin-top:6px"><input type="number" class="sp-count" min="0" max="10000" step="1" value="${Number(l.count) || 0}" style="width:80px"> per
-        <select class="sp-per" style="width:auto">${Object.entries(PERIODS).map(([k, v]) => `<option value="${k}" ${k === (l.per || "day") ? "selected" : ""}>${v.replace(/^an? /, "")}</option>`).join("")}</select>
-        <button type="button" class="small sp-save" data-save disabled>Save</button>
-        ${x.limit_own ? `<button type="button" class="ghost small sp-default" data-tip="Back to the default: ${esc(Number(ld.count) ? `${ld.count} ${PERIODS[ld.per]}` : "no limit")}">Use the default</button>` : ""}</div>
-      <div class="row" style="gap:8px;margin-top:6px"><span class="sp-used ${atLimit(x) ? "err" : "muted"}" style="font-size:var(--size-note)">${esc(limitText(x))}</span>
-        <button type="button" class="ghost small icon-only sp-minus" data-tip="One fewer" aria-label="One fewer">−</button><button type="button" class="ghost small icon-only sp-plus" data-tip="I made one elsewhere" aria-label="One more">+</button></div>
-      <div class="row" style="gap:8px;margin-top:6px" data-nodirty><label class="b-range">Already used ${({ hour: "in the last hour", day: "today", week: "in the last 7 days", month: "this month" })[l.count ? l.per || "day" : "day"]}
-        <input type="number" class="sp-set" min="0" max="10000" step="1" value="${Number(x.used) || 0}" style="width:70px"></label>
-        <button type="button" class="ghost small sp-setgo" data-tip="Count this many as used, for uses the studio didn't see (made on another device, or before you started)">Set</button></div></div>
-    <div class="sp-sec muted" style="font-size:var(--size-small)" ${x.local || x.type === "api" ? "hidden" : ""}>Downloads recognised from: ${x.match_domains.map(esc).join(", ")}${used.length ? `<br>Used by: ${used.map((s) => `<a href="/${esc(s.id)}">${esc(s.name)}</a>`).join(", ")}` : ""}</div>
-    ${marks ? `<div class="sp-sec">${marksEditor(x)}</div>` : ""}
+      ${x.local ? "" : `<a href="${safeHref(x.url)}" target="_blank" rel="noopener" class="sp-open">Open ↗</a>`}
+    </header>
+    ${x.note ? `<p class="muted sp-about">${esc(x.note)}</p>` : ""}
+    ${x.local ? `<section class="sp-box muted sp-small">On this Mac. If its videos carry a mark (a logo, an intro or end card), set where and when below: new projects on it start with a crop that cuts the areas away, and the marked parts of each clip are trimmed, just as for a video site.</section>` : ""}
+    ${x.type === "api" ? `<section class="sp-box">${apiTestBox(x)}</section>` : ""}
+    ${siteLimitBox(x)}
+    ${x.local ? "" : `<section class="sp-box">${usageNotesBox(x)}</section>`}
+    ${marks ? more("watermark", "Its watermark", marked ? "marked" : "not marked", marksEditor(x)) : ""}
+    ${x.local || x.type === "api" ? "" : more("filmstrip", "Projects and downloads", used.length ? "in use" : "not used yet", `${used.length ? `<div class="row sp-uses">${used.map((s) => `<a href="/${esc(s.id)}">${avatar(s, 20)}<span>${esc(s.name)}</span></a>`).join("")}</div>` : ""}
+      <div class="muted sp-small">Downloads are recognised from ${x.match_domains.map(esc).join(", ")}</div>`)}
     <div class="row window-buttons">
       ${x.custom ? `<button type="button" class="ghost sp-edit">Edit</button>` : ""}
       ${marks ? `<button type="button" class="ghost sp-make">Make a project</button>` : ""}
-      <button value="cancel" formnovalidate>Close</button></div></div>`, () => {});
+      <button value="cancel" formnovalidate>Close</button></div></div>`, () => {}, { cls: "site-win" });
   const root = $("#modal-body"), page = addr(connPageOf(x));
+  showSiteUse(root, x);
   usageNotesWire(root, x, (text) => call("POST", `sites/${encodeURIComponent(x.id)}/notes`, { usage_notes: text }));
   const lim = () => ({ count: Math.max(0, Math.round(Number($(".sp-count", root).value) || 0)), per: $(".sp-per", root).value });
   root.addEventListener("input", (e) => { if (e.target.closest(".sp-count, .sp-per")) $(".sp-save", root).disabled = false; });
@@ -83,17 +95,16 @@ function siteModal(x) {
     .then(() => { $("#modal").close(); toast("Limit saved"); }).catch(() => {});
   $(".sp-default", root)?.addEventListener("click", () => act(`Set the limit of “${x.name}” back to the default`, () => call("POST", `sites/${encodeURIComponent(x.id)}/limit`, { reset: true }),
     () => call("POST", `sites/${encodeURIComponent(x.id)}/limit`, was), page).then(() => $("#modal").close()).catch(() => {}));
-  const usage = (add) => quietCall("POST", `sites/${encodeURIComponent(x.id)}/usage`, { add }).then((d) => {
-    x.used = d.used; $(".sp-set", root).value = d.used; $(".sp-used", root).textContent = limitText(x); $(".sp-used", root).className = `sp-used ${atLimit(x) ? "err" : "muted"}`; refresh(true);
-  }).catch(() => {});
-  $(".sp-minus", root).onclick = () => usage(-1);
-  $(".sp-setgo", root).onclick = () => {
-    const n = Math.max(0, Math.round(Number($(".sp-set", root).value) || 0)), was = Number(x.used) || 0;
-    act(`Set how much of “${x.name}” is used to ${n}`, () => quietCall("POST", `sites/${encodeURIComponent(x.id)}/usage`, { set: n }).then((d) => {
-      x.used = d.used; $(".sp-used", root).textContent = limitText(x); $(".sp-used", root).className = `sp-used ${atLimit(x) ? "err" : "muted"}`; refresh(true);
-    }), () => call("POST", `sites/${encodeURIComponent(x.id)}/usage`, { set: was })).then(() => toast(`${x.name}: ${limitText(x)}`)).catch(() => {});
+  const count = (body) => call("POST", `sites/${encodeURIComponent(x.id)}/usage`, body).then((d) => { x.used = d.used; showSiteUse(root, x); });
+  $(".sp-minus", root).onclick = () => count({ add: -1 }).catch(() => {});
+  $(".sp-plus", root).onclick = () => count({ add: 1 }).catch(() => {});
+  const made = $(".sp-set", root);   // a number typed here is kept once you leave the box or press Enter
+  made.onchange = () => {
+    const n = Math.max(0, Math.round(Number(made.value) || 0)), was = Number(x.used) || 0;
+    if (n === was) { made.value = was; return; }
+    act(`Set how much of “${x.name}” is used to ${n}`, () => count({ set: n }), () => call("POST", `sites/${encodeURIComponent(x.id)}/usage`, { set: was })).then(() => toast(`${x.name}: ${limitText(x)}`)).catch(() => {});
   };
-  $(".sp-plus", root).onclick = () => usage(1);
+  made.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); made.blur(); } };
   onFiles($(".sp-icon-file", root), async ([f]) => {   // (a model on this Mac has no icon to change)
     if (!f) return;
     if (!await upload(`sites/${encodeURIComponent(x.id)}/icon`, f).then(() => true, () => false)) return;   // (code review 2026-12-08 #46) a failed upload says why (its error) and nothing else

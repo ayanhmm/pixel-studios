@@ -161,6 +161,28 @@
       "covers": [
         "Feature flags"
       ]
+    },
+    {
+      "id": "connection-window",
+      "name": "A connection's pop-up counts, and saves its limit",
+      "description": "The −, + and Set buttons did nothing, and the pop-up was one long plain list.\n\nFrom history.md 2026-12-27.",
+      "folders": [
+        "Connections",
+        "Bugs you reported"
+      ],
+      "start": "Connections, Video based, Generation; note the count of a site first",
+      "steps": [
+        "Open the site and press + twice, then −",
+        "Type 3 in Made today and press Enter",
+        "Change The most you can make, press Save limit, open the site again and press Use the default",
+        "Open Its watermark and Projects and downloads"
+      ],
+      "expect": "The count, the bar and the words at the right follow each press at once. Save limit shows only after a change. At the limit the bar and the words are red. Both sections start closed.",
+      "clean_up": "Set the count and the limit back to what they were.",
+      "covers": [
+        "Connections",
+        "Limits"
+      ]
     }
   ]
 }

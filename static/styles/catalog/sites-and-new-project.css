@@ -14,7 +14,47 @@
 .site-icon.letter { display: inline-grid; place-items: center; background: linear-gradient(135deg, var(--accent), #9b7ae0); color: var(--over-picture); font-weight: 700; }
 .site-pop .sp-icon { cursor: pointer; }
 .sp-sec { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 10px; }
-.sp-sec .mark-ed { margin-top: 0; }
+/* (2026-12-27, owner) a connection's pop-up: a box for each thing you use, closed sections for what is set once */
+#modal.site-win { width: min(620px, 94vw); }
+.site-pop { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.site-pop code { overflow-wrap: anywhere; }
+.sp-top { display: flex; align-items: center; gap: 14px; }
+.sp-top h2 { margin: 0; }
+.sp-tags { gap: 6px; margin-top: 4px; }
+.sp-open { flex: none; padding: 7px 14px; border-radius: var(--round-control); font-size: var(--size-note); font-weight: 600; text-decoration: none; background: var(--accent); color: var(--on-accent); }
+.sp-open:hover { filter: brightness(1.08); }
+.sp-about { margin: 0; line-height: 1.5; }
+.sp-small { font-size: var(--size-small); }
+.sp-box, .sp-more { border: 1px solid var(--line); border-radius: var(--round-card); background: color-mix(in srgb, var(--panel2) 45%, transparent); }
+.sp-box { padding: 12px 14px; }
+.sp-h { display: flex; align-items: center; gap: 6px; }
+.sp-h .sp-used { font-size: var(--size-note); font-weight: 600; }
+.sp-h .sp-used.muted { font-weight: 400; }
+.sp-meter { display: block; width: 100%; height: 6px; margin: 10px 0 0; border-radius: var(--round-full); }
+.sp-meter.full i { background: var(--bad); }
+.sp-fields { display: grid; grid-template-columns: auto 1fr; gap: 12px 28px; margin-top: 12px; }
+.sp-f { display: grid; gap: 6px; justify-items: start; align-content: start; font-size: var(--size-small); color: var(--muted); }
+.sp-step { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: var(--round-control); overflow: hidden; background: var(--panel2); }
+.sp-step button { width: 32px; height: 32px; padding: 0; background: transparent; color: var(--text); border: 0; border-radius: 0; font-size: var(--size-body); }
+.sp-step button:hover { background: color-mix(in srgb, var(--accent) 18%, transparent); filter: none; }
+.site-pop .sp-step input { width: 52px; height: 32px; padding: 0 4px; text-align: center; background: transparent; border: 0; border-inline: 1px solid var(--line); border-radius: 0; font-weight: 600; appearance: textfield; }
+.sp-step input::-webkit-inner-spin-button { display: none; }
+.sp-most { gap: 8px; }
+.site-pop .sp-most input { width: 86px; height: 34px; }
+.site-pop .sp-most select { width: auto; height: 34px; }
+.sp-keep { gap: 8px; margin-top: 10px; }
+.sp-keep:not(:has(.sp-default)):has(.sp-save:disabled) { display: none; }   /* nothing changed, nothing to press */
+.sp-keep .sp-save:disabled { display: none; }
+.sp-more > summary { gap: 8px; padding: 10px 14px; cursor: pointer; font-size: var(--size-note); }
+.sp-more > summary .muted { font-size: var(--size-small); }
+.sp-in { display: grid; gap: 10px; padding: 4px 14px 14px; }
+.sp-in .mark-ed { padding: 0; }
+.sp-uses { gap: 6px; }
+.sp-uses a { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 4px 10px 4px 5px; border: 1px solid var(--line); border-radius: var(--round-full); font-size: var(--size-small); color: var(--text); text-decoration: none; }
+.sp-uses a:hover { border-color: var(--accent); }
+.sp-uses span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.site-pop .window-buttons { margin-top: 2px; }
+@media (max-width: 520px) { .sp-fields { grid-template-columns: 1fr; } }
 /* Usage notes (2026-12-27): the same box in every connection's pop-up */
 .un-text { width: 100%; margin-top: 6px; resize: vertical; line-height: 1.5; field-sizing: content; min-height: 5em; max-height: 22em; }
 .pv-pane > .un-box { margin-top: 10px; }
