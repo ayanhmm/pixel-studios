@@ -6,6 +6,7 @@
   "scripts": [
     "core/seeded.js",
     "core/registry.js",
+    "core/pixels.js",
     "page/style-settings.js",
     "page/catalog-tab.js",
     "page/video-styles.js"
