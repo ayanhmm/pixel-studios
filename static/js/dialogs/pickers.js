@@ -84,9 +84,19 @@ function pickAudio({ title = "Choose a sound" } = {}) {
 // in a hidden field `name`, comma-separated.
 const knownTags = () => [...new Set([...IMG_TAGS, ...(S.images || []).flatMap((x) => x.tags || [])])].sort();
 // opts.known: "sources" suggests the Catalog's source tags (2026-12-17) instead of the tags; opts.max: longest tag.
+// (2026-12-27, owner) opts.own: tags the maker gives by itself. They stand first, can't be taken off here, and are part of the box's value like the rest; tagsOwn changes them.
+const tagOwnChip = (t) => `<span class="tag-chip own" data-t="${esc(t)}" data-tip="Added by itself: the studio finds and groups things by it">${esc(t)}</span>`;
+function tagsOwn(root, own) {
+  const ed = $("[data-tag-ed]", root); if (!ed) return;
+  const list = [...new Set(own.filter(Boolean).map((t) => String(t).toLowerCase()))], chips = $(".tag-chips", ed), hidden = $("input[type=hidden]", ed);
+  if ($$(".tag-chip.own", ed).map((c) => c.dataset.t).join() === list.join()) return;
+  $$(".tag-chip", ed).forEach((c) => { if (c.classList.contains("own") || list.includes(c.dataset.t)) c.remove(); });
+  chips.insertAdjacentHTML("afterbegin", list.map(tagOwnChip).join(""));
+  hidden.value = $$(".tag-chip", ed).map((c) => c.dataset.t).join(", ");
+}
 function tagEditor(name, value = "", opts = {}) {
-  const tags = String(value || "").split(",").map((t) => t.trim().toLowerCase()).filter(Boolean);
-  return `<div class="tag-ed" data-tag-ed ${opts.known ? `data-tag-known="${esc(opts.known)}"` : ""} ${opts.max ? `data-tag-max="${Number(opts.max)}"` : ""}><span class="tag-chips">${tags.map((t) => `<span class="tag-chip" data-t="${esc(t)}">${esc(t)}<button type="button" aria-label="Remove ${esc(t)}">×</button></span>`).join("")}</span>
+  const own = (opts.own || []).filter(Boolean).map((t) => String(t).toLowerCase()), typed = String(value || "").split(",").map((t) => t.trim().toLowerCase()).filter((t) => t && !own.includes(t)), tags = [...own, ...typed];
+  return `<div class="tag-ed" data-tag-ed ${opts.known ? `data-tag-known="${esc(opts.known)}"` : ""} ${opts.max ? `data-tag-max="${Number(opts.max)}"` : ""}><span class="tag-chips">${own.map(tagOwnChip).join("")}${typed.map((t) => `<span class="tag-chip" data-t="${esc(t)}">${esc(t)}<button type="button" aria-label="Remove ${esc(t)}">×</button></span>`).join("")}</span>
       <input class="tag-in" placeholder="${esc(opts.placeholder || "Add a tag, then Enter…")}" maxlength="${Number(opts.max) || 30}" aria-label="${esc(opts.label || "Add a tag")}"><input type="hidden" name="${esc(name)}" value="${esc(tags.join(", "))}"></div>
     <div class="tag-sugs"></div>`;
 }
@@ -113,7 +123,7 @@ function wireTagEditors(root, known0 = knownTags) {
     };
     inp.addEventListener("keydown", (e) => {
       if (e.key === "Enter" || e.key === ",") { e.preventDefault(); add(inp.value); inp.value = ""; drawSugs(); }
-      else if (e.key === "Backspace" && !inp.value) { $$(".tag-chip", ed).at(-1)?.remove(); sync(); }
+      else if (e.key === "Backspace" && !inp.value) { $$(".tag-chip:not(.own)", ed).at(-1)?.remove(); sync(); }
     });
     inp.addEventListener("input", (e) => { e.stopPropagation(); if (inp.value.includes(",")) { inp.value.split(",").forEach(add); inp.value = ""; } drawSugs(); });
     inp.addEventListener("blur", () => { if (inp.value.trim()) { add(inp.value); inp.value = ""; } });

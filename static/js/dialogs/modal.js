@@ -175,7 +175,7 @@ function editProject(p, siteId = "") {
     ${cropVersions(cr, st.crops || [], st.format || "vertical", p?.id || "")}
     ${brandPanel(st.brand)}
     </div></details>
-    <details class="ep-sec"><summary>Publish to<span class="ep-hint">${PLATFORMS().reduce((n, pl) => n + (st.accounts?.[pl] || []).length, 0) || "no"} accounts</span></summary><div class="ep-body">
+    <details class="ep-sec"><summary>Publish to<span class="ep-hint">${PLATFORMS().some((pl) => (st.accounts?.[pl] || []).length) ? "" : "no accounts"}</span></summary><div class="ep-body">
     ${!pubThere() ? noPublish() : publishing()?.accountPicks(st) || ""}
     </div></details>
     ${PLATFORMS().map((pl) => `<details class="ep-sec"><summary>${platformIcon(pl, 16)} ${PLAT[pl].name}<span class="ep-hint">${forms[pl]?.hint || ""}</span></summary><div class="ep-body">

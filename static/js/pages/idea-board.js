@@ -26,7 +26,7 @@ function projectSelect(id, current, blank = "No project", attrs = "") {
   const item = (p) => `<button type="button" class="pp-item ${p.id === current ? "on" : ""}" data-v="${esc(p.id)}">${avatar(p, 16)} ${esc(p.name)}</button>`;
   const folders = projectFolders().map((f) => {
     const inside = S.projects.filter((p) => folderOf(p) === f);
-    return inside.length ? `<details class="size-grp"><summary>📁 ${esc(folderLabel(f))}<span class="size-n">${inside.length}</span></summary>${inside.map(item).join("")}</details>` : "";
+    return inside.length ? `<details class="size-grp"><summary>📁 ${esc(folderLabel(f))}</summary>${inside.map(item).join("")}</details>` : "";
   }).join("");
   return `<span class="pp-wrap"><select ${id ? `id="${id}"` : ""} ${attrs} hidden><option value="">${esc(blank)}</option>${optionList(S.projects, current)}</select>
     <button type="button" class="ghost size-btn pp-btn" aria-haspopup="true" aria-expanded="false">${cur ? avatar(cur, 16) : ""}<span class="pp-cur">${esc(cur ? cur.name : blank)}</span><span class="size-caret">▾</span></button>

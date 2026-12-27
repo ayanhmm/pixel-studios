@@ -98,6 +98,4 @@ button:not(:disabled):active { transform: translateY(1px); }
 @media (max-width: 700px) {
   #main .list-bar.tb-toolbar, #main .tp-search.tb-toolbar { flex-wrap: wrap; }
   .fx-menu .fx-pop { width: min(320px, calc(100vw - 24px)); max-width: calc(100vw - 24px); }
-  .cat-menu .cat-pop { max-width: calc(100vw - 24px); }
-  #main .tp-search.tb-toolbar:has(> .cat-menu) > .f-q { flex-basis: 100%; }
 }

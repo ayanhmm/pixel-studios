@@ -25,7 +25,7 @@ function renderTemplateEditorHome() {
     empty: "No templates yet: ＋ New template.", placeholder: "Search your templates…" });
   $("#main").innerHTML = tplEditorTabs("overview") + `<div class="card tple-home"><div class="row between"><h2 style="margin:0">🧩 Template editor</h2>
       <button type="button" class="tple-new" data-tip="Start a new template on the desk (from the story card; you change every part)">＋ New template</button></div>
-    <div class="muted" style="font-size:var(--size-small);margin:4px 0 8px">A template is how a scene looks and moves: one block for each part (layout, background, characters, big text, captions, camera, transition, sound). Open one on the Templates desk to change it; built-in ones open to look at and duplicate.</div>
+    <div class="muted" style="font-size:var(--size-small);margin:4px 0 8px">A template is how a scene looks and moves: one block for each part (layout, kinetics, characters, title text, captions, cam tracker, transition, sound). Open one on the Templates desk to change it; built-in ones open to look at and duplicate.</div>
     ${list.html}</div>`;
   list.wire(renderTemplateEditorHome);
   const main = $("#main"), home = $(".tple-home", main);

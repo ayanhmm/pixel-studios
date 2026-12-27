@@ -51,8 +51,8 @@ function renderAspects() {
   });
 }
 // Catalog → Templates' own tabs: Templates, Template blocks, Movements.
-// An add-on's own tabs come after Template blocks (TPL_ADDON_TABS: the motion effects'). Explainer blocks is listed always, so without its add-on the tab says who to ask.
-const tplSubNav = (tab) => "";   // (2026-12-17) the Catalog pages are in the rail's Catalog menu now; the row of tabs that was here is gone
+// An add-on's own tabs come after Template blocks (TPL_ADDON_TABS: the motion effects'). Smart overlays is listed always, so without its add-on the tab says who to ask.
+const tplSubNav = (tab) => catalogTabs();   // (2026-12-27) the row of tabs of the page's group (ui/catalog-menu.js)
 // A movement's ways for kinds of picture (its "sub-classes"): a picture tagged with all of a way's tags (animal, bird…)
 // does the movement that way; others do it the movement's own way. Built-in movements can have them too.
 const waysBox = (m) => `<div class="ways"><div class="row between" style="margin-top:12px"><b style="font-size:var(--size-note)">Ways for kinds of picture</b>${help("Like a parent and its kinds: the movement is done one way by default, and its own way by pictures tagged, for example, animal or bird. A picture's ✎ Edit → Movements can still do it its own way (that wins over these).")}</div>

@@ -66,6 +66,11 @@ function wireReelPage(v) {
     e.currentTarget.dataset.tip = prefs.reBare ? "Show the crop box and watermarks on the video" : "Hide the crop box and watermarks, to see the video as it is";
   };
   $("#split-script")?.addEventListener("click", () => splitScript(r));
+  $("#script-from-scenes")?.addEventListener("click", () => {   // (2026-12-27) the writing desk may hold words not saved yet: they'd be lost
+    if ($(".wd-inline.dirty")) return toast("Save the script first.");
+    const was = r.script ?? "";
+    act(`Updated the script of “${short(r.title)}” from its scenes`, () => call("POST", `reels/${r.id}/script-from-scenes`, {}), () => call("POST", `reels/${r.id}`, { script: was })).catch(() => {});
+  });
   const desk = $("#main .wd-inline"); if (desk) writingDesk(r, desk);   // (2026-12-20) the writing desk, on the Script tab itself
   // tabs and the scene board
   wireTabBar(document, "btab", (k) => { RE.btab = k; render(); });   // the video's tabs below

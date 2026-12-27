@@ -9,7 +9,7 @@ const rvPlayer = () => $(".re-stage video");
 const RV_STATE = { open: ["To do", "The agent hasn't picked this up yet"], picked: ["Picked by agent", "The agent says it fixed this: check it, then mark it resolved"], resolved: ["Resolved", "Done: the agent won't pick it again"] };
 const rvStatus = (x) => x.resolved ? "resolved" : !x.picked || (x.comments || []).some((c) => c.by !== "agent" && !c.picked && !c.resolved) ? "open" : "picked";   // as the server works it out
 function reviewsOf(r, clipId) { return (r.reviews || []).map((x) => ({ ...x, status: rvStatus(x) })).filter((x) => clipId === null || x.clip === clipId); }
-function reviewsLabel(r, clipId) { const open = reviewsOf(r, clipId).filter((x) => x.status !== "resolved").length; return `Reviews${open ? ` <span class="rv-count">${open}</span>` : ""}`; }
+function reviewsLabel(r, clipId) { return "Reviews"; }
 const rvVersions = (r) => [["", "Final video"], ...(r.post_saves || []).map((x) => [x.id, x.name || "Post production video"])];   // what a review can be about
 const rvVersionName = (r, id) => (rvVersions(r).find(([k]) => k === (id || "")) || ["", "Final video"])[1];
 function reviewsPane(r, clipId) {   // clipId: a scene's id, "" for the whole video's own, null for every review (the Final video)
@@ -51,7 +51,7 @@ function reviewsPane(r, clipId) {   // clipId: a scene's id, "" for the whole vi
         ${x.at != null ? `<button type="button" class="ghost small icon-only rv-notime" data-tip="Take the time off" aria-label="No time">⏱✕</button>` : ""}
         <button type="button" class="ghost small icon-only rv-edit" data-tip="Edit here" aria-label="Edit">✎</button>
         <button type="button" class="ghost small icon-only rv-del" data-tip="Delete this review" aria-label="Delete this review">🗑</button></div>
-      <details class="rv-thread" ${RV_UI.open[x.id] ? "open" : ""}><summary>${(x.comments || []).length ? `${(x.comments || []).length} comment${(x.comments || []).length === 1 ? "" : "s"}` : "Comment"}</summary>
+      <details class="rv-thread" ${RV_UI.open[x.id] ? "open" : ""}><summary>${(x.comments || []).length ? "Comments" : "Comment"}</summary>
         ${comments}
         <div class="rv-reply"><textarea rows="2" maxlength="2000" placeholder="Add to this thread (the agent picks it up again)…" aria-label="Add a comment"></textarea><button type="button" class="small rv-addc">Add comment</button></div></details></details>`;
   };

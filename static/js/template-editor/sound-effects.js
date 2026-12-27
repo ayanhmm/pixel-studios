@@ -2,7 +2,7 @@
 function sfxMoments(st, needs, words, varMoments = []) {
   const nC = Array.isArray(st.cast?.characters) ? st.cast.characters.length : needs.characters, nT = Number.isFinite(st.cast?.things?.count) ? st.cast.things.count : 3;
   const who = (kind, n, label) => Array.from({ length: n }, (_, i) => [[`enter:${kind}.${i}`, `${label} ${i + 1} starts coming in`], [`in:${kind}.${i}`, `${label} ${i + 1} is in`], [`exit:${kind}.${i}`, `${label} ${i + 1} starts going out`], [`path:${kind}.${i}`, `${label} ${i + 1} starts moving across`], [`pathend:${kind}.${i}`, `${label} ${i + 1} stops moving across`]]).flat();
-  return [["The scene", [["start", "When the scene starts"], ["end", "As the scene ends"], ["text", "When the big text appears"]]],
+  return [["The scene", [["start", "When the scene starts"], ["end", "As the scene ends"], ["text", "When the title text appears"]]],
     ["Its words", [["word:first", "On the first word"], ["word:last", "On the last word"], ...(words || []).map((w, n) => [`word:${n}`, `On “${short(w, 24)}” (word ${n + 1})`])]],
     ...(nC ? [["Characters", who("characters", nC, "Character")]] : []), ...(nT ? [["Things", who("things", nT, "Thing")]] : []),
     ...(() => { const acts = [...(Array.isArray(st.cast?.characters) ? st.cast.characters : []).flatMap((c, i) => (c?.actions || []).flatMap((a, k) => [[`action:characters.${i}.${k}`, `Character ${i + 1}'s action ${k + 1} (${movementOf(a.move)?.name || "?"}) starts`], [`actionend:characters.${i}.${k}`, `Character ${i + 1}'s action ${k + 1} (${movementOf(a.move)?.name || "?"}) ends`]])),

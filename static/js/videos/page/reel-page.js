@@ -78,7 +78,7 @@ function reelStyleTab(v) {
   <details class="pd-sec" id="su-voice"><summary>Voice<span class="ep-hint">${hint(["language", "voice", "voice_style", "voice_model", "voice_volume", "loudness", "equaliser", "auto_ducking"])}</span></summary><div class="ss-grid">${f.language}${f.voice}${f.voice_style}${f.voice_model}${f.voice_volume}${f.loudness}${f.equaliser}${f.auto_ducking}</div>${projectVoices(r, { kind: "reels", project: p })}</details>
   <details class="pd-sec" id="su-words"><summary>Subtitles<span class="ep-hint">${hint(["subtitles"])}</span></summary><div class="ss-grid">${f.subtitles}</div></details>
   <details class="pd-sec" id="su-scenes"><summary>Visuals<span class="ep-hint">${hint(["template", "camera", "maker", "music_mood", "sound"])}</span></summary><div class="ss-grid">${setupTemplate(r, p)}${f.camera}${f.maker}${f.music_mood}<label>Music (sound)</label><select data-vsound><option value="">${esc(`The template's`)}</option>${TPL().blocks.filter((b) => b.kind === "sound").map((b) => `<option value="${esc(b.id)}" ${r.sound === b.id ? "selected" : ""}>${esc(b.name)}${b.builtin ? "" : " (yours)"}</option>`).join("")}</select></div></details>
-  <details class="pd-sec" id="cmp-tpl"><summary>Templates<span class="ep-hint">${(r.templates || []).length ? `${(r.templates || []).length} of its own` : "the project's"}</span></summary><div class="cmp-tpl" data-nodirty>
+  <details class="pd-sec" id="cmp-tpl"><summary>Templates<span class="ep-hint">${(r.templates || []).length ? "its own" : "the project's"}</span></summary><div class="cmp-tpl" data-nodirty>
       <div class="muted" style="font-size:var(--size-small);margin-top:8px">The templates this video's scenes can use, next to the project's (${esc((p.templates || []).map(tplOf).filter(Boolean).map((t) => t.name).join(", ") || "none")}). A scene's template list shows only these and the project's.</div>
       ${tplChosen("data-vtpl", r.templates || [], "Templates this video uses")}
       <div class="row" style="margin-top:10px"><button type="button" class="cmp-tpl-save" disabled>Save</button></div></div></details>
@@ -189,7 +189,7 @@ function reelPageHtml(v) {
       ${tl ? reelTplBox(scriptOnly, c) + reelVoiceBox(r, c, scriptOnly) : ""}
     </div>`;
   v.grid = grid;
-  return `${tabBar(tabs.map(([k, l]) => [k, `${l}${k === "scenes" ? ` <span class="muted">${r.clips.length}</span>` : ""}`]), RE.btab, { attr: "btab", cls: "re-btabs sub-nav", label: "The video" })}
+  return `${tabBar(tabs, RE.btab, { attr: "btab", cls: "re-btabs sub-nav", label: "The video" })}
   <div class="reel-ed ${fmt === "landscape" ? "wide" : ""}">
     ${r.final_stale && !(r.no_watermark && installed("watermarks")) ? `<div class="err re-stale">Clips changed since the last build. Rebuild before posting.</div>` : ""}
     ${noMarkNote(r, "re-stale")}
@@ -198,7 +198,7 @@ function reelPageHtml(v) {
         : b?.state === "preparing" && COMPILE.local !== r.id ? `<div class="muted re-stale re-prep">Another page is getting this video ready for Compile: ${esc(b.now || "")} <button type="button" class="ghost small re-cancel-prep">Cancel it</button></div>` : ""; })()}
     <div class="re-board re-tl" ${tl ? "" : "hidden"}>
       <div class="re-bpane">
-      <div class="re-pane-h">${clippingView ? "Moments" : "Timeline"} <span class="muted">${r.clips.length} · ${esc(FORMATS[fmt])}${total ? ` · about ${secs(total)} s` : ""}</span>
+      <div class="re-pane-h">${clippingView ? "Moments" : "Timeline"} <span class="muted">${esc(FORMATS[fmt])}${total ? ` · about ${secs(total)} s` : ""}</span>
         ${scriptOnly ? "" : site?.local ? help(`Click a scene to work on it; drag to change the order (the video is joined in this order). This project's scenes are made on this Mac by ${site.name}, so there's no site to paste into: “Copy scene instructions” copies what's needed to make one, and 📎 adds a video you made. A scene can still be made on an online site (Scene → Made → Another video site or model…).`) : help(`Click a scene to work on it; drag to change the order (the video is joined in this order). Press “Copy prompt & open”, paste into ${site?.name || "the site"}, generate${fmt === "landscape" ? " in 16:9" : " in 9:16"}, then download: the studio picks up the new video by itself.`)}
         ${reelTimelineTools(v)}</div>
       <div class="rb-strip">${r.clips.map((x, i) => sceneCard(x, i, r)).join("")}
@@ -211,8 +211,8 @@ function reelPageHtml(v) {
     <div class="re-board re-script-box" ${RE.btab === "script" ? "" : "hidden"}>
       <div class="re-bpane re-script">
         <label class="re-title-l">Title <input id="r-title" class="re-title" value="${esc(r.title)}" aria-label="Title"></label>
-        <div class="re-pane-h">Script ${help("Voiceover, on-screen text and notes, as plain text. Saved as script.md in the video's folder. ⑂ splits it into parts, one clip each.")}
-          <span class="grow"></span><button type="button" class="ghost small" id="split-script" data-tip="Split the script into parts, one clip for each">⑂ Split into clips</button></div>
+        <div class="re-pane-h">Script ${help("Voiceover, on-screen text and notes, as plain text. Saved as script.md in the video's folder. ⑂ splits it into parts, one clip each. A scene changed in the Clips editor changes its own lines here: what is shown, the on-screen text, the spoken words; so does adding, moving or deleting one. Your notes stay.")}
+          <span class="grow"></span>${r.clips.length ? `<button type="button" class="ghost small" id="script-from-scenes" data-tip="Write every scene into the script as it is now (for scenes changed before the script followed them). Undo takes it back">↻ Update from the scenes</button>` : ""}<button type="button" class="ghost small" id="split-script" data-tip="Split the script into parts, one clip for each">⑂ Split into clips</button></div>
         ${r.kind === "clipping" ? `<input id="r-source" type="url" value="${esc(r.source_url || "")}" placeholder="Long video to clip: https://…" aria-label="Long video to clip">
           <input id="r-credit" value="${esc(r.credit || "")}" placeholder="Credit line${reelProject(r)?.credit ? ": " + esc(reelProject(r).credit) : ""}" aria-label="Credit line">` : ""}
         <div class="wd-inline" role="group" aria-label="Writing desk"></div><textarea id="r-script" hidden aria-label="The script">${esc(r.script)}</textarea>

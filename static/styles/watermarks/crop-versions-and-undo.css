@@ -27,7 +27,6 @@
   background: var(--panel); border: 1px solid var(--line); border-radius: var(--round-box); box-shadow: 0 12px 30px rgba(0,0,0,.35); }
 .size-grp > summary { cursor: pointer; padding: 6px 8px; border-radius: var(--round-control); font-weight: 600; font-size: var(--size-note); }
 .size-grp > summary:hover { background: var(--panel2); }
-.size-n { margin-left: auto; font-size: var(--size-tiny); color: var(--muted); font-weight: 400; }
 .size-item { display: flex; align-items: center; }
 .size-item > button[data-pick] { flex: 1; display: flex; text-align: left; background: transparent; color: var(--text); font-weight: 400; padding: 5px 8px 5px 26px; border-radius: var(--round-control); }
 .size-item > button[data-pick]:hover { background: var(--panel2); filter: none; }

@@ -2,8 +2,10 @@
 // "similar to how in templates editor, we have the template details at the bottom as a separate section, do that … rather than having
 // as a tab": every maker (voice studio, drawing desk, cover and watermark makers, the 3D and blocky makers, the Ideas keeper) ends with
 // the same section: its name, tags and description, whatever else says what it is (extra), then its buttons. One place draws it.
-//   detailsBoard({ title, name, nameCls, nameLabel, namePlaceholder, nameMax, tags, tagsCls, about, aboutLabel, aboutHint, aboutMax, extra, note, buttons })
+//   detailsBoard({ title, name, nameCls, nameLabel, namePlaceholder, nameMax, tags, own, tagsCls, about, aboutLabel, aboutHint, aboutMax, extra, note, buttons })
 //     name, tags (text with commas), about (the description): leave one out (undefined) and its box isn't there.
+//     own (2026-12-27, owner: "make sure the necessary tags are already applied"): the tags this maker always gives, from the general to the exact
+//       ("3d", "blocky 3d", "blocky movement"). Shown from the start, first and locked; detailsOf has them with the rest. detailsOwn(root, tags) changes them as the thing changes.
 //     extra: more boxes (HTML; a label and its box each); note: one quiet line; buttons: HTML, on the right at the very end.
 //     say: the few words beside the heading (left out: the usual ones when it has a name; "" = none).
 //   detailsApart(root): the tools above the section become a card of their own, so the section stands apart (modal() does it).
@@ -11,10 +13,10 @@
 //   keepDetails(kind, item, d, { always, edit }): puts the tags and description typed there (d: what detailsOf gave) on a thing just saved
 //     (kind: images, audio, videos). A new thing keeps the tags the studio gave it; edit: true = what is typed is all it has. always:
 //     tags it must have, since a page finds its own things by them. Answers true, or false when they couldn't be set (it says so).
-function detailsBoard({ title = "Details", say, name, nameCls = "", nameLabel = "Name", namePlaceholder = "", nameMax = 80, nameOff = false, tags, tagsCls = "", about, aboutLabel = "Description", aboutHint = "what it shows (optional)", aboutMax = 2000, extra = "", note = "", buttons = "" } = {}) {
+function detailsBoard({ title = "Details", say, name, nameCls = "", nameLabel = "Name", namePlaceholder = "", nameMax = 80, nameOff = false, tags, own = [], tagsCls = "", about, aboutLabel = "Description", aboutHint = "what it shows (optional)", aboutMax = 2000, extra = "", note = "", buttons = "" } = {}) {
   const box = (label, html, cls = "") => `<div class="dt-f ${cls}"><label>${label}</label>${html}</div>`;
   const nameBox = name === undefined ? "" : box(esc(nameLabel), `<input name="name" class="dt-name ${nameCls}" maxlength="${Number(nameMax)}" value="${esc(name)}" placeholder="${esc(namePlaceholder)}" aria-label="${esc(nameLabel)}" ${nameOff ? "disabled" : ""}>`);
-  const tagBox = tags === undefined ? "" : box("Tags", `<div class="${tagsCls}">${tagEditor("tags", tags)}</div>`);
+  const tagBox = tags === undefined ? "" : box("Tags", `<div class="${tagsCls}">${tagEditor("tags", tags, { own })}</div>`);
   const aboutBox = about === undefined ? "" : box(`${esc(aboutLabel)} <span class="muted dt-hint">${esc(aboutHint)}</span>`, `<textarea name="description" class="dt-about" rows="3" maxlength="${Number(aboutMax)}" aria-label="${esc(aboutLabel)}">${esc(about)}</textarea>`);
   // name over description on the left (the extra boxes, when it has no description), tags beside them; without tags all sit side by side
   const two = tagBox && (aboutBox || extra), left = aboutBox || extra, more = aboutBox ? extra : "", line = say ?? (nameBox ? "What it is called, and how you find it again" : "");
@@ -37,6 +39,7 @@ function detailsApart(root) {
   tools.className = "mk-tools"; host.prepend(tools); tools.append(...before);
   host.classList.add("mk");
 }
+const detailsOwn = (root, tags) => { const board = root && $(".dt-board", root); if (board) tagsOwn(board, tags); };
 function detailsOf(root) {
   const v = (q) => ($(`.dt-board ${q}`, root)?.value || "").trim();
   return { name: v(".dt-name"), tags: v('input[type=hidden][name="tags"]').split(",").map((t) => t.trim()).filter(Boolean), about: v(".dt-about") };

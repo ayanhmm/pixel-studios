@@ -60,7 +60,7 @@ const CARD_KINDS = {
     title: (o) => o.project ? "Common to every video in this project" : "Characters, places &amp; things",
     help: (o) => o.project
       ? "Characters, places and things used in many videos of this project. Every video here can tick them on its clips, next to its own. Give each a picture and a short description of how it looks; 🎨 makes the picture on an image website."
-      : "Keep how they look the same in every clip: give each a picture and a short description (hair, clothes, colours, the look of a place). Pick them on a clip (its ✎ template pop-up → Staging → Element-wise → Picture, and Backgrounds → This scene's for a place; a clip made at a site: its Images and BG tabs) and their descriptions go into its prompt. 🎨 makes the picture on an image website from Connections: the prompt is copied, the site opens, and the next picture you download from it is used.",
+      : "Keep how they look the same in every clip: give each a picture and a short description (hair, clothes, colours, the look of a place). Pick them on a clip (its ✎ template pop-up → Staging → Element-wise → Picture, and Backdrop → Background for a place; a clip made at a site: its Images and BG tabs) and their descriptions go into its prompt. 🎨 makes the picture on an image website from Connections: the prompt is copied, the site opens, and the next picture you download from it is used.",
     chip: (x) => `<span class="story-chip" data-tip="${esc(x.notes || x.name)}">${storyPic(x) ? `<img src="${esc(storyPic(x))}" alt="">` : storyIcon(x)} ${esc(x.name)}</span>`,
     pic: (x) => x.waiting ? `<span class="sc-wait">⏳ waiting for ${esc(siteOf(x.waiting.site)?.name || "the site")}<button type="button" class="ghost small sc-cancel">Stop</button></span>`
       : storyPic(x) ? `<img src="${esc(storyPic(x))}" alt="">` : `<span class="sc-none">${storyIcon(x)}${x.gen ? "<small>✨ generated at Compile</small>" : ""}</span>`,
@@ -81,7 +81,7 @@ const CARD_KINDS = {
     wire: (card, x, path, save) => wireImageCard(card, x, path, save) },
   videos: { p: "vc", sec: "vcards", attr: "vcard", cls: "story-card vcard", add: "va", notesRows: 2, notesHint: "What it shows", undoBlank: true,
     title: (o) => o.project ? "Videos for every video in this project" : "Videos",
-    help: () => "Videos its scenes can play behind them (a scene's background → Video names a card: its template pop-up → Backgrounds → This scene's). Each card has a name and a description, and its video: one from Catalog → Videos (🎬), or generated from a prompt (✨: a search such as Wikimedia Commons videos, kept small and short). A scene can name a card before it has its video: Compile generates it first.",
+    help: () => "Videos its scenes can play behind them (a scene's background → Video names a card: its template pop-up → Backdrop → Background). Each card has a name and a description, and its video: one from Catalog → Videos (🎬), or generated from a prompt (✨: a search such as Wikimedia Commons videos, kept small and short). A scene can name a card before it has its video: Compile generates it first.",
     chip: (x) => `<span class="story-chip">🎞 ${esc(x.name)}${vidOf(x.video) ? "" : " (no video yet)"}</span>`,
     pic: (x) => { const v = vidOf(x.video); return v && vidPoster(v) ? `<img src="${esc(vidPoster(v))}" alt="">` : `<span class="sc-none">🎞<small>${x.gen ? "✨ generated at Compile" : "no video yet"}</small></span>`; },
     name: (x, nameIn) => nameIn,

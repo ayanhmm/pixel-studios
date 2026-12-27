@@ -46,4 +46,5 @@ function oneAtATime(make, live = () => true) {
 const besidePreview = (preview, settings) => `<div class="row mk-beside"><div>${preview}</div>
       <div class="mk-settings">${settings}</div></div>`;
 /** The words of one tab of a side menu (.mk-side): its symbol, its name, and how many it holds when that says something. */
-const sideTab = (icon, name, count = 0) => `<span>${lineIcon(icon, 22)}</span> ${name}${count ? `<i class="mk-n">${count}</i>` : ""}`;
+// (2026-12-27, owner: "The tabs and the headers should only show the heading, not the number of selected and all") a tab never shows a count
+const sideTab = (icon, name) => `<span>${lineIcon(icon, 22)}</span> ${name}`;

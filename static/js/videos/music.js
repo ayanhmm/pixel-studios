@@ -52,7 +52,7 @@ function defaultsCard(p) {
   return `<div class="card" id="proj-defaults">
     <div class="row between"><h3>Default settings</h3>${help("Every new video in this project starts with these. Each video (and each clip) can still change its own on its page.")}</div>
     <!-- (2026-12-25, owner) Cuts moved to Branding → Crops & trims: pages/project.js -->
-    <details class="pd-sec" id="pd-sound"><summary>Sound<span class="ep-hint">${esc(mode === "clips" ? "the clips' own sound" : `${(a.pool || []).length} track${(a.pool || []).length === 1 ? "" : "s"} in turn`)}</span></summary>
+    <details class="pd-sec" id="pd-sound"><summary>Sound<span class="ep-hint">${esc(mode === "clips" ? "the clips' own sound" : "tracks in turn")}</span></summary>
       <div class="pd-modes">
         ${[["clips", "🎬", "The clips' own sound only"], ["music", "🎵", "Music instead (new clips start muted)"], ["mix", "🎶", "Music over the clips' sound"]].map(([k, ic, l]) =>
           `<label class="check" style="margin:0"><input type="radio" name="pd-mode" value="${k}" ${mode === k ? "checked" : ""}> ${ic} ${l}</label>`).join("")}</div>

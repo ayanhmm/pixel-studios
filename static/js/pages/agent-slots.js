@@ -92,10 +92,10 @@ function projectTree(pg, cards = false) {
   const all = projectFolders(), top = grid(S.projects.filter((p) => !folderOf(p)).map((p) => item(p, pg)).join(""));
   const folder = (f, depth) => {   // a folder: its sub-folders first, then its projects
     const subs = all.filter((x) => folderParent(x) === f), inside = S.projects.filter((p) => folderOf(p) === f);
-    const count = S.projects.filter((p) => inFolderTree(p, f)).length, here = S.projects.some((p) => p.id === pg && inFolderTree(p, f));
+    const here = S.projects.some((p) => p.id === pg && inFolderTree(p, f));
     const open = cards || !!SIDE_OPEN["folder:" + f];
     return `<details class="side-folder ${depth ? "sub" : ""}" data-folder="${esc(f)}" ${open ? "open" : ""}>
-      <summary draggable="true"><span class="chev" aria-hidden="true">▸</span><span class="folder-icon">📁</span><span class="folder-name">${esc(folderName(f))}</span>${cards ? `<span class="side-count">${count}</span>` : ""}
+      <summary draggable="true"><span class="chev" aria-hidden="true">▸</span><span class="folder-icon">📁</span><span class="folder-name">${esc(folderName(f))}</span>
         ${!open && here ? `<span class="side-here" title="The page you're on is in here"></span>` : ""}
 </summary>
       <div class="side-folder-body">${subs.map((x) => folder(x, depth + 1)).join("")}${grid(inside.map((p) => item(p, pg)).join("")) || (subs.length ? "" : `<div class="folder-empty">Empty: drag projects here</div>`)}</div></details>`;

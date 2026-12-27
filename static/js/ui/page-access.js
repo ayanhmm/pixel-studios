@@ -37,7 +37,8 @@ let titlePending = null;
 function titleFromPage() {
   const main = document.getElementById("main");
   const h = main && main.querySelector("h2, h1");
-  let t = h ? h.textContent.replace(/\s+/g, " ").replace(/\?$/, "").trim() : "";
+  const own = ["workshop", "templates"].includes(view.page) && document.querySelector("#main .wk-head") ? document.querySelector("#topbar .tb-title")?.childNodes : null;   // Browse all and All tools: their name in the top bar, not their first heading
+  let t = own ? [...own].filter((n) => n.nodeType === 3).map((n) => n.textContent).join(" ").trim() : h ? h.textContent.replace(/\s+/g, " ").replace(/\?$/, "").trim() : "";
   if (!t || t.length > 40) t = document.querySelector("#sidebar [aria-current='page']")?.textContent.replace(/\s+/g, " ").trim() || "";   // a long headline (the Home page's): the left menu's name for the page
   document.title = t ? t + " · " + SITE_TITLE : SITE_TITLE;
 }

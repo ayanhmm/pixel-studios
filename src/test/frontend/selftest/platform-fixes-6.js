@@ -134,7 +134,7 @@ export default async function (check) {
     return play && modal && tabs || JSON.stringify({ play, modal, tabs });
   });
 
-  await check("Template editor: a preview waits for its add-on parts (explainer blocks) before it draws (2026-12-20)", async () => {
+  await check("Template editor: a preview waits for its add-on parts (smart overlays) before it draws (2026-12-20)", async () => {
     if (typeof wirePreviewBox !== "function" || typeof previewBox !== "function") return true;
     const host = document.createElement("div"); host.innerHTML = previewBox("x"); document.body.append(host);
     const box = host.firstElementChild, keep = window.tplPreview, calls = [];

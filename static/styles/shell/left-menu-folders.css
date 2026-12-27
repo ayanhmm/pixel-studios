@@ -9,7 +9,6 @@
 .side-folder > summary::before { content: none !important; }
 .side-folder > summary:hover { background: var(--panel); }
 .side-folder[open] > summary .chev { transform: rotate(45deg); }
-.side-folder .side-count { margin-left: auto; }
 .side-folder-body { padding-left: 12px; border-left: 1px solid var(--line); margin-left: 16px; }
 .folder-icon { font-size: var(--size-body); }
 
@@ -28,7 +27,6 @@
 .folder-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .folder-acts { display: none; gap: 2px; }
 .side-folder > summary:hover .folder-acts, .side-folder > summary:focus-within .folder-acts { display: inline-flex; }
-.side-folder > summary:hover .side-count { display: none; }
 .mini-btn { width: 22px; height: 22px; padding: 0; display: grid; place-items: center; border-radius: var(--round-control); background: transparent; border: 0; color: var(--muted); }
 .mini-btn:hover { background: var(--panel2); color: var(--text); filter: none; }
 
@@ -55,8 +53,6 @@
 .pj-cards .side-folder > summary { cursor: default; padding: 4px 2px 8px; border-bottom: 1px solid var(--line); border-radius: 0; font-size: var(--size-lead); font-weight: 600; background: none; }
 .pj-cards .side-folder > summary:hover { background: none; }
 .pj-cards .side-folder > summary .chev { display: none; }
-.pj-cards .side-folder > summary .side-count { margin-left: 8px; font-size: var(--size-small); font-weight: 500; color: var(--muted); }
-.pj-cards .side-folder > summary:hover .side-count { display: inline; }
 .pj-cards .side-folder-body { padding-left: 0; border-left: 0; margin-left: 0; }
 .pj-cards .side-folder.sub > summary { font-size: var(--size-note); }
 .pj-cards .folder-empty { margin-top: 8px; }

@@ -10,7 +10,7 @@ const tpeStyleOwn = (st) => !!(st.video_style || Object.keys(st.video_style_sett
 const tpeStyleTip = (st, scene) => { const name = ADDONS["video-styles"]?.styleName?.(st.video_style) || "";
   return `Video style: a whole look for ${scene ? "this scene" : "this template's scenes"}, like a silent film or paper cutout puppets${name ? ` (now ${name})` : ""}`; };
 // its contents box, filled by wireTpeStyle
-const tpeStyleInsp = () => `<aside class="tpe-insp card"><div class="re-pane-h tpe-insp-h">${lineIcon("filmstrip", 18)} Video style</div><div class="tpe-pane tpe-style-pane"></div></aside>`;
+const tpeStyleInsp = (ed) => `<aside class="tpe-insp card"><div class="re-pane-h tpe-insp-h">${lineIcon("filmstrip", 18)} Video style</div><div class="tpe-pane">${withInstruction(ed, TPE_STYLE, "Video style", `<div class="tpe-style-pane"></div>`)}</div></aside>`;
 // ed.styleAbove(): what empty follows, nearest first (a scene: its template, its video, its project; a template: nothing)
 function wireTpeStyle(root, ed, changed) {
   const host = $(".tpe-style-pane", root);
@@ -22,7 +22,7 @@ function wireTpeStyle(root, ed, changed) {
     return;
   }
   vsx.editorPane(host, { own: { video_style: ed.st.video_style || "", video_style_settings: ed.st.video_style_settings || {} }, above: ed.styleAbove?.() || [], scene: ed.mode === "scene", ro: ed.ro,
-    onChange: (v) => { ed.st.video_style = v.video_style; ed.st.video_style_settings = v.video_style_settings; $(`.tpe-iside [data-part="${TPE_STYLE}"]`, root)?.classList.toggle("own", tpeStyleOwn(ed.st));
+    onChange: (v) => { ed.st.video_style = v.video_style; ed.st.video_style_settings = v.video_style_settings; $(`.tpe-iside [data-side="${TPE_STYLE}:"]`, root)?.classList.toggle("own", tpeStyleOwn(ed.st));
       $(".tpe-grid > .tpe-parts [data-part=camera]", root)?.classList.toggle("own", tpeStyleOwn(ed.st) || partOwn(ed, "camera") || partOwn(ed, "transition")); changed(); } });
 }
 // what the preview draws with: the draft's style over what it follows (the add-on works it out; without it, nothing)

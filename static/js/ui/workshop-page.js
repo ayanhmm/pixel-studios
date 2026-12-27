@@ -27,7 +27,7 @@ function workshopPage(main, { title, buttons = [], credit = "", about = "", list
   wireMadeCards(main, items, acts);
 }
 
-// ---- A Catalog page (Templates, Movements, Poses, Motion effects, Explainer blocks, Thumbnails…)
+// ---- A Catalog page (Templates, Movements, Poses, Motion effects, Smart overlays, Thumbnails…)
 /** Its heading row: title, about (a help(…) button), and what stands at its right end (addButton). */
 const pageHead = (title, about = "", right = "") => `<div class="row between"><div class="row" style="gap:6px"><h2>${title}</h2>${about}</div>
       ${right}</div>`;

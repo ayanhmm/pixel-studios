@@ -10,7 +10,7 @@ const PAGE_HELP = {
   "dash-youtube": "Your YouTube channels: add one with ＋ Add channel, then post a finished video from its page. What was posted, and how it is doing, shows here.",
   project: "One project: its videos, and the settings every video in it shares (the site that makes it, its shape, where it is posted, and the words added to every prompt). ＋ makes a new video, Edit project changes the settings, and ⬇ Export as one file backs it up.",
   video: "One video: its scenes in order, each with its idea, prompt, clip or template, words and sound, and the finished video once it is built. Make or pick each scene, then Compile joins them into the video to post. Each part's own ? says more.",
-  template: "One template: how a scene made by the studio looks and moves, a block for each part (layout, background, characters, big text, captions, camera, transition, sound) with its own settings, and a preview with sample pictures. Built-in templates can't be changed: duplicate one to make it yours.",
+  template: "One template: how a scene made by the studio looks and moves, a block for each part (layout, kinetics, characters, title text, captions, cam tracker, transition, sound) with its own settings, and a preview with sample pictures. Built-in templates can't be changed: duplicate one to make it yours.",
 };
 // The text for the page on screen, or "" when there is nothing better than the guide.
 function pageHelpText() {

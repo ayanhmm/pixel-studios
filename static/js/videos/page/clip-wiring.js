@@ -34,6 +34,7 @@ function wireClipEdits(k, order, reorder) {
     const k = f.dataset.sc, v = readScene(root)[k];
     editStep(`Changed the ${k.replace(/_/g, " ")} of ${clipLabel(c, i)} in “${short(r.title)}”`, base, { [k]: v }, { [k]: c[k] ?? null }, pagePath(), false).catch(() => {});
   })));
+  wireSceneCamera({ r, c, i, base, el });   // (videos/scene-camera.js)
   $(".sc-tpl-ed", el)?.addEventListener("click", () => {   // (2026-12-20) its box under the video when it's there (on the part asked for), else the pop-up
     const box = $("#main .stp-inline");
     if (!box) return sceneTplDialog(r, c, i, base);
@@ -41,8 +42,8 @@ function wireClipEdits(k, order, reorder) {
     if (STP_OPEN[c.id]) sceneTplDialog(r, c, i, base, null, box);
     (sec || box).scrollIntoView({ block: "start", behavior: "smooth" });
   });
-  // (2026-12-19, owner) the Scene tab's ✎ This scene only / 🏞 Background / 🖼 Pictures / 📊 Explainer blocks buttons are gone: all of it is in
-  // the template editor (the box under the video), Explainer blocks under its Blocks → 📊 Explainer blocks
+  // (2026-12-19, owner) the Scene tab's ✎ This scene only / 🏞 Background / 🖼 Pictures / 📊 Smart overlays buttons are gone: all of it is in
+  // the template editor (the box under the video), Smart overlays under its Blocks → 📊 Smart overlays
   $(".sc-tpl-save", el)?.addEventListener("click", (e) => { e.preventDefault(); saveSceneTemplate(r, c, i, base); });
   $$("[data-ov]", el).forEach((f) => f.addEventListener("change", () => {   // a part of its template, for this scene only
     const ov = Object.fromEntries($$("[data-ov]", el).filter((x) => x.value).map((x) => [x.dataset.ov, x.value]));

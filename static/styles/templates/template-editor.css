@@ -20,13 +20,14 @@
 .tpe-blk b { font-size: var(--size-note); }
 .tpe-blk .muted { font-size: var(--size-tiny); }
 .tpe-blk.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
-/* a part whose own tabs stand down its side (Backgrounds): the tabs, then a box with the picked one's contents */
-.tpe-sided { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 14px; align-items: start; min-width: 0; }
+/* (2026-12-27, owner: "I want it on the left for all the menus which have sub left menus") Camera and Backdrop: their side menu stands
+   beside Blocks, left of the preview */
+.tpe-grid.has-side { grid-template-columns: 92px 96px minmax(220px, 340px) minmax(300px, 1fr); }
 .tpe-parts.tpe-iside { grid-template-columns: minmax(0, 1fr); }   /* a long name wraps, it never makes the column scroll */
-.tpe-sided > .tpe-insp { min-width: 0; }
-@media (max-width: 1100px) { .tpe-grid { grid-template-columns: 92px 1fr; } .tpe-grid > .tpe-insp, .tpe-sided { grid-column: 1 / -1; } }
+.tpe-grid > .tpe-insp { min-width: 0; }
+@media (max-width: 1100px) { .tpe-grid { grid-template-columns: 92px 1fr; } .tpe-grid.has-side { grid-template-columns: 92px 96px 1fr; } .tpe-grid > .tpe-insp { grid-column: 1 / -1; } }
 @media (max-width: 700px) {   /* a narrow window: the tabs in rows above the box */
-  .tpe-sided, .tpe-grid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .tpe-grid, .tpe-grid.has-side { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .tpe-parts, .tpe-parts.tpe-iside { display: flex; flex-wrap: wrap; }
   .tpe-parts .re-pane-h { flex: none; width: 100%; text-align: start; }
   .tpe-parts .tpe-part { flex: 1 1 84px; }
@@ -72,7 +73,7 @@ a.pa-row { text-decoration: none; color: var(--text); }
 .tpe-staging { margin-top: 14px; display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 14px; align-items: start; }
 @media (max-width: 700px) { .tpe-staging { grid-template-columns: minmax(0, 1fr); gap: 8px; } }
 .stage-main { padding: 10px 12px; min-width: 0; }
-.stage-side .tpe-txt b, .tpe-grid > .tpe-parts .tpe-txt b { white-space: normal; line-height: 1.2; }
+.stage-side .tpe-txt b, .tpe-grid > .tpe-parts .tpe-txt b { white-space: normal; overflow-wrap: anywhere; line-height: 1.2; }
 .tpe-needs-line { font-size: var(--size-small); font-weight: 400; margin-left: 8px; }
 /* (2026-12-24, owner) Element-wise: who, as picture cards in a column on the left; one row of tabs; fields no wider than they need */
 .cast-side { display: grid; grid-template-columns: 196px minmax(0, 1fr); gap: 14px; align-items: start; margin-top: 8px; }
@@ -92,3 +93,12 @@ a.pa-row { text-decoration: none; color: var(--text); }
 .cast-who:has(.none):not(.on) { opacity: .7; }
 .cast-pic .ss-grid { max-width: 640px; }
 .cast-pic .sp-thumb { width: 42px; height: 42px; }
+/* Text → Captions → Wording (2026-12-27): what the captions say, two choices side by side */
+.capw-ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; margin: 8px 0; }
+.capw-way { display: flex; gap: 10px; align-items: flex-start; margin: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--round-box); background: var(--panel2); cursor: pointer; }
+.capw-way > span { display: grid; gap: 2px; font-weight: 400; }
+.capw-way .muted { font-size: var(--size-small); }
+.capw-way.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--panel2)); }
+.capw-text { width: 100%; }
+.capw-said { margin-bottom: 8px; padding: 10px 12px; border-left: 3px solid var(--line); background: var(--panel2); border-radius: var(--round-control); max-height: 160px; overflow: auto; }
+.capw-way > input { flex: none; width: auto; margin: 3px 0 0; }

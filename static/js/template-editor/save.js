@@ -24,7 +24,7 @@ function renderTemplatePage(key) {
     </div>
     ${tplEditorGrid(ed)}
     <div class="re-board tpe-board">
-      ${tabBar([["needs", "What it needs"], ["note", "Note"], ["instr", "Instructions"], ["preview", "Preview"], ["used", `Used by <span class="muted">${t ? tpUsedBy(t.id).length : 0}</span>`]], TPED.btab, { attr: "tpe-tab", cls: "re-btabs", label: "The template" })}
+      ${tabBar([["needs", "What it needs"], ["note", "Note"], ["instr", "Instructions"], ["preview", "Preview"], ["used", "Used by"]], TPED.btab, { attr: "tpe-tab", cls: "re-btabs", label: "The template" })}
         <div class="re-bpane tpe-pane" data-tpe="needs" ${TPED.btab === "needs" ? "" : "hidden"}>
           <div class="tp-needs-big tp-needs-ed" style="margin-top:8px">
             <label>🧍 Characters</label><select class="tp-need" data-need="characters" ${ro ? "disabled" : ""}><option value="">Auto: ${needs.characters}</option>${Array.from({ length: MAX_CHARS + 1 }, (_, n) => `<option value="${n}" ${st.needs_own?.characters === n ? "selected" : ""}>${n || "None"}</option>`).join("")}</select>
@@ -100,7 +100,8 @@ function sceneTplDialog(r, c, i, base, keep = null, inline = null) {   // keep: 
   // (2026-12-08, owner) characters and things deleted in Staging → Layers, in order: on Save its own pictures (and their
   // sizes, looks and variants) and its voice pieces' moments follow, as the cast did
   const dels = keep?.dels || [];
-  const K = inline ? (STP_KEEP[c.id] = { st, ly, dels, dirty: !!keep?.dirty, tid: t.id }) : null;
+  const ov = keep?.ov || {}, overlays = overlayLayers(ov, live);   // its smart overlays' layers (overlay-layers.js)
+  const K = inline ? (STP_KEEP[c.id] = { st, ly, dels, ov, dirty: !!keep?.dirty, tid: t.id }) : null;
   const dirty = (on = true) => {   // unsaved changes: the pop-up's, or the box's (its Save and Discard come on; a redraw in the background waits)
     if (!inline) { MODAL.dirty = on; return; }
     K.dirty = on; inline.classList.toggle("dirty", on);
@@ -117,13 +118,13 @@ function sceneTplDialog(r, c, i, base, keep = null, inline = null) {   // keep: 
     return o; };
   const voiceAfterDels = (vm) => (vm || []).map((x) => ({ ...x, start: afterDels((w, kd, n) => refAfterDelete(w, kd, n), x.start) }));
   const ui = STP_UI[c.id] || (STP_UI[c.id] = { slot: "background", itab: "block", solo: false, ctab: "", ccomp: "" });
-  if (STP_OPEN[c.id]) { ui.slot = STP_OPEN[c.id]; delete STP_OPEN[c.id]; }
+  if (STP_OPEN[c.id]) { const [slot, itab] = STP_OPEN[c.id].split(":"); ui.slot = slot; if (itab) ui.itab = itab; delete STP_OPEN[c.id]; }   // "camera", or "camera:settings"
   if (!keep) delete ui.lyUndo;   // a delete's undo is this draft's only
   const lyClean = () => Object.fromEntries(Object.entries(ly).map(([k, v]) => [k, Object.fromEntries(Object.entries(v).filter(([, x]) => x != null && x !== false))]).filter(([, v]) => Object.keys(v).length));
   const lyChanged = () => !sameJson(lyClean(), ownNow().layers || {});
   const motionOwn = () => sameJson(st.bg_motion || [], t.bg_motion || []) ? undefined : [...(st.bg_motion || [])];   // the scene's own motion on top, when it isn't the template's
   const bgNow = () => { const { motion, ...rest } = live().cc.bg || {}; const m = motionOwn(); return m === undefined ? rest : { ...rest, motion: m }; };
-  const sceneNow = () => { const dif = sceneDiff(t, st), cc = live().cc; return { ...cc, overrides: dif.overrides, template_settings: dif.template_settings, cast: dif.cast, sfx: dif.sfx, elements: dif.elements, images: { ...imagesAfterDels(cc.images || {}), layers: lyClean() }, ...(dels.length && cc.voice_more ? { voice_more: voiceAfterDels(cc.voice_more) } : {}), bg: bgNow() }; };   // (its pictures and voice pieces as they'll be after this draft's deletes)
+  const sceneNow = () => { const dif = sceneDiff(t, st), cc = live().cc; return { ...cc, overrides: dif.overrides, template_settings: dif.template_settings, cast: dif.cast, sfx: dif.sfx, elements: dif.elements, images: { ...imagesAfterDels(cc.images || {}), layers: lyClean() }, ...(dels.length && cc.voice_more ? { voice_more: voiceAfterDels(cc.voice_more) } : {}), bg: bgNow(), on_screen_text: st.on_screen_text || "", ...captionScene(st, cc) }; };   // (its pictures and voice pieces as they'll be after this draft's deletes)
   const words = String(c.narration || "").split(/\s+/).filter(Boolean).slice(0, 120);
   ui.words = words;   // the cast's ⚡ Actions can start on a word
   ui.varMoments = variantMoments(r, c);   // (2026-12-03) its variant changes, as moments to follow
@@ -131,19 +132,19 @@ function sceneTplDialog(r, c, i, base, keep = null, inline = null) {   // keep: 
   // starts 0.15 s in), for Suggested sounds; word n is the moment word:n, as the render counts them, so a word the
   // timing model gave no start keeps its place with a null start (dropping it would pin every later sound a word late)
   const spoken = c.voice?.words?.length ? c.voice.words.map((w) => ({ word: String(w.word || w.text || ""), start: w.start != null && Number.isFinite(Number(w.start)) ? Math.round((Number(w.start) + 0.15) * 100) / 100 : null })) : words;
-  const ed = { mode: "scene", id: c.id, st, ro: false, ui, base: t, words, spoken,
+  const ed = { mode: "scene", id: c.id, st, ro: false, ui, base: t, words, spoken, words0: c.on_screen_text || "", scene: () => { const { rr, cc } = live(); return [rr, { ...cc, ...sceneNow() }]; },
     // the video's and project's own pictures (Catalog ids their cards use), for a block's picture settings (2026-12-02)
     ownPics: () => { const seen = new Set(); return cardsOf(r).images.filter((x) => x.library && !seen.has(x.library) && seen.add(x.library)).map((x) => ({ id: x.library, name: x.name })); },
     compEls: () => [...(r.elements || []).map((x) => ({ ...x, group: "This video" })), ...(projectOf(r.project)?.elements || []).map((x) => ({ ...x, group: `The project (${projectOf(r.project)?.name || ""})` }))],
     placeVariants: () => { const bc = c.bg?.same ? bgClipOf(r, c) || c : c, p = bc.images?.place ? picOf(r, bc.images.place) : null; return variantsOf(p?.image); },   // (2026-12-03) its place's variants
-    parts: () => sceneParts(r, sceneNow()),
-    addOns: () => { const { rr, cc } = live(); return sceneAddOnSettings(rr, cc); },
+    parts: () => sceneParts(overlays.reel(), sceneNow()),
+    addOns: () => sceneAddOnSettings(overlays.reel(), live().cc),
     // (2026-12-27) Camera → Video style: empty follows its template, then its video, then its project
-    styleAbove: () => { const { rr } = live(); return [t, rr, typeof reelProject === "function" ? reelProject(rr) : null]; }, styleIds: () => [r.id, c.id],   // what add-ons draw in it (its explainer blocks, saved at once)
-    content: () => { const p = sceneParts(r, sceneNow()); return p && (p.content.place || p.content.text || p.content.narration) ? p.content : null; },
+    styleAbove: () => { const { rr } = live(); return [t, rr, typeof reelProject === "function" ? reelProject(rr) : null]; }, styleIds: () => [r.id, c.id],   // what add-ons draw in it (its smart overlays, saved at once)
+    content: () => { const p = sceneParts(r, sceneNow()); return p && (p.content.place || p.content.text || p.content.narration || p.content.captionText) ? p.content : null; },
     duration: () => sceneParts(r, sceneNow())?.duration || PREVIEW_SECS,
-    layers: { read: (key) => ly[key] || {}, put: (key, f, v) => { ly[key] = { ...(ly[key] || {}) }; if (v == null) delete ly[key][f]; else ly[key][f] = v; if (!Object.keys(ly[key]).length) delete ly[key]; },
-      all: lyClean, clear: () => Object.keys(ly).forEach((k) => delete ly[k]), nameOf: (key) => scenePicName(r, { ...c, images: imagesAfterDels(live().cc.images || {}) }, key),
+    layers: { read: (key) => isOverlay(key) ? overlays.read(key) : ly[key] || {}, put: (key, f, v) => { if (isOverlay(key)) return overlays.put(key, f, v); ly[key] = { ...(ly[key] || {}) }; if (v == null) delete ly[key][f]; else ly[key][f] = v; if (!Object.keys(ly[key]).length) delete ly[key]; },
+      all: lyClean, clear: () => { Object.keys(ly).forEach((k) => delete ly[k]); overlays.unorder(); }, nameOf: (key) => isOverlay(key) ? overlays.name(key) : scenePicName(r, { ...c, images: imagesAfterDels(live().cc.images || {}) }, key),
       del: (key) => {   // (2026-12-08, owner) delete a character or thing from this scene
         if (!confirm(memberDeleteAsk(st, key, ed.layers.nameOf(key).replace(/^\S+ /, "")))) return;
         const [kd, sn] = key.split("."), snap = { ...castSnap(st), ly: JSON.parse(JSON.stringify(ly)), n: dels.length, ctab: ui.ctab, name: ed.layers.nameOf(key).replace(/^\S+ /, "") }, moved = castDelete(st, tplNeeds(st), key);
@@ -157,10 +158,12 @@ function sceneTplDialog(r, c, i, base, keep = null, inline = null) {   // keep: 
   const edBody = `<div class="stp-ed tpe"></div>
     <details class="clip-prompt stp-spec-box" style="margin-top:8px"><summary>Instructions for this scene (as saved)</summary><pre class="tp-instr stp-spec"></pre></details>`;
   const allBtn = `<button type="button" class="ghost stp-all" data-tip="Back to the template as it is: every part, the cast, layers and sounds">↺ All as the template</button>`;
-  const save = async () => { const cn = live().cc, own = cn.images || {}, dif = sceneDiff(t, st), imgs = { ...imagesAfterDels(own), layers: lyClean() }; if (!Object.keys(imgs.layers).length) delete imgs.layers;
-    const styleChanged = !sameJson(tpeStyleBody(st), { video_style: cn.video_style || null, video_style_settings: cn.video_style_settings && Object.keys(cn.video_style_settings).length ? cn.video_style_settings : null }), bgChanged = !sameJson(bgNow(), cn.bg || {}), picsChanged = lyChanged() || dels.length > 0, vmNow = voiceAfterDels(cn.voice_more), vmChanged = dels.length > 0 && !sameJson(vmNow, cn.voice_more || []);
-    return editStep(`Changed the template in ${clipLabel(c, i)} of “${short(r.title)}”`, base, { overrides: dif.overrides, template_settings: dif.template_settings, cast: dif.cast, sfx: dif.sfx, elements: dif.elements, ...(picsChanged ? { images: imgs } : {}), ...(vmChanged ? { voice_more: vmNow } : {}), ...(bgChanged ? { bg: bgNow() } : {}), ...(styleChanged ? tpeStyleBody(st) : {}) },
-      { overrides: cn.overrides || {}, template_settings: cn.template_settings || {}, cast: cn.cast || null, sfx: cn.sfx ?? null, elements: cn.elements ?? null, ...(picsChanged ? { images: own } : {}), ...(vmChanged ? { voice_more: cn.voice_more || [] } : {}), ...(bgChanged ? { bg: cn.bg || {} } : {}), ...(styleChanged ? { video_style: cn.video_style ?? null, video_style_settings: cn.video_style_settings ?? null } : {}) }, pagePath(), false).then(() => { toast("Saved for this scene"); delete ui.lyUndo; return true; }).catch(() => false); };
+  const save = async () => { if (overlays.changed() && !(await overlays.save(`Arranged the smart overlays of ${clipLabel(c, i)} in “${short(r.title)}”`).then(() => true).catch(() => false))) return false;
+    Object.keys(ov).forEach((k) => delete ov[k]);
+    const cn = live().cc, own = cn.images || {}, dif = sceneDiff(t, st), imgs = { ...imagesAfterDels(own), layers: lyClean() }; if (!Object.keys(imgs.layers).length) delete imgs.layers;
+    const styleChanged = !sameJson(tpeStyleBody(st), { video_style: cn.video_style || null, video_style_settings: cn.video_style_settings && Object.keys(cn.video_style_settings).length ? cn.video_style_settings : null }), bgChanged = !sameJson(bgNow(), cn.bg || {}), picsChanged = lyChanged() || dels.length > 0, vmNow = voiceAfterDels(cn.voice_more), vmChanged = dels.length > 0 && !sameJson(vmNow, cn.voice_more || []), textNow = (st.on_screen_text || "").trim() || null, textChanged = textNow !== (cn.on_screen_text || null), capChange = captionChange(st, cn);
+    return editStep(`Changed the template in ${clipLabel(c, i)} of “${short(r.title)}”`, base, { overrides: dif.overrides, template_settings: dif.template_settings, cast: dif.cast, sfx: dif.sfx, elements: dif.elements, ...(picsChanged ? { images: imgs } : {}), ...(vmChanged ? { voice_more: vmNow } : {}), ...(bgChanged ? { bg: bgNow() } : {}), ...(styleChanged ? tpeStyleBody(st) : {}), ...(textChanged ? { on_screen_text: textNow } : {}), ...(capChange?.[0] || {}) },
+      { overrides: cn.overrides || {}, template_settings: cn.template_settings || {}, cast: cn.cast || null, sfx: cn.sfx ?? null, elements: cn.elements ?? null, ...(picsChanged ? { images: own } : {}), ...(vmChanged ? { voice_more: cn.voice_more || [] } : {}), ...(bgChanged ? { bg: cn.bg || {} } : {}), ...(styleChanged ? { video_style: cn.video_style ?? null, video_style_settings: cn.video_style_settings ?? null } : {}), ...(textChanged ? { on_screen_text: cn.on_screen_text ?? null } : {}), ...(capChange?.[1] || {}) }, pagePath(), false).then(() => { toast("Saved for this scene"); delete ui.lyUndo; return true; }).catch(() => false); };
   if (inline) {
     inline.innerHTML = `<div class="re-tpl-h"><div class="re-tpl-text"><b>🧩 Template editor</b><span class="muted">${esc(clipLabel(c, i))}'s template, for this scene only: it starts as “${esc(t.name)}”.</span></div>
       <span class="row" style="gap:8px"><button type="button" class="ghost small stp-discard" disabled data-tip="Back to this scene as it was saved">Discard changes</button><button type="button" class="small stp-save" disabled>Save for this scene</button></span></div>
@@ -179,16 +182,16 @@ function sceneTplDialog(r, c, i, base, keep = null, inline = null) {   // keep: 
   save, { cls: "wide xwide", onClose: () => { ed.pv?.stop(); listenStop("sfx"); AFTER_RENDER.delete(fill); } });
   const m = inline ? null : $("#modal"), root = inline || $("#modal-body"), host = $(".stp-ed", root);
   const draw = () => { ed.pv?.stop(); host.innerHTML = tplEditorGrid(ed); wireTplEditor(host, ed); fill(); };
-  // (2026-12-08, owner: the clip editor's BG and Images tabs merged in here) Backgrounds → 🖼 This scene's and Staging →
+  // (2026-12-08, owner: the clip editor's BG and Images tabs merged in here) Backdrop → Background and Staging →
   // Element-wise → 🖼 Picture show the scene's own background and pictures, wired as they were (each change saved on the
   // scene at once, stored as before), and drawn again whenever the page is (after such a change).
   function fill() {
     if (!host.isConnected) { AFTER_RENDER.delete(fill); if (inline) { ed.pv?.stop(); listenStop("sfx"); } return; }
     const hb = $('[data-host="bg"]', host), hp = $('[data-host="pics"]', host), hx = $('[data-host="xb"]', host);
     if (!hb && !hp && !hx) return;
-    if (hx) {   // (2026-12-19) Blocks → 📊 Explainer blocks: the add-on draws them; without it, who to ask (no disappearing features)
+    if (hx) {   // (2026-12-19) Blocks → 📊 Smart overlays: the add-on draws them; without it, who to ask (no disappearing features)
       const { rr: xr, cc: xc } = live(), xb = ADDONS["explainer-blocks"];
-      if (xb?.panel) xb.panel(hx, xr, xc, i);
+      if (xb?.panel) xb.panel(hx, xr, xc, i, overlays.moved);
       else if (!hx.querySelector(".xb-missing")) {
         xbMissingCard(hx);
       }
@@ -206,8 +209,8 @@ function sceneTplDialog(r, c, i, base, keep = null, inline = null) {   // keep: 
     const allVars = (d) => d.querySelector(".spv[data-key='all']");
     if (hb) {
       const d = inner(sceneBg(rr, cc)), mo = $(".bg-mo-ed", d)?.parentElement;
-      if (mo) { mo.previousElementSibling?.remove(); mo.remove(); }   // Motion on top is its own tab here
-      const eh = [...d.querySelectorAll(":scope > .re-pane-h")].find((x) => /^Elements/.test(x.textContent.trim()));   // and so are Elements
+      if (mo) { mo.previousElementSibling?.remove(); mo.remove(); }   // Atmosphere is its own tab here
+      const eh = [...d.querySelectorAll(":scope > .re-pane-h")].find((x) => /^Elements/.test(x.textContent.trim()));   // and so is Ambient motion
       while (eh?.nextElementSibling) eh.nextElementSibling.remove();
       eh?.remove();
       const va = allVars(inner(scenePictures(rr, cc)));
@@ -223,7 +226,7 @@ function sceneTplDialog(r, c, i, base, keep = null, inline = null) {   // keep: 
       $(".sp-who", d)?.closest(".ss-grid")?.remove();   // which one: Element-wise's picture cards; its tabs: Element-wise's one row
       $$(".sp-member > :not(.sp-comp), .sp-nochars", d).forEach((x) => x.remove());
       showPicTab(d, PIC_TABS[who[0]].some(([k]) => k === ui.ccomp) ? ui.ccomp : "pic");
-      if (va) (va.parentElement?.classList.contains("sp-box") ? va : va.parentElement || va).remove();   // every picture's variants: under Backgrounds
+      if (va) (va.parentElement?.classList.contains("sp-box") ? va : va.parentElement || va).remove();   // every picture's variants: under Backdrop
       $$(".sp-member", d).forEach((m) => { m.hidden = m.dataset.who !== who; });   // the others stay (hidden): a picture picked keeps theirs
       if (dels.length) { const box = document.createElement("div"); box.append(...d.childNodes); hp.replaceChildren(...lock(box)); }
       else hp.replaceChildren(...d.childNodes);
@@ -244,7 +247,7 @@ function sceneTplDialog(r, c, i, base, keep = null, inline = null) {   // keep: 
   if (root._stpAll) root.removeEventListener("click", root._stpAll);
   root._stpAll = (e) => {
     if (!e.target.closest(".stp-all")) return;
-    Object.assign(st, sceneDraft(t, { ...c, overrides: {}, template_settings: {}, cast: null, sfx: null, elements: null, bg: {}, video_style: "", video_style_settings: null })); ed.layers.clear(); dirty(); draw();
+    Object.assign(st, sceneDraft(t, { ...c, overrides: {}, template_settings: {}, cast: null, sfx: null, elements: null, bg: {}, video_style: "", video_style_settings: null, on_screen_text: st.on_screen_text }), { captions: st.captions }); ed.layers.clear(); dirty(); draw();
   };
   root.addEventListener("click", root._stpAll);
   $(".stp-spec-box", root).addEventListener("toggle", async (e) => {

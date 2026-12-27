@@ -13,8 +13,8 @@ const mTabText = (m, t) => [t.tags?.length ? `${t.any ? "any of" : "tagged"} ${t
 const imgTabText = (t) => mTabText("images", t);
 function mTabsBar(m) {
   const tabs = [...(MTAB[m].fixed || []), ...(S[MTAB[m].key] || [])], on = mTab(m), all = MTAB[m].all().filter((x) => !x.hidden);
-  return tabBar([["", `All ${MTAB[m].word} <span class="muted">${all.length}</span>`],
-    ...tabs.map((t) => [t.id, `${esc(t.name)} <span class="muted">${all.filter((x) => inMTab(m, t, x)).length}</span>`, `data-tip="${esc(t.tip || mTabText(m, t))}"`])], on ? on.id : "",
+  return tabBar([["", `All ${MTAB[m].word}`],
+    ...tabs.map((t) => [t.id, `${esc(t.name)}`, `data-tip="${esc(t.tip || mTabText(m, t))}"`])], on ? on.id : "",
   { attr: "mtab", cls: "img-tabs", label: "Tabs", navAttrs: `data-mtabs="${m}"`,
     after: `${on && !on.fixed ? `<button type="button" class="re-tab img-tab-ed" data-tip="Change this tab: its name and what it shows" aria-label="Change this tab">✎</button>` : ""}<button type="button" class="re-tab img-tab-add" data-tip="A new tab: all ${MTAB[m].word}, filtered by tags, words${MTAB[m].kinds.length ? " or kind" : ""}" aria-label="New tab">＋ Tab</button>` });
 }

@@ -46,8 +46,6 @@ function urlFilters() {
   m.querySelectorAll(".fx-show").forEach((r) => { const s = r.querySelector("select"); if (s && s.selectedIndex > 0) out.push(urlSlug(r.querySelector(".fx-lbl")?.textContent) + ":" + encodeURIComponent(s.value)); });
   const tab = m.querySelector(".fx-tabs [aria-selected=true][data-mtab], .fx-tabs [data-mtab].on");
   if (tab && tab.dataset.mtab) out.push("collection:" + encodeURIComponent(tab.dataset.mtab));
-  const cats = catTabs(), cat = catPicked(cats), sl = urlSlug(catName(cat));   // (ui/category-menu.js) not said for the first one, which opens by itself
-  if (sl && cat !== cats[0]) out.push("category:" + sl);
   return out.join(",");
 }
 const urlQuery = () => { const q = document.querySelector("#main input.f-q[data-q]"); const v = q ? String(SEARCH_DONE[q.dataset.q] || "").trim() : ""; return v ? encodeURIComponent(v) : ""; };   // what is searched, not what is half typed
@@ -81,7 +79,6 @@ async function urlRestore() {
     (w.filters || "").split(",").filter(Boolean).forEach((p) => { const i = p.indexOf(":"); f[i < 0 ? p : p.slice(0, i)] = i < 0 ? "1" : p.slice(i + 1); });
     const menu = () => document.querySelector("#main .fx-menu");
     if (f.collection && menu()) { document.querySelector(`#main .fx-tabs [data-mtab="${CSS.escape(decodeURIComponent(f.collection))}"]`)?.click(); await urlWait(700); }
-    if (f.category) { const c = catTabs().find((x) => urlSlug(catName(x)) === f.category); if (c) { c.click(); await urlWait(700); } }
     const tf = document.querySelector("#main .im-filter[data-tf]"), af = document.querySelector("#main .acc-filter[data-af]");
     let redraw = false;
     if (tf && (f.tags || f.not)) { const k = tf.dataset.tf; TAGF[k] = urlDec(f.tags || "").map(tagFromId); (TAGF_NOT[k] ||= new Set()).clear(); urlDec(f.not || "").map(tagFromId).forEach((t) => TAGF_NOT[k].add(t)); TAGF_OPEN[k] = true; redraw = true; }

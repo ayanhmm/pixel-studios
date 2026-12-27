@@ -1,0 +1,35 @@
+/* Settings in lines that fold (2026-12-27, owner: "improve ui of following sections"): a block's settings (templates-ui/block-settings.js),
+   and Element-wise's Motion and Moves (template-page.js, member-says.js). */
+.set-sec { margin-top: 6px; background: var(--panel2); }
+.set-sec > summary { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 12px; }
+.set-sec > summary::before { flex: none; }
+.set-sec > summary b { font-weight: 600; flex: none; max-width: 70%; }
+.set-pic { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: var(--round-control); background: var(--panel); color: var(--muted); }
+.set-say { flex: 1; min-width: 0; text-align: right; font-weight: 400; font-size: var(--size-small); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.set-sec.in-use .set-pic, .set-sec.in-use .set-say { color: var(--accent); }
+.set-sec > .cc-sec-b { padding: 8px 14px 14px; border-top: 1px solid var(--line); }
+.set-sec[data-off] .bs-rest { display: none; }
+/* the fields: a name over each, two or three beside each other where there is room */
+.bs-all { margin-top: 10px; }
+.bs-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: 14px 20px; }
+.bs-rest { margin-top: 14px; }
+.bs-f { display: grid; gap: 6px; align-content: start; min-width: 0; }
+.bs-f > label { margin: 0; min-height: 20px; font-size: var(--size-small); color: var(--muted); }
+.bs-f > select { width: 100%; }
+.bs-slide { display: flex; align-items: center; gap: 10px; min-height: 34px; }
+.bs-slide input { flex: 1; min-width: 0; }
+.bs-v { flex: none; min-width: 44px; text-align: right; font-size: var(--size-small); font-variant-numeric: tabular-nums; }
+.bs-colour input { width: 100%; height: 34px; padding: 3px; }
+.bs-more { margin: 18px 0 2px; font-size: var(--size-small); font-weight: 600; }
+/* Element-wise: what belongs together beside each other */
+.mo-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(215px, 100%), 1fr)); gap: 12px; align-items: start; }
+.mo-two > .mo-field { padding: 10px 12px 12px; border: 1px solid var(--line); border-radius: var(--round-box); }
+.mo-two > .ph-moves { margin-top: 0; }
+@media (min-width: 1300px) { .cast-own .cc-sec-b > .ss-grid { grid-template-columns: max-content minmax(0, 1fr) max-content minmax(0, 1fr); column-gap: 14px; } }
+/* a menu that adds something */
+.add-menu { width: auto; max-width: 100%; font-weight: 600; color: var(--accent); }
+.atm-list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: 6px; }
+.atm-row { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 8px 6px 10px; border: 1px solid var(--line); border-radius: var(--round-box); background: var(--panel2); font-size: var(--size-note); }
+.atm-row b { flex: 1; min-width: 0; font-weight: 600; }
+.atm-row .set-pic { color: var(--accent); }
+.atm-none { margin-top: 10px; padding: 18px 12px; border: 1px dashed var(--line); border-radius: var(--round-box); text-align: center; font-size: var(--size-note); }

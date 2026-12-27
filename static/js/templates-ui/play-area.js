@@ -1,6 +1,6 @@
 // ---- The play area of Catalog → Templates (2026-12-17, the owner): a list of cards beside one stage on the right.
 // Pressing a card (not its ⋮) plays its sample there; pressing it again, or ⏹ Stop, stops it. Template blocks,
-// Templates, Motion effects and Explainer blocks all use it, so the pages look and work the same. What plays is kept
+// Templates, Motion effects and Smart overlays all use it, so the pages look and work the same. What plays is kept
 // in TP_PLAYING (a key such as "blk:<id>"), so it carries on when the page is drawn again; another page stops it.
 const PLAY_BTN = `<span class="tp-card-play" aria-hidden="true">▶</span>`;   // a card's ▶ (⏹ while it plays)
 const playAreaHtml = (note = "With sample pictures. Only one plays at a time.") => `<div class="tp-play card" role="region" aria-label="Play area"><div class="row between" style="gap:6px"><b class="tp-play-name">Play area</b>

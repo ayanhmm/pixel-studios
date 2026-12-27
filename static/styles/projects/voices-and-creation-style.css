@@ -24,6 +24,14 @@
 .ly-row { display: flex; align-items: center; gap: 4px; padding: 5px 8px; border: 1px solid var(--line); border-radius: var(--round-box); cursor: pointer; font-size: var(--size-note); }
 .ly-row.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
 .ly-row.off .grow { opacity: .5; text-decoration: line-through; }
+/* (2026-12-27, owner) Layers: the order is one part, the picked layer's place another, a box of its own */
+.ly-head { display: flex; align-items: baseline; gap: 8px; margin: 12px 0 6px; font-size: var(--size-note); }
+.ly-head .muted { font-size: var(--size-small); }
+/* (2026-12-27, owner: "divide this into 2 parallel sections order and place") side by side; under each other where there is no room */
+.ly-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 14px; align-items: start; margin-top: 10px; }
+.ly-order, .ly-fields { min-width: 0; padding: 12px 14px 14px; border: 1px solid var(--line); border-radius: var(--round-box); background: var(--panel2); }
+.ly-two .ly-head { margin-top: 0; }
+.ly-say { margin: 0 0 8px; font-size: var(--size-small); }
 /* a project's creation style: one pick per header */
 .pst-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; margin-top: 10px; }
 .pst-row { border: 1px solid var(--line); border-radius: var(--round-box); padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; }

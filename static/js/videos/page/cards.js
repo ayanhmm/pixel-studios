@@ -61,10 +61,13 @@ const TPL_SLOTS = ["layout", "background", "character", "things", "big_text", "c
 const DRAFT_BLOCKS = {};   // a block being made or changed, played in its preview before it's saved
 const blockOf = (id) => DRAFT_BLOCKS[id] || TPL().blocks.find((b) => b.id === id);
 const tplOf = (id) => TPL().templates.find((t) => t.id === id);
-const kindName = (k) => (TPL().kinds.find(([x]) => x === k) || [k, k])[1];
+// (2026-12-27, owner: the Catalog's pages are named as in the template editor) the same names as src/main/resources/templates/kinds.json, which
+// the studio reads only as it starts
+const KIND_NAMES = { background: "Kinetics", bg_element: "Ambient motion", big_text: "Title text", camera: "Cam tracker", sound: "Audio" };
+const kindName = (k) => KIND_NAMES[k] || (TPL().kinds.find(([x]) => x === k) || [k, k])[1];
 const kindNote = (k) => (TPL().kinds.find(([x]) => x === k) || [])[2] || "";
 const KIND_ICON = { layout: "▦", background: "🏞", character: "🧍", things: "◆", big_text: "T", captions: "💬", camera: "🎥", transition: "⇄", sound: "♪", bg_element: "🕊" };
-const BLOCK_KINDS = [...TPL_SLOTS.slice(0, 2), "bg_element", ...TPL_SLOTS.slice(2)];   // Template blocks' tabs: BG elements beside Backgrounds (not a slot)
+const BLOCK_KINDS = [...TPL_SLOTS.slice(0, 2), "bg_element", ...TPL_SLOTS.slice(2)];   // Template blocks' tabs: Ambient motion beside Kinetics (not a slot)
 const needsText = (n) => !n ? "" : [n.characters ? `${n.characters} character${n.characters === 1 ? "" : "s"}` : "no characters", n.place === "required" ? "a place picture" : n.place === "optional" ? "a place picture (optional)" : "",
   n.text === "required" ? "on-screen text" : n.text === "optional" ? "on-screen text (optional)" : ""].filter(Boolean).join(" · ");
 const SAMPLE = { place: "/template-samples/place.svg", chars: ["/template-samples/character-a.svg", "/template-samples/character-b.svg"],
@@ -73,8 +76,6 @@ const SAMPLE = { place: "/template-samples/place.svg", chars: ["/template-sample
 const tpUsedBy = (id) => S.projects.filter((p) => p.template === id || (p.templates || []).includes(id));
 
 // The menu along the top of Resources → Catalog (it was called Templates): templates, each kind of block, and your own audio and pictures.
-const tpTabs = (tab) => TP_TABS.filter((k) => !["motion", "explainers", "movements", "poses", "aspects"].includes(k)).map((k) => `<a href="${addr("templates", k)}" class="pt-tab ${k === tab || (k === "templates" && ["motion", "explainers", "movements", "poses", "aspects"].includes(tab)) ? "on" : ""}">${k === "templates" ? "▤ Templates" : k === "motion" ? "🎞 Template blocks" : k === "audios" ? "🎵 Audios" : k === "videos" ? "📹 Videos" : "🖼 Images"}
-  <span class="pt-n">${k === "templates" ? TPL().templates.length : k === "motion" ? TPL().blocks.length : k === "audios" ? (S.audio || []).length : k === "videos" ? libraryVideos().length : libraryImages().length}</span></a>`).join("");
 const catalogNav = (tab) => { CAT_TAB = tab; return ""; };   // (2026-12-17) the pages of Catalog and Library are in the rail menus; the top bar names the page (renderTopbar, js/ui/tooltips.js); this only says which Catalog page is open
 // Catalog → Audios / Images: the same files as Catalog → Audios / Images (one library), with adding,
 // and Openverse for audio. Sound blocks pick a track from here; background blocks a picture.

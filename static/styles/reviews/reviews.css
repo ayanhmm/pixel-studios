@@ -1,6 +1,5 @@
 /* Reviews (2026-12-09): notes pinned to a time; red = to do, yellow = picked by the agent, green = resolved */
 .fin-tabs { margin: 0 -12px 8px; padding: 4px 8px 0; background: transparent; }
-.rv-count { display: inline-block; min-width: 16px; padding: 0 5px; margin-left: 3px; border-radius: var(--round-box); background: var(--rv-open); color: var(--over-picture); font-size: var(--size-tiny); line-height: 16px; text-align: center; }
 .rv-top { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
 .rv-legend { font-size: var(--size-small); color: var(--muted); display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
 .rv-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin: 0 2px 0 8px; }

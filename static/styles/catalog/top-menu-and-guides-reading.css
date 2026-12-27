@@ -6,7 +6,6 @@
 .pt-tab.on { background: var(--panel2); box-shadow: inset 0 -2px 0 var(--accent); font-weight: 600; }
 /* (review 2026-12-23) follows the tab it sits in: on a picked tab the background turns accent, and a fixed
    --muted came out at 1.07:1 there — the count was invisible on the tab you were looking at. */
-.pt-n { font-size: var(--size-tiny); color: inherit; opacity: .78; }
 
 /* ---- ⋮ menus on cards */
 .kebab { position: relative; display: inline-flex; }

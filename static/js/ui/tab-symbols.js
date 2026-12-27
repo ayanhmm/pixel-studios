@@ -45,7 +45,7 @@ function symbolTabs() {
       const ic = span("tab-ic"), name = span("tab-name"), word = span("tab-word"), own = tab.matches(".guide-tab") && tab.querySelector("img, svg");
       ic.setAttribute("aria-hidden", "true");
       if (own || tab.querySelector("img")) tab.classList.add("own-pic");   // the words-only look keeps a picture the page itself gave
-      if (own) ic.append(own); else ic.innerHTML = tabPicture(TAB_SYMBOLS[words.toLowerCase()]) || tabLetters(words);
+      if (own) ic.append(own); else if (tab.dataset.tabpic) ic.innerHTML = linePicture(tab.dataset.tabpic, catalogColour([...nav.children].indexOf(tab) + 1)); else ic.innerHTML = tabPicture(TAB_SYMBOLS[words.toLowerCase()]) || tabLetters(words);
       [...tab.childNodes].forEach((n) => { if (n.nodeType === 1 && n.matches("svg, img")) n.remove(); else word.append(n); });
       if (word.firstChild?.nodeType === 3) word.firstChild.nodeValue = word.firstChild.nodeValue.trimStart();
       name.append(word); tab.append(ic, name); tab.classList.add("sym-tab");

@@ -4,7 +4,6 @@
 .side-group > summary::-webkit-details-marker { display: none; }
 .side-group > summary:hover { background: var(--panel); color: var(--text); }
 .side-group > summary .chev { display: inline-block; color: var(--accent); transition: transform .15s; }
-.side-group .side-count { margin-left: auto; font-size: var(--size-tiny); letter-spacing: 0; text-transform: none; opacity: .8; }
 .side-group .side-here { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
 .side-group .side-body { padding-top: 4px; }
 .side-title { font-size: var(--size-tiny); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 4px 10px 8px; }

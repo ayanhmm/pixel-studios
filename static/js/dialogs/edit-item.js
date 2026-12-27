@@ -21,7 +21,7 @@ function mediaEdit(kind, id, tab) {
   const canCut = img && !x.parent && x.kind === "picture" && !x.scene3d, canVar = img && x.kind !== "lottie";
   const canMove = img && ((x.rig || []).length || x.model), score = accValue({ accuracy: x.accuracy || [] }, "");
   const extra = addonEditTabs(kind, x), wide = (k) => k === "moves" || !!extra.find((t) => t.key === k)?.wide;
-  const tabs = [["about", what === "sound" ? "sound" : what === "video" ? "clip" : "photo", "About"], ...(canVar ? [["variants", "duplicate", "Variants", (x.variants || []).length ? x.variants.length + 1 : 0]] : []),
+  const tabs = [["about", what === "sound" ? "sound" : what === "video" ? "clip" : "photo", "About"], ...(canVar ? [["variants", "duplicate", "Variants"]] : []),
     ...(canMove ? [["moves", "movement", "Movements"]] : []), ...(canCut ? [["cutout", "scissors", "Background"]] : []), ...extra.map((t) => [t.key, t.icon, t.label]), ["score", "target", "Accuracy", score == null ? 0 : score]];
   let on = tab || ME_TAB[kind] || "about";
   if (!tabs.some(([k]) => k === on)) on = "about";
@@ -41,7 +41,7 @@ function mediaEdit(kind, id, tab) {
   const all = x.description || "", from = all.search(/\n?\[3D recipe\] \{/), words = from < 0 ? all : all.slice(0, from), recipe = from < 0 ? "" : all.slice(from);
   modal(`<h2>${esc(x.name)}</h2><div class="me-grid ${wide(on) ? "solo" : ""}">
       <div class="me-side">${mediaStage(kind, x)}${makers ? `<div class="row me-makers">${makers}</div>` : ""}${mediaFacts(kind, x)}</div>
-      <div class="mk-sided me-sided">${tabBar(tabs.map(([k, ic, l, n]) => [k, sideTab(ic, l, n)]), on, { attr: "me", cls: "mk-side", label: "Edit", navAttrs: `data-head="${{ picture: "Picture", sound: "Sound", video: "Video" }[what]}"` })}
+      <div class="mk-sided me-sided">${tabBar(tabs.map(([k, ic, l]) => [k, sideTab(ic, l)]), on, { attr: "me", cls: "mk-side", label: "Edit", navAttrs: `data-head="${{ picture: "Picture", sound: "Sound", video: "Video" }[what]}"` })}
         <div class="me-panes">${pane("about", about)}${canVar ? pane("variants", variantsPanel(x)) : ""}${canMove ? pane("moves", movesForPanel(x)) : ""}${canCut ? pane("cutout", cutoutPanel(x)) : ""}${extra.map((t) => pane(t.key, `<div class="me-addon" data-nodirty></div>`)).join("")}${pane("score", scorePanel(kind, x))}</div></div></div>
     ${detailsBoard({ name: x.name, tags: (x.tags || []).join(", "), about: words, aboutHint: "what it shows; an accuracy score reads it too",
       note: `<button type="button" class="ghost danger me-del">Delete</button>`, buttons: `<button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save" data-save>Save</button>` })}`,

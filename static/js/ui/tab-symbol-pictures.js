@@ -34,6 +34,8 @@ const TAB_PICTURES = {
   shop: ["#4fa3f7", "#4a5fe6", `<path d="M16 32h32v17a3 3 0 0 1-3 3H19a3 3 0 0 1-3-3z"/><path d="M17 13h30l5.500 12.500a6.700 6.700 0 0 1-13.500 1.500 7 7 0 0 1-14 0 6.700 6.700 0 0 1-13.500-1.500z" stroke="C" stroke-width="2"/><rect x="26.500" y="38" width="11" height="14" rx="1.500" fill="C"/>`],
   packadd: ["#f2a33a", "#e0663a", `<path d="M12 25h40v22a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4z"/><path d="M18.500 13h27a3 3 0 0 1 2.500 1.400L52.500 22h-41l4.500-7.600a3 3 0 0 1 2.500-1.400z" opacity=".8"/><path d="M32 13v18" stroke="C" stroke-width="3.400"/>` + TAB_ADD],
 };
+// A line icon (ui/line-icons.js) on a disc of two colours: the Catalog column's pictures (2026-12-27)
+const linePicture = (name, [a, b]) => `<svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="background:linear-gradient(135deg, ${a}, ${b})"><g transform="translate(14 14) scale(1.5)">${LINE[name] || LINE.effects}</g></svg>`;
 // The picture of a name in the two lists: a file's image, or the disc drawn from its shapes ("" when there is none)
 function tabPicture(name) {
   if (!name) return "";

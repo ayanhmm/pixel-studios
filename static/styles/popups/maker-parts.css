@@ -19,8 +19,6 @@ input[type="color"].col-dot { width: 30px; height: 30px; padding: 0; flex: none;
 .mk-sided > .mk-side { grid-column: 1; grid-row: 1 / span 6; display: flex; flex-direction: column; gap: 4px; align-content: start; padding: 8px 6px; border: 1px solid var(--line); border-radius: var(--round-card); background: var(--sec-2); }
 .mk-side::before { content: "Settings"; font-size: var(--size-tiny); font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); text-align: center; margin: 0 0 2px; }
 .mk-side[data-head]::before { content: attr(data-head); }
-.mk-side .mk-n { font-style: normal; font-size: var(--size-tiny); min-width: 18px; padding: 0 5px; line-height: 16px; border-radius: var(--round-full); background: var(--panel2); color: var(--muted); }
-.mk-side .re-tab.on .mk-n { background: var(--accent); color: var(--on-accent); }
 .mk-side .re-tab { flex: none; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 2px; text-align: center; white-space: normal; font-size: var(--size-small); line-height: 1.2; border: 1px solid transparent; border-radius: var(--round-box); }
 .mk-sided > .mk-side .re-tab { white-space: normal; }
 .mk-side .re-tab > span:first-child { line-height: 1; }

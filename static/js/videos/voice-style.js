@@ -12,7 +12,7 @@ const RO = () => S.render_options || {};
 const langName = (v) => (RO().languages || []).find(([k]) => k === v)?.[1] || v || "";
 const makerName = (v) => v === "site" ? "on the project's site" : v === "render" ? "from a template" : v === "custom" ? "custom (Claude)" : String(v || "").startsWith("site:") ? `on ${siteOf(v.slice(5))?.name || v.slice(5)}` : v || "";
 const eqShow = (v) => !v || v === "off" ? "off" : ADDONS["voice-studio"]?.eqName?.(v) || v;
-const ssShow = (k, v) => k === "auto_ducking" ? (v === "on" ? "on" : "off") : k === "equaliser" ? eqShow(v) : k === "video_checks" ? (v === "on" ? "checked after each Compile" : "not checked") : k === "voice_volume" ? `${v ?? 100} %` : k === "loudness" ? (v === "normal" ? "levelled" : "as mixed") : k === "voice_style" ? (v === "expressive" ? "expressive" : "plain") : k === "voice_model" ? (S.local_models || []).find((x) => x.id === v)?.name || "the first voice model" : k === "template" ? tplOf(v)?.name || "none" : k === "language" ? langName(v) || "none" : k === "subtitles" ? (v === false ? "off" : v === true ? "on" : "none") : k === "maker" ? makerName(v) : v || "none";
+const ssShow = (k, v) => k === "auto_ducking" ? (v === "on" ? "on" : "off") : k === "equaliser" ? eqShow(v) : k === "video_checks" ? (v === "on" ? "checked after each Compile" : "not checked") : k === "voice_volume" ? `${v ?? 100} %` : k === "loudness" ? (v === "normal" ? "levelled" : "as mixed") : k === "voice_style" ? (v === "expressive" ? "expressive" : "plain") : k === "voice_model" ? (S.local_models || []).find((x) => x.id === v)?.name || "the first voice model" : k === "template" ? tplOf(v)?.name || "none" : k === "language" ? langName(v) || "none" : k === "subtitles" ? (v === false ? "off" : v === true ? "on" : "none") : k === "maker" ? makerName(v) : k === "camera" && cameraMove(v) ? cameraMove(v).name : v || "none";
 const projectSS = (p) => Object.fromEntries(SS_KEYS.map((k) => [k, p?.[k] ?? SS_DEFAULTS[k]]));
 // A template picker: the given ones first (a project's), then the rest, built in and yours. attr = its data attribute.
 // onlyPreferred: just the given ones (a scene: its project's and video's templates), plus the one it has if that's another.
@@ -61,7 +61,7 @@ function setupTemplate(r, p) {
   const ids = [...new Set([...(p.templates || []), ...(p.template ? [p.template] : [])])], mine = ids.map(tplOf).filter(Boolean);
   const cur = r.template || "", other = cur && !ids.includes(cur) ? tplOf(cur) : null;
   const opt = (t) => `<option value="${esc(t.id)}" ${t.id === cur ? "selected" : ""}>${esc(t.name)}${t.builtin ? "" : " (yours)"}</option>`;
-  return `<label>Template</label><select data-ss="template" class="su-tpl-pick" data-prev="${esc(cur)}"><option value="">${esc(`Same as the project (${ssShow("template", projectSS(p).template)})`)}</option>
+  return `<label>Template ${fromCatalog("")}</label><select data-ss="template" class="su-tpl-pick" data-prev="${esc(cur)}"><option value="">${esc(`Same as the project (${ssShow("template", projectSS(p).template)})`)}</option>
     ${mine.length ? `<optgroup label="This project's">${mine.map(opt).join("")}</optgroup>` : ""}
     <optgroup label="Others">${other ? opt(other) : ""}<option value="__pick">＋ Add custom template…</option></optgroup></select>`;
 }
@@ -110,7 +110,7 @@ function pickTemplates(title, ids = []) {
 // A scene's own parts of its template (one per slot; empty = the template's own).
 function overrideFields(attr, overrides = {}, tplId = "") {
   const t = tplOf(tplId);
-  return `<div class="ss-grid">${TPL_SLOTS.map((k) => `<label>${KIND_ICON[k]} ${esc(kindName(k))}</label><select ${attr}="${k}"><option value="">${esc(t ? `The template's: ${blockOf(t.slots[k])?.name || "?"}` : "The template's")}</option>${TPL().blocks.filter((b) => b.kind === k).map((b) => `<option value="${esc(b.id)}" ${overrides[k] === b.id ? "selected" : ""}>${esc(b.name)}${b.builtin ? "" : " (yours)"}</option>`).join("")}</select>`).join("")}</div>`;
+  return `<div class="ss-grid">${TPL_SLOTS.map((k) => `<label>${KIND_ICON[k]} ${esc(kindName(k))} ${fromCatalog(k)}</label><select ${attr}="${k}"><option value="">${esc(t ? `The template's: ${blockOf(t.slots[k])?.name || "?"}` : "The template's")}</option>${TPL().blocks.filter((b) => b.kind === k).map((b) => `<option value="${esc(b.id)}" ${overrides[k] === b.id ? "selected" : ""}>${esc(b.name)}${b.builtin ? "" : " (yours)"}</option>`).join("")}</select>`).join("")}</div>`;
 }
 let dlN = 0;
 const suggest = (list) => { const id = "dl-" + (++dlN); return [id, `<datalist id="${id}">${(list || []).map((x) => `<option value="${esc(x)}">`).join("")}</datalist>`]; };
@@ -143,10 +143,10 @@ function styleFields(own = {}, above = SS_DEFAULTS, aboveName = "the project", p
     language: `<label>Language</label><select data-ss="language"><option value="">${esc(same("language"))}</option>${optionList((RO().languages || []), own.language)}</select>`,
     voice: `<label>Voice</label>${txt("voice", [...(RO().voices || []), ...localVoices()], "Pick or type a voice")}`,
     subtitles: `<label>Subtitles</label><select data-ss="subtitles"><option value="">${esc(same("subtitles"))}</option><option value="on" ${own.subtitles === true ? "selected" : ""}>On: the narration is shown as it's spoken</option><option value="off" ${own.subtitles === false ? "selected" : ""}>Off</option></select>`,
-    template: `<label>Template</label>${tplSelect('data-ss="template"', own.template, aboveName === null ? "None: decided when it's made" : `Same as ${aboveName} (${ssShow("template", above.template)})`, preferred)}`,
+    template: `<label>Template ${fromCatalog("")}</label>${tplSelect('data-ss="template"', own.template, aboveName === null ? "None: decided when it's made" : `Same as ${aboveName} (${ssShow("template", above.template)})`, preferred)}`,
     music_mood: `<label>Music mood</label>${txt("music_mood", RO().music_moods, "Pick or type a mood")}`,
     maker: `<label>Scenes are made</label>${makerPick('data-ss="maker"', own.maker, same("maker"))}`,
-    camera: `<label>Camera</label>${txt("camera", RO().cameras, "Pick or type a camera move")}`,
+    camera: `<label>Camera ${cameraDefaultHelp()} ${fromCatalog("camera")}</label>${cameraDefaultPick(own.camera, aboveName === null || !above.camera ? "As each scene's template has it" : same("camera"))}`,
     voice_style: `<label>Voice made</label><select data-ss="voice_style"><option value="">${aboveName === null ? "Plain (default): the narration read in one go" : esc(same("voice_style"))}</option>
       <option value="plain" ${own.voice_style === "plain" ? "selected" : ""}>Plain: the narration read in one go</option>
       <option value="expressive" ${own.voice_style === "expressive" ? "selected" : ""}>Expressive: line by line, with emotions and pauses (new projects start with it)</option></select>`,
@@ -174,19 +174,20 @@ function readStyle(root) {
 }
 // A scene's own fields: what's spoken, the words shown, its camera, length and maker. above = the video's settings.
 function sceneFields(c = {}, above = SS_DEFAULTS, preferred = [], hosted = false) {
-  const [id, dl] = suggest(RO().cameras);
+  const text = hosted ? "" : `<label>On-screen text</label><input data-sc="on_screen_text" maxlength="300" value="${esc(c.on_screen_text || "")}" placeholder="Big words or a caption to show, if any">`;   // (2026-12-27, owner) with its template editor under the video: there → Text → Title text → Wording
   return `<div class="ss-grid">
     <label>Narration</label><textarea data-sc="narration" rows="3" maxlength="3000" placeholder="The words spoken in this scene (Hindi in Devanagari, English in English letters)">${esc(c.narration || "")}</textarea>
-    <label>On-screen text</label><input data-sc="on_screen_text" maxlength="300" value="${esc(c.on_screen_text || "")}" placeholder="Big words or a caption to show, if any">
-    <label>Camera</label><input data-sc="camera" list="${id}" maxlength="80" value="${esc(c.camera || "")}" placeholder="${above.camera ? esc(`Same as the video (${above.camera})`) : "e.g. slow push-in"}">${dl}
-    <label>Length</label><span class="row" style="gap:6px"><input data-sc="length" type="number" min="0.5" max="600" step="0.5" value="${c.length ?? ""}" style="width:90px" placeholder="auto"><span class="muted" style="font-size:var(--size-small)">seconds (empty = as long as the narration)</span></span>
+    ${c.caption_text ? `<span></span><span class="muted" style="font-size:var(--size-small)">The captions of this scene are words of their own (template editor → Text → Captions → Wording).</span>` : ""}
+    ${text}
+    ${hosted ? "" : sceneCameraFields(c, above)}
+    <label>Length ${help("In seconds. Leave it empty and the scene is as long as its narration.")}</label><span class="row" style="gap:6px"><input data-sc="length" type="number" min="0.5" max="600" step="0.5" value="${c.length ?? ""}" style="width:90px" placeholder="auto"></span>
     <label>Made</label>${makerPick('data-sc="maker"', c.maker, `Same as the video (${makerName(above.maker)})`)}
-    <label>Template ${help(sceneTweaked(c) ? "“Custom template” means this scene changed its template for itself (🧩 Template editor, under the video): the template stays as it is, and the menu still picks the template it starts from. ＋ saves this scene's version as a template of its own (a name, a description, tags) to use again. Only this video's and its project's templates are listed: add more in this video's Setup → Templates, or the project's page → Default settings → Templates." : "Only this video's and its project's templates are listed. For more here, add them first: this video's Setup → Templates, or the project's page → Default settings → Templates.")}${sceneTweaked(c) ? ` <button type="button" class="mini-btn sc-tpl-save" data-tip="Save this scene's version as a template of its own" aria-label="Save as a template">＋</button>` : ""}</label>${tplSelect('data-sc="template"', c.template, `${sceneTweaked(c) ? "Custom template: " : ""}Same as the video (${ssShow("template", above.template)})`, preferred, true, sceneTweaked(c) ? "Custom template: " : "")}
+    <label>Template ${help(sceneTweaked(c) ? "“Custom template” means this scene changed its template for itself (🧩 Template editor, under the video): the template stays as it is, and the menu still picks the template it starts from. ＋ saves this scene's version as a template of its own (a name, a description, tags) to use again. Only this video's and its project's templates are listed: add more in this video's Setup → Templates, or the project's page → Default settings → Templates." : "Only this video's and its project's templates are listed. For more here, add them first: this video's Setup → Templates, or the project's page → Default settings → Templates.")}${sceneTweaked(c) ? ` <button type="button" class="mini-btn sc-tpl-save" data-tip="Save this scene's version as a template of its own" aria-label="Save as a template">＋</button>` : ""} ${fromCatalog("")}</label>${tplSelect('data-sc="template"', c.template, `${sceneTweaked(c) ? "Custom template: " : ""}Same as the video (${ssShow("template", above.template)})`, preferred, true, sceneTweaked(c) ? "Custom template: " : "")}
   </div>
   ${c.camera_note ? `<div class="tp-check">⚠ ${esc(c.camera_note)}</div>` : ""}
   ${(c.template_check || []).length ? `<div class="tp-check">⚠ ${esc(tplOf(c.template_effective)?.name || "The template")}: ${c.template_check.map(esc).join("; ")}</div>` : c.template_effective ? `<div class="tp-ok">✓ It has what “${esc(tplOf(c.template_effective)?.name || "")}” needs.</div>` : ""}
   <div class="row sc-tpl-row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button type="button" class="sc-tpl-ed" hidden tabindex="-1" aria-hidden="true">Template editor</button>
-    ${Object.keys({ ...(c.overrides || {}), ...(c.template_settings || {}) }).length || c.cast || c.sfx || c.elements || c.images?.layers || sceneTweaked(c) ? `<span class="muted" style="font-size:var(--size-small)">Changed here: ${esc([...new Set([...Object.keys(c.overrides || {}), ...Object.keys(c.template_settings || {})])].map(kindName).concat(c.cast ? ["Cast"] : [], c.images?.layers ? ["Layers"] : [], c.sfx ? ["SFX"] : [], c.elements ? ["BG elements"] : [], c.bg?.motion != null && !c.bg?.video && !c.bg?.same ? ["Motion on top"] : []).join(", "))}</span>` : ""}</div>`;
+    ${Object.keys({ ...(c.overrides || {}), ...(c.template_settings || {}) }).length || c.cast || c.sfx || c.elements || c.images?.layers || sceneTweaked(c) ? `<span class="muted" style="font-size:var(--size-small)">Changed here: ${esc([...new Set([...Object.keys(c.overrides || {}), ...Object.keys(c.template_settings || {})])].map(kindName).concat(c.cast ? ["Cast"] : [], c.images?.layers ? ["Layers"] : [], c.sfx ? ["SFX"] : [], c.elements ? [kindName("bg_element")] : [], c.bg?.motion != null && !c.bg?.video && !c.bg?.same ? ["Atmosphere"] : []).join(", "))}</span>` : ""}</div>`;
 }
 // (2026-12-02) A scene's cast: its own (characters and things changed for it) or its template's; either way with the
 // template's places for the big text and the captions (cast.layers), the scene's own winning. A scene with its own cast
@@ -201,7 +202,7 @@ function castWithLayers(own, base) {
 const sceneTweaked = (c) => !!(Object.keys({ ...(c.overrides || {}), ...(c.template_settings || {}) }).length || c.cast || c.sfx || c.elements || (c.images?.layers && Object.keys(c.images.layers).length) || (c.bg?.motion != null && !c.bg?.video && !c.bg?.same));
 const SC_NUM = ["length", "intensity", "speed", "pause_after"];
 const readScene = (root) => Object.fromEntries($$("[data-sc]", root).map((f) => [f.dataset.sc, SC_NUM.includes(f.dataset.sc) ? (f.value === "" ? null : Number(f.value)) : f.value.trim() || null]));
-const sceneSummary = (c) => [c.template ? tplOf(c.template)?.name : "", (c.template_check || []).length ? "⚠" : "", c.narration ? "narration" : "", c.on_screen_text ? "text" : "", c.camera ? c.camera : "", c.length ? `${c.length} s` : "", c.maker ? makerName(c.maker) : ""].filter(Boolean).join(" · ");
+const sceneSummary = (c, hosted = false) => [c.template ? tplOf(c.template)?.name : "", (c.template_check || []).length ? "⚠" : "", c.narration ? "narration" : "", c.on_screen_text ? "text" : "", hosted ? "" : cameraMove(c.overrides?.camera)?.name || c.camera || "", c.length ? `${c.length} s` : "", c.maker ? makerName(c.maker) : ""].filter(Boolean).join(" · ");
 // (2026-12-18) the video's equaliser without the voice studio add-on: the contact-admin box
 document.addEventListener("click", (e) => { if (e.target.closest?.(".ss-eq-need")) { e.preventDefault(); needAddOn("voice-studio"); }
   const ask = e.target.closest?.(".ss-eq-suggest"); if (!ask) return; e.preventDefault();   // (2026-12-26) the add-on compares them; choosing one fills the row, saved as every row is

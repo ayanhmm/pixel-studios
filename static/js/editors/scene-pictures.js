@@ -104,8 +104,9 @@ function layerEditor(box, opts) {
     if (!playing) { const t = (doc.hold ?? Math.max(0, p.duration - 0.7)) * 1000; stage.getAnimations({ subtree: true }).forEach((a) => { a.pause(); a.currentTime = t; }); }
     if (!order.some((o) => o.key === LY_SEL[opts.id])) LY_SEL[opts.id] = order.at(-1)?.key;
     const [kind, k] = (LY_SEL[opts.id] || "").split(".");
-    if (k != null) $(`.${kind === "characters" ? "c" : "t"}${k}`, stage)?.classList.add("ly-on");
+    if (k != null && kind !== "overlays") $(`.${kind === "characters" ? "c" : "t"}${k}`, stage)?.classList.add("ly-on");
     if (TPL_LAYERS.includes(LY_SEL[opts.id])) $({ captions: ".cap", text: ".t", watermark: ".wm-mark" }[LY_SEL[opts.id]], stage)?.classList.add("ly-on");   // the big text or captions picked: outlined
+    if (LY_SEL[opts.id]?.startsWith("overlays.")) $(`[data-ly-key="${LY_SEL[opts.id]}"]`, stage)?.classList.add("ly-on");
     const loading = [...Object.values(SVG_TEXT), ...Object.values(FIT)].filter((v) => v instanceof Promise);   // a picture still loading or being measured: drawn again once it's ready
     if (loading.length && !waitingFor) { waitingFor = true; Promise.all(loading).finally(() => { waitingFor = false; if (stage.isConnected) redraw(); }); }
   };
@@ -122,27 +123,29 @@ function layerEditor(box, opts) {
     // (the template editor: the watermark layer is the watermarks add-on's; without it, said here, and what was set is kept)
     if (opts.watermarkNote && !watermarks()) $(".ly-list", box).insertAdjacentHTML("beforeend", `<div class="muted ly-wm-off" style="font-size:var(--size-small);padding:6px 2px"><b>${TEXT_LAYER_NAME.watermark}</b>: ${installed("watermarks") ? "Loading…" : NO_WATERMARKS}</div>`);
   };
+  // (2026-12-27, owner: the order and the place "are kind of blending into each other") the picked layer's place is a box of its own under the list, named
+  const head = (key, more = "") => `<div class="ly-head"><b>Place: ${esc(opts.nameOf(key))}</b>${more}</div>`;
   const fields = () => {
     const key = LY_SEL[opts.id];
-    if (!key) { $(".ly-fields", box).innerHTML = ""; return; }
+    if (!key) { $(".ly-fields", box).innerHTML = `<div class="ly-head"><b>Place</b></div><div class="muted ly-say">Pick one in the order to place it.</div>`; return; }
     if (key === "watermark") {
       const l = opts.read(key), row = (f, label, min, hint) => `<label>${label}</label><span class="row" style="gap:6px"><input type="range" data-ly="${f}" min="${min}" max="100" step="1" value="${l[f] ?? hint}" style="flex:1"><input type="number" data-lyn="${f}" min="${min}" max="100" step="1" value="${l[f] ?? ""}" placeholder="auto" style="width:64px"> %</span>`;
-      $(".ly-fields", box).innerHTML = `<div class="muted" style="font-size:var(--size-small);margin:8px 0 4px"><b>${esc(opts.nameOf(key))}</b>: drag it on the screen, or set where its centre is. ${help("Shown with your first watermark. A video made with this template draws its own watermarks (project or video: Crop & watermark) here: “auto” is each watermark's own place and size. Once anything here is set, they are drawn into the scene as it is made, so they can sit behind a character; after changing a watermark, Compile makes those scenes again. Left untouched, they are stamped on top at Build, as before.")}</div>
+      $(".ly-fields", box).innerHTML = `${head(key, `${help("Shown with your first watermark. A video made with this template draws its own watermarks (project or video: Crop & watermark) here: “auto” is each watermark's own place and size. Once anything here is set, they are drawn into the scene as it is made, so they can sit behind a character; after changing a watermark, Compile makes those scenes again. Left untouched, they are stamped on top at Build, as before.")}`)}<div class="muted ly-say">Drag it on the screen, or set where its centre is.</div>
         <div class="ss-grid">${row("x", "Across", 0, 85)}${row("y", "Down", 0, 90)}${row("size", "Size", 1, 18)}${row("opacity", "Seen", 0, 80)}</div>
         <div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap"><button type="button" class="ghost small ly-centre" data-tip="Centre it across the frame">⇔ Centre</button><button type="button" class="ghost small ly-front" data-tip="In front of everything">⤒ To front</button><button type="button" class="ghost small ly-back" data-tip="Behind everything">⤓ To back</button><button type="button" class="ghost small ly-one" data-tip="Back to each watermark's own place">↺ As the watermark</button></div>`;
       return;
     }
     if (TEXT_LAYERS.includes(key)) {   // (2026-12-02) the big text or the captions: where its centre is, and its place in the order
       const l = opts.read(key), row = (f, label, hint) => `<label>${label}</label><span class="row" style="gap:6px"><input type="range" data-ly="${f}" min="0" max="100" step="1" value="${l[f] ?? hint}" style="flex:1"><input type="number" data-lyn="${f}" min="0" max="100" step="1" value="${l[f] ?? ""}" placeholder="auto" style="width:64px"> %</span>`;
-      $(".ly-fields", box).innerHTML = `<div class="muted" style="font-size:var(--size-small);margin:8px 0 4px"><b>${esc(opts.nameOf(key))}</b>: drag it on the screen, or set where its centre is. ${help("“auto” is where its block puts it (Template blocks → Big text or Captions). Without a place in the order it's in front of every picture; put behind a picture, it's drawn with the pictures, so it moves with the camera too.")}</div>
+      $(".ly-fields", box).innerHTML = `${head(key, `${help("“auto” is where its block puts it (Text → Title text or Captions). Without a place in the order it's in front of every picture; put behind a picture, it's drawn with the pictures, so it moves with the camera too.")}`)}<div class="muted ly-say">Drag it on the screen, or set where its centre is.</div>
         <div class="ss-grid">${row("x", "Across", 50)}${row("y", "Down", key === "text" ? 15 : 88)}</div>
         <div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap"><button type="button" class="ghost small ly-centre" data-tip="Centre it across the frame">⇔ Centre</button><button type="button" class="ghost small ly-front" data-tip="In front of everything">⤒ To front</button><button type="button" class="ghost small ly-back" data-tip="Behind every picture">⤓ To back</button><button type="button" class="ghost small ly-one" data-tip="Where its block puts it, in front of the pictures">↺ Auto</button></div>`;
       return;
     }
-    const l = opts.read(key), ch = isC(key), three = !opts.hide || !!live3d(key);   // (2026-12-27, owner: "3d images should have 3 axes for turning") a template doesn't know its pictures: all three
+    const l = opts.read(key), ch = isC(key), over = key.startsWith("overlays."), three = !over && (!opts.hide || !!live3d(key));   // (2026-12-27, owner: "3d images should have 3 axes for turning") a template doesn't know its pictures: all three
     const row = (f, label, unit, hint) => { const [min, max] = opts.range(key, f); return `<label>${label}</label><span class="row" style="gap:6px"><input type="range" data-ly="${f}" min="${min}" max="${max}" step="1" value="${l[f] ?? hint}" style="flex:1"><input type="number" data-lyn="${f}" min="${min}" max="${max}" step="1" value="${l[f] ?? ""}" placeholder="auto" style="width:64px"> ${unit}</span>`; };
-    $(".ly-fields", box).innerHTML = `<div class="muted" style="font-size:var(--size-small);margin:8px 0 4px"><b>${esc(opts.nameOf(key))}</b>: “auto” is where ${opts.hide ? "its template" : "its blocks"} put${opts.hide ? "s" : ""} it.</div>
-      <div class="ss-grid">${row("x", "Across", "%", 50)}${row("y", ch ? "Raised" : "Down", "%", ch ? 0 : 50)}${row("size", ch ? "Height" : "Width", "%", ch ? 55 : 20)}${three ? row("turn", "Horizontal", "°", 0) + row("tilt", "Vertical", "°", 0) : ""}${row("rotate", three ? "Lean" : "Turned", "°", 0)}${row("opacity", "Seen", "%", 100)}</div>
+    $(".ly-fields", box).innerHTML = `${head(key)}<div class="muted ly-say">${over ? "Its place in the scene, the same as in Blocks → Smart overlays." : `“auto” is where ${opts.hide ? "its template" : "its blocks"} put${opts.hide ? "s" : ""} it.`}</div>
+      <div class="ss-grid">${row("x", "Across", "%", 50)}${row("y", ch ? "Raised" : "Down", "%", ch ? 0 : 50)}${row("size", ch ? "Height" : "Width", "%", ch ? 55 : 20)}${three ? row("turn", "Horizontal", "°", 0) + row("tilt", "Vertical", "°", 0) : ""}${over ? "" : row("rotate", three ? "Lean" : "Turned", "°", 0) + row("opacity", "Seen", "%", 100)}</div>
       ${three && !opts.hide ? `<div class="muted" style="font-size:var(--size-small);margin-top:4px">Horizontal and Vertical turn a 3D picture; a flat one only leans.</div>` : ""}
       <div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap"><button type="button" class="ghost small ly-centre" data-tip="Centre it across the frame">⇔ Centre</button><button type="button" class="ghost small ly-front" data-tip="In front of everything">⤒ To front</button><button type="button" class="ghost small ly-back" data-tip="Behind everything">⤓ To back</button><button type="button" class="ghost small ly-one" data-tip="Its place, size, turn and see-through back to auto">↺ Auto</button></div>`;
     opts.after?.(key, $(".ly-fields", box));
@@ -186,7 +189,7 @@ function layerEditor(box, opts) {
     const sel = LY_SEL[opts.id];
     if (sel && e.target.closest(".ly-centre")) { put(sel, "x", 50); return redraw(); }
     if (sel && e.target.closest(".ly-front, .ly-back")) { const ks = order.map((o) => o.key).filter((k) => k !== sel); if (e.target.closest(".ly-front")) ks.push(sel); else ks.unshift(sel); reorder(ks); return redraw(); }
-    if (sel && e.target.closest(".ly-one")) { (TEXT_LAYERS.includes(sel) ? ["x", "y", "z"] : sel === "watermark" ? ["x", "y", "size", "opacity", "z", "hide"] : ["x", "y", "size", "turn", "tilt", "rotate", "opacity"]).forEach((f) => put(sel, f, null)); return redraw(); }
+    if (sel && e.target.closest(".ly-one")) { (TEXT_LAYERS.includes(sel) ? ["x", "y", "z"] : sel === "watermark" ? ["x", "y", "size", "opacity", "z", "hide"] : sel.startsWith("overlays.") ? ["x", "y", "size"] : ["x", "y", "size", "turn", "tilt", "rotate", "opacity"]).forEach((f) => put(sel, f, null)); return redraw(); }
     if (e.target.closest(".ly-play")) { playing = !playing; e.target.textContent = playing ? "⏸ Hold" : "▶ Play"; still(); if (playing) stage.getAnimations({ subtree: true }).forEach((a) => { a.currentTime = 0; a.play(); }); }
   });
   box.addEventListener("input", (e) => {
@@ -215,9 +218,10 @@ function layerEditor(box, opts) {
       stage.setPointerCapture(e.pointerId);
       return;
     }
-    const hit = e.target.closest(".c, .th") || document.elementsFromPoint(e.clientX, e.clientY).map((x) => x.closest(".c, .th")).find((x) => x && stage.contains(x)), m = hit && /\b(c|t)(\d+)\b/.exec([...hit.classList].filter((k) => k !== "c" && k !== "th").join(" "));
-    if (!m) return;
-    const key = `${m[1] === "c" ? "characters" : "things"}.${m[2]}`, [x0, y0] = placeOf(key, hit), rect = stage.getBoundingClientRect();
+    const xo = e.target.closest("[data-ly-key]") || document.elementsFromPoint(e.clientX, e.clientY).map((x) => x.closest("[data-ly-key]")).find((x) => x && stage.contains(x));   // an add-on's layer (a smart overlay): its box
+    const hit = xo || e.target.closest(".c, .th") || document.elementsFromPoint(e.clientX, e.clientY).map((x) => x.closest(".c, .th")).find((x) => x && stage.contains(x)), m = hit && /\b(c|t)(\d+)\b/.exec([...hit.classList].filter((k) => k !== "c" && k !== "th").join(" "));
+    if (!m && !xo) return;
+    const key = xo ? xo.dataset.lyKey : `${m[1] === "c" ? "characters" : "things"}.${m[2]}`, [x0, y0] = placeOf(key, hit), rect = stage.getBoundingClientRect();
     e.preventDefault(); stage.focus();
     LY_SEL[opts.id] = key; redraw();
     drag = { key, x0, y0, px: e.clientX, py: e.clientY, w: rect.width, h: rect.height };
@@ -248,7 +252,8 @@ const scenePicName = (r, c, key) => { if (TEXT_LAYERS.includes(key)) return TEXT
   return `${kind === "characters" ? "👤" : "◆"} ${id ? picOf(r, id)?.name || `${word} ${Number(k) + 1}` : `${word} ${Number(k) + 1}`}`; };
 // Where a character or thing can be put (the server checks the same): one set for a template's cast and a scene's layers.
 const LY_RANGE = { x: [-150, 250], rotate: [-180, 180], turn: [-180, 180], tilt: [-90, 90], opacity: [5, 100], z: [0, 99] };   // (2026-12-01: x and a thing's y wide enough to sit fully off screen)
-const lyRange = (key, f) => { const ch = key.startsWith("characters."); return f === "y" ? (ch ? [-30, 60] : [-150, 250]) : f === "size" ? (ch ? [5, 150] : [2, 150]) : LY_RANGE[f]; };
+const lyRange = (key, f) => { if (key.startsWith("overlays.")) return f === "size" ? [10, 100] : f === "z" ? LY_RANGE.z : [0, 100];
+  const ch = key.startsWith("characters."); return f === "y" ? (ch ? [-30, 60] : [-150, 250]) : f === "size" ? (ch ? [5, 150] : [2, 150]) : LY_RANGE[f]; };
 // Who makes this clip: an online site (copy its prompt and open the site), or this Mac (a local renderer, or the
 // studio from a template, or a custom scene), where there's no site to paste into.
 function clipMaker(c, site) {
@@ -275,7 +280,7 @@ function clipInspector(r, c, i, projSite, scriptOnly, before = "") {
     <textarea class="c-prompt" rows="3" aria-label="${clippingView ? "Moment to cut" : "Idea"}">${esc(c.prompt)}</textarea>
     <textarea class="c-desc" rows="1" placeholder="Note for you (not sent to the site), e.g. hook shot" aria-label="Note for you">${esc(c.description || "")}</textarea>
     </details>
-    <details class="pd-sec scene-more" id="cs-scene"><summary>Scene<span class="ep-hint">${sceneSummary(c) ? esc(sceneSummary(c)) : "narration, on-screen text, camera, length"}</span></summary>${sceneFields(c, r.setup || SS_DEFAULTS, [...(reelProject(r)?.templates || []), ...(r.templates || [])], hosted)}</details>
+    <details class="pd-sec scene-more" id="cs-scene"><summary>Scene<span class="ep-hint">${esc(sceneSummary(c, hosted) || (hosted ? "narration, length" : "narration, camera, length"))}</span></summary>${sceneFields(c, r.setup || SS_DEFAULTS, [...(reelProject(r)?.templates || []), ...(r.templates || [])], hosted)}</details>
     ${hosted ? "" : sceneBg(r, c) + scenePictures(r, c)}
     ${scriptOnly || mk.here ? "" : `<details class="pd-sec" id="cs-prompt"><summary>Prompt that's copied</summary><div class="full-prompt">${esc(c.full_prompt)}</div></details>`}
     <div class="row" style="margin-top:10px;gap:6px">

@@ -153,7 +153,7 @@
         },
         "camera": {
           "type": "string",
-          "description": "Defaults → camera move."
+          "description": "Defaults → Camera: the move new videos' scenes start with: a camera block's id (push-in, pull-out, camera-pan, camera-still, zoom-on-face, shake…); free words still work for video sites."
         },
         "video_style": {
           "type": "string",

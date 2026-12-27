@@ -29,12 +29,12 @@ export default async function (check) {
   };
   const text = (q) => $(q)?.textContent.replace(/\s+/g, " ").trim() || "";
   try {
-    await check("dev test studio: folders start closed, each saying how its cases stand", async () => {
+    await check("dev test studio: folders start closed, their names only; how the cases stand is on hover", async () => {
       const back = await show("/addon/dev-test-studio");
       try {
-        const boxes = $$("#dts-list .dts-box"), sums = boxes.map((b) => $("summary", b).textContent.replace(/\s+/g, " ").trim()).join("|");
+        const boxes = $$("#dts-list .dts-box"), sums = boxes.map((b) => `${$("summary", b).textContent.trim()}: ${$("summary", b).dataset.tip || b.querySelector("summary").getAttribute("data-tip")}`).join("|");
         if (boxes.length !== 2 || boxes.some((b) => b.open)) return `${boxes.length} folders, ${boxes.filter((b) => b.open).length} open`;
-        if (!/Workshop 2 · 1 failed, 1 passed/.test(sums)) return sums;
+        if (!/Workshop: 1 failed, 1 passed/.test(sums)) return sums;
         $('[data-dts-fold="Workshop"]').click();
         const shown = $$(".dts-side .sf-item").map((x) => x.dataset.dtsFolder).join();
         return shown === ",Pushing,Workshop,Workshop/Desk" || "the column: " + shown;

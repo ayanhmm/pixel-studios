@@ -219,12 +219,24 @@ function fxSelectRow(row, sel, lbl) {
   const q = row.querySelector(".fx-opt-q");
   if (q) q.oninput = () => { const t = q.value.trim().toLowerCase(); row.querySelectorAll(".fx-opt").forEach((x) => { x.hidden = !!t && !x.textContent.toLowerCase().includes(t); }); };
 }
+// (2026-12-18, owner: the list broke with "?" on) each tab's long note becomes a "?" that shares one line with it, so a tab without
+// one, or "?" hidden, leaves the rest in place. Without such notes the page's own note is one "?" after `nameEl`.
+function tabNotes(nav, pageNote, nameEl) {
+  const qm = (t) => help(t, { inside: true, label: "What is this?", cls: "fx-help fx-cat-help" });
+  const tipped = [...nav.children].filter((c) => (c.dataset.tip || "").length > 24);
+  tipped.forEach((c) => {
+    const t = c.dataset.tip, line = document.createElement("div");
+    c.removeAttribute("data-tip"); line.className = "fx-tabline";
+    c.before(line); line.append(c); line.insertAdjacentHTML("beforeend", qm(t));
+  });
+  if (!tipped.length && pageNote) nameEl.insertAdjacentHTML("afterend", qm(pageNote));
+}
 function filtersMenu() {
   const main = $("#main"); if (!main) return;
   const q = [...main.querySelectorAll(".f-q")].find((e) => !e.closest("dialog, details, .fx-menu"));
   if (!q) return;
   const scope = q.closest(".card") || main, bar = q.parentElement;
-  // a long note beside the search (Catalog pages) is not shown as a line: it becomes "?" marks in the Category or Collection list
+  // a long note beside the search (Catalog pages) is not shown as a line: it becomes "?" marks in the Collection list
   let pageNote = bar.dataset.note || "";
   if (bar.classList.contains("tp-search")) {
     const note = bar.querySelector(":scope > span.muted:not(.tb-count)");
@@ -237,13 +249,12 @@ function filtersMenu() {
     if (kind === "Hidden" && !/hidden|hide\b/i.test(el.textContent)) return;   // Show hidden; (2026-12-19) Hide faulty
     found.push([el, kind]);
   }));
-  // menus in the search row that are not the sort (status, size, project…) are filters too
-  bar.querySelectorAll("select").forEach((s) => { if (!s.closest(".fx-menu") && !s.matches(SORT_SEL)) found.unshift([s, "Select"]); });
+  // menus in the search row that are not the sort (status, size, project…) are filters too; one marked data-own-menu stands beside them (the kind of thing listed: 2026-12-27, owner)
+  bar.querySelectorAll("select").forEach((s) => { if (!s.closest(".fx-menu") && !s.matches(SORT_SEL + ", [data-own-menu]")) found.unshift([s, "Select"]); });
   // the page's tabs (Library: All images, Rigged, Backgrounds…) are one more filter: the collection
   const tabs = scope.querySelector("nav[data-mtabs]") || main.querySelector("nav[data-mtabs]");
-  const cat = categoryMenu(main, q, pageNote);   // (2026-12-27, owner) a Catalog page's categories have their own button beside Filters (ui/category-menu.js)
   let menu = scope.querySelector(".fx-menu");
-  if (!found.length && !menu && !tabs && !cat) return;
+  if (!found.length && !menu && !tabs) return;
   if (!menu) {
     menu = document.createElement("details");
     menu.className = "fx-menu";
@@ -301,8 +312,7 @@ function filtersMenu() {
     if (clr) sm.append(clr);
   });
   pop.querySelectorAll(".im-filter:not(.acc-filter) > summary").forEach((sm) => { if (sm.dataset.fxl === undefined) { sm.querySelector(".tf-caret")?.remove(); sm.querySelectorAll(".tf-n,.tf-not-sum,.im-filter-clear").forEach((x) => (x.className += " fx-val")); sm.insertAdjacentHTML("beforeend", `<span class="tf-caret">▾</span>`); sm.dataset.fxl = ""; sm.querySelector("svg")?.insertAdjacentHTML("afterend", `<span class="fx-lbl">Tags</span>`); sm.querySelector("svg")?.classList.add("fx-ic"); } });
-  const at = cat || q;
-  if (at.nextElementSibling !== menu && !menu.contains(q)) at.after(menu);
+  if (q.nextElementSibling !== menu && !menu.contains(q)) q.after(menu);
   // how many to a page (2026-12-18, owner): on any page that comes in pages
   if (!pop.querySelector(".fx-perpage") && main.querySelector(".im-pager, [data-pg-anchor]")) {
     const row = document.createElement("div");

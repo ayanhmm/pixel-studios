@@ -1,4 +1,5 @@
 function renderTemplates() {
+  if (view.reelId === CATALOG_ALL) return renderCatalogAll();
   const kindOpen = BLOCK_KINDS.includes(view.reelId) ? view.reelId : "";
   const tab = kindOpen ? "motion" : TP_TABS.includes(view.reelId) || TPL_ADDON_TABS[view.reelId] ? view.reelId : "templates";
   if (TPL_ADDON_TABS[tab]) return TPL_ADDON_TABS[tab].render();   // (an add-on's tab: the motion effects')
@@ -30,17 +31,12 @@ function renderTemplates() {
   const card = tab === "templates" ? tplCard : blkCard;
   const pg = pageOf(sk, list), bar = pageBar(sk, pg, list.length);
   const grid = `<div data-pg-anchor="${esc(sk)}"></div>${bar}<div class="card-grid tp-grid" data-ct-page="${tab === "templates" ? "templates" : "blocks"}">${pg.items.map(card).join("") || emptyBox()}</div>${bar}`;
-  // Template blocks: a tab along the top for each kind of block
-  const tplSub = tplSubNav(tab);
-  const miTabs = tab === "motion" ? linkTabs(BLOCK_KINDS.map((k) => [k, `<span class="mi-ic">${KIND_ICON[k]}</span> ${esc(kindName(k))} <span class="muted">${TPL().blocks.filter((b) => b.kind === k).length}</span>`, addr("templates", k), `data-tip="${esc(kindNote(k))}"`]), MI_KIND, { cls: "mi-nav", label: "Kinds of block" }) : "";
   $("#main").innerHTML = `
-    ${catalogNav(tab)}
-    ${tplSub}
-    <div class="card">${pageHead(tab === "templates" ? "Templates" : "Template blocks",
-      help(tab === "templates" ? "A template is how a scene made by the studio looks and moves: one block from each folder of Template blocks (layout, background, characters, big text, captions, camera, transition, sound), with its own settings. Every project can use any of them: a project picks the ones it uses and its default; a video and a scene can choose another; a scene can change one part. The pictures come from the scene's characters, places and things. Click a card to play it in the play area on the right; its ⋮ opens it to see or change it. Built-in templates can't be changed: duplicate one to make it yours."
-        : "The building blocks of templates: how the picture is laid out, how the background, characters, big text and captions move, the camera, the transition to the next scene, and the sound. One folder per kind. Blocks are styles and moves, never pictures. Built-in ones can't be changed: duplicate one to make your own, with its own settings. Click a card to play it in a sample scene, in the play area on the right; its ⋮ opens it."),
+    ${catalogNav(tab)}${tplSubNav(tab)}
+    <div class="card">${pageHead(tab === "templates" ? "Templates" : kindName(MI_KIND),
+      help(tab === "templates" ? "A template is how a scene made by the studio looks and moves: one block of each kind (layout, kinetics, characters, things, title text, captions, cam tracker, transition, audio), with its own settings. Every project can use any of them: a project picks the ones it uses and its default; a video and a scene can choose another; a scene can change one part. The pictures come from the scene's characters, places and things. Click a card to play it in the play area on the right; its ⋮ opens it to see or change it. Built-in templates can't be changed: duplicate one to make it yours."
+        : `${kindNote(MI_KIND)}${/[.!?]$/.test(kindNote(MI_KIND)) ? "" : "."} These are building blocks of templates, one page per kind. Blocks are styles and moves, never pictures. Built-in ones can't be changed: duplicate one to make your own, with its own settings. Click a card to play it in a sample scene, in the play area on the right; its ⋮ opens it.`),
       addButton(tab === "templates" ? { id: "tp-new", tip: "New template (starts as a copy of Story card)", label: "New template" } : { id: "blk-new", tip: `A new ${kindName(MI_KIND).replace(/s$/, "").toLowerCase()} block of your own`, label: "New block" }))}</div>
-    ${miTabs}
     <div class="tp-layout"><div class="tp-list">${found.bar}
     ${grid}</div>
     ${playAreaHtml()}</div>`;
@@ -72,25 +68,6 @@ function renderTemplates() {
     });
   });
 }
-// The fields for a block's settings (numbers with sliders, colours, choices, fonts); values = what's set now.
-// pics: the pictures a picture setting may name ({id, name}); a scene's editor passes only its video's and project's own
-// (code review 2026-12-02 #21: the server refuses others there); elsewhere every Catalog picture
-function blockSettingsFields(b, values = {}, attr = "data-bs", disabled = false, pics = null) {
-  if (!(b.settings || []).length) return `<div class="muted" style="font-size:var(--size-small)">This block has no settings.</div>`;
-  // (2026-12-12) settings an add-on adds to the block (its "addon": the motion effects' Letter by letter…) come under its name
-  return `<div class="ss-grid">${b.settings.map((s, i) => {
-    const v = values[s.key] ?? s.default, a = `${attr}="${esc(s.key)}" ${disabled ? "disabled" : ""}`;
-    const head = s.addon && s.addon !== b.settings[i - 1]?.addon ? `<div class="bs-addon muted" role="heading" aria-level="4" style="grid-column:1/-1;font-size:var(--size-small);font-weight:600;margin-top:8px">${esc(s.addon)}</div>` : "";
-    const input = s.type === "number" ? `<span class="row" style="gap:8px"><input type="range" ${a} min="${esc(s.min)}" max="${esc(s.max)}" step="${esc(s.step)}" value="${esc(v)}" style="flex:1"><span class="bs-v">${esc(v)}${esc(s.unit ? " " + s.unit : "")}</span></span>`
-      : s.type === "colour" ? `<input type="color" ${a} value="${esc(v)}" style="width:52px;height:30px;padding:2px">`
-      : s.type === "select" ? `<select ${a}>${s.options.map((o) => `<option ${o === v ? "selected" : ""}>${esc(o)}</option>`).join("")}</select>`
-      : s.type === "image" ? `<select ${a}><option value="">The scene's place</option>${optionList((pics || S.images || []), v)}${v && pics && !pics.some((x) => x.id === v) ? `<option value="${esc(v)}" selected>${esc(imageOf(v)?.name || v)} (not this video's: pick another)</option>` : ""}</select>`
-      : s.type === "audio" ? `<select ${a}><option value="">Picked by the mood</option>${(S.audio || []).filter((x) => x.kind !== "voice").map((x) => `<option value="${esc(x.id)}" ${x.id === v ? "selected" : ""}>${x.kind === "effect" ? "🔊" : "🎵"} ${esc(x.name)}${x.license ? ` (${esc(licenceCode(x))})` : ""}</option>`).join("")}</select>`
-      : s.type === "font" ? `<select ${a}>${(S.watermark_fonts || []).map((f) => `<option value="${esc(f.id)}" ${f.id === v ? "selected" : ""} style="font-family:'${esc(f.css)}';font-weight:${f.weight}">${esc(f.name)}</option>`).join("")}</select>` : "";
-    return `${head}<label>${esc(s.label)}</label>${input}`;
-  }).join("")}</div>`;
-}
-const readBlockFields = (root, b, attr = "bs") => Object.fromEntries((b.settings || []).map((s) => { const f = root.querySelector(`[data-${attr}="${CSS.escape(s.key)}"]`); return [s.key, s.type === "number" ? Number(f.value) : f.value]; }));
 // A block of your own can have a movement of its own (2026-11-30): CSS keyframes on its layer (the background, each
 // character, each thing, the big text, the camera, or the scene's end for a transition), on top of what it does already.
 const CUSTOM_KINDS = ["background", "character", "things", "big_text", "camera", "transition"];
@@ -113,7 +90,7 @@ function readCustom(root) {
   return { keyframes: $(".cu-kf", box).value.trim().toLowerCase(), duration: Math.min(60, Math.max(0.1, Number($(".cu-dur", box).value) || 1)), ...(Number($(".cu-delay", box).value) > 0 ? { delay: Number($(".cu-delay", box).value) } : {}),
     easing: $(".cu-ease", box).value, ...($(".cu-loop", box).checked ? { loop: true } : {}), ...($(".cu-at", box).value === "end" ? { at: "end" } : {}) };
 }
-// ＋ on Template blocks: a new block of your own, of this kind, starting from one of the blocks there.
+// ＋ on a block kind's page: a new block of your own, of this kind, starting from one of the blocks there.
 function newBlockDialog(kind) {
   const list = TPL().blocks.filter((b) => b.kind === kind);
   modal(`<h2>A new ${esc(kindName(kind).replace(/s$/, "").toLowerCase())} block</h2><div class="muted" style="font-size:var(--size-note)">It starts from one of these and is yours to change: its name, note, settings${CUSTOM_KINDS.includes(kind) ? " and a movement of its own" : ""}.</div>
@@ -137,7 +114,7 @@ function blockDialog(b, editing) {
     const body = { name: String(fd.get("name") || "").trim(), note: String(fd.get("note") || "").trim(), values: readBlockFields($("#modal-body"), b), ...(CUSTOM_KINDS.includes(b.kind) ? { custom: readCustom($("#modal-body")) } : {}) };
     const d = await call("POST", "templates/blocks", editing ? { id: b.id, ...body } : { from: b.id, ...body }).catch(() => null);
     if (!d) return false;
-    toast(editing ? "Saved" : `“${d.name}” is in Template blocks → ${kindName(b.kind)}, first in the folder`);
+    toast(editing ? "Saved" : `“${d.name}” is in Catalog → ${kindName(b.kind)}, first in the list`);
   }, { cls: "wide", onClose: () => { $("#modal-body .tp-stage")?._stop?.(); delete DRAFT_BLOCKS["draft-block"]; } });
   const root = $("#modal-body");
   const draft = () => { DRAFT_BLOCKS["draft-block"] = { ...b, id: "draft-block", custom: CUSTOM_KINDS.includes(b.kind) ? readCustom(root) : null }; return { ...soloSlots(b), [b.kind]: "draft-block" }; };   // played as it is now, before it's saved
@@ -151,11 +128,11 @@ function blockDialog(b, editing) {
   play();
 }
 
-// (2026-12-13, the owner) Catalog → Templates → Explainer blocks: the explainer blocks add-on's list of blocks (quiz, timeline,
+// (2026-12-13, the owner) Catalog → Templates → Smart overlays: the smart overlays add-on's list of blocks (quiz, timeline,
 // chart, comic panels, map, Manim clips); without the add-on the tab stays and says who to ask for it.
 function renderExplainerTab() {
   const a = ADDONS["explainer-blocks"];
   if (a?.catalog) return a.catalog($("#main"));
   const i = ADDON_INFO["explainer-blocks"];
-  $("#main").innerHTML = `${catalogNav("explainers")}${tplSubNav("explainers")}<div class="card"><h2>Explainer blocks</h2><div class="muted" style="font-size:var(--size-note);margin-top:6px">${esc(i.name)} is an add-on: ${esc(i.what)}. ${(S.addons || []).some((x) => x.id === "explainer-blocks") ? "It's loading…" : `It isn't installed. ${ADDON_ASK}`}</div></div>`;
+  $("#main").innerHTML = `${catalogNav("explainers")}${tplSubNav("explainers")}<div class="card"><h2>Smart overlays</h2><div class="muted" style="font-size:var(--size-note);margin-top:6px">${esc(i.name)} is an add-on: ${esc(i.what)}. ${(S.addons || []).some((x) => x.id === "explainer-blocks") ? "It's loading…" : `It isn't installed. ${ADDON_ASK}`}</div></div>`;
 }

@@ -31,34 +31,52 @@ export default async function (check) {
     return !bad.length || bad.join("; ");
   });
 
-  await check("Backgrounds: its tabs stand down the side, the picked one fills the box beside them; the other parts keep their row of tabs", () => {
+  await check("Backdrop and Camera: a side menu left of the preview; the entry that merges Block, Settings and Instruction has them as a row of tabs", () => {
     const bad = [], host = document.createElement("div"); document.body.append(host);
+    const names = (at) => [...host.querySelectorAll(at)].map((x) => x.querySelector(".tpe-txt").textContent.trim()).join();
+    const row = () => [...host.querySelectorAll(".tpe-insp [data-itab]")].map((x) => x.textContent.trim()).join();
     try {
-      for (const [scene, want] of [[true, "block,settings,scene,motion,elements,instr"], [false, "block,settings,motion,elements,instr"]]) {
-        const ed = editor(scene, { slot: "background", itab: "block" }); host.innerHTML = tplEditorGrid(ed);
-        const tabs = [...host.querySelectorAll(".tpe-iside [role=tab]")];
-        if (tabs.map((x) => x.dataset.itab).join() !== want) bad.push(`${scene ? "scene" : "template"}: ${tabs.map((x) => x.dataset.itab)}`);
-        if (host.querySelector(".tpe-insp .tpe-itabs")) bad.push("the row of tabs is still there");
-        wireTplEditor(host, ed, () => {});
-        tabs.forEach((x) => {
-          x.click();
-          const open = [...host.querySelectorAll(".tpe-insp .tpe-ip")].filter((p) => !p.hidden).map((p) => p.dataset.ip).join();
-          if (open !== x.dataset.itab || x.getAttribute("aria-selected") !== "true") bad.push(`${x.dataset.itab} opens "${open}"`);
-          if (!host.querySelector(".tpe-insp-h").textContent.includes(x.querySelector(".tpe-txt").textContent)) bad.push(`${x.dataset.itab}: the box is headed "${host.querySelector(".tpe-insp-h").textContent}"`);
-        });
+      for (const [scene, want] of [[true, "Kinetics,Background,Atmosphere,Ambient motion"], [false, "Kinetics,Atmosphere,Ambient motion"]]) {
+        const ed = editor(scene, { slot: "background", itab: "block" }); ed.st.bg_motion = ["snow", "rain"];
+        const draw = () => { host.innerHTML = tplEditorGrid(ed); wireTplEditor(host, ed); }; ed.redraw = draw; draw();
+        if (names(".tpe-iside .tpe-part") !== want) bad.push(`${scene ? "scene" : "template"}: ${names(".tpe-iside .tpe-part")}`);
+        const order = [...host.querySelector(".tpe-grid").children].map((x) => x.classList.contains("tpe-iside") ? "side" : x.classList.contains("tpe-stage") ? "preview" : x.classList.contains("tpe-insp") ? "box" : "blocks").join();
+        if (order !== "blocks,side,preview,box") bad.push(`the order is ${order}`);
+        for (const k of [...host.querySelectorAll(".tpe-iside [data-side]")].map((x) => x.dataset.side)) {
+          host.querySelector(`.tpe-iside [data-side="${k}"]`).click();
+          const on = host.querySelector(`.tpe-iside [data-side="${k}"]`), pane = k.split(":")[1], open = [...host.querySelectorAll(".tpe-insp .tpe-ip")].filter((p) => !p.hidden).map((p) => p.dataset.ip).join();
+          if (open !== pane || on.getAttribute("aria-selected") !== "true") bad.push(`${k} opens "${open}"`);
+          if (!host.querySelector(".tpe-insp-h").textContent.includes(on.querySelector(".tpe-txt").textContent)) bad.push(`${k}: the box is headed "${host.querySelector(".tpe-insp-h").textContent}"`);
+          const two = [...host.querySelectorAll('.tpe-insp .tpe-ip:not([hidden]) [data-atab]')].map((x) => x.textContent.trim()).join();
+          if (row().replace(" ·", "") !== (pane === "block" ? "Block,Settings,Instruction" : "") || (pane !== "block" && two !== "Block,Instruction")) bad.push(`${k}: its row of tabs is "${row()}"`);
+        }
+        ed.pv?.stop();
       }
-      // Camera has a side menu too, with Transitions and Video style in it; Layouts is Staging's, and both boxes are for their own part
-      const cam = editor(false, { slot: "transition", itab: "block" }); host.innerHTML = tplEditorGrid(cam); wireTplEditor(host, cam);
-      const names = (at) => [...host.querySelectorAll(at)].map((x) => x.querySelector(".tpe-txt").textContent.trim()).join();
-      if (names(".tpe-iside .tpe-part") !== "Block,Settings,Transitions,Video style,Instruction") bad.push(`Camera: ${names(".tpe-iside .tpe-part")}`);
+      // Camera: its own three in Cam tracker, then Transitions and Video style; Layouts is Staging's, and both boxes are for their own part
+      const cam = editor(false, { slot: "camera", itab: "block" }); host.innerHTML = tplEditorGrid(cam);
+      if (names(".tpe-iside .tpe-part") !== "Cam tracker,Transitions,Video style" || row() !== "Block,Settings,Instruction") bad.push(`Camera: ${names(".tpe-iside .tpe-part")} / ${row()}`);
+      cam.ui.slot = "transition"; host.innerHTML = tplEditorGrid(cam); wireTplEditor(host, cam);
       if (names(".stage-side .tpe-part") !== "Layouts,Cast,Layers,Element-wise") bad.push(`Staging: ${names(".stage-side .tpe-part")}`);
       const was = { ...cam.st.slots }, press = (at) => { const b = host.querySelector(`${at} .tpe-blk:not(.on)`); b.click(); return b.dataset.blk; };
       const tr = press(".tpe-insp"), ly = press(".stage-main");
       if (cam.st.slots.transition !== tr || cam.st.slots.layout !== ly || cam.st.slots.camera !== was.camera) bad.push("a block went to another part");
       cam.pv?.stop();
       host.innerHTML = tplEditorGrid(editor(true, { slot: "sound", itab: "block" }));
-      if (host.querySelector(".tpe-iside") || !host.querySelector(".tpe-insp .tpe-itabs")) bad.push("Sound lost its row of tabs");
+      if (host.querySelector(".tpe-iside") || row() !== "Block,Settings,SFX,Instruction" || !names(".tpe-grid > .tpe-parts .tpe-part.on").includes("Audio")) bad.push(`Audio: ${row()}`);
     } finally { host.remove(); }
     return !bad.length || bad.join("; ");
+  });
+
+  // (2026-12-27, owner: "The tabs and the headers should only show the heading, not the number of selected and all")
+  await check("tabs, side menus and headings show their name only, no count, on every page", async () => {
+    const bad = new Set(), at = "[role=tab], .re-tab:not(.fx-opt), .sf-item, h1, h2, h3, .re-pane-h, summary:not(.fx-menu summary)";
+    const mine = (x) => { const c = x.cloneNode(true); c.querySelectorAll("button, select, input, [hidden]").forEach((y) => y.remove()); return [...c.querySelectorAll(".muted, .badge, .ep-hint, i, b")].some((y) => /^\d+$/.test(y.textContent.trim())); };
+    try {
+      for (const page of PAGES.filter((p) => p !== "addon")) {
+        go(page); await wait(120);
+        document.querySelectorAll("#main").forEach((m) => m.querySelectorAll(at).forEach((x) => { if (mine(x)) bad.add(`${page}: ${x.textContent.trim().replace(/\s+/g, " ").slice(0, 40)}`); }));
+      }
+    } finally { go("home"); }
+    return !bad.size || [...bad].join("; ");
   });
 }

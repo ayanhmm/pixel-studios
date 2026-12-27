@@ -33,6 +33,7 @@ button.sp-pick:hover { border-color: var(--accent); }
 .tag-chips { display: contents; }
 .tag-chip { display: inline-flex; align-items: center; gap: 3px; padding: 1px 4px 1px 9px; border-radius: var(--round-full); background: color-mix(in srgb, var(--accent) 22%, transparent); font-size: var(--size-small); }
 .tag-chip button { border: 0; background: none; color: inherit; cursor: pointer; padding: 0 4px; font-size: var(--size-note); line-height: 1; }
+.tag-chip.own { padding-right: 9px; background: var(--panel2); color: var(--muted); cursor: default; }
 .tag-chip.small { padding: 0 7px; font-size: var(--size-tiny); }
 .tag-sugs { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
 .tag-sug { font-size: var(--size-small); padding: 1px 8px; border-radius: var(--round-full); border: 1px dashed var(--line); background: none; color: var(--muted); cursor: pointer; }

@@ -10,8 +10,8 @@ function renderProject(p) {
   // menu, not a heading card above a row of tabs); its name goes up into the top bar, and its picture, topic, Export and
   // Edit project are in the Description tab. ＋ New video stays (it becomes the page's Create button, beside the search).
   $("#main").innerHTML = `
-    ${tabBar([["videos", `Videos <span class="muted">${reels.length}</span>`], ["about", "Description"], ["defaults", "Default settings"], ["crop", "Branding"], ...(isClipping(p) ? [] : [["images", "Components"]]),
-      ["instructions", `Prompts <span class="muted">${(S.instructions || []).filter((x) => x.project === p.id).length}</span>`]], PJ_TAB, { attr: "pj-tab", cls: "pj-tabs sub-nav", label: "The project" })}
+    ${tabBar([["videos", "Videos"], ["about", "Description"], ["defaults", "Default settings"], ["crop", "Branding"], ...(isClipping(p) ? [] : [["images", "Components"]]),
+      ["instructions", "Prompts"]], PJ_TAB, { attr: "pj-tab", cls: "pj-tabs sub-nav", label: "The project" })}
     <div class="proj-head pj-title"><div class="row" style="gap:8px"><h2>${esc(p.name)}</h2>
       <button class="icon-only" id="new-video" data-tip="New video" aria-label="New video">＋</button></div></div>
     <div class="card nofold pj-pane" id="proj-about" data-pj="about" ${PJ_TAB === "about" ? "" : "hidden"}>
@@ -51,7 +51,7 @@ function renderProject(p) {
       <details class="pd-sec" id="pj-br-thumbs"><summary>Thumbnails</summary>${thumbsBox(p)}</details>
     </div>
     ${defaultsCard(p).replace('<div class="card" id="proj-defaults">', `<div class="card nofold pj-pane" id="proj-defaults" data-pj="defaults" ${PJ_TAB === "defaults" ? "" : "hidden"}>`)}
-    ${isClipping(p) ? "" : `<div class="card nofold pj-pane" id="proj-media" data-pj="images" ${PJ_TAB === "images" ? "" : "hidden"}><details class="pd-sec" id="pj-imgs"><summary>Images</summary><div id="proj-story"><div class="row between"><h3>Images: characters, places &amp; things for every video</h3><span class="muted" style="font-size:var(--size-small)">${(p.images || []).length || "none yet"}</span></div>
+    ${isClipping(p) ? "" : `<div class="card nofold pj-pane" id="proj-media" data-pj="images" ${PJ_TAB === "images" ? "" : "hidden"}><details class="pd-sec" id="pj-imgs"><summary>Images</summary><div id="proj-story"><div class="row between"><h3>Images: characters, places &amp; things for every video</h3></div>
       <div class="row" style="gap:6px;margin-top:6px"><button type="button" class="ghost small pj-from-img" data-tip="Add one of your images (Catalog → Images) to this project: every video's scenes can then use it">＋ From your images</button>
         <span class="muted" style="font-size:var(--size-small)">Every video in this project can use these, next to its own (its Components → Images).</span></div>
       ${cardsPanel("images", p.images || [], { project: true })}</div></details>
@@ -59,7 +59,7 @@ function renderProject(p) {
       <details class="pd-sec" id="pj-auds"><summary>Audio</summary>${projectAudios(p)}</details>
       ${compElements(p, "projects")}</div>`}
     <div class="card nofold pj-pane" data-pj="videos" ${PJ_TAB === "videos" ? "" : "hidden"}>
-      <div class="row between"><h3>Videos in this project</h3><span class="muted" style="font-size:var(--size-small)">${reels.length}</span></div>
+      <div class="row between"><h3>Videos in this project</h3></div>
       ${reels.length ? (() => {
         const c = cardControls("proj" + p.id, PROJ_SORTS, FILTERS, reels, (r) => r.title + " " + (r.script || "").slice(0, 400), "", { filterLabel: "Status" });
         const key = "proj" + p.id, pg = pageOf(key, c.list), bar = pageBar(key, pg, c.list.length);

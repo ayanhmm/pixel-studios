@@ -79,7 +79,7 @@ function scenePlaceRig(ctx, svgText, mv, scope = "") {   // scope: a switched-to
 }
 const svgPlace = (u) => (u && /\.svg(\?|$)/i.test(u) ? [u] : []);   // a scene's place, loaded before it's drawn for a build (its parts may move)
 // Background elements (2026-12-01): things moving in the background so it feels alive (birds flying across, stars
-// twinkling, the sun shining…). Each is a BG elements block (the action: Catalog → Template blocks → BG elements) with a
+// twinkling, the sun shining…). Each is a BG elements block (the action: Catalog → Ambient motion) with a
 // picture and its settings, from the template's Background → Elements (a scene can have its own). Drawn above the
 // background and its motion, under its tint, the characters and things; blurred with a blurred background. Copies are
 // spread the same way every time (no randomness), so previews and renders match.

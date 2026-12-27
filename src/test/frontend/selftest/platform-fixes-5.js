@@ -1,5 +1,5 @@
 // Platform wide bug fixes, fifth round (2026-12-19, the owner): a connections page's header names its area and task, the
-// clips editor's Scene tab without its template buttons (Explainer blocks moved to the template editor's Staging), the
+// clips editor's Scene tab without its template buttons (Smart overlays moved to the template editor's Staging), the
 // Template editor box under the clips editor's video, Workshop tabs (3D character maker in the 3D player; Cover maker and
 // Watermark maker in the film editor) and Template editor in the Workshop menu, every menu in Filters drawn like the other
 // filters (a project picker too), Remove all filters, Created and Status filters, "?" opening on hover, the project page's
@@ -15,7 +15,7 @@ export default async function (check) {
   await check("the clips editor's Scene tab has no template buttons (only the hidden one the Template editor box presses), and the box sits under the video", () => {
     const d = document.createElement("div"); d.innerHTML = sceneFields({});
     const tpl = d.querySelector(".sc-tpl-ed"), gone = [".sc-open", ".sc-xb", "[data-sc-tpl]"].filter((s) => d.querySelector(s)).length;
-    const words = /Change the template|Background…|Pictures…|Explainer blocks…/.test(d.textContent.replace(/Template editor/g, ""));
+    const words = /Change the template|Background…|Pictures…|Smart overlays…/.test(d.textContent.replace(/Template editor/g, ""));
     // (2026-12-20) the box holds the editor itself (.stp-inline) for a scene with a template; otherwise it says what it waits for
     const t0 = TPL().templates[0];
     const sel = RE.sel; RE.sel = "c-x";   // (a video with no clips, opened before, leaves the Final video picked: its box is the film editor)
@@ -27,7 +27,7 @@ export default async function (check) {
     return !!ok || JSON.stringify({ tpl: !!tpl, hidden: tpl?.hidden, gone, words, inBox, off: !!off.querySelector(".re-tpl-box") });
   });
 
-  await check("the template editor's Blocks has Explainer blocks, and a missing add-on shows the contact-admin card there", () => {
+  await check("the template editor's Blocks has Smart overlays, and a missing add-on shows the contact-admin card there", () => {
     const t = TPL().templates[0], g = document.createElement("div"), ui = { slot: "background", stab: "xb" };   // (the old place leads to the new one)
     g.innerHTML = tplEditorGrid({ mode: "template", base: t, st: { slots: { ...t.slots }, settings: {}, cast: null, sfx: [], elements: [], bg_motion: [] }, ro: false, ui, content: () => null });
     const tab = !!g.querySelector('.tpe-grid > .tpe-parts [data-part="explainer_blocks"].on') && !g.querySelector('.stage-side [data-stab="xb"]');

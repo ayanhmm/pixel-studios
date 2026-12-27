@@ -1,12 +1,12 @@
 // ------------------------------------------------------------ Left rail: the pages of a group open from its picture (2026-12-17)
-// Concepts, Prompts, Branding, Catalog and Library each hold several pages (Connections: video, image, audio, AI agents…). Those used to
+// Concepts, Prompts, Branding and Library each hold several pages (Connections: video, image, audio, AI agents…). Those used to
 // be a row of tabs at the top of every page. Now the row is gone and pressing the group's picture in the rail opens a small menu
 // (like Settings) with its pages; the sections inside one page (the second row of tabs) stay on the page.
 let CAT_TAB = "templates";
 const LIBRARY_TABS = ["audios", "images", "videos"];   // the Library menu's pages; the rest of /catalog/… belong to Catalog
 const catTab = () => (TP_TABS.includes(view.reelId) || TPL_ADDON_TABS[view.reelId]) ? view.reelId : "templates";
 const onCatalogTab = (k) => (view.page === "templates" || view.page === "template") && catTab() === k;   // the Catalog page showing (catalogNav, js/videos/page/cards.js, says which)
-// (2026-12-25, owner) Workshop is not one of them any more: it is a page, with a second side column (ui/workshop-menu.js).
+// (2026-12-25 and 27, owner) Workshop and Catalog are not among them any more: each is a page with a second side column (ui/workshop-menu.js, ui/catalog-menu.js).
 const RAIL_GROUPS = {
   concepts: () => [["inbox", "AI scripts", "script", () => agentsOn() ? addOn("agent-autopilot")?.waiting() || S.config?.agent_scripts || 0 : 0], ["ideas", "Idea board", "bulb", () => (S.ideas || []).length]]
     .map(([k, l, ic, n]) => ({ href: addr(k), label: l, ic: "line:" + ic, n: n(), on: view.page === k })),
@@ -17,10 +17,7 @@ const RAIL_GROUPS = {
     return { href: addr(first[0]), label: gl, ic: "line:" + ({ video: "clip", image: "photo", audio: "music", agents: "chip" }[g] || "chip"), n: subs.reduce((n, [p]) => n + connSites(p).length, 0), on: CONN_PAGE[view.page]?.group === g };
   }),
   branding: () => BRANDING_TABS.map(([k, l, ic, n]) => ({ href: addr(k), label: l, ic: "line:" + ({ hashtags: "hashtag", captions: "captions", watermarks: "watermark", thumbnails: "thumbnail" }[k] || "photo"), n: n(), on: view.page === k || (k === "hashtags" && view.page === "library") })),
-  catalog: () => [["templates", "Templates", "templates", () => TPL().templates.length], ["motion", "Template blocks", "blocks", () => TPL().blocks.length],
-    ...Object.entries(TPL_ADDON_TABS).map(([k, x]) => [k, x.label, x.line || "effects", () => x.count()]), ["explainers", "Explainer blocks", "explainer", () => ADDONS["explainer-blocks"]?.count?.() ?? 0],
-    ["movements", "Movements", "movement", () => (S.movements || []).length], ["poses", "Poses", "pose", () => (S.poses || []).length], ["aspects", "Movable aspects", "aspects", () => (S.aspects || []).length]]
-    .map(([k, l, ic, n]) => ({ href: addr("templates", k), label: l, ic: "line:" + ic, n: n(), on: onCatalogTab(k) })),
+  catalog: () => [{ id: CATALOG_ALL, name: "Browse all", pic: "catalog" }, ...catalogPages()].map((p) => ({ href: addr("templates", p.id), label: p.name, ic: "line:" + p.pic, n: 0, on: onCatalog() && catalogNow() === p.id })),   // for ⌘K only: the rail opens /catalog, whose side column lists them (ui/catalog-menu.js)
   library: () => [["audios", "Audios", "music", (S.audio || []).length], ["images", "Images", "photo", libraryImages().length], ["videos", "Videos", "clip", libraryVideos().length]]
     .map(([k, l, ic, n]) => ({ href: addr("templates", k), label: l, ic: "line:" + ic, n, on: onCatalogTab(k) })),
 };

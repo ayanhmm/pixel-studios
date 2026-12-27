@@ -25,7 +25,7 @@ function sceneDoc(slots, settings = {}, content = {}, opts = {}) {
   const html = sceneHtml(ctx, css + look.css, back, { charHtml, ...things, addHtml, textHtml, capHtml, wmHtml, ...cam, ...tr, sndHtml, look });
   return { html, duration: ctx.D, events: ctx.EV, voices: ctx.voices, loopStart: ctx.loopStart || {}, camMiss: ctx.camMiss || null, moveSfx: ctx.moveSfx.sort((a, b) => a.at - b.at), order: ctx.order.sort((a, b) => a.z - b.z), hold: Math.max(0.1, Math.min(tr.tat, ...ctx.exitsAt) - 0.05) };   // hold: the last moment all are in, before anyone leaves and before the transition out   // order: its pictures back to front (the Layers tab)
 }
-// (2026-12-13, the owner: explainer blocks) what add-ons draw in a scene (ADDONS[id].sceneLayer(ctx) → HTML), above its
+// (2026-12-13, the owner: smart overlays) what add-ons draw in a scene (ADDONS[id].sceneLayer(ctx) → HTML), above its
 // things and below its text; one may add moments of its own to ctx.EV (a quiz's answer shown). One going wrong draws
 // nothing, so the scene is as it was; without add-ons (or outside the page) it is "".
 function sceneAddOnLayers(ctx) {
@@ -108,6 +108,7 @@ function sceneCtx(slots, settings, content, opts) {
   (settings.cast?.things?.items || []).forEach((it, i) => { if (Object.keys(lyOf(it)).length) LY[`things.${i}`] = lyOf(it); });
   Object.entries(settings.cast?.layers || {}).forEach(([k, v]) => { if (TPL_LAYERS.includes(k) && v && Object.keys(v).length) LY[k] = { ...v }; });   // a template's text and captions in the order
   Object.entries(content.layers || {}).forEach(([k, v]) => { LY[k] = { ...(LY[k] || {}), ...v }; });   // the scene's own win
+  sceneAddOnsAsk((a) => a.layersOf?.(settings)).forEach((x) => Object.entries(x || {}).forEach(([k, v]) => { LY[k] = { ...v, ...(LY[k] || {}) }; }));   // (2026-12-27) an add-on's own layers (smart overlays): their order, or hidden
   const anyZ = Object.values(LY).some((l) => Number.isFinite(l?.z));
   const ctx = { settings, content, opts, D, id, S_, B, val, num, layout, bg, ch, castC, th, bt, cap, cam, tr, snd, n, fontCss, textAt, xs, size, kf, A, frame, anims, said, voices, EV, LY, anyZ,
     order: [], partCss: [],

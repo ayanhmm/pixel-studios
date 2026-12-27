@@ -18,7 +18,8 @@ document.body.append(HELP_POP);
 function openHelp(b, hover) {
   HELP_POP.dataset.hover = hover ? "1" : ""; HELP_POP.dataset.page = helpPage();
   HELP_POP.textContent = b.dataset.help; HELP_POP.dataset.for = b.dataset.help;
-  if (b.dataset.go) { const a = document.createElement("a"); a.className = "help-go"; a.href = b.dataset.go; a.target = "_blank"; a.textContent = b.dataset.goLabel + " →"; a.onclick = () => { HELP_POP.hidden = true; }; HELP_POP.append(a); }   // (a new tab: what is being made stays open)
+  const link = b.dataset.catalog !== undefined ? catalogLinkOf(b) : b.dataset.go ? [b.dataset.go, b.dataset.goLabel] : null;   // (a "from the Catalog" button: ui/catalog-button.js)
+  if (link) { const a = document.createElement("a"); a.className = "help-go"; a.href = link[0]; a.target = "_blank"; a.textContent = link[1] + " →"; a.onclick = () => { HELP_POP.hidden = true; }; HELP_POP.append(a); }   // (a new tab: what is being made stays open)
   const g = b.closest(".tb-title") ? guideFor() : "";
   if (g) { const a = document.createElement("a"); a.className = "help-go"; a.href = "/" + g; a.textContent = "Go to instructions →"; a.onclick = () => { HELP_POP.hidden = true; }; HELP_POP.append(a); }
   if (b.closest(".tb-title")) pageLinks().forEach((l, i) => {

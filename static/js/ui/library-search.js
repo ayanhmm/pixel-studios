@@ -6,7 +6,7 @@
 // No background (for props): a search result's transparent, true | false | null (not checked).
 const bareBadge = (x) => x.transparent === true ? `<span class="badge ready" data-tip="No background: it can be a prop (a scene's thing or character)">no background</span>` : x.transparent === false ? `<span class="badge" data-tip="It has a background: fine for a place, not for a prop">has background</span>` : "";
 // How many of a box's narrower filters are set (shown beside "More filters").
-const moreCount = (xs) => xs.filter(Boolean).length ? ` <span class="badge">${xs.filter(Boolean).length} set</span>` : "";
+const moreCount = (xs) => xs.filter(Boolean).length ? ` <span class="badge">set</span>` : "";
 // A search box's own frame and its parts. pre: the source's class prefix (oi, cm, lt…).
 const srcFrame = (pre, { title, about, site = "", body, results }) => `<div class="card" id="${pre}-box"><div class="row between"><div class="row" style="gap:6px"><h3>${title}</h3>${about}</div>
       ${site}</div>

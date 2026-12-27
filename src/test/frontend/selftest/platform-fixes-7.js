@@ -32,8 +32,8 @@ export default async function (check) {
     return !src || /pointerdown/.test(src) || "no pointerdown on Remove all";
   });
 
-  await check("Explainer catalog: a block's preview gets its data the way a real scene does (a Manim clip's address), so the clip shows (2026-12-21)", () => {
-    if (typeof xbSampleScene !== "function" || !tplOf("story-card")) return true;   // the Explainer blocks add-on is absent
+  await check("Smart overlays catalog: a block's preview gets its data the way a real scene does (a Manim clip's address), so the clip shows (2026-12-21)", () => {
+    if (typeof xbSampleScene !== "function" || !tplOf("story-card")) return true;   // the Smart overlays add-on is absent
     const doc = xbSampleScene({ id: "selftest-block", resolve: (d) => ({ ...d, url: "/media/x.mp4" }) }, { clip: "vid-x" });
     const data = doc?.[1]?.explainers?.[0]?.data || {};
     return (data.url === "/media/x.mp4" && data.clip === "vid-x") || JSON.stringify(data);

@@ -135,13 +135,13 @@ async function refreshWarnBtn(r) {
   // with each warning on a line under its kind, and a button that takes you to the scene
   const scenes = [...new Set(list.map((x) => x.scene))], open = list.length <= 8, kindCount = {};
   list.forEach((x) => { kindCount[x.kind] = (kindCount[x.kind] || 0) + 1; });
-  b.onclick = () => { modal(`<h2>⚠ Warnings about this video${list.length ? `<span class="badge rw-n2">${list.length}</span>` : ""}</h2>
+  b.onclick = () => { modal(`<h2>⚠ Warnings about this video</h2>
     <div class="muted">${list.length ? `${list.length} thing${list.length === 1 ? "" : "s"} to look at, in ${scenes.length} place${scenes.length === 1 ? "" : "s"}. Compile still makes the video as it is.` : "Nothing to look at. Compile makes the video as it is."}</div>
     <label class="rw-on" data-tip="After each Compile the studio measures the finished video with no model: how loud it is, the voice against the music, silence, black or still picture, and words cut off, too small or over a face. What it finds is listed here."><input type="checkbox" role="switch" id="rw-checks" ${videoChecksOn(r) ? "checked" : ""}>
       <span><b>Check this video after each Compile</b><span class="muted">Loudness, voice against music, silence, black or still picture, words cut off, too small or over a face.</span></span></label>
     ${list.length ? `<div class="rw-kinds">${Object.entries(kindCount).map(([k, n]) => `<span class="rw-chip">${esc(k)} <b>${n}</b></span>`).join("")}</div>` : `<div class="empty rw-none">${videoChecksOn(r) ? "No warnings. 🎉" : "No warnings yet. The sound, picture and words of the compiled video are only checked while the switch above is on."}</div>`}
     <div class="rw-tree">${scenes.map((sc) => { const mine = list.filter((x) => x.scene === sc), clip = mine.find((x) => x.clip)?.clip;
-      return `<details class="rw-scene" ${open || scenes.length <= 3 ? "open" : ""}><summary><b>${esc(sc)}</b><span class="badge rw-n2">${mine.length}</span>${clip ? `<button type="button" class="ghost small rw-go" data-clip="${esc(clip)}" data-tip="Go to this scene">Go to scene</button>` : ""}</summary>
+      return `<details class="rw-scene" ${open || scenes.length <= 3 ? "open" : ""}><summary><b>${esc(sc)}</b>${clip ? `<button type="button" class="ghost small rw-go" data-clip="${esc(clip)}" data-tip="Go to this scene">Go to scene</button>` : ""}</summary>
         <ul class="rw-items">${mine.map((x) => `<li><span class="rw-tag">${esc(x.kind)}</span><span>${esc(x.text)}</span></li>`).join("")}</ul></details>`; }).join("")}</div>
     <div class="row rw-foot">${r.final ? `<button type="button" class="ghost rw-check" data-tip="Measure the compiled video now: how loud it is, the voice against the music, silence, black or still picture">Check the compiled video</button>` : ""}<button value="cancel" class="ghost" formnovalidate>Close</button></div>`, () => {});
     $$("#modal-body .rw-go").forEach((g) => g.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); closeModal(); RE.sel = g.dataset.clip; RE.btab = "scenes"; render(); }));
@@ -222,7 +222,6 @@ async function buildsPoll() {
   if ($("#modal").open && $("#modal-body .bq-list")) queueRedraw($("#modal-body .bq-list"), compilingList());
   if (view.page === "compiling" && $("#main .cq-list")) {
     queueRedraw($("#main .cq-list"), COMPILING_TAB === "failed" ? failedList() : compilingList());
-    $$("#main [data-cqtab] .pt-n").forEach((n) => { n.textContent = n.parentElement.dataset.cqtab === "failed" ? (BUILDS.failed || []).length : BUILDS.jobs.length; });
   }
 }
 $("#btn-builds").addEventListener("click", () => {   // (2026-12-27) its rows are the Compiling page's (compilingList): one look, one Cancel

@@ -52,10 +52,10 @@ export default async function (check) {
     for (let i = 0; i < 40 && !detailsOf(root).name; i++) await wait(50);   // (the file is read a moment later, longer on a busy computer)
     const d = detailsOf(root), say = root.querySelector(".svgm-preview").textContent;
     await shut();
-    return (d.name === "Wave hello" && d.tags.join() === "wave" && say.includes("1 step on arm-r")) || `${JSON.stringify(d)} ${say}`;
+    return (d.name === "Wave hello" && d.tags.join() === "2d,movement,drawn,wave" && say.includes("1 step on arm-r")) || `${JSON.stringify(d)} ${say}`;
   });
 
-  await check("one bar over the cards on Templates, blocks, Movements, Poses, Movable aspects, Motion effects, Explainer blocks and Thumbnails: it searches, sorts and keeps its tags", async () => {
+  await check("one bar over the cards on Templates, blocks, Movements, Poses, Movable aspects, Motion effects, Smart overlays and Thumbnails: it searches, sorts and keeps its tags", async () => {
     const key = "selftest-list", items = [{ name: "Beta", tags: ["x"] }, { name: "Alpha", tags: ["y"] }, { name: "Gamma", tags: ["x"] }], bad = [];
     const names = () => searchedList(key, items, { textOf: (a) => [a.name], tagsOf: (a) => a.tags }).list.map((a) => a.name).join();
     const sortWas = prefs["ls-sort:" + key];

@@ -47,10 +47,10 @@ function ffRowHtml(r) {
 // (2026-12-24, owner) an add-on with features inside it is a fold: its own switch on the heading, its features under it (closed at first)
 function ffGroupHtml({ top, kids }) {
   if (!kids.length) return ffRowHtml(top);
-  const locked = !!ffWhyLocked(top), line = ffStateLine(top), on = kids.filter((k) => k.on_next).length;
+  const locked = !!ffWhyLocked(top), line = ffStateLine(top);
   return `<details class="ff-group" data-ff-fold="${esc(top.id)}" ${FF.open.has(top.id) ? "open" : ""}>
     <summary class="ss-row ff-row" data-ff-row="${esc(top.id)}" style="${!locked && !top.user_off && !top.on_next ? "opacity:.55" : ""}">
-      <span><b>${esc(top.name || top.id)}</b> <span class="muted ff-line" style="font-size:var(--size-small)">${kids.length} feature${kids.length === 1 ? "" : "s"}, ${on} on${line ? " · " + esc(line) : ""}</span></span>
+      <span><b>${esc(top.name || top.id)}</b> <span class="muted ff-line" style="font-size:var(--size-small)">${esc(line || "")}</span></span>
       <input type="checkbox" role="switch" data-onoff data-ff="${esc(top.id)}" ${!locked && !top.user_off ? "checked" : ""} ${locked ? "disabled" : ""} aria-label="${esc(top.name || top.id)} on or off"></summary>
     ${kids.map(ffRowHtml).join("")}</details>`;
 }

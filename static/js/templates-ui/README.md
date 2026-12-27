@@ -1,8 +1,10 @@
 # js/templates-ui
 
 - `preview.js`: previews
-- `play-area.js`: the play area beside a list of cards (Templates, Template blocks, Motion effects, Explainer blocks)
+- `play-area.js`: the play area beside a list of cards (Templates, Template blocks, Motion effects, Smart overlays)
 - `movement-pages.js`: aspects, movements, poses pages
+- `block-settings.js`: a block's settings as fields, and the line that folds (`setSection`)
+- `member-says.js`: what each line of Element-wise's Motion and Moves says
 - `templates-list.js`: templates and blocks
 - `member-moments.js`: a member's way in, way out or path starting on a moment, and parts of its picture that go or appear at one
 - `template-page.js`: one template's page

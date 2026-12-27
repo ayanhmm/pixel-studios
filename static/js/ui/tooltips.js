@@ -49,7 +49,7 @@ function pageTabs() {
   if (key === "catalog") {   // Connections: the three groups, then the sections of this one as sub-tabs
     const c = CONN_PAGE[pg], group = CONN_GROUPS.find(([g]) => g === c.group);
     const groupN = (subs) => subs.reduce((n, [p]) => n + connSites(p).length, 0);
-    $("#main").insertAdjacentHTML("afterbegin", linkTabs(group[3].map(([p, , l, , , ic]) => [p, `${appIcon(ic, 14)} ${esc(l)} <span class="muted">${connSites(p).length}</span>`, addr(p)]), pg, { label: c.groupLabel }));
+    $("#main").insertAdjacentHTML("afterbegin", linkTabs(group[3].map(([p, , l, , , ic]) => [p, `${appIcon(ic, 14)} ${esc(l)}`, addr(p)]), pg, { label: c.groupLabel }));
     prefs["conn_" + c.group] = pg; savePrefs();
     return;
   }
@@ -62,7 +62,7 @@ function renderSidebar() {
   if (DRAG) { renderSidebar.pending = true; return; }   // never redraw under a drag
   const pg = view.page;
   const first = (tabs, pref, dflt) => tabs.some(([k]) => k === pref) ? pref : dflt;   // the page of a group you were last on
-    const PIC = { home: "logo", all: "all-generations", connections: "catalog", catalog: "templates", library: "images" };   // the rail's pictures are the coloured round ones again (line pictures are for Save and Settings only)
+    const PIC = { home: "logo", all: "all-generations", connections: "connections", catalog: "templates", library: "images" };   // the rail's pictures are the coloured round ones again (line pictures are for Save and Settings only)
   const item = (id, label, name, on, tip) => navItem(id, label, "", on, appIcon(PIC[name] || name))
     .replace("<a ", tip ? `<a data-tip="${esc(tip)}" ` : "<a ");
   // A group (Concepts, Connections, Branding, Catalog): a button that opens a small menu of its pages (js/ui/rail-flyout.js)
@@ -78,12 +78,14 @@ function renderSidebar() {
     ${group("concepts", "Concepts", "concepts", pg === "inbox" || pg === "ideas", "Concepts: AI scripts waiting for you, and your idea board")}
     ${group("instructions", "Prompts", "user-instructions", pg === "instructions", "Prompts: your global instructions, creation styles and guides for the AI helper")}
     ${group("branding", "Branding", "branding", pg === "library" || BRANDING_TABS.some(([k]) => k === pg), "Branding: hashtags, captions, watermarks, thumbnails")}
-    ${group("catalog", "Catalog", "catalog", pg === "templates" && !LIBRARY_TABS.includes(catTab()), "Catalog: templates, blocks, movements and poses")}
+    ${group("connections", "Connections", "connections", CATALOG_TABS.some(([k]) => k === pg), "Connections: the sites, models and services the studio uses (video, image, audio, AI agents)")}
     ${group("library", "Library", "library", pg === "templates" && LIBRARY_TABS.includes(catTab()), "Library: your audios, pictures and videos")}`;
-  // (2026-12-17) Connections live at the bottom of the rail, above Saved and Settings: a line and one plain text button that opens a menu of the four
+  // At the bottom of the rail, above Saved and Settings: a line and two plain words, Catalog and Workshop, each a page with a side column of its own.
+  // (2026-12-27, owner: Catalog and Connections changed places: Connections is a picture among the others now, Catalog a word above Workshop)
   const conn = $("#rail-conn");
-  if (conn) { const on = CATALOG_TABS.some(([k]) => k === pg); conn.innerHTML = `<div class="rail-sep" role="separator"></div><button type="button" class="rail-cap ${on ? "active" : ""}" data-rail-group="connections" aria-haspopup="menu" aria-expanded="false" ${on ? 'aria-current="page"' : ""} data-tip="Connections: the sites, models and services the studio uses (video, image, audio, AI agents)">Connections</button><a class="rail-cap ${onWorkshop() ? "active" : ""}" href="${addr("workshop")}" data-nav="workshop" ${onWorkshop() ? 'aria-current="page"' : ""} data-tip="Workshop: every tool you make things with, like the drawing desk and voice studio">Workshop</a>`; }
-  renderWorkshopColumn();
+  const word = (id, label, href, on, tip) => `<a class="rail-cap ${on ? "active" : ""}" href="${href}" data-nav="${id}" ${on ? 'aria-current="page"' : ""} data-tip="${tip}">${label}</a>`;
+  if (conn) conn.innerHTML = `<div class="rail-sep" role="separator"></div>${word("catalog", "Catalog", addr("templates", CATALOG_ALL), onCatalog(), "Catalog: templates, blocks, movements and poses")}${word("workshop", "Workshop", addr("workshop"), onWorkshop(), "Workshop: every tool you make things with, like the drawing desk and voice studio")}`;
+  renderSideColumn();   // the Workshop's or the Catalog's second column
   renderTopbar();
 }
 const PLATFORMS = () => Object.keys(PLAT);
@@ -116,7 +118,7 @@ function topbarTitle() {
 }
 // The page's own heading (the first h2 near the top of the page) moves up into the bar: it is hidden in the page and named here.
 function pageHeading() {
-  const main = $("#main"); if (!main || view.page === "home" || view.page === "workshop" || document.body.classList.contains("guide-mode")) return null;
+  const main = $("#main"); if (!main || view.page === "home" || view.page === "workshop" || (onCatalog() && view.reelId === CATALOG_ALL) || document.body.classList.contains("guide-mode")) return null;
   const h = main.querySelector("h2, h1");
   if (!h || h.closest("dialog, details, .home-hero")) return null;
   if (h.matches("[data-own-title]") && onToolPage()) return null;   // (2026-12-25) names one thing opened in a tool (a studio pack): the bar names the tool, so this stays
@@ -167,6 +169,7 @@ function renderTopbar() {
   const pg = view.page, t = topbarTitle(), h = pageHeading();
   let ht = h ? plainTitle(h) : "";
   if (pg === "addon" && (!ht || ht === view.reelId)) ht = ((S.addons || []).find((a) => a.id === view.reelId) || {}).name || ht;   // an add-on with no page of its own: its name, not its id
+  if (onCatalog()) ht = catalogGroupNow()?.name || "Browse all";   // (2026-12-27) a Catalog page is called what the column calls it; its tab says which of them
   if (onToolPage()) ht = wsHere().name;   // (2026-12-25) a Workshop tool is called what its column and card call it
   let help = "";
   if (h) {
@@ -200,7 +203,7 @@ function renderTopbar() {
   if (!help && typeof pageHelpButton === "function" && (label || pageHelpText())) help = pageHelpButton();   // (2026-12-17) every page's "?" says something (ui/page-help.js)
   const onProjects = pg === "projects" || !!projectOf(pg), onDash = pg === "dashboards" || pg.startsWith("dash-");
   const tab = (id, label, on) => `<a href="${addr(id)}" data-nav="${id}" class="tb-tab ${on ? "on" : ""}" ${on ? 'aria-current="page"' : ""}>${label}</a>`;
-  const html = `<div class="tb-title">${label ? (t ? (t[0] === "videos" ? lineIcon("videos", 22) : t[0] === "autopilot" ? lineIcon("robot", 22) : t[0] === "home" ? appIcon("logo", 22) : t[0].startsWith("line:") ? lineIcon(t[0].slice(5), 22) : appIcon(({ concepts: "concepts", connections: "catalog", branding: "branding", images: "images", templates: "templates" })[t[0]] || t[0], 22)) + " " : "") + (named && !t ? named : esc(label)) : ""}${help}</div>
+  const html = `<div class="tb-title">${label ? (t ? (t[0] === "videos" ? lineIcon("videos", 22) : t[0] === "autopilot" ? lineIcon("robot", 22) : t[0] === "home" ? appIcon("logo", 22) : t[0].startsWith("line:") ? lineIcon(t[0].slice(5), 22) : appIcon(({ concepts: "concepts", connections: "connections", branding: "branding", images: "images", templates: "templates" })[t[0]] || t[0], 22)) + " " : "") + (named && !t ? named : esc(label)) : ""}${help}</div>
     <nav class="tb-tabs" aria-label="Projects and dashboards">${tab("projects", "Projects", onProjects)}${tab("dashboards", "Dashboards", onDash)}</nav>`;
   // (2026-12-18) draw it only when it changed: it was drawn again after every change anywhere in the page, so a click on the "?" could land
   // on a button that was just replaced (mouse down on the old one, up on the new one = no click), and the "?" seemed dead on busy pages

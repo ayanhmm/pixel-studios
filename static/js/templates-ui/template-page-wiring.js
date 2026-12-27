@@ -155,14 +155,14 @@ function wireCastPanel(root, st, ro, needs, changed, redraw, ui = TPED, reset = 
     if (t.matches(".cast-n, .cast-nt, .cast-thblk")) return;
     const m = memberOf(t);
     if (!m) return;
-    if (partTimesInput(t, m.o)) { putBack(m); changed(); return; }
+    if (partTimesInput(t, m.o)) { putBack(m); castSaysNow(box, st, ui.ctab); changed(); return; }
     const ar = t.closest(".act-row");
     if (ar) {   // an action's movement, moment or offset
       const k = Number(ar.dataset.k), a = { ...(m.o.actions || [])[k] };
       if (t.matches(".act-mv")) a.move = t.value;
       if (t.matches(".act-when")) a.when = t.value;
       if (t.matches(".act-off")) { const v = Math.min(30, Math.max(-5, Number(t.value) || 0)); if (v) a.offset = v; else delete a.offset; }
-      m.o.actions = (m.o.actions || []).map((x, j) => j === k ? a : x); putBack(m); changed(); return;
+      m.o.actions = (m.o.actions || []).map((x, j) => j === k ? a : x); putBack(m); castSaysNow(box, st, ui.ctab); changed(); return;
     }
     if (t.matches(".ph-add")) { if (t.value) { const ph = t.closest(".ph-moves").dataset.phase; m.o[ph] = { ...(m.o[ph] || (ph === "enter" ? { style: "block" } : {})), moves: [...(m.o[ph]?.moves || []), t.value] }; putBack(m); tidy(); changed(); redraw(); } return; }
     const structural = t.matches(".mo-en, .mo-ex, .mo-pa, .mo-pa-c, .mo-en-w, .mo-ex-w, .mo-pa-w");   // fields that show or hide others (Smooth curve: whether Turns along the way can be ticked)
@@ -189,6 +189,7 @@ function wireCastPanel(root, st, ro, needs, changed, redraw, ui = TPED, reset = 
     const sv = t.type === "range" ? t.parentElement.querySelector(".bs-v") : null; if (sv) sv.textContent = sv.textContent.replace(/^[^ ]*/, t.value);
     tidy();
     if (structural) { changed(); redraw(); return; }
+    castSaysNow(box, st, ui.ctab);
     clearTimeout(wireCastPanel.t); wireCastPanel.t = setTimeout(changed, 250);
   });
   $(".cast-reset", box)?.addEventListener("click", () => { reset(); changed(); redraw(); });

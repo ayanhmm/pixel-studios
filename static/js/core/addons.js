@@ -16,7 +16,7 @@ const ADDON_INFO = {
   "3d-words": { name: "3D words", folder: "3d player/user-accessible-features/3d words", what: "write words in five 3D fonts (blocks, bubble, carved, neon, movie title), in any language, and keep them as 3D things for your scenes and lands" },
   "3d-scenes": { name: "3D scene maker", folder: "3d player/user-accessible-features/3d scenes", what: "stand your 3D characters in a town, give them steps (walk, talk, wave), set the camera's shots and cuts, and use it all as a scene's background" },
   "cover-maker": { name: "Cover maker", folder: "cover maker", what: "make a video's thumbnail from its own frames, characters and title, laid out by cover templates (built in or your own), and save it as the video's thumbnail (undo brings the old one back)" },
-  "explainer-blocks": { name: "Explainer blocks", folder: "explainer blocks", what: "quizzes, timelines, charts, comic panels, maps and Manim maths clips drawn into a scene and timed to its moments (its words, its start), set per scene in its template editor → Blocks → 📊 Explainer blocks, and listed in Catalog → Templates → Explainer blocks" },
+  "explainer-blocks": { name: "Smart overlays", folder: "explainer blocks", what: "quizzes, timelines, charts, comic panels, maps and Manim maths clips drawn into a scene and timed to its moments (its words, its start), set per scene in its template editor → Blocks → 📊 Smart overlays, and listed in Catalog → Templates → Smart overlays" },
   "locally-hosted-models": { name: "Locally hosted models", folder: "locally hosted models", what: "add tools and models that run on this Mac (voices, word timing, a scene renderer, picture makers, scorers, background removers) to Connections, start, stop and test them, and use the hosts that come with the app" },
   "motion-effects": { name: "Motion effects", folder: "motion effects", what: "letters that come in one by one, lines drawn on like a pen, shapes that melt into other shapes, and curves that text and cast members travel along, picked in a block's Settings tab" },
   "video-styles": { name: "Video styles", folder: "video styles", what: "whole looks for scenes, like Silent Film, Pixel Art or Whiteboard Explainer, picked in the template editor under Camera → Video style, for a template or one scene" },
@@ -56,7 +56,7 @@ function addOnConnGroup([g, gl, gic, subs]) {
 const TPL_ADDON_TABS = {};
 function addOnTplTab(key, tab) { TPL_ADDON_TABS[key] = tab; addOnReparse(); }
 function addOnReparse() { const v = parseHash(); if (v.page !== view.page || v.reelId !== view.reelId) view = v; }
-// (2026-12-13, the owner: explainer blocks) what add-ons add to a scene, asked of every add-on in ADDONS: sceneSettings(r, c)
+// (2026-12-13, the owner: smart overlays) what add-ons add to a scene, asked of every add-on in ADDONS: sceneSettings(r, c)
 // → settings added to the scene's (its own data, pictures as addresses); sceneReady(parts) → awaited before a scene is
 // made (files it needs, loaded once); and sceneLayer(ctx), drawn with the scene (scene-render/context.js). An add-on that
 // goes wrong leaves the scene as it was.

@@ -63,7 +63,7 @@ export default async function (check) {
         const st = { slots: { ...t.slots }, settings: {}, cast: null, sfx: [], elements: [], bg_motion: [], video_style: "", video_style_settings: {} };
         const ed = { mode: "template", base: t, st, ro: false, ui: { slot: "video_style" }, content: () => null, redraw() {}, changed() {} };
         root.innerHTML = tplEditorGrid(ed); wireTplEditor(root, ed);
-        const last = root.querySelector('.tpe-iside [data-part="video_style"]'), lit = [...root.querySelectorAll(".tpe-grid > .tpe-parts .tpe-part.on")].map((x) => x.dataset.part).join();
+        const last = root.querySelector('.tpe-iside [data-side="video_style:"]'), lit = [...root.querySelectorAll(".tpe-grid > .tpe-parts:not(.tpe-iside) .tpe-part.on")].map((x) => x.dataset.part).join();
         if (!last?.classList.contains("on") || lit !== "camera") out.push(`not picked in Camera's menu (${lit})`);
         // (a page without the add-on, or where another check stood in for it, has no box to pick in: it says who to ask)
         if (gone || !was?.editorPane) { if (!root.querySelector(".tpe-style-pane .vst-missing")) out.push("no contact-admin box without the add-on"); }
@@ -79,7 +79,7 @@ export default async function (check) {
     } finally { if (was) ADDONS["video-styles"] = was; root.remove(); }
     return !out.length || out.join("; ");
   });
-  await check("Explainer blocks: each folds to one line, one you add opens, and what's folded is still saved", async () => {
+  await check("Smart overlays: each folds to one line, one you add opens, and what's folded is still saved", async () => {
     if (typeof xbScenePanel !== "function") return true;
     const host = document.createElement("div"); document.body.append(host);
     const b = XB_BLOCKS[0], back = stand(["fetch"], [async () => ({ ok: true, status: 200, json: async () => ({}), text: async () => "{}", headers: new Headers() })]);
@@ -87,7 +87,7 @@ export default async function (check) {
       const c = { id: "c-selftest", narration: "one two" }, r = { id: "r-selftest", title: "T", clips: [c], explainers: { [c.id]: [{ block: b.id, data: JSON.parse(JSON.stringify(b.sample || {})) }] } };
       xbScenePanel(host, r, c, 0);
       const first = host.querySelector(".xb-item"), folded = first.tagName === "DETAILS" && !first.open && first.querySelector("summary").textContent.includes(b.name);
-      host.querySelector(".xb-add").click();
+      const add = host.querySelector(".xb-add"); add.value = b.id; add.dispatchEvent(new Event("change", { bubbles: true }));
       const now = [...host.querySelectorAll(".xb-item")], items = [{ block: b.id }, { block: b.id }]; xbReadItems(host, items);
       const when = now[0].querySelector(".xb-when"); when.value = "word:1"; when.dispatchEvent(new Event("change", { bubbles: true }));
       if (!/On “two”/.test(now[0].querySelector("summary").textContent)) return "its line: " + now[0].querySelector("summary").textContent;

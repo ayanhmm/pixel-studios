@@ -18,10 +18,10 @@ const sfPick = (key, id) => { prefs[key + "Shelf"] = id; savePrefs(); };
  */
 function sideFolders({ key, page, label = "Folders", all, folders, items, folderOf, card, none = "", foot = "", move = null }) {
   const inIt = (id) => items.filter((x) => folderOf(x) === id), cur = folders.find((f) => f.id === sfPicked(key)) || null, list = cur ? inIt(cur.id) : items, at = cur || all;
-  const row = (id, name, pic, n) => `<button type="button" class="sf-item ${id === (cur?.id || "") ? "on" : ""} ${n ? "" : "none"}" data-sf="${esc(id)}" aria-pressed="${id === (cur?.id || "")}">${pic}<span class="sf-name">${esc(name)}</span><span class="sf-n">${n}</span></button>`;
+  const row = (id, name, pic, n) => `<button type="button" class="sf-item ${id === (cur?.id || "") ? "on" : ""} ${n ? "" : "none"}" data-sf="${esc(id)}" aria-pressed="${id === (cur?.id || "")}">${pic}<span class="sf-name">${esc(name)}</span></button>`;
   const html = `<div class="sf-wrap" data-sfkey="${esc(key)}"><nav class="sf-side" aria-label="${esc(label)}">${row("", all.name, folderPic(all.icon), items.length)}<div class="sf-line"></div>
       ${folders.map((f) => row(f.id, f.name, f.pic, inIt(f.id).length)).join("")}${foot}</nav>
-    <section class="sf-main"><div class="sf-head" ${cur ? `data-folder="${esc(cur.id)}"` : ""}>${cur ? cur.pic : folderPic(all.icon)}<div class="sf-words"><h3>${esc(at.name)} <span class="muted">${at.hint ?? list.length}</span></h3>${at.lead ? `<div class="muted">${at.lead}</div>` : ""}</div>${at.acts ? `<span class="row sf-acts">${at.acts}</span>` : ""}</div>
+    <section class="sf-main"><div class="sf-head" ${cur ? `data-folder="${esc(cur.id)}"` : ""}>${cur ? cur.pic : folderPic(all.icon)}<div class="sf-words"><h3>${esc(at.name)}</h3>${at.lead ? `<div class="muted">${at.lead}</div>` : ""}</div>${at.acts ? `<span class="row sf-acts">${at.acts}</span>` : ""}</div>
       ${list.length ? `<div class="card-grid sf-cards" data-ct-page="${esc(page)}">${list.map(card).join("")}</div>` : (cur && cur.empty) || none || emptyBox()}</section></div>`;
   const wire = (redraw) => {
     const root = $(`.sf-wrap[data-sfkey="${CSS.escape(key)}"]`); if (!root) return;

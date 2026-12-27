@@ -136,7 +136,7 @@ function spreadPlaces(p) {
   return best;
 }
 // The Layers' entries that aren't pictures: the big text and the captions (their order, or hidden)
-const TEXT_LAYERS = ["text", "captions"], TEXT_LAYER_NAME = { text: "🔤 Big text", captions: "💬 Captions", watermark: "💧 Watermark" };
+const TEXT_LAYERS = ["text", "captions"], TEXT_LAYER_NAME = { text: "🔤 Title text", captions: "💬 Captions", watermark: "💧 Watermark" };
 const TPL_LAYERS = [...TEXT_LAYERS, "watermark"];   // a template's cast also places the video's watermarks (2026-12-04)
 // A template's watermark layer: the video's watermarks drawn inside the scene, where and how deep the layer says (so they
 // can sit behind a character), instead of being stamped on top at Build. Without the watermarks add-on nothing is drawn.
@@ -200,10 +200,15 @@ function sceneBigText(ctx) {
   }
   return textHtml;
 }
+// captions of the scene's own (2026-12-27: content.captionText), not its narration: spread evenly over the scene
+function spreadWords(text, D) {
+  const ws = String(text).split(/\s+/).filter(Boolean), s0 = Math.min(0.4, D / 4), dt = (Math.max(s0 + 0.5, D - 0.6) - s0) / Math.max(1, ws.length);
+  return ws.map((w, i) => ({ word: w, start: s0 + i * dt, end: s0 + (i + 1) * dt }));
+}
 // captions: the narration in short groups of words, each shown while it's said (spread evenly over the scene
 // until word timings from a timing model are given in content.words)
 function sceneCaptions(ctx) {
-  const { content, cap, val, num, fontCss, A, anims, D } = ctx, said = ctx.said.filter((w) => !w.mute);
+  const { content, cap, val, num, fontCss, A, anims, D } = ctx, said = content.captionText ? spreadWords(content.captionText, D) : ctx.said.filter((w) => !w.mute);
   let capHtml = "";
   // Setup → Subtitles off: no subtitles drawn (the words are still timed, so a talking character's mouth follows them)
   if (cap.motion !== "none" && content.subtitles !== false && said.length) {

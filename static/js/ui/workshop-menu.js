@@ -140,25 +140,30 @@ async function wsOpen(id, words) {
 // The column itself: drawn with the left menu (renderSidebar), and again only when it changes, so it keeps its scroll.
 // (2026-12-25, owner: "open and close itself when the cursor hovers over it") It rests as a slim strip of symbols and opens over the
 // page to show the names while the cursor (or the keyboard) is on it: all in styles/shell/workshop.css, no button and nothing kept.
-function renderWorkshopColumn() {
+// groups: [[its name ("" for none), [{id, name, pic (html), href, on, tool (a Workshop tool: opened by openWorkshopTool)}]]]; null: no column.
+function sideColumn(label, groups) {
   const col = $("#sub-rail"); if (!col) return;
-  const on = onWorkshop(), now = on ? wsToolNow() : null;
-  document.body.classList.toggle("has-sub-rail", on);
-  col.hidden = !on;
-  if (!on) return;
-  const item = (id, name, pic, href) => `<a class="sub-item ${now === id ? "on" : ""}" href="${esc(href)}" data-tool="${esc(id)}" ${now === id ? 'aria-current="page"' : ""}><span class="sub-ic" aria-hidden="true">${pic}</span><span class="sub-name">${esc(name)}</span></a>`;
-  const html = `<nav aria-label="Workshop tools">${item("", "All tools", tabPicture("/catalog"), addr("workshop"))}${WORKSHOP.map(([group, tools]) => {
-    const here = tools.filter((t) => !wsMissing(t));   // a tool that isn't installed shows on the Workshop page, which says who to ask
-    return here.length ? `<div class="sub-cap">${esc(group)}</div>${here.map((t) => item(t.id, t.name, wsToolPic(t), wsToolHref(t))).join("")}` : "";
-  }).join("")}</nav>`;
+  document.body.classList.toggle("has-sub-rail", !!groups);
+  col.hidden = !groups;
+  if (!groups) return;
+  const item = (x) => `<a class="sub-item ${x.on ? "on" : ""}" href="${esc(x.href)}" data-${x.tool ? "tool" : "page"}="${esc(x.id)}" ${x.on ? 'aria-current="page"' : ""}><span class="sub-ic" aria-hidden="true">${x.pic}</span><span class="sub-name">${esc(x.name)}</span></a>`;
+  const html = `<nav aria-label="${esc(label)}">${groups.map(([group, items]) => (group ? `<div class="sub-cap">${esc(group)}</div>` : "") + items.map(item).join("")).join("")}</nav>`;
   if (col.dataset.sig === html) return;
   col.dataset.sig = html; col.innerHTML = html;
   $(".sub-item.on", col)?.scrollIntoView({ block: "nearest", inline: "nearest" });
 }
+function renderSideColumn() {
+  if (onWorkshop()) renderWorkshopColumn(); else if (onCatalog()) renderCatalogColumn(); else sideColumn("", null);
+}
+function renderWorkshopColumn() {
+  const now = wsToolNow();
+  sideColumn("Workshop tools", [["", [{ id: "", name: "All tools", href: addr("workshop"), on: now === "", pic: tabPicture("/catalog") }]],
+    ...WORKSHOP.map(([group, tools]) => [group, tools.filter((t) => !wsMissing(t)).map((t) => ({ id: t.id, name: t.name, href: wsToolHref(t), on: now === t.id, pic: wsToolPic(t), tool: true }))])   // a tool that isn't installed shows on the Workshop page, which says who to ask
+      .filter(([, items]) => items.length)]);
+}
 $("#sub-rail")?.addEventListener("click", (e) => {
   const a = e.target.closest("[data-tool]");
   if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;   // ⌘-click: a new tab, as on any link
-  if (!a.dataset.tool) return;   // All tools: a plain link
   e.preventDefault(); e.stopPropagation();
   openWorkshopTool(a.dataset.tool);
 });

@@ -27,13 +27,13 @@ function sceneTextChecks(r, c, parts, stage, S0) {
     rg.selectNodeContents(el);
     const R = rg.getBoundingClientRect();
     if (!R.width || !R.height) return;
-    const x0 = R.left - S0.left, y0 = R.top - S0.top, x1 = R.right - S0.left, y1 = R.bottom - S0.top, what = big ? "The big text" : "A caption";
+    const x0 = R.left - S0.left, y0 = R.top - S0.top, x1 = R.right - S0.left, y1 = R.bottom - S0.top, what = big ? "The title text" : "A caption";
     const sides = [x0 < -2 && "left", x1 > W + 2 && "right", y0 < -2 && "top", y1 > H + 2 && "bottom"].filter(Boolean);
     if (sides.length) out.push(["Words cut off", `${what} “${snip(text)}” runs off the ${sides.join(" and ")} of the frame. Make it shorter or smaller, or move it (✎ its template).`]);
     const fs = parseFloat(getComputedStyle(el).fontSize) || 0, pct = Math.round(fs / H * 1000) / 10;
     if (fs && fs < VC_SMALL * H && !said.has(`small${big}`)) {
       said.add(`small${big}`);
-      out.push(["Words too small", `${big ? `The big text “${snip(text)}” is` : "Its captions are"} about ${pct}% of the frame's height, hard to read on a phone (keep words at ${VC_SMALL * 100}% or more). Make ${big ? "it" : "them"} bigger (✎ its template).`]);
+      out.push(["Words too small", `${big ? `The title text “${snip(text)}” is` : "Its captions are"} about ${pct}% of the frame's height, hard to read on a phone (keep words at ${VC_SMALL * 100}% or more). Make ${big ? "it" : "them"} bigger (✎ its template).`]);
     }
     if (big) return;
     faces.forEach((f) => {

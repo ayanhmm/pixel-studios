@@ -180,7 +180,7 @@ export default async function (check) {
 
   await check("Workshop: a menu opened from the left menu shows in front of the side column", async () => {
     go("workshop"); await until(() => document.body.classList.contains("has-sub-rail"));
-    const b = document.querySelector('[data-rail-group="catalog"]'), z = (el) => Number(getComputedStyle(el).zIndex) || 0;
+    const b = document.querySelector('[data-rail-group="library"]'), z = (el) => Number(getComputedStyle(el).zIndex) || 0;
     try { openFly(b); await wait(60);   // (with less motion asked for, as on a Windows server, a style is only there a moment later)
       return z(document.querySelector("#sidebar")) > z(col()) || `menu ${z(document.querySelector("#sidebar"))}, column ${z(col())}, menu there: ${!!document.querySelector("#sidebar #rail-fly")} ${seen()}`; }
     finally { closeFly(); go("home"); }

@@ -65,7 +65,7 @@ if (location.hash.startsWith("#/")) { history.replaceState(null, "", "/" + locat
 function addr(a, b = "") {   // a page (and its sub-page) → its address
   if (CONN_ADDR[a] && !b) return `/connections/${CONN_ADDR[a]}`;
   if (a === "templates" && LIB_ADDR.includes(b)) return `/library/${b}`;
-  if (a === "templates") return `/catalog${b ? "/" + encodeURIComponent(b === "motion" ? "motion-instructions" : b) : ""}`;
+  if (a === "templates") return `/catalog${b ? "/" + (b === "motion" ? "motion-instructions" : b.split("/").map(encodeURIComponent).join("/")) : ""}`;
   return `/${encodeURIComponent(a)}${b ? "/" + encodeURIComponent(b) : ""}`;
 }
 function parseHash() {
@@ -74,7 +74,7 @@ function parseHash() {
   if (a === "connections") return { page: ADDR_CONN[c ? `${b}/${c}` : b] || ADDR_CONN[b] || "sites", reelId: "" };
   if (a === "library" && LIB_ADDR.includes(b)) return { page: "templates", reelId: b };
   if (a === "catalog" && LIB_ADDR.includes(b)) { history.replaceState(null, "", addr("templates", b) + location.search); return parseHash(); }   // deprecated address → the new one
-  if (a === "catalog") return { page: "templates", reelId: b === "motion-instructions" ? "motion" : b };
+  if (a === "catalog") return { page: "templates", reelId: b === "motion-instructions" ? "motion" : b, sub: c };   // sub: one page of a tab that has several (ui/catalog-menu.js)
   if ((CONN_ADDR[a] && !b) || a === "templates") { history.replaceState(null, "", addr(a, b) + location.search); return parseHash(); }   // an older address (2026-12-21: keeps its ?filters=… and ?popup=…)
   return { page: a, reelId: b };
 }

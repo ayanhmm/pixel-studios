@@ -116,7 +116,7 @@ function sizePicker(id) {
 function sizeMenu(cur) {
   const groups = [...PRESET_GROUPS.slice(0, -1).map(([g, list]) => [g, list.map(([id]) => id)]),
     ["Your sizes", customSizes().map((c) => "c-" + c.id)], [PRESET_GROUPS.at(-1)[0], PRESET_GROUPS.at(-1)[1].map(([id]) => id)]];
-  return groups.map(([g, ids]) => `<details class="size-grp"><summary>${esc(g)}<span class="size-n">${ids.length}</span></summary>
+  return groups.map(([g, ids]) => `<details class="size-grp"><summary>${esc(g)}</summary>
       ${ids.map((id) => { const x = sizeInfo(id); return `<div class="size-item ${id === cur ? "on" : ""}"><button type="button" data-pick="${esc(id)}">${esc(x.name)}<span class="size-tag">${esc(x.tag)}</span></button>
         ${id.startsWith("c-") ? `<button type="button" class="mini-btn" data-unsize="${esc(id.slice(2))}" data-tip="Remove this size from the list (versions using it keep it)" aria-label="Remove">${ICON.cross}</button>` : ""}</div>`; }).join("")
         || `<div class="muted" style="font-size:var(--size-small);padding:4px 10px">None yet: add one below.</div>`}</details>`).join("")

@@ -1,6 +1,6 @@
 // Page checks: the platform-wide bug fixes (2026-12-17, the owner). Accuracy scores and source tags on the Catalog's
 // pages, the search box's cursor, pop-ups that stop their sound, Home's + New video, the background blur, the play area
-// of Catalog → Templates (also on the Motion effects and Explainer blocks pages) and the top bar's "?" on every page.
+// of Catalog → Templates (also on the Motion effects and Smart overlays pages) and the top bar's "?" on every page.
 import { wait, stand } from "./helpers.js";
 
 export default async function (check) {
@@ -88,7 +88,7 @@ export default async function (check) {
     return f === "blur(0.741cqw) brightness(0.75)" || f;
   });
 
-  // ---- the play area that Templates, Template blocks, Motion effects and Explainer blocks share
+  // ---- the play area that Templates, Template blocks, Motion effects and Smart overlays share
   await check("a card plays in the play area, and pressing it again stops it", async () => {
     const holder = document.createElement("div"); holder.innerHTML = playAreaHtml() + `<div class="tp-card" tabindex="0">${PLAY_BTN} Card</div>`;
     document.body.appendChild(holder);
@@ -102,9 +102,9 @@ export default async function (check) {
       return on && off || JSON.stringify({ on, off });
     } finally { holder.remove(); TP_PLAYING = ""; }
   });
-  await check("Catalog → Templates → Motion effects and Explainer blocks show cards and the play area, like Template blocks", async () => {
+  await check("Catalog → Templates → Motion effects and Smart overlays show cards and the play area, like the block pages", async () => {
     const bad = [];
-    for (const [tab, card, what] of [["motion-effects", "[data-mfx]", "Motion effects"], ["explainers", "[data-xb]", "Explainer blocks"]]) {
+    for (const [tab, card, what] of [["motion-effects", "[data-mfx]", "Motion effects"], ["explainers", "[data-xb]", "Smart overlays"]]) {
       if (!(tab === "explainers" ? ADDONS["explainer-blocks"] : TPL_ADDON_TABS[tab])) continue;   // the add-on isn't in this install
       go("templates", tab); await wait(400);
       const main = $("#main");

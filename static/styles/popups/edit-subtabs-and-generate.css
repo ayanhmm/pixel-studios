@@ -25,7 +25,6 @@
 .subtabbed > details.pd-sec > summary { display: none; }
 .subtabbed > details.pd-sec > :not(summary) { margin-left: 0; margin-right: 0; }
 
-.bg-motions { display: flex; flex-wrap: wrap; gap: 6px; }
 .img-item.is-bare img { object-fit: contain; background: repeating-conic-gradient(var(--panel2) 0% 25%, color-mix(in srgb, var(--panel2) 40%, transparent) 0% 50%) 50% / 14px 14px; }
 .smp-item input[type=checkbox] { width: auto; flex: none; margin: 3px 0 0; }
 .smp-item > span { flex: 1; min-width: 0; align-items: flex-start; }

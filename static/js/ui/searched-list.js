@@ -1,5 +1,5 @@
 // ---- The bar over a list of cards that has a page of its own (Catalog's Templates, blocks, Movable aspects, Movements, Poses, Motion
-// effects, Explainer blocks, and Branding's Thumbnails). One place (2026-12-26) for what each of them wrote out: the search box, Sort
+// effects, Smart overlays, and Branding's Thumbnails). One place (2026-12-26) for what each of them wrote out: the search box, Sort
 // (with Created), the tag filter, the list they leave, and wiring them. A Workshop Overview uses workshopCards (ui/workshop-cards.js);
 // a list with a Show menu and its own orders uses cardControls (pages/all-generations.js).
 // key: the list's own name (its search, sort and tags are kept under it); items: what there is, in its usual order; textOf(x): the words

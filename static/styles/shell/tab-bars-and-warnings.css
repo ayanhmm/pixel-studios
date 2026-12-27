@@ -28,7 +28,6 @@
 .cc-sec { border: 1px solid var(--line); border-radius: var(--round-box); margin-top: 8px; background: var(--panel); }
 .cc-sec > summary { cursor: pointer; padding: 7px 10px; font-weight: 600; font-size: var(--size-note); }
 .cc-sec-b { padding: 4px 10px 10px; }
-.rw-n2 { margin-left: 8px; font-size: var(--size-tiny); padding: 1px 7px; }
 /* (2026-12-01) the speed picker: a button, and pressed, presets and a slider */
 .spd { position: relative; display: inline-flex; }
 .spd-btn { white-space: nowrap; }
