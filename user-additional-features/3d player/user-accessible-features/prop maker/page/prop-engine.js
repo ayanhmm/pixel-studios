@@ -207,6 +207,16 @@ function p3pMesh(recipe, given) {
   return { materials: mats, primitives, triangles, values: vals, pivots };
 }
 
+/** Rough (the 3D player's wdRough, 2026-12-27): when values.rough is above 0 every smooth part gets small bumps, values.bumps wide
+ *  (metres). Glowing parts stay smooth. Off (0, or no 3D player page), the prop is exactly as before. */
+function p3pRoughen(mesh, values = {}) {
+  const rough = Math.max(0, Math.min(1, Number(values.rough) || 0)), size = Math.max(0.02, Math.min(1, Number(values.bumps) || 0.15));
+  if (!rough || typeof wdRough !== "function") return mesh;
+  const each = Math.max(2000, Math.floor(P3P_MAX_TRIANGLES / Math.max(1, mesh.primitives.length)));
+  mesh.primitives = mesh.primitives.map((p, i) => { if (mesh.materials[p.mat]?.emit) return p; const r = wdRough(p.pos, p.normal, p.idx, rough * size * 0.35, size, 40 + i, each); return { ...p, pos: r.pos, normal: r.nor, idx: r.idx }; });
+  mesh.triangles = mesh.primitives.reduce((t, p) => t + p.idx.length / 3, 0);
+  return mesh;
+}
 /** The prop as a binary glTF (an ArrayBuffer). */
 function p3pGlb(mesh, name = "prop") {
   const bufs = [], views = [], accessors = [], prims = [];
@@ -238,6 +248,7 @@ function p3pGlb(mesh, name = "prop") {
 function p3pBuild(recipe, values) {
   const mesh = p3pMesh(recipe, values);
   if (!mesh.primitives.length) throw new Error("That recipe makes nothing.");
+  p3pRoughen(mesh, values);
   return p3pGlb(mesh, String(recipe.name || recipe.id || "prop").slice(0, 40));
 }
 
@@ -247,7 +258,7 @@ async function p3pLoadRecipes() {
   if (p3pRecipes) return p3pRecipes;
   const r = await fetch("/api/prop-maker/recipes");
   if (!r.ok) throw new Error("The recipes couldn't be loaded.");
-  p3pRecipes = (await r.json()).recipes || [];
+  p3pRecipes = ((await r.json()).recipes || []).map((x) => (typeof WD_ROUGH_PARAMS !== "undefined" && !(x.params || []).some((q) => q.key === "rough") ? { ...x, params: [...(x.params || []), ...WD_ROUGH_PARAMS] } : x));   // every prop can be made rough
   return p3pRecipes;
 }
 /** A drawing (the Draw a prop form's shapes) as a recipe with one slider, Size. */

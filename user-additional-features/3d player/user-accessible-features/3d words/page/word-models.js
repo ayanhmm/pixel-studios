@@ -26,10 +26,20 @@ function w3Heaps(THREE, font, v, lines) {
 /** Words as a .glb (an ArrayBuffer). font: one of the catalog's; values: whole ones (heldValues). */
 async function w3Build(font, values) {
   const { THREE } = await PS3D.lib(await PS3D.fetchSrcs()), lines = String(values.text || "").split("\n").map((l) => l.trim()).filter(Boolean); if (!lines.length) throw new Error("Write the words first.");
-  const heaps = w3Heaps(THREE, font, values, lines), lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity]; for (const h of heaps.values()) for (let i = 0; i < h.pos.length; i++) { const a = i % 3, x = h.pos[i]; if (x < lo[a]) lo[a] = x; if (x > hi[a]) hi[a] = x; }
+  const heaps = w3Heaps(THREE, font, values, lines), rough = w3Roughen(heaps, values), lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity]; for (const h of heaps.values()) for (let i = 0; i < h.pos.length; i++) { const a = i % 3, x = h.pos[i]; if (x < lo[a]) lo[a] = x; if (x > hi[a]) hi[a] = x; }
   if (!Number.isFinite(lo[0])) throw new Error("These words have no letters that can be drawn.");
   if (values.board !== "none") { const [colour] = W3_BOARDS[values.board], b = { ...w3Heap(), colour, finish: "matte" }, m = 0.22; w3Box(b, [lo[0] - m, lo[1] - m, lo[2] - 0.1], [hi[0] + m, hi[1] + m, lo[2] - (font === "neon" ? 0.02 : 0)]); heaps.set("board", b); lo[1] -= m; lo[2] -= 0.1; }
-  return w3File(heaps, values, [-(lo[0] + hi[0]) / 2, -lo[1], -(lo[2] + hi[2]) / 2], { font, values });
+  const kept = values.rough > 0 ? values : Object.fromEntries(Object.entries(values).filter(([k]) => k !== "rough" && k !== "bumps"));   // words made before Rough are kept the same
+  return w3File(heaps, values, [-(lo[0] + hi[0]) / 2, -lo[1], -(lo[2] + hi[2]) / 2], { font, values: kept });
+}
+/** Rough (2026-12-27): small bumps on the letters (not on glowing ones or the board), values.bumps wide in blocks of a scene. Off at 0. */
+function w3Roughen(heaps, values) {
+  const rough = Math.max(0, Math.min(1, Number(values.rough) || 0)); if (!rough || typeof wdRough !== "function") return;
+  const size = Math.max(0.02, Math.min(1, Number(values.bumps) || 0.15)) / Math.max(0.1, values.size || 1);
+  for (const h of heaps.values()) { if (h.finish === "glow" || !h.pos.length) continue;
+    const r = wdRough(h.pos, h.nor, null, rough * size * 0.35, size, 50, 60000), pos = [], nor = [];
+    for (const i of r.idx) { pos.push(r.pos[i * 3], r.pos[i * 3 + 1], r.pos[i * 3 + 2]); nor.push(r.nor[i * 3], r.nor[i * 3 + 1], r.nor[i * 3 + 2]); }
+    h.pos = pos; h.nor = nor; }
 }
 /** Soft shading for every corner, so letters look solid in a land that has no lights: lightest on top and in front, darker at the sides and below. Glowing ones have none. */
 function w3Shading({ nor, finish }) { const out = new Float32Array(nor.length); for (let i = 0; i < nor.length; i += 3) out[i] = out[i + 1] = out[i + 2] = finish === "glow" ? 1 : Math.min(1, 0.72 + 0.16 * nor[i + 1] + 0.28 * Math.max(0, nor[i + 2]) - 0.06 * nor[i]); return out; }
