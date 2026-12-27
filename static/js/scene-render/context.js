@@ -17,10 +17,11 @@ function sceneDoc(slots, settings = {}, content = {}, opts = {}) {
   }
   const ctx = sceneCtx(slots, settings, content, opts);
   // the parts in the order they are drawn: their @keyframes go into the CSS in this order
-  const back = sceneBackground(ctx), charHtml = sceneCharacters(ctx), things = sceneThings(ctx), addHtml = sceneAddOnLayers(ctx), textHtml = sceneBigText(ctx), capHtml = sceneCaptions(ctx), wmHtml = sceneWatermark(ctx);
+  const back = sceneBackground(ctx), charHtml = sceneCharacters(ctx), things = sceneThings(ctx), addHtml = sceneAddOnLayers(ctx), textHtml = sceneBigText(ctx), capHtml = (ctx.frame.off = true, sceneCaptions(ctx)), wmHtml = (ctx.frame.off = false, sceneWatermark(ctx));
   const cam = sceneCamera(ctx), tr = sceneTransition(ctx), sndHtml = sceneSound(ctx);
   const css = sceneCss(ctx, back.bgm.css);
-  const html = sceneHtml(ctx, css, back, { charHtml, ...things, addHtml, textHtml, capHtml, wmHtml, ...cam, ...tr, sndHtml });
+  const look = sceneAddOnLook(ctx);   // (2026-12-27) a video style's look over the pictures, below the words: {css, cam, over, root}
+  const html = sceneHtml(ctx, css + look.css, back, { charHtml, ...things, addHtml, textHtml, capHtml, wmHtml, ...cam, ...tr, sndHtml, look });
   return { html, duration: ctx.D, events: ctx.EV, voices: ctx.voices, loopStart: ctx.loopStart || {}, camMiss: ctx.camMiss || null, moveSfx: ctx.moveSfx.sort((a, b) => a.at - b.at), order: ctx.order.sort((a, b) => a.z - b.z), hold: Math.max(0.1, Math.min(tr.tat, ...ctx.exitsAt) - 0.05) };   // hold: the last moment all are in, before anyone leaves and before the transition out   // order: its pictures back to front (the Layers tab)
 }
 // (2026-12-13, the owner: explainer blocks) what add-ons draw in a scene (ADDONS[id].sceneLayer(ctx) → HTML), above its
@@ -29,6 +30,17 @@ function sceneDoc(slots, settings = {}, content = {}, opts = {}) {
 function sceneAddOnLayers(ctx) {
   const all = typeof ADDONS === "object" && ADDONS ? Object.entries(ADDONS) : [];
   return all.map(([id, a]) => { try { return a?.sceneLayer?.(ctx) || ""; } catch (e) { console.warn(`Add-on ${id}:`, e); return ""; } }).join("");
+}
+// what every add-on answers (one going wrong answers nothing; outside the page, or with no add-ons, an empty list)
+const sceneAddOnsAsk = (fn) => (typeof ADDONS === "object" && ADDONS ? Object.entries(ADDONS) : []).map(([id, a]) => { try { return fn(a); } catch (e) { console.warn(`Add-on ${id}:`, e); return null; } });
+// (2026-12-27, video styles) sceneFrames(settings) → pictures a second the scene's movements jump in (10 or 15; 0 or
+// nothing = smooth), the first add-on that asks wins; sceneLook(ctx) → a look (SCENE_NO_LOOK's parts), all joined.
+function sceneAddOnFrames(settings) { const f = sceneAddOnsAsk((a) => a.sceneFrames?.(settings)).find((x) => FRAME_RATES.includes(x)); return f || 0; }
+function sceneAddOnLook(ctx) {
+  const all = sceneAddOnsAsk((a) => a.sceneLook?.(ctx)).filter((x) => x && typeof x === "object");
+  if (!all.length) return SCENE_NO_LOOK;
+  const j = (k) => all.map((x) => typeof x[k] === "string" ? x[k] : "").join(k === "root" ? " " : "").trim();
+  return { css: j("css"), cam: j("cam"), over: j("over"), root: j("root"), camAnims: all.flatMap((x) => Array.isArray(x.camAnims) ? x.camAnims.filter((a) => typeof a === "string") : []) };
 }
 // What every part of a scene shares: its length, its id (its @keyframes are named after it, so two scenes on one page
 // never mix), its blocks and their settings, where the characters stand, the words and when each is said, its moments
@@ -50,7 +62,18 @@ function sceneCtx(slots, settings, content, opts) {
   const xs = xs0.map((x, i) => Number.isFinite(castC[i]?.x) ? castC[i].x : x);   // the cast's own places
   const size = num("layout", "size", 55) * (n > 3 ? Math.max(0.4, Math.sqrt(3 / n)) : 1);   // more than 3: a little smaller each
   const kf = [];   // @keyframes, named after this scene so two scenes on one page never mix
-  const A = (name, frames, dur, delay = 0, o = {}) => { const nm = `${id}-${name}`; kf.push(`@keyframes ${nm}{${frames}}`); return `${nm} ${Math.max(0.01, dur).toFixed(3)}s ${o.easing || "ease-in-out"} ${(o.neg ? delay : Math.max(0, delay)).toFixed(3)}s ${o.iter || 1} ${o.fill || "both"}${o.dir ? " " + o.dir : ""}`; };
+  // (2026-12-27, video styles) a look may ask for movement in whole frames (sceneAddOnFrames: 10 or 15 a second); the
+  // captions are drawn with it off (frame.off), so words stay smooth. No frame rate: every animation as before.
+  const frame = { fps: sceneAddOnFrames(settings), off: false };
+  const A = (name, frames, dur, delay = 0, o = {}) => {
+    const nm = `${id}-${name}`;
+    if (frame.fps && !frame.off && !o.smooth) {
+      const st = frameSteps({ frames, dur, delay, fps: frame.fps, neg: !!o.neg });
+      kf.push(`@keyframes ${nm}{${st.frames}}`);
+      return `${nm} ${st.dur.toFixed(3)}s ${st.easing} ${st.delay.toFixed(3)}s ${o.iter || 1} ${o.fill || "both"}${o.dir ? " " + o.dir : ""}`;
+    }
+    kf.push(`@keyframes ${nm}{${frames}}`); return `${nm} ${Math.max(0.01, dur).toFixed(3)}s ${o.easing || "ease-in-out"} ${(o.neg ? delay : Math.max(0, delay)).toFixed(3)}s ${o.iter || 1} ${o.fill || "both"}${o.dir ? " " + o.dir : ""}`;
+  };
   const anims = animCss;   // (blend.js: which are added to the others)
   // the words, and when each is said: from a timing model (content.words), else spread evenly over the scene
   const said = content.words?.length ? content.words.map((w) => ({ ...w })) : (() => {
@@ -85,7 +108,7 @@ function sceneCtx(slots, settings, content, opts) {
   Object.entries(settings.cast?.layers || {}).forEach(([k, v]) => { if (TPL_LAYERS.includes(k) && v && Object.keys(v).length) LY[k] = { ...v }; });   // a template's text and captions in the order
   Object.entries(content.layers || {}).forEach(([k, v]) => { LY[k] = { ...(LY[k] || {}), ...v }; });   // the scene's own win
   const anyZ = Object.values(LY).some((l) => Number.isFinite(l?.z));
-  const ctx = { settings, content, opts, D, id, S_, B, val, num, layout, bg, ch, castC, th, bt, cap, cam, tr, snd, n, fontCss, textAt, xs, size, kf, A, anims, said, voices, EV, LY, anyZ,
+  const ctx = { settings, content, opts, D, id, S_, B, val, num, layout, bg, ch, castC, th, bt, cap, cam, tr, snd, n, fontCss, textAt, xs, size, kf, A, frame, anims, said, voices, EV, LY, anyZ,
     order: [], partCss: [],
     exitsAt: [] };   // when cast members start going out (the Layers' still is held before them)
   ctx.castMotion = (...a) => sceneCastMotion(ctx, ...a);

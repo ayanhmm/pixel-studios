@@ -36,15 +36,23 @@ ${S_} .tr{position:absolute;inset:0;pointer-events:none;opacity:0}
 ${S_} .snd{position:absolute;top:3%;left:4%;font-size:3.2cqh;color:#fff;background:rgba(0,0,0,.45);padding:.15em .5em;border-radius:99px;font-family:-apple-system,sans-serif}
 ${kf.join("\n")}`;
 }
+// (2026-12-27, video styles) a look a video style puts on a scene (sceneAddOnLook): css (its rules and @keyframes), cam
+// (style on the camera's box: a filter over the background, cast and things), camAnims (more animations of that box,
+// moving translate or rotate only, never transform), over (HTML above the pictures and below the big text and captions)
+// and root (a class on the scene). No look: nothing is added, so the scene is the same text as before.
+const SCENE_NO_LOOK = { css: "", cam: "", camAnims: [], over: "", root: "" };
+// The scene's parts a look may name in its rules (after the scene's own #id): one list, so no add-on writes the
+// studio's class names itself.
+const SCENE_PART_CLASSES = { pictures: ".cam", background: ".bg", elements: ".bge", cast: ".c", things: ".th", text: ".ov", bigText: ".ov .t", captions: ".cap", transition: ".tr" };
 // the scene's HTML: the camera over the background, things and characters; the big text; the captions; the
 // transition; the sound's label. (The background's own block movement is named here, after the CSS is written.)
 function sceneHtml(ctx, css, back, p) {
   const { id, content, anims } = ctx, { bgLook, placeMorph, bgVidHtml, bgm, pxBg, pxFg, bgAnim, bgCu, elHtml } = back;
-  const { charHtml, thingBack, thingHtml, addHtml = "", textHtml, capHtml, wmHtml, camAnims, camOrigin, trAnims, outAnims, sndHtml } = p;
+  const { charHtml, thingBack, thingHtml, addHtml = "", textHtml, capHtml, wmHtml, camAnims, camOrigin, trAnims, outAnims, sndHtml, look = SCENE_NO_LOOK } = p;
   const zOf = (k) => ctx.LY[k]?.z, behind = (k) => Number.isFinite(zOf(k)) && ctx.order.some((o) => /^(characters|things)\./.test(o.key) && o.z > zOf(k));
   const textIn = behind("text") ? textHtml : "", capIn = behind("captions") ? capHtml : "", wmIn = behind("watermark") ? wmHtml : "";
-  return `<div id="${id}" class="ps-scene"><style>${css}</style>
-<div class="cam" style="${camOrigin}${anims([...camAnims, ...(content.keepBgOut ? [] : outAnims)])}">${pxBg ? `<div class="px" style="${anims([pxBg])}">` : ""}${placeMorph?.flip ? `<div class="mf">` : ""}<div class="bg" style="${bgLook};${anims([bgAnim, bgCu])}">${bgVidHtml}</div>${placeMorph?.flip ? "</div>" : ""}${pxBg ? "</div>" : ""}${bgm.html}${elHtml}${morphLayers(placeMorph)}${pxFg ? `<div class="px" style="${anims([pxFg])}">` : ""}${content.keepBgOut ? `<div style="position:absolute;inset:0;${anims(outAnims)}">` : ""}${thingBack}${charHtml}${thingHtml}${addHtml}${textIn}${capIn}${wmIn}${content.keepBgOut ? "</div>" : ""}${pxFg ? "</div>" : ""}</div>
+  return `<div id="${id}" class="ps-scene${look.root ? " " + look.root : ""}"><style>${css}</style>
+<div class="cam" style="${camOrigin}${look.cam}${anims([...camAnims, ...look.camAnims, ...(content.keepBgOut ? [] : outAnims)])}">${pxBg ? `<div class="px" style="${anims([pxBg])}">` : ""}${placeMorph?.flip ? `<div class="mf">` : ""}<div class="bg" style="${bgLook};${anims([bgAnim, bgCu])}">${bgVidHtml}</div>${placeMorph?.flip ? "</div>" : ""}${pxBg ? "</div>" : ""}${bgm.html}${elHtml}${morphLayers(placeMorph)}${pxFg ? `<div class="px" style="${anims([pxFg])}">` : ""}${content.keepBgOut ? `<div style="position:absolute;inset:0;${anims(outAnims)}">` : ""}${thingBack}${charHtml}${thingHtml}${addHtml}${textIn}${capIn}${wmIn}${content.keepBgOut ? "</div>" : ""}${pxFg ? "</div>" : ""}</div>${look.over}
 <div class="ov" style="${anims(outAnims)}">${textIn ? "" : textHtml}</div>
 ${capIn ? "" : capHtml}${wmIn ? "" : wmHtml}<div class="tr" style="${anims(content.keepBgOut ? [] : trAnims)}"></div>${sndHtml}</div>`;
 }

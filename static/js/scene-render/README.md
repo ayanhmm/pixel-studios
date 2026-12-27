@@ -7,6 +7,7 @@
 - `lip-sync.js`: a talking mouth shaped to each sound (lip sync): `lipSyncAnims` for a drawing's own lip-sync mouths, `lipFallbackAnims` for default shapes made from its open or rest mouth
 - `things.js`: things
 - `text-and-camera.js`: text, captions, camera
-- `html.js`: the scene's CSS and HTML
+- `html.js`: the scene's CSS and HTML; `SCENE_PART_CLASSES` names its parts for add-ons, and `sceneHtml` takes an add-on's look (a class, CSS on the pictures, a layer above them; 2026-12-27)
+- `frame-steps.js`: (2026-12-27) moving in steps of 10 or 15 pictures a second: `frameSteps` snaps an animation's time and keyframes to that grid; an add-on asks for it with `sceneFrames` (`context.js`), captions stay smooth
 - `blend.js`: no jumps where a movement starts, ends or loops (the 3D player's twin is `PS3D.blend`)
 - `moves.js`: movements and poses
