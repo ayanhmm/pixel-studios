@@ -153,6 +153,27 @@
       "covers": [
         "Search"
       ]
+    },
+    {
+      "id": "category-beside-filters",
+      "name": "Category has its own button beside Filters",
+      "description": "The owner asked for it to come out of the Filters list, so the sections of a page can be seen and changed in one click.\n\nFrom history.md 2026-12-27.",
+      "folders": [
+        "Catalog and Library"
+      ],
+      "start": "Catalog, Template blocks",
+      "steps": [
+        "Press the button beside the search box that says Layouts",
+        "Pick Characters",
+        "Open Filters",
+        "Go to Catalog, Motion effects"
+      ],
+      "expect": "The list closes, the button says Characters and the cards are characters. Filters has no Category row. Motion effects has a Category button; it has a Filters button only when there is something else to filter by. No button of the row is under the Play area.",
+      "clean_up": "",
+      "covers": [
+        "Category",
+        "Filters"
+      ]
     }
   ]
 }

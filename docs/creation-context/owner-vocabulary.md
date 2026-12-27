@@ -26,7 +26,7 @@ Personal preference app making skill, Personal pref Before models created, code 
 - **Save button**: the cloud in the rail (a cross when something is unsaved). **how to use / how to section**: the Guides in the docs.
 
 ## The row above a list
-- **Filters**, **Sort**, **Contents** (what each card shows), **Create** (the one add button; was ＋ Add…). They appear together on every list page.
+- **Filters**, **Sort**, **Contents** (what each card shows), **Create** (the one add button; was ＋ Add…). They appear together on every list page. **Category** (a Catalog page's sections) is a dropdown of its own beside Filters (2026-12-27).
 - **warning pop-up**: a pop-up with choices instead of a refusal (the 30-minute tool limit, the 32 MB body cap). **live outline**: the page's copy of the studio's lists. **archive/**: never delete.
 - **? / help pop-up**: the explanation on each page. **pop-up**: a dialog; buttons that open one stay pop-ups.
 - **symbol-only buttons**: his rule that buttons show a symbol, not words. **headingless checkbox**: an unlabelled checkbox he wants labelled.

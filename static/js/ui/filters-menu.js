@@ -224,7 +224,7 @@ function filtersMenu() {
   const q = [...main.querySelectorAll(".f-q")].find((e) => !e.closest("dialog, details, .fx-menu"));
   if (!q) return;
   const scope = q.closest(".card") || main, bar = q.parentElement;
-  // a long note beside the search (Catalog pages) is not shown as a line: it becomes "?" marks in the Category list (below)
+  // a long note beside the search (Catalog pages) is not shown as a line: it becomes "?" marks in the Category or Collection list
   let pageNote = bar.dataset.note || "";
   if (bar.classList.contains("tp-search")) {
     const note = bar.querySelector(":scope > span.muted:not(.tb-count)");
@@ -240,11 +240,10 @@ function filtersMenu() {
   // menus in the search row that are not the sort (status, size, project…) are filters too
   bar.querySelectorAll("select").forEach((s) => { if (!s.closest(".fx-menu") && !s.matches(SORT_SEL)) found.unshift([s, "Select"]); });
   // the page's tabs (Library: All images, Rigged, Backgrounds…) are one more filter: the collection
-  const tabs = scope.querySelector("nav[data-mtabs]") || main.querySelector("nav[data-mtabs]")
-    // …and so is any other row of section tabs above the search (Template blocks: Layouts, Backgrounds…; Explainer blocks; Motion effects)
-    || (main.querySelector(":scope > .tp-layout") && (() => { const c = [...main.querySelectorAll(":scope > nav.re-tabs, :scope > [role=tablist]")].filter((n) => n.children.length > 1); return c.length === 1 ? c[0] : null; })());   // only the Catalog template pages, and only when they have exactly one row of tabs
+  const tabs = scope.querySelector("nav[data-mtabs]") || main.querySelector("nav[data-mtabs]");
+  const cat = categoryMenu(main, q, pageNote);   // (2026-12-27, owner) a Catalog page's categories have their own button beside Filters (ui/category-menu.js)
   let menu = scope.querySelector(".fx-menu");
-  if (!found.length && !menu && !tabs) return;
+  if (!found.length && !menu && !tabs && !cat) return;
   if (!menu) {
     menu = document.createElement("details");
     menu.className = "fx-menu";
@@ -264,13 +263,9 @@ function filtersMenu() {
   if (tabs && !tabs.closest(".fx-menu")) {
     const row = document.createElement("div"), cur = tabs.querySelector("[aria-selected=true], .on, .active, [aria-current], [aria-pressed=true]");
     row.className = "fx-row fx-tabs"; row.dataset.fxid = "collection";
-    row.innerHTML = `<details class="fx-sub"><summary><span class="fx-ic">${lineIcon("all", 17)}</span><span class="fx-lbl">${tabs.matches("[data-mtabs]") ? "Collection" : "Category"}</span><b class="fx-val">${esc((cur?.textContent || "All").replace(/\s*\d+\s*$/, "").trim())}</b><span class="tf-caret">▾</span></summary></details>`;
+    row.innerHTML = `<details class="fx-sub"><summary><span class="fx-ic">${lineIcon("all", 17)}</span><span class="fx-lbl">Collection</span><b class="fx-val">${esc((cur?.textContent || "All").replace(/\s*\d+\s*$/, "").trim())}</b><span class="tf-caret">▾</span></summary></details>`;
     row.querySelector("details").append(tabs);
-    const qm = (t) => help(t, { inside: true, label: "What is this?", cls: "fx-help fx-cat-help" });
-    const tipped = [...tabs.children].filter((c) => (c.dataset.tip || "").length > 24);
-    // (2026-12-18, owner: the list broke with "?" on) each tab and its "?" share one line, so a tab without one, or "?" hidden, leaves the rest in place
-    if (tipped.length) tipped.forEach((c) => { const t = c.dataset.tip; c.removeAttribute("data-tip"); const line = document.createElement("div"); line.className = "fx-tabline"; c.before(line); line.append(c); line.insertAdjacentHTML("beforeend", qm(t)); });
-    else if (pageNote) row.querySelector("summary .fx-lbl").insertAdjacentHTML("afterend", qm(pageNote));
+    tabNotes(tabs, pageNote, row.querySelector("summary .fx-lbl"));
     pop.prepend(row);
   }
   found.forEach(([el, kind]) => {
@@ -306,7 +301,8 @@ function filtersMenu() {
     if (clr) sm.append(clr);
   });
   pop.querySelectorAll(".im-filter:not(.acc-filter) > summary").forEach((sm) => { if (sm.dataset.fxl === undefined) { sm.querySelector(".tf-caret")?.remove(); sm.querySelectorAll(".tf-n,.tf-not-sum,.im-filter-clear").forEach((x) => (x.className += " fx-val")); sm.insertAdjacentHTML("beforeend", `<span class="tf-caret">▾</span>`); sm.dataset.fxl = ""; sm.querySelector("svg")?.insertAdjacentHTML("afterend", `<span class="fx-lbl">Tags</span>`); sm.querySelector("svg")?.classList.add("fx-ic"); } });
-  if (q.nextElementSibling !== menu && !menu.contains(q)) q.after(menu);
+  const at = cat || q;
+  if (at.nextElementSibling !== menu && !menu.contains(q)) at.after(menu);
   // how many to a page (2026-12-18, owner): on any page that comes in pages
   if (!pop.querySelector(".fx-perpage") && main.querySelector(".im-pager, [data-pg-anchor]")) {
     const row = document.createElement("div");
@@ -323,6 +319,7 @@ function filtersMenu() {
   pop.querySelectorAll(".fx-row").forEach((r) => r.classList.toggle("fx-on", on.some((x) => r.contains(x.el))));
   pop.querySelectorAll(".fx-row.fx-on[hidden]").forEach((r) => { r.hidden = false; });   // a filter turned off in Site Settings stays reachable while it's on
   let clr = pop.querySelector(".fx-clear-row");
+  menu.hidden = ![...pop.querySelectorAll(".fx-row:not(.fx-clear-row)")].some((r) => !r.hidden);   // (2026-12-27) a page whose only choice is its Category has no Filters button
   if (!clr) {
     clr = document.createElement("div"); clr.className = "fx-row fx-clear-row";
     clr.innerHTML = `<button type="button" class="fx-clear-all" data-tip="Turn off every filter in this list (the search words stay)">${lineIcon("cross", 15)}<span>Remove all filters</span></button>`;

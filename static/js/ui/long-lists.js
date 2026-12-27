@@ -9,7 +9,7 @@
 // .no-cap are left as they are. It looks again a moment after the page or a pop-up changes, so a list that grows or shrinks
 // keeps the right height.
 const CAP_ROWS = 10;
-const CAP_SKIP = "#rail, nav.rail, table, .card-grid, .tp-grid, .ws-grid, .no-cap, .fx-pop, .sx-pop, .ct-pop, select, svg, .tl, .fe-scroll, pre, code, .proj-tree, .side-folder-body";
+const CAP_SKIP = "#rail, nav.rail, table, .card-grid, .tp-grid, .ws-grid, .no-cap, .fx-pop, .cat-pop, .sx-pop, .ct-pop, select, svg, .tl, .fe-scroll, pre, code, .proj-tree, .side-folder-body";
 function capRowsOf(box) {
   const kids = [...box.children].filter((c) => !c.hidden && c.tagName !== "TEMPLATE" && c.tagName !== "SCRIPT" && c.tagName !== "SUMMARY" && !c.classList.contains("cap-skip"));
   return box.classList.contains("cap-list") ? kids : kids.filter((c) => c.tagName === kids[0]?.tagName);

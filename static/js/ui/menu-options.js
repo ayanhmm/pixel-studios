@@ -13,7 +13,7 @@
 function menuShown(kind, id, start = true) { const m = (prefs.menuShow || {})[kind]; return m && id in m ? !!m[id] : start; }
 function menuShowSet(kind, id, on) { prefs.menuShow = { ...(prefs.menuShow || {}), [kind]: { ...((prefs.menuShow || {})[kind] || {}), [id]: !!on } }; savePrefs(); }
 // the filters the menu had before (shown at first)
-const FX_BASE = [["collection", "Collection or category (the page's tabs)"], ["tags", "Tags"], ["accuracy", "Accuracy"], ["hidden", "Show hidden / Hide faulty"],
+const FX_BASE = [["collection", "Collection (the page's tabs)"], ["tags", "Tags"], ["accuracy", "Accuracy"], ["hidden", "Show hidden / Hide faulty"],
   ["meaning", "Semantic search"], ["show", "Show / Status menus"], ["project", "Project"], ["created", "Created"], ["perpage", "Per page"]];
 const xfName = (x) => String(x?.name ?? x?.title ?? x?.label ?? "");
 const xfNum = (v) => (v == null || v === "" || isNaN(Number(v)) ? undefined : Number(v));

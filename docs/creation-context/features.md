@@ -177,6 +177,7 @@ Note: rows above that say "BG tab", "Images tab" or "Clip panel tabs" now mean s
 | **Contents menu** | `static/js/ui/card-contents.js` (`CARD_FIELDS`, `prefs.cardFields`) | the owner: choose what cards show (name always). |
 | **Sort everywhere** | `ui/filters-menu.js` (`sortList`, `sortSelect`), `catalog/CatalogSearch.sortResults`, `web/CatalogSearchRoutes` (`sort`) | the owner: a Sort button wherever there is a Filters button. |
 | **Remove all filters, glow** | `ui/filters-menu.js` (`fxActive`, `fxClearAll`) | the owner: one button to clear, and every active filter glows like Semantic search. |
+| **Category beside Filters** (2026-12-27) | `ui/category-menu.js` (`categoryMenu`, `catTabs`, `tabNotes`), called by `ui/filters-menu.js`; the address in `ui/url-state.js` | the owner: out of the Filters list, a dropdown of its own beside it. Library collections stay in Filters. |
 
 ## Added 2026-12-18 (platform wide bug fixes 3)
 

@@ -53,3 +53,22 @@
 /* Components → Audio, a scene's Transition (2026-11-30) */
 .pa-list { display: grid; gap: 6px; margin-top: 8px; }
 .pa-row { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border: 1px solid var(--line); border-radius: var(--round-box); background: var(--panel2); }
+
+/* (2026-12-27, owner) Category: a Catalog page's section tabs in a button of their own beside Filters (ui/category-menu.js) */
+.cat-menu { position: relative; display: inline-block; margin: 0; flex: none; }
+#main .tb-toolbar .cat-menu { margin: 0; order: 1; }
+#main .tp-search.tb-toolbar:has(> .cat-menu) > .f-q { flex: 100 1 100px; min-width: 100px; }
+#main .tp-search.tb-toolbar:has(> .cat-menu) > .grow { display: none; }   /* Create keeps to the right by its own margin */
+#main .tp-search.tb-toolbar:has(> .cat-menu) { flex-wrap: wrap; }   /* one more button: in a narrow window the last ones go to a second line, not under the Play area */
+.cat-menu > summary { list-style: none; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; cursor: pointer; border-radius: var(--round-box); border: 1px solid var(--line); background: var(--panel2); padding: 5px 11px; font-size: var(--size-small); }
+.cat-menu > summary::-webkit-details-marker { display: none; }
+.cat-menu > summary::before, .cat-menu > summary::after { content: none !important; }
+.cat-menu[open] > summary { border-color: var(--accent); }
+.cat-menu .cat-val.on { color: var(--accent); }
+.cat-menu .cat-head { display: flex; align-items: center; gap: 4px; padding: 4px 8px; font-size: var(--size-tiny); }
+.cat-menu .fx-help { flex: none; margin: 0; }
+.cat-menu .cat-pop { position: absolute; z-index: 40; top: calc(100% + 6px); left: 0; width: 240px; box-sizing: border-box; max-height: min(70vh, 380px); overflow: hidden auto; overscroll-behavior: contain; padding: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--round-card); box-shadow: 0 12px 32px rgba(0, 0, 0, .45); }
+.cat-menu .cat-pop nav { display: flex; flex-direction: column; align-items: stretch; gap: 1px; padding: 0; margin: 0; border: 0; background: none; }
+.cat-menu .cat-pop .re-tab { justify-content: flex-start; text-align: left; border-radius: var(--round-control); padding: 6px 8px; font-size: var(--size-small); }
+.cat-menu .fx-tabline { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.cat-menu .fx-tabline > .re-tab { flex: 1 1 auto; min-width: 0; }
