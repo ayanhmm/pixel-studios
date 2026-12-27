@@ -173,3 +173,15 @@ Smooth props (Build a prop), 3D words and smooth worlds (**Scenery → Surface**
 **Free materials from ambientCG** (needs the open APIs add-on): **Catalog → Images → ＋ Add → Online libraries → ambientCG**. Search, look at the previews, and each card shows how much it would download (1K JPG). Saving downloads only that material, keeps only the pictures the 3D player uses, and stores its source and licence (CC0) with it. It then shows under Made of → Yours. Without the add-on, the 3D player still works; only Yours is empty.
 
 **Ask an AI agent:** make_3d_world takes `surface: {made, worn, dirty}`, make_3d_prop and make_3d_words take made, worn and dirty, and make_3d_scene takes `made` (paper, card or felt) on cast and things.
+
+## Trees, water, glow and corner shading (2026-12-28)
+
+These start off too, so what you made before looks the same.
+
+- **Plants** (smooth worlds, **Scenery → Plants and water**): **Branching trees, grass and flowers** grows each leafy tree from its own recipe, a trunk that splits again and again with leaves at the tips, and covers the green ground with a meadow of grass and flowers. Pines, palms and cacti stay as they are, and sand, snow and rock get no meadow. The meadow bends in the wind like the trees.
+- **How the water looks**: **Clear** lets you see the ground and things under the water and behind it, a little bent by the ripples. The land is drawn twice for it, so it renders more slowly.
+- **Under the water**: soft or bright light patterns that drift over the ground below the water, strongest just under the top. It is an imitation, not real light through the waves.
+- **Soft glow**, in the **Surface** section of props, 3D words and smooth worlds (0 to 1): light seems to come through the thing, warm and brightest at its edges, for skin, wax or a lit paper lantern.
+- **Corner shading**: in the 3D scene maker, **Camera → film style**, soft or deep shading where things meet, in corners and under edges, worked out from the picture itself as each shot is drawn.
+
+**Ask an AI agent:** make_3d_world takes `plants`, `water_look`, `underwater` and `surface.glow`, make_3d_prop and make_3d_words take `glow`, and make_3d_scene takes `shade` on a shot.

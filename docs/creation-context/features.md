@@ -282,3 +282,9 @@ Note: rows above that say "BG tab", "Images tab" or "Clip panel tabs" now mean s
 ## Added 2026-12-27 (3D effects, Stage 2)
 - **Surface** (Made of, Worn, Dirty) for props with sliders, 3D words and smooth worlds (Scenery → Surface); Made of for a 3D scene's Cast and Things. Code: `3d player/page/worlds/world-surface.js` (`wdDress`, `wdSurfaceParams`, `wdMadeOf`), `surface-materials.js` (`WD_MEASURED`), `prop-engine.js`, `word-models.js`, `basic-world.js`, `desk-cast.js`, `desk-things.js`, `stage-props.js`. Off at first.
 - **ambientCG** library: Catalog → Images → ＋ Add → Online libraries. Code: `open apis/user-accessible-apis/ambientcg api/` (`AmbientCgMaterials.java`, `page/ambientcg-materials.js`).
+
+## Added 2026-12-28 (3D effects, Stage 3)
+- **Branching trees, grass and flowers** for smooth worlds: World maker → Scenery → Plants and water → Plants (`plants: branching`). Code: `basic world/page/branching-plants.js` (`wbBranchingTree`, `wbMeadow`), `plants.js` (`wbTreeKind`), `basic-world.js`; wind for copies `wdWindyMany` in `3d player/page/worlds/world-motion.js`. Off at first.
+- **Clear water** and **light patterns under water**: the same section (`water_look: clear`, `underwater: soft|bright`). Code: `basic world/page/clear-water.js` (`wbClearWater`, `wbLightUnderWater`).
+- **Soft glow**: the Surface section's fourth slider (`glow`, `world-surface.js` `WD_SURFACE_GLOW`).
+- **Corner shading**: 3D scene maker → Camera → film style (`shade: soft|strong`; `stage-data.js` `ST3_SHADES`, `stage-lens.js` `corners`).

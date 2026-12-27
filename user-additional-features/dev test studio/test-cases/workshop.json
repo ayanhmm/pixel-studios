@@ -801,6 +801,49 @@
       "covers": [
         "3D scene maker"
       ]
+    },
+    {
+      "id": "world-plants-water",
+      "name": "Branching trees, a meadow, clear water and light under it in a smooth 3D world",
+      "description": "New on 2026-12-28 (owner: \"Everything new starts at None/off\").",
+      "folders": [
+        "Workshop"
+      ],
+      "start": "Workshop, Basic art, Worlds",
+      "steps": [
+        "Open a world you saved before 28 December 2026 with Edit: in Scenery, Plants and water, Plants says As they are, How the water looks says As it is and Under the water says None",
+        "Build a Meadow with a Lake, then pick Branching trees, grass and flowers",
+        "Pick Clear (slower to render) and Bright light patterns",
+        "Pick Strong wind, open Camera flight and press Preview the flight"
+      ],
+      "expect": "The old world's picture is as it was. The leafy trees branch, with leaves at the tips; pines stay as they were; grass and flowers cover the green ground but not the path or the houses. Through the water you see its bottom, a little bent, and bright lines drift over the ground under the water. In the flight the grass bends with the trees. Played twice, the flight looks the same.",
+      "clean_up": "Close without saving.",
+      "covers": [
+        "World maker",
+        "Camera flight"
+      ]
+    },
+    {
+      "id": "soft-glow-corner-shading",
+      "name": "Soft glow on a prop and corner shading on a 3D scene's shot",
+      "description": "New on 2026-12-28.",
+      "folders": [
+        "Workshop"
+      ],
+      "start": "Workshop, Basic art, Props",
+      "steps": [
+        "Build a prop, open Surface: Soft glow is at 0",
+        "Set Soft glow to 0.8 and save it",
+        "In Workshop, 3D scenes, open a ready scene, open Camera and give the first shot Corner shading: Deep corner shading",
+        "Press play"
+      ],
+      "expect": "With Soft glow the prop looks lit from inside, warmer and brighter at its edges, also in shadow; at 0 it is as before. With corner shading the corners, the ground under things and where walls meet are darker; the sky is not. Played again, it looks the same.",
+      "clean_up": "Delete the prop from Recently deleted if you don't want it, and close the scene without saving.",
+      "covers": [
+        "Prop maker",
+        "3D scene maker",
+        "Camera"
+      ]
     }
   ]
 }

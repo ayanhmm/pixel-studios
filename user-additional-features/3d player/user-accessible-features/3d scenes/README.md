@@ -20,3 +20,4 @@ Workshop → 3D scenes: a town, your 3D characters in it with steps (walk, talk,
 It has no server part: the 3D player keeps and plays them (`3d player/page/stages/`, `POST /api/3d-player/stage`). The lands come from the Blocky and the smooth World maker; without one, its towns aren't offered.
 
 **Light rays and wobble** (2026-12-27, off at first): Camera → film style has Light rays (a shot's `rays`); Things has Wobble (a thing's `wobble: {how, at | word}`), drawn by `3d player/page/stages/stage-props.js`.
+**Corner shading** (2026-12-28, off at first): Camera → film style has Corner shading (a shot's `shade`: soft or strong), drawn by `3d player/page/stages/stage-lens.js` from the depth it already keeps.
