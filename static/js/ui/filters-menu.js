@@ -295,7 +295,7 @@ function filtersMenu() {
   // every row the same way: a plain outline picture, then its name (tags, accuracy, show hidden, by meaning, show)
   pop.querySelectorAll(".fx-hidden label.check").forEach((l) => { if (!l.querySelector(".fx-ic")) l.insertAdjacentHTML("afterbegin", `<span class="fx-ic">${lineIcon(l.dataset.fxIcon || "eye", 17)}</span>`); });
   pop.querySelectorAll(".f-meaning").forEach((b) => {
-    if (!b.dataset.fxd) { b.dataset.fxd = "1"; b.className = "f-meaning"; b.innerHTML = `<span class="fx-ic">${lineIcon("compass", 17)}</span><span class="fx-lbl">Semantic search</span>${help("Finds things by what they mean, not only by the words in their names or tags: “rain on a roof” finds a sound named “storm patter”. Turn it on, then type in the search box. Needs an embedder chosen in Connections → AI agents → Semantic index.", { inside: true, label: "What is semantic search?", cls: "fx-help" })}<input type="checkbox" tabindex="-1" aria-hidden="true" style="pointer-events:none;margin-left:auto">`; }
+    if (!b.dataset.fxd) { b.dataset.fxd = "1"; b.className = "f-meaning"; b.innerHTML = `<span class="fx-ic">${lineIcon("compass", 17)}</span><span class="fx-lbl">Semantic search</span>${help("Finds things by what they mean, not only by the words in their names or tags: “rain on a roof” finds a sound named “storm patter”. Turn it on, then type in the search box. Needs an embedder chosen in Connections → AI agents → Semantic index.", { inside: true, label: "What is semantic search?", cls: "fx-help" })}<input type="checkbox" role="switch" tabindex="-1" aria-hidden="true" style="pointer-events:none;margin-left:auto">`; }
     const c = b.querySelector("input"); if (c) c.checked = b.getAttribute("aria-pressed") === "true";
   });
   pop.querySelectorAll(".acc-filter > summary").forEach((sm) => {
@@ -305,7 +305,7 @@ function filtersMenu() {
     sm.innerHTML = `<span class="fx-ic">${lineIcon("target", 17)}</span><span class="fx-lbl">Accuracy</span><b class="fx-val">${v}</b><span class="tf-caret">▾</span>`;
     if (clr) sm.append(clr);
   });
-  pop.querySelectorAll(".im-filter:not(.acc-filter) > summary").forEach((sm) => { if (!sm.querySelector(".fx-lbl")) { sm.querySelector(".tf-caret")?.remove(); sm.querySelectorAll(".tf-n,.tf-not-sum,.im-filter-clear").forEach((x) => (x.className += " fx-val")); sm.insertAdjacentHTML("beforeend", `<span class="tf-caret">▾</span>`); sm.dataset.fxl = ""; sm.querySelector("svg")?.insertAdjacentHTML("afterend", `<span class="fx-lbl">Tags</span>`); sm.querySelector("svg")?.classList.add("fx-ic"); } });
+  pop.querySelectorAll(".im-filter:not(.acc-filter) > summary").forEach((sm) => { if (sm.dataset.fxl === undefined) { sm.querySelector(".tf-caret")?.remove(); sm.querySelectorAll(".tf-n,.tf-not-sum,.im-filter-clear").forEach((x) => (x.className += " fx-val")); sm.insertAdjacentHTML("beforeend", `<span class="tf-caret">▾</span>`); sm.dataset.fxl = ""; sm.querySelector("svg")?.insertAdjacentHTML("afterend", `<span class="fx-lbl">Tags</span>`); sm.querySelector("svg")?.classList.add("fx-ic"); } });
   if (q.nextElementSibling !== menu && !menu.contains(q)) q.after(menu);
   // how many to a page (2026-12-18, owner): on any page that comes in pages
   if (!pop.querySelector(".fx-perpage") && main.querySelector(".im-pager, [data-pg-anchor]")) {
@@ -332,11 +332,12 @@ function filtersMenu() {
     b.onclick = (e) => { e.preventDefault(); FX_OPEN = true; fxClearAll(); };
     b.addEventListener("pointerdown", (e) => { if (e.button !== 0 || b.disabled) return; e.preventDefault(); FX_OPEN = true; fxClearAll(); });
   }
-  pop.append(clr);   // always the last row
+  // (2026-12-27) Only what differs is written: this runs after every change in the page, so writing the same again would call it back for ever
+  if (pop.lastElementChild !== clr) pop.append(clr);   // always the last row
   clr.querySelector("button").disabled = !on.length;
   // how many are on: the badge on the button
   const n = on.reduce((a, x) => a + x.n, 0);
-  const badge = menu.querySelector(".fx-n"); badge.textContent = n; badge.hidden = !n;
+  const badge = menu.querySelector(".fx-n"); if (badge.textContent !== String(n)) badge.textContent = n; badge.hidden = !n;
 }
 // The filters that are on in the page's list, each with what turns it off (whether or not they are gathered in the pop-up yet).
 function fxActive(main) {
