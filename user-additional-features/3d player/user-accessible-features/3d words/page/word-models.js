@@ -29,7 +29,7 @@ async function w3Build(font, values) {
   const heaps = w3Heaps(THREE, font, values, lines), rough = w3Roughen(heaps, values), lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity]; for (const h of heaps.values()) for (let i = 0; i < h.pos.length; i++) { const a = i % 3, x = h.pos[i]; if (x < lo[a]) lo[a] = x; if (x > hi[a]) hi[a] = x; }
   if (!Number.isFinite(lo[0])) throw new Error("These words have no letters that can be drawn.");
   if (values.board !== "none") { const [colour] = W3_BOARDS[values.board], b = { ...w3Heap(), colour, finish: "matte" }, m = 0.22; w3Box(b, [lo[0] - m, lo[1] - m, lo[2] - 0.1], [hi[0] + m, hi[1] + m, lo[2] - (font === "neon" ? 0.02 : 0)]); heaps.set("board", b); lo[1] -= m; lo[2] -= 0.1; }
-  const surface = w3Dress(heaps, values), skip = (k) => (k === "rough" || k === "bumps" ? !(values.rough > 0) : ["made", "worn", "dirty"].includes(k) && !surface?.[k]);
+  const surface = w3Dress(heaps, values), skip = (k) => (k === "rough" || k === "bumps" ? !(values.rough > 0) : ["made", "worn", "dirty", "glow"].includes(k) && !surface?.[k]);
   const kept = Object.fromEntries(Object.entries(values).filter(([k]) => !skip(k)));   // words made before Rough and Surface are kept the same
   return w3File(heaps, values, [-(lo[0] + hi[0]) / 2, -lo[1], -(lo[2] + hi[2]) / 2], { font, values: kept }, surface);
 }
@@ -43,7 +43,7 @@ function w3Roughen(heaps, values) {
     h.pos = pos; h.nor = nor; }
 }
 /** The Surface section (world-surface.js, 2026-12-27): what the letters are made of (not glowing ones or the board), and their corners' still shading.
- *  Returns {made, worn, dirty} for the file, or null when none is set (the words are then as before). */
+ *  Returns {made, worn, dirty, glow} for the file, or null when none is set (the words are then as before). */
 function w3Dress(heaps, values) {
   const s = typeof wdSurfaceOf === "function" ? wdSurfaceOf(values) : null; if (!s) return null;
   const made = wdMadeOf(s.made, (typeof S !== "undefined" && S?.images) || []), all = [...heaps.entries()].filter(([n, h]) => n !== "board" && h.finish !== "glow" && h.pos.length);

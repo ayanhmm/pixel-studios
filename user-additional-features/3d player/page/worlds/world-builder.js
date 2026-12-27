@@ -84,7 +84,7 @@ async function wdBuilder(opts = {}) {
         <div class="muted" style="font-size:var(--size-small)">Wind and waves move in the camera flight, when you walk around and in 3D scenes; the picture here stands still.</div>
         ${section("Wind", "wind") + section("Waves", "waves") + (K.grounds ? section("Ground", "ground") : "")}</details>
       ${K.surface ? `<details class="wd-grp wd-surface" ${st.surface ? "open" : ""}><summary class="wd-lab">Surface</summary>
-        <div class="muted" style="font-size:var(--size-small)">What the ground and the buildings are made of, and how worn and dirty they are. Plants and water stay as they are.</div>
+        <div class="muted" style="font-size:var(--size-small)">What the ground and the buildings are made of, and how worn and dirty they are, and whether light seems to come through them. Plants and water stay as they are.</div>
         <div class="wd-sf">${settingRows(surfaceRows(), sf)}</div></details>` : ""}`)
     + paneOf("sky", section("Time of day", "time") + section("Weather", "weather") + (K.lights ? section("Light", "light") : "") + section("Camera", "view") + section("Shape of the picture", "shape"))
     + paneOf("things", `<div class="wd-grp"><div class="wd-lab">Your own 3D things</div>

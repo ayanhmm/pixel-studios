@@ -248,7 +248,7 @@ function p3pGlb(mesh, name = "prop") {
 
 /** Your saved materials (world-surface.js) are in the page's list of pictures; there is none outside the page. */
 const p3pImages = () => (typeof S !== "undefined" && S?.images) || [];
-/** The Surface section (world-surface.js): {made, worn, dirty} when any is set. The file then carries the colour, metalness and shine, and the corners'
+/** The Surface section (world-surface.js): {made, worn, dirty, glow} when any is set. The file then carries the colour, metalness and shine, and the corners'
  *  still shading (a colour for each corner), and the rest as a recipe the 3D player follows when it shows it (psSurface). */
 function p3pSurface(mesh, values = {}) {
   const s = typeof wdSurfaceOf === "function" ? wdSurfaceOf(values) : null; if (!s) return mesh;

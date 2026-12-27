@@ -51,7 +51,7 @@ async function sc3FromPlan(plan) {
 }
 /** A plan's shots, framed where people are when each begins. begins(shot, its place) → when. */
 const sc3PlanShots = (plan, stage, known, begins) => (plan.shots || []).map((s, i) => {
-  const at = begins(s, i), o = { secs: st3Num(s.secs, 0.3, ST3_MAX.secs, 3), ease: "smooth", ...Object.fromEntries(["word", "cut", "look", "blur", "rays", "shake", "lean", "round"].filter((k) => s[k]).map((k) => [k, s[k]])) };
+  const at = begins(s, i), o = { secs: st3Num(s.secs, 0.3, ST3_MAX.secs, 3), ease: "smooth", ...Object.fromEntries(["word", "cut", "look", "blur", "rays", "shade", "shake", "lean", "round"].filter((k) => s[k]).map((k) => [k, s[k]])) };
   if (s.show && !s.who && s.show !== "all") throw new Error("A shot with show needs who: whom to show.");
   if (s.flight) return { ...o, flight: s.flight, from: st3CamOf(wdCamera(stage.S.w, "front", 1)) };
   const whom = s.who || (s.show === "all" ? plan.cast?.[0]?.name : ""), id = whom ? known(whom, "A shot shows").id : "", from = id ? sc3Frame(stage, id, s.show || "half", at) : st3CamOf(wdCamera(stage.S.w, WD_VIEWS[s.view] ? s.view : "front", 1));

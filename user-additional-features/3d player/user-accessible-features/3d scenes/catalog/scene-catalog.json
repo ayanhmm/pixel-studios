@@ -156,6 +156,10 @@
   "soft": "Soft light rays",
   "strong": "Strong light rays"
  },
+ "shades": {
+  "soft": "Soft corner shading",
+  "strong": "Deep corner shading"
+ },
  "shakes": {
   "light": "A little",
   "strong": "A lot"

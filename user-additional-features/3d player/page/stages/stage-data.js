@@ -8,7 +8,7 @@
 // effects: [{id e1…, kind (ST3_EFFECTS), x, z, up or on (somebody or a thing), size, start (seconds) or word, secs (0: until the end)}] (only when there are any)
 // a step:  {do (ST3_DO), secs (0: as long as it takes), together (starts with the step before), word (starts when it is said), x, z, pace (walk), to (turn), feel (face: stays until the next one), movement (move), prop (hold, give, drop), to (give: a cast id)}; ride: {on (a cast id or a thing's), how (ST3_RIDES), up (the seat's height; left out: on top of it), fwd, side (blocks from its middle)}, until off, a walk or another ride
 // a shot:  {secs, from, to (cameras {pos, look, fov}; no `to`: it stands still), ease: "smooth"|"even", flight (one of WD_FLIGHTS, instead of from and to),
-//   round (degrees it circles what it looks at), lean (degrees), shake (hand-held: ST3_SHAKES), blur (what is behind: ST3_BLURS), rays (light rays from the sun: ST3_RAYS), look (its colours: ST3_LOOKS), cut (how it begins: ST3_CUTS),
+//   round (degrees it circles what it looks at), lean (degrees), shake (hand-held: ST3_SHAKES), blur (what is behind: ST3_BLURS), rays (light rays from the sun: ST3_RAYS), shade (live corner shading: ST3_SHADES, 2026-12-28), look (its colours: ST3_LOOKS), cut (how it begins: ST3_CUTS),
 //   follow: {who (a cast id, or a thing's), how: "look" (turns after them)|"along" (moves with them), at (where they stood when the shot was set, so it finds them wherever a cue put them)}, word (cuts when it is said)}
 const ST3_MAX = { cast: 8, steps: 20, shots: 20, secs: 60, props: 12, effects: 10 };
 const ST3_DO = { walk: "Walk to a spot", talk: "Talk", wave: "Wave", nod: "Nod", turn: "Turn", face: "Show a feeling", move: "Do a movement", hold: "Pick up a thing", give: "Give a thing", drop: "Drop a thing", wait: "Stand still",
@@ -18,6 +18,7 @@ const ST3_THING_SECS = { go: 0, spin: 1.5, hop: 0.6, grow: 1, tip: 0.8, show: 0.
 const ST3_EFFECTS = { fire: "Fire", smoke: "Smoke", dust: "Dust cloud", sparkles: "Sparkles", burst: "Magic burst", confetti: "Confetti", petals: "Falling petals", leaves: "Falling leaves", fireflies: "Fireflies", hearts: "Hearts" };
 const ST3_RIDES = { astride: "Astride, as on a horse", sit: "Sitting", stand: "Standing" };
 const ST3_BLURS = { soft: "A little soft", strong: "Very soft" }, ST3_RAYS = { soft: "Soft light rays", strong: "Strong light rays" }, ST3_SHAKES = { light: "A little", strong: "A lot" };
+const ST3_SHADES = { soft: "Soft corner shading", strong: "Deep corner shading" };   // (2026-12-28: where things meet, worked out from what the camera sees)
 const ST3_LOOKS = { warm: "Warm", cold: "Cold", bright: "Bright colours", grey: "Black and white", old: "Old film", dream: "Dreamy", dark: "Dark and tense" };
 const ST3_CUTS = { fade: "Melts in", black: "Through black", white: "Through a white flash" };   // (left out: a plain cut)
 const ST3_SECS = { walk: 0, talk: 3, wave: 2.2, nod: 1.4, turn: 0.5, face: 0, move: 3, hold: 0.7, give: 0.9, drop: 0.7, wait: 1, look: 0.4, point: 1.8, shake: 1.4, bow: 1.8, jump: 0.9, sit: 0.7, lie: 1, stand: 0.7, show: 0.35, hide: 0.35, ride: 0.9, off: 0.7 };
@@ -72,7 +73,7 @@ function st3ShotOf(s = {}, cast = []) {
   if (to && !o.flight) o.to = to;
   if (word) o.word = word;
   const round = Math.round(st3Num(s.round, -720, 720, 0)), lean = Math.round(st3Num(s.lean, -60, 60, 0)); if (round && !o.flight) o.round = round; if (lean) o.lean = lean;
-  for (const [k, list] of [["shake", ST3_SHAKES], ["blur", ST3_BLURS], ["rays", ST3_RAYS], ["look", ST3_LOOKS], ["cut", ST3_CUTS]]) if (list[s[k]]) o[k] = s[k];
+  for (const [k, list] of [["shake", ST3_SHAKES], ["blur", ST3_BLURS], ["rays", ST3_RAYS], ["shade", ST3_SHADES], ["look", ST3_LOOKS], ["cut", ST3_CUTS]]) if (list[s[k]]) o[k] = s[k];
   if (cast.some((c) => c.id === s.follow?.who) && !o.flight) { const at = st3CamOf({ pos: s.follow.at, look: s.follow.at })?.pos; o.follow = { who: s.follow.who, how: s.follow.how === "along" ? "along" : "look", ...(at ? { at } : {}) }; }
   return o;
 }

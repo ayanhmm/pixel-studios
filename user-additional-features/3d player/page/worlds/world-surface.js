@@ -1,5 +1,5 @@
-// 3D surfaces (2026-12-27, owner: "one Surface section: Made of, Worn, Dirty"). What a thing, a word or a smooth world is made of, and how worn and dirty it
-// is. Three materials are the studio's own, drawn here from numbers alone (paper with its fibres and folds, card with its corrugated edges, fuzzy felt):
+// 3D surfaces (2026-12-27, owner: "one Surface section: Made of, Worn, Dirty, Soft glow"). What a thing, a word or a smooth world is made of, how worn and dirty it
+// is, and how much light seems to come through it (soft glow, 2026-12-28: skin, wax, bright edges; a cheap imitation, no light is traced). Three materials are the studio's own, drawn here from numbers alone (paper with its fibres and folds, card with its corrugated edges, fuzzy felt):
 // they keep the thing's own colours and work offline. The others are a colour, a metalness and a shine: the prop maker's 18 (the same ids), measured ones
 // (surface-materials.js), and materials you saved from an online library (Catalog → Images, tagged "surface material", with their maps). Everything starts
 // at none: then nothing is changed. Every picture follows from the surface and a seed: no Math.random, no clock. Names start with wd.
@@ -17,7 +17,7 @@ const WD_PRESETS = {
   leather: ["Leather", "#5a3a22", 0, 0.8], "red cloth": ["Red cloth", "#a5252b", 0, 0.9], "blue cloth": ["Blue cloth", "#27478f", 0, 0.9], "green cloth": ["Green cloth", "#2f6b3b", 0, 0.9], "white cloth": ["White cloth", "#e8e4da", 0, 0.9], black: ["Black", "#1d1d20", 0.2, 0.6],
   glass: ["Glass", "#f4d98a", 0, 0.15],
 };
-const WD_SURFACE_MAX = { worn: 1, dirty: 1 };
+const WD_SURFACE_MAX = { worn: 1, dirty: 1, glow: 1 };
 
 /** The page's list of pictures (where the page has one; none in a rendered video), for your saved materials. */
 const wdImages = () => (typeof S !== "undefined" && Array.isArray(S?.images) ? S.images : []);
@@ -42,21 +42,22 @@ function wdMadeOf(id, images) {
     maps: { color: x.file, ...Object.fromEntries(["height", "rough", "ao", "metal"].filter((k) => mat.maps?.[k]).map((k) => [k, mat.maps[k]])) } }; }
   return null;
 }
-/** A surface as it is saved: {made, worn, dirty} with only what is set, or null for none (a recipe without one is exactly as before). */
+/** A surface as it is saved: {made, worn, dirty, glow} with only what is set, or null for none (a recipe without one is exactly as before). */
 function wdSurfaceOf(s) {
   if (!s || typeof s !== "object") return null;
   const made = typeof s.made === "string" && /^[a-z0-9: -]{1,60}$/i.test(s.made) && s.made !== "none" ? s.made : "";
-  const num = (v, max) => Math.round(Math.max(0, Math.min(max, Number(v) || 0)) * 100) / 100, worn = num(s.worn, 1), dirty = num(s.dirty, 1);
-  if (!made && !worn && !dirty) return null;
-  return { ...(made ? { made } : {}), ...(worn ? { worn } : {}), ...(dirty ? { dirty } : {}) };
+  const num = (v, max) => Math.round(Math.max(0, Math.min(max, Number(v) || 0)) * 100) / 100, worn = num(s.worn, 1), dirty = num(s.dirty, 1), glow = num(s.glow, 1);
+  if (!made && !worn && !dirty && !glow) return null;
+  return { ...(made ? { made } : {}), ...(worn ? { worn } : {}), ...(dirty ? { dirty } : {}), ...(glow ? { glow } : {}) };
 }
-/** The Surface section as sliders (setting-rows.js): Made of, Worn, Dirty, in the group "Surface". images: your saved materials, for the list. */
+/** The Surface section as sliders (setting-rows.js): Made of, Worn, Dirty, Soft glow, in the group "Surface". images: your saved materials, for the list. */
 function wdSurfaceParams(images) {
   const groups = wdMadeGroups(images), options = ["none", ...groups.flatMap(([, l]) => l.map(([id]) => id))];
   return [
     { key: "made", label: "Made of", group: "Surface", options, def: "none", names: Object.fromEntries([["none", "As it is"], ...groups.flatMap(([, l]) => l)]), sets: groups.map(([g, l]) => [g, l.map(([id]) => id)]) },
     { key: "worn", label: "Worn", group: "Surface", type: "number", min: 0, max: 1, step: 0.05, def: 0 },
     { key: "dirty", label: "Dirty", group: "Surface", type: "number", min: 0, max: 1, step: 0.05, def: 0 },
+    { key: "glow", label: "Soft glow", group: "Surface", type: "number", min: 0, max: 1, step: 0.05, def: 0, tip: "Light seems to come through it, warm and brightest at the edges: skin, wax, a lit lantern's paper" },
   ];
 }
 
@@ -123,7 +124,7 @@ function wdSkyMap(THREE, renderer, look = {}) {
  *  and on what faces up, small bumps from the pattern's height and a soft shine at felt's edges. */
 const WD_SURFACE_HEAD_V = "varying vec3 wdSP, wdSN; uniform float wdWorld, wdObjScale;";
 const WD_SURFACE_V = "wdSP = wdWorld > .5 ? (modelMatrix * vec4(transformed, 1.)).xyz : transformed * wdObjScale; wdSN = wdWorld > .5 ? mat3(modelMatrix) * objectNormal : objectNormal;";
-const WD_SURFACE_HEAD_F = `varying vec3 wdSP, wdSN; uniform sampler2D wdPat, wdMapC, wdMapH; uniform float wdScale, wdBump, wdWorn, wdDirty, wdFuzz, wdEdge, wdFolds, wdMapped, wdToneMix, wdHasC, wdHasH; uniform vec3 wdTone;${WD_NOISE_GLSL}
+const WD_SURFACE_HEAD_F = `varying vec3 wdSP, wdSN; uniform sampler2D wdPat, wdMapC, wdMapH; uniform float wdScale, wdBump, wdWorn, wdDirty, wdGlow, wdFuzz, wdEdge, wdFolds, wdMapped, wdToneMix, wdHasC, wdHasH; uniform vec3 wdTone;${WD_NOISE_GLSL}
 vec4 wdTri(sampler2D t, vec3 p, vec3 w) { return texture2D(t, p.zy) * w.x + texture2D(t, p.xz) * w.y + texture2D(t, p.xy) * w.z; }`;
 const WD_SURFACE_COLOR = `vec3 wdW = pow(abs(normalize(wdSN)), vec3(4.)); wdW /= (wdW.x + wdW.y + wdW.z + 1e-5);
   vec3 wdP = wdSP * wdScale; vec4 wdT = wdTri(wdPat, wdP, wdW);
@@ -140,6 +141,8 @@ const WD_SURFACE_ROUGH = "roughnessFactor = min(max(roughnessFactor + wdRoughAdd
 const WD_SURFACE_NORMAL = `{ vec2 wdD = vec2(dFdx(wdH), dFdy(wdH)) * wdBump; vec3 wdX = dFdx(-vViewPosition), wdY = dFdy(-vViewPosition), wdR1 = cross(wdY, normal), wdR2 = cross(normal, wdX);
   float wdDet = dot(wdX, wdR1) * faceDirection; normal = normalize(abs(wdDet) * normal - sign(wdDet) * (wdD.x * wdR1 + wdD.y * wdR2));
   diffuseColor.rgb += wdFuzz * pow(1. - abs(dot(normal, normalize(vViewPosition))), 2.5) * .28 * (.45 + .55 * diffuseColor.rgb); }`;
+/** Soft glow: a warm light from inside, most at the edges, where light would pass through least of the thing (an imitation: nothing is traced). */
+const WD_SURFACE_GLOW = `{ float wdRim = pow(1. - abs(dot(normal, normalize(vViewPosition))), 2.); totalEmissiveRadiance += diffuseColor.rgb * vec3(1., .78, .62) * wdGlow * (.16 + .6 * wdRim); }`;
 
 const WD_SURFACE_MAPS = new Map();
 /** A saved material's maps as two textures: its colour, and the rest packed in one (R height, G shine, B corners, A metal). */
@@ -159,7 +162,7 @@ function wdSurfaceMaps(THREE, def) {
   WD_SURFACE_MAPS.set(key, made); return made;
 }
 
-/** Dresses what is under root in a surface ({made, worn, dirty}): each mesh gets its own copies of its materials, changed; nothing else is touched.
+/** Dresses what is under root in a surface ({made, worn, dirty, glow}): each mesh gets its own copies of its materials, changed; nothing else is touched.
  *  opts: {images (your saved materials; the page's when left out), basic (unlit materials too: they get the pattern, wear and dirt, not the bumps), world (the pattern is fixed to the land, not to each thing), tone (a material's colour replaces the thing's
  *  own: the share, 0..1; a prop already has it in its file), renderer (for the sky that metal and glass show), look (that sky's colours), seed}. Answers a
  *  Promise once a saved material's maps are in (at once without one). Glowing (unlit) parts and see-through ones stay as they are. */
@@ -181,16 +184,17 @@ async function wdDress(THREE, root, surface, opts = {}) {
         if (def.clear && toneMix) { n.transparent = true; n.opacity = 0.35 + 0.4 * (1 - def.clear); n.depthWrite = false; }
       }
       const U = { wdPat: { value: def.maps ? plain : pat }, wdMapC: { value: maps?.colour || plain }, wdMapH: { value: maps?.rest || plain }, wdScale: { value: def.scale || 1 }, wdBump: { value: (def.bump || 0) * 0.02 + (s.worn || 0) * 0.004 },
-        wdWorn: { value: s.worn || 0 }, wdDirty: { value: s.dirty || 0 }, wdFuzz: { value: def.fuzz || 0 }, wdEdge: { value: def.pattern === "card" ? 1 : 0 }, wdFolds: { value: def.pattern === "paper" ? 1 : 0 },
+        wdWorn: { value: s.worn || 0 }, wdDirty: { value: s.dirty || 0 }, wdGlow: { value: s.glow || 0 }, wdFuzz: { value: def.fuzz || 0 }, wdEdge: { value: def.pattern === "card" ? 1 : 0 }, wdFolds: { value: def.pattern === "paper" ? 1 : 0 },
         wdMapped: { value: def.maps ? 1 : 0 }, wdHasC: { value: maps?.has.color ? 1 : 0 }, wdHasH: { value: maps?.has.rest ? 1 : 0 }, wdToneMix: { value: toneMix }, wdTone: { value: tone.clone().convertSRGBToLinear() },
         wdWorld: { value: opts.world ? 1 : 0 }, wdObjScale: { value: scale } };
       const was = n.onBeforeCompile, standard = !!n.isMeshStandardMaterial;
       n.onBeforeCompile = (sh, r) => { was?.call(n, sh, r); Object.assign(sh.uniforms, U);
         sh.vertexShader = WD_SURFACE_HEAD_V + "\n" + sh.vertexShader.replace("#include <project_vertex>", "#include <project_vertex>\n" + WD_SURFACE_V);
         let f = sh.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>\n" + WD_SURFACE_COLOR).replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\n" + WD_SURFACE_NORMAL);
+        if (s.glow) f = f.replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n" + WD_SURFACE_GLOW);
         if (standard) f = f.replace("#include <metalnessmap_fragment>", "#include <metalnessmap_fragment>\n" + WD_SURFACE_ROUGH);
         sh.fragmentShader = WD_SURFACE_HEAD_F + "\n" + f; };
-      wdKeyOn(n, "wd-surface" + (standard ? "-s" : "-l")); n.needsUpdate = true;
+      wdKeyOn(n, "wd-surface" + (standard ? "-s" : "-l") + (s.glow ? "-g" : "")); n.needsUpdate = true;
       return n;
     };
     mesh.material = Array.isArray(mesh.material) ? mesh.material.map(one) : one(mesh.material);
