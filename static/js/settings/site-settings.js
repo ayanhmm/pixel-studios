@@ -51,7 +51,7 @@ const SITE_SETTINGS = [
   { id: "helpbtn", group: "appearance", title: "? help buttons", help: "Like this one. Rest the pointer on it to read it, or click to keep it open.", tip: "The small ? buttons that explain things.", key: "⌘⇧K",
     options: [[1, "Show", "Show the ? buttons everywhere"], [0, "Hide", "Hide them everywhere"]],
     get: () => (document.documentElement.classList.contains("hide-help") ? 0 : 1), set: (v) => setHelpHidden(Number(v) === 0) },
-  { id: "catalogbtn", group: "appearance", title: "Catalog buttons", tip: "The small round buttons with a cards picture, beside choices that are cards in the Catalog.",
+  { id: "catalogbtn", group: "appearance", title: "Catalog buttons", tip: "The small round buttons with a hand of cards, beside choices that are cards in the Catalog.",
     options: [[1, "Show", "Show them beside every choice that comes from the Catalog"], [0, "Hide", "Hide them everywhere"]],
     get: () => (catalogButtonsHidden() ? 0 : 1), set: (v) => setCatalogButtons(Number(v) === 1) },
   { id: "hovertips", group: "appearance", title: "Hover labels", tip: "The small labels that appear when you rest the pointer on an icon.", key: "⌘⇧L",

@@ -48,6 +48,7 @@ const LINE = {
   connections: `<path d="M9 7V3M15 7V3"/><path d="M7 7h10v4a5 5 0 0 1-10 0z"/><path d="M12 16v5"/>`,
   branding: `<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.2"/>`,
   catalog: `<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>`,
+  cards: `<rect x="5" y="5" width="9" height="14.5" rx="1.5" transform="rotate(-23 9.5 12.25)"/><path d="M15 4h1.2a1 1 0 0 1 1 1v3.6M20 6.1l.7.3a1 1 0 0 1 .55 1.3L19 13"/>`,   // a fanned hand of cards: "from the Catalog" (the owner's pick)
   projects: `<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>`,
   dashboards: `<path d="M4 20V10M10 20V4M16 20v-7M3 20h18"/>`,
   save: `<path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/>`,
