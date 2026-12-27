@@ -5,6 +5,11 @@
 - Moving things move on the GPU from the video's time and the land's seed only (`3d player/page/worlds/world-motion.js`); the JS works out the same waves, for what floats. Shaders are compiled only by the page checks on GitHub (`selftest/motion-3d.js`); nothing was seen on a screen here.
 - Not done yet: Stages 2 to 4 (surfaces, trees and water, the five 3D styles); samples and render times wait for the owner's Mac.
 
+## 2026-12-27 (draft PR): 3D effects, Stage 2: Surface (paper, card, felt, measured materials, ambientCG)
+- Written: one **Surface** section (Made of, Worn, Dirty) for smooth props, 3D words and smooth worlds, and Made of (paper, card, felt) for a 3D scene's cast and things of any kind. Paper, card and felt are the studio's own patterns, drawn on the GPU, offline. The 18 prop materials keep their ids; Physically Based's measured materials (CC0) are a small data file (`3d player/page/worlds/surface-materials.js`). Metal and glass reflect a sky. Colour, metal and shine are saved in the model file; wear, dirt and the made-of choice are a recipe (`psSurface`).
+- New open-API library **ambientCG** (`open apis/user-accessible-apis/ambientcg api/`): search with previews, download size first, saves only the chosen material (1K JPG, only the maps used) with its source and licence. Unpacking refuses paths that leave the folder, unknown files, and anything over the size caps. Tested only against a stand-in: ambientCG and physicallybased.info could not be reached from here (the measured data came from Physically Based's GitHub copy).
+- Not done yet: a saved ambientCG material is drawn in the studio but its pictures are not packed into a rendered video yet; samples (paper, card, felt side by side) and render times wait for the owner's Mac. Stages 3 and 4 wait for the owner's yes.
+
 ## 2026-12-27 (night, latest): a Text section in the Catalog
 - Built, as the owner asked: Smart overlays moved to In the scene; the new section **Text** has **Motion effects** (each effect a tab, in place of the menu beside the search) and **Typography** (Title text, Captions). The "From the Catalog" button has the picture of a hand of cards.
 

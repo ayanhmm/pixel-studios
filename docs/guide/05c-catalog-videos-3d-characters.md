@@ -160,3 +160,16 @@ All of these start off, so a land, scene, prop or word you made before looks exa
 - **Rough**: a prop with sliders (Build a prop) and 3D words (**Workshop → Basic art → 3D words**) have **Rough** and **Bump size**: small bumps all over, for stone, an old wall or a rough wooden sign. Glowing parts stay smooth.
 
 **Ask an AI agent:** make_3d_world and make_blocky_world take wind and waves (smooth worlds also ground), make_3d_scene takes rays on a shot and wobble on a thing, make_3d_prop and make_3d_words take rough and bumps.
+
+## Surface: what a 3D thing is made of (2026-12-27)
+
+Smooth props (Build a prop), 3D words and smooth worlds (**Scenery → Surface**) have one **Surface** section. It starts at **Made of: None**, so what you made before looks the same.
+
+- **Made of**, in groups: *The studio's own* (**Paper**, with fibres and soft folds; **Card**, with corrugated edges; **Felt**, soft and fuzzy), *Simple* (the prop maker's 18 materials: gold, wood, stone, glass…), *Measured* (real materials, from Physically Based's free measurements) and *Yours* (materials you saved from ambientCG, below). Paper, card and felt are drawn by the studio itself and need no internet.
+- **Worn** (0 to 1): faded, rubbed patches, most on the raised parts. **Dirty** (0 to 1): darker dirt that settles low down and on what faces up.
+- Metal and glass reflect a soft sky, so they don't look flat.
+- In the 3D scene maker, **Cast** and **Things** have **Made of** (paper, card or felt) for any character or thing, smooth, blocky or toy.
+
+**Free materials from ambientCG** (needs the open APIs add-on): **Catalog → Images → ＋ Add → Online libraries → ambientCG**. Search, look at the previews, and each card shows how much it would download (1K JPG). Saving downloads only that material, keeps only the pictures the 3D player uses, and stores its source and licence (CC0) with it. It then shows under Made of → Yours. Without the add-on, the 3D player still works; only Yours is empty.
+
+**Ask an AI agent:** make_3d_world takes `surface: {made, worn, dirty}`, make_3d_prop and make_3d_words take made, worn and dirty, and make_3d_scene takes `made` (paper, card or felt) on cast and things.

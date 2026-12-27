@@ -278,3 +278,7 @@ Note: rows above that say "BG tab", "Images tab" or "Clip panel tabs" now mean s
 - **Light rays**: 3D scene maker → Camera → film style (`stage-lens.js`, `stage-data.js` `ST3_RAYS`).
 - **Wobble**: 3D scene maker → Things (`stage-props.js` `st3Wobbles`, `stage-data.js` `st3WobbleOf`).
 - **Rough**: prop maker sliders and 3D words (`wdRough`; `prop-engine.js` `p3pRoughen`, `word-models.js` `w3Roughen`).
+
+## Added 2026-12-27 (3D effects, Stage 2)
+- **Surface** (Made of, Worn, Dirty) for props with sliders, 3D words and smooth worlds (Scenery → Surface); Made of for a 3D scene's Cast and Things. Code: `3d player/page/worlds/world-surface.js` (`wdDress`, `wdSurfaceParams`, `wdMadeOf`), `surface-materials.js` (`WD_MEASURED`), `prop-engine.js`, `word-models.js`, `basic-world.js`, `desk-cast.js`, `desk-things.js`, `stage-props.js`. Off at first.
+- **ambientCG** library: Catalog → Images → ＋ Add → Online libraries. Code: `open apis/user-accessible-apis/ambientcg api/` (`AmbientCgMaterials.java`, `page/ambientcg-materials.js`).

@@ -757,6 +757,50 @@
         "Prop maker",
         "3D words"
       ]
+    },
+    {
+      "id": "surface-paper-card-felt",
+      "name": "Paper, card and felt on a prop, 3D words and a world, and an old one looks the same",
+      "description": "New on 2026-12-27 (owner: \"Paper, card and felt... made by us\" and \"Everything new starts at None/off\").",
+      "folders": [
+        "Workshop"
+      ],
+      "start": "Workshop, Basic art, Build a prop",
+      "steps": [
+        "Open a prop you saved before 27 December 2026 with Edit, and look at its picture",
+        "Open Surface: Made of says None, Worn and Dirty are 0",
+        "Pick Paper, then Card, then Felt, and turn the preview round each time",
+        "Set Worn to 0.6 and Dirty to 0.5",
+        "Do the same in Workshop, Basic art, 3D words, and in a smooth world's Scenery, Surface",
+        "Turn off the internet and open the prop again"
+      ],
+      "expect": "The old prop's picture is as it was. Paper shows fine fibres and soft folds, card shows ribbed edges, felt looks soft and fuzzy at its edges; the pattern stays on the thing as it turns. Worn shows faded patches, Dirty darker dirt low down. Gold and glass show a sky in them. With no internet, paper, card and felt look the same.",
+      "clean_up": "Close without saving.",
+      "covers": [
+        "Prop maker",
+        "3D words",
+        "World maker"
+      ]
+    },
+    {
+      "id": "surface-scene-made-of",
+      "name": "A 3D scene's cast and things made of card",
+      "description": "New on 2026-12-27.",
+      "folders": [
+        "Workshop"
+      ],
+      "start": "Workshop, 3D scenes",
+      "steps": [
+        "Open a 3D scene with a smooth character, a blocky character and a thing",
+        "In Cast, pick each character and set Made of to Card",
+        "In Things, set the thing's Made of to Felt",
+        "Play it twice"
+      ],
+      "expect": "The characters look like card and the thing like felt. Both plays look the same. Made of None brings back the old look.",
+      "clean_up": "Close without saving.",
+      "covers": [
+        "3D scene maker"
+      ]
     }
   ]
 }
