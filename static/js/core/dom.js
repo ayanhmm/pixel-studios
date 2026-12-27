@@ -87,7 +87,8 @@ function go(a, b = "") {
   window.scrollTo(0, 0);
   render();
 }
-window.addEventListener("popstate", () => { view = parseHash(); render(); });
+// Back with a window open closes the window and stays on the page (dialogs/window-over.js)
+window.addEventListener("popstate", () => { if (backClosesWindow()) return; view = parseHash(); render(); });
 // Links inside the app (href="/inbox") change the page without reloading it.
 document.addEventListener("click", (e) => {
   const a = e.target.closest("a[href^='/']");

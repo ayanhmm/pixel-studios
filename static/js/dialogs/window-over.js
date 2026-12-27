@@ -44,3 +44,23 @@ function windowGone(m) {
   MODAL.dirty = $("#modal").open && dirty; MODAL.tidy = tidy;
   OVER.after.forEach((f) => f());
 }
+
+// ---- Back with a window open (2026-12-27, owner: "the page goes back but pop up remains open") closes that window, as Esc does (one with
+// changes not saved asks first), and the page stays where it was. The browser has already gone back by the time it says so, so it is sent
+// to where it was again; nothing is drawn in between. A maker shown inside a Workshop page is part of the page: Back leaves it as before.
+const BACK = { step: 1, then: null };   // step: how far to go to be where it was again (0: not a Back or Forward at all); then: what to do once there
+window.navigation?.addEventListener?.("currententrychange", (e) => { BACK.step = e.navigationType === "traverse" ? e.from.index - navigation.currentEntry.index : 0; });
+/** The window on top that covers the page: a question over the shared one first; null when none is open. */
+const windowOnTop = () => { const open = $$("dialog").filter((d) => d.matches(":modal")); return open.filter((d) => d.id !== "modal").at(-1) || open[0] || null; };
+function backClosesWindow() {
+  if (BACK.then) { BACK.then(); return true; }
+  if (!windowOnTop() || !BACK.step) return false;
+  const late = setTimeout(() => BACK.then?.(), 800);   // (nothing to go forward to: it closes all the same)
+  BACK.then = () => {
+    clearTimeout(late); BACK.then = null; closeSelPop();
+    const d = windowOnTop();
+    if (d && d.dispatchEvent(new Event("cancel", { cancelable: true }))) d.close();
+  };
+  history.go(BACK.step);
+  return true;
+}

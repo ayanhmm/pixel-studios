@@ -638,6 +638,49 @@
         "Tabs",
         "Template editor"
       ]
+    },
+    {
+      "id": "back-closes-window",
+      "name": "Back closes an open pop-up and stays on the page",
+      "description": "The page went back while the pop-up stayed open over it.\n\nFrom history.md 2026-12-27.",
+      "folders": [
+        "Whole website",
+        "Bugs you reported"
+      ],
+      "start": "Home, then Prompts, Global Instructions",
+      "steps": [
+        "Press New topic at the end of the column, then the browser's Back",
+        "Open it again, type a name and press Back",
+        "Choose Don't save, then press Back once more"
+      ],
+      "expect": "The first Back closes the pop-up and Global Instructions stays. The second asks about the changes first. The last one goes to Home.",
+      "clean_up": "",
+      "covers": [
+        "Pop-ups",
+        "Back"
+      ]
+    },
+    {
+      "id": "folder-column-one-look",
+      "name": "Every column of folders looks and works the same",
+      "description": "New topic was an icon in the toolbar, and the Dev test studio's column was drawn apart from the others.\n\nFrom history.md 2026-12-27.",
+      "folders": [
+        "Whole website",
+        "Bugs you reported"
+      ],
+      "start": "Prompts, Global Instructions",
+      "steps": [
+        "Look at the end of the column on the left, and at the row with Create",
+        "Do the same on Creation style, Guides and Branding, Watermarks",
+        "Compare with Dev test studio's column, and open Workshop in it with the arrow"
+      ],
+      "expect": "New topic (New header, New folder) is the last button of the column and nowhere else. Rows, pictures and spacing are alike; the arrow is at the right end and the folders inside are a little further in.",
+      "clean_up": "",
+      "covers": [
+        "Prompts",
+        "Watermarks",
+        "Dev test studio"
+      ]
     }
   ]
 }
