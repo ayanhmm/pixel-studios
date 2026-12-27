@@ -8,7 +8,7 @@ The page part of the 3D player add-on.
 - `look.js`: draws a 3D object from chosen angles (look.html?model=&views=&variant=)
 - `overview.js`: this add-on's page: the models as pictures, one opened in 3D at a time, and importing
 - `preview-picture.js`: the Preview picture box and what sets it
-- `worlds/`: what the smooth and the blocky world makers share
+- `worlds/`: what the smooth and the blocky world makers share; `world-motion.js` (2026-12-27): one noise for everything that moves, wind, waves, bumpy ground, wobble and rough shapes, worked out from the video's time and a seed only
 - `stages/`: 3D scenes: a cast acting on a land, filmed in shots; plays them in previews and in renders
 - `pictures-on/`: 2D pictures pressed onto any 3D thing or land, and the list every maker shows for them
 - `prop-draw.js`: The 3D player's "Draw a prop": add basic shapes one at a time, move, resize, turn and colour them with a live preview, then save it as a 3D thing

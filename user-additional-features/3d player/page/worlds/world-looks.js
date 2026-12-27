@@ -117,6 +117,9 @@ function wdStage({ THREE, renderer, scene, camera, w, t, spec, at, over = at, wi
       scene.fog.far = fogFar(cam.far || spec.view);
     },
     draw() { renderer.render(scene, camera); },
+    /** Moves what moves with the time (world-motion.js); a kit with nothing moving leaves it as it is. */
+    time() {},
+    sunAt: null,   // where the sun is drawn in the sky, [x, y, z] (light rays go out from it)
     dispose() { trash.forEach((x) => x?.dispose?.()); renderer.dispose(); renderer.forceContextLoss(); },
   };
   return S;

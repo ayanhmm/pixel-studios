@@ -25,6 +25,7 @@
     "page/prop-form.js",
     "page/prop-draw.js",
     "page/worlds/world-looks.js",
+    "page/worlds/world-motion.js",
     "page/worlds/world-models.js",
     "page/worlds/world-3d.js",
     "page/worlds/world-pictures.js",

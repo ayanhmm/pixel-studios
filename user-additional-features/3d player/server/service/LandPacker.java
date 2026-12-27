@@ -27,7 +27,7 @@ final class LandPacker {
     private LandPacker() {}
 
     private static final Pattern KIT = Pattern.compile("data-ps3d-kit=\"([a-z0-9-]+)\""), GLBS = Pattern.compile("data-ps3d-glbs=\"([^\"]*)\""), PICTURES = Pattern.compile("data-ps3d-pictures=\"([^\"]*)\"");
-    private static final List<String> WORLDS = List.of("world-looks", "world-3d", "world-light"), PICTURES_ON = List.of("cut", "words", "land-pictures"), 
+    private static final List<String> WORLDS = List.of("world-looks", "world-motion", "world-3d", "world-light"), PICTURES_ON = List.of("cut", "words", "land-pictures"), 
         STAGES = List.of("stage-ground", "stage-movers", "stage-rides", "stage-props", "stage-gestures", "stage-actors", "stage-effects", "stage-lens", "stage-play");
 
     /** The scripts, ready to stand in a script element. page: the 3D player's own page folder. */

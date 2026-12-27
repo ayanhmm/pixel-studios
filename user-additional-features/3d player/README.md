@@ -82,7 +82,7 @@ The player itself owns the **🧱 Make a prop** form (`page/prop-form.js`) and a
 | `page/runtime/` | the runtime (plain scripts; also go inside rendered scenes): load, frame, pose, move, talk, `seek(t)` |
 | `page/overview.js` | this add-on's page: the models as pictures, one opened in 3D at a time |
 | `page/preview-picture.js` | a model's own preview picture (`preview` in its record, `preview_url` in what the studio sends; `POST /api/3d-player/preview {id, picture}`, an empty picture takes it off). The poster stays: scenes use it |
-| `page/worlds/` | what both world makers share: sky and cameras, the builder's window, walking around, flights |
+| `page/worlds/` | what both world makers share: sky and cameras, the builder's window, walking around, flights; wind, waves, ground, wobble and rough (`world-motion.js`, 2026-12-27: all off at first) |
 | `page/3d-player.js` | the studio's part: import with a poster, the page, what a scene's picture carries |
 | `page/prop-form.js` | the 🧱 Make a prop form shared by the prop makers (engine choice, sliders from the recipe, preview, Save as a 3D thing) |
 | `user-accessible-features/` | the three add-ons above |
