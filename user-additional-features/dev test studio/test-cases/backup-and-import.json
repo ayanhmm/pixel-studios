@@ -1,0 +1,80 @@
+{
+  "cases": [
+    {
+      "id": "backup-round-trip",
+      "name": "A project exported with its files comes back whole",
+      "description": "Backups left out every voice, sound, music, video and picture entry of the Catalog.\n\nFrom code-review-2026-12-08.md 1.",
+      "folders": [
+        "Backup and import",
+        "Before a push"
+      ],
+      "start": "A TEST project with a voice, a picture and music, and a second, empty studio of your own",
+      "steps": [
+        "Open Export & import and export the project with its media",
+        "Bring it back in the empty studio",
+        "Play a scene there"
+      ],
+      "expect": "The scene has its picture, voice and music.",
+      "clean_up": "Delete the file and the project.",
+      "covers": [
+        "Export & import"
+      ]
+    },
+    {
+      "id": "import-says-what-is-missing",
+      "name": "An import asks about what isn't there",
+      "description": "A name that wasn't known became an empty card without a word.\n\nFrom history.md 2026-12-12, code-review-2026-12-08.md 24.",
+      "folders": [
+        "Backup and import"
+      ],
+      "start": "Import in a TEST project, with a video document that names a picture nobody has",
+      "steps": [
+        "Check the document",
+        "Read the question about the picture",
+        "Choose to leave it out and import"
+      ],
+      "expect": "The question names the picture and its scene, and the video has no empty card.",
+      "clean_up": "Delete the video.",
+      "covers": [
+        "Import"
+      ]
+    },
+    {
+      "id": "import-hindi-names",
+      "name": "Hindi names aren't mixed up at an import",
+      "description": "All names without Latin letters matched each other.\n\nFrom code-review-2026-12-08.md 25.",
+      "folders": [
+        "Backup and import"
+      ],
+      "start": "Two TEST pictures called राम and सीता",
+      "steps": [
+        "Import a video document that uses सीता",
+        "Look at the scene's picture"
+      ],
+      "expect": "It is the picture called सीता.",
+      "clean_up": "Delete the video and the pictures.",
+      "covers": [
+        "Import"
+      ]
+    },
+    {
+      "id": "one-video-one-file",
+      "name": "One video can be exported as one file",
+      "description": "Added 2026-12-09; an import adds only the videos that are missing.\n\nFrom status.md 2026-12-09.",
+      "folders": [
+        "Backup and import"
+      ],
+      "start": "A TEST project with two videos",
+      "steps": [
+        "Press Export this video as one file on one of them",
+        "Delete that video",
+        "Bring the file back"
+      ],
+      "expect": "Only that video is added, in its own project, and the other is untouched.",
+      "clean_up": "Delete the project and the file.",
+      "covers": [
+        "Export & import"
+      ]
+    }
+  ]
+}

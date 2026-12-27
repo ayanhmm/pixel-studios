@@ -1,0 +1,16 @@
+{
+  "id": "dev-test-studio",
+  "name": "Dev test studio",
+  "what": "Test cases for the studio itself, for the people who build it: short steps an AI agent (or you) can follow to check a part of the studio, what should be seen at the end, and why the case exists. Cases sit in folders, one case can be in several, and each keeps the results of its runs. Opened from Site Settings → Developer tools. Without this folder that row isn't there; your own cases and results stay in user-data.",
+  "server": "pixelstudios.addons.devtests.DevTestStudioAddOn",
+  "scripts": [
+    "page/test-data.js",
+    "page/test-page.js",
+    "page/test-case.js",
+    "page/case-form.js",
+    "page/settings-row.js"
+  ],
+  "styles": [
+    "page/dev-test-studio.css"
+  ]
+}

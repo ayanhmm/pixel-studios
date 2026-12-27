@@ -1,0 +1,197 @@
+{
+  "cases": [
+    {
+      "id": "film-first-minute",
+      "name": "Cut, move, undo and play in the film editor",
+      "description": "The film editor's everyday steps, tested in depth after many small faults were found.\n\nFrom history.md 2026-12-25.",
+      "folders": [
+        "Videos/Film editor",
+        "Before a push"
+      ],
+      "start": "Workshop, Film editor, a TEST project with two video pieces, one picture and one sound",
+      "steps": [
+        "Split a piece at the playhead",
+        "Drag the second half later",
+        "Press Command Z twice",
+        "Press Space to play and K to stop"
+      ],
+      "expect": "Each does what it says; the two undos bring the piece back whole; the preview has a picture and sound.",
+      "clean_up": "",
+      "covers": [
+        "Film editor"
+      ]
+    },
+    {
+      "id": "film-keys-after-save",
+      "name": "The keys still work after the editor saves",
+      "description": "Two seconds after each save the keys went dead and the timeline jumped to its start.\n\nFrom history.md 2026-12-25.",
+      "folders": [
+        "Videos/Film editor",
+        "Bugs you reported"
+      ],
+      "start": "Workshop, Film editor, a TEST project with two video pieces, one picture and one sound",
+      "steps": [
+        "Scroll the timeline to its end and move a piece",
+        "Wait four seconds, for the save",
+        "Press Space, then S"
+      ],
+      "expect": "The timeline hasn't moved, and both keys work.",
+      "clean_up": "",
+      "covers": [
+        "Film editor"
+      ]
+    },
+    {
+      "id": "film-locked-track",
+      "name": "Nothing changes on a locked track",
+      "description": "Pieces on a locked track could still be copied, pasted onto, nudged and picked.\n\nFrom history.md 2026-12-25.",
+      "folders": [
+        "Videos/Film editor"
+      ],
+      "start": "Workshop, Film editor, a TEST project with two video pieces, one picture and one sound",
+      "steps": [
+        "Lock a track",
+        "Try to press, drag, duplicate and delete a piece on it",
+        "Copy another piece and paste with that track picked"
+      ],
+      "expect": "Nothing on the locked track changes.",
+      "clean_up": "Unlock it.",
+      "covers": [
+        "Film editor"
+      ]
+    },
+    {
+      "id": "film-no-overlap",
+      "name": "Pieces on one track never overlap",
+      "description": "The owner chose that a piece put over another goes to the nearest gap.\n\nFrom history.md 2026-12-08.",
+      "folders": [
+        "Videos/Film editor",
+        "Bugs you reported"
+      ],
+      "start": "Workshop, Film editor, a TEST project with two video pieces, one picture and one sound",
+      "steps": [
+        "Drag a piece half over its neighbour and let go",
+        "Drag it onto another track where there is a piece at that time"
+      ],
+      "expect": "It lands in the nearest gap each time; no two pieces of a track share a moment.",
+      "clean_up": "",
+      "covers": [
+        "Film editor"
+      ]
+    },
+    {
+      "id": "film-menus-scroll",
+      "name": "The ＋ menu closes when its button scrolls away",
+      "description": "The owner: 'the + button's dropdown scrolls with the screen'.\n\nFrom history.md 2026-12-24.",
+      "folders": [
+        "Videos/Film editor",
+        "Bugs you reported"
+      ],
+      "start": "The film editor inside a video's page",
+      "steps": [
+        "Press ＋ Add",
+        "Scroll the page slowly until the button is out of sight"
+      ],
+      "expect": "The menu stays by its button and closes once the button can't be seen.",
+      "clean_up": "",
+      "covers": [
+        "Film editor"
+      ]
+    },
+    {
+      "id": "film-preview-under-top-bar",
+      "name": "The preview goes under the top bar",
+      "description": "When the page was scrolled the preview was drawn over the top bar.\n\nFrom history.md 2026-12-24.",
+      "folders": [
+        "Videos/Film editor"
+      ],
+      "start": "The film editor inside a video's page",
+      "steps": [
+        "Scroll down until the preview meets the top bar"
+      ],
+      "expect": "The preview passes under the bar.",
+      "clean_up": "",
+      "covers": [
+        "Film editor"
+      ]
+    },
+    {
+      "id": "film-preview-equals-export",
+      "name": "The export looks like the preview",
+      "description": "Corners at 0 % were square in the preview and round in the file; a hidden track was drawn in the export; fades differed.\n\nFrom code-review-2026-12-08.md 17, history.md 2026-12-08.",
+      "folders": [
+        "Videos/Film editor",
+        "Before a push"
+      ],
+      "start": "Workshop, Film editor, a TEST project with two video pieces, one picture and one sound",
+      "steps": [
+        "Put a picture over the video with Rounded at 0 % and a fade of one second",
+        "Hide another video track",
+        "Export, and take a picture of the file at three moments",
+        "Compare with the preview at the same moments"
+      ],
+      "expect": "The three pairs look the same: square corners, the same fade, and nothing from the hidden track.",
+      "clean_up": "Delete the export.",
+      "covers": [
+        "Film editor",
+        "Export"
+      ]
+    },
+    {
+      "id": "film-phone-video-upright",
+      "name": "A phone's upright video stays upright in the export",
+      "description": "An upright phone clip is stored lying down with a note to turn it; its crop was worked out for the wrong size.\n\nFrom code-review-2026-12-08.md 18.",
+      "folders": [
+        "Videos/Film editor"
+      ],
+      "start": "The film editor with an upright clip made by a phone",
+      "steps": [
+        "Put it on the timeline and crop its top",
+        "Export and look at it"
+      ],
+      "expect": "It stands upright, and the crop is at the top as in the preview.",
+      "clean_up": "Delete the export.",
+      "covers": [
+        "Film editor",
+        "Export"
+      ]
+    },
+    {
+      "id": "film-close-during-save",
+      "name": "Closing the film editor keeps the last change",
+      "description": "A change made while a save was being sent was never sent when the editor was closed.\n\nFrom code-review-2026-12-08.md 14.",
+      "folders": [
+        "Videos/Film editor"
+      ],
+      "start": "Workshop, Film editor, a TEST project with two video pieces, one picture and one sound",
+      "steps": [
+        "Move a piece, and half a second later move another",
+        "Close the editor straight away",
+        "Open it again"
+      ],
+      "expect": "Both pieces are where you left them.",
+      "clean_up": "",
+      "covers": [
+        "Film editor"
+      ]
+    },
+    {
+      "id": "film-freeze-frame",
+      "name": "Freeze frame works on a clip you brought in",
+      "description": "It always said the piece's file wasn't there, inside a studio video.\n\nFrom code-review-2026-12-08.md 15.",
+      "folders": [
+        "Videos/Film editor"
+      ],
+      "start": "A video's Post production in the film editor, with a clip brought in from the computer",
+      "steps": [
+        "Put the playhead inside the clip",
+        "Choose Freeze frame"
+      ],
+      "expect": "A still of that moment is put in, on a free track.",
+      "clean_up": "Undo it.",
+      "covers": [
+        "Film editor"
+      ]
+    }
+  ]
+}

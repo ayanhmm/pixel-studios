@@ -46,3 +46,4 @@ Run by opening the page with `?selftest=1` (test group `page_checks`). `index.js
 - `windows-above.js`: a window from outside the open one opens above it and gives it back as it was; a file chooser's Cancel closes nothing; the crop and resize window; a skin on white (2026-12-27)
 - `blocky-makers.js`: the Blocky world maker's catalog file (read by Auto-pilot) and the blocky studio packs match the recipes and choices the page has (2026-12-25)
 - `usage-notes.js`: the Usage notes box of the connections' pop-ups: built in or yours, Save, the built-in ones back, the voices with no line yet (2026-12-27)
+- `dev-test-studio.js`: the Dev test studio: its row in Site Settings, folders and how they stand, a case's page, and that no menu lists it (2026-12-27)

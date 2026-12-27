@@ -1,0 +1,158 @@
+{
+  "cases": [
+    {
+      "id": "upload-picture",
+      "name": "A picture can be uploaded, found and deleted",
+      "description": "The buttons for adding pictures, sounds and videos once did nothing at all.\n\nFrom history.md 2026-11-30.",
+      "folders": [
+        "Catalog and Library",
+        "Before a push"
+      ],
+      "start": "Library, Images",
+      "steps": [
+        "Press Create and upload a PNG as TEST picture",
+        "Type its name in the search box and press Enter",
+        "Delete it and bring it back from Recently deleted"
+      ],
+      "expect": "It is found by its name, goes from the list, and comes back whole.",
+      "clean_up": "Delete TEST picture.",
+      "covers": [
+        "Library",
+        "Recently deleted"
+      ]
+    },
+    {
+      "id": "deletes-go-to-bin",
+      "name": "Everything deleted can be brought back",
+      "description": "Several deletions were for good: caption cards, a clip's old video, an idea's picture, a voice of your own, an added site.\n\nFrom code-review-2026-12-02.md 8, code-review-2026-12-08.md 6 and 7.",
+      "folders": [
+        "Catalog and Library",
+        "Before a push"
+      ],
+      "start": "A private copy with a TEST caption card, a TEST idea with a picture and a TEST watermark",
+      "steps": [
+        "Delete the caption card, the idea's picture and the watermark",
+        "Open Recently deleted",
+        "Bring each back"
+      ],
+      "expect": "All three are listed by name, and each is back in its place.",
+      "clean_up": "Delete the TEST things.",
+      "covers": [
+        "Recently deleted"
+      ]
+    },
+    {
+      "id": "used-picture-not-lost",
+      "name": "Deleting a sound that is used says where",
+      "description": "A sound used by a template was deleted, and that template couldn't be saved any more.\n\nFrom code-review-2026-12-08.md 10, code-review-2026-12-02.md 22.",
+      "folders": [
+        "Catalog and Library"
+      ],
+      "start": "A template with a sound effect from the Library",
+      "steps": [
+        "Delete that sound",
+        "Read the answer",
+        "Save the template under another name"
+      ],
+      "expect": "The deletion is refused and names the template; the template can still be saved.",
+      "clean_up": "Put the name back.",
+      "covers": [
+        "Library",
+        "Templates"
+      ]
+    },
+    {
+      "id": "contents-menu",
+      "name": "Contents chooses what the cards show",
+      "description": "The owner's wish of 2026-12-18; the name always stays.\n\nFrom history.md 2026-12-18.",
+      "folders": [
+        "Catalog and Library"
+      ],
+      "start": "Library, Images",
+      "steps": [
+        "Open Contents and turn off the tags",
+        "Reload the page",
+        "Press Show everything"
+      ],
+      "expect": "The tags go and stay gone after the reload, the names are always there, and the last press brings everything back.",
+      "clean_up": "",
+      "covers": [
+        "Contents"
+      ]
+    },
+    {
+      "id": "sort-same-on-pages",
+      "name": "Sort orders the whole list, not one page",
+      "description": "Sort is on every page with Filters and must order what is on the next pages as well.\n\nFrom history.md 2026-12-18.",
+      "folders": [
+        "Catalog and Library"
+      ],
+      "start": "Library, Audios, with more than one page",
+      "steps": [
+        "Sort by Name A–Z",
+        "Read the last name of page 1 and the first of page 2"
+      ],
+      "expect": "The second comes after the first in the alphabet.",
+      "clean_up": "",
+      "covers": [
+        "Sort"
+      ]
+    },
+    {
+      "id": "library-tab-address",
+      "name": "Filters and pages are kept in the address",
+      "description": "Refresh and Back lost the filters; they are in the address since 2026-12-18.\n\nFrom history.md 2026-12-18.",
+      "folders": [
+        "Catalog and Library"
+      ],
+      "start": "Library, Images",
+      "steps": [
+        "Tick a tag in Filters and go to page 2",
+        "Copy the address and open it in another tab",
+        "Press Back in the first tab"
+      ],
+      "expect": "The other tab shows the same page with the same filter, and Back takes away the last step only.",
+      "clean_up": "",
+      "covers": [
+        "Filters"
+      ]
+    },
+    {
+      "id": "picture-warnings",
+      "name": "A character without eyes or a mouth is marked",
+      "description": "The owner's point of 2026-12-18: characters whose parts are missing looked fine until a video was made.\n\nFrom history.md 2026-12-18.",
+      "folders": [
+        "Catalog and Library",
+        "Workshop/Drawing desk"
+      ],
+      "start": "A drawn character with a head and no mouth part",
+      "steps": [
+        "Look at its card",
+        "Press Edit and read the list"
+      ],
+      "expect": "A warning sign is on the card, and the list says which part is missing.",
+      "clean_up": "",
+      "covers": [
+        "Picture warnings"
+      ]
+    },
+    {
+      "id": "search-any-order",
+      "name": "Search finds words in any order",
+      "description": "It matched only the exact text.\n\nFrom history.md 2026-12-03.",
+      "folders": [
+        "Catalog and Library"
+      ],
+      "start": "Library, Images, with a picture called TEST red small boat",
+      "steps": [
+        "Type 'boat red' in the search box and press Enter",
+        "Do the same with 'boat -small'"
+      ],
+      "expect": "The first finds it, the second doesn't.",
+      "clean_up": "Delete the picture.",
+      "covers": [
+        "Search"
+      ]
+    }
+  ]
+}

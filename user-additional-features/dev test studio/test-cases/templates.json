@@ -1,0 +1,114 @@
+{
+  "cases": [
+    {
+      "id": "template-refused-save",
+      "name": "A refused template save changes nothing",
+      "description": "The new name was taken although the save was refused.\n\nFrom code-review-2026-12-02.md 4.",
+      "folders": [
+        "Videos/Templates"
+      ],
+      "start": "A template of your own",
+      "steps": [
+        "Change its name and give a character a size the studio refuses, by sending it to the studio directly",
+        "Read the answer",
+        "Reload the template"
+      ],
+      "expect": "The answer says what is wrong, and the template has its old name.",
+      "clean_up": "",
+      "covers": [
+        "Templates"
+      ]
+    },
+    {
+      "id": "template-duplicate-whole",
+      "name": "A duplicated template is whole",
+      "description": "A copy lost its characters, sounds, elements and movement.\n\nFrom code-review-2026-12-08.md 27.",
+      "folders": [
+        "Videos/Templates"
+      ],
+      "start": "A template with characters, a sound and background elements",
+      "steps": [
+        "Duplicate it",
+        "Open the copy's Staging, Sound and Backgrounds"
+      ],
+      "expect": "All three have what the first one has.",
+      "clean_up": "Delete the copy.",
+      "covers": [
+        "Templates"
+      ]
+    },
+    {
+      "id": "template-preview-size",
+      "name": "The template's preview has a size and moves",
+      "description": "The preview once had no width, and later stayed blank.\n\nFrom history.md 2026-11-30, status.md 2026-12-01.",
+      "folders": [
+        "Videos/Templates"
+      ],
+      "start": "Catalog, Templates, any template's page",
+      "steps": [
+        "Open its preview and press play",
+        "Take two pictures one second apart"
+      ],
+      "expect": "The preview can be seen, isn't blank, and the two pictures differ.",
+      "clean_up": "",
+      "covers": [
+        "Templates"
+      ]
+    },
+    {
+      "id": "template-slide-in-place",
+      "name": "Things that slide in end at their own place",
+      "description": "A thing that slid in ended half its size away from its spot.\n\nFrom history.md 2026-11-30.",
+      "folders": [
+        "Videos/Templates"
+      ],
+      "start": "A template with a thing whose way in is a slide",
+      "steps": [
+        "Note the thing's place in the still",
+        "Play until it has come in"
+      ],
+      "expect": "It stops exactly at the place in the still.",
+      "clean_up": "",
+      "covers": [
+        "Movements"
+      ]
+    },
+    {
+      "id": "smooth-walk",
+      "name": "Characters walk without jumping",
+      "description": "The owner: 'characters seem to be teleporting'. Places were compared picture by picture in every template.\n\nFrom history.md 2026-12-11.",
+      "folders": [
+        "Videos/Templates",
+        "Workshop/Drawing desk",
+        "Bugs you reported"
+      ],
+      "start": "A scene where a character walks in, stops and walks on",
+      "steps": [
+        "Play it at a quarter of the speed",
+        "Note the character's place every tenth of a second"
+      ],
+      "expect": "There is no step much larger than the one before it, and the legs move while the place changes.",
+      "clean_up": "",
+      "covers": [
+        "Movements"
+      ]
+    },
+    {
+      "id": "blur-same-in-every-shape",
+      "name": "A background's blur is the same in every shape of video",
+      "description": "The blur grew with the height of the frame.\n\nFrom history.md 2026-12-17.",
+      "folders": [
+        "Videos/Templates"
+      ],
+      "start": "A template with a blurred background",
+      "steps": [
+        "Look at it at 16:9 and at 9:16, the same width"
+      ],
+      "expect": "The blur looks equally strong in both.",
+      "clean_up": "",
+      "covers": [
+        "Backgrounds"
+      ]
+    }
+  ]
+}

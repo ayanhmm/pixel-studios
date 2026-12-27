@@ -1,0 +1,183 @@
+{
+  "cases": [
+    {
+      "id": "compile-whole-video",
+      "name": "A Compile gives a finished video with voice and music",
+      "description": "A Compile once ended well with a video that had no voice and no music: the scenes pointed at deleted recordings.\n\nFrom history.md 2026-12-01.",
+      "folders": [
+        "Videos/Compile and build",
+        "Before a push"
+      ],
+      "start": "A short video of two scenes with words, a free local voice, a music track and a local renderer",
+      "steps": [
+        "Press Compile and wait for it",
+        "Play the whole Final video",
+        "Read its length and the sum of its scenes"
+      ],
+      "expect": "Both voices and the music are heard, the pictures change, and the lengths agree to half a second.",
+      "clean_up": "Delete the TEST video.",
+      "covers": [
+        "Compile"
+      ]
+    },
+    {
+      "id": "compile-cancel",
+      "name": "Compile can be stopped from both places",
+      "description": "Cancel didn't stop a page that was about to join the queue, and a job whose page had gone stayed 'preparing' for ever.\n\nFrom history.md 2026-12-01.",
+      "folders": [
+        "Videos/Compile and build"
+      ],
+      "start": "A video ready to compile",
+      "steps": [
+        "Press Compile, then Cancel while it is getting ready",
+        "Press Compile again and cancel it from Videos, Compiling while a scene is made",
+        "Look at the video"
+      ],
+      "expect": "Both say Cancelled within a few seconds, nothing is left in the list, and Compile can be pressed again.",
+      "clean_up": "",
+      "covers": [
+        "Compile",
+        "Compiling page"
+      ]
+    },
+    {
+      "id": "compile-pressed-twice",
+      "name": "Pressing Compile twice starts one run",
+      "description": "A quick double press ran two Compiles over the same scenes.\n\nFrom code-review-2026-12-02.md 17.",
+      "folders": [
+        "Videos/Compile and build"
+      ],
+      "start": "A video ready to compile",
+      "steps": [
+        "Double-press Compile quickly",
+        "Open Videos, Compiling"
+      ],
+      "expect": "There is one row for the video, and the button can't be pressed while it runs.",
+      "clean_up": "Cancel it.",
+      "covers": [
+        "Compile"
+      ]
+    },
+    {
+      "id": "compile-survives-restart",
+      "name": "A Compile broken off by a restart says so",
+      "description": "After a restart in the middle the page stayed on 'getting it ready' and Compile couldn't be pressed.\n\nFrom code-review-2026-12-02.md 6.",
+      "folders": [
+        "Videos/Compile and build"
+      ],
+      "start": "A private copy whose studio you started yourself, a Compile running",
+      "steps": [
+        "Stop that studio while a scene is made, and start it again",
+        "Open the video"
+      ],
+      "expect": "The run is shown as failed with a reason, and Compile can be pressed.",
+      "clean_up": "",
+      "covers": [
+        "Compile"
+      ]
+    },
+    {
+      "id": "compiling-tabs-stay",
+      "name": "The Videos tabs stay on the Compiling page",
+      "description": "All videos and Compiling vanished when Ongoing or Failed was pressed.\n\nFrom history.md 2026-12-24.",
+      "folders": [
+        "Videos/Compile and build",
+        "Whole website"
+      ],
+      "start": "Videos, Compiling",
+      "steps": [
+        "Press Failed",
+        "Press Ongoing",
+        "Press All videos"
+      ],
+      "expect": "All videos and Compiling are there all the time, and the last press opens the list.",
+      "clean_up": "",
+      "covers": [
+        "Compiling page"
+      ]
+    },
+    {
+      "id": "changed-voice-marks-video",
+      "name": "Changing a voice marks the built video as out of date",
+      "description": "Whatever voice was picked, the video kept speaking as the first: the built video wasn't marked and the preview kept the old recording.\n\nFrom history.md 2026-12-02.",
+      "folders": [
+        "Videos/Compile and build",
+        "Videos/Voices and captions",
+        "Bugs you reported"
+      ],
+      "start": "A built video with a free local voice",
+      "steps": [
+        "Pick another voice for scene 1 and make it again",
+        "Listen to the clip's preview",
+        "Look at the Final video's state"
+      ],
+      "expect": "The preview speaks with the new voice, and the Final video says it is out of date.",
+      "clean_up": "",
+      "covers": [
+        "Voices",
+        "Compile"
+      ]
+    },
+    {
+      "id": "fix-word-during-compile",
+      "name": "A word fixed during a Compile isn't lost",
+      "description": "The voice made from the old words was marked as matching the new ones.\n\nFrom code-review-2026-12-02.md 3.",
+      "folders": [
+        "Videos/Compile and build"
+      ],
+      "start": "A video with three scenes without voices",
+      "steps": [
+        "Press Compile",
+        "While scene 1's voice is made, change a word of scene 1",
+        "Wait for the end and look at scene 1's voice"
+      ],
+      "expect": "Scene 1 still says its voice needs to be made again, or speaks the new word; it is never shown as up to date with the old one.",
+      "clean_up": "",
+      "covers": [
+        "Compile",
+        "Voices"
+      ]
+    },
+    {
+      "id": "large-3d-model-renders",
+      "name": "A scene that is too heavy says why",
+      "description": "A scene with a 25 MB model showed well in the preview and failed with 'Connection reset'.\n\nFrom code-review-2026-12-08.md 35.",
+      "folders": [
+        "Videos/Compile and build",
+        "Workshop/3D art"
+      ],
+      "start": "A scene with a very large 3D model (over 20 MB)",
+      "steps": [
+        "Press Build this scene",
+        "Read the answer"
+      ],
+      "expect": "It is made, or refused in plain words that name the size; never 'Connection reset'.",
+      "clean_up": "",
+      "covers": [
+        "Renderer"
+      ]
+    },
+    {
+      "id": "3d-scene-render-moves",
+      "name": "A rendered 3D scene moves like its preview",
+      "description": "The first real render was a still picture without any error: a script asked for something only the studio's page has.\n\nFrom history.md 2026-12-26.",
+      "folders": [
+        "Videos/Compile and build",
+        "Workshop/3D scenes",
+        "Before a push"
+      ],
+      "start": "A scene whose background is a 3D scene with a person who walks, and a local renderer",
+      "steps": [
+        "Press Build this scene",
+        "Take the picture at 1 s and at 2 s of the made video",
+        "Compare them with the preview at the same times"
+      ],
+      "expect": "The person is at another place in the two pictures, and each looks like the preview.",
+      "clean_up": "",
+      "covers": [
+        "3D scenes",
+        "Renderer"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,281 @@
+{
+  "cases": [
+    {
+      "id": "scene-switch-keeps-panel",
+      "name": "Picking another scene shows that scene's own settings",
+      "description": "A general check, not a past fault: everything in the Clips editor depends on the picked scene, and what you type must go into that scene only.\n\nFrom the list of general checks, 2026-12-27.",
+      "folders": [
+        "Videos/Clips editor",
+        "Before a push"
+      ],
+      "start": "A project with a video that has at least two scenes; the video's Clips editor is open",
+      "steps": [
+        "Open Scene for the first clip and read its template and words",
+        "Pick the second clip on the timeline",
+        "Change a word in it and wait until the menu says Saved",
+        "Pick the first clip again"
+      ],
+      "expect": "The first clip's words are as they were; only the second changed.",
+      "clean_up": "Put the word back.",
+      "covers": [
+        "Clips editor"
+      ]
+    },
+    {
+      "id": "typing-not-interrupted",
+      "name": "Typing isn't interrupted when the studio changes something",
+      "description": "A new picture cropped by itself in the background drew the page again under the person typing: the cursor jumped and text was lost.\n\nFrom code-review-2026-12-08.md 40.",
+      "folders": [
+        "Videos/Clips editor"
+      ],
+      "start": "A project with a video that has at least two scenes; the video's Clips editor is open",
+      "steps": [
+        "Start typing a long idea in the Idea tab",
+        "From another tab upload a see-through PNG to the Library meanwhile",
+        "Go on typing for ten seconds"
+      ],
+      "expect": "No letter is lost, the cursor stays, and no error appears.",
+      "clean_up": "Delete the picture and the idea's text.",
+      "covers": [
+        "Clips editor",
+        "Library"
+      ]
+    },
+    {
+      "id": "pictures-tab-one-row",
+      "name": "Pictures of one thing have one row of tabs",
+      "description": "Element-wise had two rows of tabs both starting with Picture, an empty box under them, and a 'Clear pictures' that cleared the whole scene. The owner: 'I do not like how the element-wise page looks'.\n\nFrom history.md 2026-12-24.",
+      "folders": [
+        "Videos/Clips editor",
+        "Bugs you reported"
+      ],
+      "start": "A scene with two characters, its Template editor on Staging, Element-wise",
+      "steps": [
+        "Pick each character's card in the left column",
+        "Count the rows of tabs",
+        "Press the clear button for one character"
+      ],
+      "expect": "One row of tabs; the button names what it clears, and only that character's pictures go.",
+      "clean_up": "Undo the clearing.",
+      "covers": [
+        "Staging"
+      ]
+    },
+    {
+      "id": "warnings-window",
+      "name": "Warnings are grouped, can be reached and never hide the switch",
+      "description": "The Warnings button was hidden when there were none, which also hid the switch for checking after a Compile; and Check the compiled video did nothing.\n\nFrom history.md 2026-12-25.",
+      "folders": [
+        "Videos/Clips editor"
+      ],
+      "start": "A project with a video that has at least two scenes; the video's Clips editor is open",
+      "steps": [
+        "Press Warnings about this video with no warnings there",
+        "Give a scene two characters at the same place and open it again",
+        "Press Go to scene on a warning"
+      ],
+      "expect": "The window opens in both cases with the switch at its top; the overlap is under its scene, and the button picks that scene.",
+      "clean_up": "Undo the change.",
+      "covers": [
+        "Warnings"
+      ]
+    },
+    {
+      "id": "overlap-is-warned",
+      "name": "Two characters standing in each other are warned about",
+      "description": "A fight video had its two people at 32 and 68 with a size of 52 %, standing in each other, and nothing said so.\n\nFrom history.md 2026-12-01.",
+      "folders": [
+        "Videos/Clips editor",
+        "Videos/Templates"
+      ],
+      "start": "A scene with two characters side by side",
+      "steps": [
+        "Move both to the middle",
+        "Open Warnings about this video",
+        "Move them apart again"
+      ],
+      "expect": "An overlap warning names both while they overlap, and goes when they are apart. A sword passing over the other isn't one.",
+      "clean_up": "",
+      "covers": [
+        "Warnings"
+      ]
+    },
+    {
+      "id": "same-background-carries-on",
+      "name": "A kept background doesn't jump at the cut",
+      "description": "The background jumped at each cut although the scenes kept it: a camera that moves the whole picture starts again with every scene.\n\nFrom history.md 2026-12-01.",
+      "folders": [
+        "Videos/Clips editor",
+        "Videos/Templates",
+        "Bugs you reported"
+      ],
+      "start": "Two scenes, the second with 'Same as the scene before' as background, camera still, and a background that moves",
+      "steps": [
+        "Play both scenes one after the other",
+        "Compare the last picture of the first with the first picture of the second"
+      ],
+      "expect": "The background is at the same place in both pictures.",
+      "clean_up": "",
+      "covers": [
+        "Backgrounds"
+      ]
+    },
+    {
+      "id": "clouds-carry-across-cut",
+      "name": "Clouds and birds go on across a cut",
+      "description": "Background elements jumped back to their start at each cut.\n\nFrom status.md 2026-12-01.",
+      "folders": [
+        "Videos/Clips editor"
+      ],
+      "start": "Two scenes with the same background elements card, set to carry on",
+      "steps": [
+        "Play over the cut",
+        "Compare the place of one cloud just before and just after it"
+      ],
+      "expect": "The cloud goes on from where it was.",
+      "clean_up": "",
+      "covers": [
+        "Elements"
+      ]
+    },
+    {
+      "id": "follow-moments",
+      "name": "A camera set on a moment follows the voice",
+      "description": "A zoom on a face came a second before its word, because it was timed in seconds and the voice was slower.\n\nFrom history.md 2026-12-01.",
+      "folders": [
+        "Videos/Clips editor",
+        "Videos/Voices and captions"
+      ],
+      "start": "A scene with a voice and a camera set to start on a word",
+      "steps": [
+        "Play the scene and note when the camera moves",
+        "Make the voice again at a slower speed",
+        "Play it again"
+      ],
+      "expect": "The camera moves at the word both times.",
+      "clean_up": "Put the voice's speed back.",
+      "covers": [
+        "Camera"
+      ]
+    },
+    {
+      "id": "faces-not-flipped",
+      "name": "A second character isn't turned by itself",
+      "description": "The second character was mirrored without anyone asking. Nothing hidden: the way each one faces is a field.\n\nFrom history.md 2026-12-03.",
+      "folders": [
+        "Videos/Clips editor",
+        "Bugs you reported"
+      ],
+      "start": "A scene template with two characters",
+      "steps": [
+        "Add the same character twice",
+        "Read the Faces field of each",
+        "Set one to left and one to right"
+      ],
+      "expect": "Both look as drawn until the field is changed, and then each faces the way it says.",
+      "clean_up": "Remove the two again.",
+      "covers": [
+        "Staging"
+      ]
+    },
+    {
+      "id": "sound-tab-steady",
+      "name": "The Sound part suggests once and stays still",
+      "description": "Asking for suggested sounds drew the page again, which asked again, for ever.\n\nFrom history.md 2026-12-26.",
+      "folders": [
+        "Videos/Clips editor",
+        "Bugs you reported"
+      ],
+      "start": "A scene with words, its Template editor",
+      "steps": [
+        "Press Sound",
+        "Count the requests to the studio for 5 seconds",
+        "Press Backgrounds and then Sound again"
+      ],
+      "expect": "One question for suggestions at most each time, and no flicker.",
+      "clean_up": "",
+      "covers": [
+        "Sound"
+      ]
+    },
+    {
+      "id": "three-axes-on-layers",
+      "name": "A 3D thing in a scene turns in three ways",
+      "description": "A 3D picture could be turned only one way. The owner: 'everywhere where we turn 3d things, make sure we have 3 axes'.\n\nFrom status.md 2026-12-27.",
+      "folders": [
+        "Videos/Clips editor",
+        "Workshop/3D art",
+        "Bugs you reported"
+      ],
+      "start": "A scene with a 3D character, Template editor, Layers",
+      "steps": [
+        "Pick the 3D character's layer",
+        "Move Horizontal, Vertical and Lean one after the other",
+        "Reload the page"
+      ],
+      "expect": "The model itself turns each time, stays inside its place, and all three values are there after the reload.",
+      "clean_up": "Undo the turns.",
+      "covers": [
+        "Layers"
+      ]
+    },
+    {
+      "id": "visibility-list-stays",
+      "name": "The Visibility list stays open while ticking",
+      "description": "Ticking or searching in a list inside a window must not close the window; Escape closes only the list.\n\nFrom history.md 2026-12-08.",
+      "folders": [
+        "Videos/Clips editor"
+      ],
+      "start": "A scene with several things, its Visibility button",
+      "steps": [
+        "Open Visibility and untick two things",
+        "Search in it",
+        "Press Esc once"
+      ],
+      "expect": "The list stays open while ticking; Esc closes the list and nothing else.",
+      "clean_up": "Tick them again.",
+      "covers": [
+        "Layers"
+      ]
+    },
+    {
+      "id": "duplicate-scene-keeps-look",
+      "name": "Duplicating a scene keeps everything but its made video",
+      "description": "A copied scene must have the look, words and pictures of the first, and not its finished video.\n\nFrom history.md 2026-12-08.",
+      "folders": [
+        "Videos/Clips editor"
+      ],
+      "start": "A project with a video that has at least two scenes; the video's Clips editor is open",
+      "steps": [
+        "Press Duplicate this scene",
+        "Compare template, words, pictures and background with the first",
+        "Look at its state on the timeline"
+      ],
+      "expect": "All of them are the same, and the copy says it isn't built.",
+      "clean_up": "Delete the copy.",
+      "covers": [
+        "Clips editor"
+      ]
+    },
+    {
+      "id": "crop-has-its-controls",
+      "name": "Crop and watermark has its controls beside the picture",
+      "description": "The crop's controls had moved below the video, where nobody found them, so the page seemed broken.\n\nFrom history.md 2026-11-29.",
+      "folders": [
+        "Videos/Clips editor",
+        "Projects"
+      ],
+      "start": "A project, Branding, Crop",
+      "steps": [
+        "Press ＋ to add a crop",
+        "Drag a corner of the box",
+        "Reload the page"
+      ],
+      "expect": "The box and its numbers are beside the picture and move together, and the crop is kept after the reload.",
+      "clean_up": "Remove the crop.",
+      "covers": [
+        "Branding"
+      ]
+    }
+  ]
+}

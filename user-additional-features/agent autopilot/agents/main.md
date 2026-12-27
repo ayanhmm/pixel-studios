@@ -59,6 +59,14 @@ If you reach the studio through its **MCP server** (`pixel-studios`, at `http://
 - **3D things, covers (2026-12-26):** a studio page draws them (the studio opens a hidden one itself). A make call answers within 45 seconds with the picture's id, or says it is still being made: then call `wait_for_page_jobs`, and don't make it again. `look_at_3d_object` and `look_at_picture` give you the picture itself with the answer: look before you use it.
 - When Auto-pilot is paused, every call answers that it is paused: stop and tell the owner.
 
+## Testing the studio (2026-12-27)
+Group "Testing the studio" (needs the Dev test studio add-on): `list_test_cases {folder?, status?}`, `open_test_case {case}`, `save_test_result {case, result, reason, screenshot?}`, `add_test_case`, `change_test_case`.
+- Follow a case in a browser, on a **copy** of the studio with test data, never on the owner's running one unless asked. Follow the steps as written and compare with "What you should see".
+- `pass` only when all of it was seen. `fail` with one line of what was seen instead, and a picture. `blocked` when a step couldn't be done (a part missing, a word that isn't on the screen): say which step.
+- Things you make are called "TEST …"; do the clean-up. Never post, pay or sign in for a test.
+- Searches in lists start with Enter. A step that is unclear is a fault of the case: change it.
+- **Whenever the studio itself is changed, its cases change with it:** a new thing gets a case, a renamed button gets new words in the steps, a fault that was seen gets a case with the date and what went wrong, a thing taken away takes its cases along. The rows are in `docs/creation-context/when-you-add-something.md`, *Test cases*.
+
 ## Step by step (2026-12-17)
 
 A long video, or one you build scene by scene, doesn't need this whole guide at once. **`GET /api/docs/agents/steps`** lists four stages, and **`GET /api/docs/agents/steps/<stage>?video=<rid>`** (or `?project=<pid>` before the video exists) answers with that stage's rules only, plus what the video has so far, one line each: its cards (with or without a picture), voices, scenes, warnings (`must_fix` counted) and, from the scenes stage on, the story so far (the last scenes' narration). The files are in `agents/steps/`.

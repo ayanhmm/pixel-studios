@@ -1,0 +1,621 @@
+{
+  "cases": [
+    {
+      "id": "every-page-opens",
+      "name": "Every page opens without an error",
+      "description": "A page can break without any test noticing: an unfinished edit once left Add images dead ('addDialog is not defined', 2026-11-30), and a lost bracket once emptied the Settings menu (2026-12-17).\n\nFrom history.md 2026-11-30, 2026-12-17.",
+      "folders": [
+        "Whole website",
+        "Before a push"
+      ],
+      "start": "Home, with the browser's console open",
+      "steps": [
+        "Open each entry of the left menu in turn, and each entry inside its menus (Concepts, Prompts, Branding, Catalog, Library, Connections)",
+        "Open Projects and Dashboards from the top bar",
+        "Open Workshop and each tool on it",
+        "After each page wait two seconds and look at the console"
+      ],
+      "expect": "Every page shows its heading and its content; no red error box appears and the console has no error.",
+      "clean_up": "",
+      "covers": [
+        "Left menu",
+        "Top bar",
+        "Workshop"
+      ]
+    },
+    {
+      "id": "page-does-not-redraw-itself",
+      "name": "A page left alone doesn't draw itself again and again",
+      "description": "Opening Sound in a scene's Template editor drew the whole page about 26 times a second, so it flickered. A helper that sends and also redraws was called while drawing. The cause was fixed in the core. The first run of this case (2026-12-27) found it again: the Filters box wrote itself 16 times a second on every list.\n\nFrom history.md and status.md 2026-12-26.",
+      "folders": [
+        "Whole website",
+        "Before a push",
+        "Bugs you reported"
+      ],
+      "start": "A project with a video that has at least two scenes; the video's Clips editor is open",
+      "steps": [
+        "Open the scene's Template editor and press Sound",
+        "In the console, count changes under #main for 4 seconds with a MutationObserver",
+        "Do the same on Home, a project, the Library's Images, Hashtags and one Workshop desk, each two seconds after it was opened"
+      ],
+      "expect": "Fewer than 10 changes in 4 seconds in each place (a clock that counts, such as a review's, is fine), and nothing flickers.",
+      "clean_up": "",
+      "covers": [
+        "Template editor",
+        "Core drawing"
+      ]
+    },
+    {
+      "id": "no-flash-of-old-heading",
+      "name": "Pages don't flash their old layout when they are drawn",
+      "description": "A page's own heading was painted for a few frames before it moved to the top bar, at every redraw, on 23 of 29 pages. The owner: 'breaking for a long time'.\n\nFrom history.md 2026-12-26.",
+      "folders": [
+        "Whole website",
+        "Bugs you reported"
+      ],
+      "start": "Home",
+      "steps": [
+        "Go to Library, Images",
+        "Go to Workshop, Cover maker",
+        "Go to Auto-pilot",
+        "Watch the top of each page as it appears, or record it at 60 frames a second"
+      ],
+      "expect": "The heading is only ever seen in the top bar; it never shows first inside the page and then jumps.",
+      "clean_up": "",
+      "covers": [
+        "Top bar"
+      ]
+    },
+    {
+      "id": "help-button-works-on-busy-page",
+      "name": "The top bar's ? answers on the first press",
+      "description": "On busy pages the bar was drawn again between pressing and letting go, so the click was lost; any scroll inside the page also closed the box.\n\nFrom history.md 2026-12-18.",
+      "folders": [
+        "Whole website",
+        "Bugs you reported"
+      ],
+      "start": "Library, Images, with at least 20 pictures",
+      "steps": [
+        "Press the ? beside the page's name in the top bar",
+        "Scroll a list inside the help box",
+        "Press Esc"
+      ],
+      "expect": "The box opens at the first press, stays open while it is scrolled, and Esc closes it.",
+      "clean_up": "",
+      "covers": [
+        "Help"
+      ]
+    },
+    {
+      "id": "hide-all-help-buttons",
+      "name": "Hiding every ? button leaves the pages whole",
+      "description": "The ? buttons can be hidden with one switch, and nothing may break when they are.\n\nFrom creating-a-website/ui-rules.md.",
+      "folders": [
+        "Whole website"
+      ],
+      "start": "Home",
+      "steps": [
+        "Press the keys for hiding help (Settings, Shortcuts, Everywhere shows them)",
+        "Open a project, the Library's Images and a Workshop desk",
+        "Press the same keys again"
+      ],
+      "expect": "No ? is seen on any page, nothing overlaps or leaves a hole, and the last press brings them all back.",
+      "clean_up": "",
+      "covers": [
+        "Help"
+      ]
+    },
+    {
+      "id": "error-box-lets-clicks-through",
+      "name": "After an error fades, the page can be pressed again",
+      "description": "The faded error box stayed as an invisible layer over the top of the page: top tabs and the cross on other alerts were dead until a reload.\n\nFrom history.md and status.md 2026-12-12.",
+      "folders": [
+        "Whole website",
+        "Before a push"
+      ],
+      "start": "Any project's page",
+      "steps": [
+        "Cause an error: in the console run showError('TEST error'), or save a form the studio refuses",
+        "Wait until the red box has faded",
+        "Press a tab at the top of the page",
+        "Cause a second error and press its cross"
+      ],
+      "expect": "The tab opens at the first press, and the cross closes the second error.",
+      "clean_up": "",
+      "covers": [
+        "Error box"
+      ]
+    },
+    {
+      "id": "error-says-why-and-copies",
+      "name": "An error says why and can be copied",
+      "description": "The owner asked for a copy button on every error, ready to paste to an agent; errors used to vanish without a reason staying anywhere.\n\nFrom history.md 2026-12-02.",
+      "folders": [
+        "Whole website"
+      ],
+      "start": "A new project window",
+      "steps": [
+        "Try to save something the studio refuses, for example a project voice list with an empty name",
+        "Read the red box",
+        "Press Copy in it and paste into a text field"
+      ],
+      "expect": "The box gives the reason in plain words; the pasted text has the message, the request, the page and the time.",
+      "clean_up": "",
+      "covers": [
+        "Error box"
+      ]
+    },
+    {
+      "id": "popup-opened-twice",
+      "name": "A window opened twice does each thing once",
+      "description": "Windows shared one body and left their listeners behind, so the second opening ran every press twice: record and play turned themselves off again. The owner: 'still very broken'.\n\nFrom history.md 2026-12-02.",
+      "folders": [
+        "Whole website",
+        "Before a push",
+        "Bugs you reported"
+      ],
+      "start": "Workshop, Voice studio",
+      "steps": [
+        "Open the Voice studio desk, close it, and open it again",
+        "Press Play on a take once",
+        "Open the Build queue from the left menu twice and press its close button once"
+      ],
+      "expect": "Each press acts once: the take plays until it is stopped, and one press closes the window.",
+      "clean_up": "",
+      "covers": [
+        "Windows",
+        "Voice studio"
+      ]
+    },
+    {
+      "id": "site-settings-over-open-window",
+      "name": "Site Settings opens above an open Workshop window",
+      "description": "Site Settings took the place of the open Workshop window and the work in it was lost. The owner: 'it doesnt open as a pop up rather replaces the workshop screen'.\n\nFrom history.md 2026-12-27.",
+      "folders": [
+        "Whole website",
+        "Workshop",
+        "Before a push",
+        "Bugs you reported"
+      ],
+      "start": "Workshop, Cover maker, Cover desk",
+      "steps": [
+        "Type a title in the Cover desk",
+        "Press Settings at the bottom of the left menu and open Site Settings",
+        "Close Site Settings with Esc",
+        "Do the same with Recently deleted"
+      ],
+      "expect": "Each window opens above the desk and closes alone; the desk is still there with the title you typed.",
+      "clean_up": "",
+      "covers": [
+        "Site Settings",
+        "Recently deleted",
+        "Cover maker"
+      ]
+    },
+    {
+      "id": "cancel-file-chooser",
+      "name": "Cancel in a file chooser keeps the window",
+      "description": "The browser's 'cancel' from the file chooser was read as Esc, so the window closed and the Workshop went back to Overview.\n\nFrom history.md 2026-12-27.",
+      "folders": [
+        "Whole website",
+        "Workshop",
+        "Bugs you reported"
+      ],
+      "start": "Workshop, SVG art, Drawing desk or any window with an upload button",
+      "steps": [
+        "Press an upload button so that the file chooser opens",
+        "Close the chooser with Cancel",
+        "Repeat in Blocky art, Characters, at the skin upload"
+      ],
+      "expect": "The window you were in is still open and unchanged each time.",
+      "clean_up": "",
+      "covers": [
+        "File choosers"
+      ]
+    },
+    {
+      "id": "site-settings-steady",
+      "name": "Site Settings keeps its size and place",
+      "description": "The window jumped in height from one category to the next.\n\nFrom status.md 2026-12-20.",
+      "folders": [
+        "Whole website",
+        "Bugs you reported"
+      ],
+      "start": "Site Settings",
+      "steps": [
+        "Press each category in the left column in turn",
+        "Open and close Developer tools and Shortcuts",
+        "Type 'saving' in its search box"
+      ],
+      "expect": "The window stays the same size, the column doesn't move, and the search shows Saving.",
+      "clean_up": "",
+      "covers": [
+        "Site Settings"
+      ]
+    },
+    {
+      "id": "site-settings-sliders",
+      "name": "On/off settings are sliders that work and stay",
+      "description": "The owner: 'replace them with good looking slider type ones'. Each is one switch, with the mouse, the keyboard and a press on its name.\n\nFrom history.md 2026-12-27.",
+      "folders": [
+        "Whole website"
+      ],
+      "start": "Site Settings, Appearance, on a private copy",
+      "steps": [
+        "Press the slider of Hover labels, then press Space",
+        "Open Page menus, Filters: press the slider of Tags, then press the word Tags",
+        "Open Developer tools, Feature flags and look at the sliders of an add-on with features inside it",
+        "Turn the slider of Tags off, refresh the page and open Page menus again"
+      ],
+      "expect": "Every press moves the slider once and never folds or closes anything; Tags is still off after the refresh. No pair of On and Off, or Show and Hide, buttons is left on any page of Site Settings.",
+      "clean_up": "Turn Tags on again.",
+      "covers": [
+        "Site Settings",
+        "Page menus",
+        "Feature flags"
+      ]
+    },
+    {
+      "id": "tick-box-and-slider-looks",
+      "name": "Tick boxes and sliders have three looks to pick from",
+      "description": "The owner: 'show me designs so i can pick what we prefer - one being the current design + 2 more'.\n\nFrom history.md 2026-12-27.",
+      "folders": [
+        "Whole website"
+      ],
+      "start": "Site Settings, Appearance, on a private copy",
+      "steps": [
+        "Under Tick boxes press each of the three pictures in turn",
+        "Do the same under On/off sliders and watch the slider of Hover labels",
+        "Leave Soft square and With a mark on, refresh the page and open a page with Filters",
+        "Open Filters, then Contents beside it, in dark and in light"
+      ],
+      "expect": "Each press changes every tick box or slider at once and marks the picture. After the refresh the two looks are still there. Nothing is cut off or covers its words.",
+      "clean_up": "Choose Plain and Filled again.",
+      "covers": [
+        "Site Settings",
+        "Filters"
+      ]
+    },
+    {
+      "id": "on-off-is-a-slider",
+      "name": "Whatever is on or off is a slider, lists keep tick boxes",
+      "description": "The owner: 'whereever we have checkboxes and it makes sense to have above sliding buttons, make the change there'.\n\nFrom history.md 2026-12-27.",
+      "folders": [
+        "Whole website"
+      ],
+      "start": "Library, Images",
+      "steps": [
+        "Open Filters and find Show hidden and Hide faulty",
+        "Open a picture's Edit and find Hide it",
+        "Open Voice studio and find Count in",
+        "Open Recently deleted and select an item"
+      ],
+      "expect": "The first three are sliders that move once at each press, with the mouse and with Space, and do what they say. Recently deleted has tick boxes.",
+      "clean_up": "",
+      "covers": [
+        "Library",
+        "Voice studio",
+        "Recently deleted"
+      ]
+    },
+    {
+      "id": "dev-test-studio-only-in-settings",
+      "name": "Dev test studio is reached only from Site Settings",
+      "description": "The owner's design of 2026-12-27: one way in, its own page, menus unchanged.\n\nFrom status.md 2026-12-27.",
+      "folders": [
+        "Whole website"
+      ],
+      "start": "Home",
+      "steps": [
+        "Look for Dev test studio in the left menu, on the Workshop page and in the command palette",
+        "Open Site Settings, Developer tools, Dev test studio and press Open",
+        "Refresh the page, then press Back"
+      ],
+      "expect": "It is in none of the three; Open closes Site Settings and shows the test cases; the refresh stays there and Back leaves.",
+      "clean_up": "",
+      "covers": [
+        "Dev test studio"
+      ]
+    },
+    {
+      "id": "dev-test-studio-case-page",
+      "name": "A test case's page: title bar, path and arrows",
+      "description": "The owner: the title bar 'should only show that dev test studio, and the name should be written on the page'.\n\nFrom history.md 2026-12-27.",
+      "folders": [
+        "Whole website"
+      ],
+      "start": "Dev test studio, on a private copy, with a folder of several cases open",
+      "steps": [
+        "Open the second case of the folder",
+        "Press the arrow to the next case, then the arrow back",
+        "Press the folder's name above the title",
+        "Open the case again in a window as narrow as a phone"
+      ],
+      "expect": "The title bar says Dev test studio throughout and the case's name is on the page. The arrows stay in the folder and count along. On the narrow window everything is one column and nothing is cut off.",
+      "clean_up": "",
+      "covers": [
+        "Dev test studio"
+      ]
+    },
+    {
+      "id": "dev-test-studio-one-create",
+      "name": "Create also takes a problem you saw",
+      "description": "The owner: 'report a problem and create new test case. I think they are the same'.\n\nFrom history.md 2026-12-27.",
+      "folders": [
+        "Whole website"
+      ],
+      "start": "Dev test studio, on a private copy",
+      "steps": [
+        "Press Create, turn on 'I saw this go wrong' and look at Folders",
+        "Fill in what went wrong, one step, what you should see and the name TEST problem",
+        "Press Create test case",
+        "Press Create again and close it with the slider off"
+      ],
+      "expect": "There is one Create and no Report a problem. The slider adds the question and the folder Bugs you reported. The new case opens as Failed, with your words as the reason.",
+      "clean_up": "Delete TEST problem, also from Recently deleted.",
+      "covers": [
+        "Dev test studio"
+      ]
+    },
+    {
+      "id": "filters-remove-all",
+      "name": "Remove all filters works at the first press",
+      "description": "Reported fixed once and still broken: the list folded on the press, which moved the button away from under the pointer.\n\nFrom history.md 2026-12-21.",
+      "folders": [
+        "Whole website",
+        "Catalog and Library",
+        "Bugs you reported"
+      ],
+      "start": "Library, Images",
+      "steps": [
+        "Open Filters and tick two tags",
+        "Open the Created row in it and pick Last 7 days",
+        "With that row still open press Remove all filters"
+      ],
+      "expect": "All filters go at the first press, every picture is back, and the badge on Filters is gone.",
+      "clean_up": "",
+      "covers": [
+        "Filters"
+      ]
+    },
+    {
+      "id": "filters-close-with-page",
+      "name": "The Filters box doesn't follow you to the next page",
+      "description": "The Filters box opened again by itself on the next page, and a ? that was pointed at covered the Filters button.\n\nFrom status.md 2026-12-20.",
+      "folders": [
+        "Whole website"
+      ],
+      "start": "Library, Images",
+      "steps": [
+        "Open Filters",
+        "Go to Library, Audios from the left menu",
+        "Point at a ? near Filters, then press Filters"
+      ],
+      "expect": "On Audios the box is closed until you press Filters, and the press works while the help was showing.",
+      "clean_up": "",
+      "covers": [
+        "Filters",
+        "Help"
+      ]
+    },
+    {
+      "id": "filter-counts-agree",
+      "name": "The Status counts follow the other filters",
+      "description": "The numbers beside Status ignored the Project and Created filters.\n\nFrom status.md 2026-12-20.",
+      "folders": [
+        "Whole website",
+        "Videos"
+      ],
+      "start": "Videos, All videos, with videos in at least two projects",
+      "steps": [
+        "Open Filters and pick one project",
+        "Open the Status row and read its numbers",
+        "Close Filters and count the cards"
+      ],
+      "expect": "The numbers are those of that project only: All is the number of cards you count.",
+      "clean_up": "",
+      "covers": [
+        "Filters",
+        "All videos"
+      ]
+    },
+    {
+      "id": "search-keeps-cursor",
+      "name": "A search box keeps the cursor while you type",
+      "description": "Search boxes lost the cursor when the list below was drawn again; three boxes had code of their own.\n\nFrom history.md 2026-12-17.",
+      "folders": [
+        "Whole website",
+        "Catalog and Library"
+      ],
+      "start": "Library, Images",
+      "steps": [
+        "Type 'sun set' slowly in the search box, one letter each half second",
+        "Move the cursor to the middle and type one more letter",
+        "Press Enter, which starts the search, and type one more letter",
+        "Repeat in Templates and in Projects"
+      ],
+      "expect": "Every letter lands where the cursor was, and the box never loses focus, also after the search.",
+      "clean_up": "",
+      "covers": [
+        "Search"
+      ]
+    },
+    {
+      "id": "hidden-things-stay-hidden",
+      "name": "Searching a list really hides what doesn't match",
+      "description": "A card's own display style beat the hidden mark, so searches in Movements and in the tag filter seemed to do nothing. One rule in the core fixed them all.\n\nFrom history.md 2026-12-01, 2026-12-03.",
+      "folders": [
+        "Whole website",
+        "Catalog and Library"
+      ],
+      "start": "Catalog, Movements",
+      "steps": [
+        "Type part of one movement's name in the search box and press Enter",
+        "Open Filters and type part of a tag in its tag search"
+      ],
+      "expect": "Only the movements and tags that match can be seen.",
+      "clean_up": "",
+      "covers": [
+        "Search",
+        "Movements"
+      ]
+    },
+    {
+      "id": "move-earlier-later",
+      "name": "Move earlier and later act at once and stay",
+      "description": "The order came back wrong after moving a clip, and the page flashed 'Loading…': an old copy of the video won.\n\nFrom history.md 2026-12-18.",
+      "folders": [
+        "Videos/Clips editor",
+        "Bugs you reported"
+      ],
+      "start": "A project with a video that has at least two scenes; the video's Clips editor is open",
+      "steps": [
+        "Pick the first clip and press Move later",
+        "Straight away press Move later again if there is a third clip",
+        "Reload the page"
+      ],
+      "expect": "The clip moves at once with no 'Loading…', and the order is the same after the reload.",
+      "clean_up": "Put the clips back in their order.",
+      "covers": [
+        "Clips editor"
+      ]
+    },
+    {
+      "id": "back-button-in-workshop",
+      "name": "Back goes to the tab that was open before",
+      "description": "Back went from a tool's tab to its Overview, not to the tab before it.\n\nFrom history.md 2026-12-26.",
+      "folders": [
+        "Workshop",
+        "Whole website"
+      ],
+      "start": "Workshop, Basic art",
+      "steps": [
+        "Press Worlds, then Props",
+        "Press the browser's Back",
+        "Press Back again"
+      ],
+      "expect": "The first Back shows Worlds, the second the page before it.",
+      "clean_up": "",
+      "covers": [
+        "Workshop"
+      ]
+    },
+    {
+      "id": "undo-one-step-each",
+      "name": "Undo takes back one change at a time and never jams",
+      "description": "Some actions left an undo step that couldn't be undone, and everything before it was out of reach.\n\nFrom code-review-2026-12-02.md 5, code-review-2026-12-08.md 38.",
+      "folders": [
+        "Whole website",
+        "Before a push"
+      ],
+      "start": "Prompts, Instructions",
+      "steps": [
+        "Add an instruction called TEST undo",
+        "Duplicate it",
+        "Go to Home and press Command Z three times, a second apart",
+        "Press Command Shift Z twice"
+      ],
+      "expect": "From another page the first press opens the page where the change was; the next two take back the copy and then the instruction, one each. The redo brings both back.",
+      "clean_up": "Delete the TEST undo instructions.",
+      "covers": [
+        "Undo",
+        "Instructions"
+      ]
+    },
+    {
+      "id": "enter-in-window-field",
+      "name": "Enter in a window's box never presses Cancel",
+      "description": "In 'Save as a template', Enter after typing the name closed the window without saving and without a word.\n\nFrom code-review-2026-12-08.md 42.",
+      "folders": [
+        "Whole website"
+      ],
+      "start": "A project with a video that has at least two scenes; the video's Clips editor is open",
+      "steps": [
+        "Open the ⋯ or More menu of a scene and choose Save as a template",
+        "Type TEST enter as its name and press Enter"
+      ],
+      "expect": "The template is saved, or the window stays open; it is never closed with nothing saved.",
+      "clean_up": "Delete the template TEST enter.",
+      "covers": [
+        "Windows"
+      ]
+    },
+    {
+      "id": "page-while-studio-stopped",
+      "name": "The page stays calm while the studio is stopped",
+      "description": "With a video open, a stopped studio made the page ask and draw in an endless loop.\n\nFrom code-review-2026-12-08.md 37.",
+      "folders": [
+        "Whole website"
+      ],
+      "start": "A video's Clips editor on a private copy whose studio you started yourself",
+      "steps": [
+        "Stop that studio",
+        "Open another video from the list",
+        "Wait 10 seconds and count the requests in the browser's network list",
+        "Start the studio again and press Retry"
+      ],
+      "expect": "The page says it couldn't load the video, with Retry; there are fewer than 10 requests in the 10 seconds, and Retry opens it.",
+      "clean_up": "",
+      "covers": [
+        "Loading"
+      ]
+    },
+    {
+      "id": "build-queue-window",
+      "name": "The Build queue window is readable with long titles",
+      "description": "A title was squeezed into a narrow column beside the status. The owner: the window 'is bad and breaking'.\n\nFrom status.md 2026-12-27.",
+      "folders": [
+        "Whole website",
+        "Videos/Compile and build",
+        "Bugs you reported"
+      ],
+      "start": "A video with a title of at least 60 letters, whose scene is being built",
+      "steps": [
+        "Press the Building line in the left menu",
+        "Read the title, the status and the bar",
+        "Press Cancel and watch the row"
+      ],
+      "expect": "The title runs across the row on one or two lines, never one word a line; the button says Cancelling… until the row goes.",
+      "clean_up": "",
+      "covers": [
+        "Build queue"
+      ]
+    },
+    {
+      "id": "left-menu-building-line",
+      "name": "The left menu's building line isn't cut off",
+      "description": "'Building 1 · 2 waiting' was cut at both ends.\n\nFrom status.md 2026-12-27.",
+      "folders": [
+        "Whole website"
+      ],
+      "start": "Three scenes sent to be built one after another",
+      "steps": [
+        "Look at the left menu while one is built and two wait"
+      ],
+      "expect": "Building and waiting each have a line of their own, whole.",
+      "clean_up": "",
+      "covers": [
+        "Left menu"
+      ]
+    },
+    {
+      "id": "text-box-styles",
+      "name": "Every text box style is usable in light and dark",
+      "description": "The boxes crowded the screen, so there are four styles; a search box and lists of several choices are never changed by them.\n\nFrom history.md 2026-12-24.",
+      "folders": [
+        "Whole website"
+      ],
+      "start": "Site Settings, Appearance",
+      "steps": [
+        "Note the style that is on now",
+        "Pick each Text boxes style in turn",
+        "For each open a new project window in light and in dark"
+      ],
+      "expect": "In each style you can see where to type, and the field you are in is marked.",
+      "clean_up": "Put back the style that was on.",
+      "covers": [
+        "Appearance"
+      ]
+    }
+  ]
+}

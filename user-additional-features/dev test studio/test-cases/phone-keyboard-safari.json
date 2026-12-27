@@ -1,0 +1,179 @@
+{
+  "cases": [
+    {
+      "id": "phone-width-pages",
+      "name": "Pages fit a phone's width",
+      "description": "The top bar was 491 pixels wide on a 375 pixel phone; later the blocky desks, the cover sliders and the clips editor were too wide as well.\n\nFrom history.md 2026-12-17, 2026-12-25; status.md 2026-12-27.",
+      "folders": [
+        "Phone, keyboard and Safari",
+        "Before a push"
+      ],
+      "start": "A window 375 pixels wide",
+      "steps": [
+        "Open Home, a project, a video's Clips editor, Library's Images and Auto-pilot",
+        "Open the Cover desk, Voice studio, Blocky art's Worlds and Props",
+        "On each compare the page's scroll width with the window's width"
+      ],
+      "expect": "No page can be scrolled sideways, and no button is cut off.",
+      "clean_up": "",
+      "covers": [
+        "Layout"
+      ]
+    },
+    {
+      "id": "world-maker-phone",
+      "name": "The World maker's picture doesn't cover its settings on a phone",
+      "description": "The picture stayed pinned over the settings at phone width.\n\nFrom status.md 2026-12-26.",
+      "folders": [
+        "Phone, keyboard and Safari",
+        "Workshop/3D art"
+      ],
+      "start": "Workshop, Basic art, Worlds in a window 375 pixels wide",
+      "steps": [
+        "Scroll down through the settings",
+        "Move one slider"
+      ],
+      "expect": "The picture scrolls away with the page and the slider can be used.",
+      "clean_up": "",
+      "covers": [
+        "World maker"
+      ]
+    },
+    {
+      "id": "workflow-board-narrow",
+      "name": "Workflow steps can be picked in a narrow window",
+      "description": "The left menu's phone style also caught the step's settings and pinned them over the board. The owner: 'I'm unable to select and do anything basically on the nodes'.\n\nFrom history.md 2026-12-26.",
+      "folders": [
+        "Phone, keyboard and Safari",
+        "Auto-pilot",
+        "Bugs you reported"
+      ],
+      "start": "Auto-pilot, Agent Workflows, your own copy of a workflow, in a window 740 pixels wide",
+      "steps": [
+        "Press a step on the board",
+        "Drag it a little",
+        "Press another step"
+      ],
+      "expect": "Each press picks the step and shows its settings under the board, not over it, and the drag moves it.",
+      "clean_up": "Delete the copy.",
+      "covers": [
+        "Workflows"
+      ]
+    },
+    {
+      "id": "keyboard-reaches-menus",
+      "name": "The left menu and windows work with the keyboard",
+      "description": "With Tab no page could be opened from the menu, and the drawing desk caught Shift and Tab.\n\nFrom code-review-2026-12-02.md 25, code-review-2026-12-08.md 43.",
+      "folders": [
+        "Phone, keyboard and Safari"
+      ],
+      "start": "Home",
+      "steps": [
+        "Press Tab until a left menu entry is marked, and press Enter",
+        "Open the Drawing desk and leave it with Tab and with Shift and Tab",
+        "Look at the mark around each thing you land on"
+      ],
+      "expect": "The page opens, the desk can be left both ways, and there is always a visible mark around what you are on.",
+      "clean_up": "",
+      "covers": [
+        "Accessibility"
+      ]
+    },
+    {
+      "id": "icon-buttons-have-names",
+      "name": "Buttons with only a sign have a name",
+      "description": "A screen reader read the desk's buttons as signs, and the editor's sliders without a name.\n\nFrom code-review-2026-12-02.md 25.",
+      "folders": [
+        "Phone, keyboard and Safari"
+      ],
+      "start": "Workshop, Drawing desk, then a video's Clips editor",
+      "steps": [
+        "List every button that can be seen and has no letters in it",
+        "Read each one's aria-label",
+        "Do the same for the sliders"
+      ],
+      "expect": "Every one has a name in words that says what it does.",
+      "clean_up": "",
+      "covers": [
+        "Accessibility"
+      ]
+    },
+    {
+      "id": "safari-film-menus",
+      "name": "The film editor's menus aren't stretched in Safari",
+      "description": "In Safari the menus were as tall as the window.\n\nFrom history.md 2026-12-24.",
+      "folders": [
+        "Phone, keyboard and Safari",
+        "Videos/Film editor"
+      ],
+      "start": "The film editor in Safari, with one piece on a track",
+      "steps": [
+        "Right-click the piece",
+        "Open a track's ⋯ menu",
+        "Press ＋ Add"
+      ],
+      "expect": "Each menu is only as tall as what is in it.",
+      "clean_up": "",
+      "covers": [
+        "Film editor"
+      ]
+    },
+    {
+      "id": "safari-hindi-with-latin",
+      "name": "Hindi and Latin letters in one line are whole in Safari",
+      "description": "Safari centres a line that mixes scripts wrongly, so it was cut off in 3D words and on 3D things.\n\nFrom status.md 2026-12-26.",
+      "folders": [
+        "Phone, keyboard and Safari",
+        "Workshop/3D art"
+      ],
+      "start": "Workshop, Basic art, 3D words in Safari",
+      "steps": [
+        "Type 'नमस्ते Hello 24'",
+        "Look at both ends of the line in the preview",
+        "Try each of the fonts"
+      ],
+      "expect": "Every letter is whole in each font, with a little room at both ends.",
+      "clean_up": "",
+      "covers": [
+        "3D words"
+      ]
+    },
+    {
+      "id": "google-tab-in-safari",
+      "name": "A sign-in page opens in Safari",
+      "description": "The tab was opened after an answer from the studio, so Safari blocked it while the message still said to finish in the new tab.\n\nFrom code-review-2026-12-02.md 29.",
+      "folders": [
+        "Phone, keyboard and Safari"
+      ],
+      "start": "Connections in Safari, on the page of a site that isn't signed in",
+      "steps": [
+        "Press the button that opens the site or its sign-in page",
+        "Look at the tabs, and close the new one without signing in"
+      ],
+      "expect": "A new tab opens at the press. Never sign in during a test.",
+      "clean_up": "",
+      "covers": [
+        "Connections"
+      ]
+    },
+    {
+      "id": "less-motion-previews",
+      "name": "Previews still move when the computer asks for less motion",
+      "description": "The studio's rule for less motion also stopped the movements inside scenes, so every preview looked still.\n\nFrom history.md 2026-12-24.",
+      "folders": [
+        "Phone, keyboard and Safari",
+        "Videos/Templates"
+      ],
+      "start": "The browser asked for less motion (prefers-reduced-motion), a template with a moving character",
+      "steps": [
+        "Open the template's preview and press play",
+        "Compare two pictures one second apart"
+      ],
+      "expect": "The character has moved between the two pictures, while the studio's own windows open without sliding.",
+      "clean_up": "",
+      "covers": [
+        "Previews"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,699 @@
+{
+  "cases": [
+    {
+      "id": "workshop-tabs-same",
+      "name": "A tool's tabs are the same on each of its pages",
+      "description": "Tabs differed from page to page and half of them vanished: a page that loads late drew itself over the page the owner had moved to.\n\nFrom history.md 2026-12-25.",
+      "folders": [
+        "Workshop",
+        "Before a push",
+        "Bugs you reported"
+      ],
+      "start": "Workshop",
+      "steps": [
+        "Open ten tools one after another, less than a quarter of a second apart",
+        "On the last one read the tabs",
+        "Reload that page and read them again"
+      ],
+      "expect": "The tabs are the same both times and belong to the tool that is open.",
+      "clean_up": "",
+      "covers": [
+        "Workshop"
+      ]
+    },
+    {
+      "id": "workshop-row-inside-page",
+      "name": "A tool's row of tabs stays inside the page",
+      "description": "On pages with folders the row ran past the right edge of a wide window.\n\nFrom status.md 2026-12-26.",
+      "folders": [
+        "Workshop"
+      ],
+      "start": "A window 1900 pixels wide",
+      "steps": [
+        "Open Watermark maker",
+        "Open Ideas keeper",
+        "Look at the right end of the row of tabs"
+      ],
+      "expect": "The row ends inside the page on both.",
+      "clean_up": "",
+      "covers": [
+        "Watermark maker",
+        "Ideas keeper"
+      ]
+    },
+    {
+      "id": "desk-details-at-bottom",
+      "name": "Every desk ends with one Details section",
+      "description": "The owner's rule: name, tags and Save are in one card below the tools, never a tab and never at the top.\n\nFrom creating-a-website/ui-rules.md.",
+      "folders": [
+        "Workshop"
+      ],
+      "start": "Workshop",
+      "steps": [
+        "Open the Drawing desk, Cover desk, Watermark desk, Worlds, Props and Scene desk",
+        "Find Details on each"
+      ],
+      "expect": "Each has one Details card at its end with the name, the tags and the save button.",
+      "clean_up": "",
+      "covers": [
+        "Workshop"
+      ]
+    },
+    {
+      "id": "idea-picture-keeps-window",
+      "name": "Adding a picture to a new idea keeps the window",
+      "description": "The page was drawn over its own window and stopped halfway.\n\nFrom history.md 2026-12-26.",
+      "folders": [
+        "Workshop"
+      ],
+      "start": "Workshop, Ideas keeper, Idea board",
+      "steps": [
+        "Start a new idea called TEST idea",
+        "Add a picture to it",
+        "Save it"
+      ],
+      "expect": "The window stays with the words you typed, the picture is seen in it, and the idea is saved with it.",
+      "clean_up": "Delete TEST idea.",
+      "covers": [
+        "Ideas keeper"
+      ]
+    },
+    {
+      "id": "template-editor-in-workshop",
+      "name": "The Template editor in the Workshop opens a template",
+      "description": "It has a page of its own since 2026-12-21, with a list and a desk.\n\nFrom status.md 2026-12-21.",
+      "folders": [
+        "Workshop"
+      ],
+      "start": "Workshop, Template editor",
+      "steps": [
+        "Press New template, or open one from the list",
+        "Go through its parts in the left column",
+        "Press Back"
+      ],
+      "expect": "Each part opens with its own settings, and Back returns to where you came from.",
+      "clean_up": "Delete the template if you made one.",
+      "covers": [
+        "Template editor"
+      ]
+    },
+    {
+      "id": "desk-save-reopen",
+      "name": "A drawing saved on the desk opens again the same",
+      "description": "A name with a special space made a file that no page could open, and a picture came back black because its colours were rewritten.\n\nFrom code-review-2026-12-02.md 28, history.md 2026-11-30.",
+      "folders": [
+        "Workshop/Drawing desk",
+        "Before a push"
+      ],
+      "start": "Workshop, SVG art, Drawing desk, Object",
+      "steps": [
+        "Draw a red circle and a blue box",
+        "Name it TEST desk and save it to the library",
+        "Open it again with Open on its card"
+      ],
+      "expect": "Both shapes are there in their colours and places, and the card shows the same picture.",
+      "clean_up": "Delete TEST desk.",
+      "covers": [
+        "Drawing desk"
+      ]
+    },
+    {
+      "id": "desk-parts-measured",
+      "name": "A character drawn on the desk has its parts",
+      "description": "Layers were measured while the desk was hidden behind another tab, so drawings had no parts.\n\nFrom history.md 2026-11-30.",
+      "folders": [
+        "Workshop/Drawing desk"
+      ],
+      "start": "Workshop, SVG art, Drawing desk, Character",
+      "steps": [
+        "Add a movable part and draw an arm on it",
+        "Go to Movements and back",
+        "Save it as TEST parts and open its Movements"
+      ],
+      "expect": "The arm is listed as a part and can be moved.",
+      "clean_up": "Delete TEST parts.",
+      "covers": [
+        "Drawing desk"
+      ]
+    },
+    {
+      "id": "desk-narrow-window",
+      "name": "The drawing desk is one column in a narrow window",
+      "description": "The rule for narrow windows stood before the rule it changes, so it never worked.\n\nFrom history.md 2026-12-26.",
+      "folders": [
+        "Workshop/Drawing desk",
+        "Phone, keyboard and Safari"
+      ],
+      "start": "The Drawing desk in a window 700 pixels wide",
+      "steps": [
+        "Look at the sheet and the tools",
+        "Draw a line"
+      ],
+      "expect": "The tools are under the sheet, nothing is squeezed, and the line is drawn where you pointed.",
+      "clean_up": "",
+      "covers": [
+        "Drawing desk"
+      ]
+    },
+    {
+      "id": "black-drawing-refused",
+      "name": "A drawing with no real colours is refused",
+      "description": "An agent's character was saved as one black shape, its colours in a place no browser reads, and was used in videos.\n\nFrom code-review-2026-12-24.md 3.",
+      "folders": [
+        "Workshop/Drawing desk",
+        "Auto-pilot"
+      ],
+      "start": "Workshop, SVG art, SVG code",
+      "steps": [
+        "Paste an SVG whose shapes write their colour as cls-4=\"#aa3300\" and not as fill",
+        "Try to save it as TEST black"
+      ],
+      "expect": "It is refused or marked with a warning that says the colours can't be read.",
+      "clean_up": "Delete TEST black if it was saved.",
+      "covers": [
+        "SVG code"
+      ]
+    },
+    {
+      "id": "movement-note-focus",
+      "name": "Typing a movement's note isn't cut off",
+      "description": "The box was drawn again after a third of a second and the next letters went nowhere.\n\nFrom code-review-2026-12-08.md 5.",
+      "folders": [
+        "Workshop/Drawing desk"
+      ],
+      "start": "A drawn character, Edit, Movements, one movement picked",
+      "steps": [
+        "Type half a word in Note, wait two seconds and finish it",
+        "Hold the arrow key on the Speed slider"
+      ],
+      "expect": "The whole word is there, and the slider keeps the focus.",
+      "clean_up": "",
+      "covers": [
+        "Movements"
+      ]
+    },
+    {
+      "id": "add-step-adds-one",
+      "name": "＋ A step adds one step",
+      "description": "The new-movement form added its listeners again at each drawing, so one press added two or three steps.\n\nFrom code-review-2026-12-08.md 41.",
+      "folders": [
+        "Workshop/Drawing desk"
+      ],
+      "start": "Movements, New movement",
+      "steps": [
+        "Change the kind of the first step twice",
+        "Press ＋ A step once"
+      ],
+      "expect": "There is exactly one step more.",
+      "clean_up": "Close it without saving.",
+      "covers": [
+        "Movements"
+      ]
+    },
+    {
+      "id": "prop-card-has-edit",
+      "name": "Every 3D card has Edit and opens its own maker",
+      "description": "The owner: 'we dont have any edit options with 3d prop cards, why?' Nothing kept how a prop was made.\n\nFrom history.md 2026-12-27.",
+      "folders": [
+        "Workshop/3D art",
+        "Bugs you reported"
+      ],
+      "start": "Library, Images, with a blocky prop, a prop from Basic art and a blocky character",
+      "steps": [
+        "Press Edit on each and find the button that opens its maker",
+        "Change one colour and save"
+      ],
+      "expect": "Each opens the maker it was made in, with its own settings, and the card shows the new colour.",
+      "clean_up": "Put the colours back.",
+      "covers": [
+        "3D props",
+        "Library"
+      ]
+    },
+    {
+      "id": "variant-has-edit",
+      "name": "Every variant has Edit",
+      "description": "The owner: 'all variants should have a edit option leading to respective workshops'.\n\nFrom history.md 2026-12-27.",
+      "folders": [
+        "Workshop/3D art",
+        "Catalog and Library",
+        "Bugs you reported"
+      ],
+      "start": "A picture with a drawn, a 3D and a photo variant",
+      "steps": [
+        "Press Edit on the card, then Variants",
+        "Press Edit on each variant"
+      ],
+      "expect": "The drawing opens the Drawing desk, the 3D thing its maker, the photo the crop and resize window.",
+      "clean_up": "",
+      "covers": [
+        "Variants"
+      ]
+    },
+    {
+      "id": "snow-and-fog-colours",
+      "name": "Snow and fog don't turn the sky pink",
+      "description": "Snow and fog gave colours past white, which showed as pink.\n\nFrom history.md 2026-12-26.",
+      "folders": [
+        "Workshop/3D art"
+      ],
+      "start": "Workshop, Basic art, Worlds",
+      "steps": [
+        "Choose a snowy land",
+        "Turn the fog up to the most",
+        "Look at the sky at noon and at dusk"
+      ],
+      "expect": "The sky is white, grey or its own colour, never pink at noon.",
+      "clean_up": "",
+      "covers": [
+        "World maker"
+      ]
+    },
+    {
+      "id": "world-walk-speed",
+      "name": "Walking around a world has a speed",
+      "description": "The owner: 'allow increasing/decreasing movement speed aswell'. It goes from a quarter to six times.\n\nFrom history.md 2026-12-26.",
+      "folders": [
+        "Workshop/3D art",
+        "Bugs you reported"
+      ],
+      "start": "Workshop, Basic art, Walk around, a land picked",
+      "steps": [
+        "Walk forward for three seconds at the usual speed",
+        "Press ] three times and walk again",
+        "Press [ until it is slower than at first and walk again"
+      ],
+      "expect": "The second walk goes clearly farther than the first and the third less far; the slider follows the keys.",
+      "clean_up": "",
+      "covers": [
+        "Walk around"
+      ]
+    },
+    {
+      "id": "blocky-pines-snow",
+      "name": "Snowy pines have white tops, not brown bands",
+      "description": "Their snow used a block whose sides are soil.\n\nFrom history.md 2026-12-25.",
+      "folders": [
+        "Workshop/3D art"
+      ],
+      "start": "Workshop, Blocky art, Worlds, Snow",
+      "steps": [
+        "Build a snowy land with trees",
+        "Look closely at a tree from the side"
+      ],
+      "expect": "There are thin white caps on the needles and no brown bands.",
+      "clean_up": "",
+      "covers": [
+        "Blocky world"
+      ]
+    },
+    {
+      "id": "blocky-prop-picture",
+      "name": "A blocky prop's picture shows its depth",
+      "description": "A crate's picture was a flat square and a boat a strip. The owner: the pages 'are not working very well'.\n\nFrom history.md 2026-12-25.",
+      "folders": [
+        "Workshop/3D art",
+        "Bugs you reported"
+      ],
+      "start": "Workshop, Blocky art, Props",
+      "steps": [
+        "Make a crate called TEST crate and save it",
+        "Look at its card in Overview"
+      ],
+      "expect": "Two sides and the top can be seen, and nothing is cut off.",
+      "clean_up": "Delete TEST crate.",
+      "covers": [
+        "Blocky props"
+      ]
+    },
+    {
+      "id": "skin-of-wrong-size",
+      "name": "A skin of the wrong size can be cropped",
+      "description": "It was refused with an error; the owner: 'allow cropping and resizing within the studio'.\n\nFrom history.md 2026-12-27.",
+      "folders": [
+        "Workshop/3D art",
+        "Bugs you reported"
+      ],
+      "start": "Workshop, Blocky art, Characters, Pixel style",
+      "steps": [
+        "Upload a photo of another size as the skin",
+        "Move and resize the frame in the window that opens",
+        "Use it"
+      ],
+      "expect": "The crop window opens with no error, and the character wears what was in the frame.",
+      "clean_up": "Close without saving.",
+      "covers": [
+        "Blocky characters",
+        "Crop and resize"
+      ]
+    },
+    {
+      "id": "3d-hands-and-feet",
+      "name": "Hands and feet of a 3D person can be moved",
+      "description": "The player misread the names of the hand and foot bones and turned the shoulder in place of the arm.\n\nFrom history.md 2026-12-03.",
+      "folders": [
+        "Workshop/3D art"
+      ],
+      "start": "Workshop, Basic art, Movements, a 3D person",
+      "steps": [
+        "Play Wave, then Walk",
+        "Look at the hands, the upper arms and the feet"
+      ],
+      "expect": "The hand waves, the arm bends from the shoulder joint, and the feet roll with each step.",
+      "clean_up": "",
+      "covers": [
+        "3D player"
+      ]
+    },
+    {
+      "id": "strike-same-2d-3d",
+      "name": "A quick strike is as quick on a 3D person",
+      "description": "Snap and overshoot were lost on 3D characters.\n\nFrom code-review-2026-12-08.md 34.",
+      "folders": [
+        "Workshop/3D art",
+        "Workshop/Drawing desk"
+      ],
+      "start": "One drawn and one 3D character in a scene with the same strike movement",
+      "steps": [
+        "Play both at a quarter of the speed",
+        "Compare the moment the arm arrives"
+      ],
+      "expect": "Both wind up, snap and go a little past at the same times.",
+      "clean_up": "",
+      "covers": [
+        "Movements"
+      ]
+    },
+    {
+      "id": "many-3d-previews",
+      "name": "Opening many 3D previews doesn't blank them",
+      "description": "Each preview kept its graphics for ever; after about sixteen the browser takes the first ones away.\n\nFrom code-review-2026-12-08.md 36.",
+      "folders": [
+        "Workshop/3D art"
+      ],
+      "start": "Library, Images, with 20 3D things",
+      "steps": [
+        "Open View angle and preview on 20 of them, one after another, closing each",
+        "Open the first one again"
+      ],
+      "expect": "Each shows its model, and the console has no warning about too many contexts.",
+      "clean_up": "",
+      "covers": [
+        "3D player"
+      ]
+    },
+    {
+      "id": "words-3d-preview",
+      "name": "3D words fill their preview",
+      "description": "The preview box had a poster's shape, so a wide word was tiny or cut. The owner: 'the preview box is faulty'.\n\nFrom history.md 2026-12-26.",
+      "folders": [
+        "Workshop/3D art",
+        "Bugs you reported"
+      ],
+      "start": "Workshop, Basic art, 3D words",
+      "steps": [
+        "Type a word of 12 letters",
+        "Type a word of 2 letters",
+        "Pick the Blocky font"
+      ],
+      "expect": "The word is whole and large in the box each time, and Blocky is in the list by that name.",
+      "clean_up": "",
+      "covers": [
+        "3D words"
+      ]
+    },
+    {
+      "id": "scene-desk-make-one",
+      "name": "A 3D scene can be made, saved and opened again",
+      "description": "The scene maker's everyday use, with undo, added 2026-12-26 and 27.\n\nFrom status.md 2026-12-27.",
+      "folders": [
+        "Workshop/3D scenes",
+        "Before a push"
+      ],
+      "start": "Workshop, 3D scenes, Scene desk",
+      "steps": [
+        "Pick the ready scene Town street",
+        "Add a person who walks and waves",
+        "Press Play, then Undo and Redo",
+        "Save it as TEST scene and open it with Edit"
+      ],
+      "expect": "The person walks and waves in Play, Undo takes the last change away and Redo brings it back, and Edit shows the same scene.",
+      "clean_up": "Delete TEST scene.",
+      "covers": [
+        "3D scenes"
+      ]
+    },
+    {
+      "id": "scenes-in-video-library",
+      "name": "3D scenes are in the Video library",
+      "description": "They were listed among the pictures, though they play; they moved to the videos, kept as before.\n\nFrom history.md 2026-12-27.",
+      "folders": [
+        "Workshop/3D scenes",
+        "Catalog and Library",
+        "Before a push"
+      ],
+      "start": "Library, Videos, with at least one 3D scene saved",
+      "steps": [
+        "Open the tab 3D scenes",
+        "Rest the pointer on a card",
+        "Press Edit, close the maker, then press Details",
+        "Open Library, Images and search for the scene's name",
+        "Open a video's scene, Backgrounds, This scene's, 3D scene"
+      ],
+      "expect": "The card shows its length and number of shots and plays while pointed at. Edit opens the 3D scene maker and Details its name and tags. Images doesn't list it, and Backgrounds still offers it.",
+      "clean_up": "Close without saving.",
+      "covers": [
+        "3D scenes",
+        "Library"
+      ]
+    },
+    {
+      "id": "scene-people-avoid-houses",
+      "name": "People walk round houses",
+      "description": "A person sent to a spot inside a house goes to the nearest open one.\n\nFrom history.md 2026-12-26.",
+      "folders": [
+        "Workshop/3D scenes"
+      ],
+      "start": "Scene desk, Little village",
+      "steps": [
+        "Send a person from one side of a house to the other",
+        "Send another to the middle of a house",
+        "Play and look from above"
+      ],
+      "expect": "The first goes round the house, the second stops outside it; nobody passes through a wall.",
+      "clean_up": "Close without saving.",
+      "covers": [
+        "3D scenes"
+      ]
+    },
+    {
+      "id": "scene-word-cues-after-cut",
+      "name": "Cues on words stay right when a 3D scene carries on",
+      "description": "In the second scene the cues were counted from zero and people moved early.\n\nFrom history.md 2026-12-26.",
+      "folders": [
+        "Workshop/3D scenes",
+        "Videos/Voices and captions"
+      ],
+      "start": "Two scenes with voices, the second's background 'Same as the scene before', with a step on one of its words",
+      "steps": [
+        "Play over the cut",
+        "Note when the word is said and when the step starts"
+      ],
+      "expect": "They come together, to a quarter of a second.",
+      "clean_up": "",
+      "covers": [
+        "3D scenes"
+      ]
+    },
+    {
+      "id": "scene-animal-smile",
+      "name": "An animal told to smile doesn't look sad",
+      "description": "Only the corners of a low mouth were raised, so it read as a frown.\n\nFrom history.md 2026-12-26.",
+      "folders": [
+        "Workshop/3D scenes"
+      ],
+      "start": "Scene desk with a dog or a fox close to the camera",
+      "steps": [
+        "Give it the feeling happy",
+        "Look at its mouth in a close shot"
+      ],
+      "expect": "The corners are higher than the middle.",
+      "clean_up": "Close without saving.",
+      "covers": [
+        "3D scenes"
+      ]
+    },
+    {
+      "id": "scene-cover-still",
+      "name": "A cover's still shows the chosen moment of a 3D scene",
+      "description": "It always showed the first picture.\n\nFrom status.md 2026-12-26.",
+      "folders": [
+        "Workshop/3D scenes",
+        "Workshop/Covers and watermarks"
+      ],
+      "start": "Cover desk of a video with a 3D scene",
+      "steps": [
+        "Choose a still from the scene and set it to 3 seconds",
+        "Compare with the scene at 3 seconds"
+      ],
+      "expect": "Both show the same moment.",
+      "clean_up": "",
+      "covers": [
+        "Cover maker"
+      ]
+    },
+    {
+      "id": "sfx-button-row",
+      "name": "The sound effect rows aren't cut off",
+      "description": "The owner's screenshot: five boxes in one row, cut to 'Whe…' and 'Cli…'.\n\nFrom history.md 2026-11-30.",
+      "folders": [
+        "Workshop/Sound",
+        "Videos/Templates",
+        "Bugs you reported"
+      ],
+      "start": "A template's Sound part, the window 1200 pixels wide",
+      "steps": [
+        "Add a sound effect",
+        "Read each box's label and value"
+      ],
+      "expect": "Every label and value can be read whole.",
+      "clean_up": "Remove the effect.",
+      "covers": [
+        "Sound"
+      ]
+    },
+    {
+      "id": "equaliser-play-and-undo",
+      "name": "The equaliser is heard and can be undone",
+      "description": "The curve had no undo.\n\nFrom history.md 2026-12-25.",
+      "folders": [
+        "Workshop/Sound"
+      ],
+      "start": "Workshop, Voice studio, Equaliser with a sound loaded",
+      "steps": [
+        "Press play and drag a point far down",
+        "Press Undo",
+        "Save it as TEST eq"
+      ],
+      "expect": "The sound changes while it plays, Undo puts the point back, and a new sound is saved beside the old one.",
+      "clean_up": "Delete TEST eq.",
+      "covers": [
+        "Equaliser"
+      ]
+    },
+    {
+      "id": "music-bed-seed",
+      "name": "The same seed gives the same music",
+      "description": "Music beds are made from fixed rules, so the same settings must give the same sound.\n\nFrom history.md 2026-12-09.",
+      "folders": [
+        "Workshop/Sound"
+      ],
+      "start": "Workshop, Music beds, Make a music bed",
+      "steps": [
+        "Pick a mood and note its seed",
+        "Listen, change the seed, then put the first back"
+      ],
+      "expect": "The first and the last sound the same, the middle one differs.",
+      "clean_up": "Close without saving.",
+      "covers": [
+        "Music beds"
+      ]
+    },
+    {
+      "id": "sound-from-text-error",
+      "name": "Wrong text for a sound says what is wrong",
+      "description": "Pasted recipes are checked, never run; an error names the layer or the line.\n\nFrom history.md 2026-12-09.",
+      "folders": [
+        "Workshop/Sound"
+      ],
+      "start": "Workshop, Sound effects, Sound from text",
+      "steps": [
+        "Paste a text with a word the format doesn't know",
+        "Read the answer"
+      ],
+      "expect": "It says which line or layer is wrong, and nothing is saved.",
+      "clean_up": "",
+      "covers": [
+        "Sound effects"
+      ]
+    },
+    {
+      "id": "watermark-saved-once",
+      "name": "A watermark saved once is there once",
+      "description": "After saving, the form kept the watermark just made, so Save again would have made it twice; Create externally failed after opening the site.\n\nFrom history.md 2026-12-25.",
+      "folders": [
+        "Workshop/Covers and watermarks"
+      ],
+      "start": "Workshop, Watermark maker, Watermark desk",
+      "steps": [
+        "Type TEST mark and save it",
+        "Look at the form",
+        "Look for it in All watermarks"
+      ],
+      "expect": "The form is empty again and the list has one TEST mark.",
+      "clean_up": "Delete TEST mark.",
+      "covers": [
+        "Watermark maker"
+      ]
+    },
+    {
+      "id": "cover-from-image-kept",
+      "name": "A cover made from your own image can be saved",
+      "description": "Keep the design was refused, because the studio knew only two of the three ways.\n\nFrom history.md 2026-12-25.",
+      "folders": [
+        "Workshop/Covers and watermarks"
+      ],
+      "start": "Workshop, Cover maker, Cover desk, Your image",
+      "steps": [
+        "Upload a picture",
+        "Type a title",
+        "Save it to the library as TEST cover and open it again"
+      ],
+      "expect": "It is saved without an error and opens with the picture and the title.",
+      "clean_up": "Delete TEST cover.",
+      "covers": [
+        "Cover maker"
+      ]
+    },
+    {
+      "id": "cover-3d-turns",
+      "name": "A cover's 3D character turns in three ways",
+      "description": "Part of the owner's wish for three axes everywhere; in a narrow window the sliders were stubs.\n\nFrom status.md 2026-12-27.",
+      "folders": [
+        "Workshop/Covers and watermarks",
+        "Workshop/3D art",
+        "Bugs you reported"
+      ],
+      "start": "Cover desk, Characters, with a 3D character",
+      "steps": [
+        "Move Horizontal, Vertical and Lean",
+        "Make the window 900 pixels wide and look at the sliders"
+      ],
+      "expect": "The character turns each way, and the sliders are at least 100 pixels long.",
+      "clean_up": "Close without saving.",
+      "covers": [
+        "Cover maker"
+      ]
+    },
+    {
+      "id": "pack-made-from-pictures",
+      "name": "A studio pack can be made from pictures",
+      "description": "Create pack was refused for pictures, movements, templates and captions.\n\nFrom history.md 2026-12-24.",
+      "folders": [
+        "Workshop",
+        "Catalog and Library"
+      ],
+      "start": "Workshop, Studio packs, Create pack",
+      "steps": [
+        "Choose one picture, one movement and one template",
+        "Name it TEST pack and create it",
+        "Open it"
+      ],
+      "expect": "The pack is made, holds the three, and its name can be read when it is open.",
+      "clean_up": "Delete TEST pack.",
+      "covers": [
+        "Studio packs"
+      ]
+    }
+  ]
+}

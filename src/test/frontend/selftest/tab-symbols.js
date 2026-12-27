@@ -55,7 +55,7 @@ export default async function (check) {
       if ([...m().querySelectorAll(".ss-pane [data-ss]")].map((x) => x.dataset.ss).join() !== "autosave,storage") bad.push("Saving doesn't hold autosave and storage");
       siteSettings({ group: "flags" }); await wait(60);
       const subs = [...m().querySelectorAll(".ss-subcat")].map((x) => x.textContent).join();
-      if (subs !== "Feature flags,Develop app") bad.push("Developer tools lists: " + subs);
+      if (subs.replace(/,Dev test studio$/, "") !== "Feature flags,Develop app") bad.push("Developer tools lists: " + subs);
       if (!m().querySelector('[data-ss-panel="feature-flags"]')) bad.push("Feature flags didn't open");
       m().querySelector('[data-ss-pick="Develop app"]').click(); await wait(60);
       if (!m().querySelector('[data-ss-panel="dev-off"], [data-ss="dev-naming"]')) bad.push("Develop app is empty");

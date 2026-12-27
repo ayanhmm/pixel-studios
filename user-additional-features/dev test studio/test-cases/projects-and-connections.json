@@ -1,0 +1,166 @@
+{
+  "cases": [
+    {
+      "id": "project-new-to-video",
+      "name": "A new project and a new video can be made",
+      "description": "The first thing anyone does; Home's New video asks which project since 2026-12-17.\n\nFrom history.md 2026-12-17.",
+      "folders": [
+        "Projects",
+        "Before a push"
+      ],
+      "start": "Home",
+      "steps": [
+        "Go to Projects and create TEST project",
+        "Go Home and press + New video",
+        "Pick TEST project and name the video TEST video"
+      ],
+      "expect": "The project is in the list, and the video opens in it.",
+      "clean_up": "Delete TEST project.",
+      "covers": [
+        "Projects",
+        "Home"
+      ]
+    },
+    {
+      "id": "example-projects-kept",
+      "name": "A restart keeps your changes to the example projects",
+      "description": "Every start put the three example projects back and wiped what had been changed in them.\n\nFrom code-review-2026-12-02.md 1 and 38.",
+      "folders": [
+        "Projects"
+      ],
+      "start": "A private copy whose studio you started yourself",
+      "steps": [
+        "Write TEST in the description of Anime Shorts",
+        "Delete Funny Animals",
+        "Stop that studio and start it again"
+      ],
+      "expect": "The description is still TEST, and Funny Animals doesn't come back.",
+      "clean_up": "",
+      "covers": [
+        "Projects"
+      ]
+    },
+    {
+      "id": "project-voices-limit",
+      "name": "A project stops at twelve voices",
+      "description": "A thirteenth could be added and then nothing could be saved.\n\nFrom code-review-2026-12-02.md 30.",
+      "folders": [
+        "Projects",
+        "Videos/Voices and captions"
+      ],
+      "start": "A TEST project, Default settings, its voices",
+      "steps": [
+        "Add voices until there are twelve",
+        "Look for ＋ A voice",
+        "Save"
+      ],
+      "expect": "The button is gone with a word on why, and the save works.",
+      "clean_up": "Delete the project.",
+      "covers": [
+        "Projects"
+      ]
+    },
+    {
+      "id": "project-folders",
+      "name": "Projects can be put into folders and out again",
+      "description": "Folders inside folders, renaming and dragging were added 2026-12-21.\n\nFrom status.md 2026-12-21.",
+      "folders": [
+        "Projects"
+      ],
+      "start": "Projects, with a TEST project",
+      "steps": [
+        "Make the folder TEST folder and one inside it",
+        "Drag the project into the inner folder",
+        "Rename the outer folder",
+        "Drag the project out"
+      ],
+      "expect": "The project is where it was put after each step, also after a reload.",
+      "clean_up": "Delete the folders and the project.",
+      "covers": [
+        "Projects"
+      ]
+    },
+    {
+      "id": "connections-tabs-open",
+      "name": "The tabs in Connections can be pressed",
+      "description": "The small tabs weren't clickable: the page kept only two parts of an address.\n\nFrom history.md 2026-11-29.",
+      "folders": [
+        "Connections",
+        "Bugs you reported"
+      ],
+      "start": "Connections, Video based",
+      "steps": [
+        "Press each of Generation, Clipping, Renderers, Scoring and Background removal",
+        "Do the same in Image based and Audio based",
+        "Reload on the last one"
+      ],
+      "expect": "Each opens its own list, and the reload stays there.",
+      "clean_up": "",
+      "covers": [
+        "Connections"
+      ]
+    },
+    {
+      "id": "connections-fit-the-media",
+      "name": "A picture is never offered a sound tool",
+      "description": "The owner wanted tools by kind of file: video, image and audio based.\n\nFrom history.md 2026-11-29.",
+      "folders": [
+        "Connections",
+        "Bugs you reported"
+      ],
+      "start": "Library, Images, a picture's card",
+      "steps": [
+        "Open the scoring and the background removal choices",
+        "Read the tools offered"
+      ],
+      "expect": "Only tools for pictures are offered.",
+      "clean_up": "",
+      "covers": [
+        "Connections",
+        "Library"
+      ]
+    },
+    {
+      "id": "missing-add-on-message",
+      "name": "A missing add-on says whom to ask",
+      "description": "The owner: say 'contact the app administrator', never folders or commands.\n\nFrom history.md 2026-12-03.",
+      "folders": [
+        "Connections",
+        "Whole website",
+        "Bugs you reported"
+      ],
+      "start": "A private copy with the Cover maker switched off in Feature flags",
+      "steps": [
+        "Open /addon/cover-maker",
+        "Read the message",
+        "Switch it on again"
+      ],
+      "expect": "It says what the add-on does and 'Contact the app administrator to get it.', with no folder and no command.",
+      "clean_up": "",
+      "covers": [
+        "Add-ons",
+        "Feature flags"
+      ]
+    },
+    {
+      "id": "feature-flag-off-on",
+      "name": "An add-on can be switched off and on",
+      "description": "Switches turn an add-on's pages, tools and tabs off without losing anything.\n\nFrom history.md 2026-12-24.",
+      "folders": [
+        "Connections",
+        "Whole website"
+      ],
+      "start": "Site Settings, Developer tools, Feature flags on a private copy",
+      "steps": [
+        "Switch off Music beds",
+        "Look for it in the Workshop and open its old address",
+        "Switch it on again"
+      ],
+      "expect": "It is gone while it is off, its address explains itself, and it is back with its saved things afterwards.",
+      "clean_up": "",
+      "covers": [
+        "Feature flags"
+      ]
+    }
+  ]
+}

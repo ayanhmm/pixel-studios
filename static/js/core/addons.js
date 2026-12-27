@@ -23,6 +23,7 @@ const ADDON_INFO = {
   "film-editor": { name: "Film editor", folder: "film editor", what: "edit a finished video on a timeline (post production): trim, split, move, fade and speed up its scenes, voices, sound effects and music, then export it as the Final video" },
   "watermarks": { name: "Watermarks", folder: "watermarks", what: "make watermarks (a picture or a line of text, in your font and colour) and put them on videos, with the crop box (the watermark maker; 2026-12-19: also a tab of the film editor)" },
   "studio-packs": { name: "Studio packs", folder: "studio packs", what: "packs of guides, creation styles and agent instructions made by the studio's authors, imported into your own cards with one click (Workshop → Studio packs), and a Create pack tool to turn your own cards into a pack" },
+  "dev-test-studio": { name: "Dev test studio", folder: "dev test studio", what: "keep test cases for the studio itself (short steps an AI agent, or you, can follow to check that a part still works), in folders, with the results of every run; opened from Site Settings → Developer tools" },
   "semantic-search": { name: "Semantic search", folder: "semantic search", what: "search the Catalog by what things mean, not only by the words in their names (“rain on a roof” finds a sound named “storm patter”), through an embedder chosen in Connections → AI agents → Semantic index; Auto-pilot's Catalog search uses it too" },
 };
 const addOn = (id) => ADDONS[id] || null;

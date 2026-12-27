@@ -1,0 +1,6 @@
+{
+  "id": "autopilot-testing",
+  "name": "Auto-pilot: testing the studio",
+  "what": "Lets Auto-pilot, and an assistant connected over MCP, read the test cases of the Dev test studio, save what it saw when it followed one, and write new ones. Part of the agent autopilot add-on (its Permissions tab sets it to Allowed, Ask me or Never).",
+  "server": "pixelstudios.addons.autopilot.testing.AutopilotTestingTools"
+}

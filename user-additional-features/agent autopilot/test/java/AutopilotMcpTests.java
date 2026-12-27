@@ -39,7 +39,7 @@ final class AutopilotMcpTests {
         if (!Api.addonThere("agent-autopilot") || !Api.addonThere(ID)) return;
         JsonValue st = Api.get(ROUTE);
         check(st.get("settings").get("on").isFalse() && st.get("status").get("running").isFalse(), "off until the owner turns it on", st.get("settings"), st.get("status"));
-        check(st.get("groups").filter(g -> g.get("over_mcp").isTrue()).size() == 17 && st.get("settings").get("groups").size() == 17, "the read, look, edit and 3D groups", st.get("settings").get("groups"));
+        check(st.get("groups").filter(g -> g.get("over_mcp").isTrue()).size() == 18 && st.get("settings").get("groups").size() == 18, "the read, look, edit and 3D groups", st.get("settings").get("groups"));
         check(st.str("bridge").endsWith(TestEnvironment.WINDOWS ? "stdio-bridge.bat" : "stdio-bridge.sh"), st.str("bridge"));
         badPorts();
         int port = Programs.freePort();
@@ -52,6 +52,7 @@ final class AutopilotMcpTests {
             refusals(m, port);
             permissions(m);
             pageWork(m);
+            AutopilotTestingChecks.overMcp(m::tool, m.tools());
             bridge(port);
             calls();
             Api.ok(ROUTE, Map.of("on", false));

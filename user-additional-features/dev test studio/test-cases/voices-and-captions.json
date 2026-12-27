@@ -1,0 +1,198 @@
+{
+  "cases": [
+    {
+      "id": "recorded-voice-captions",
+      "name": "Captions of a recorded voice show its words",
+      "description": "Subtitles of uploaded and recorded voices showed a code like b3790309 in place of words.\n\nFrom history.md 2026-12-02.",
+      "folders": [
+        "Videos/Voices and captions",
+        "Bugs you reported"
+      ],
+      "start": "A scene with words and captions on",
+      "steps": [
+        "Press Upload in the Voice studio part and choose a recording of the scene's words",
+        "Press Time its words",
+        "Play the scene with captions"
+      ],
+      "expect": "The captions show the scene's words, each while it is spoken.",
+      "clean_up": "Delete the recording.",
+      "covers": [
+        "Captions",
+        "Voices"
+      ]
+    },
+    {
+      "id": "captions-cover-whole-voice",
+      "name": "Captions spread over the whole recording",
+      "description": "Ten words were squeezed into the first two seconds of an 8.7 second recording, because the listener understood only four of them.\n\nFrom history.md 2026-12-02.",
+      "folders": [
+        "Videos/Voices and captions",
+        "Bugs you reported"
+      ],
+      "start": "A scene with a Hindi recording of 8 seconds or longer with pauses",
+      "steps": [
+        "Press Time its words",
+        "Read when the first and the last word are shown"
+      ],
+      "expect": "The last caption is shown in the last quarter of the talking, and no word falls in a long pause.",
+      "clean_up": "",
+      "covers": [
+        "Captions"
+      ]
+    },
+    {
+      "id": "extra-voice-piece-stays",
+      "name": "Making the first voice again keeps the extra pieces",
+      "description": "The scene shrank to the first voice's length and cut off its two other pieces.\n\nFrom code-review-2026-12-08.md 3.",
+      "folders": [
+        "Videos/Voices and captions"
+      ],
+      "start": "A scene with a voice and one more voice piece after it",
+      "steps": [
+        "Note the scene's length",
+        "Change a word and press Generate for the first voice",
+        "Play the scene to its end"
+      ],
+      "expect": "The second piece is still heard whole, and the scene is long enough for both.",
+      "clean_up": "",
+      "covers": [
+        "Voices"
+      ]
+    },
+    {
+      "id": "another-voice-piece-empty",
+      "name": "Another voice piece starts empty",
+      "description": "＋ Another voice piece took another scene's narration and saved it at once.\n\nFrom code-review-2026-12-08.md 20.",
+      "folders": [
+        "Videos/Voices and captions"
+      ],
+      "start": "The third scene of a video whose first scene has a voice",
+      "steps": [
+        "Press ＋ Another voice piece",
+        "Read what is in the new row",
+        "Reload without saving anything in it"
+      ],
+      "expect": "The row is empty or holds an unused recording of yours, never another scene's words.",
+      "clean_up": "Remove the row.",
+      "covers": [
+        "Voices"
+      ]
+    },
+    {
+      "id": "same-voice-as-before-follows",
+      "name": "Scenes that follow another's voice follow its change",
+      "description": "Scenes set to the same voice as the scene before kept the old speaker without a warning.\n\nFrom code-review-2026-12-08.md 21.",
+      "folders": [
+        "Videos/Voices and captions"
+      ],
+      "start": "Two scenes with voices, the second set to the same voice as the scene before",
+      "steps": [
+        "Pick another voice in the first scene",
+        "Look at the second scene's voice"
+      ],
+      "expect": "The second scene says its voice needs to be made again.",
+      "clean_up": "Pick the first voice again.",
+      "covers": [
+        "Voices"
+      ]
+    },
+    {
+      "id": "record-pressed-twice",
+      "name": "Pressing record twice doesn't leave the microphone on",
+      "description": "A second press during 3, 2, 1 opened a second stream and the microphone's light stayed on.\n\nFrom code-review-2026-12-08.md 23.",
+      "folders": [
+        "Videos/Voices and captions",
+        "Workshop/Sound"
+      ],
+      "start": "Voice studio, with a stand-in microphone (never the person's own)",
+      "steps": [
+        "Press Record twice within a second",
+        "Wait for the countdown, then press Stop",
+        "Count the streams still open"
+      ],
+      "expect": "One take is made, and no stream is open afterwards.",
+      "clean_up": "Delete the take.",
+      "covers": [
+        "Voice studio"
+      ]
+    },
+    {
+      "id": "redraw-during-countdown",
+      "name": "A change elsewhere doesn't stop a recording",
+      "description": "When the page was drawn again during 3, 2, 1 the recording ended without a word.\n\nFrom history.md 2026-12-25.",
+      "folders": [
+        "Videos/Voices and captions",
+        "Workshop/Sound"
+      ],
+      "start": "Voice studio with a stand-in microphone, a second tab open",
+      "steps": [
+        "Press Record",
+        "During the countdown rename an instruction in the other tab",
+        "Stop after three seconds"
+      ],
+      "expect": "The take is there and three seconds long.",
+      "clean_up": "Delete the take and put the name back.",
+      "covers": [
+        "Voice studio"
+      ]
+    },
+    {
+      "id": "enter-in-take-box",
+      "name": "Enter in a take's box doesn't close the Voice studio",
+      "description": "Enter in the start, end, volume or name box saved the voice and closed the studio.\n\nFrom history.md 2026-12-25.",
+      "folders": [
+        "Videos/Voices and captions",
+        "Workshop/Sound"
+      ],
+      "start": "Voice studio with one take",
+      "steps": [
+        "Type a new start in the take's box and press Enter",
+        "Do the same with its name"
+      ],
+      "expect": "The value is taken and the studio stays open each time.",
+      "clean_up": "",
+      "covers": [
+        "Voice studio"
+      ]
+    },
+    {
+      "id": "voice-loudness",
+      "name": "The narration can be made louder",
+      "description": "The speaker came out at about -27 dB and nothing could raise it.\n\nFrom history.md 2026-12-02.",
+      "folders": [
+        "Videos/Voices and captions"
+      ],
+      "start": "A built video with a voice, its Setup tab",
+      "steps": [
+        "Measure the loudness of the Final video",
+        "Raise the voice volume to 178 and set the loudness to normal",
+        "Build it again and measure"
+      ],
+      "expect": "The second is louder, near -16 LUFS, and never over -1 dB at its peak.",
+      "clean_up": "Put the settings back.",
+      "covers": [
+        "Sound"
+      ]
+    },
+    {
+      "id": "lip-sync-mouth",
+      "name": "The mouth moves with the words and rests closed",
+      "description": "The mouth jumped to another place while it moved when the drawing had moved it, and lip layers were seen before anyone spoke.\n\nFrom history.md 2026-12-11, 2026-12-12.",
+      "folders": [
+        "Videos/Voices and captions",
+        "Workshop/Drawing desk"
+      ],
+      "start": "A drawn character with mouth shapes that talks in a scene with a voice",
+      "steps": [
+        "Look at the face before the first word",
+        "Play and look at the mouth at three words",
+        "Look at the pause after the last word"
+      ],
+      "expect": "One mouth is seen at a time, always at the same place on the face; it is closed before and after the words.",
+      "clean_up": "",
+      "covers": [
+        "Lip sync"
+      ]
+    }
+  ]
+}

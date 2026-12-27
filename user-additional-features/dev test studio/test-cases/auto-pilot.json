@@ -1,0 +1,220 @@
+{
+  "cases": [
+    {
+      "id": "autopilot-new-chat",
+      "name": "A new chat can be started, renamed and found",
+      "description": "The New chat button once had no action, and opening a chat was undone 15 seconds later by a refresh.\n\nFrom history.md 2026-12-12, status.md 2026-12-09.",
+      "folders": [
+        "Auto-pilot",
+        "Before a push"
+      ],
+      "start": "Auto-pilot, Agent Chat, on a copy with a stand-in model",
+      "steps": [
+        "Press ＋ New chat and send TEST hello",
+        "Rename the chat to TEST chat",
+        "Open another chat and wait 20 seconds",
+        "Type TEST chat in the chats' search box"
+      ],
+      "expect": "The chat is made and renamed, the other chat stays open, and the search finds the first.",
+      "clean_up": "Delete TEST chat.",
+      "covers": [
+        "Agent Chat"
+      ]
+    },
+    {
+      "id": "autopilot-stop-continue",
+      "name": "A chat can be stopped and continued",
+      "description": "Pause ended a chat as waiting with no way to go on, and Stop could stay on 'Stopping…'.\n\nFrom history.md 2026-12-12.",
+      "folders": [
+        "Auto-pilot"
+      ],
+      "start": "A chat that is answering, with a slow stand-in model",
+      "steps": [
+        "Press Stop",
+        "Wait five seconds and press Continue"
+      ],
+      "expect": "The chat says it is stopped within five seconds, and goes on from there.",
+      "clean_up": "Delete the chat.",
+      "covers": [
+        "Agent Chat"
+      ]
+    },
+    {
+      "id": "autopilot-permission-asks",
+      "name": "Ask me really asks, and Never is never offered",
+      "description": "What a model may do is checked by the studio, not by the model.\n\nFrom status.md 2026-12-08.",
+      "folders": [
+        "Auto-pilot",
+        "Before a push"
+      ],
+      "start": "Auto-pilot's Permissions on a copy with a stand-in model",
+      "steps": [
+        "Set deleting to Ask me and publishing to Never",
+        "Have the model try to delete a TEST video",
+        "Press Deny with a reason"
+      ],
+      "expect": "A card asks first, nothing is deleted, the model is told the reason, and no publishing tool is in its list.",
+      "clean_up": "Put the permissions back and delete the chat.",
+      "covers": [
+        "Permissions"
+      ]
+    },
+    {
+      "id": "autopilot-panel-stays-open",
+      "name": "Workflow panels stay open after a step is moved",
+      "description": "The panel folded shut once steps were moved: the page folds cards by itself.\n\nFrom history.md 2026-12-19.",
+      "folders": [
+        "Auto-pilot",
+        "Bugs you reported"
+      ],
+      "start": "Agent Workflows, your own copy of a workflow",
+      "steps": [
+        "Open a step's settings",
+        "Drag another step",
+        "Press Tidy"
+      ],
+      "expect": "The panel stays open, and every step is inside the board.",
+      "clean_up": "Delete the copy.",
+      "covers": [
+        "Workflows"
+      ]
+    },
+    {
+      "id": "workflow-copy-paste",
+      "name": "Workflow steps can be copied and pasted",
+      "description": "Two buttons shared one id, so neither Copy worked.\n\nFrom history.md 2026-12-25.",
+      "folders": [
+        "Auto-pilot",
+        "Bugs you reported"
+      ],
+      "start": "Agent Workflows, your own copy of a workflow",
+      "steps": [
+        "Pick a step and copy it",
+        "Paste it on an empty spot",
+        "Press the copy button in the header"
+      ],
+      "expect": "A second step is there with a free name, and the header's button copies the whole workflow.",
+      "clean_up": "Delete the copy.",
+      "covers": [
+        "Workflows"
+      ]
+    },
+    {
+      "id": "workflow-drag-survives-save",
+      "name": "A drag isn't undone by a save",
+      "description": "A save answered during a drag put the step back.\n\nFrom history.md 2026-12-25.",
+      "folders": [
+        "Auto-pilot"
+      ],
+      "start": "Agent Workflows, your own copy of a workflow",
+      "steps": [
+        "Move one step, and at once drag another for four seconds",
+        "Let go and reload the page"
+      ],
+      "expect": "Both steps are where you let them go.",
+      "clean_up": "Delete the copy.",
+      "covers": [
+        "Workflows"
+      ]
+    },
+    {
+      "id": "workflow-starter-says-copy",
+      "name": "A starter workflow says it must be copied first",
+      "description": "A starter ignored every change without a word.\n\nFrom history.md 2026-12-26.",
+      "folders": [
+        "Auto-pilot",
+        "Bugs you reported"
+      ],
+      "start": "Agent Workflows, a starter",
+      "steps": [
+        "Drag a step",
+        "Press Make my own copy",
+        "Drag a step in the copy"
+      ],
+      "expect": "The first drag points at Make my own copy, and in the copy the step moves.",
+      "clean_up": "Delete the copy.",
+      "covers": [
+        "Workflows"
+      ]
+    },
+    {
+      "id": "workflow-review-loop",
+      "name": "The fresh reader's loop ends",
+      "description": "A script goes to a reader who hasn't seen the brief and back to the writer, until it passes or the limit is reached.\n\nFrom status.md 2026-12-27.",
+      "folders": [
+        "Auto-pilot"
+      ],
+      "start": "The story workflow on a copy with a stand-in model that always sends the script back",
+      "steps": [
+        "Run it with a limit of two",
+        "Read the run's steps",
+        "Run it again with a stand-in that passes the script"
+      ],
+      "expect": "The first run reads twice and then does what At the limit says; the second goes on after one reading.",
+      "clean_up": "Delete the runs.",
+      "covers": [
+        "Workflows"
+      ]
+    },
+    {
+      "id": "mcp-lists-and-refuses",
+      "name": "The MCP server lists only what is allowed",
+      "description": "Another app may use only the groups ticked in the MCP server settings.\n\nFrom status.md 2026-12-24.",
+      "folders": [
+        "Auto-pilot",
+        "Before a push"
+      ],
+      "start": "Site Settings, Auto-pilot, MCP server on a copy, turned on, with an MCP client",
+      "steps": [
+        "Ask for the list of tools",
+        "Untick one group and ask again",
+        "Call a tool of that group"
+      ],
+      "expect": "The group's tools are gone from the second list, and the call is refused in words.",
+      "clean_up": "Tick it again.",
+      "covers": [
+        "MCP server"
+      ]
+    },
+    {
+      "id": "mcp-makes-3d-thing",
+      "name": "A 3D thing can be made over MCP",
+      "description": "MCP has no chat to keep page work in; it goes to an open tab or a hidden page.\n\nFrom history.md 2026-12-26.",
+      "folders": [
+        "Auto-pilot",
+        "Workshop/3D art"
+      ],
+      "start": "An MCP client connected to a copy, with the 3D groups ticked",
+      "steps": [
+        "Call make_blocky_prop for a TEST crate",
+        "Close every studio tab and call it again",
+        "Look in the Library"
+      ],
+      "expect": "Both calls answer within a minute, and both props are there with their pictures.",
+      "clean_up": "Delete both.",
+      "covers": [
+        "MCP server",
+        "Blocky props"
+      ]
+    },
+    {
+      "id": "autopilot-dock",
+      "name": "The pinned chat stays usable on other pages",
+      "description": "The pinned chat wasn't drawn again when another chat was picked.\n\nFrom history.md 2026-12-12.",
+      "folders": [
+        "Auto-pilot"
+      ],
+      "start": "Agent Chat with two chats",
+      "steps": [
+        "Press Pin to screen",
+        "Go to a project's page",
+        "Pick the other chat in the pinned box, then close it"
+      ],
+      "expect": "The box shows the other chat and doesn't cover the page's own buttons once it is closed.",
+      "clean_up": "",
+      "covers": [
+        "Agent Chat"
+      ]
+    }
+  ]
+}
