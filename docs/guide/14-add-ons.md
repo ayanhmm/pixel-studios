@@ -81,6 +81,13 @@ starts at None, so nothing changes until you pick one. Without the folder (or on
 tab are gone, scenes look as before, and templates keep the values for when it's back. Self-built after ideas from
 Anime.js (MIT); no code copied. See `motion effects/README.md`.
 
+**Video styles** (`video styles/`, 2026-12-27) gives scenes a whole look, one folder per style in
+`video styles/user-accessible-functionalities/`: **Silent Film** (grey or old brown, grain, flicker, scratches, title
+cards) and **Paper Cutout Puppet** (paper edges, soft shadows, paper texture). See them playing in **Catalog → Templates →
+Video styles**; pick one in a project's or video's **Setup → Visuals → Video style**, or change it for one scene in the
+scene's Setup. It starts at None. Without the folder the tab is gone, scenes look as before, and a picked style is kept
+(it says "kept, not applied" and who to ask). See `video styles/README.md`.
+
 **Open APIs** (the free online libraries, and the open APIs Connections lists for scoring, background removal and rendering) are add-ons too, all in **`user-additional-features/open apis/`**, with no
 window of their own. `open apis/` holds what every one needs (the search box); in `user-accessible-apis/` is one folder
 per API (`wikimedia commons api/`, `openverse api/`, `lottiefiles api/`, `hugging face spaces api/`, `renderer apis/`) with what that API needs, and in its

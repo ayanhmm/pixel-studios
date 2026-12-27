@@ -107,3 +107,11 @@ creation-context/   this handover
 - `providers.json` (Auto-pilot's user-data): each provider has `memory`: `none` (default), `prefix`, `explicit` (gemini style only). Not set = none. A model entry in `models` may also have `memory` (same values; empty/absent = the provider's); the model's wins.
 - A chat's file has `memory`: `records["<provider/model>|<job>"] = {handle, expires (epoch s), fp, at}` or `{denied_until}` (a refused saved copy); `last[job]` (the model that answered last); `sticky[job] = {pm, retry_at}`. No keys in it; the chat's own `messages` stay the source of truth.
 - `resources/configs/memory.json` (override: `user-data/configs/addons/agent autopilot/memory.json`): `sticky_cooldown_seconds`, `failed_provider_rest_seconds` (2026-12-24: how long a provider whose side failed (5xx) rests before it is asked again), `switch_keep_messages`, `gemini_cache_ttl_seconds`, `cache_denied_seconds`.
+
+## Video styles (2026-12-27)
+- Project, video (`VIDEO_KEYS`) and clip: `video_style` (`""` = the level above's, `"none"` = no style, or a style's id:
+  small letters, digits and `-`, at most 60) and `video_style_settings` ({key: value}: at most 40, keys small letters,
+  digits and `_`, values numbers, true/false or text up to 200). Both optional, so old files open as before; frozen into
+  a project's existing videos when the project's changes (`Model.FROZEN`).
+- An add-on's `addon.json` may have `video_style` (`works`, `sample`, `settings`, `creation_style`), passed in `/state` →
+  `addons[]` with its `order`.

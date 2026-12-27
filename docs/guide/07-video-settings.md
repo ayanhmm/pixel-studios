@@ -155,3 +155,18 @@ On a video's page, **Final video → Sound** mixes them in when it's built:
 - **Words cut off**, **Words too small** and **Caption over a face:** the big text or the captions go past the edge of the frame, are smaller than about 2.5 % of its height, or cover a character's face. These come from the scene as drawn, so they show before Compile too.
 
 Each warning says what to change. The list is only in the Warnings box: nothing is changed for you, and the video is compiled as before. **Check the compiled video** at the bottom of the Warnings box runs the checks now, whatever the setting (for a video compiled before you turned them on). After a new Compile the old findings go; a video changed since it was compiled says its findings may be out of date.
+
+## Video styles (2026-12-27, the Video styles add-on)
+
+A video style is a whole look laid over any template: colours, grain, paper edges, shadows, and movement in steps of 10
+or 15 pictures a second, as in hand-made films. Captions and talking mouths stay smooth. It starts at **None**.
+
+**How to: give a video a style**
+1. Open the project's **Default settings** (for every new video) or a video's **Setup → Visuals**.
+2. In **Video style**, pick one (Silent Film, Paper Cutout Puppet).
+3. Press **⚙ Settings** to change its few controls (hover each for what it does); the preview moves as you change them.
+   **Back to the style's own** clears your changes.
+4. To change it for one scene, open the scene's **Setup** and pick another style, or **None** for no style in that scene.
+
+A project's new style reaches only its new videos; the videos it already has keep theirs. **Variation** gives the same
+grain and wobble every time for the same number, so the preview and the made video match.

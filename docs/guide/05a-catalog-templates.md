@@ -44,6 +44,11 @@
   - **In video and project documents** (2026-12-01): a video document has `elements` (its ready ones) and each scene its own `elements`; a project document has `project.elements`. Export writes them by name and Import reads them back.
 - **The right side has tabs** (2026-11-30): pick a part on the left, and its tabs on the right are **Block** (its blocks as cards, edit or make your own, turn it off), **Settings** (every setting of it for this template, ↺ its own settings) and **Instruction** (what a renderer follows for it). The **Cast** has a tab for each character and one for **Things**.
 - **Motion effects and Explainer blocks look like Template blocks** (2026-12-17): both pages now have tabs for their groups (one per effect; Charts and data, Quizzes and stories, Clips), a search box, cards in the same style, and the same **play area** on the right: press a card to play it there, press it again or **⏹ Stop** to stop. Each card's **⋮** has **✎ Change and try** (try its settings on a sample, then **＋ Make a block with these**) and, for Motion effects, **＋ Make a block with it** (a new big text or captions block with that look); for Explainer blocks, **＋ Add to a scene…** (pick a video and a scene made from a template, then the scene's 📊 Explainer blocks pop-up opens with it added). The **＋** in the heading does the same for any of them.
+- **Video styles** (2026-12-27, the Video styles add-on): a sub-tab of Templates with a card for each style (Silent
+  Film, Paper Cutout Puppet). Press a card to watch it on a sample scene in the play area; its ⋮ menu has **Change and
+  try** (its settings on the sample, nothing saved) and **Add its Creation style card** (words that tell Auto-pilot how to
+  write for the style; never over a card of yours). Each card says **Works on any scene** or **Needs its own artwork**.
+  To use one, see *How to: give a video a style* in [07-video-settings.md](07-video-settings.md).
 - **✦ Motion effects** (2026-12-15, the Motion effects add-on): a sub-tab of Templates after Template blocks, with every
   effect and its looks as cards that play when you hover (click to replay): **Letter by letter**, **Drawn lines**,
   **Morph** and **Motion paths**. To use one, open a template, pick its **Big text** or **Captions** part, and in the

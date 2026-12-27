@@ -315,3 +315,16 @@ None of them is on a block whose motion is `none` (it draws nothing). A wrong va
 only when the owner asks for them or the template already uses them (rules: big features are opt-in).
 
 **Explainer blocks (2026-12-13, add-on)** are not part of a template: a scene carries its own (the video's `explainers` field; video-json.md), drawn above its things and below its big text and captions. Catalog → Templates → Explainer blocks only shows them playing.
+
+## Video styles (2026-12-27, add-on)
+
+When `/state` → `addons` has `video-styles`, each style is listed there too (`silent-film`, `paper-cutout-puppet`) with
+`video_style`: `works` (`any`: works on any scene; `own art`: needs its own artwork), `settings` (each `key`, `label`,
+`type`, `default`, limits and `help`) and `creation_style`. A style is laid over the template; it doesn't change blocks.
+
+- Set it with `set_project_settings`, `set_video_settings` or `change_scene` (fields `video_style`,
+  `video_style_settings`). A scene's `"none"` turns it off for that scene; `null` takes the field away (the level above's again).
+- `movement`: `Smooth`, `15 a second` or `10 a second`. In steps, everything moves in steps except captions and talking mouths.
+- `variation`: 1–99; the same number always gives the same grain and wobble, a new one a different but steady pattern.
+- A wrong id shape or value type is refused; an unknown id is kept (drawn without a style until it is installed). A
+  setting outside its limits is held to them when drawn.

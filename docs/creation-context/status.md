@@ -1,5 +1,11 @@
 # Status
 
+## 2026-12-27: video styles, Stage 1 (branch feat/video-styles, draft)
+- Built: the **Video styles** add-on with **Silent Film** and **Paper Cutout Puppet**: Catalog → Templates → Video styles; Setup → Visuals → Video style on a project, a video and a scene (None by default), each style's ⚙ Settings with a moving preview; a Creation style card for agents; Auto-pilot and MCP set it through the scene and video settings tools.
+- Checked on Linux: the scene with no style is exactly as before for all 7 templates; each style's output in node (steps, smooth captions, same every run); the server keeps and refuses settings; a studio with only Silent Film and with no add-on. Not checked yet: a real render, render times, samples, clicks in a browser, light and dark (no Chrome here).
+- New script files, `addon.json` and Java: restart the studio after taking this change.
+- Stages 2 and 3 (ten more styles) come next on the same branch; Stage 4 (3D) waits for the Surface picker.
+
 ## 2026-12-27: more for 3D scenes
 - Built: twelve more steps for people (riding too), *Looks at whoever talks*, things that move by themselves, ten effects, Film style per shot, four more views, Ready scenes, Undo and Redo in the 3D scene maker; Auto-pilot and MCP take all of it (`make_3d_scene`), which can start from a ready scene as well. Reasons in [history.md](history.md).
 - Checked on a scratch copy: every pose, effect and colour look seen in frames, on blocky and smooth characters; scenes made over a real MCP connection and rendered, the same as their preview; the most a scene holds (8 people, 20 steps each, 10 effects, 20 shots, 60 s) at full size. Not checked: a chat where a real model makes one itself.
