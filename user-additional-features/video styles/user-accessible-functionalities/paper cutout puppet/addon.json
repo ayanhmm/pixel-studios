@@ -1,0 +1,25 @@
+{
+  "id": "paper-cutout-puppet",
+  "name": "Paper Cutout Puppet",
+  "what": "A scene as paper cutouts on a table: rough cut edges and soft shadows on the cast and things, a paper colour and fibres over the picture, and movement that jumps 10 or 15 times a second like puppets moved by hand. Jointed characters bend at their joints. Captions stay clear above it. Part of the video styles add-on.",
+  "order": 20,
+  "scripts": ["page/paper-cutout-puppet.js"],
+  "video_style": {
+    "works": "any",
+    "sample": "Once upon a time",
+    "settings": [
+      { "key": "paper", "label": "Paper", "type": "select", "default": "Warm paper", "options": ["Warm paper", "White card", "Brown kraft"], "help": "The colour of the paper the scene seems cut from." },
+      { "key": "edges", "label": "Rough edges", "type": "number", "default": 50, "min": 0, "max": 100, "step": 5, "unit": "%", "help": "How uneven the cut edges of the cast and things are. 0 keeps them clean." },
+      { "key": "shadow", "label": "Shadow", "type": "number", "default": 60, "min": 0, "max": 100, "step": 5, "unit": "%", "help": "The soft shadow each cutout casts on the paper behind it." },
+      { "key": "texture", "label": "Paper texture", "type": "number", "default": 40, "min": 0, "max": 100, "step": 5, "unit": "%", "help": "Fibres and blotches of paper over the whole picture." },
+      { "key": "wobble", "label": "Hand wobble", "type": "number", "default": 20, "min": 0, "max": 100, "step": 5, "unit": "%", "help": "The whole picture tilting a hair each frame, as if moved by hand. 0 keeps it still." },
+      { "key": "movement", "label": "Movement", "type": "select", "default": "10 a second", "options": ["Smooth", "15 a second", "10 a second"], "help": "How often the pictures move on: 10 or 15 times a second jumps like hand-made animation; Smooth moves as usual. Captions and mouths stay smooth." },
+      { "key": "variation", "label": "Variation", "type": "number", "default": 1, "min": 1, "max": 99, "step": 1, "help": "Another number gives other edges, fibres and wobble. The same number always looks the same." }
+    ],
+    "creation_style": {
+      "header": "Visual style",
+      "title": "Paper Cutout Puppet",
+      "text": "Scenes look like a paper puppet show: flat cutout characters made of a few simple shapes (head, body, arms, legs) joined at the joints, flat paper places with layers one behind another, and few colours. Characters move by turning at their joints rather than bending. Prefer jointed characters (Workshop → SVG art → Build from skeleton → Jointed character) and drawings with clear outlines. Set the video's Style to Paper Cutout Puppet in Setup → Visuals."
+    }
+  }
+}

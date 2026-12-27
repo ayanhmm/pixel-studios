@@ -1,0 +1,125 @@
+// Test part of the `video_styles` group: node video_styles.mjs
+// The studio's whole scene drawing (static/js/scene-render) and the add-on's page code run for real in node, on the
+// studio's own Story card template: with the add-on and no style (or None) a scene is the same text as without the
+// add-on; a style's look sits over the pictures and under the words; its movement jumps in whole frames while the
+// captions stay smooth; the same scene drawn twice is the same; and nothing in the add-on uses chance or the clock.
+import fs from "fs"; import vm from "vm"; import path from "path"; import assert from "assert"; import { fileURLToPath } from "url";
+
+const here = path.dirname(fileURLToPath(import.meta.url)), addon = path.join(here, "../.."), root = path.join(addon, "../.."), studio = path.join(root, "static/js");
+const res = path.join(root, "src/main/resources/templates"), styles = path.join(addon, "user-accessible-functionalities");
+const styleDirs = () => fs.readdirSync(styles).filter((d) => fs.statSync(path.join(styles, d)).isDirectory()).sort();
+const blocks = {};
+for (const k of fs.readdirSync(path.join(res, "blocks"))) for (const f of fs.readdirSync(path.join(res, "blocks", k))) { const b = JSON.parse(fs.readFileSync(path.join(res, "blocks", k, f), "utf8")); blocks[b.id] = b; }
+const story = JSON.parse(fs.readFileSync(path.join(res, "templates/story-card.json"), "utf8")).slots;
+const manifest = (d) => JSON.parse(fs.readFileSync(path.join(styles, d, "addon.json"), "utf8"));
+const SCENE_FILES = ["frame-steps", "context", "timing", "background", "lip-sync", "characters", "things", "text-and-camera", "html", "blend", "moves"];
+
+// A page with the studio's scene drawing, and (with) the add-on and its styles listed as the studio lists add-ons.
+function page(withAddOn, only = null) {
+  const c = { console, Intl, Math, JSON, Number, String, Object, Array, Set, Map, isFinite, setTimeout: () => 0, S: { addons: [] }, ADDONS: {},
+    blockOf: (id) => blocks[id] || null, imageOf: () => null, morphFilter: () => "", bgMotionHtml: () => "", morphLayers: () => "", MAX_THINGS: 6,
+    fontOf: () => ({ css: "Georgia", weight: 700 }), watermarks: () => [] };
+  vm.createContext(c);
+  const load = (f) => vm.runInContext(fs.readFileSync(f, "utf8"), c, { filename: f });
+  vm.runInContext(`const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));`, c);
+  for (const f of SCENE_FILES) load(path.join(studio, "scene-render", f + ".js"));
+  if (withAddOn) {
+    const top = JSON.parse(fs.readFileSync(path.join(addon, "addon.json"), "utf8"));
+    for (const f of top.scripts.filter((f) => !/catalog-tab|style-settings/.test(f))) load(path.join(addon, f));   // (the page's windows need the studio's dialogs)
+    for (const d of styleDirs().filter((d) => !only || only.includes(d))) {
+      const m = manifest(d);
+      for (const f of m.scripts) load(path.join(styles, d, f));
+      c.S.addons.push({ id: m.id, name: m.name, what: m.what, order: m.order, video_style: m.video_style });
+    }
+  }
+  return new Proxy(c, { get: (t, k) => (typeof k === "string" && /^[A-Za-z_$][\w$]*$/.test(k) ? vm.runInContext(k, t) : t[k]) });
+}
+const CONTENT = { text: "The end of the line", narration: "one two three four five six", chars: [], things: [], place: "" };
+// a scene's HTML with its random name taken out (it only keeps two scenes on one page apart)
+const draw = (P, settings = {}, content = CONTENT) => { const d = P.sceneDoc(story, settings, content, { duration: 4 }); return { ...d, html: d.html.replace(/ps[a-z0-9]{7}/g, "psX") }; };
+const styled = (P, id, set = {}) => ({ video_style: { id, settings: P.vstSettings(P.vstOf(id), set), seed: P.vstSeed("v1", "s1", 1) } });
+
+const plain = page(false), P = page(true);
+const before = draw(plain).html;
+assert(before.length > 2000 && before.includes('class="ps-scene"'), "a scene is drawn in node");
+// ---- no style: the same text as without the add-on
+assert.strictEqual(draw(P).html, before, "with the add-on and no style, a scene is drawn as before");
+assert.strictEqual(draw(P, { video_style: { id: "no-such-style", settings: {} } }).html, before, "a style that isn't here draws nothing");
+assert.strictEqual(P.sceneAddOnFrames({}), 0, "no style: smooth");
+assert.ok(!/steps\(/.test(before), "no style: no stepped timing");
+
+// ---- the styles: listed from their addon.json, in their order, with plain settings
+const list = P.vstList();
+assert.strictEqual(JSON.stringify(list.map((s) => s.id)), JSON.stringify(styleDirs().map((d) => manifest(d)).sort((a, b) => a.order - b.order).map((m) => m.id)), "every style folder is listed, in its order");
+for (const s of list) {
+  assert.ok(["any", "artwork"].includes(s.works), `${s.id}: says where it works`);
+  assert.ok(s.settings.length >= 3 && s.settings.every((x) => x.help), `${s.id}: a few settings, each with hover help`);
+  assert.ok(s.settings.some((x) => x.key === "variation") && s.settings.some((x) => x.key === "movement"), `${s.id}: Variation and Movement are visible settings`);
+  assert.ok(s.creation_style?.title && s.creation_style?.text, `${s.id}: a Creation style card for agents`);
+  for (const x of s.settings) assert.ok(x.type !== "number" || (x.default >= x.min && x.default <= x.max), `${s.id}.${x.key}: its default is in its range`);
+}
+
+// ---- a style's look: over the pictures, under the big text and captions; the same twice
+for (const s of list) {
+  const a = draw(P, styled(P, s.id)), b = draw(P, styled(P, s.id));
+  assert.strictEqual(a.html, b.html, `${s.id}: the same scene drawn twice is the same`);
+  const h = a.html, look = h.indexOf('class="vst-look"'), ov = h.indexOf('<div class="ov"'), cam = h.indexOf('<div class="cam"');
+  assert.ok(cam > 0 && look > cam && look < ov, `${s.id}: its look sits after the pictures and before the big text`);
+  assert.ok(h.includes(`ps-scene vst-${s.id}`), `${s.id}: names itself on the scene`);
+  // movement in whole frames: the background's zoom is stepped; the captions' words are not
+  const fps = P.vstMovement(P.vstSettings(s, {}).movement);
+  assert.ok(fps === 10 || fps === 15, `${s.id}: jumps 10 or 15 times a second by default`);
+  assert.strictEqual(P.sceneAddOnFrames(styled(P, s.id)), fps, `${s.id}: asks for its frame rate`);
+  assert.ok(/steps\(\d+, jump-end\)/.test(h), `${s.id}: stepped movement`);
+  const caps = h.match(/<div class="cap[^"]*"[\s\S]*$/)?.[0] || "";
+  assert.ok(caps && !/steps\(/.test(caps.split('<div class="tr"')[0]), `${s.id}: the captions keep smooth timing`);
+  // Smooth: the look stays, and the scene's own movement is as without a style (only the look's own loops step)
+  const smooth = draw(P, styled(P, s.id, { movement: "Smooth" })).html;
+  assert.ok(smooth.includes('class="vst-look"'), `${s.id}: Smooth still has its look`);
+  assert.strictEqual(P.sceneAddOnFrames(styled(P, s.id, { movement: "Smooth" })), 0, `${s.id}: Smooth asks for no frame rate`);
+  const ownKf = (x) => [...x.matchAll(/@keyframes (psX-(?!vst-)[\w-]+)\{/g)].map((m) => m[1]);
+  assert.ok(ownKf(smooth).length && !/@keyframes psX-(?!vst-)[\w-]+\{[^@]*jump-end/.test(smooth), `${s.id}: Smooth leaves the scene's own keyframes smooth`);
+  // a different Variation gives other grain
+  const other = { video_style: { id: s.id, settings: P.vstSettings(s, { variation: 7 }), seed: P.vstSeed("v1", "s1", 7) } };
+  assert.notStrictEqual(draw(P, other).html, h, `${s.id}: another Variation looks different`);
+}
+
+// ---- frame steps: the grid and the keyframes
+{
+  const st = P.frameSteps({ frames: "0%{opacity:0}40%{opacity:.5}to{opacity:1}", dur: 1.03, delay: 0.21, fps: 10 });
+  assert.strictEqual(Number(st.dur.toFixed(3)), 1, "length on the frame grid");
+  assert.strictEqual(Number(st.delay.toFixed(3)), 0.2, "start on the frame grid");
+  assert.ok(st.frames.startsWith("0%{opacity:0;animation-timing-function:steps(4, jump-end)}40%"), st.frames);
+  const merged = P.frameSteps({ frames: "55%{a:1}56%{a:2}", dur: 1, fps: 15 });
+  assert.ok(/^53.3333%\{a:1;a:2;/.test(merged.frames) && merged.easing === "steps(8, jump-end)", "two keyframes on one frame: the later wins: " + merged.frames);
+  assert.ok(P.frameSteps({ frames: "from{x:1}to{x:2}", dur: 1, delay: -0.34, fps: 15, neg: true }).delay < 0, "an animation already under way keeps its negative start");
+}
+
+// ---- which style a scene has
+{
+  const pr = { video_style: "paper-cutout-puppet", video_style_settings: { edges: 10 } }, v = { video_style: "silent-film" };
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(P.vstPicked(pr, {}, {}))), { id: "paper-cutout-puppet", settings: { edges: 10 } }, "the project's");
+  assert.strictEqual(P.vstPicked(pr, v, {}).id, "silent-film", "the video's wins");
+  assert.strictEqual(P.vstPicked(pr, v, { video_style: "none" }), null, "None on a scene turns it off");
+  assert.strictEqual(P.vstPicked(pr, { video_style: "" }, {}).id, "paper-cutout-puppet", "empty follows the level above");
+  assert.strictEqual(P.vstPicked(null, null, null), null, "nothing: no style");
+  const s = P.vstOf("silent-film"), set = P.vstSettings(s, { grain: 500, tone: "Purple", scratches: "on", wings: 3 });
+  assert.ok(set.grain === 100 && set.tone === "Grey" && set.scratches === true && !("wings" in set), "settings are checked: " + JSON.stringify(set));
+  assert.strictEqual(P.vstSeed("a", "b", 1), P.vstSeed("a", "b", 1), "a seed is fixed");
+}
+
+// ---- one style folder gone: the other still works, nothing breaks
+{
+  const one = page(true, ["silent film"]);
+  assert.strictEqual(JSON.stringify(one.vstList().map((s) => s.id)), '["silent-film"]', "only the style that's there is listed");
+  assert.strictEqual(draw(one, styled(P, "paper-cutout-puppet")).html, before, "a scene with a style that's gone is drawn as before");
+  assert.ok(draw(one, styled(P, "silent-film")).html.includes("vst-look"));
+}
+
+// ---- no chance, no clock: the add-on's code never uses Math.random, Date or performance
+const files = [];
+const walk = (d) => { for (const f of fs.readdirSync(d)) { const p = path.join(d, f); if (fs.statSync(p).isDirectory()) { if (f !== "test") walk(p); } else if (f.endsWith(".js")) files.push(p); } };
+walk(addon);
+for (const f of files) assert.ok(!/Math\.random|Date\.now|new Date|performance\.now/.test(fs.readFileSync(f, "utf8")), `${path.relative(addon, f)}: no chance or clock`);
+for (const f of files) assert.ok(fs.readFileSync(f, "utf8").split("\n").length <= 300, `${path.relative(addon, f)}: under 300 lines`);
+console.log("video styles: ok");

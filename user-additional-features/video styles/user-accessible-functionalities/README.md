@@ -1,0 +1,7 @@
+# user-accessible-functionalities
+
+One folder per video style, each an add-on of its own with an `addon.json` (its `video_style` settings and card) and
+`page/<style>.js` that registers it. A style never uses or names another; take a folder out and the rest still work.
+
+- `silent film/`
+- `paper cutout puppet/`
