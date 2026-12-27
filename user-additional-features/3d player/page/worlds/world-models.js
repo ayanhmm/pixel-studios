@@ -9,7 +9,7 @@ const wdLibrary = () => (S.images || []).filter((x) => x.model && !x.hidden);
 /** A model entry made safe: every number held to its range, the turn to 0..4 (a whole round is 0 again). */
 function wdModelOf(m = {}) {
   const num = (v, lo, hi, d) => { const n = Number(v); return Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : d; };
-  const up = num(m.up, 0, 20, 0); const tilt = num(m.tilt, -90, 90, 0), roll = num(m.roll, -180, 180, 0), turn = Math.round((((num(m.turn, -4, 4, 0) % 4) + 4) % 4) * 1e4) / 1e4; return { ...(up ? { up } : {}), ...(tilt ? { tilt } : {}), ...(roll ? { roll } : {}), image: String(m.image || ""), name: String(m.name || "").slice(0, 80), x: num(m.x, -30, 30, 0), z: num(m.z, -12, 12, 0), scale: num(m.scale, 0.1, 8, 1), turn, walk: !!m.walk };
+  const up = num(m.up, 0, 20, 0); const tilt = num(m.tilt, -90, 90, 0), roll = num(m.roll, -180, 180, 0), turn = Math.round((((num(m.turn, -4, 4, 0) % 4) + 4) % 4) * 1e4) / 1e4; return { ...(up ? { up } : {}), ...(tilt ? { tilt } : {}), ...(roll ? { roll } : {}), image: String(m.image || ""), name: String(m.name || "").slice(0, 80), x: num(m.x, -30, 30, 0), z: num(m.z, -12, 12, 0), scale: num(m.scale, 0.1, 8, 1), turn, walk: !!m.walk, ...(["paper", "card", "felt"].includes(m.made) ? { made: m.made } : {}) };   // (made: 2026-12-27, world-surface.js)
 }
 /** A model's turn as degrees, -179 to 180. */
 const wdDegrees = (turn) => { const d = Math.round((Number(turn) || 0) * 90); return d > 180 ? d - 360 : d; };

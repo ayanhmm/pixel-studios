@@ -28,7 +28,7 @@ function st3Carry(people, props) {
 function st3Wobbles(S, list) {
   const shaking = list.filter((x) => x.p.wobble && typeof wdWobbly === "function"); if (!shaking.length) return;
   const clock = wdClock(), was = S.time; S.time = (t) => { was?.(t); clock.at(t); };
-  for (const x of shaking) x.model.traverse((m) => { if (!m.isMesh || m.isSkinnedMesh) return; m.material = Array.isArray(m.material) ? m.material.map((k) => k.clone()) : m.material.clone(); wdWobbly(S.THREE, m, x.p.wobble.how, x.p.wobble.at, x.big, clock); });
+  for (const x of shaking) x.model.traverse((m) => { if (!m.isMesh || m.isSkinnedMesh) return; m.material = Array.isArray(m.material) ? m.material.map(wdClone) : wdClone(m.material); wdWobbly(S.THREE, m, x.p.wobble.how, x.p.wobble.at, x.big, clock); });
 }
 /** The props in the land. carry: st3Carry's; actors: the cast's bodies (st3Actor), by id. → {list: [{id, root, tall}], at(id, t) → [x, y, z], settle() (after somebody or something was put elsewhere), show(t)}. */
 async function st3Things(S, ground, props, carry, actors, movers = new Map()) {
@@ -36,7 +36,7 @@ async function st3Things(S, ground, props, carry, actors, movers = new Map()) {
   /** Where its own steps have it at a moment (they count until somebody picks it up). */
   const own = (p, t = first(p.id)) => { if (!p.steps?.length) movers.set(p.id, st3Mover(p, ground)); return movers.get(p.id).at(Math.min(t, first(p.id), 1e6)); }, start = (p) => own(p).pos;
   for (const p of props) try {
-    const { root } = await wdAddCharacter(S, { name: p.name, model: p.glb }, {}), box = new THREE.Box3().setFromObject(root, true), mid = box.getCenter(new THREE.Vector3()), hold = new THREE.Group(), lean = new THREE.Group();
+    const { root } = await wdAddCharacter(S, { name: p.name, model: p.glb }, { made: p.made }), box = new THREE.Box3().setFromObject(root, true), mid = box.getCenter(new THREE.Vector3()), hold = new THREE.Group(), lean = new THREE.Group();
     root.position.set(-mid.x, -box.min.y, -mid.z); hold.rotation.order = lean.rotation.order = "YXZ"; lean.add(root); hold.add(lean); S.scene.add(hold); list.push({ id: p.id, p, root: hold, lean, model: root, upright: box.max.y - box.min.y, high: box.max.y - box.min.y, big: Math.max(...box.getSize(new THREE.Vector3()).toArray()), get tall() { return this.high * p.scale; } });
   } catch (e) { console.warn("3D scene: a thing was left out:", e); }
   st3Wobbles(S, list);

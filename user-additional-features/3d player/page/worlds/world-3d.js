@@ -13,7 +13,7 @@
 const WD_RECIPE = /\[3D recipe\]\s*(\{.*\})/s;
 /** The description of a saved world: a sentence for people and, after it, its recipe as one line. */
 function wdDescribe(spec, words = "") {
-  const st = wdModern(spec), K = wdKit(st), keep = ["kit", "name", "seed", "biome", "water", "centre", "time", "weather", "view", "shape", "size", "trees", "hills", "path", "clouds", "scatter", "models", "light", "pictures", "wind", "waves", "ground"];
+  const st = wdModern(spec), K = wdKit(st), keep = ["kit", "name", "seed", "biome", "water", "centre", "time", "weather", "view", "shape", "size", "trees", "hills", "path", "clouds", "scatter", "models", "light", "pictures", "wind", "waves", "ground", "surface"];
   const line = JSON.stringify(Object.fromEntries(keep.filter((k) => st[k] !== undefined).map((k) => [k, st[k]])));
   return `${words || `${K.noun[0].toUpperCase() + K.noun.slice(1)}: ${K.biomes[st.biome].name.toLowerCase()}, ${WD_TIMES[st.time].name.toLowerCase()}. Open it in 3D with 🧊 Walk around it.`}\n[3D recipe] ${line}`;
 }
@@ -72,6 +72,9 @@ async function wdAddCharacter(S, image, cfg = {}) {
     const m = o.material, glow = !!m.userData?.glow;   // (a model that says its material glows keeps its brightness at night; one with its own shading, like 3D words, keeps that)
     o.material = new THREE.MeshBasicMaterial({ map: m.map || null, vertexColors: !!o.geometry.attributes.color, color: glow ? m.color.clone() : m.map ? tint.clone() : m.color.clone().multiply(tint), side: THREE.DoubleSide, alphaTest: m.alphaTest || (m.alphaMode === "MASK" ? 0.5 : 0) });
   });
+  // (2026-12-27) what it is made of: its file's Surface, or the thing's own Made of in a 3D scene (cfg.made: paper, card or felt); not a part that glows
+  const own = typeof cfg.made === "string" && cfg.made !== "none" ? cfg.made : "", surface = own ? { ...(root.userData?.psSurface || {}), made: own } : root.userData?.psSurface;
+  if (surface && typeof wdDress === "function") { try { await wdDress(THREE, root, surface, { renderer: S.renderer, basic: !S.lit, look: S.t && { top: S.t.top, bottom: S.t.bottom } }); } catch (e) { console.warn("a model's surface couldn't be shown", e); } }
   root.rotation.order = "YXZ";
   S.scene.add(root);
   const bone = (n) => root.getObjectByName(n), legs = [bone("upperleg01.L"), bone("upperleg01.R")], arms = [bone("upperarm01.L"), bone("upperarm01.R")], blocky = legs.every(Boolean), w = S.w;

@@ -44,6 +44,8 @@ async function wdBuilder(opts = {}) {
   const st = wdModern({ ...(opts.spec || {}), kit: opts.spec?.kit || opts.kit }), K = wdKit(st);
   const T = { biome: K.biomes, water: K.waters, centre: K.centres, time: WD_TIMES, weather: WD_WEATHER, view: WD_VIEWS, shape: WD_SHAPES, size: K.sizes, ...(K.lights ? { light: WD_LIGHTS } : {}), wind: WD_WIND, waves: WD_WAVES, ...(K.grounds ? { ground: K.grounds } : {}) };   // (wind, waves, ground: 2026-12-27; left out of the recipe until they are picked)
   const at = (key) => String(st[key] ?? Object.keys(T[key])[0]);
+  // the Surface (world-surface.js, 2026-12-27): left out of the recipe while it is None, not worn and not dirty
+  const surfaceRows = () => wdSurfaceParams(S.images).map(({ group, ...p }) => p), sf = heldValues(surfaceRows(), st.surface || {});
   if (K.lights) st.light = WD_LIGHTS[st.light] ? st.light : "flat";
   let live = true, timer = 0, pane = opts.tab || "land";
   const fl = { on: false, kind: "path", secs: 6 };   // (a camera flight to record too: not part of the land's recipe)
@@ -80,7 +82,10 @@ async function wdBuilder(opts = {}) {
         <div class="row" style="gap:14px;flex-wrap:wrap;margin-top:6px">${[["path", "Path to the building"], ["clouds", "Clouds"]].map(([k, n]) => `<label class="check" style="margin:0"><input type="checkbox" role="switch" class="wd-c" data-k="${k}" ${st[k] ? "checked" : ""}> ${n}</label>`).join("")}</div></div>
       <details class="wd-grp wd-moving" ${st.wind && st.wind !== "none" || st.waves && st.waves !== "still" || st.ground && st.ground !== "smooth" ? "open" : ""}><summary class="wd-lab">Wind, waves and ground</summary>
         <div class="muted" style="font-size:var(--size-small)">Wind and waves move in the camera flight, when you walk around and in 3D scenes; the picture here stands still.</div>
-        ${section("Wind", "wind") + section("Waves", "waves") + (K.grounds ? section("Ground", "ground") : "")}</details>`)
+        ${section("Wind", "wind") + section("Waves", "waves") + (K.grounds ? section("Ground", "ground") : "")}</details>
+      ${K.surface ? `<details class="wd-grp wd-surface" ${st.surface ? "open" : ""}><summary class="wd-lab">Surface</summary>
+        <div class="muted" style="font-size:var(--size-small)">What the ground and the buildings are made of, and how worn and dirty they are. Plants and water stay as they are.</div>
+        <div class="wd-sf">${settingRows(surfaceRows(), sf)}</div></details>` : ""}`)
     + paneOf("sky", section("Time of day", "time") + section("Weather", "weather") + (K.lights ? section("Light", "light") : "") + section("Camera", "view") + section("Shape of the picture", "shape"))
     + paneOf("things", `<div class="wd-grp"><div class="wd-lab">Your own 3D things</div>
       <div class="muted" style="font-size:var(--size-small)">They stand in the land: in the picture, in the camera flight and when you walk around.</div><div class="wd-models">${wdModelsHtml(st)}</div></div>`)
@@ -124,6 +129,7 @@ async function wdBuilder(opts = {}) {
     $$(".wd-c", r).forEach((i) => i.onchange = () => { st[i.dataset.k] = i.checked; changed(); });
     $$(".wd-sc", r).forEach((s) => s.onchange = () => { st.scatter[s.dataset.k] = +s.value; $(`.wd-now[data-for="scatter"]`, r).textContent = scattered(); changed(); });
     wdModelsWire($(".wd-models", r), st, () => { changed(); });
+    const sfBox = $(".wd-sf", r); if (sfBox) wireSettingRows(sfBox, sf, () => { const s = wdSurfaceOf(sf); if (s) st.surface = s; else delete st.surface; changed(); });
     wdPicturesPart($(".wd-pics", r), st, $(".wd-prev", root()), changed);
     $(".wd-fon", r).onchange = (e) => { fl.on = e.target.checked; };
     $$(".wd-flight", r).forEach((b) => b.onclick = () => { fl.kind = b.dataset.f; $(".wd-fnow", r).textContent = WD_FLIGHTS[fl.kind]; $$(".wd-flight", r).forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", String(x === b)); }); });

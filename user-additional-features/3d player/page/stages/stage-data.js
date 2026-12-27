@@ -89,12 +89,14 @@ function st3WobbleOf(w) {
   const word = typeof w.word === "string" ? w.word.trim().slice(0, 80) : "";
   return { wobble: { how: w.how, ...(word ? { word } : { at: st3Round(st3Num(w.at, 0, 600, 0)) }) } };
 }
+/** What a thing or a cast member is made of (2026-12-27, world-surface.js): paper, card or felt, or nothing (as it is). */
+const st3MadeOf = (c) => (["paper", "card", "felt"].includes(c?.made) ? { made: c.made } : {});
 /** A 3D scene made whole and safe (from a file, Auto-pilot or the maker): everything held to its range, what isn't known left out. */
 function st3Clean(scene = {}) {
   const listed = (v, most) => (Array.isArray(v) ? v : []).filter((c) => c?.image).slice(0, most), spot = (c) => ({ x: st3Round(st3Num(c.x, 0, 200, 20)), z: st3Round(st3Num(c.z, 0, 200, 24)) }), size = (c) => ({ scale: st3Num(c.scale, 0.1, 8, 1), turn: Math.round(st3Num(c.turn, -360, 360, 0)), ...st3Tip(c) });
   const whole = (c, id) => ({ id, image: String(c.image), name: String(c.name || "").slice(0, 80), ...spot(c) });
-  const cast = st3Ids(listed(scene.cast, ST3_MAX.cast), "c", (c, id) => ({ ...whole(c, id), ...size(c), ...(c.looks === "speaker" ? { looks: "speaker" } : {}), steps: (Array.isArray(c.steps) ? c.steps : []).slice(0, ST3_MAX.steps).map(st3StepOf) }));
-  const props = st3Ids(listed(scene.props, ST3_MAX.props), "p", (p, id) => ({ ...whole(p, id), up: st3Round(st3Num(p.up, 0, 20, 0)), ...size(p), ...st3WobbleOf(p.wobble), ...(Array.isArray(p.steps) && p.steps.length ? { steps: p.steps.slice(0, ST3_MAX.steps).map(st3ThingStep) } : {}) }));
+  const cast = st3Ids(listed(scene.cast, ST3_MAX.cast), "c", (c, id) => ({ ...whole(c, id), ...size(c), ...(c.looks === "speaker" ? { looks: "speaker" } : {}), ...st3MadeOf(c), steps: (Array.isArray(c.steps) ? c.steps : []).slice(0, ST3_MAX.steps).map(st3StepOf) }));
+  const props = st3Ids(listed(scene.props, ST3_MAX.props), "p", (p, id) => ({ ...whole(p, id), up: st3Round(st3Num(p.up, 0, 20, 0)), ...size(p), ...st3WobbleOf(p.wobble), ...st3MadeOf(p), ...(Array.isArray(p.steps) && p.steps.length ? { steps: p.steps.slice(0, ST3_MAX.steps).map(st3ThingStep) } : {}) }));
   const everyone = [...cast, ...props], effects = st3Ids((Array.isArray(scene.effects) ? scene.effects : []).filter((e) => ST3_EFFECTS[e?.kind]).slice(0, ST3_MAX.effects), "e", (e, id) => st3EffectOf(e, id, everyone.map((x) => x.id)));
   return { world: wdModern(scene.world || {}), light: scene.light === "flat" ? "flat" : "soft", cast, ...(props.length ? { props } : {}), ...(effects.length ? { effects } : {}), shots: (Array.isArray(scene.shots) ? scene.shots : []).slice(0, ST3_MAX.shots).map((s) => st3ShotOf(s, everyone)).filter(Boolean), seconds: st3Round(st3Num(scene.seconds, 0, 600, 0)) };
 }
@@ -129,7 +131,7 @@ function st3Play(scene3d, { said = [], from = 0 } = {}) {
   const { models = [], pictures = [], ...world } = s.world, shown = pictures.map((p) => (p.words ? p : { ...p, url: poImageUrl(p.image) })).filter((p) => p.words || p.url); if (shown.length) world.pictures = shown;
   const things = models.map((m) => ({ ...wdModelOf(m), glb: modelOf(m.image)?.model })).filter((m) => m.glb), props = (s.props || []).map(({ image, steps: own, wobble, ...p }) => ({ ...p, glb: modelOf(image)?.model, ...(wobble ? { wobble: { how: wobble.how, at: wobble.word ? cue({ word: wobble.word }).at ?? 0 : wobble.at || 0 } } : {}), ...(own ? { steps: own.map(({ word, ...x }) => ({ ...x, ...cue({ word }), ...(x.pace ? { pace: ST3_PACES[x.pace][1] } : {}) })) } : {}) })).filter((p) => p.glb), effects = (s.effects || []).map(({ word, ...e }) => ({ ...e, ...cue({ word }) }));
   return { world: { ...world, light: s.light }, walk: p3Action("walk"), ...(from ? { from: st3Round(from) } : {}), ...(things.length ? { things } : {}), ...(props.length ? { props } : {}), ...(effects.length ? { effects } : {}),
-    cast: s.cast.map((c) => { const im = modelOf(c.image); return im && { id: c.id, name: im.name, glb: im.model, x: c.x, z: c.z, scale: c.scale, turn: c.turn, ...st3Tip(c), ...(c.looks ? { looks: c.looks } : {}), steps: steps(c.steps, im.tags || []) }; }).filter(Boolean),
+    cast: s.cast.map((c) => { const im = modelOf(c.image); return im && { id: c.id, name: im.name, glb: im.model, x: c.x, z: c.z, scale: c.scale, turn: c.turn, ...st3Tip(c), ...(c.looks ? { looks: c.looks } : {}), ...st3MadeOf(c), steps: steps(c.steps, im.tags || []) }; }).filter(Boolean),
     shots: s.shots.map(({ word, ...x }) => ({ ...x, ...cue({ word }) })),
     ...(said.length && s.cast.some((c) => c.steps.some((x) => x.do === "talk")) ? { said: said.map((w) => ({ start: st3Round(w.start), end: st3Round(w.end), ...(w.mouth?.length ? { mouth: w.mouth } : {}) })) } : {}) };
 }

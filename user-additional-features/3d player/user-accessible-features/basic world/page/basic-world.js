@@ -59,6 +59,8 @@ async function wbScene(spec, canvas, width, height) {
   const F = wbFill(pen, L, spec, W), S = L.S, scene = new THREE.Scene(), renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
   renderer.setPixelRatio(1); renderer.setSize(width, height, false); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; scene.background = new THREE.Color(t.fog);
   const ground = wbGround(THREE, L, F.path), water = L.wet ? wbWater(THREE, L) : null, things = pen.meshes(), sky = wbSky(THREE, t, L.c), clock = wdClock(), waves = L.B.lava || L.B.ice ? [] : wdWaveParts(spec.waves, L.seed);
+  // what the land is made of (world-surface.js, 2026-12-27): the ground, the buildings and what floats; before what moves, which keeps it
+  if (wdSurfaceOf(spec.surface)) await wdDress(THREE, { traverse: (f) => [ground, ...things.filter((m) => m.name === "solid" || m.name === "ride")].forEach(f) }, spec.surface, { world: true, tone: 0.65, renderer, look: t });
   // what moves (world-motion.js): the plants in the wind, the water and what floats on it
   for (const m of things) { if (m.name !== "cloud") wdWindy(THREE, m, spec.wind, L.seed, clock); if (m.name === "ride") wdWavy(THREE, m, waves, clock, { sheet: false }); }
   if (water) wdWavy(THREE, water, waves, clock);
@@ -85,7 +87,8 @@ async function wbScene(spec, canvas, width, height) {
 
 WD_KITS["basic-world"] = { id: "basic-world", tag: "3d world", noun: "a 3D world", icon: "🌄", title: "3D world", prefsKey: "basicWorlds",
   intro: "A land of our own design, drawn by the studio. A picture to use behind a scene, and a real 3D place to walk around and stand your characters in.",
-  biomes: WB_BIOMES, waters: WB_WATERS, centres: Object.fromEntries(Object.entries(WB_CENTRES).map(([k, v]) => [k, v[0]])), scatter: WB_SCATTER, sizes: WB_SIZES, grounds: WD_GROUNDS,
+  biomes: WB_BIOMES, waters: WB_WATERS, centres: Object.fromEntries(Object.entries(WB_CENTRES).map(([k, v]) => [k, v[0]])), scatter: WB_SCATTER, sizes: WB_SIZES, grounds: WD_GROUNDS, surface: true,   // (surface: what the land is made of, world-surface.js)
+ 
   defaults: { scatter: { flowers: 1, bushes: 1, grass: 1 } }, scene: wbScene };
 
 /** The page: every world made here, as cards (its picture; the 3D place opens when you press Walk around it). */
