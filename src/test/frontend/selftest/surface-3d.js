@@ -1,5 +1,5 @@
 // Page checks: the Surface section (2026-12-27): what props, 3D words, smooth worlds, things and characters are made of (paper, card, felt, a simple or a
-// measured material), worn and dirty. Off, everything is as before; on, it draws without a shader error and the same moment always looks the same.
+// measured material), worn, dirty and soft glow (2026-12-28). Off, everything is as before; on, it draws without a shader error and the same moment always looks the same.
 export default async function (check) {
   if (typeof wdDress === "undefined" || typeof st3Stage === "undefined") return;   // (the 3D player isn't here)
   const show = (o) => JSON.stringify(o), cam = { pos: [20, 12, 34], look: [20, 8, 16], fov: 50 };
@@ -64,6 +64,17 @@ export default async function (check) {
     };
     const plain = await pics(wdModern(base), [0.5]), dressed = await pics(wdModern({ ...base, surface: { made: "card", worn: 0.4, dirty: 0.3 } }), [0.5, 0.5]);
     return (dressed.at[0] === dressed.at[1] && dressed.at[0] !== plain.at[0] && !dressed.wrong.length && !("surface" in wdModern(base))) || show([dressed.at[0] === dressed.at[1], dressed.at[0] !== plain.at[0], ...dressed.wrong]);
+  });
+
+  await check("Soft glow (2026-12-28): kept from 0 to 1, a land with it draws without a shader error, the same each time, and differs from one without it", async () => {
+    if (!WD_KITS["basic-world"]) return true;
+    const base = { kit: "basic-world", seed: 5, size: 40, biome: "meadow", trees: 0.5, clouds: false, surface: { made: "felt" } }, glowing = { ...base, surface: { made: "felt", glow: 0.8 } };
+    const cv = document.createElement("canvas"), wrong = [], was = console.error, warned = console.warn, at = [];
+    console.error = console.warn = (...a) => { const t = a.map(String).join(" "); if (/WebGLProgram|Shader Error|ERROR: 0:/.test(t)) wrong.push(t.slice(0, 300)); (/warn/.test(String(a[0])) ? warned : was).apply(console, a); };
+    try { for (const w of [base, glowing, glowing]) { const stage = await st3Stage(cv, st3Play({ world: wdModern(w), cast: [], shots: [{ secs: 9, from: cam }] }), 90, 160); try { stage.show(0.5); at.push(cv.toDataURL()); } finally { stage.dispose(); } } }
+    finally { console.error = was; console.warn = warned; }
+    const kept = wdSurfaceOf({ glow: 1.7 }), only = wdSurfaceOf({ glow: 0.4 });
+    return (kept?.glow === 1 && only?.glow === 0.4 && wdSurfaceParams([]).some((p) => p.key === "glow" && p.def === 0) && at[1] === at[2] && at[1] !== at[0] && !wrong.length) || show([kept, only, at[1] === at[2], at[1] !== at[0], ...wrong]);
   });
 
   await check("Surface: a thing or a character in a 3D scene keeps only paper, card or felt", () => {

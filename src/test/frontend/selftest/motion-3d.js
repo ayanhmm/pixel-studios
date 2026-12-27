@@ -1,4 +1,4 @@
-// Page checks: things that move in 3D lands and scenes (2026-12-27): wind, waves, ground, light rays, wobble and rough. Everything new starts off and leaves
+// Page checks: things that move in 3D lands and scenes (2026-12-27): wind, waves, ground, light rays, corner shading (2026-12-28), wobble and rough. Everything new starts off and leaves
 // old lands, scenes, props and words as they were; on, a picture follows from the video's time only (the same moment always looks the same).
 export default async function (check) {
   if (typeof wdWaveParts === "undefined" || typeof st3Stage === "undefined") return;   // (the 3D player isn't here)
@@ -41,6 +41,13 @@ export default async function (check) {
     const world = wdModern({ kit: "blocky-world", seed: 7, size: 32, biome: "meadow", time: "noon", clouds: false }), kept = st3ShotOf({ from: cam, rays: "strong" }), dropped = st3ShotOf({ from: cam, rays: "laser" });
     const sunward = { from: { pos: [16, 9, 30], look: [-10, 30, -90], fov: 60 } }, plain = await pictures(world, [0.5], sunward), rayed = await pictures(world, [0.5, 0.5], { ...sunward, rays: "strong" });
     return (kept.rays === "strong" && !("rays" in dropped) && !("rays" in st3ShotOf({ from: cam })) && rayed.at[0] === rayed.at[1] && !rayed.wrong.length && rayed.at[0] !== plain.at[0]) || show([kept, dropped, rayed.at[0] === plain.at[0], ...rayed.wrong]);
+  });
+
+  await check("live corner shading (2026-12-28) is a shot's choice: kept only when known, it draws without a shader error, the same each time, and darkens the picture", async () => {
+    if (!WD_KITS["blocky-world"]) return true;
+    const world = wdModern({ kit: "blocky-world", seed: 7, size: 32, biome: "meadow", time: "noon", clouds: false }), kept = st3ShotOf({ from: cam, shade: "soft" }), dropped = st3ShotOf({ from: cam, shade: "pitch" });
+    const plain = await pictures(world, [0.5]), shaded = await pictures(world, [0.5, 0.5], { shade: "strong" });
+    return (kept.shade === "soft" && !("shade" in dropped) && !("shade" in st3ShotOf({ from: cam })) && shaded.at[0] === shaded.at[1] && !shaded.wrong.length && shaded.at[0] !== plain.at[0]) || show([kept, dropped, shaded.at[0] === plain.at[0], ...shaded.wrong]);
   });
 
   await check("a thing's wobble is kept only when it is gentle or strong, starts at a time or on a word, and an old thing has none", () => {
