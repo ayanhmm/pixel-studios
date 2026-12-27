@@ -14,12 +14,12 @@ function wbFill(p, L, spec, W) {
   const blocked = (x, z, m = 0) => Math.hypot(x - c, z - (c + 4)) < 6 + m || zones.some(([a, b, q, r]) => Math.abs(x - a) < q + m && Math.abs(z - b) < r + m) || (hasPath && Math.abs(x - bend(z)) < 2.4 + m && z > cz) || (z > S - 13 && Math.abs(x - c) < 12) || (x > S - 11 && Math.abs(z - (c + 4)) < 9);
   const used = [], free = (x, z, d) => !used.some(([a, b, r]) => Math.hypot(a - x, b - z) < d + r), dry = (h) => !L.wet || h > WB_SEA + 0.55;
   // trees: over the land by its thickness, and a thinner ring of them beyond its edges
-  const thick = (spec.trees ?? 0.5) * 2 * B.density;
+  const thick = (spec.trees ?? 0.5) * 2 * B.density, grown = spec.plants === "branching";   // (grown: trees from their recipes, branching-plants.js, 2026-12-28)
   for (let x = -26; x < S + 26; x += 1) for (let z = -30; z < S + 6; z += 1) {
     const out = x < 0 || x > S || z < 0 || z > S; if (rnd() > thick * (out ? 0.4 : 0.75)) continue;
     const X = x + rnd() * 0.8, Z = z + rnd() * 0.8, h = L.height(X, Z), steep = Math.abs(L.height(X + 1, Z) - h) + Math.abs(L.height(X, Z + 1) - h);
     if (!dry(h) || steep > 1.8 || (B.peaks && h > 15) || blocked(X, Z, 1) || !free(X, Z, 1.5)) continue;
-    used.push([X, Z, 0.9]); put(X, Z, rnd() * 6.28, 0.85 + rnd() * 0.45, plant(4.5, () => wbTreeOf(B, rnd)(p, rnd)), 0.1);
+    used.push([X, Z, 0.9]); put(X, Z, rnd() * 6.28, 0.85 + rnd() * 0.45, plant(4.5, () => { const kind = wbTreeKind(B, rnd); ((grown && wbBranchingTree(kind)) || WB_TREES[kind])(p, rnd); }), 0.1);
   }
   // things scattered about, by the person's levels (0 none … 3 lots)
   for (const [key, level] of Object.entries(spec.scatter || {})) {
@@ -34,7 +34,7 @@ function wbFill(p, L, spec, W) {
     }
   }
   if (spec.clouds !== false) p.clouds(() => { for (let i = 0; i < Math.round(S / 3); i++) { const x = rnd() * (S + 90) - 45, z = rnd() * (S + 50) - 55, y = (B.peaks ? 34 : 25) + rnd() * 7, s = 1.6 + rnd() * 1.8; for (let k = 0; k < 5; k++) p.ball("#ffffff", x + (k - 2) * s * 0.9, y + rnd() * 0.5, z + (rnd() - 0.5) * s, s * (1 - Math.abs(k - 2) * 0.22), { sy: 0.55, detail: 2 }); } });
-  return { path, zones, hx: Math.round(c), hz: Math.round(cz), tall: W.tall };
+  return { path, zones, dry, hx: Math.round(c), hz: Math.round(cz), tall: W.tall };
 }
 
 const WB_BENDS = { flowers: 0.6, grass: 0.9, bushes: 1.1 };   // the scattered plants that bend in the wind, and how high they are
@@ -64,7 +64,11 @@ async function wbScene(spec, canvas, width, height) {
   // what moves (world-motion.js): the plants in the wind, the water and what floats on it
   for (const m of things) { if (m.name !== "cloud") wdWindy(THREE, m, spec.wind, L.seed, clock); if (m.name === "ride") wdWavy(THREE, m, waves, clock, { sheet: false }); }
   if (water) wdWavy(THREE, water, waves, clock);
-  scene.add(ground, sky.dome, ...things); if (water) scene.add(water); if (!spec.weather || spec.weather === "clear") scene.add(sky.sun);
+  // (2026-12-28) branching-plants.js and clear-water.js: a meadow of grass and flowers, clear water and light under it; each only when picked
+  const meadow = spec.plants === "branching" ? wbMeadow(THREE, L, F, F.dry) : [], behind = water && spec.water_look === "clear" ? wbClearWater(THREE, water, clock) : null;
+  for (const m of meadow) wdWindyMany(THREE, m, spec.wind, L.seed, clock);
+  if (L.wet && WB_UNDERWATER[spec.underwater]) wbLightUnderWater(THREE, ground, spec.underwater, WB_SEA, clock);
+  scene.add(ground, sky.dome, ...things, ...meadow); if (water) scene.add(water); if (!spec.weather || spec.weather === "clear") scene.add(sky.sun);
   // light: the sky's from everywhere, and the sun's (the moon's) from the front left, with soft shadows
   const tone = new THREE.Color(...T0.tint), grey = { cloudy: 0.6, rain: 0.42, snow: 0.6, fog: 0.4 }[spec.weather] || 1, low = { dawn: 0.55, morning: 0.8, golden: 0.5, evening: 0.42 }[spec.time] || 1.15;
   scene.add(new THREE.HemisphereLight(new THREE.Color(t.top).lerp(new THREE.Color("#ffffff"), 0.6), new THREE.Color(L.B.ground[0]).lerp(new THREE.Color("#ffffff"), 0.3), dark ? 0.75 : 1.5 + (1 - grey) * 0.7));
@@ -77,8 +81,8 @@ async function wbScene(spec, canvas, width, height) {
   const over = (x, z) => { const X = Math.round(x), Z = Math.round(z); let sum = 0, n = 0; for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) { const g = Math.max(0, 2.6 - Math.hypot(X + a - x, Z + b - z)); sum += tops[flat(X + a) * S + flat(Z + b)] * g; n += g; } return sum / n; };
   const top = Float32Array.from(tops); if (Number.isFinite(F.tall)) top[F.hx * S + F.hz] = F.tall - 1;
   const w = { size: S, top, ground: at(L.c, L.c + 4), hx: F.hx, hz: F.hz }, camera = new THREE.PerspectiveCamera(60, width / height, 0.1, 600);
-  const meshes = [ground, ...things, ...(water ? [water] : []), sky.dome, sky.sun];
-  const stage = wdStage({ THREE, renderer, scene, camera, w, t, spec, at, over, width, height, lit: true, trash: [...meshes.flatMap((m) => [m.geometry, m.material.map, m.material, m.customDepthMaterial]), sun.shadow] });
+  const meshes = [ground, ...things, ...meadow, ...(water ? [water] : []), sky.dome, sky.sun];
+  const stage = wdStage({ THREE, renderer, scene, camera, w, t, spec, at, over, width, height, lit: true, trash: [...meshes.flatMap((m) => [m.geometry, m.material.map, m.material, m.customDepthMaterial]), sun.shadow, behind] });
   stage.time = clock.at; stage.sunAt = sky.sun.position.toArray(); stage.waves = (x, z, t) => wdWaveAt(waves, x, z, t)[0];
   // the ground characters stand on (3D scenes): null in the water, inside a building and where a tree or a rock stands
   stage.floor = (x, z) => { const h = L.height(x, z); return (L.wet && h < WB_SEA + 0.1) || tops[flat(x) * S + flat(z)] - (h - 1) > 0.9 || F.zones.some(([a, b, q, r]) => Math.abs(x - a) < q - 0.6 && Math.abs(z - b) < r - 0.6) ? null : h; };
@@ -87,7 +91,7 @@ async function wbScene(spec, canvas, width, height) {
 
 WD_KITS["basic-world"] = { id: "basic-world", tag: "3d world", noun: "a 3D world", icon: "🌄", title: "3D world", prefsKey: "basicWorlds",
   intro: "A land of our own design, drawn by the studio. A picture to use behind a scene, and a real 3D place to walk around and stand your characters in.",
-  biomes: WB_BIOMES, waters: WB_WATERS, centres: Object.fromEntries(Object.entries(WB_CENTRES).map(([k, v]) => [k, v[0]])), scatter: WB_SCATTER, sizes: WB_SIZES, grounds: WD_GROUNDS, surface: true,   // (surface: what the land is made of, world-surface.js)
+  biomes: WB_BIOMES, waters: WB_WATERS, centres: Object.fromEntries(Object.entries(WB_CENTRES).map(([k, v]) => [k, v[0]])), scatter: WB_SCATTER, sizes: WB_SIZES, grounds: WD_GROUNDS, surface: true, plants: WB_PLANTS, waterLooks: WB_WATER_LOOKS, underwater: WB_UNDERWATER,   // (surface: what the land is made of, world-surface.js)
  
   defaults: { scatter: { flowers: 1, bushes: 1, grass: 1 } }, scene: wbScene };
 

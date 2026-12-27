@@ -76,6 +76,16 @@ function wdWindy(THREE, mesh, kind, seed, clock) {
     vec2 off = wdWindWay * wdWindPush * sway * (.35 + gust * .95 + flick); transformed.xz += off; transformed.y -= dot(off, off) * .3; }`;
   return wdMoving(THREE, mesh, "wd-wind", U, head, move);
 }
+/** (2026-12-28) The same wind for many copies of one plant (a three.js InstancedMesh, like a meadow's grass): each copy bends where it stands, by its own
+ *  turn and size (its corners' "sway" are the plant's own). */
+function wdWindyMany(THREE, mesh, kind, seed, clock) {
+  const push = WD_WIND_PUSH[kind]; if (!push || !mesh.isInstancedMesh || !mesh.geometry.attributes.sway) return mesh;
+  const [wx, wz] = wdWindWay(seed), U = { ...clock.U, wdWindWay: { value: new THREE.Vector2(wx, wz) }, wdWindPush: { value: push } };
+  const head = `uniform float wdTime, wdWindPush; uniform vec2 wdWindWay; attribute float sway;${WD_NOISE_GLSL}`;
+  const move = `if (sway > 0.) { vec2 at = (modelMatrix * instanceMatrix * vec4(0., 0., 0., 1.)).xz; float gust = wdNoiseG(at * .07 - wdWindWay * wdTime * 1.3, 11), flick = sin(wdTime * 3.1 + at.x * .9 + at.y * .7) * .22;
+    vec2 off = wdWindWay * wdWindPush * sway * (.35 + gust * .95 + flick); transformed += inverse(mat3(instanceMatrix)) * vec3(off.x, -dot(off, off) * .3, off.y); }`;
+  return wdMoving(THREE, mesh, "wd-wind-many", U, head, move);
+}
 /** Water that rolls: its sheet goes up and down with the waves and catches the light as it slopes. Things on it ride them: their corners have "ride", [x, z of their middle, 1]. */
 function wdWavy(THREE, mesh, parts, clock, { sheet = true } = {}) {
   if (!parts.length) return mesh;

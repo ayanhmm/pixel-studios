@@ -32,5 +32,5 @@ const WB_TREES = {
   acacia: (p, r) => { const h = 2.7 + r() * 0.8; p.cyl("#7b5b3e", 0, -0.3, 0, 0.2, h + 0.4, { top: 0.6, seg: 7, rz: 0.08 }); for (const s of [1, -1]) p.cyl("#7b5b3e", 0, h * 0.62, 0, 0.1, 1.4, { seg: 6, rz: -s * 0.85 }); for (let i = 0; i < 4; i++) wbCrown(p, ["#8f9c3f", "#7d8e3a"][i % 2], (i - 1.5) * 0.95, h + 0.25 + r() * 0.3, (r() - 0.5) * 1.2, 1.15, r, { sy: 0.36 }); },
   dead: (p, r) => { const c = "#4d423d", h = 2.2 + r() * 1.4; p.cyl(c, 0, -0.3, 0, 0.2, h, { top: 0.5, seg: 6 }); for (let i = 0; i < 5; i++) p.cyl(c, 0, h * (0.45 + i * 0.1), 0, 0.07, 0.9 + r() * 0.6, { top: 0.4, seg: 5, ry: i * 2.2 + r(), rz: 0.8 + r() * 0.4 }); },
 };
-/** One of a land's trees, by how often each grows there. */
-function wbTreeOf(B, r) { const all = B.trees.reduce((a, [, n]) => a + n, 0); let k = r() * all; for (const [id, n] of B.trees) { k -= n; if (k <= 0) return WB_TREES[id]; } return WB_TREES[B.trees[0][0]]; }
+/** Which of a land's trees grows here, by how often each grows there (2026-12-28: its kind, so it can also be grown from its recipe, branching-plants.js). */
+function wbTreeKind(B, r) { const all = B.trees.reduce((a, [, n]) => a + n, 0); let k = r() * all; for (const [id, n] of B.trees) { k -= n; if (k <= 0) return id; } return B.trees[0][0]; }

@@ -42,7 +42,7 @@ const WD_TABS = [["land", "land", "Land"], ["scenery", "tree", "Scenery"], ["sky
 /** The builder's window. opts: {kit (which kind of world), spec (a recipe to start from), tab}. */
 async function wdBuilder(opts = {}) {
   const st = wdModern({ ...(opts.spec || {}), kit: opts.spec?.kit || opts.kit }), K = wdKit(st);
-  const T = { biome: K.biomes, water: K.waters, centre: K.centres, time: WD_TIMES, weather: WD_WEATHER, view: WD_VIEWS, shape: WD_SHAPES, size: K.sizes, ...(K.lights ? { light: WD_LIGHTS } : {}), wind: WD_WIND, waves: WD_WAVES, ...(K.grounds ? { ground: K.grounds } : {}) };   // (wind, waves, ground: 2026-12-27; left out of the recipe until they are picked)
+  const T = { biome: K.biomes, water: K.waters, centre: K.centres, time: WD_TIMES, weather: WD_WEATHER, view: WD_VIEWS, shape: WD_SHAPES, size: K.sizes, ...(K.lights ? { light: WD_LIGHTS } : {}), wind: WD_WIND, waves: WD_WAVES, ...(K.grounds ? { ground: K.grounds } : {}), ...(K.plants ? { plants: K.plants } : {}), ...(K.waterLooks ? { water_look: K.waterLooks, underwater: K.underwater } : {}) };   // (wind, waves, ground: 2026-12-27; left out of the recipe until they are picked)
   const at = (key) => String(st[key] ?? Object.keys(T[key])[0]);
   // the Surface (world-surface.js, 2026-12-27): left out of the recipe while it is None, not worn and not dirty
   const surfaceRows = () => wdSurfaceParams(S.images).map(({ group, ...p }) => p), sf = heldValues(surfaceRows(), st.surface || {});
@@ -83,6 +83,9 @@ async function wdBuilder(opts = {}) {
       <details class="wd-grp wd-moving" ${st.wind && st.wind !== "none" || st.waves && st.waves !== "still" || st.ground && st.ground !== "smooth" ? "open" : ""}><summary class="wd-lab">Wind, waves and ground</summary>
         <div class="muted" style="font-size:var(--size-small)">Wind and waves move in the camera flight, when you walk around and in 3D scenes; the picture here stands still.</div>
         ${section("Wind", "wind") + section("Waves", "waves") + (K.grounds ? section("Ground", "ground") : "")}</details>
+      ${K.plants || K.waterLooks ? `<details class="wd-grp wd-nature" ${st.plants && st.plants !== "simple" || st.water_look && st.water_look !== "plain" || st.underwater && st.underwater !== "none" ? "open" : ""}><summary class="wd-lab">Plants and water</summary>
+        <div class="muted" style="font-size:var(--size-small)">Trees that branch, a meadow of grass and flowers, water you can see through and light moving under it. Clear water draws the land twice, so it renders more slowly.</div>
+        ${(K.plants ? section("Plants", "plants") : "") + (K.waterLooks ? section("How the water looks", "water_look") + section("Under the water", "underwater") : "")}</details>` : ""}
       ${K.surface ? `<details class="wd-grp wd-surface" ${st.surface ? "open" : ""}><summary class="wd-lab">Surface</summary>
         <div class="muted" style="font-size:var(--size-small)">What the ground and the buildings are made of, and how worn and dirty they are, and whether light seems to come through them. Plants and water stay as they are.</div>
         <div class="wd-sf">${settingRows(surfaceRows(), sf)}</div></details>` : ""}`)

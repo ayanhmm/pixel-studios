@@ -67,6 +67,19 @@
    "bumpy": "Bumpy",
    "rocky": "Rocky"
   },
+  "plants": {
+   "simple": "As they are",
+   "branching": "Branching trees, grass and flowers"
+  },
+  "water_look": {
+   "plain": "As it is",
+   "clear": "Clear (slower to render)"
+  },
+  "underwater": {
+   "none": "None",
+   "soft": "Soft light patterns",
+   "bright": "Bright light patterns"
+  },
   "surface": {
    "made": {
     "none": "As it is",
