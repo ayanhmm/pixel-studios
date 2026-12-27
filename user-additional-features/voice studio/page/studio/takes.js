@@ -35,7 +35,7 @@ function vsTakes(root) {
   const ps = VS.st.pieces, box = $(".vs-takes", root);
   if (!box) return;
   const total = ps.reduce((t, p) => t + Math.max(0, (p.to > 0 ? p.to : p.duration) - (p.from || 0)) + (p.gap || 0), 0);
-  $(".vs-total", root).textContent = ps.length ? `${ps.length} · about ${secs(total)} s` : "";
+  $(".vs-total", root).textContent = ps.length ? `about ${secs(total)} s` : "";
   if (VS.st.sel >= ps.length) VS.st.sel = Math.max(0, ps.length - 1);
   box.innerHTML = ps.length ? ps.map((p, i) => `<div class="vs-take ${i === VS.st.sel ? "sel" : ""}" data-i="${i}">
       <span class="vs-grip" draggable="true" data-tip="Drag to reorder" aria-label="Drag to reorder" role="img">⠿</span>

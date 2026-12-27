@@ -156,7 +156,7 @@ const wdVideoExt = (type) => (/mp4/.test(type) ? "mp4" : "webm");
 /** Record a flight and keep it in Catalog → Videos (tags: video, background, the kind of world, camera flight…). → the saved video's answer. */
 async function wdSaveFlight(spec, opts = {}, extra = {}, onProgress) {
   const st = wdModern(spec), K = wdKit(st), name = String(opts.name || `${st.name} flight`).trim().slice(0, 80), got = await wdFlightVideo(st, opts, onProgress);
-  const tags = ["video", "background", K.tag, "camera flight", WD_FLIGHTS[opts.flight]?.toLowerCase() || "along the path", K.biomes[st.biome].name.toLowerCase(), ...(extra.tags || [])].join(",");
+  const tags = [...new Set(["video", "background", "3d", ...(K.tags || []), K.tag, "camera flight", WD_FLIGHTS[opts.flight]?.toLowerCase() || "along the path", K.biomes[st.biome].name.toLowerCase(), ...(extra.tags || [])])].slice(0, 12).join(",");
   const res = await upload(`videos/upload?${new URLSearchParams({ name, quality: "720", tags })}`, got.blob, `${name}.${wdVideoExt(got.type)}`);
   if (res?.id && (extra.description || extra.aliases)) await call("POST", `videos/${res.id}`, { description: extra.description, ...(extra.source ? { source: extra.source } : {}), ...(extra.aliases ? { aliases: extra.aliases } : {}) }).catch(() => {});
   return res;
@@ -168,7 +168,7 @@ async function wdShot(S, spec, cam, name, shape = "vertical") {
   S.resize(w, h); S.aim(cam); S.draw();
   const out = document.createElement("canvas"); out.width = w; out.height = h; out.getContext("2d").drawImage(c, 0, 0); wdFalling(out, spec.weather);
   S.resize(was[0], was[1]);
-  const tags = ["background", "place", wdKit(spec).tag, "3d view", wdKit(spec).biomes[spec.biome].name.toLowerCase(), WD_TIMES[spec.time].name.toLowerCase()].join(",");
+  const tags = ["3d", ...(wdKit(spec).tags || []), "background", "place", wdKit(spec).tag, "3d view", wdKit(spec).biomes[spec.biome].name.toLowerCase(), WD_TIMES[spec.time].name.toLowerCase()].join(",");
   const got = await saveImage(name, await canvasPng(out), tags.split(","));
   if (got?.id) await call("POST", `images/${got.id}`, { description: wdDescribe({ ...spec, name }, `A view from inside ${wdKit(spec).noun} in 3D.`) }).catch(() => {});
   return got;

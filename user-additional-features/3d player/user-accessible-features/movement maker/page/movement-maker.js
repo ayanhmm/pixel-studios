@@ -9,6 +9,12 @@ const P3M_GROUPS = [["Getting around", ["walk", "run", "crouch", "jump", "dodge"
 const p3mKind = (k) => P3G_KINDS[k] || P3B_TYPES[k];
 const p3mMenu = () => P3M_GROUPS.map(([g, list]) => `<optgroup label="${esc(g)}">${list.map((k) => `<option value="${k}">${esc(p3mKind(k).label)}</option>`).join("")}</optgroup>`).join("");
 
+/** The tags a movement made here always has (2026-12-27): 3D, a 3D movement, made (or fitted from a clip file), and what it is. */
+function p3mTags(mode, kind = "walk") {
+  const group = P3M_GROUPS.find(([, list]) => list.includes(kind))?.[0];
+  return ["3d", "3d movement", "made", mode === "import" ? "clip" : { "Hands and arms": "gesture", "Head and body": "gesture", Fighting: "fight" }[group] || kind];
+}
+
 function p3mOpen(opts = {}) {
   const models = p3Models().filter((m) => (m.model_meta?.joints || []).includes("leg-l") && (m.model_meta?.joints || []).includes("arm-l"));
   if (!models.length) {
@@ -33,7 +39,7 @@ function p3mOpen(opts = {}) {
         <label>Plays<br><select class="p3m-once"><option value="">Loops if it comes back to where it began</option><option value="loop">Loops</option><option value="once">Once</option></select></label></div></div>
     <div class="muted p3m-state" style="font-size:var(--size-small);margin:8px 0"></div>
     <div class="p3m-view" hidden></div>
-    ${detailsBoard({ name: "", nameCls: "p3m-name", tags: "", about: "", note: "“3d” and “made” are added to the tags by themselves.", buttons: `<button value="cancel" class="ghost" formnovalidate>Close</button><button type="button" class="p3m-go" disabled data-tip="Keeps it with your 3D movements: scenes and templates can use it">💾 Save as a movement</button>` })}`, () => true, { cls: "wide", nodirty: true });
+    ${detailsBoard({ name: "", nameCls: "p3m-name", tags: "", own: p3mTags(opts.mode), about: "", buttons: `<button value="cancel" class="ghost" formnovalidate>Close</button><button type="button" class="p3m-go" disabled data-tip="Keeps it with your 3D movements: scenes and templates can use it">💾 Save as a movement</button>` })}`, () => true, { cls: "wide", nodirty: true });
   const root = $("#modal-body"), q = (c) => root.querySelector(c);
   wireTagEditors(root);
   const preview = p3MovePreview(root, q(".p3m-view")), named = suggestName(q(".p3m-name"));
@@ -53,6 +59,7 @@ function p3mOpen(opts = {}) {
   let timer = 0;
   const schedule = () => { clearTimeout(timer); timer = setTimeout(run, 180); };
   async function run() {
+    detailsOwn(root, p3mTags(mode, q(".p3m-kind").value));
     const my = ++busy, m = modelNow(), type = q(".p3m-kind").value, own = mode === "make" && !!P3G_KINDS[type];
     let buf, opt = {};
     try {
@@ -100,7 +107,7 @@ function p3mOpen(opts = {}) {
     if (!result) return;
     e.target.disabled = true;
     const r = result.report, det = detailsOf(root), from = mode !== "make" ? `imported from a ${r.rig} clip (${r.seconds} s)` : `made with the movement maker (${label}${r ? ", BoneDry" : ""})`;
-    const d = await call("POST", "movements", { name, description: det.about || `3D: ${from}${r ? ", fitted on a 3D character" : ""}. Edit its steps like any movement.`, tags: [...new Set(["3d", "made", ...det.tags])].slice(0, 12), type: "3d", steps: result.steps, when: "always", ...(result.loops ? {} : { once: true }) }).catch(() => null);
+    const d = await call("POST", "movements", { name, description: det.about || `3D: ${from}${r ? ", fitted on a 3D character" : ""}. Edit its steps like any movement.`, tags: [...new Set([...p3mTags(mode, q(".p3m-kind").value), ...det.tags])].slice(0, 12), type: "3d", steps: result.steps, when: "always", ...(result.loops ? {} : { once: true }) }).catch(() => null);
     if (!d) { e.target.disabled = false; return; }
     toast(`“${name}” is in Catalog → Templates → Movements (3D)`);
     preview.stop(); MODAL.dirty = false; $("#modal").close(); opts.saved?.(d);

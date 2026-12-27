@@ -15,7 +15,8 @@ const bkLooksOf = (type) => (type === "toy" ? TY_LOOKS : type === "person" ? BK_
 const bkLook = (type, id) => bkLooksOf(type).find((l) => l.id === id) || bkLooksOf(type)[0];
 const bkColors = (type, look) => Object.fromEntries(BK_FIELDS[type].map(([k]) => [k, look[k]]));
 
-const bkStyleTag = (st) => (st.type === "toy" ? ["toy style"] : []);
+/** The tags every one of them has, from the general to the exact (2026-12-27): shown in Details, and given by bkMake too. */
+const bkTags = (st) => ["3d", "blocky 3d", "blocky character", "3d character", "character", ...({ toy: ["toy style"], animal: ["animal"] }[st.type] || []), ...(st.decals.length ? ["custom character"] : [])];
 /** The skin a builder state paints (before the pictures on the body), what the character is made from (kept in the .glb), and the .glb itself. */
 const bkSkinOf = (st) => (st.mode === "upload" && st.upload && st.type === "person") ? st.upload : st.type === "person" ? bkPaint({ ...st.colors, hairStyle: st.hairStyle, slim: st.slim }) : bkPaintCreature(st.type, { ...st.colors, spots: st.spots, speckle: st.speckle });
 const bkSpecOf = (st) => ({ name: st.name, ...(st.type === "toy" ? { toy: st.toy } : {}), type: st.type, look: st.look, colors: st.colors, hairStyle: st.hairStyle, slim: (st.type === "person" || st.type === "toy") && st.slim, spots: st.spots, speckle: st.speckle, mode: st.mode, outer: st.outer, eyeRow: st.eyeRow, mouthRow: st.mouthRow, ...(st.decals.length ? { decals: st.decals, ...(st.mode === "upload" && st.upload ? { baseSkin: st.upload.toDataURL("image/png") } : {}) } : {}) });
@@ -38,7 +39,7 @@ async function bkMake(input, extra = {}) {
   }
   const glb = await bkGlbOf(st), im = await player.import(new File([glb], `${st.name}.glb`, { type: "model/gltf-binary" }), st.name);
   if (!im) throw new Error("it couldn't be saved");
-  const tags = [...new Set([...(im.tags || []), "blocky character", "3d character", ...bkStyleTag(st), ...(st.decals.length ? ["custom character"] : []), ...(extra.tags || [])])].slice(0, 12);
+  const tags = [...new Set([...bkTags(st), ...(im.tags || []), ...(extra.tags || [])])].slice(0, 12);
   await call("POST", `images/${im.id}`, { tags: tags.join(", ") });
   im.tags = tags;
   return im;
@@ -76,10 +77,10 @@ async function bkBuilder(opts = {}) {
       note(`${stage.info.bones} bones · ${(built.byteLength / 1e3).toFixed(0)} KB. It will be a picture in Library → Images.`);
     } catch (e) { note("The body couldn't be made: " + String(e.message || e).slice(0, 200)); }
   }, () => live);
-  const changed = () => { clearTimeout(timer); timer = setTimeout(show, 200); };
+  const changed = () => { if (!E.vr) detailsOwn(root(), bkTags(st)); clearTimeout(timer); timer = setTimeout(show, 200); };
   const swatch = (l) => `<span class="bk-sw">${["skin", "body", "shirt"].concat(["pants", "legs"]).filter((k) => l[k]).slice(0, 3).map((k) => `<i style="background:${esc(l[k])}"></i>`).join("")}</span>`;
   const tabs = () => st.type === "toy" ? TY_TABS : BK_TABS.filter(([k]) => k !== "skin" || st.type === "person");
-  const nav = () => tabBar(tabs().map(([k, ic, l]) => [k, sideTab(ic, l, k === "pictures" ? st.decals.length : 0)]), tab, { attr: "bktab", cls: "mk-side", label: "Parts of the builder", navAttrs: 'data-head="Character"' });
+  const nav = () => tabBar(tabs().map(([k, ic, l]) => [k, sideTab(ic, l)]), tab, { attr: "bktab", cls: "mk-side", label: "Parts of the builder", navAttrs: 'data-head="Character"' });
   const styleBar = () => tabBar([["pixel", "Pixel style"], ["toy", "Toy style"]], st.type === "toy" ? "toy" : "pixel", { attr: "bkstyle", cls: "bk-styles", label: "Style of character" });
   const toStyle = (k) => {
     const now = st.type === "toy" ? "toy" : "pixel"; if (k === now) return;
@@ -107,7 +108,7 @@ async function bkBuilder(opts = {}) {
     <div class="mk-sided bk-sided">${nav()}
     ${besidePreview(`<div class="bk-view" role="img" aria-label="Live 3D preview of the character" style="width:230px;height:380px"></div><div class="muted bk-note" role="status" aria-live="polite" style="font-size:var(--size-small);margin-top:6px;max-width:230px"></div>
         <div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap"><button type="button" class="ghost small bk-try" data-f="blink">👁 Blink</button><button type="button" class="ghost small bk-try" data-f="mouthOpen">👄 Mouth</button>${[["smile", "Smile"], ["angry", "Angry"], ["surprised", "Surprised"], ["worried", "Worried"]].map(([f, n]) => `<button type="button" class="ghost small bk-try" data-f="${f}">${n}</button>`).join("")}<button type="button" class="ghost small bk-try" data-f="">Normal</button></div>`, `<div class="bk-body">${body()}</div>`)}</div>
-    ${detailsBoard({ name: st.name, nameCls: "bk-name", ...(E.vr ? E.board : { tags: (editing?.tags || ["character"]).join(", "), about: editing?.description || "", extra: player.previewField(editing, { shot: true }), note: "“blocky character” and “3d character” are always kept: this page finds your characters by them." }),
+    ${detailsBoard({ name: st.name, nameCls: "bk-name", ...(E.vr ? E.board : { tags: (editing?.tags || []).join(", "), own: bkTags(st), about: editing?.description || "", extra: player.previewField(editing, { shot: true }) }),
       buttons: `<button value="cancel" class="ghost" formnovalidate>Close</button><button value="save" data-save class="bk-save">${editing ? E.save : "Save to library"}</button>` })}`,
   async () => {
     if (!built) { toast("Wait a moment: the body is still being made."); return false; }
@@ -121,7 +122,7 @@ async function bkBuilder(opts = {}) {
     if (!im) { $(".bk-save", root())?.removeAttribute("disabled"); return false; }
     if (E.vr) { toast(`The variant “${name}” of “${editing.name}” is saved`); return true; }
     // (the page lists a blocky character by its tag: if it can't be set, keepDetails says so)
-    const kept = await keepDetails("images", im, d, { edit: !!editing, always: ["blocky character", "3d character", "3d", ...bkStyleTag(st), ...(st.decals.length ? ["custom character"] : [])] });
+    const kept = await keepDetails("images", im, d, { edit: !!editing, always: bkTags(st) });
     await preview.save(im.id);
     if (kept) toast(`“${name}” saved to the library's Images`);
     return true;

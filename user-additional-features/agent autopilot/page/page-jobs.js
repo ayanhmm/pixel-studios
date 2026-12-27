@@ -63,7 +63,7 @@
     if (!m?.model) throw new Error("That 3D character isn't there any more.");
     const own = !s.file && player.stepKinds?.[s.kind];
     const save = async (steps, once, from) => {
-      const d = await call("POST", "movements", { name: j.title, description: `3D: ${from}. Edit its steps like any movement.`, tags: ["3d", "made"], type: "3d", steps, when: "always", ...(once ? { once: true } : {}) });
+      const d = await call("POST", "movements", { name: j.title, description: `3D: ${from}. Edit its steps like any movement.`, tags: ["3d", "3d movement", "made"], type: "3d", steps, when: "always", ...(once ? { once: true } : {}) });
       const id = d?.id || d?.movement?.id || "";
       return { made: [id], failed: [], movement: id };
     };

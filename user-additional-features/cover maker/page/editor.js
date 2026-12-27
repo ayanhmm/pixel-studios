@@ -204,7 +204,7 @@ const wireRot = (root, get, redraw, ed) => {
     redraw();
   });
 };
-const slotPose = (i, type, sel, note = "") => field("Pose", `<select class="cvm-pose" data-i="${i}" ${type === "" ? "disabled" : ""}><option value="">${type === "" ? "None (this picture has no joints)" : "None"}</option>${type === "" ? "" : poseOptions(type, sel)}</select>`) + note;
+const slotPose = (i, type, sel, note = "") => field(`Pose ${fromCatalog("poses")}`, `<select class="cvm-pose" data-i="${i}" ${type === "" ? "disabled" : ""}><option value="">${type === "" ? "None (this picture has no joints)" : "None"}</option>${type === "" ? "" : poseOptions(type, sel)}</select>`) + note;
 
 // What the video's cover maker (video-dialog.js) and the Workshop's cover maker page (covers.js) share, so the two never part ways
 // (owner, 2026-12-25): the "Made from" bar, the Picture tab, what picking a way does to the page, the picture's name, and how a

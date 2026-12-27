@@ -8,7 +8,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * The explainer blocks add-on (2026-12-13, the owner; user-additional-features/explainer blocks): quizzes, timelines,
+ * The smart overlays add-on (2026-12-13, the owner; user-additional-features/smart overlays): quizzes, timelines,
  * charts, comic panels, maps and Manim clips drawn into a scene. A video keeps its scenes' blocks in a field of its own,
  * {@code explainers}: scene id → [{block, when?, offset?, length?, place?, look?, data}] (up to 3 a scene). The studio
  * keeps that field wherever the video goes, asks here whether a value is right, and writes it into a video document with

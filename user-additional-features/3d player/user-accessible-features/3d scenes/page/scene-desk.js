@@ -64,7 +64,7 @@ function sc3Desk(opts = {}) {
     <div class="s3-desk"><div class="s3-left"><div class="s3-stage"></div><div class="s3-strip" hidden></div>
         <div class="s3-bar"><button type="button" class="s3-play">▶ Play</button><input type="range" form="none" class="s3-time" min="0" max="1" step="0.01" value="0" aria-label="The moment shown" data-nodirty><span class="muted s3-clock"></span><span class="s3-acts"><button type="button" class="ghost small s3-undo" aria-label="Undo" data-tip="Undo (⌘Z)" disabled>${lineIcon("undo", 15)}</button><button type="button" class="ghost small s3-redo" aria-label="Redo" data-tip="Redo (⇧⌘Z)" disabled>${lineIcon("redo", 15)}</button></span></div><div class="muted s3-note" role="status" aria-live="polite"></div></div>
       <div class="mk-sided s3-sided">${tabBar(tabs.map((x) => [x.id, sideTab(x.icon, x.label)]), D.tab, { attr: "s3tab", cls: "mk-side", label: "Making a 3D scene", navAttrs: 'data-head="Scene"' })}<div class="mk-pane s3-pane"></div></div></div>
-    ${detailsBoard({ name: old?.name || "My 3D scene", tags: (old?.tags || []).filter((t) => !SC3_TAGS.includes(t)).join(","), about: old?.description || "", note: "Its tags always include 3D scene and background. It is one place: a video can use several.",
+    ${detailsBoard({ name: old?.name || "My 3D scene", tags: (old?.tags || []).join(","), own: SC3_TAGS, about: old?.description || "", note: "It is one place: a video can use several.",
       buttons: `<button value="cancel" class="ghost" formnovalidate>Close</button>${old ? `<button value="copy" class="ghost">Save as a new one</button>` : ""}<button value="save" data-save>${old ? "Save" : "Save to library"}</button>` })}`,
     (fd, v) => save(v === "copy"), { cls: "wide xwide", onClose: () => { live = false; clearTimeout(timer); clearTimeout(checking); clearTimeout(keeping); speaker.stop(); D.stage?.dispose(); D.stage = null; refresh(true); } });
   const r = root(); wireTagEditors(r);
@@ -83,7 +83,7 @@ async function sc3Picture(scene, t) {
   try { stage.show(t); const g = out.getContext("2d"); g.drawImage(cv, 0, 0); if (stage.sky) g.drawImage(stage.sky, 0, 0); } finally { stage.dispose(); }
   return out;
 }
-const SC3_TAGS = ["3d scene", "background", "place"];
+const SC3_TAGS = ["3d", "3d scene", "background", "place"];
 /** Keep it in the library: a new picture that carries the scene, or the same one changed (old). → the picture. */
 async function sc3Keep(old, name, canvas, scene, d = {}) {
   let im = old;

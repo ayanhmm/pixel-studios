@@ -13,7 +13,7 @@ public final class ExplainerCheck {
     /** The blocks there are (each one's folder in user-accessible-functionalities/; one not installed is still kept). */
     public static final Set<String> BLOCKS = Set.of("quiz", "timeline", "chart", "comic-panels", "map", "manim-clips");
     public static final int MAX_A_SCENE = 3;
-    static final Set<String> ITEM_KEYS = Set.of("block", "when", "offset", "length", "place", "look", "data");
+    static final Set<String> ITEM_KEYS = Set.of("block", "when", "offset", "length", "place", "look", "layer", "data");
     static final Pattern WHEN = Pattern.compile("[A-Za-z0-9:._-]{1,60}");
     static final Pattern COLOUR = Pattern.compile("#[0-9a-fA-F]{6}");
     static final Pattern FILE_NAME = Pattern.compile("[A-Za-z0-9 _.-]{1,80}");
@@ -34,7 +34,7 @@ public final class ExplainerCheck {
 
     /** One block of a scene. */
     public static String itemError(Object o) {
-        if (!(o instanceof Map<?, ?> raw)) return "a block is {block, when, offset, length, place, look, data}";
+        if (!(o instanceof Map<?, ?> raw)) return "a block is {block, when, offset, length, place, look, layer, data}";
         @SuppressWarnings("unchecked") Map<String, Object> it = (Map<String, Object>) raw;
         for (String k : it.keySet()) if (!ITEM_KEYS.contains(k)) return "it has no setting “" + k + "” (" + String.join(", ", ITEM_KEYS.stream().sorted().toList()) + ")";
         String block = it.get("block") instanceof String s ? s : "";
@@ -53,6 +53,12 @@ public final class ExplainerCheck {
             for (Object k : lk.keySet()) if (!Set.of("theme", "accent").contains(String.valueOf(k))) return "look is {theme, accent}";
             if (lk.get("theme") != null && !Set.of("dark", "light", "none").contains(String.valueOf(lk.get("theme")))) return "look.theme is dark, light or none";
             if (lk.get("accent") != null && !COLOUR.matcher(String.valueOf(lk.get("accent"))).matches()) return "look.accent is a colour like #ffc83d";
+        }
+        if (it.get("layer") != null) {   // (2026-12-27) its order among the scene's layers (Staging → Layers), or hidden
+            if (!(it.get("layer") instanceof Map<?, ?> ly)) return "layer is {z, hide}";
+            for (Object k : ly.keySet()) if (!Set.of("z", "hide").contains(String.valueOf(k))) return "layer is {z, hide}";
+            if (ly.get("z") != null && !in(ly.get("z"), 0, 99)) return "layer.z is 0 (at the back) to 99";
+            if (ly.get("hide") != null && !(ly.get("hide") instanceof Boolean)) return "layer.hide is true or false";
         }
         Object d = it.get("data");
         if (d == null) return "data is the block's own: " + DATA_HELP.get(block);

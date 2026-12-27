@@ -1,7 +1,7 @@
 {
   "id": "morph",
   "name": "Morph",
-  "what": "A shape behind the big text (circle, square, star, heart, burst, blob or speech bubble) pops in and melts into another shape. Different from the ◐ morphs of a scene's Images tab, which are look filters. Part of the motion effects add-on.",
+  "what": "A shape behind the title text (circle, square, star, heart, burst, blob or speech bubble) pops in and melts into another shape. Different from the ◐ morphs of a scene's Images tab, which are look filters. Part of the motion effects add-on.",
   "order": 30,
   "scripts": ["page/morph.js"],
   "block_settings": {

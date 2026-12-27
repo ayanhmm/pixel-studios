@@ -147,7 +147,7 @@ function dcBoardHtml(b) {
         <div class="dc-mouth-row" hidden></div></details></section>` : ""}</div></div></div>
     <div class="dc-pane" data-dcp="moves" hidden></div>
     <div class="dc-pane dc-see" data-dcp="see" hidden><div class="muted dc-parts-sum" style="font-size:var(--size-small);margin-bottom:8px"></div>${mode === "object" ? `<div class="dc-objpv"></div>` : previewBox("tp-mid")}</div>
-    ${detailsBoard({ name: b.edit?.name || "", namePlaceholder: mode === "character" ? "e.g. Robo the robot" : mode === "scene" ? "e.g. Village by the river" : "e.g. Red gift box", tags: b.edit ? (b.edit.tags || []).join(", ") : M.tags, about: b.edit?.description || "",
+    ${detailsBoard({ name: b.edit?.name || "", namePlaceholder: mode === "character" ? "e.g. Robo the robot" : mode === "scene" ? "e.g. Village by the river" : "e.g. Red gift box", tags: b.edit ? (b.edit.tags || []).join(", ") : "", own: b.edit ? [] : ["2d", "drawn", ...M.tags.split(", ")], about: b.edit?.description || "",
       buttons: `<button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save" data-tip="Keeps it with your pictures in the library">${b.edit ? "Save changes" : "Save to library"}</button>` })}`;
 }
 // A scene's Movements tab (2026-12-01): 🧩 Elements, each moving element's own movements (as on its picture: on or off,
@@ -174,7 +174,7 @@ function sceneMovesPane(b) {
       <div class="muted" style="font-size:var(--size-small);margin-bottom:6px">This element's own movements, always on in the scene (as on its picture): turn one off, change its speed or amount, or add more. Combine them over time in 🎬 Scene timeline.</div><div class="sm-elpane"></div></div>
     <div class="sm-p" data-smp="tl" ${ui.tab === "tl" ? "" : "hidden"}><div class="muted" style="font-size:var(--size-small);margin:8px 0">Combine the elements' movements over time: each starts at a time or after another ends, and runs for some seconds or till the end. They can overlap (birds flap while the lights flicker) or follow each other. ✕ in a list: that movement doesn't fit the element's parts.</div>
       <div class="sm-rows">${b.timeline.map(row).join("") || `<div class="muted" style="font-size:var(--size-small)">Nothing on the timeline yet.</div>`}</div>
-      <div class="row" style="gap:6px;margin-top:8px"><button type="button" class="ghost small sm-add">＋ A movement on the timeline</button></div>
+      <div class="row" style="gap:6px;margin-top:8px"><button type="button" class="ghost small sm-add">＋ A movement on the timeline</button> ${fromCatalog("movements")}</div>
       <div class="sm-pvw" style="margin-top:10px;max-width:260px">${previewBox("tp-mid")}</div><div class="muted" style="font-size:var(--size-small)">▶ plays the scene with its elements' movements and the timeline (8 s).</div></div>`;
   wireTabBar(pane, "smt", (k) => { ui.tab = k; if (k !== "tl") $(".sm-pvw .tp-stage", pane)?._stop?.(); }, { panes: [".sm-p", "data-smp"] });
   const showEl = () => {   // the element's own movements, in the same panel a picture's are changed in

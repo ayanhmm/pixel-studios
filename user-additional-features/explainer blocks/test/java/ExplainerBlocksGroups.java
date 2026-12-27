@@ -4,7 +4,7 @@ import testsupport.helpers.Group;
 
 import java.util.Map;
 
-/** The explainer blocks groups. */
+/** The smart overlays groups. */
 public final class ExplainerBlocksGroups {
     private ExplainerBlocksGroups() {}
 

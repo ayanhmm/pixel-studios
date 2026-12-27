@@ -65,4 +65,4 @@ function mfxCastPath(path, route, at, o) {
   return null;
 }
 // The effects, as menus and agents list them (no code): id, name, what, where it shows and its looks.
-const mfxList = () => MFX_EFFECTS.map((e) => ({ id: e.id, name: e.name, what: (S.addons || []).find((a) => a.id === e.id)?.what || e.what || "", parts: e.parts || [], looks: (e.looks || []).map((l) => ({ name: l.name, settings: l.settings, ...(l.sample ? { sample: l.sample } : {}) })) }));
+const mfxList = () => MFX_EFFECTS.map((e) => ({ id: e.id, name: e.name, pic: e.pic || "effects", what: (S.addons || []).find((a) => a.id === e.id)?.what || e.what || "", parts: e.parts || [], looks: (e.looks || []).map((l) => ({ name: l.name, settings: l.settings, ...(l.sample ? { sample: l.sample } : {}) })) }));

@@ -40,7 +40,7 @@ function renderVideoStyles() {
   $("#main").innerHTML = `
     ${catalogNav("motion")}
     ${tplSubNav("video-styles")}
-    <div class="card">${pageHead("Video styles", help("Whole looks for a video, from the video styles add-on. Press a card to play a sample scene in that style on the right; its ⋮ lets you change its settings and try them, or add its Creation style card, which tells AI agents how to write scenes that suit it. To use a style, pick it in the template editor under Camera → Video style, for a template or for one scene. Everything starts at None, so nothing changes until you pick one. “Works on any scene” styles change any pictures; “Needs its own artwork” styles look right only with pictures made for them."))}</div>
+    <div class="card">${pageHead("Video style", help("Whole looks for a video, from the video styles add-on. Press a card to play a sample scene in that style on the right; its ⋮ lets you change its settings and try them, or add its Creation style card, which tells AI agents how to write scenes that suit it. To use a style, pick it in the template editor under Camera → Video style, for a template or for one scene. Everything starts at None, so nothing changes until you pick one. “Works on any scene” styles change any pictures; “Needs its own artwork” styles look right only with pictures made for them."))}</div>
     <div class="tp-layout">${playList("video-styles", found, found.list.map(card))}
     ${playAreaHtml("A sample scene in each style. The captions stay clear above every style. Only one plays at a time.")}</div>`;
   found.wire(() => renderVideoStyles());
@@ -55,4 +55,4 @@ function renderVideoStyles() {
     });
   });
 }
-addOnTplTab("video-styles", { icon: "🎞", label: "Video styles", line: "filmstrip", count: () => vstList().length, render: renderVideoStyles });
+addOnTplTab("video-styles", { icon: "🎞", label: "Video style", line: "filmstrip", count: () => vstList().length, render: renderVideoStyles });

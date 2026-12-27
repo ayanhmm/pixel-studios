@@ -3,7 +3,7 @@
 // prop-builder.js / prop-editor.js (🧱 Make blocky props), The page lists everything blocky, characters too. Names start with bw.
 
 const BW_SIZES = { 32: "Small", 40: "Medium", 56: "Large" };
-WD_KITS["blocky-world"] = { id: "blocky-world", tag: "blocky world", noun: "a blocky world", icon: "🌍", title: "Blocky world", prefsKey: "bwWorlds",
+WD_KITS["blocky-world"] = { id: "blocky-world", tag: "blocky world", tags: ["blocky 3d"], noun: "a blocky world", icon: "🌍", title: "Blocky world", prefsKey: "bwWorlds",
   intro: "Our own blocks, painted by the studio. A picture to use behind a scene: stand your blocky characters in front of it.",
   biomes: BW_BIOMES, waters: BW_WATERS, centres: Object.fromEntries(Object.entries(BW_CENTRES).map(([k, v]) => [k, v[0]])), scatter: BW_SCATTER, sizes: BW_SIZES, lights: true, scene: bwScene };
 const bwBuild = (opts = {}) => wdBuilder({ kit: "blocky-world", ...opts });
@@ -32,7 +32,7 @@ function bwPage(main) {
 // makeProp: one recipe saved as a 3D thing without the window (Studio packs' blocky sets, Auto-pilot and MCP use it); values are the recipe's own choices.
 async function bwMakeProp(recipeId, values, name, tags = []) {
   const p = bwPropById(recipeId); if (!p) throw new Error(`no blocky prop recipe “${recipeId}”`);
-  return bwSaveProp(bwMake(p, values), name || p.name, [p.group.toLowerCase(), ...tags], "", [], { recipe: p.id, values: { ...bwDefaults(p), ...values } });
+  return bwSaveProp(bwMake(p, values), name || p.name, [...bwPropTags(p.group), ...tags], "", [], { recipe: p.id, values: { ...bwDefaults(p), ...values } });
 }
 // (each named inside a function: a 3D scene being rendered has this file without the player's own windows, LandPacker.java)
 ADDONS["blocky-world"] = { editsModel: (json, o, buffer) => (json.extras?.blockyProp ? () => bwPropsBuilder({ ...o, made: json.extras.made, buffer }) : null), build: bwBuild, props: (o) => bwPropsBuilder(o), makeProp: bwMakeProp, makeWorld: (...a) => wdSaveWorld(...a), walk: (...a) => wdWalk(...a), walkDesk: (image) => wdWalkDesk({ kit: "blocky-world", image }), flight: (...a) => wdSaveFlight(...a), page: bwPage, sections: ["Build a blocky world", "Make blocky props"] };

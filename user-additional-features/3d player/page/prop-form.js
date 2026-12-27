@@ -26,7 +26,7 @@ async function p3PropMaker(opts = {}) {
     <div class="row" style="gap:18px;flex-wrap:wrap;align-items:flex-start">
       <div style="flex:1;min-width:min(260px,100%)"><div class="p3q-controls"></div><details class="po-sec"><summary>Pictures and text on it</summary><div class="p3q-pics"></div></details></div>
       <div style="flex:1;min-width:min(260px,100%)"><div class="p3q-view" hidden></div><div class="muted p3q-state" style="font-size:var(--size-small);margin-top:6px"></div></div></div>
-    ${detailsBoard({ name: "", nameCls: "p3q-name", ...(E.x ? E.board : { tags: engines[0].tag || "prop", about: "" }), ...(E.vr ? {} : { extra: p3vField(E.x, { shot: true }) }), buttons: `<button value="cancel" class="ghost" formnovalidate>Close</button><button type="button" class="p3q-go" disabled data-tip="Keeps it in the library's Images as a 3D thing for your scenes">${E.x ? E.save : "Save as a 3D thing"}</button>` })}`, () => true, { cls: "wide", nodirty: true });
+    ${detailsBoard({ name: "", nameCls: "p3q-name", ...(E.x ? E.board : { tags: "", about: "" }), own: p3PropTags(engines[0]), ...(E.vr ? {} : { extra: p3vField(E.x, { shot: true }) }), buttons: `<button value="cancel" class="ghost" formnovalidate>Close</button><button type="button" class="p3q-go" disabled data-tip="Keeps it in the library's Images as a 3D thing for your scenes">${E.x ? E.save : "Save as a 3D thing"}</button>` })}`, () => true, { cls: "wide", nodirty: true });
   const root = $("#modal-body"), q = (c) => root.querySelector(c);
   let engine = engines[0], recipe = null, values = {}, glb = null, busy = 0, timer = 0;
   const shown = p3PropPreview(root, q(".p3q-view"), engine.view);

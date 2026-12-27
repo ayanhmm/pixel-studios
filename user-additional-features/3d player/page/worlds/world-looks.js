@@ -2,7 +2,7 @@
 // of world is a KIT: an add-on inside the 3D player registers one in WD_KITS and gets the builder (world-builder.js), the walk around
 // (world-viewer.js), your own 3D things (world-models.js), camera flights and saved recipes (world-3d.js) from here. Names start with wd.
 //
-// WD_KITS[id] = { id, tag (the tag its pictures carry, "blocky world"), noun ("a blocky world"), icon, title, intro (a line under the
+// WD_KITS[id] = { id, tag (the tag its pictures carry, "blocky world"), tags (its family's, "blocky 3d"), noun ("a blocky world"), icon, title, intro (a line under the
 //   title), prefsKey (where this Mac's notes of its recipes are), biomes, waters, centres, scatter, sizes (what can be chosen: {id: name |
 //   [name, …] | {name}}), defaults (its own starting choices), scene(spec, canvas, w, h) }.
 // scene() answers S: {THREE, renderer, scene, camera, spec, t (the time's look), w (the land), at(x, z) (the ground's height), aim(cam),

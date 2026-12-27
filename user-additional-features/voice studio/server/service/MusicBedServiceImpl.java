@@ -44,7 +44,7 @@ public final class MusicBedServiceImpl implements MusicBedService {
         List<Object> tags = MediaDetails.tags(body.get(Keys.TAGS));
         if (tags == null) return Response.err(400, MediaDetails.TAGS_ERROR);
         Map<String, Object> s = MusicSettingsValidator.settings(Util.map(body.get(Keys.SETTINGS)));
-        List<Object> all = MadeSounds.tags(List.of("music bed", String.valueOf(s.get(VoiceStudioKeys.MOOD))), tags);
+        List<Object> all = MadeSounds.tags(List.of("music bed", String.valueOf(s.get(VoiceStudioKeys.MOOD)), "music"), tags);
         Path out = BedSynth.render(s);
         return MadeSounds.keep(out, name, "music", all, "Made in the voice studio: a " + s.get(VoiceStudioKeys.MOOD) + " music bed in " + s.get(Keys.KEY) + " at " + s.get(VoiceStudioKeys.TEMPO) + " bpm", VoiceStudioKeys.MUSIC, s);
     }

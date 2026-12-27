@@ -34,7 +34,7 @@ async function p3PropDraw(opts = {}) {
     <div class="row" style="gap:18px;flex-wrap:wrap;align-items:flex-start;margin-top:8px">
       <div style="flex:1;min-width:280px"><div class="p3d-list" role="list"></div><div class="p3d-edit"></div><details class="po-sec"><summary>Pictures and text on it</summary><div class="p3d-pics"></div></details></div>
       <div style="flex:1;min-width:260px"><div class="p3q-view p3d-view" hidden></div><div class="muted p3d-state" style="font-size:var(--size-small);margin-top:6px"></div></div></div>
-    ${detailsBoard({ name: "", nameCls: "p3d-name", nameMax: 40, namePlaceholder: "e.g. Water pot", ...(E.x ? { ...E.board, nameMax: 80 } : { tags: "prop", about: "" }), ...(E.vr ? {} : { extra: p3vField(E.x, { shot: true }) }), buttons: `<button value="cancel" class="ghost" formnovalidate>Close</button>
+    ${detailsBoard({ name: "", nameCls: "p3d-name", nameMax: 40, namePlaceholder: "e.g. Water pot", ...(E.x ? { ...E.board, nameMax: 80 } : { tags: "", about: "" }), own: p3PropTags(), ...(E.vr ? {} : { extra: p3vField(E.x, { shot: true }) }), buttons: `<button value="cancel" class="ghost" formnovalidate>Close</button>
       <button type="button" class="ghost p3d-recipe" disabled data-tip="It appears under Build a prop, with a Size slider">📋 Save as a recipe to use again</button>
       <button type="button" class="p3d-go" disabled data-tip="Keeps it in the library's Images as a 3D thing for your scenes">${E.x ? E.save : "Save as a 3D thing"}</button>` })}`, () => true, { cls: "wide xwide" });
   const root = $("#modal-body"), q = (c) => root.querySelector(c);

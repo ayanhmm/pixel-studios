@@ -1,7 +1,7 @@
 {
   "id": "sketch-note",
   "name": "Sketch Note",
-  "what": "A scene as hand-drawn notes in a notebook: the pictures in pencil on lined or squared paper, lines that shift a hair from frame to frame as drawn lines do, and the big text as a handwritten note on a sticky slip. Captions stay clear above it. Part of the video styles add-on.",
+  "what": "A scene as hand-drawn notes in a notebook: the pictures in pencil on lined or squared paper, lines that shift a hair from frame to frame as drawn lines do, and the title text as a handwritten note on a sticky slip. Captions stay clear above it. Part of the video styles add-on.",
   "order": 70,
   "scripts": ["page/sketch-note.js"],
   "video_style": {
@@ -11,7 +11,7 @@
       { "key": "paper", "label": "Paper", "type": "select", "default": "Lined", "options": ["Lined", "Squared", "Plain"], "help": "The notebook page under the drawings." },
       { "key": "colour", "label": "Colour kept", "type": "number", "default": 25, "min": 0, "max": 100, "step": 5, "unit": "%", "help": "How much of the pictures' colour stays: 0 is all pencil grey, 100 keeps the colours." },
       { "key": "boil", "label": "Line wobble", "type": "number", "default": 40, "min": 0, "max": 100, "step": 5, "unit": "%", "help": "How much the lines shift from frame to frame, as if each frame were drawn again by hand. 0 keeps them still." },
-      { "key": "note", "label": "Big text as a note", "type": "toggle", "default": true, "help": "The scene's big text in handwriting on a sticky slip, a little tilted." },
+      { "key": "note", "label": "Title text as a note", "type": "toggle", "default": true, "help": "The scene's title text in handwriting on a sticky slip, a little tilted." },
       { "key": "note_colour", "label": "Note colour", "type": "colour", "default": "#fbe38a", "help": "The colour of that slip." },
       { "key": "movement", "label": "Movement", "type": "select", "default": "10 a second", "options": ["Smooth", "15 a second", "10 a second"], "help": "How often the pictures move on: 10 or 15 times a second, like drawings, or Smooth as usual. Captions and mouths stay smooth." },
       { "key": "variation", "label": "Variation", "type": "number", "default": 1, "min": 1, "max": 99, "step": 1, "help": "Another number gives other wobbles, paper and tilt. The same number always looks the same." }

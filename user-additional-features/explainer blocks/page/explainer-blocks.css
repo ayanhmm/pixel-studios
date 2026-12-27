@@ -1,4 +1,4 @@
-/* Explainer blocks (2026-12-13): the scene pop-up and ✎ Change and try. Catalog → Templates → Explainer blocks uses
+/* Smart overlays (2026-12-13): the scene pop-up and ✎ Change and try. Catalog → Templates → Smart overlays uses
    Template blocks' own cards and play area (.tp-card, .tp-play) since 2026-12-17. */
 .xb-modal { width: min(1100px, 96vw); }
 .xb-dialog { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 14px; align-items: start; }
@@ -6,7 +6,7 @@
 .xb-side { position: sticky; top: 0; }
 .xb-stage { aspect-ratio: 9 / 16; width: 100%; }
 @media (max-width: 800px) { .xb-dialog { grid-template-columns: 1fr; } }
-/* (2026-12-19) a scene's blocks inside its template editor → Blocks → 📊 Explainer blocks (xbScenePanel) */
+/* (2026-12-19) a scene's blocks inside its template editor → Blocks → 📊 Smart overlays (xbScenePanel) */
 .xb-items.xb-inline { max-height: none; overflow: visible; }
 @media (max-width: 800px) { .xb-inline .ss-grid { grid-template-columns: 1fr; } }
 .xb-item { margin-top: 0; }
@@ -14,5 +14,23 @@
 .xb-sum { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 8px; }
 .xb-sum b { white-space: nowrap; }
 .xb-sum .muted { font-size: var(--size-small); font-weight: 400; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.xb-inline-side .xb-stage { max-width: 220px; margin-top: 6px; }
 .xb-saved:not(.err) { color: var(--ok); }
+/* (2026-12-27, owner: "improve the ui") one overlay: its picture, name and line; open, groups with a heading each */
+.xb-top { gap: 10px; margin: 8px 0; font-size: var(--size-small); }
+.xb-tile { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: var(--round-box); background: var(--panel2); font-size: var(--size-title); }
+.xb-panel .xb-stage { max-width: 220px; margin-top: 8px; }
+.xb-item[open] { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.xb-item > .cc-sec-b { display: grid; gap: 10px; padding: 4px 12px 12px; }
+.xb-part { padding: 10px 12px 12px; border-radius: var(--round-box); background: var(--panel2); min-width: 0; }
+.xb-part h4 { margin: 0 0 8px; font-size: var(--size-small); font-weight: 600; color: var(--muted); }
+.xb-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 10px; }
+.xb-pair .ss-grid { grid-template-columns: 82px minmax(0, 1fr); }
+.xb-slide { display: flex; align-items: center; gap: 8px; }
+.xb-slide input { flex: 1; min-width: 0; }
+.xb-slide output { width: 44px; text-align: right; font-size: var(--size-small); color: var(--muted); }
+.xb-secs { display: flex; align-items: center; gap: 6px; }
+.xb-secs input { width: 110px; }
+.xb-accent { width: 44px; height: 32px; padding: 2px; }
+.xb-adds { margin-top: 12px; display: flex; align-items: center; gap: 8px; }
+.xb-none { padding: 18px 12px; border: 1px dashed var(--line); border-radius: var(--round-box); text-align: center; font-size: var(--size-note); }
+.xb-full { margin-top: 10px; font-size: var(--size-small); }

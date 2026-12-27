@@ -1,7 +1,7 @@
 {
   "id": "minimal-counter-story",
   "name": "Minimal Counter Story",
-  "what": "A scene as a clean, flat explainer built round one number: a plain background with a few simple shapes, the characters and things as flat shapes if you like, and the big text as a very large number or word. Captions stay clear above it. Part of the video styles add-on.",
+  "what": "A scene as a clean, flat explainer built round one number: a plain background with a few simple shapes, the characters and things as flat shapes if you like, and the title text as a very large number or word. Captions stay clear above it. Part of the video styles add-on.",
   "order": 50,
   "scripts": ["page/minimal-counter-story.js"],
   "video_style": {
@@ -12,14 +12,14 @@
       { "key": "accent", "label": "Accent colour", "type": "colour", "default": "#e0533d", "help": "The colour of the big number and, faintly, of the shapes behind." },
       { "key": "shapes", "label": "Simple shapes", "type": "number", "default": 4, "min": 0, "max": 10, "step": 1, "help": "How many faint circles and blocks sit on the background. 0 for none." },
       { "key": "figures", "label": "Characters and things", "type": "select", "default": "As they are", "options": ["As they are", "Flat dark shapes", "Flat light shapes"], "help": "Keep the characters and things as drawn, or show them as flat shapes of one colour, like icons." },
-      { "key": "number_size", "label": "Big text size", "type": "number", "default": 60, "min": 0, "max": 100, "step": 5, "unit": "%", "help": "How much larger the big text is drawn: 0 keeps the template's size." },
+      { "key": "number_size", "label": "Title text size", "type": "number", "default": 60, "min": 0, "max": 100, "step": 5, "unit": "%", "help": "How much larger the title text is drawn: 0 keeps the template's size." },
       { "key": "movement", "label": "Movement", "type": "select", "default": "15 a second", "options": ["Smooth", "15 a second", "10 a second"], "help": "How often the pictures move on: 15 or 10 times a second, or Smooth as usual. Captions and mouths stay smooth." },
       { "key": "variation", "label": "Variation", "type": "number", "default": 1, "min": 1, "max": 99, "step": 1, "help": "Another number puts the shapes in other places. The same number always looks the same." }
     ],
     "creation_style": {
       "header": "Visual style",
       "title": "Minimal Counter Story",
-      "text": "Scenes are clean and flat, built round one number each: put that number (a count, a price, a year, a score) in the big text, keep the words short, and use few simple figures or icons. Let the numbers tell the story from scene to scene, going up or down. Pick Minimal Counter Story in the template editor under Camera → Video style, for a template or a scene."
+      "text": "Scenes are clean and flat, built round one number each: put that number (a count, a price, a year, a score) in the title text, keep the words short, and use few simple figures or icons. Let the numbers tell the story from scene to scene, going up or down. Pick Minimal Counter Story in the template editor under Camera → Video style, for a template or a scene."
     }
   }
 }

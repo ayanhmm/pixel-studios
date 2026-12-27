@@ -39,7 +39,7 @@
         ${w.built_in || !WF.on ? "" : `<button type="button" class="ghost small icon-only" id="wf-del" aria-label="Delete this workflow" data-tip="Delete (its runs stay in the history)">🗑</button>`}
         <button type="button" class="small" id="wf-run" ${WF.on && !must ? "" : "disabled"} data-tip="${wfRunTip()}">▶ Run</button></div>
       ${w.description ? `<div class="muted wf-head-desc">${esc(w.description)}</div>` : ""}
-      ${tabBar([["diagram", "Diagram"], ["chats", `Chats${WF.runs.length ? ` <span class="muted">${WF.runs.length}</span>` : ""}`]], tab, { attr: "wftab", cls: "re-btabs wf-tabs", label: "Workflow" })}
+      ${tabBar([["diagram", "Diagram"], ["chats", "Chats"]], tab, { attr: "wftab", cls: "re-btabs wf-tabs", label: "Workflow" })}
       <div id="wf-body"></div></div>`;
     wireSections();
     $("#wf-back").onclick = async (e) => { e.preventDefault(); if (!(await wfFlush())) return; WF.cur = null; wfGo(""); };

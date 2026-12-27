@@ -105,7 +105,7 @@ public final class EqualiserServiceImpl implements EqualiserService {
         Map<String, Object> made = Util.obj(Keys.FROM, from, VoiceStudioKeys.EQ, eq);
         if (spec instanceof String id) made.put(Keys.ID, id);
         String kind = Util.str(a, Keys.KIND).isEmpty() ? "music" : Util.str(a, Keys.KIND);
-        return MadeSounds.keep(out, name, kind, MadeSounds.tags(List.of("equalised"), tags),
+        return MadeSounds.keep(out, name, kind, MadeSounds.tags(List.of("equalised", kind.equals("effect") ? "sfx" : kind), tags),
                 "Made in the voice studio: “" + Util.str(a, Keys.NAME) + "” through the " + eqName + " equaliser", VoiceStudioKeys.EQUALISED, made);
     }
 

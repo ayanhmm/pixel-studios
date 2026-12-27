@@ -1,4 +1,4 @@
-"""Pixel Studios → Explainer blocks → Manim clips (2026-12-13): makes one short clip with Manim Community Edition
+"""Pixel Studios → Smart overlays → Manim clips (2026-12-13): makes one short clip with Manim Community Edition
 (MIT) from a recipe and its numbers. Only recipes written here run: a clip's text is never run as code (an expression is
 read by a small parser of its own, LaTeX only with known commands).
 

@@ -42,7 +42,7 @@ A template in `/state` looks like this: `{id, name, note, slots: {slot: block id
 2. **What to check:** read the template's `note`, `needs`, `cast` and `template_notes`, plus the project's **creation style** (Camera & framing, Animation & motion, Pacing & editing…). Match `needs` with the right number of characters, a place when required, and on-screen text when required.
 3. **Keep one family:** stay in one template family per video (e.g. Cork wall · Punch / Picture / Presenter), so it looks like one design.
 4. **Usual roles in a short:**
-   - the hook is a Punch (big text) or a custom hook template
+   - the hook is a Punch (title text) or a custom hook template
    - explaining beats are Picture (place + things + lower-third label)
    - the narrator is a Presenter
    - the end is the Presenter with `wave-hello`
@@ -116,7 +116,7 @@ A template in `/state` looks like this: `{id, name, note, slots: {slot: block id
 A template's **`sfx`** (the template editor's **🔊 SFX** part) is `[{audio, when, offset?, volume?}]` (at most 12): a sound from Catalog → Audios (`audio`: its id; in a video document, its name), played at a moment of every scene made with the template, `offset` seconds after it (-5 to 30), at `volume` % (0–300, 100 by default). **They follow the scene**: when its voice makes it longer or shorter, or its template changes, the sounds move with the moments. Never time effects by hand in the video's `audio.tracks` again (those stay for music and ambience across scenes).
 
 `when` is one of:
-- `start`, `end` (the scene's), `text` (its big text appears)
+- `start`, `end` (the scene's), `text` (its title text appears)
 - `word:first`, `word:last`, `word:<n>` (the n-th spoken word, from 0, by the voice's word timings)
 - `enter:<m>` (starts coming in), `in:<m>` (is in), `exit:<m>` (starts going out), `path:<m>` (starts moving across), `pathend:<m>` (stops; a `once` path), with `<m>` = `characters.<n>` or `things.<n>`
 
@@ -130,7 +130,7 @@ A template's **`elements`** = `[{element: block id or name, image: a Catalog →
 
 - **Different pictures in one background:** an element's copies (`count`) all share one picture. For a mixed sky (crows and sparrows, three kinds of star, two clouds), **add the same action several times, each with its own picture** (and its own count, size or area), instead of one element with a big count.
 - **Rigged elements move their parts (2026-12-01):** when the picture is rigged (parts named `ps-wing-l`, `ps-wing-r`, `ps-tail`, `ps-spin`, `ps-glow`, `ps-flame`…; `/state` → images → `rig`), it's drawn as its SVG: its idle loops and its own Movements (✎ Edit → Movements) play, and **`moves`** adds movements from Catalog → Templates → Movements (`/state` → `movements`, by id; at most 4; `speed` 0.25–4 and `amount` 0–3, 1 = as built), played all the time, each copy a little out of step. Use a movement whose steps move parts the picture has (Wing flap for `ps-wing-l`/`ps-wing-r`, Spin for `ps-spin`, Glow for `ps-glow`, Tail wag for `ps-tail`). A bird flying across that flaps: `{element: "el-fly", image: <a rigged bird>, moves: [{movement: "m-wing-flap"}]}`.
-- **Ready ones (Components → BG Elements, 2026-12-01):** a project and a video can keep named elements ready to use: `project.elements` / `reel.elements` = `[{name, element, image, settings?, moves?, note?}]` (at most 40; `POST /api/projects {id, elements}`, `POST /api/reels/<rid> {elements}`; `null` or `[]` clears). They aren't drawn by themselves: a scene's template pop-up (Background → Elements → ＋ A ready one) copies one into the scene's own `elements` (the copy has no name). When you set up a project or video that keeps a look (a night sky, a busy market), save its elements there so every scene can pick them; for a scene, copy them into its `elements` yourself (the API has no "use a ready one" link). The owner does the same from a scene's **BG** tab → Elements (it offers only the video's and project's ready ones, ✕ takes one off, ↺ goes back to the template's).
+- **Ready ones (Components → BG Elements, 2026-12-01):** a project and a video can keep named elements ready to use: `project.elements` / `reel.elements` = `[{name, element, image, settings?, moves?, note?}]` (at most 40; `POST /api/projects {id, elements}`, `POST /api/reels/<rid> {elements}`; `null` or `[]` clears). They aren't drawn by themselves: a scene's template pop-up (Backdrop → Ambient motion → ＋ A ready one) copies one into the scene's own `elements` (the copy has no name). When you set up a project or video that keeps a look (a night sky, a busy market), save its elements there so every scene can pick them; for a scene, copy them into its `elements` yourself (the API has no "use a ready one" link). The owner does the same from a scene's **BG** tab → Elements (it offers only the video's and project's ready ones, ✕ takes one off, ↺ goes back to the template's).
 - **In video and project documents (2026-12-01):** a video document has `elements` (the video's ready ones, named) and each scene may have `elements` (its own, as above); a project document has `project.elements`. Actions, pictures and movements go by name or id there (`picture` is read as `image`); an unknown action is left out and an unknown picture keeps the element without one (both reported as issues). See `/video-format.json` and `/project-format.json`.
 
 ## 4c-bis. Poses (2026-12-09)
@@ -154,13 +154,13 @@ For characters with joints (`ps-arm-r` holding a nested `ps-forearm-r`, `ps-leg-
 
 **Actions: a movement once, at a moment.** A cast character or thing (template `cast.characters[n]` / `cast.things.items[n]`, or a scene's own cast) may have **`actions: [{move, when, offset?}]`** (at most 6): `move` a movement from the catalog (made of steps), played **once** (each step one cycle), starting at `when` + `offset` (-5–30 s). `when` takes the same moments as SFX (`start`, `end`, `text`, `word:<n>`, `enter|in|exit|path|pathend:characters.<n>|things.<n>`) and **`action:characters.<n>.<k>`** / **`action:things.<n>.<k>`**: another action's start, so a reaction follows a strike (`{move: <recoil>, when: "action:characters.0.0", offset: 0.25}`). Times are worked out when the scene is drawn (the page and Compile), so they follow the words. Template SFX can use `action:…` too (a clang 0.45 s into a chop). **Since 2026-12-08** `when` may also be **`actionend:characters.<n>.<k>`** / **`actionend:things.<n>.<k>`** (when that action has played once: its longest step, with delay and phase), and an action (not a sound) may use **`prev:end`** / **`prev:start`**: its own previous action's end or start (the first action: when it's fully in). A chain of moves is then `[{move: A, when: "word:2"}, {move: B, when: "prev:end"}, {move: C, when: "prev:end", offset: 0.2}]`, and a reaction can wait for the strike to finish (`when: "actionend:characters.0.0"`). SFX may use `actionend:…` (not `prev:`). In the editor: 🎭 Staging → ◎ Element-wise → ↻ Moves → ⚡ Actions (each row: movement · Starts [moment] · plus [ ] s, the moments grouped by who they belong to); SFX lists each action's start and end under "Actions". Feet can still slide when the whole body glides along a path; keep paths short and add the step dip.
 
-**Deleting a character or thing (2026-12-08).** 🎭 Staging → 📐 Layers has a 🗑 on each character and thing row (not on big text, captions or watermark), in the template editor and in a scene's ✎ pop-up. It asks first, then takes that one out of the draft: its place, Visibility, motion, moves and actions go with it, the ones after it move up one (`characters.2` becomes `characters.1`), and anything that named the deleted one (an action's or sound's `when`, the camera's, a voice piece's `start`) now starts when the scene starts, its seconds kept. **↶ Undo the delete** brings back the last one; nothing is stored until Save (Discard drops all of it). In a scene the scene's own pictures (`images.characters` / `things` / `thing_sizes`), layers, looks (`morphs`) and variants move up the same way, and its picture pane is locked until the delete is saved. **The studio checks too:** whenever a template's cast or a scene's cast, sounds, settings, pictures or voice pieces are saved, a moment naming a character or thing the cast doesn't have (or an action it doesn't have) is changed to `start` with its offset kept, and a scene's layers, looks and variants of one that isn't there are dropped. So when you remove a member through the API, renumber what names the ones after it yourself (the studio can only see what points past the end).
+**Deleting a character or thing (2026-12-08).** 🎭 Staging → 📐 Layers has a 🗑 on each character and thing row (not on title text, captions or watermark), in the template editor and in a scene's ✎ pop-up. It asks first, then takes that one out of the draft: its place, Visibility, motion, moves and actions go with it, the ones after it move up one (`characters.2` becomes `characters.1`), and anything that named the deleted one (an action's or sound's `when`, the camera's, a voice piece's `start`) now starts when the scene starts, its seconds kept. **↶ Undo the delete** brings back the last one; nothing is stored until Save (Discard drops all of it). In a scene the scene's own pictures (`images.characters` / `things` / `thing_sizes`), layers, looks (`morphs`) and variants move up the same way, and its picture pane is locked until the delete is saved. **The studio checks too:** whenever a template's cast or a scene's cast, sounds, settings, pictures or voice pieces are saved, a moment naming a character or thing the cast doesn't have (or an action it doesn't have) is changed to `start` with its offset kept, and a scene's layers, looks and variants of one that isn't there are dropped. So when you remove a member through the API, renumber what names the ones after it yourself (the studio can only see what points past the end).
 
 ## 4f. Text and captions as layers, background motion, the Custom layout, variants (2026-12-02/03)
 
 - **The watermark is a template layer** (2026-12-04, needs the watermarks add-on): `cast.layers.watermark` {x?, y? (centre %), size? (1–100), opacity?, z?, hide?} places the video's own watermarks inside scenes made with that template (a low z puts them behind characters); unset, they are stamped on top at Build. Templates only, not a scene's `images.layers`.
-- **Big text and captions are layers** too: `cast.layers.text` and `cast.layers.captions` (a template) or `images.layers.text` / `captions` (a scene) take `{x?, y?, z?, hide?}`: x and y are its **centre** (0–100 % across and down), z its order among the pictures (0–99; behind a picture it's drawn with the camera), hide leaves it out. A scene with its own cast still gets the template's text and caption places.
-- **Background motion belongs to the template:** `bg_motion` (a list of up to 6 of particles, clouds, parallax, snow, rain, fireflies, bokeh, stars, dust, rays, fog, leaves, bubbles, sparkles, glow; Backgrounds → Motion on top). A scene's `bg.motion` wins; `[]` means none in that scene.
+- **Title text and captions are layers** too: `cast.layers.text` and `cast.layers.captions` (a template) or `images.layers.text` / `captions` (a scene) take `{x?, y?, z?, hide?}`: x and y are its **centre** (0–100 % across and down), z its order among the pictures (0–99; behind a picture it's drawn with the camera), hide leaves it out. A scene with its own cast still gets the template's text and caption places.
+- **Background motion belongs to the template:** `bg_motion` (a list of up to 6 of particles, clouds, parallax, snow, rain, fireflies, bokeh, stars, dust, rays, fog, leaves, bubbles, sparkles, glow; in the template editor: Backdrop → Atmosphere). A scene's `bg.motion` wins; `[]` means none in that scene.
 - **The Custom layout** (`layout: "custom-cast"`): no arrangement of its own; every member stands where the cast's Layers put it. Use it when you place each one yourself.
 - **Variants in scenes:** which version of each picture a scene shows, and when it changes, is the scene's `images.variants` (see [video-json.md](video-json.md) → *Variants in a video document*); a background element can belong to one variant of the place (`elements[n].variant`). A change can cut, fade or flash; `variant:<key>.<k>` / `variant:all.<k>` are moments for SFX, camera moves and actions.
 
@@ -182,7 +182,7 @@ For characters with joints (`ps-arm-r` holding a nested `ps-forearm-r`, `ps-leg-
 
 ## 5. Changing a template for one scene only
 
-**The owner's way:** the scene's ✎ pop-up is **the same editor as the template's page** (parts, 🎭 Staging with its Cast, Layers and Element-wise tabs, 🔊 Sound with SFX), started from the template; what differs is saved on the scene.
+**The owner's way:** the scene's ✎ pop-up is **the same editor as the template's page** (parts, 🎭 Staging with its Cast, Layers and Element-wise tabs, 🔊 Audio with SFX), started from the template; what differs is saved on the scene.
 
 Everything below lives on the clip, in `POST /api/reels/<rid>/clips/<cid>` or in a scene of a video document:
 - **`overrides`:** `{slot: block}`, e.g. `{"character": "breathe", "transition": "flash", "layout": "two-facing"}`.
@@ -221,10 +221,10 @@ Everything below lives on the clip, in `POST /api/reels/<rid>/clips/<cid>` or in
 
 **Framing**
 - **Keep the text bands clear:**
-  - big text sits in the top third with `text_at: top`, so keep props below about y 25 or beside it (x 80)
+  - title text sits in the top third with `text_at: top`, so keep props below about y 25 or beside it (x 80)
   - `lower-third` labels sit around y 65–75
   - subtitles take the bottom ~15%, so lift standing characters to 14–22 when subtitles are on
-- **Work out where faces land before building, especially for small characters.** A rigged character's face is in roughly the top quarter of its height. Its face sits at about `lift + size × 0.75` to `lift + size` (% up from the bottom). That band must not overlap the subtitles (bottom ~15%), a `lower-third` label (y 65–75 measured from the top, i.e. 25–35 up from the bottom) or the big text. A big presenter (size 56) only gets subtitles across the legs, but a small one (size 26–32) at lift 0 has its face right in the subtitle band. On the Salt March this cost an extra build.
+- **Work out where faces land before building, especially for small characters.** A rigged character's face is in roughly the top quarter of its height. Its face sits at about `lift + size × 0.75` to `lift + size` (% up from the bottom). That band must not overlap the subtitles (bottom ~15%), a `lower-third` label (y 65–75 measured from the top, i.e. 25–35 up from the bottom) or the title text. A big presenter (size 56) only gets subtitles across the legs, but a small one (size 26–32) at lift 0 has its face right in the subtitle band. On the Salt March this cost an extra build.
 - **Depth:** two rows, the back row smaller (size 26 vs 32), lifted more (+8) and with a lower `z`.
 - **Prop sizes: big enough to read (2026-11-30).** A cast thing's `size` is % of the frame's **width**. The owner dislikes tiny, emoji-sized props.
   - The scene's main prop: 30–45.
@@ -234,7 +234,7 @@ Everything below lives on the clip, in `POST /api/reels/<rid>/clips/<cid>` or in
 
   On the Shah Jahan video, props at 18–24 read as emojis and had to be enlarged.
 - **Bold props with a glow halo use the plain sizes (fixed 2026-12-01).** Most "(bold)" props have a `ps-glow` part: a soft circle filling their frame. Until 2026-12-01 the studio counted the halo when sizing a prop, and this guide said to set them about 1.7× bigger. It now leaves the halo out (the light spills round the prop), so use the plain sizes above. Props measured again come out 1.0–1.3× bigger than before (median 1.1×), so a scene sized up by 1.7× will look a little big once rebuilt: bring it back toward the plain sizes.
-- **Big text must fit its lines.** The Punch template's big text (`punch-centre`, size 8) fits only about 12–14 letters on a line, and Gold-fade's about 18–20. Count the letters of `on_screen_text`, not just its words, and keep one idea per line, so no single word drops onto a line of its own ("बादशाह, पर कैद में!" left "में!" alone on its own line). Shorten it, or break it where you choose.
+- **Title text must fit its lines.** The Punch template's title text (`punch-centre`, size 8) fits only about 12–14 letters on a line, and Gold-fade's about 18–20. Count the letters of `on_screen_text`, not just its words, and keep one idea per line, so no single word drops onto a line of its own ("बादशाह, पर कैद में!" left "में!" alone on its own line). Shorten it, or break it where you choose.
 - **Don't repeat the place as a prop.** A prop must not show what the place picture already shows: no Taj Mahal prop over the Taj Mahal garden, no ship prop over a harbour that has ships. Read the place's `description` in `image-index.json` before adding things to a scene. A prop should add something the background doesn't have.
 - **Know each member's box, and check it against the Idea.** For every cast member, work out the box it takes, in % of the frame (x across, y down from the top):
   - **A character** of `size` s at `lift` l spans height from `100 - l - s` to `100 - l`, and `x ± s × 0.44` across for the rig's whole box (a 200×400 rig is half as wide as tall; the frame is 9:16). The body and arms themselves take about `x ± s × 0.25`. Its head is the top quarter of that.
@@ -253,7 +253,7 @@ Everything below lives on the clip, in `POST /api/reels/<rid>/clips/<cid>` or in
    Then check no character has two big movements on the same limbs at once, and no walking path lifts it off the ground (section 4g).
 6. For each cast, check where faces land against the subtitle, label and big-text bands (section 7, Framing).
 7. Work out every member's box (section 7) and check it against the scene's Idea, the other members and the text bands. Props are sized to read (main 30–45, never under 20), and no prop repeats what the place shows. Bold props with a glow part get about 1.7× those sizes.
-8. **Look at how the main things will really draw, cheaply.** For each scene's main prop, render it once (`rsvg-convert` to a small PNG) to see how much of its frame is halo or margin. For big text, check its letter count against the template's line length. One small sheet for the whole video is enough.
+8. **Look at how the main things will really draw, cheaply.** For each scene's main prop, render it once (`rsvg-convert` to a small PNG) to see how much of its frame is halo or margin. For title text, check its letter count against the template's line length. One small sheet for the whole video is enough.
 9. **Check the whole shot against its line.** For every scene, ask whether the picture says what the narration says: where it happens, who is there, near or far, day or night. If the line says "from the window, far away", a close-up of the place is wrong even when every rule above passes. Where something can't be shown right with what exists (a missing place or person), say so in the script's `# Notes` and to the owner; don't leave it silent.
 
 **When fixing a reported flaw, re-check the whole scene, not just the flaw.** Removing a duplicate Taj prop fixed the duplicate, but left a close-up Taj behind a line about seeing it "far away". A better fix (a sky backdrop with a small Taj low on the horizon) needed no new drawing. Ask what the shot should look like, then fix to that.
@@ -270,7 +270,7 @@ Everything below lives on the clip, in `POST /api/reels/<rid>/clips/<cid>` or in
    - pictures cut by the edge
    - empty frames at a scene's end
    - members off-frame or still walking at the end
-   - props over the big text
+   - props over the title text
    - a character who isn't the narrator lip-syncing
 3. Listen to the effects once: each should land on its moment (a pop as the prop appears, a thud as the crown lands). If one is early or late, change its `offset`, not the video's tracks.
 
@@ -292,30 +292,30 @@ Five templates copied from the Cork wall family (2026-11-30). Use them as patter
 - **Salt March · Map facts** (from Cork wall · Picture). Three props at x 50/28/72, sizes 32/28/28, delays 0.2/0.9/1.5, entering grow/bounce/swing, then moving tilt/float/sway.
 - **Salt March · Shore reveal** (from Picture). The crowd rises `from-bottom` (`gentle`); the crown pops in and falls (`exit fall at 0.8`).
 
-**A scene's own cast (the Shah Jahan video, 2026-11-30).** Scene 3, "the sons' war, and Aurangzeb won": Aurangzeb at `{x: 52, lift: 12, size: 46}` (box: height 42–88 from the top, head about 42–54). The crown "above him" sits centred at `{x: 52, y: 22, size: 30}` (box about y 14–30), between the big text and his head. The sword is beside his head at `{x: 17, y: 34, size: 30}`. The first try put the crown at x 80, y 30, size 24: in a corner and too small, so it didn't say "he took the crown".
+**A scene's own cast (the Shah Jahan video, 2026-11-30).** Scene 3, "the sons' war, and Aurangzeb won": Aurangzeb at `{x: 52, lift: 12, size: 46}` (box: height 42–88 from the top, head about 42–54). The crown "above him" sits centred at `{x: 52, y: 22, size: 30}` (box about y 14–30), between the title text and his head. The sword is beside his head at `{x: 17, y: 34, size: 30}`. The first try put the crown at x 80, y 30, size 24: in a corner and too small, so it didn't say "he took the crown".
 
-**2026-12-02:** a template's **`bg_motion`** (Backgrounds → Motion on top; up to 6) is drawn over its scenes' place picture; a scene's `bg.motion` overrides it. **`cast.layers`** {text?, captions?: {z?, hide?}} puts the big text and captions in the Layers' order (behind a picture they're drawn with the pictures and move with the camera). Layout **`custom-cast`**: characters as the cast places them, none mirrored by itself. In the editor, SFX is a tab of Sound.
+**2026-12-02:** a template's **`bg_motion`** (Backdrop → Atmosphere; up to 6) is drawn over its scenes' place picture; a scene's `bg.motion` overrides it. **`cast.layers`** {text?, captions?: {z?, hide?}} puts the title text and captions in the Layers' order (behind a picture they're drawn with the pictures and move with the camera). Layout **`custom-cast`**: characters as the cast places them, none mirrored by itself. In the editor, SFX is a tab of Audio.
 
 
 ## Motion effects (2026-12-15, add-on)
 
-When `/state` → `addons` has `motion-effects`, big text and captions blocks get more settings, all with keys starting
+When `/state` → `addons` has `motion-effects`, title text and captions blocks get more settings, all with keys starting
 `fx_` and `addon` naming the effect (see each add-on's `block_settings` in `/state` → `addons`). They go in a template's
 `settings.big_text` / `settings.captions` or a clip's `template_settings` like any setting, and all start at `None`:
 
 | Key | Values | On |
 |---|---|---|
-| `fx_letters` | None, Fade in, Rise, Drop, Pop, Blur in, Spin, Wave | big text, captions (not karaoke) |
-| `fx_letter_gap` | 0.01–0.3 s between letters | big text, captions (not karaoke) |
-| `fx_letter_ease` | Spring, Smooth, Gentle, Snappy, Back, Elastic, Bounce, Linear | big text, captions (not karaoke) |
-| `fx_line`, `fx_line_colour`, `fx_line_time` | None, Underline, Highlight, Strike, Box, Circle, Scribble; a colour; 0.2–3 s | big text, captions |
-| `fx_shape`, `fx_shape_to`, `fx_shape_colour`, `fx_morph_time` | None, Circle, Square, Star, Heart, Burst, Blob, Speech bubble; "Stays the same" or a shape; a colour; 0.3–5 s | big text |
-| `fx_path`, `fx_path_time`, `fx_path_turn` | None, Arc, Wave, Loop, Swoop in, Zigzag, Spiral in; 0.4–6 s; Turns with it, Stays upright | big text |
+| `fx_letters` | None, Fade in, Rise, Drop, Pop, Blur in, Spin, Wave | title text, captions (not karaoke) |
+| `fx_letter_gap` | 0.01–0.3 s between letters | title text, captions (not karaoke) |
+| `fx_letter_ease` | Spring, Smooth, Gentle, Snappy, Back, Elastic, Bounce, Linear | title text, captions (not karaoke) |
+| `fx_line`, `fx_line_colour`, `fx_line_time` | None, Underline, Highlight, Strike, Box, Circle, Scribble; a colour; 0.2–3 s | title text, captions |
+| `fx_shape`, `fx_shape_to`, `fx_shape_colour`, `fx_morph_time` | None, Circle, Square, Star, Heart, Burst, Blob, Speech bubble; "Stays the same" or a shape; a colour; 0.3–5 s | title text |
+| `fx_path`, `fx_path_time`, `fx_path_turn` | None, Arc, Wave, Loop, Swoop in, Zigzag, Spiral in; 0.4–6 s; Turns with it, Stays upright | title text |
 
 None of them is on a block whose motion is `none` (it draws nothing). A wrong value, or one on a block it isn't on, is refused while the effect is installed; while it isn't, an `fx_` value is kept as it is if it's a number, a text of 200 letters at most or true/false. Pick effects
 only when the owner asks for them or the template already uses them (rules: big features are opt-in).
 
-**Explainer blocks (2026-12-13, add-on)** are not part of a template: a scene carries its own (the video's `explainers` field; video-json.md), drawn above its things and below its big text and captions. Catalog → Templates → Explainer blocks only shows them playing.
+**Smart overlays (2026-12-13, add-on)** are not part of a template: a scene carries its own (the video's `explainers` field; video-json.md), drawn above its things and below its title text and captions. The Catalog's Smart overlays pages only show them playing. **Their order (2026-12-27):** each may have `layer: {z: 0–99, hide?: true}`, on the same scale as the pictures' and words' `z` in `images.layers` (higher is nearer the front; words can be put behind one). Without it, an overlay is just in front of the characters and things and behind the words. Its place and size stay `place: {x, y, w}`. The owner arranges them in Staging → Layers.
 
 ## Video styles (2026-12-27, add-on)
 

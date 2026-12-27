@@ -70,7 +70,7 @@ function drawCoverDesk(main) {
       <div class="cvm-card cvm-pane mk-pane" data-pane="title" hidden><div class="cvm-sec"><h3>Title</h3>${field("Title", `<input class="cvm-title" maxlength="120" value="Your title here">`)}${styleTitle(st.layout)}</div></div>
       <div class="cvm-card cvm-pane mk-pane" data-pane="bg" hidden><div class="cvm-sec cvm-lay"><h3>Background</h3>${pickRow("bg", "Picture")}</div><div class="cvm-sec"><h3>Look</h3>${styleBg(st.layout)}</div></div>
     </div><div class="cvm-right">${stageHtml(st.size)}</div></div>
-    ${detailsBoard({ ...(inStudio ? { name: "", nameCls: "cvm-name", namePlaceholder: "Name this cover", tags: "cover", about: "" } : {}), extra: coverMadeOf(st.size, waysBar(ways, way)), note: inStudio ? "Saved covers are in the library's Images, with the tag “thumbnail”: pick one as any video's thumbnail." : "",
+    ${detailsBoard({ ...(inStudio ? { name: "", nameCls: "cvm-name", namePlaceholder: "Name this cover", tags: "", own: ["thumbnail", "cover"], about: "" } : {}), extra: coverMadeOf(st.size, waysBar(ways, way)), note: inStudio ? "Saved covers are in the library's Images: pick one as any video's thumbnail." : "",
       buttons: `<button type="button" class="ghost cvm-again">Start again</button><button type="button" class="${inStudio ? "ghost " : ""}cvm-dl">Download the cover</button>${inStudio ? `<button type="button" class="cvm-save" data-tip="Keeps the cover as a picture in the library's Images">Save to library</button>` : ""}` })}`;
   wireTagEditors(main);
   const files = { bg: null, chars: [] };
@@ -125,7 +125,7 @@ function drawCoverDesk(main) {
     try {
       const blob = await canvasPng(ed.cv);
       const got = blob && await saveImage(name, blob, ["thumbnail"]), im = got?.image || got;
-      if (im?.id && await keepDetails("images", im, d, { always: ["thumbnail"] })) toast(`“${name}” is in the library's Images`);
+      if (im?.id && await keepDetails("images", im, d, { always: ["thumbnail", "cover"] })) toast(`“${name}” is in the library's Images`);
     } catch { /* the error is shown */ } finally { b.disabled = false; }
   });
   detailsApart(main); showTpls(main);

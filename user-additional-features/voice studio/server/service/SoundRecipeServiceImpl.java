@@ -36,7 +36,7 @@ public final class SoundRecipeServiceImpl implements SoundRecipeService {
         List<Object> tags = MediaDetails.tags(body.get(Keys.TAGS));
         if (tags == null) return Response.err(400, MediaDetails.TAGS_ERROR);
         Map<String, Object> r = RecipeValidator.recipe(Util.map(body.get(Keys.RECIPE)));
-        List<Object> all = MadeSounds.tags(List.of("sound effect", "made from a recipe"), tags);
+        List<Object> all = MadeSounds.tags(List.of("sound effect", "made from a recipe", "sfx"), tags);
         Path out = RecipeSynth.render(r);
         return MadeSounds.keep(out, name, "effect", all, "Made in the voice studio from a recipe of " + ((List<?>) r.get(Keys.LAYERS)).size() + " layers", Keys.RECIPE, r);
     }

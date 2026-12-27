@@ -47,7 +47,8 @@ const svgWhenSelect = (cur = "always") => `<select name="when" aria-label="When 
 // ---- (2026-12-26, owner: the look of these windows "can still be improved") the same three parts in each: what the movement is made of on the
 // left, a character doing it on the right as you change it, and its name, tags and Save in the Details section at the bottom.
 const svgMoveSide = `<div class="sg-side"><div class="tp-stage sg-stage" aria-label="A character doing the movement"></div><div class="muted sg-say" style="font-size:var(--size-small);text-align:center"></div></div>`;
-const svgMoveDetails = (tags, save = "Save movement") => detailsBoard({ name: "", namePlaceholder: "e.g. Slow wave", tags, about: "", aboutHint: "what it does (optional)", note: "Saved with your movements (Catalog → Movements): any drawn character with these parts can do it.",
+const SVG_MOVE_TAGS = ["2d", "movement", "drawn"];   // always given, and shown in Details (2026-12-27)
+const svgMoveDetails = (own = [], save = "Save movement") => detailsBoard({ name: "", namePlaceholder: "e.g. Slow wave", tags: "", own: [...SVG_MOVE_TAGS, ...own], about: "", aboutHint: "what it does (optional)", note: "Saved with your movements (Catalog → Movements): any drawn character with these parts can do it.",
   buttons: `<button value="cancel" class="ghost" formnovalidate>Close</button><button value="save">${save}</button>` });
 // Plays get()'s steps ([] = standing still, with say under it) on a jointed sample character, a moment after the last change
 function svgMovePreview(root, get) {
@@ -63,10 +64,10 @@ function svgMovePreview(root, get) {
   return () => { clearTimeout(timer); timer = setTimeout(play, 250); };
 }
 // what Details says, checked: null (and a word about it) when it has no name
-function svgMoveNamed(root, tags) {
+function svgMoveNamed(root) {
   const d = detailsOf(root);
   if (!d.name) { toast("Give the movement a name (in Details)."); $(".dt-name", root).focus(); return null; }
-  return { name: d.name, tags: d.tags.join(", ") || tags, about: d.about };
+  return { name: d.name, tags: d.tags.join(", "), about: d.about };
 }
 const svgSecondsOk = (n) => (n >= 0.1 && n <= 20) || (toast("The length is 0.1 to 20 seconds."), false);
 
@@ -81,13 +82,13 @@ function svgSkeletonMoveDialog() {
       <div class="sg-set"><label>Plays ${svgWhenSelect()}</label><label>Takes <input type="number" name="seconds" min="0.1" max="20" step="0.1" value="1.2"> seconds</label><label class="check"><input type="checkbox" role="switch" name="loop" checked> Goes round and round</label></div>
       ${SVG_MOVE_GROUPS.map(([g, ids]) => `<div class="svgm-group"><h4>${g}</h4><div class="svgm-rows">${ids.map((id) => row(SVG_MOVE_JOINTS.find((j) => j[0] === id))).join("")}</div></div>`).join("")}</div>
       ${svgMoveSide}</div>
-    ${svgMoveDetails("movement, drawn")}`,
+    ${svgMoveDetails()}`,
   async () => {
     const root = $("#modal-body"), rows = rowsNow(root), bad = rows.find((r) => r.bad);
     if (!svgSecondsOk(Number($("[name=seconds]", root).value))) return false;
     if (bad) { toast(`${bad.label}: its positions are ${bad.lo} to ${bad.hi}.`); return false; }
     if (!rows.length) { toast("Switch on at least one part that moves."); return false; }
-    const d = svgMoveNamed(root, "movement, drawn"); if (!d) return false;
+    const d = svgMoveNamed(root); if (!d) return false;
     return saveSvgMovement({ name: d.name, tags: d.tags, when: $("[name=when]", root).value, steps: steps(root, rows), description: d.about || "Built from a skeleton with sliders." });
   }, { cls: "wide xwide" });
   const rowsNow = (root) => $$(".svgm-row", root).filter((r) => $(".svgm-on", r).checked).map((r) => {
@@ -120,14 +121,14 @@ function svgPoseMoveDialog() {
     <div class="sg-two"><div>
       <div class="sg-set"><label>Plays ${svgWhenSelect()}</label><label>Takes <input type="number" name="seconds" min="0.1" max="20" step="0.1" value="1.5"> seconds</label></div>
       <h3 class="sg-h">The order <span class="muted svgm-count"></span></h3><div class="svgm-seq"></div>
-      <h3 class="sg-h" style="margin-top:16px">Poses to pick from</h3><div class="svgm-pool"><span class="muted">Loading the poses…</span></div></div>
+      <h3 class="sg-h" style="margin-top:16px">Poses to pick from ${fromCatalog("poses")}</h3><div class="svgm-pool"><span class="muted">Loading the poses…</span></div></div>
       ${svgMoveSide}</div>
-    ${svgMoveDetails("movement, drawn, from poses")}`,
+    ${svgMoveDetails(["from poses"])}`,
   async () => {
     const root = $("#modal-body");
     if (picks.length < 2) { toast("Pick at least two poses."); return false; }
     if (!svgSecondsOk(seconds())) return false;
-    const d = svgMoveNamed(root, "movement, drawn"); if (!d) return false;
+    const d = svgMoveNamed(root); if (!d) return false;
     return saveSvgMovement({ name: d.name, tags: d.tags, when: $("[name=when]", root).value, steps: steps(seconds()), description: d.about || `From the poses ${picks.map((id) => poseOfId(id)?.name || id).join(", then ")}.` });
   }, { cls: "wide xwide" });
   const root = $("#modal-body");
@@ -167,10 +168,10 @@ function svgImportMoveDialog() {
       <div class="svgm-preview muted" role="status" style="font-size:var(--size-small);margin-top:10px"></div>
       <details class="sg-ex"><summary>What such a file looks like</summary><pre>${esc(SVG_MOVE_EXAMPLE)}</pre></details></div>
       ${svgMoveSide}</div>
-    ${svgMoveDetails("", "Import movement")}`,
+    ${svgMoveDetails([], "Import movement")}`,
   async () => {
     if (!move) { toast("Choose a movement file first."); return false; }
-    const root = $("#modal-body"), d = svgMoveNamed(root, ""); if (!d) return false;
+    const root = $("#modal-body"), d = svgMoveNamed(root); if (!d) return false;
     return saveSvgMovement({ name: d.name, description: d.about, tags: detailsOf(root).tags, when: move.when || "always", steps: move.steps });
   }, { cls: "wide xwide" });
   const root = $("#modal-body"), drop = $(".sg-drop", root), say = (t) => { $(".svgm-preview", root).textContent = t; };
@@ -184,7 +185,7 @@ function svgImportMoveDialog() {
     move = b; MODAL.dirty = true;
     say(`${file.name}: ${b.steps.length} step${b.steps.length === 1 ? "" : "s"} on ${b.steps.map((x) => x?.part).filter(Boolean).join(", ") || "no parts"}.`);
     // its own name, tags and description go into Details, to keep or change
-    $(".dt-board", root).outerHTML = detailsBoard({ name: String(b.name || "").slice(0, 80), namePlaceholder: "e.g. Slow wave", tags: (Array.isArray(b.tags) ? b.tags : []).join(", "), about: String(b.description || ""), aboutHint: "what it does (optional)", buttons: `<button value="cancel" class="ghost" formnovalidate>Close</button><button value="save">Import movement</button>` });
+    $(".dt-board", root).outerHTML = detailsBoard({ name: String(b.name || "").slice(0, 80), namePlaceholder: "e.g. Slow wave", tags: (Array.isArray(b.tags) ? b.tags : []).join(", "), own: SVG_MOVE_TAGS, about: String(b.description || ""), aboutHint: "what it does (optional)", buttons: `<button value="cancel" class="ghost" formnovalidate>Close</button><button value="save">Import movement</button>` });
     wireTagEditors($(".dt-board", root)); show();
   };
   $("[name=file]", root).addEventListener("change", (e) => take(e.target.files?.[0]));

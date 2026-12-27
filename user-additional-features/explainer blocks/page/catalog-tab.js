@@ -1,12 +1,13 @@
-// ---- Explainer blocks: Catalog → Templates → Explainer blocks (2026-12-13; laid out like Template blocks 2026-12-17,
-// the owner). A tab along the top for each group of blocks (and All), a card for each block, and the play area on the
+// ---- Smart overlays: Catalog → Templates → Smart overlays (2026-12-13; laid out like Template blocks 2026-12-17,
+// the owner). A page for each group of them, a card for each block, and the play area on the
 // right: pressing a card plays its sample there. A card's ⋮ has ✎ Change and try (its own fields and look, played as
-// they change) and ＋ Add to a scene… (a video's scene, then that scene's 📊 Explainer blocks… with the block added);
+// they change) and ＋ Add to a scene… (a video's scene, then that scene's 📊 Smart overlays… with the block added);
 // ＋ at the top does the same for any block. Nothing here is saved until a scene is.
 if (typeof cardFields === "function") cardFields("explainers", [["what", "What it does"], ["made", "How a sample is made"], ["needs", "Where it is set"], ["created", "Created time", true]]);   // (2026-12-24) Contents
 const XB_GROUPS = [["data", "Charts and data", ["chart", "timeline", "map"]], ["talk", "Quizzes and stories", ["quiz", "comic-panels"]], ["clips", "Clips", ["manim-clips"]]];
-let XB_TAB = "";   // the group whose blocks show ("": all of them)
+const XB_GROUP_PIC = { data: "explainer", talk: "help", clips: "clip" };
 const xbGroupOf = (id) => XB_GROUPS.find(([, , ids]) => ids.includes(id))?.[0] || "other";
+const xbPages = () => xbGroups().map(([g, name]) => [g, name, XB_GROUP_PIC[g] || "explainer"]);
 const xbGroups = () => [...XB_GROUPS.map(([g, name]) => [g, name, XB_BLOCKS.filter((b) => xbGroupOf(b.id) === g)]), ["other", "Other", XB_BLOCKS.filter((b) => xbGroupOf(b.id) === "other")]].filter(([, , bs]) => bs.length);
 const XB_SAMPLE_PLACE = { x: 50, y: 50, w: 88 };
 // The sample scene a block plays in: the Story card template with the block over it (a map's outlines read first).
@@ -47,17 +48,17 @@ function xbTry(b) {
   root.addEventListener("change", again);
   if (xbSample(b)) $(".tp-pv-play", root).click();
 }
-// ＋ Add to a scene…: pick a video and one of its scenes made from a template, then its 📊 Explainer blocks… opens
+// ＋ Add to a scene…: pick a video and one of its scenes made from a template, then its 📊 Smart overlays… opens
 // with the block added (saved, with undo, only when that pop-up is saved).
 function xbToScene(b0 = null, given = null) {
   const reels = (S.reels || []).filter((r) => (r.clips || []).some((c) => tplOf(c.template_effective)));
   if (!reels.length) return toast("No video has a scene made from a template yet");
-  const sceneOpts = (r) => (r.clips || []).map((c, i) => [c, i]).filter(([c]) => tplOf(c.template_effective)).map(([c, i]) => `<option value="${xbE(c.id)}">${xbE(clipLabel(c, i))}${xbOf(r, c).length ? ` (${xbOf(r, c).length} block${xbOf(r, c).length === 1 ? "" : "s"})` : ""}</option>`).join("");
-  modal(`<h2>Add an explainer block to a scene</h2><div class="muted" style="font-size:var(--size-note)">Pick the scene. Its 📊 Explainer blocks… opens with the block added, to place and time before you save.</div>
+  const sceneOpts = (r) => (r.clips || []).map((c, i) => [c, i]).filter(([c]) => tplOf(c.template_effective)).map(([c, i]) => `<option value="${xbE(c.id)}">${xbE(clipLabel(c, i))}${xbOf(r, c).length ? ` (${xbOf(r, c).length} overlay${xbOf(r, c).length === 1 ? "" : "s"})` : ""}</option>`).join("");
+  modal(`<h2>Add a smart overlay to a scene</h2><div class="muted" style="font-size:var(--size-note)">Pick the scene. Its 📊 Smart overlays… opens with the overlay added, to place and time before you save.</div>
     <div class="ss-grid" style="margin-top:10px">${b0 ? "" : `<label>Block</label><select class="xbt-block">${XB_BLOCKS.map((b) => `<option value="${xbE(b.id)}">${xbE(b.icon)} ${xbE(b.name)}</option>`).join("")}</select>`}
       <label>Video</label><select class="xbt-video">${reels.map((r) => `<option value="${xbE(r.id)}">${xbE(short(r.title || r.id))}</option>`).join("")}</select>
       <label>Scene</label><select class="xbt-scene" name="scene" required>${sceneOpts(reels[0])}</select></div>
-    <div class="row window-buttons"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="open">Open its 📊 Explainer blocks…</button></div>`, () => {
+    <div class="row window-buttons"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="open">Open its 📊 Smart overlays…</button></div>`, () => {
     const root = $("#modal-body"), b = b0 || xbBlock($(".xbt-block", root).value), r = reelOf($(".xbt-video", root).value);
     const i = (r?.clips || []).findIndex((c) => c.id === $(".xbt-scene", root).value);
     if (!b || i < 0) return false;
@@ -69,25 +70,21 @@ function xbToScene(b0 = null, given = null) {
 }
 function xbCatalog(main) {
   const groups = xbGroups();
-  if (XB_TAB && !groups.some(([g]) => g === XB_TAB)) XB_TAB = "";
-  const shown = (XB_TAB ? groups.filter(([g]) => g === XB_TAB) : groups).flatMap(([, , bs]) => bs);
+  const at = catalogSub(groups), [, title = "Smart overlays", shown = []] = groups.find(([g]) => g === at) || [];   // (2026-12-27, owner) each group is a page of its own: /catalog/explainers/<group>
   const what = (b) => xbList().find((x) => x.id === b.id)?.what || "";
-  const found = searchedList("xb", shown, { textOf: (b) => [b.name, what(b)], placeholder: "Search explainer blocks…", note: `${XB_BLOCKS.length} block${XB_BLOCKS.length === 1 ? "" : "s"}, up to ${XB_MAX} per scene.` }), list = found.list;
+  const found = searchedList("xb", shown, { textOf: (b) => [b.name, what(b)], placeholder: "Search smart overlays…", note: `A scene takes up to ${XB_MAX} smart overlays.` }), list = found.list;
   const card = (b) => `<div class="tp-card" data-xb="${xbE(b.id)}" tabindex="0" role="button" aria-label="Play ${xbE(b.name)}">
       <div class="tp-card-body"><div class="row between" style="gap:4px;align-items:flex-start">${xbSample(b) ? PLAY_BTN : ""}<b class="tp-name grow">${xbE(b.icon)} ${xbE(b.name)}</b>
         ${kebab([...(xbSample(b) || b.form ? [["try", "✎ Change and try"]] : []), ["scene", "＋ Add to a scene…"]])}</div>
         <div class="muted tp-note" data-ct="what">${xbE(what(b))}</div>
         ${b.sample ? "" : `<div class="tp-needs" data-ct="made">Made on this Mac with Manim (see the guide's Manim clips steps): ✎ Change and try makes one${xbSample(b) ? ", and the newest plays here" : ""}.</div>`}
-        <div class="tp-needs" data-ct="needs">Set in: a scene's template editor → Blocks → 📊 Explainer blocks</div>${ctWhen(b)}</div></div>`;
-  const tabs = tabBar([["", "All", XB_BLOCKS], ...groups].map(([g, name, bs]) => [g, `${xbE(name)} <span class="muted">${bs.length}</span>`]), XB_TAB, { attr: "xb-tab", cls: "sub-nav mi-nav", label: "Groups of explainer blocks" });
+        <div class="tp-needs" data-ct="needs">Set in: a scene's template editor → Blocks → 📊 Smart overlays</div>${ctWhen(b)}</div></div>`;
   main.innerHTML = `${catalogNav("explainers")}${tplSubNav("explainers")}
-    <div class="card">${pageHead("Explainer blocks", help("Blocks from the explainer blocks add-on, in groups along the top. Press a card to play its sample in the play area on the right; its ⋮ lets you change it and try it, or add it to a scene. A scene made from a template takes up to 3 blocks, each coming in at a moment of the scene (its start, a word), set with 📊 Explainer blocks… in the scene's Scene tab."),
-      addButton({ id: "xb-new", tip: "Add an explainer block to a scene" }))}</div>
-    ${tabs}
+    <div class="card">${pageHead(xbE(title), help("Smart overlays, from the smart overlays add-on. Press a card to play its sample in the play area on the right; its ⋮ lets you change it and try it, or add it to a scene. A scene made from a template takes up to 3 overlays, each coming in at a moment of the scene (its start, a word), set with 📊 Smart overlays… in the scene's Scene tab."),
+      addButton({ id: "xb-new", tip: "Add a smart overlay to a scene" }))}</div>
     <div class="tp-layout">${playList("explainers", found, list.map(card))}
     ${playAreaHtml("With a sample scene. Only one plays at a time.")}</div>`;
   found.wire(() => xbCatalog(main));
-  $$("[data-xb-tab]", main).forEach((x) => x.onclick = () => { XB_TAB = x.dataset.xbTab; xbCatalog(main); });
   $("#xb-new", main).onclick = () => xbToScene();
   const pa = wirePlayArea(main);
   $$(".tp-card[data-xb]", main).forEach((el) => {

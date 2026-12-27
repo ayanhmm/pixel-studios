@@ -1,4 +1,4 @@
-// ---- Explainer blocks → Quiz (2026-12-13, the owner): a question, its 2 to 4 options popping in one by one, a countdown,
+// ---- Smart overlays → Quiz (2026-12-13, the owner): a question, its 2 to 4 options popping in one by one, a countdown,
 // then the answer shown (the right option turns the accent colour with a tick, the others fade). The answer can be
 // pinned to a moment of the scene (a word: "the answer is…"); else it comes after the countdown.
 xbRegister({
@@ -29,7 +29,7 @@ xbRegister({
   form(d) {
     const o = [...(d.options || []), "", "", "", ""].slice(0, 4);
     return `<label>Question</label><input class="xbf-q" maxlength="160" value="${xbE(d.question || "")}" placeholder="Which planet is the largest?">
-      ${o.map((x, k) => `<label>Option ${"ABCD"[k]}${k > 1 ? " (optional)" : ""}</label><span class="row" style="gap:6px"><input class="xbf-o" maxlength="80" value="${xbE(x)}"><label class="check" style="margin:0"><input type="radio" name="xbf-a" value="${k}" ${Number(d.answer || 0) === k ? "checked" : ""}> right</label></span>`).join("")}
+      ${o.map((x, k) => `<label>Option ${"ABCD"[k]}${k > 1 ? " (optional)" : ""}</label><span class="row" style="gap:10px;flex-wrap:nowrap"><input class="xbf-o" style="flex:1;min-width:0" maxlength="80" value="${xbE(x)}"><label class="check" style="margin:0;white-space:nowrap"><input type="radio" name="xbf-a" value="${k}" ${Number(d.answer || 0) === k ? "checked" : ""}> Right answer</label></span>`).join("")}
       <label>Countdown</label><span class="row" style="gap:6px"><input class="xbf-think" type="number" min="1" max="10" step="1" value="${xbE(d.think ?? 3)}" style="width:70px"><span class="muted" style="font-size:var(--size-small)">seconds before the answer</span></span>`;
   },
   read(root) {

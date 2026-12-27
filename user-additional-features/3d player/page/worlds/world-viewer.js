@@ -73,7 +73,7 @@ async function wdWalk(opts = {}) {
     <div class="wd3-bar"><label>Go to <select class="wd3-view" aria-label="A view to jump to">${optionList(Object.entries(WD_VIEWS))}</select></label><button type="button" class="ghost small wd3-reset" data-tip="Back to where you started, looking at the front">↺ Reset position</button>
       <label>Time <select class="wd3-time">${options(WD_TIMES, st.time)}</select></label><label>Weather <select class="wd3-weather">${options(WD_WEATHER, st.weather)}</select></label>
       <span class="wd3-speedbox" data-tip="How fast you move: also the [ and ] keys (hold Shift to run)"><span>Speed</span><button type="button" class="ghost small wd3-slow" aria-label="Move slower">−</button><input type="range" class="wd3-speed" min="0" max="${WD_WALK.steps.length - 1}" step="1" value="${WD_WALK.steps.indexOf(WD_WALK.speed)}" aria-label="Movement speed" aria-valuetext="${wdPace(WD_WALK.speed)}"><button type="button" class="ghost small wd3-fast" aria-label="Move faster">＋</button><b class="wd3-pace">${wdPace(WD_WALK.speed)}</b></span></div>
-    ${host ? "" : `<details class="wd-sec" open><summary>Your own 3D things in it: <b class="wd-now wd3-mnow">${st.models.length || "none"}</b></summary><div class="wd3-models wd-models">${wdModelsHtml(st)}</div></details>`}
+    ${host ? "" : `<details class="wd-sec" open><summary>Your own 3D things in it</summary><div class="wd3-models wd-models">${wdModelsHtml(st)}</div></details>`}
     <div class="wd3-bar"><label>Save the view as <select class="wd3-shape">${Object.entries(WD_SHAPES).map(([k, v]) => `<option value="${k}" ${k === st.shape ? "selected" : ""}>${esc(v[0])}</option>`).join("")}</select></label><button type="button" class="ghost small wd3-shot">📷 Save this view as a picture</button></div>
     <div class="wd3-bar"><label>Camera flight <select class="wd3-flight">${optionList(Object.entries(WD_FLIGHTS))}</select></label>
       <label>Seconds <input type="number" form="none" class="wd3-secs" min="3" max="20" value="6" style="width:64px"></label><button type="button" class="ghost small wd3-prev">▶ Preview the flight</button><button type="button" class="ghost small wd3-rec">🎬 Record the flight as a video</button><span class="muted wd3-prog" style="font-size:var(--size-small)"></span></div>
@@ -88,7 +88,7 @@ async function wdWalk(opts = {}) {
   $(".wd3-view", r).onchange = (e) => { if (S3) jump(e.target.value); };
   $(".wd3-reset", r).onclick = () => { if (!S3) return; if (view) stopView(); keys.clear(); $(".wd3-view", r).value = "front"; jump("front"); };   // (2026-12-26, owner) the place you began in; the time, weather and speed stay
   for (const sel of [".wd3-time", ".wd3-weather"]) $(sel, r).onchange = async () => { sync(); await build(); };
-  if ($(".wd3-models", r)) wdModelsWire($(".wd3-models", r), st, () => { $(".wd3-mnow", r).textContent = st.models.length || "none"; clearTimeout(again); again = setTimeout(build, 300); });   // (the land is built again with the list)
+  if ($(".wd3-models", r)) wdModelsWire($(".wd3-models", r), st, () => { clearTimeout(again); again = setTimeout(build, 300); });   // (the land is built again with the list)
   $(".wd3-shot", r).onclick = async () => {
     if (!S3 || busy) return; busy = true; const b = $(".wd3-shot", r); b.disabled = true; note("Drawing it full size…");
     try { const got = await wdShot(S3, st, camera(), `${st.name} (3D view)`, $(".wd3-shape", r).value); if (got?.id) toast("Saved to the library's Images (a background)"); }

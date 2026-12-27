@@ -1,7 +1,7 @@
 {
   "id": "pixel-art",
   "name": "Pixel Art",
-  "what": "A scene as an old game screen: the pictures in big square pixels and a small set of colours, the big text in blocky letters, and thin lines across the screen if you like. Captions stay clear above it. Part of the video styles add-on.",
+  "what": "A scene as an old game screen: the pictures in big square pixels and a small set of colours, the title text in blocky letters, and thin lines across the screen if you like. Captions stay clear above it. Part of the video styles add-on.",
   "order": 40,
   "scripts": ["page/pixel-art.js"],
   "video_style": {
@@ -11,7 +11,7 @@
       { "key": "pixels", "label": "Pixels down the picture", "type": "number", "default": 120, "min": 40, "max": 320, "step": 10, "help": "How many pixels fit from the top of the picture to the bottom. Fewer makes them bigger and blockier." },
       { "key": "colours", "label": "Colours", "type": "number", "default": 5, "min": 2, "max": 8, "step": 1, "help": "How many shades each of red, green and blue keeps: 2 gives a handful of strong colours, 8 keeps most of them." },
       { "key": "saturation", "label": "Colour strength", "type": "number", "default": 60, "min": 0, "max": 100, "step": 5, "unit": "%", "help": "How strong the colours are: 50 leaves them as they are, 0 is grey." },
-      { "key": "block_letters", "label": "Blocky big text", "type": "toggle", "default": true, "help": "The scene's big text in square capital letters with a hard shadow, like a game's title." },
+      { "key": "block_letters", "label": "Blocky title text", "type": "toggle", "default": true, "help": "The scene's title text in square capital letters with a hard shadow, like a game's title." },
       { "key": "scanlines", "label": "Screen lines", "type": "toggle", "default": false, "help": "Thin dark lines across the picture, one under each row of pixels, like an old screen." },
       { "key": "movement", "label": "Movement", "type": "select", "default": "10 a second", "options": ["Smooth", "15 a second", "10 a second"], "help": "How often the pictures move on: 10 or 15 times a second jumps like a game's sprites; Smooth moves as usual. Captions and mouths stay smooth." },
       { "key": "variation", "label": "Variation", "type": "number", "default": 1, "min": 1, "max": 99, "step": 1, "help": "Another number takes each pixel's colour from another spot in its square, so edges fall a little differently. The same number always looks the same." }

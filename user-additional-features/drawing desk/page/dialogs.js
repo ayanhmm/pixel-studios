@@ -37,7 +37,7 @@ function characterBuilder(jointed = false) {
       ${heldFields(st)}
     </div>
     <div><label>Talking, as in a scene</label>${previewBox("tp-mid")}<div class="muted" style="font-size:var(--size-small);margin-top:6px">It talks, blinks, nods, waves and walks. ${help(`Rigged: talks, blinks, nods, waves and walks${jointed ? "; its parts: arm, forearm, leg and shin on each side, the head, eyes and mouth" : ""}${" and what its hands hold (parts held and held-l)"}. Its face has expressions a movement can show: eyebrows (raised, angry, worried), eyes (wide, narrowed, happy, closed, looking left or right) and mouths (smile, grin, laugh, angry, shout, surprised, frown): try Laugh (face) or Angry (face) in Movements. For lip sync, add the nine mouth shapes (ps-mouth-a … ps-mouth-h, ps-mouth-x) in its SVG code: see the guide, Drawing a character that speaks. You can change it later as SVG code (its file is in your images).`)}</div></div></div>
-    ${detailsBoard({ name: "", namePlaceholder: "e.g. Rohan, boy in a green t-shirt", tags: st.tags, about: "", buttons: `<button value="cancel" class="ghost" formnovalidate>Close</button><button value="save" data-tip="Keeps it with your pictures in the library">Save to library</button>` })}`,
+    ${detailsBoard({ name: "", namePlaceholder: "e.g. Rohan, boy in a green t-shirt", tags: "", own: ["2d", "drawn", ...st.tags.split(", ")], about: "", buttons: `<button value="cancel" class="ghost" formnovalidate>Close</button><button value="save" data-tip="Keeps it with your pictures in the library">Save to library</button>` })}`,
   async () => {
     const o = read(), det = detailsOf(root);
     if (!det.name) { toast("Give it a name (in Details)."); $(".dt-name", root).focus(); return false; }
@@ -126,7 +126,7 @@ function svgCodeDialog() {
       <div class="muted" style="font-size:var(--size-small);margin:4px 0">A rigged character talks, blinks, nods, waves and walks in scenes. Point each part at the layer (group) of your drawing that is that part; leave the rest on “—”. Layers already named <code>ps-head</code>, <code>ps-eyes</code>… are found by themselves.</div>
       ${rigNamesTable()}
       <div class="ss-grid rig-parts"></div></details>
-    ${detailsBoard({ name: "", namePlaceholder: "e.g. Meera, girl in a yellow kurta", tags: userTag(TAGF.img, IMG_AUTO), about: "", buttons: `<button value="cancel" class="ghost" formnovalidate>Close</button><button value="save" data-tip="Keeps it with your pictures in the library">Save to library</button>` })}`,
+    ${detailsBoard({ name: "", namePlaceholder: "e.g. Meera, girl in a yellow kurta", tags: userTag(TAGF.img, IMG_AUTO), own: ["2d", "drawn"], about: "", buttons: `<button value="cancel" class="ghost" formnovalidate>Close</button><button value="save" data-tip="Keeps it with your pictures in the library">Save to library</button>` })}`,
   async (fd) => {
     let code = String(fd.get("svg") || "");
     const det = detailsOf($("#modal-body"));

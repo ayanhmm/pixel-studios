@@ -89,4 +89,4 @@ assert.deepStrictEqual(JSON.parse(JSON.stringify(onlyQuiz.XB_BLOCKS.map((b) => b
 const oc = ctxOf([{ block: "map", data: { pins: [{ lat: 1, lon: 1 }] } }, { block: "quiz", data: { question: "Q", options: ["a", "b"] } }]);
 const oh = onlyQuiz.sceneAddOnLayers(oc);
 assert(oh.includes("xb-quiz") && !oh.includes("xb-map"), "a block whose folder isn't there is left out");
-console.log("explainer blocks: ok");
+console.log("smart overlays: ok");

@@ -29,7 +29,7 @@ final class ExplainerBlocksTests {
     static final List<String> BLOCKS = List.of("explainer-quiz", "explainer-timeline", "explainer-chart", "explainer-comic-panels", "explainer-map", "explainer-manim-clips");
 
     /**
-     * 2026-12-13: the Explainer blocks add-on (user-additional-features/explainer blocks): the add-on and its six blocks
+     * 2026-12-13: the Smart overlays add-on (user-additional-features/smart overlays): the add-on and its six blocks
      * load with their page scripts served, a video keeps its scenes' blocks (and refuses wrong ones), a video document
      * writes them by scene number and reads them back, map outlines are listed and served from user-data, Manim says what
      * it needs and its recipes refuse anything but numbers and known LaTeX, the blocks themselves draw for real in node,
@@ -43,8 +43,8 @@ final class ExplainerBlocksTests {
         for (String id : List.of("explainer-blocks", "explainer-quiz", "explainer-map", "explainer-manim-clips"))
             for (String u : by.get(id).get("scripts").strs()) check(Support.status(u) == 200, u);
         String app = Api.pageSource();
-        // (2026-12-19) the blocks are in the template editor's Blocks → 📊 Explainer blocks; without the add-on its card asks the administrator
-        check(app.contains("ADDONS[\"explainer-blocks\"]") && app.contains("needAddOn(\"explainer-blocks\")") && app.contains("\"explainer-blocks\": { name: \"Explainer blocks\"") && app.contains("sceneAddOnSettings(r, c)"));
+        // (2026-12-19) the blocks are in the template editor's Blocks → 📊 Smart overlays; without the add-on its card asks the administrator
+        check(app.contains("ADDONS[\"explainer-blocks\"]") && app.contains("needAddOn(\"explainer-blocks\")") && app.contains("\"explainer-blocks\": { name: \"Smart overlays\"") && app.contains("sceneAddOnSettings(r, c)"));
 
         fieldOfAVideo();
         maps(ctx);
@@ -58,17 +58,20 @@ final class ExplainerBlocksTests {
         JsonValue p = ok("/api/projects", JsonValue.obj("name", "Explainer Test", "site", "kling"));
         JsonValue r = Api.newReel(p.str("id"), "Explainers", List.of("one", "two"));
         String rid = r.str("id"), c1 = r.get("clips").get(0).str("id"), c2 = r.get("clips").get(1).str("id");
-        JsonValue quiz = JsonValue.obj("block", "quiz", "when", "word:2", "offset", 0.5, "place", JsonValue.obj("x", 50, "y", 40, "w", 70), "look", JsonValue.obj("theme", "light", "accent", "#ff8800"),
+        JsonValue quiz = JsonValue.obj("block", "quiz", "when", "word:2", "offset", 0.5, "place", JsonValue.obj("x", 50, "y", 40, "w", 70), "look", JsonValue.obj("theme", "light", "accent", "#ff8800"), "layer", JsonValue.obj("z", 3, "hide", true),
                 "data", JsonValue.obj("question", "Which planet is the largest?", "options", JsonValue.arr("Earth", "Jupiter"), "answer", 1, "think", 3));
         JsonValue chart = JsonValue.obj("block", "chart", "length", 4, "data", JsonValue.obj("kind", "number", "values", JsonValue.arr(JsonValue.obj("label", "people", "value", 1400000000)), "grouping", "indian"));
         JsonValue saved = ok("/api/reels/" + rid, JsonValue.obj("explainers", JsonValue.obj(c2, JsonValue.arr(quiz, chart))));
         check(saved.get("explainers").get(c2).size() == 2 && Api.reel(rid).get("explainers").get(c2).get(0).str("block").equals("quiz"), saved.opt("explainers"));
+        check(saved.get("explainers").get(c2).get(0).get("layer").toString().equals(JsonValue.obj("z", 3, "hide", true).toString()), saved.opt("explainers"));   // its place in Staging → Layers (2026-12-27)
         for (JsonValue bad : JsonValue.arr(JsonValue.obj(c1, JsonValue.arr(JsonValue.obj("block", "fireworks", "data", JsonValue.obj()))),
                 JsonValue.obj(c1, JsonValue.arr(quiz, quiz, quiz, quiz)),
                 JsonValue.obj(c1, JsonValue.arr(quiz.copy().put("wings", 2))),
                 JsonValue.obj(c1, JsonValue.arr(quiz.copy().put("when", "word 2!"))),
                 JsonValue.obj(c1, JsonValue.arr(quiz.copy().put("look", JsonValue.obj("accent", "orange")))),
                 JsonValue.obj(c1, JsonValue.arr(quiz.copy().put("place", JsonValue.obj("x", 50, "y", 40, "w", 5)))),
+                JsonValue.obj(c1, JsonValue.arr(quiz.copy().put("layer", JsonValue.obj("z", 100)))),
+                JsonValue.obj(c1, JsonValue.arr(quiz.copy().put("layer", JsonValue.obj("depth", 1)))),
                 JsonValue.obj(c1, JsonValue.arr(JsonValue.obj("block", "quiz", "data", JsonValue.obj("question", "Q", "options", JsonValue.arr("only one"))))),
                 JsonValue.obj(c1, JsonValue.arr(JsonValue.obj("block", "map", "data", JsonValue.obj("pins", JsonValue.arr(JsonValue.obj("lat", 95, "lon", 0)))))),
                 JsonValue.obj(c1, JsonValue.arr(JsonValue.obj("block", "map", "data", JsonValue.obj("outline", "../../settings", "pins", JsonValue.arr(JsonValue.obj("lat", 1, "lon", 0)))))),
@@ -166,7 +169,7 @@ final class ExplainerBlocksTests {
         int port = SideStudio.quietPort();
         Map<String, String> env = SideStudio.env(ctx, data, port, addons);
         SideStudio.build(app, env);
-        try (SideStudio s = SideStudio.start(app.resolve("build/classes").toString(), env, base.resolve("server.log"), port, "explainer blocks (no blocks) server start")) {
+        try (SideStudio s = SideStudio.start(app.resolve("build/classes").toString(), env, base.resolve("server.log"), port, "smart overlays (no blocks) server start")) {
             java.util.Set<String> ids = Support.set(s.state().get("addons"), "id");
             check(ids.contains("explainer-blocks") && BLOCKS.stream().noneMatch(ids::contains), ids);
             check(s.call("GET", "/api/explainer-blocks/maps", null).status() == 404, "no maps without the map's folder");

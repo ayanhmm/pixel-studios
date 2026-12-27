@@ -119,10 +119,13 @@ function bmMake(type, values = {}) {
   return { steps, loops: !!made.loop, held: !!made.hold, seconds: steps[0].duration };
 }
 const bmCharacters = () => (S.images || []).filter((x) => x.model && !x.hidden && (x.tags || []).includes("blocky character"));
+const BM_TAG = { Arms: "gesture", Fighting: "fight", "Head and body": "gesture" };
+/** The tags a movement of this kind always has (2026-12-27): 3D, blocky 3D, a blocky movement, and what it is. */
+const bmTags = (type) => [...new Set(["3d", "blocky 3d", "blocky movement", "made", ...({ walk: ["walk"], run: ["run"], jump: ["jump"], turn: ["turn"], sit: ["sit"], dance: ["dance"], idle: ["idle"] }[type] || [BM_TAG[BM_KINDS[type].group]])])];
 /** Save a movement of a kind as a 3D movement card (Catalog → Templates → Movements); the answer of the save. */
 async function bmSave(name, type, values = {}, { tags = [], about = "" } = {}) {
   const r = bmMake(type, values), k = BM_KINDS[type];
-  return call("POST", "movements", { name, description: about || `3D: a blocky movement (${k.label}), made with the blocky movements maker. Edit its steps like any movement.`, tags: [...new Set(["3d", "made", "blocky", ...tags])].slice(0, 12), type: "3d", steps: r.steps, when: "always", ...(r.loops ? {} : { once: true }) });
+  return call("POST", "movements", { name, description: about || `3D: a blocky movement (${k.label}), made with the blocky movements maker. Edit its steps like any movement.`, tags: [...new Set([...bmTags(type), ...tags])].slice(0, 12), type: "3d", steps: r.steps, when: "always", ...(r.loops ? {} : { once: true }) });
 }
 
 function bmOpen() {
@@ -134,14 +137,14 @@ function bmOpen() {
       <label>Kind<br><select class="bm-kind">${menu}</select></label></div>
     <div class="muted bm-what" style="font-size:var(--size-note);margin:6px 0"></div><div class="bm-sliders"></div>
     <div class="muted bm-state" style="font-size:var(--size-small);margin:8px 0"></div><div class="bm-view p3m-view" hidden></div>
-    ${detailsBoard({ name: "", nameCls: "bm-name", tags: "", about: "", note: "“3d”, “made” and “blocky” are added to the tags by themselves.", buttons: `<button value="cancel" class="ghost" formnovalidate>Close</button><button type="button" class="bm-go" disabled data-tip="Keeps it with your 3D movements: scenes and templates can use it">💾 Save as a movement</button>` })}`, () => true, { cls: "wide", nodirty: true });
+    ${detailsBoard({ name: "", nameCls: "bm-name", tags: "", own: bmTags(Object.keys(BM_KINDS)[0]), about: "", buttons: `<button value="cancel" class="ghost" formnovalidate>Close</button><button type="button" class="bm-go" disabled data-tip="Keeps it with your 3D movements: scenes and templates can use it">💾 Save as a movement</button>` })}`, () => true, { cls: "wide", nodirty: true });
   const root = $("#modal-body"), q = (c) => root.querySelector(c), preview = p3MovePreview(root, q(".bm-view")), named = suggestName(q(".bm-name"));
   wireTagEditors(root);
   let result = null, values = {}, busy = 0, timer = 0;
   const say = (t) => { q(".bm-state").textContent = t; };
   const schedule = () => { clearTimeout(timer); timer = setTimeout(run, 150); };
   function sliders() {
-    const k = BM_KINDS[q(".bm-kind").value]; q(".bm-what").textContent = k.what; values = heldValues(k.params);
+    const k = BM_KINDS[q(".bm-kind").value]; detailsOwn(root, bmTags(q(".bm-kind").value)); q(".bm-what").textContent = k.what; values = heldValues(k.params);
     q(".bm-sliders").innerHTML = settingRows(k.params); wireSettingRows(q(".bm-sliders"), values, schedule);
   }
   async function run() {

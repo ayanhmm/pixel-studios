@@ -20,9 +20,9 @@
   const WF_PTABS = { step: [["setup", "Setup", "aspects"], ["prompts", "Prompts", "script"], ["data", "Data", "link"], ["tools", "Tools", "blocks"]], condition: [["check", "Check", "target"], ["ways", "Ways", "branch"]], overview: [["alerts", "Alerts", "warn"], ["about", "About", "help"]] };
   const WF_KIND_IC = { start: "▶", step: "●", condition: "◆", link: "→", many: "⧉", overview: "≡" };
   function wfPTab(kind) { const t = (WF.ptab = WF.ptab || {})[kind]; return WF_PTABS[kind]?.some(([k]) => k === t) ? t : WF_PTABS[kind]?.[0][0] || ""; }
-  const wfPTabs = (kind, counts = {}) => tabBar(WF_PTABS[kind].map(([k, l, ic]) => [k, sideTab(ic, l, counts[k])]), wfPTab(kind), { attr: "wfptab", cls: "mk-side", label: "Settings" });
+  const wfPTabs = (kind) => tabBar(WF_PTABS[kind].map(([k, l, ic]) => [k, sideTab(ic, l)]), wfPTab(kind), { attr: "wfptab", cls: "mk-side", label: "Settings" });
   // the side menu and the open tab's sections beside it
-  const wfSided = (kind, counts, body) => `<div class="mk-sided wfp-sided">${wfPTabs(kind, counts)}<div class="wfp-body">${body}</div></div>`;
+  const wfSided = (kind, body) => `<div class="mk-sided wfp-sided">${wfPTabs(kind)}<div class="wfp-body">${body}</div></div>`;
   const wfHead = (kind, title, sub, acts = "") => `<div class="wfp-head"><span class="wfp-kind k-${kind}" aria-hidden="true">${WF_KIND_IC[kind] || "●"}</span>
     <div class="wfp-ht"><div class="wfp-k">${esc(sub)}</div><h3>${esc(title)}</h3></div>${acts ? `<span class="wfp-acts">${acts}</span>` : ""}</div>`;
   const wfSec = (title, body, helpText = "") => `<section class="wfp-sec">${title ? `<div class="wfp-st">${title}${helpText ? " " + help(helpText) : ""}</div>` : ""}${body}</section>`;
@@ -62,13 +62,13 @@
     const name = `<label>Name</label><input data-f="name" maxlength="60" value="${esc(n.name || "")}" ${dis}>`;
     if (n.kind === "start") { p.innerHTML = `${head}<div class="wfp-body">${wfSec("", wfAlertList(al) + name)}${wfStartBody(dis)}</div>`; return; }
     if (n.kind === "condition") {
-      const tab = wfPTab("condition"), linked = (WF.cur.links || []).filter((l) => l.from === n.id).length;
-      p.innerHTML = head + wfSided("condition", { check: al.length, ways: linked }, tab === "ways" ? wfCondWays(n) : wfSec("", wfAlertList(al) + name) + wfCondBody(n, dis));
+      const tab = wfPTab("condition");
+      p.innerHTML = head + wfSided("condition", tab === "ways" ? wfCondWays(n) : wfSec("", wfAlertList(al) + name) + wfCondBody(n, dis));
       return;
     }
-    const tab = wfPTab("step"), io = (n.inputs || []).length + (n.output || []).length, tools = (n.groups || []).length + (n.models || []).length + (n.guides || []).length;
+    const tab = wfPTab("step");
     const body = tab === "data" ? wfStepData(n, dis) : tab === "tools" ? wfStepTools(n, dis) : tab === "prompts" ? wfStepPrompts(n, dis) : wfSec("", wfAlertList(al) + name) + wfStepSetup(n, dis);
-    p.innerHTML = head + wfSided("step", { setup: al.length, prompts: (n.prompts || []).length, data: io, tools }, body);
+    p.innerHTML = head + wfSided("step", body);
   }
 
   function wfOverview(p) {
@@ -82,7 +82,7 @@
         <div class="muted wf-hint">Click a node or a link to set it up. The ＋ after the last node (or after the node you picked) adds a step or a condition.</div>`
       : wfSec("", al.length ? al.map((a, i) => `<button type="button" class="wf-alert ${esc(a.level)}" data-al="${i}">${a.level === "must" ? "⚠ " : ""}${a.node ? `<b>${esc(wfName(a.node))}:</b> ` : ""}${esc(a.text)}</button>`).join("") : `<div class="wfp-ok">✓ No alerts: it's ready to run.</div>`,
         "What this workflow's checks found. Red (must fix): a run can't start until it's fixed, such as a step with no instruction, an input from a field no earlier step gives, or a condition without its yes way. Amber (worth a look): it runs, but maybe not as meant, such as a step nothing leads to.");
-    p.innerHTML = wfHead("overview", w.name, "Workflow") + wfSided("overview", { alerts: al.length }, body);
+    p.innerHTML = wfHead("overview", w.name, "Workflow") + wfSided("overview", body);
     if (must) p.querySelector('[data-wfptab="alerts"]')?.classList.add("wfp-must");
     $$("[data-al]", p).forEach((b) => b.onclick = () => { const a = al[+b.dataset.al]; if (a?.node && wfNode(a.node)) { WF.sel = new Set([a.node]); WF.link = -1; wfDiagramDraw(); wfPanelDraw(); } });
   }

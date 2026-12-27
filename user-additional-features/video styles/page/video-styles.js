@@ -23,6 +23,12 @@ ADDONS[VST_ADDON] = {
   editorPane: (host, o) => vstEditorPane(host, o),
   forDraft: (st, above, ids) => vstForDraft(st, above, ids),
   styleName: (id) => (id === "none" ? "None" : vstOf(id)?.name || ""),
+  // what the template editor's Camera → Video style → Instruction says; v = forDraft's {id, settings}, or null
+  instruction: (v) => {
+    const s = v && vstOf(v.id); if (!s) return "Video style: none.";
+    const values = s.settings.map((x) => `${x.label}: ${x.type === "toggle" ? (v.settings[x.key] ? "on" : "off") : `${v.settings[x.key]}${x.unit ? " " + x.unit : ""}`}`);
+    return `Video style: ${s.name}. ${s.what || ""}${values.length ? `\nIts settings: ${values.join("; ")}.` : ""}`;
+  },
   styles: () => vstList(),
   count: () => vstList().length,
 };

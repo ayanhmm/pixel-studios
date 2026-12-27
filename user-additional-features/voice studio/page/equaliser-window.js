@@ -15,10 +15,10 @@ async function equaliserDialog(opts = {}) {
     <h3 class="sd-h">Start from a ready-made one</h3>
     <div class="eq-chips" data-nodirty></div><div class="muted eq-about" role="status"></div>
     <div class="sd-card eq-host"></div>
-    <div class="sd-keep"><div class="sd-card"><h3 class="sd-h">Save the new sound</h3><div class="sd-line"><input class="eq-name" maxlength="80" aria-label="The new sound's name" placeholder="Its name"><input class="eq-tags" maxlength="200" aria-label="Tags" placeholder="Tags, e.g. narration, clean"></div>
+    <div class="sd-keep"><div class="sd-card"><h3 class="sd-h">Save the new sound</h3><div class="sd-line"><input class="eq-name" maxlength="80" aria-label="The new sound's name" placeholder="Its name"></div><div class="eq-tags">${tagEditor("tags", "", { own: ["equalised"], label: "Tags" })}</div>
         <button type="button" class="eq-keep-audio" data-save data-tip="The whole sound through this equaliser, as a new one in the library's Audios. The one you started from stays">💾 Save to library</button></div>
       <div class="sd-card eq-mine"></div></div>`, () => true, { cls: "wide xwide" });
-  const root = $("#modal-body"), q = (s) => root.querySelector(s), named = suggestName(q(".eq-name")); sdEnter(root);
+  const root = $("#modal-body"), q = (s) => root.querySelector(s), named = suggestName(q(".eq-name")); sdEnter(root); wireTagEditors(root);
   const play = sdPlayer(root, () => { live(); }), au = play.au;
   const ed = eqEditor(q(".eq-host"), cur === "custom" ? opts.start : eqOf(cur), () => { cur = "custom"; MODAL.dirty = true; chips(); if (!au.paused) live(); });
   const live = () => ed.listen(au, eqLive(au, ed.st, bypass));
@@ -36,7 +36,7 @@ async function equaliserDialog(opts = {}) {
       <div class="sd-line"><button type="button" class="ghost eq-mkeep" data-tip="They join the ready-made ones here, on voice cards and in a video's Setup">Keep as mine</button>${mine() ? `<button type="button" class="ghost eq-mupd">Update “${esc(short(mine().name, 24))}”</button><button type="button" class="ghost danger eq-mdel">Delete it</button>` : ""}</div>`;
     chips();
   };
-  const load = () => { const a = audioOf(q(".eq-aud").value); a ? play.load(audUrl(a), a.duration) : play.clear("Pick a sound to hear it"); chips(); };
+  const load = () => { const a = audioOf(q(".eq-aud").value); tagsOwn(q(".eq-tags"), ["equalised", { voice: "voice", effect: "sfx" }[a?.kind] || "music"]); a ? play.load(audUrl(a), a.duration) : play.clear("Pick a sound to hear it"); chips(); };
   q(".eq-chips").onclick = (e) => { const b = e.target.closest(".eq-chip"); if (!b) return; cur = from = b.dataset.e; ed.set(eqOf(cur)); MODAL.dirty = false; cards(); if (!au.paused) live(); };
   q(".eq-aud").onchange = load;
   q(".eq-ab").onclick = (e) => { const b = e.target.closest("[data-by]"); if (!b) return; bypass = b.dataset.by === "1"; $$("[data-by]", root).forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", String(x === b)); }); if (!au.paused) live(); };
@@ -58,7 +58,7 @@ async function equaliserDialog(opts = {}) {
     if (!a) return toast("Pick the sound to save first.");
     if (!name) { toast("Give the new sound a name."); q(".eq-name").focus(); return; }
     b.disabled = true; b.textContent = "Saving…";
-    const d = await call("POST", "voice-studio/eq/save", { audio: a.id, eq: cur === "custom" ? { bands: ed.st.bands, gain: ed.st.gain } : cur, name, tags: q(".eq-tags").value.split(",").map((x) => x.trim()).filter(Boolean) }).catch(() => null);
+    const d = await call("POST", "voice-studio/eq/save", { audio: a.id, eq: cur === "custom" ? { bands: ed.st.bands, gain: ed.st.gain } : cur, name, tags: q(".eq-tags input[type=hidden]").value.split(",").map((x) => x.trim()).filter(Boolean) }).catch(() => null);
     b.disabled = false; b.textContent = words;
     if (!d) return;
     toast(`“${name}” is in the library's Audios (“${short(a.name, 40)}” stays as it was)`);

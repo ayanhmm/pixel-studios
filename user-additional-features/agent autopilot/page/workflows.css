@@ -78,7 +78,7 @@
 .wfp-kind.k-step { color: var(--accent); border-color: var(--accent); }
 .wfp-kind.k-start { color: var(--ok); border-color: var(--ok); }
 .wfp-kind.k-condition { color: var(--warn-ink); border-color: var(--warn); }
-.wf-panel .mk-side .wfp-must .mk-n { background: var(--bad); color: var(--over-picture); }
+.wf-panel .mk-side .wfp-must::after { content: ""; width: 8px; height: 8px; margin-left: auto; border-radius: var(--round-full); background: var(--bad); }   /* something must be fixed: a dot, no number */
 .wfp-sided { padding: 12px; }
 .wfp-body { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 12px; align-items: start; min-width: 0; }
 .wf-panel > .wfp-body, .wf-panel > .wfp-sec { padding: 12px; }

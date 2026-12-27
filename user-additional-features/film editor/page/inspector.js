@@ -51,7 +51,7 @@ function feInsp() {
     return;
   }
   if (sel.length > 1) {
-    el.innerHTML = `<h3 class="fe-ih">${sel.length} pieces</h3>
+    el.innerHTML = `<h3 class="fe-ih">Several pieces</h3>
       <div class="row fe-ibtns"><button type="button" class="ghost small fe-link" data-tip="Link them: they move together">🔗 Link them</button>
         <button type="button" class="ghost small fe-del2">🗑 Delete them</button></div>
       <label>Volume of each <span class="muted fe-vv"></span><input type="range" class="fe-mvol" min="0" max="200" value="${Math.round(sel[0].volume ?? 100)}"></label>`;

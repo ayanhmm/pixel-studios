@@ -60,7 +60,7 @@ function vsInit(opts) {
 
 const vsSaveLabel = (target) => (target ? "Save as this scene's voice" : "Save to library");
 function vsHtml(opts, inline = false) {
-  const tags0 = ["user recording", ...(opts.target ? ["voiceover"] : [])].join(", ");
+  const own = ["user recording", "voice", ...(opts.target ? ["voiceover"] : [])];
   // (2026-12-08, owner: "no option to add lyrics" on the studio on its own) not for a scene: the words are yours to type or
   // paste (they scroll while you record, as a scene's narration does) and are kept with the voice, each word timed
   const lyr = !opts.target;
@@ -96,7 +96,7 @@ function vsHtml(opts, inline = false) {
     <section class="card vs-result"><button type="button" class="vs-hear" aria-label="Hear the result" data-tip="Joins your takes with their settings and plays the result">▶</button>
       <div class="vs-res-side"><div class="vs-res-top"><b>Hear the result</b><span class="vs-res-note muted">Hear it before you save: it's made from your takes and settings.</span></div>
         <canvas class="vs-res-wave" height="56"></canvas></div></section>
-    ${detailsBoard({ title: "Voice details", name: opts.name || "My voiceover", tags: tags0, note: `${opts.target ? "Saved as this scene's voice (its words timed when the project has word timing), and in the library's Audios as a voiceover." : "Saved in the library's Audios as a voiceover."} “user recording” is always one of its tags.`,
+    ${detailsBoard({ title: "Voice details", name: opts.name || "My voiceover", tags: "", own, note: `${opts.target ? "Saved as this scene's voice (its words timed when the project has word timing), and in the library's Audios as a voiceover." : "Saved in the library's Audios as a voiceover."}`,
       buttons: `${inline ? "" : '<button value="cancel" class="ghost" formnovalidate>Close</button>'}<button value="save" class="vs-save-btn" formnovalidate data-tip="${opts.target ? "This scene speaks with it; a copy is kept in the library's Audios" : "Joins your takes with their settings into one voice, and keeps it with your audios in the library"}">${vsSaveLabel(opts.target)}</button>` })}
   </div>`;
 }

@@ -25,6 +25,8 @@ function p3EditOf({ image = null, variant = null } = {}) {
 }
 /** The model's file it starts from; throws in plain words. */
 async function p3ModelOf(E) { const r = await fetch(`/user-data/${E.from.model}`); if (!r.ok) throw new Error("Its model file is gone."); return r.arrayBuffer(); }
+/** The tags a prop maker's things always have (2026-12-27): 3D, then what it is. engine: one with a tag of its own (3D words) gives that instead. */
+const p3PropTags = (engine) => (engine?.tag ? ["3d", engine.tag] : ["3d", "3d prop", "prop"]);
 /** Saves what a maker made where it belongs (new, over the saved thing, or as its variant), with its Details. root: its window; preview: its preview picture (p3vWire); always: tags its maker needs. → the picture, or null. */
 async function p3SaveMade(root, preview, E, glb, name, { always = [], view } = {}) {
   const im = await p3Import(new File([glb], `${name.replace(/[^\w -]+/g, "").trim() || "model"}.glb`, { type: "model/gltf-binary" }), name, { ...(view ? { view } : {}), ...E.into }).catch(() => null);

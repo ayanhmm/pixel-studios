@@ -1,7 +1,7 @@
 {
   "id": "dark-pixel-grunge",
   "name": "Dark Pixel Grunge",
-  "what": "A scene as a dark, dirty pixel game: big square pixels and few colours pushed dark and cold, grime and dust that change on every frame, a heavy shadow round the edges and hard blocky big text. Looks best with artwork made for it. Captions stay clear above it. Part of the video styles add-on.",
+  "what": "A scene as a dark, dirty pixel game: big square pixels and few colours pushed dark and cold, grime and dust that change on every frame, a heavy shadow round the edges and hard blocky title text. Looks best with artwork made for it. Captions stay clear above it. Part of the video styles add-on.",
   "order": 120,
   "scripts": ["page/dark-pixel-grunge.js"],
   "video_style": {

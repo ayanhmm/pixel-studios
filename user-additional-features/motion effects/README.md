@@ -11,7 +11,7 @@ it; if code is ever ported, credit it there.
 ## Where it is
 
 - **Catalog → Templates → ✦ Motion effects**: every effect and its looks, each card playing on hover (or when pressed; only when pressed if the device asks for less motion).
-- **A big text or captions block's Settings tab**: the effects' settings, under each effect's name (Letter by letter,
+- **A title text or captions block's Settings tab**: the effects' settings, under each effect's name (Letter by letter,
   Drawn lines, Morph, Motion paths). They start at None, so nothing changes until you pick one (opt-in, rules.md). A
   setting is left off blocks it does nothing on (`skip_motions`: blocks that draw no text, and karaoke captions for the letters).
 - **A cast member's path** (template → Cast → Moves across): **Smooth curve** and **Turns along the way**.
@@ -31,7 +31,7 @@ effect's setting keeps it (unchecked, if it's a number, a short text or true/fal
   `block_settings`, and `page/<effect>.js` that registers it with `mfxRegister`). An effect draws from the time and its
   settings only and never uses or names another effect (the node checks fail if one does); take a folder out and the rest
   still work. An effect whose script loads before `core/registry.js` waits in `MFX_WAITING` and is registered when it loads.
-- `page/motion-effects.js` hands the studio two hooks (`ADDONS["motion-effects"]`): `sceneText` (the studio's big text
+- `page/motion-effects.js` hands the studio two hooks (`ADDONS["motion-effects"]`): `sceneText` (the studio's title text
   and captions ask it for letters, a wrap and extra animations) and `castPath` (a smooth curve for a cast path).
   `page/catalog-tab.js` adds the Catalog tab.
 
@@ -48,10 +48,10 @@ effect's setting keeps it (unchecked, if it's a number, a short text or true/fal
 
 | Folder | What it does | Settings |
 |---|---|---|
-| `letter by letter` | Big text and captions come in one letter at a time: Fade in, Rise, Drop, Pop, Blur in, Spin, Wave. Whole letters, so Hindi conjuncts (क्ष, स्ते) stay together; Arabic, Urdu, Hebrew and other joining or right-to-left text comes in as one piece. | Letters come in, Between letters, Letters move |
+| `letter by letter` | Title text and captions come in one letter at a time: Fade in, Rise, Drop, Pop, Blur in, Spin, Wave. Whole letters, so Hindi conjuncts (क्ष, स्ते) stay together; Arabic, Urdu, Hebrew and other joining or right-to-left text comes in as one piece. | Letters come in, Between letters, Letters move |
 | `drawn lines` | A line drawn on like a pen: Underline, Highlight, Strike, Scribble (on every line of the text), Box, Circle (round all of it). | Line drawn on, Line colour, Line draws in |
-| `morph` | A shape behind big text that pops in and melts into another: Circle, Square, Star, Heart, Burst, Blob, Speech bubble. | Shape behind, Shape melts into, Shape colour, Melts over |
-| `motion paths` | Big text arrives along a curve (Arc, Wave, Loop, Swoop in, Zigzag, Spiral in), turning with it or staying upright; and cast paths can be smooth curves that turn. | Flies in along, Flight takes, On the way it |
+| `morph` | A shape behind title text that pops in and melts into another: Circle, Square, Star, Heart, Burst, Blob, Speech bubble. | Shape behind, Shape melts into, Shape colour, Melts over |
+| `motion paths` | Title text arrives along a curve (Arc, Wave, Loop, Swoop in, Zigzag, Spiral in), turning with it or staying upright; and cast paths can be smooth curves that turn. | Flies in along, Flight takes, On the way it |
 
 ## Files
 
@@ -63,5 +63,5 @@ effect's setting keeps it (unchecked, if it's a number, a short text or true/fal
 `src/test/run.sh motion_effects`: the add-on and its effects load and are served, the blocks carry their settings, a
 template keeps them and refuses wrong ones, a cast path takes `curve` and `turn`, the studio with only one effect, and
 `test/frontend/motion_effects.mjs` in node (timing, shapes, Hindi letters, every effect's scene output, and the same
-output as without the add-on while every effect is None, for 16 cases: four big text motions by four caption modes;
+output as without the add-on while every effect is None, for 16 cases: four title text motions by four caption modes;
 headings that never take the long way round; right-to-left, long and empty text; no effect naming another).

@@ -1,7 +1,7 @@
 {
   "id": "motion-paths",
   "name": "Motion paths",
-  "what": "Big text flies in along a curve (arc, wave, loop, swoop, zigzag or spiral), turned along the way, and lands in its place; a cast member's path can be one smooth curve that it turns along. Part of the motion effects add-on.",
+  "what": "Title text flies in along a curve (arc, wave, loop, swoop, zigzag or spiral), turned along the way, and lands in its place; a cast member's path can be one smooth curve that it turns along. Part of the motion effects add-on.",
   "order": 40,
   "scripts": ["page/motion-paths.js"],
   "block_settings": {

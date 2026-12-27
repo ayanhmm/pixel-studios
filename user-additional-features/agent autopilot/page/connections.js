@@ -37,7 +37,7 @@
       <td><input type="checkbox" data-k="paid" ${m.paid ? "checked" : ""} aria-label="Paid"></td><td><input type="checkbox" data-k="disabled" ${m.disabled ? "checked" : ""} aria-label="Off"></td><td><button type="button" class="ghost icon-btn small" data-mdel="${i}" aria-label="Remove model">×</button></td></tr>`;
     const t = p.last_test;
     modal(`<h2>${isNew ? "Add a provider" : esc(p.name)}</h2>
-      ${tabBar([["details", "Details"], ["notes", "Usage notes"], ["models", `Models <span class="muted">${models.length}</span>`], ["test", "Test"]], tab, { attr: "pvtab", label: "Provider" })}
+      ${tabBar([["details", "Details"], ["notes", "Usage notes"], ["models", "Models"], ["test", "Test"]], tab, { attr: "pvtab", label: "Provider" })}
       <div class="pv-pane" data-pane="details">
         <label>Name</label><input name="name" value="${esc(p.name)}" maxlength="60" required>
         <div class="row" style="gap:10px"><div class="grow"><label>API style ${help("openai: most providers and local servers (Groq, OpenRouter, Mistral, Cerebras, OpenAI, FreeLLMAPI, Ollama, LM Studio). anthropic: Claude. gemini: Google Gemini.")}</label>
@@ -79,7 +79,7 @@
     if (isNew) $$(".un-save", root).forEach((b) => { b.hidden = true; });   // a new provider's notes are saved with it (Add)
     usageNotesWire($("[data-pane=notes]", root), p, async (text) => { const d = await api("POST", `/providers/${encodeURIComponent(p.id)}/notes`, { usage_notes: text }).catch((e) => { toast(e.message); return null; }); if (d) loadState(false); return d; });
     function readRows() { $$("#pv-rows tr", root).forEach((tr) => { const m = models[+tr.dataset.mi]; if (!m) return; $$("[data-k]", tr).forEach((i) => { m[i.dataset.k] = i.type === "checkbox" ? i.checked : i.type === "number" ? (+i.value || 0) : i.value.trim(); }); }); }
-    function redrawRows() { $("#pv-rows", root).innerHTML = models.map(modelRow).join(""); wireRows(); $("[data-pvtab=models]", root).innerHTML = `Models <span class="muted">${models.length}</span>`; }
+    function redrawRows() { $("#pv-rows", root).innerHTML = models.map(modelRow).join(""); wireRows(); }
     function wireRows() { $$("[data-mdel]", root).forEach((b) => b.onclick = () => { readRows(); models.splice(+b.dataset.mdel, 1); redrawRows(); }); }
     function fillTestModels() { $("#pv-tmodel", root).innerHTML = models.filter((m) => !m.disabled && m.id).map((m) => `<option value="${esc(m.id)}">${esc(m.label || m.id)}</option>`).join(""); }
     const addModel = (id) => { id = id.trim(); if (id && !models.some((m) => m.id === id)) models.push({ id, ...guessModel(id) }); };

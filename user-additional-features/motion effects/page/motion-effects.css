@@ -1,2 +1,4 @@
 /* Motion effects: Catalog → Templates → Motion effects (2026-12-12). Since 2026-12-17 the page uses Template blocks' own
    cards and play area (.tp-card, .tp-play: static/styles/catalog), so it needs no styles of its own here. */
+/* Catalog → Text → Motion effects (2026-12-27): with its Effect menu the row can be wider than the list beside the play area */
+#main .tp-search.tb-toolbar:has(> .mfx-effect) { flex-wrap: wrap; }

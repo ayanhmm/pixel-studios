@@ -21,7 +21,7 @@ const MFX_SHAPES = {
 const mfxShape = (name) => mfxResample(MFX_SHAPES[name](), MFX_MORPH_POINTS);
 
 (globalThis.mfxRegister || ((e) => (globalThis.MFX_WAITING ||= []).push(e)))({   // (see core/registry.js)
-  id: "morph", name: "Morph", order: 30, parts: ["big_text"],
+  id: "morph", pic: "morph", name: "Morph", order: 30, parts: ["big_text"],
   looks: [["Circle", "Star"], ["Blob", "Heart"], ["Square", "Circle"], ["Burst", "Speech bubble"], ["Speech bubble", "Stays the same"]].map(([a, b]) => ({ name: b === "Stays the same" ? a : `${a} to ${b}`, settings: { fx_shape: a, fx_shape_to: b } })),
   wrap(ctx, part, info, html) {
     const from = mfxVal(ctx, part, "fx_shape", "None");

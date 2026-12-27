@@ -50,7 +50,7 @@ public final class SfxrServiceImpl implements SfxrService {
         List<Object> tags = MediaDetails.tags(body.get(Keys.TAGS));
         if (tags == null) return Response.err(400, MediaDetails.TAGS_ERROR);
         Map<String, Object> pr = SfxrValidator.params(Util.map(body.get(Keys.PARAMS)));
-        List<Object> all = MadeSounds.tags(List.of("sound effect", "sfxr"), tags);
+        List<Object> all = MadeSounds.tags(List.of("sound effect", "sfxr", "sfx"), tags);
         Path out = SfxrSynth.render(pr);
         return MadeSounds.keep(out, name, "effect", all, "Made in the voice studio from sfxr text (a retro sound effect)", VoiceStudioKeys.SFXR, pr);
     }

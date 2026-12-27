@@ -205,10 +205,10 @@ function inboxCard(x) {
           <label>Places</label><input data-pi="${n}" data-pk="places" value="${esc((sc.places || []).join(", "))}" placeholder="names, comma-separated">
           <label>Things</label><input data-pi="${n}" data-pk="things" value="${esc((sc.things || []).join(", "))}" placeholder="names, comma-separated">
           <label>On-screen text</label><input data-pi="${n}" data-pk="on_screen_text" maxlength="300" value="${esc(sc.on_screen_text || "")}">
-          <label>Camera</label><input data-pi="${n}" data-pk="camera" maxlength="80" value="${esc(sc.camera || "")}" placeholder="e.g. slow push-in">
+          <label>Extra camera words</label><input data-pi="${n}" data-pk="camera" maxlength="80" value="${esc(sc.camera || "")}" placeholder="e.g. slow push-in">
           <label>Length</label><input data-pi="${n}" data-pk="length" type="number" min="0.5" max="600" step="0.5" value="${sc.length ?? ""}" placeholder="auto" style="width:90px">
           <label>Made</label>${makerPick(`data-pi="${n}" data-pk="maker"`, sc.maker, "Same as the video")}
-          <label>Template</label>${tplSelect(`data-pi="${n}" data-pk="template"`, sc.template, "Same as the video", projectOf(pid)?.templates || [])}
+          <label>Template ${fromCatalog("")}</label>${tplSelect(`data-pi="${n}" data-pk="template"`, sc.template, "Same as the video", projectOf(pid)?.templates || [])}
         </div>
         ${inboxNeeds(sc, x)}
         <details class="clip-prompt"><summary>Change a part of the template for this scene${Object.keys(sc.overrides || {}).length ? ` (${Object.keys(sc.overrides).map(kindName).join(", ")})` : ""}</summary>
@@ -216,7 +216,7 @@ function inboxCard(x) {
         <button type="button" class="ghost small ib-rmclip" data-rm="${n}" style="margin-top:6px">Remove this scene</button></details>`).join("")
       || `<div class="muted" style="font-size:var(--size-small)">No scenes yet.</div>`}</div>
     <button type="button" class="ghost small ib-addclip" style="margin-top:6px">＋ Add scene</button>
-    <details class="d-box"><summary style="cursor:pointer;font-size:var(--size-small);margin-top:8px">Characters, places &amp; things (${inboxValue(x, "images").length})</summary>
+    <details class="d-box"><summary style="cursor:pointer;font-size:var(--size-small);margin-top:8px">Characters, places &amp; things</summary>
       <div class="muted" style="font-size:var(--size-small);margin:4px 0">They become the video's images (characters, places and things), with these descriptions; scenes name them. Names the project already has are used from there.</div>
       ${inboxValue(x, "images").map((it, n) => `<div class="row ib-item" style="gap:6px;margin-top:4px"><select data-si="${n}" data-sk="kind" style="width:auto">${["character", "place", "thing"].map((k) => `<option ${k === it.kind ? "selected" : ""}>${k}</option>`).join("")}</select>
         <input data-si="${n}" data-sk="name" maxlength="60" value="${esc(it.name || "")}" placeholder="Name" style="width:160px"><input data-si="${n}" data-sk="notes" maxlength="1000" value="${esc(it.notes || "")}" placeholder="What it looks like" style="flex:1">

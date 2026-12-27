@@ -20,12 +20,14 @@ function wdModern(spec) {
   return s;
 }
 
+/** The tags a world's picture always has (2026-12-27): 3D (and the kit's own family, "blocky 3d"), a background and a place, the kind of world, its land, time and weather. */
+const wdTags = (st) => { const K = wdKit(st); return [...new Set(["3d", ...(K.tags || []), "background", "place", K.tag, K.biomes[st.biome].name.toLowerCase(), WD_TIMES[st.time].name.toLowerCase(), ...(st.weather !== "clear" ? [WD_WEATHER[st.weather].toLowerCase()] : [])])]; };
 /** Draw a world full size and save it as a picture in the library (tags background, place, the kind of world…); the upload's answer, with the recipe kept for "Build another like this"
  *  (on this Mac, and in the picture's description so any copy opens in 3D: world-3d.js). extra: {description, tags, aliases, source}, flight: {flight, seconds, shape, walk}
  *  (also record a camera flight through it as a video: the answer then has .flight). */
 async function wdSaveWorld(spec, extra = {}) {
   const st = wdModern(spec), K = wdKit(st), name = String(st.name || K.title).trim().slice(0, 80) || K.title, [, w, h] = WD_SHAPES[st.shape], cv = await wdRender(st, w, h), blob = await canvasPng(cv);
-  const tags = [...new Set(["background", "place", K.tag, K.biomes[st.biome].name.toLowerCase(), WD_TIMES[st.time].name.toLowerCase(), ...(st.weather !== "clear" ? [WD_WEATHER[st.weather].toLowerCase()] : []), ...(extra.tags || [])])].slice(0, 12).join(",");
+  const tags = [...new Set([...wdTags(st), ...(extra.tags || [])])].slice(0, 12).join(",");
   const got = await saveImage(name, blob, tags.split(","));
   if (got?.id) {
     (prefs[K.prefsKey] ||= {})[got.id] = { ...st, name }; savePrefs();
@@ -65,7 +67,7 @@ async function wdBuilder(opts = {}) {
     } catch (e) { if (mine === turn) { stopFlight(); note("The flight couldn't be played: " + String(e.message || e).slice(0, 200)); } }
   };
   const endFlight = () => { if ($(".wd-left", root())?.classList.contains("flying")) { stopFlight(); note("Drawn small here; saved full size."); } };
-  const changed = () => { endFlight(); clearTimeout(timer); timer = setTimeout(show, 260); };
+  const changed = () => { detailsOwn(root(), wdTags(st)); endFlight(); clearTimeout(timer); timer = setTimeout(show, 260); };
   const scattered = () => Object.entries(st.scatter).filter(([, v]) => v).map(([k]) => K.scatter[k]?.[0]).filter(Boolean).join(", ") || "nothing";
   const cards = (key) => `<div class="wd-cards">${Object.entries(T[key]).map(([k, v]) => `<button type="button" class="wd-card ${String(st[key]) === k ? "on" : ""}" aria-pressed="${String(st[key]) === k}" data-k="${key}" data-v="${k}"><b>${esc(wdLabel(v))}</b></button>`).join("")}</div>`;
   const section = (title, key) => `<div class="wd-grp"><div class="wd-lab">${title} <b class="wd-now" data-for="${key}">${esc(wdLabel(T[key][st[key]] ?? ""))}</b></div>${cards(key)}</div>`;
@@ -76,7 +78,7 @@ async function wdBuilder(opts = {}) {
       <div class="wd-grp"><div class="wd-lab">Trees and hills</div><div class="wd-sliders"><label>Trees <input type="range" class="wd-r" data-k="trees" min="0" max="100" value="${Math.round(st.trees * 100)}"></label><label>Hills <input type="range" class="wd-r" data-k="hills" min="0" max="100" value="${Math.round(st.hills * 100)}"></label></div>
         <div class="row" style="gap:14px;flex-wrap:wrap;margin-top:6px">${[["path", "Path to the building"], ["clouds", "Clouds"]].map(([k, n]) => `<label class="check" style="margin:0"><input type="checkbox" role="switch" class="wd-c" data-k="${k}" ${st[k] ? "checked" : ""}> ${n}</label>`).join("")}</div></div>`)
     + paneOf("sky", section("Time of day", "time") + section("Weather", "weather") + (K.lights ? section("Light", "light") : "") + section("Camera", "view") + section("Shape of the picture", "shape"))
-    + paneOf("things", `<div class="wd-grp"><div class="wd-lab">Your own 3D things <b class="wd-now wd-mnow">${st.models.length || "none"}</b></div>
+    + paneOf("things", `<div class="wd-grp"><div class="wd-lab">Your own 3D things</div>
       <div class="muted" style="font-size:var(--size-small)">They stand in the land: in the picture, in the camera flight and when you walk around.</div><div class="wd-models">${wdModelsHtml(st)}</div></div>`)
     + paneOf("pictures", `<div class="wd-pics"></div>`)
     + paneOf("flight", `<div class="wd-grp"><div class="wd-lab">A camera flight <b class="wd-now wd-fnow">${esc(WD_FLIGHTS[fl.kind])}</b></div>
@@ -92,7 +94,7 @@ async function wdBuilder(opts = {}) {
       <div class="wd-right"><div class="wd-body">${body()}</div>
         <div class="wd-pane wd-walkpane" data-bp="walk" ${pane === "walk" ? "" : "hidden"}><div class="muted" style="font-size:var(--size-small)">The land as it is now (saved or not) as a real 3D place: look around, preview and record a camera flight. It loads when you press Preview.</div>
           <div class="row" style="margin-top:8px"><button type="button" class="wd-walkpv">▶ Preview</button></div><div class="wd-walkhost"></div></div></div></div></div>
-    ${detailsBoard({ name: st.name, namePlaceholder: K.title, tags: "", about: "", note: "The kind of world, its land and its time of day are added to the tags by themselves.",
+    ${detailsBoard({ name: st.name, namePlaceholder: K.title, tags: "", own: wdTags(st), about: "",
       buttons: `<button value="cancel" class="ghost" formnovalidate>Close</button><button value="save" data-save class="wd-save" data-tip="Draws it full size and keeps it in the library's Images, to use behind a scene">Save to library</button>` })}`,
   async () => {
     const d = detailsOf(root()), name = (d.name || K.title).slice(0, 80); st.name = name;
@@ -117,7 +119,7 @@ async function wdBuilder(opts = {}) {
     $$(".wd-r", r).forEach((i) => i.oninput = () => { st[i.dataset.k] = +i.value / 100; changed(); });
     $$(".wd-c", r).forEach((i) => i.onchange = () => { st[i.dataset.k] = i.checked; changed(); });
     $$(".wd-sc", r).forEach((s) => s.onchange = () => { st.scatter[s.dataset.k] = +s.value; $(`.wd-now[data-for="scatter"]`, r).textContent = scattered(); changed(); });
-    wdModelsWire($(".wd-models", r), st, () => { $(".wd-mnow", r).textContent = st.models.length || "none"; changed(); });
+    wdModelsWire($(".wd-models", r), st, () => { changed(); });
     wdPicturesPart($(".wd-pics", r), st, $(".wd-prev", root()), changed);
     $(".wd-fon", r).onchange = (e) => { fl.on = e.target.checked; };
     $$(".wd-flight", r).forEach((b) => b.onclick = () => { fl.kind = b.dataset.f; $(".wd-fnow", r).textContent = WD_FLIGHTS[fl.kind]; $$(".wd-flight", r).forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", String(x === b)); }); });

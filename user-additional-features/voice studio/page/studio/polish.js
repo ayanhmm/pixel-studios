@@ -5,7 +5,7 @@ function vsPages(root) {
   const bar = $(".vs-pagebar", root);
   if (!bar) return;
   const st = VS.st, page = VS.page || "rec", cur = page === "polish" ? VS.tab : page;
-  bar.outerHTML = tabBar([["rec", sideTab("mic", "Recording", st.pieces.length), 'data-vpage="rec"'], ["clean", sideTab("effects", "Clean"), 'data-vst="clean"'], ["voice", sideTab("person", "Voice"), 'data-vst="voice"'],
+  bar.outerHTML = tabBar([["rec", sideTab("mic", "Recording"), 'data-vpage="rec"'], ["clean", sideTab("effects", "Clean"), 'data-vst="clean"'], ["voice", sideTab("person", "Voice"), 'data-vst="voice"'],
     ["sfx", sideTab("sound", "Sound effects", st.sfx.length), 'data-vst="sfx"'], ["finish", sideTab("aspects", "Finish"), 'data-vst="finish"']], cur,
     { attr: "vtab", cls: "mk-side vs-pagebar", label: "The voice studio's sections", navAttrs: 'data-head="Studio"' });
   $$(".vs-page", root).forEach((p) => { p.hidden = p.dataset.page !== page; });
@@ -16,7 +16,7 @@ function vsPolish(root) {
   vsPages(root);
   if (VS.fxOnly && !["clean", "voice"].includes(VS.tab)) VS.tab = "voice";   // the Effects pop-up: Clean and Voice only
   const st = VS.st, t = VS.tab, cur = st.pieces[st.sel];
-  $(".vs-ptabs", root).innerHTML = [["clean", "✨ Clean"], ["voice", "🎭 Voice"], ...(VS.fxOnly ? [] : [["sfx", `🔊 Sound effects${st.sfx.length ? ` · ${st.sfx.length}` : ""}`], ["finish", "🎚 Finish"]])].map(([k, l]) => `<button type="button" role="tab" class="re-tab ${t === k ? "on" : ""}" aria-selected="${t === k}" data-vst="${k}">${l}</button>`).join("");
+  $(".vs-ptabs", root).innerHTML = [["clean", "✨ Clean"], ["voice", "🎭 Voice"], ...(VS.fxOnly ? [] : [["sfx", "🔊 Sound effects"], ["finish", "🎚 Finish"]])].map(([k, l]) => `<button type="button" role="tab" class="re-tab ${t === k ? "on" : ""}" aria-selected="${t === k}" data-vst="${k}">${l}</button>`).join("");
   const c = cur?.clean || VS_CLEAN0, v = cur?.voice || VS_VOICE0, f = st.finish, sfxA = sfxAudio().filter((a) => a.kind === "effect" || a.kind !== "voice");
   // a slider: its name and number on top, the words of its two ends below
   const sl = (cls, label, min, max, step, val, unit, tip, ends) => `<div class="vs-sl"><div class="vs-sl-top"><label>${label}${tip ? ` ${help(tip)}` : ""}</label></div><input type="range" class="${cls}" min="${min}" max="${max}" step="${step}" value="${val}" aria-label="${label}"><span class="vs-v">${val}${unit}</span>${ends ? `<div class="vs-ends"><span>${ends[0]}</span><span>${ends[1]}</span></div>` : ""}</div>`;

@@ -1,7 +1,7 @@
 {
   "id": "letter-by-letter",
   "name": "Letter by letter",
-  "what": "Big text and captions come in one letter at a time, each letter fading, rising, dropping, popping, blurring in, spinning or riding a wave. Whole letters, so Hindi conjuncts stay together. Part of the motion effects add-on.",
+  "what": "Title text and captions come in one letter at a time, each letter fading, rising, dropping, popping, blurring in, spinning or riding a wave. Whole letters, so Hindi conjuncts stay together. Part of the motion effects add-on.",
   "order": 10,
   "scripts": ["page/letter-by-letter.js"],
   "block_settings": {

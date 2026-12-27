@@ -8,6 +8,7 @@ const C3 = { cat: null, catErr: "", tab: "basics", group: "head" };
 const C3_DEFAULT = { name: "My character", sliders: { gender: 0.5, age: 25, height: 0.5, weight: 0.5, muscle: 0.5, proportions: 0.5, african: 0, asian: 0, caucasian: 1 }, colors: { skin: "#d9a78a", hair: "#ffffff" }, tints: {}, pieces: [] };
 const C3_BASICS = [["gender", "Gender: female ↔ male", 0, 1, 0.01], ["age", "Age (years)", 1, 90, 1], ["height", "Height", 0, 1, 0.01], ["weight", "Weight", 0, 1, 0.01], ["muscle", "Muscle", 0, 1, 0.01], ["proportions", "Proportions", 0, 1, 0.01]];
 const C3_PIECES = [["crown", "Crown", "#e8b923"], ["armband-l", "Armband (left arm)", "#e8b923"], ["armband-r", "Armband (right arm)", "#e8b923"], ["belt", "Belt", "#aa3322"]];
+const C3_TAGS = ["3d", "3d character", "character", "person"];   // always given, and shown in Details (2026-12-27)
 const C3_TABS = [["basics", "person", "Body"], ["looks", "palette", "Skin and hair"], ["clothes", "shirt", "Clothes"], ["extra", "crown", "Pieces"], ["faces", "face", "Faces"], ["details", "aspects", "Fine shape"], ["ornaments", "effects", "Ornaments"], ["pictures", "photo", "Pictures and text"]];
 const C3_FACES = ["blink", "mouthOpen", "smile", "angry", "surprised", "worried"];
 
@@ -74,7 +75,7 @@ async function c3Builder(opts = {}) {
     <div class="muted" style="font-size:var(--size-small);margin-bottom:6px">Based on MakeHuman's body data (CC0).</div>
     <div class="mk-sided c3-sided">${tabBar(C3_TABS.map(([k, ic, l]) => [k, sideTab(ic, l)]), C3.tab, { attr: "c3tab", cls: "mk-side", label: "Parts of the builder", navAttrs: 'data-head="Character"' })}
       ${besidePreview(`<div class="c3-view" style="width:230px;height:380px"></div><div class="muted c3-note" style="font-size:var(--size-small);margin-top:6px;max-width:230px"></div>`, `<div class="c3-body">${body()[C3.tab]}</div>`)}</div>
-    ${detailsBoard({ name: spec.name || "", nameCls: "c3-name", nameLabel: vr ? "Variant name" : "Name", nameMax: vr ? 40 : 80, nameOff: !!vr, ...(vr ? { note: "A variant keeps the tags and description of its character." } : { tags: (editing ? editing.tags || [] : ["character"]).join(", "), about: editing?.description || "", extra: player.previewField(editing, { shot: true }) }),
+    ${detailsBoard({ name: spec.name || "", nameCls: "c3-name", nameLabel: vr ? "Variant name" : "Name", nameMax: vr ? 40 : 80, nameOff: !!vr, ...(vr ? { note: "A variant keeps the tags and description of its character." } : { tags: (editing?.tags || []).join(", "), own: C3_TAGS, about: editing?.description || "", extra: player.previewField(editing, { shot: true }) }),
       buttons: `<button value="cancel" class="ghost" formnovalidate>Close</button><button value="save" data-save class="c3-save">${vr?.id === "new" ? "Add the variant" : editing ? "Save changes" : "Save to library"}</button>` })}`;
   modal(html(), async () => {
     if (!built) { toast("Wait a moment: the body is still being made."); return false; }
@@ -92,7 +93,7 @@ async function c3Builder(opts = {}) {
     if (!im) { $(".c3-save", $("#modal-body"))?.removeAttribute("disabled"); return false; }
     const made = vr ? (vr.id === "new" ? (im.variants || []).find((v) => v.name.toLowerCase() === name.toLowerCase())?.id : vr.id) : "";
     await call("POST", "3d-characters/spec", { id: im.id, spec, ...(made ? { variant: made } : {}) });
-    if (!vr) { await keepDetails("images", im, d, { edit: !!editing }); await preview.save(im.id); }
+    if (!vr) { await keepDetails("images", im, d, { edit: !!editing, always: C3_TAGS }); await preview.save(im.id); }
     toast(vr ? `The variant “${name}” of “${editing.name}” is saved` : `“${name}” saved to the library's Images`);
     return true;
   }, { cls: "wide xwide", nodirty: true, onClose: () => { live = false; stage?.dispose(); refresh(true); } });
