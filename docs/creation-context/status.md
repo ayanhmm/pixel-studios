@@ -1,5 +1,10 @@
 # Status
 
+## 2026-12-27: video styles looked at, rendered and fixed
+- All twelve styles seen in the browser (dark, light, phone width), the Catalog tab, Change and try, the template editor's Video style tab on a template and on a scene, and which style wins (scene, template, video, project). Each was rendered on a 3D scene: a 4 s scene takes 16 to 24 seconds to make and compile on the owner's Mac, 21 without a style.
+- Fixed: Sketch Note, Woodcut Print, Dark Pixel Grunge, Whiteboard Explainer, Stick Figure Story, Shadow Puppetry, the colours of Limited Animation and Pixel Art, Paper Cutout's rim, Minimal Counter's number, captions on light looks, and four styles that faded a 3D scene (with its people) away; slider values beside their bars; switches in the settings; words that sent people to the old place. The empty play area's words are below its circle on every Catalog tab.
+- Agents: `studio_resources` (Auto-pilot and MCP) lists the styles with their settings; `save_template` says it takes one. Four test cases in the Dev test studio's Videos/Video styles.
+
 ## 2026-12-27: video styles, Stage 3 (branch feat/video-styles, draft)
 - Built: four more styles: **Colored Shadow Puppetry** (a screen lit from behind, each character and thing a see-through colour of its own, a lamp that flickers), **Stop Motion Play** (10 pictures a second, a tiny shift and change of light on every frame, pieces standing a little crooked, a clay or felt surface, lamp shadow), **Woodcut Print** (two to four ink shades from ink to paper, carved lines, a second ink for characters if wanted) and **Dark Pixel Grunge** (dark, tinted square pixels, grime that moves each frame, heavy edge shadow; best with artwork made for it). The pixel filter Pixel Art and Dark Pixel Grunge share is now in the add-on's core. All start off.
 - Found and fixed: the template editor turned the Video style tab back into Layout each time it was drawn, so the tab never opened (the page check on GitHub's Windows run caught it).

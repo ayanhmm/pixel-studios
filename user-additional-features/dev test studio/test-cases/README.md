@@ -13,6 +13,7 @@ One JSON list for each area; the folders a case shows in are its own `folders`, 
 | `phone-keyboard-safari.json` | Phone, keyboard and Safari |
 | `projects-and-connections.json` | Projects and Connections |
 | `templates.json` | Templates |
+| `video-styles.json` | Video styles |
 | `voices-and-captions.json` | Voices and captions |
 | `whole-website.json` | The whole website |
 | `workshop.json` | Workshop |

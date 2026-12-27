@@ -1,0 +1,88 @@
+{
+  "cases": [
+    {
+      "id": "video-style-looks",
+      "name": "Every video style can be made out and read",
+      "description": "Three of the twelve styles came out as a black picture and white captions vanished on the light ones, because they had been checked only as text.\n\nFrom history.md 2026-12-27 (video styles, looked at).",
+      "folders": [
+        "Videos/Video styles",
+        "Before a push"
+      ],
+      "start": "Catalog, Templates, Video styles",
+      "steps": [
+        "Press each card in turn and watch its sample to the end",
+        "For each, look for the person, the bird and the hills",
+        "Read the captions and the big text"
+      ],
+      "expect": "In every style the person and the bird can be told from what is behind them, and the captions and big text can be read. Dark Pixel Grunge is dark but not black. Whiteboard Explainer draws the person first and then the bird, with a hand, and no white boxes.",
+      "clean_up": "",
+      "covers": [
+        "Video styles"
+      ]
+    },
+    {
+      "id": "video-style-try",
+      "name": "Change and try plays a style as its settings change",
+      "description": "A slider's value stood under its bar, and a switch that was off said On.\n\nFrom history.md 2026-12-27 (video styles, looked at).",
+      "folders": [
+        "Videos/Video styles"
+      ],
+      "start": "Catalog, Templates, Video styles",
+      "steps": [
+        "Open the menu of Woodcut Print and choose Change and try",
+        "Move Ink shades to 2 and then to 4",
+        "Turn on Second ink for characters",
+        "Close the window and open it again"
+      ],
+      "expect": "Each value stands beside its slider and the preview follows it; with the second ink the person is red and the hills are not. Opened again, the settings are the style's own: nothing was kept.",
+      "clean_up": "",
+      "covers": [
+        "Video styles"
+      ]
+    },
+    {
+      "id": "video-style-on-a-scene",
+      "name": "A scene follows its template's and video's style until it has its own",
+      "description": "A general check, not a past fault: a style can be set in four places, and the nearest one must win.\n\nFrom the video styles add-on's README.",
+      "folders": [
+        "Videos/Video styles",
+        "Videos/Templates"
+      ],
+      "start": "A video with one scene, and a template of your own that it uses",
+      "steps": [
+        "Open the template, press Video style in Blocks, pick Silent Film and save",
+        "Open the scene's template editor and its Video style",
+        "Read the first choice in the menu",
+        "Pick Sketch Note and save for this scene",
+        "Pick None and save again"
+      ],
+      "expect": "The first choice says Same as the template (Silent Film). The preview is grey, then a pencil drawing, then plain; the template still has Silent Film.",
+      "clean_up": "Set the scene and the template back to no style.",
+      "covers": [
+        "Video styles",
+        "Templates"
+      ]
+    },
+    {
+      "id": "video-style-render",
+      "name": "A made scene looks like its preview",
+      "description": "Styles were built without one being rendered; the pixel styles depend on the size of the picture.\n\nFrom history.md 2026-12-27 (video styles, looked at).",
+      "folders": [
+        "Videos/Video styles"
+      ],
+      "start": "A video called TEST styles with one scene of about 4 seconds",
+      "steps": [
+        "Give the scene Pixel Art and make it",
+        "Give it Whiteboard Explainer and make it again",
+        "Give it None and make it again",
+        "Compare each with the preview"
+      ],
+      "expect": "The made scenes show the same squares, the same drawing hand and the same plain picture as the previews; the ones with a style take about as long to make as the plain one.",
+      "clean_up": "Delete the video TEST styles.",
+      "covers": [
+        "Video styles",
+        "Making videos"
+      ]
+    }
+  ]
+}
