@@ -27,6 +27,8 @@
 .tpe-grid > .tpe-insp { min-width: 0; }
 @media (max-width: 1100px) { .tpe-grid { grid-template-columns: 92px 1fr; } .tpe-grid.has-side { grid-template-columns: 92px 96px 1fr; } .tpe-grid > .tpe-insp { grid-column: 1 / -1; } }
 @media (max-width: 700px) {   /* a narrow window: the tabs in rows above the box */
+  .tpe .re-top, .tpe-board .re-btabs { flex-wrap: wrap; }   /* (2026-12-27) the top bar and the lower tabs in rows: in one they made the whole page wider than a phone */
+  .tpe .re-top .tp-title { flex: 1 1 100%; min-width: 0; order: 1; }
   .tpe-grid, .tpe-grid.has-side { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .tpe-parts, .tpe-parts.tpe-iside { display: flex; flex-wrap: wrap; }
   .tpe-parts .re-pane-h { flex: none; width: 100%; text-align: start; }

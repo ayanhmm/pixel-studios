@@ -3,7 +3,7 @@
     {
       "id": "phone-width-pages",
       "name": "Pages fit a phone's width",
-      "description": "The top bar was 491 pixels wide on a 375 pixel phone; later the blocky desks, the cover sliders and the clips editor were too wide as well.\n\nFrom history.md 2026-12-17, 2026-12-25; status.md 2026-12-27.",
+      "description": "The top bar was 491 pixels wide on a 375 pixel phone; later the blocky desks, the cover sliders, the clips editor and the template editor were too wide as well.\n\nFrom history.md 2026-12-17, 2026-12-25; status.md 2026-12-27.",
       "folders": [
         "Phone, keyboard and Safari",
         "Before a push"
@@ -11,7 +11,7 @@
       "start": "A window 375 pixels wide",
       "steps": [
         "Open Home, a project, a video's Clips editor, Library's Images and Auto-pilot",
-        "Open the Cover desk, Voice studio, Blocky art's Worlds and Props",
+        "Open the Cover desk, Voice studio, Blocky art's Worlds and Props, and the Templates desk",
         "On each compare the page's scroll width with the window's width"
       ],
       "expect": "No page can be scrolled sideways, and no button is cut off.",
