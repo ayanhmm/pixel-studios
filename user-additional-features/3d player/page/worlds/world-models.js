@@ -26,7 +26,7 @@ function wdModelsHtml(st) {
       <label>Horizontal <input type="number" class="wd-mf" data-f="turn" min="-180" max="180" step="15" value="${wdDegrees(m.turn)}" data-tip="Turned round, in degrees: 0 faces the camera, 90 its right, 180 away, -90 its left"></label>
       <label>Vertical <input type="number" class="wd-mf" data-f="tilt" min="-90" max="90" step="5" value="${m.tilt || 0}" data-tip="Tipped towards the front, in degrees (minus: back): 90 lies flat"></label>
       <label>Lean <input type="number" class="wd-mf" data-f="roll" min="-180" max="180" step="5" value="${m.roll || 0}" data-tip="Leaned over to its side, in degrees"></label>
-      <label class="check" style="margin:0" data-tip="It walks from the path to the building, again and again (a flight records it once)"><input type="checkbox" class="wd-mf" data-f="walk" ${m.walk ? "checked" : ""}> Walks to the building</label>
+      <label class="check" style="margin:0" data-tip="It walks from the path to the building, again and again (a flight records it once)"><input type="checkbox" role="switch" class="wd-mf" data-f="walk" ${m.walk ? "checked" : ""}> Walks to the building</label>
       <button type="button" class="ghost small wd-mdel" aria-label="Take ${esc(m.name)} out">✕</button></div>`).join("");
   return `${rows || `<div class="muted" style="font-size:var(--size-small)">Nothing of yours in this land yet.</div>`}
     <div class="row" style="gap:8px;margin-top:6px;align-items:end"><label style="margin:0">Add from your library <select class="wd-madd" aria-label="Add a 3D thing from the library"><option value="">Choose a 3D model…</option>${optionList(lib)}</select></label></div>

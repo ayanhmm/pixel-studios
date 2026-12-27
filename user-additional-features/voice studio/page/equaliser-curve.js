@@ -62,7 +62,7 @@ function eqPanelHtml(st, hot, most) {
     <div class="eq-say">${EQ_SAY[b.type]}.</div>
     ${sdSlider(EQ_F.freq, b.freq)}${EQ_GAIN.includes(b.type) ? sdSlider(EQ_F.gain, b.gain || 0) : ""}${EQ_Q.includes(b.type) ? sdSlider(EQ_F.q, b.q || 1) : ""}
     ${b.type.endsWith("_cut") ? `<div class="seg eq-slopes" role="group" aria-label="How steep">${[[12, "Gentle"], [24, "Steep"]].map(([s, l]) => `<button type="button" class="seg-b ${steep === s ? "on" : ""}" data-slope="${s}" aria-pressed="${steep === s}">${l}</button>`).join("")}</div>` : ""}
-    <div class="eq-acts"><label class="check"><input type="checkbox" class="eq-on" ${b.on === false ? "" : "checked"}> On</label><button type="button" class="ghost small eq-del">Take it out</button></div>`
+    <div class="eq-acts"><label class="check"><input type="checkbox" role="switch" class="eq-on" ${b.on === false ? "" : "checked"}> On</label><button type="button" class="ghost small eq-del">Take it out</button></div>`
     : `<div class="eq-none"><b>No point picked</b><span>Press the curve to add one and drag it, or use − and ＋ under the curve.</span></div>`}`;
 }
 // Another kind of point: only the settings that kind has

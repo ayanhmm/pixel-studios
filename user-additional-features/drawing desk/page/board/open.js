@@ -124,8 +124,8 @@ function dcBoardHtml(b) {
         <span class="dc-hist"><button type="button" class="dc-b dc-undo" data-tip="Undo (⌘Z)" aria-label="Undo" disabled>${dcIcon(LINE.undo)}</button><button type="button" class="dc-b dc-redo" data-tip="Redo (⌘⇧Z)" aria-label="Redo" disabled>${dcIcon(LINE.redo)}</button></span></div>
       <div class="dc-board"><svg class="dc-svg mode-${mode}" tabindex="0" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
         <g class="dc-guide" pointer-events="none" opacity=".6">${M.guide}</g>${LAYERS.map(([k]) => `<g data-layer="${k}"></g>`).join("")}</svg></div>
-      <div class="dc-view"><label class="check"><input type="checkbox" class="dc-guide-on" checked> Show the guide</label>
-        <label class="check"><input type="checkbox" class="dc-solo"> Edit selected layer ${help("Only the shapes on the layer you draw on can be picked, moved or changed; the other layers can't be touched. Pick another layer in Layer you draw on to work there.")}</label>
+      <div class="dc-view"><label class="check"><input type="checkbox" role="switch" class="dc-guide-on" checked> Show the guide</label>
+        <label class="check"><input type="checkbox" role="switch" class="dc-solo"> Edit selected layer ${help("Only the shapes on the layer you draw on can be picked, moved or changed; the other layers can't be touched. Pick another layer in Layer you draw on to work there.")}</label>
         <label class="dc-othl">Other layers <select class="dc-others" aria-label="Other layers"><option value="show">Show</option><option value="dim">Dim</option><option value="hide">Hide</option></select></label><span class="grow"></span>
         ${mode === "character" ? `<button type="button" class="ghost small dc-start" data-tip="Start from a built character (its shapes go on the right layers), to change it">Start from a built character</button>` : ""}
         <button type="button" class="ghost small dc-clear">Clear all</button></div></div>

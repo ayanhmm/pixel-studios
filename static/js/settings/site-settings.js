@@ -39,6 +39,12 @@ const SITE_SETTINGS = [
       ["named", "Symbols with names", "Each coloured symbol has its name under it all the time, like the left menu. Nothing to point at, but the row is taller"],
       ["names", "Names only", "The original look: a line of words, with a blue line under the tab you are on"]],
     get: () => document.documentElement.dataset.toptabs, set: (v) => { prefs.topTabs = v; savePrefs(); applyTopTabs(v); } },
+  { id: "ticks", group: "appearance", title: "Tick boxes", dataAttr: "data-ticks-set", tip: "The boxes you tick to pick things from a list.",
+    options: [["plain", "Plain", "The browser's own small box"], ["soft", "Soft square", "A bigger box with round corners that fills with blue"], ["round", "Round tick", "A circle that fills with green"]],
+    get: () => prefs.ticks || "plain", set: (v) => { prefs.ticks = v; savePrefs(); applyTicks(); } },
+  { id: "sliders", group: "appearance", title: "On/off sliders", dataAttr: "data-sliders-set", tip: "The switch of everything that is on or off.",
+    options: [["filled", "Filled", "Green when it is on, with a white knob"], ["slim", "Slim", "A thin line with a big round knob, blue when it is on"], ["marked", "With a mark", "An outline; the knob shows a tick when it is on and a cross when it is off"]],
+    get: () => prefs.sliders || "filled", set: (v) => { prefs.sliders = v; savePrefs(); applyTicks(); } },
   { id: "tplaces", group: "appearance", dataAttr: "data-tplaces", title: "Time precision", tip: "How many decimals the time boxes (start, end, cuts) show and step by.",
     options: [[1, "0.1 s", "Times like 12.3 s"], [2, "0.01 s", "Times like 12.34 s"], [3, "0.001 s", "Times like 12.345 s, to the millisecond"]],
     get: () => Number(prefs.timePlaces || 1), set: (v) => { prefs.timePlaces = Number(v); savePrefs(); tplacesNow(); render(); toast(`Times now to ${tstep()} s`); } },
@@ -69,8 +75,8 @@ function siteSettings(opts = {}) {
   const root0 = () => windowWith(".ss-wrap"), above = !(SS.isOpen && $("#modal .ss-wrap"));   // above: over a window that is open, never in its place
   const shown = (s) => (!s.when || s.when());
   const rowHtml = (s) => `<div class="ss-row" data-ss="${esc(s.id)}"><div><b>${esc(s.title)}</b>${s.help ? " " + help(s.help, { label: `About ${s.title}` }) : ""}${s.key ? ` <kbd class="ss-key">${esc(s.key)}</kbd>` : ""}<div class="muted" style="font-size:var(--size-small)">${esc(s.tip)}</div></div>
-    <div class="seg">${s.button ? `<button type="button" class="seg-b" data-ss-run="${esc(s.id)}">${esc(s.button)}</button>`
-      : s.options.map(([v, label, tip]) => `<button type="button" class="seg-b ${String(s.get()) === String(v) ? "on" : ""}" ${s.dataAttr ? `${s.dataAttr}="${esc(v)}"` : ""} data-ss-set="${esc(s.id)}" data-v="${esc(v)}" data-tip="${esc(tip)}">${label}</button>`).join("")}</div></div>`;
+    ${ssIsSwitch(s) ? ssSwitchHtml(s) : `<div class="seg">${s.button ? `<button type="button" class="seg-b" data-ss-run="${esc(s.id)}">${esc(s.button)}</button>`
+      : s.options.map(([v, label, tip]) => `<button type="button" class="seg-b ${String(s.get()) === String(v) ? "on" : ""}" ${s.dataAttr ? `${s.dataAttr}="${esc(v)}"` : ""} data-ss-set="${esc(s.id)}" data-v="${esc(v)}" data-tip="${esc(tip)}">${label}</button>`).join("")}</div>`}</div>`;
   const looksHtml = (s) => `<div class="ss-card ss-looks" data-ss="${esc(s.id)}"><b>${esc(s.title)}</b>${s.help ? " " + help(s.help, { label: `About ${s.title}` }) : ""}<div class="muted" style="font-size:var(--size-small)">${esc(s.tip)}</div>
     <div class="ss-tiles">${s.options.map(([v, label, tip]) => { const on = String(s.get()) === String(v); return `<button type="button" class="seg-b ss-tile ${on ? "on" : ""}" aria-pressed="${on}" ${s.dataAttr ? `${s.dataAttr}="${esc(v)}"` : ""} data-ss-set="${esc(s.id)}" data-v="${esc(v)}" data-tip="${esc(tip)}">${SS_PICS[s.id][v] || ""}<span>${esc(label)}</span></button>`; }).join("")}</div></div>`;
   // settings one under another share a card; one with pictures, and a panel, is a card of its own
@@ -135,6 +141,11 @@ function siteSettings(opts = {}) {
     $$("[data-ss-open]", r).forEach((x) => x.onclick = () => { SS.group = x.dataset.ssOpen; SS.sub = x.dataset.sub; SS.q = ""; $(".ss-q", r).value = ""; draw(); });
     $$("[data-ss-pick]", r).forEach((x) => x.onclick = () => { SS.sub = x.dataset.ssPick; draw(); });
     $$("[data-ss-set]", r).forEach((x) => x.onclick = async () => { const s = SITE_SETTINGS.find((y) => y.id === x.dataset.ssSet); const raw = s.options.find(([v]) => String(v) === x.dataset.v)[0]; await s.set(raw); draw(); });
+    $$("[data-ss-flip]", r).forEach((x) => x.onclick = async () => {   // the slider moves first; then the page is drawn again, as other rows may follow it
+      const s = SITE_SETTINGS.find((y) => y.id === x.dataset.ssFlip), on = x.getAttribute("aria-checked") !== "true";
+      x.setAttribute("aria-checked", String(on)); await s.set(s.options.find(([v]) => String(v) === (on ? "1" : "0"))[0]);
+      setTimeout(() => { if (!x.isConnected) return; draw(); $(`[data-ss-flip="${CSS.escape(s.id)}"]`, r)?.focus({ preventScroll: true }); }, 180);
+    });
     $$("[data-ss-run]", r).forEach((x) => x.onclick = () => SITE_SETTINGS.find((y) => y.id === x.dataset.ssRun).run());
     drawPanels(r);
     $$("[data-ss-keyadd]", r).forEach((x) => x.onclick = () => {
@@ -168,7 +179,7 @@ function siteSettings(opts = {}) {
       <nav class="ss-nav" aria-label="Settings categories"></nav><div class="muted ss-saved">Changes are saved as you make them.</div></div>
       <div class="ss-main"><div class="ss-head"></div><div class="ss-pane no-cap"></div></div></div>`, () => {}, { cls: "wide xwide ss-win", nodirty: true, popup: above, onClose: () => { SS.isOpen = false; KEYCAPTURE = null; } });
   const r = root0(); r.dataset.nodirty = "";
-  // (2026-12-19, owner) every on/off checkbox here, an add-on's panel's too, shows as an On / Off choice (ssOnOff below); panels
+  // (2026-12-19, owner) every on/off checkbox here, an add-on's panel's too, shows as a slider (ssOnOff below); panels
   // that draw themselves again get theirs back by this watcher
   const mo = new MutationObserver(() => ssOnOff(r)); mo.observe(r, { childList: true, subtree: true });
   $("#modal").addEventListener("close", () => mo.disconnect(), { once: true });
@@ -176,30 +187,17 @@ function siteSettings(opts = {}) {
   draw();
 }
 
-// (2026-12-19, owner) Site Settings shows each on/off checkbox as an On / Off choice, like Hover labels' Show / Hide. The checkbox
-// stays (hidden) so the code that reads it and listens to it works as before: a press of On or Off clicks it when it changes.
-// A plain switch is a checkbox in a label.ap-switch, or any checkbox marked data-onoff (an add-on marks its own).
+// (2026-12-27, owner: "replace them with good looking slider type ones") Everything here that is only on or off is a slider
+// (styles/shell/ticks-and-sliders.css). A setting whose two options are 1 and 0 gets one by itself (ssIsSwitch). A checkbox in a
+// label.ap-switch, or marked data-onoff (an add-on marks its own), becomes one and stands at the end of its row.
+const ssIsSwitch = (s) => s.options?.length === 2 && s.options.map(([v]) => String(v)).sort().join() === "0,1";
+const ssSwitchHtml = (s) => { const on = Number(s.get()) === 1; return `<button type="button" class="ui-switch" role="switch" aria-checked="${on}" aria-label="${esc(s.title)}" data-ss-flip="${esc(s.id)}" data-tip="${esc(s.options.find(([v]) => Number(v) === (on ? 0 : 1))[2])}"></button>`; };
 const SS_ONOFF = 'label.ap-switch > input[type=checkbox], input[type=checkbox][data-onoff]';
 function ssOnOff(root) {
   $$(SS_ONOFF, root).forEach((cb) => {
     if (cb.dataset.onoffDone) return;
-    cb.dataset.onoffDone = "1";
-    const lab = cb.closest("label") || cb.parentElement;
-    const name = (lab.textContent || "").replace(/\s+/g, " ").replace(/\?/g, "").trim().slice(0, 80);
-    const seg = document.createElement("span");
-    seg.className = "seg ss-onoff"; seg.setAttribute("role", "group"); seg.setAttribute("aria-label", name || "On or off");
-    seg.innerHTML = `<button type="button" class="seg-b" data-on="1">On</button><button type="button" class="seg-b" data-on="0">Off</button>`;
-    const sync = () => $$(".seg-b", seg).forEach((b) => { const on = (b.dataset.on === "1") === cb.checked; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); b.disabled = cb.disabled; });
-    seg.addEventListener("click", (e) => {
-      const b = e.target.closest(".seg-b"); if (!b) return;
-      e.preventDefault(); e.stopPropagation();
-      if (cb.checked !== (b.dataset.on === "1") && !cb.disabled) cb.click();
-      sync();
-    });
-    cb.addEventListener("change", sync);
-    new MutationObserver(sync).observe(cb, { attributes: true, attributeFilter: ["disabled"] });
-    cb.classList.add("ss-onoff-cb"); cb.tabIndex = -1; cb.setAttribute("aria-hidden", "true");
-    lab.classList.add("ss-onoff-row");
-    lab.append(seg); sync();
+    cb.dataset.onoffDone = "1"; cb.setAttribute("role", "switch"); cb.classList.add("ss-onoff"); cb.style.margin = "";
+    const row = cb.closest("label") || cb.parentElement;
+    row.classList.add("ss-onoff-row"); row.append(cb);
   });
 }

@@ -22,9 +22,9 @@ const styleBg = (l) => `<div class="cvm-style cvm-style-bg">
 const styleTitle = (l) => `<div class="cvm-style cvm-style-title">
     ${field("Title size", rangeBox("cvm-size", 3, 30, l.title.size))}
     ${field("Title colour", `<input type="color" class="cvm-color col-dot" value="${l.title.color}">`)}
-    ${field("Outline", `<span class="row" style="gap:8px"><input type="checkbox" class="cvm-out-on" ${l.title.outline ? "checked" : ""}><input type="color" class="cvm-out col-dot" value="${l.title.outline || "#000000"}"></span>`)}
-    ${field("Band behind", `<span class="row" style="gap:8px"><input type="checkbox" class="cvm-band-on" ${l.title.band ? "checked" : ""}><input type="color" class="cvm-band col-dot" value="${l.title.band || "#111111"}"></span>`)}
-    ${field("Capitals", `<input type="checkbox" class="cvm-caps" ${l.title.caps ? "checked" : ""}>`)}
+    ${field("Outline", `<span class="row" style="gap:8px"><input type="checkbox" role="switch" class="cvm-out-on" ${l.title.outline ? "checked" : ""}><input type="color" class="cvm-out col-dot" value="${l.title.outline || "#000000"}"></span>`)}
+    ${field("Band behind", `<span class="row" style="gap:8px"><input type="checkbox" role="switch" class="cvm-band-on" ${l.title.band ? "checked" : ""}><input type="color" class="cvm-band col-dot" value="${l.title.band || "#111111"}"></span>`)}
+    ${field("Capitals", `<input type="checkbox" role="switch" class="cvm-caps" ${l.title.caps ? "checked" : ""}>`)}
     ${field("Align", `<select class="cvm-align">${optionList([["left", "Left"], ["center", "Centre"], ["right", "Right"]], l.title.align || "center")}</select>`)}</div>`;
 const restyle = (root, l) => { const bg = $(".cvm-style-bg", root), tt = $(".cvm-style-title", root); if (bg) bg.outerHTML = styleBg(l); if (tt) tt.outerHTML = styleTitle(l); };
 const SEGS = [["tpl", sideTab("templates", "Template")], ["chars", sideTab("person", "Characters")], ["pic", sideTab("photo", "Picture")], ["title", sideTab("letter", "Title")], ["bg", sideTab("palette", "Background")]];

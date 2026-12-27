@@ -31,7 +31,7 @@ function captionSection(r) {
       ${c.status === "ready" ? `<div class="row" style="align-items:flex-start;gap:12px">${videoBox(`/user-data/${c.file}?m=${c.made}`, r.final_format === "landscape" ? "width:240px;aspect-ratio:16/9" : "width:130px;aspect-ratio:9/16", true)}
         <div style="display:grid;gap:6px"><div class="muted" style="font-size:var(--size-small)">From ${esc(site?.name || "a caption site")} · ${secs(c.duration)} s</div>
           ${c.stale ? `<div class="err">The Final video changed after this was made (rebuilt, or switched between the compiled and the edited one), so it's not posted. Caption the new one, or switch back to the one it was made from.</div>` : ""}
-          <label class="check" style="margin:0"><input type="checkbox" id="cap-use" ${c.use ? "checked" : ""} ${c.stale ? "disabled" : ""}> Post the captioned version (instead of the plain one)</label>
+          <label class="check" style="margin:0"><input type="checkbox" role="switch" id="cap-use" ${c.use ? "checked" : ""} ${c.stale ? "disabled" : ""}> Post the captioned version (instead of the plain one)</label>
           <span><button type="button" class="ghost small" id="cap-del">Remove it</button></span></div></div>` : ""}
       ${sites.length ? `<div class="row" style="gap:8px"><select id="cap-site">${byPlace(sites, (x) => `<option value="${esc(x.id)}" ${x.id === (c.site || reelProject(r)?.caption_site) ? "selected" : ""}>${esc(x.name)} · ${esc(x.plan || "")}</option>`)}</select>
         <button type="button" class="small" id="cap-go" data-tip="Saves a copy of the finished video (shown in Finder), opens the site, and waits for the captioned video in your downloads">Export &amp; open the site</button>

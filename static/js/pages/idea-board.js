@@ -182,7 +182,7 @@ function editIdea(idea) {
       <button type="button" class="danger small" data-rm="${esc(x.id)}">Remove</button></div>`).join("") || `<div class="muted" style="font-size:var(--size-small)">No pictures.</div>`}</div>
     <label class="small" style="cursor:pointer;color:var(--accent)">＋ Add pictures…<input type="file" id="ei-file" accept="image/*,.heic,.heif" multiple hidden></label>
     ${ideaDetails(i.title, (i.tags || []).join(", "), colorPicker("color", i.color), projectSelect("ei-project", i.project_id, "Any project"), `<button value="cancel" class="ghost" formnovalidate>Close</button><button value="save">Save</button>`,
-      `<div class="dt-f"><label>On the board</label><label class="check" style="margin:0"><input type="checkbox" name="pinned" ${i.pinned ? "checked" : ""}> Pinned (stays first)</label></div>`)}`;
+      `<div class="dt-f"><label>On the board</label><label class="check" style="margin:0"><input type="checkbox" role="switch" name="pinned" ${i.pinned ? "checked" : ""}> Pinned (stays first)</label></div>`)}`;
   const note = { html: idea.html || "", text: idea.text || "" };
   const wire = () => {
     wireTagEditors($("#modal-body"));

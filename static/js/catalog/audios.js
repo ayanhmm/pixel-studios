@@ -29,7 +29,7 @@ function audioLibrary() {
   return `<div class="card nofold" id="aud-lib">${mTabsBar("audio")}<div class="row between" style="margin-top:10px"><h3>${atab ? esc(atab.name) : "Your audio"}</h3>
       <span class="row" style="gap:8px"><span class="muted" style="font-size:var(--size-small)" data-tip="${everything.length} file${everything.length === 1 ? "" : "s"}">${resultsCount(list.length)}</span>
         <button type="button" class="small" id="au-add" data-tip="Upload audio files, or find free music and sounds in Online libraries">＋ Add audio</button></span></div>
-    <div class="row" style="gap:8px;margin-top:6px;flex-wrap:wrap"><span class="grow"></span><label class="check" style="margin:0" data-tip="Also show the hidden sounds"><input type="checkbox" id="au-hidden" ${SHOW_HIDDEN_AUD ? "checked" : ""}> Show hidden${hiddenN ? ` (${hiddenN})` : ""}</label>${searchBox("aud", "Search names, descriptions, aliases, tags…")}${meaningToggle("aud")}
+    <div class="row" style="gap:8px;margin-top:6px;flex-wrap:wrap"><span class="grow"></span><label class="check" style="margin:0" data-tip="Also show the hidden sounds"><input type="checkbox" role="switch" id="au-hidden" ${SHOW_HIDDEN_AUD ? "checked" : ""}> Show hidden${hiddenN ? ` (${hiddenN})` : ""}</label>${searchBox("aud", "Search names, descriptions, aliases, tags…")}${meaningToggle("aud")}
       <select class="au-sort" aria-label="Sort" style="width:auto">${Object.entries(AUD_SORTS).map(([k, [l]]) => `<option value="${k}" ${k === sort ? "selected" : ""}>${l}</option>`).join("")}</select></div>
     <span class="muted" id="au-note" style="font-size:var(--size-small)"></span>${meaningNote("aud")}
     ${tf.html}${af.html}

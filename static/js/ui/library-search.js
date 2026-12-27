@@ -16,7 +16,7 @@ const srcQuery = (pre, q, eg, controls) => `<div class="row src-line"><input typ
       ${controls}
       <button type="button" class="${pre}-go">Search</button></div>`;
 const srcPick = (cls, list, v, tip = "") => `<select class="${cls} src-pick"${tip ? ` data-tip="${esc(tip)}"` : ""}>${optionList(list, v)}</select>`;
-const srcTick = (cls, on, label, tip) => `<label class="check src-tick" data-tip="${esc(tip)}"><input type="checkbox" class="${cls}" ${on ? "checked" : ""}> ${label}</label>`;
+const srcTick = (cls, on, label, tip) => `<label class="check src-tick" data-tip="${esc(tip)}"><input type="checkbox" role="switch" class="${cls}" ${on ? "checked" : ""}> ${label}</label>`;
 const srcMore = (set, grid, after = "") => `<details class="clip-prompt src-more"><summary>More filters${moreCount(set)}</summary>
       <div class="src-grid">${grid}</div>${after}</details>`;
 const srcTags = (pre, tags) => `<div class="row src-line src-tagline"><span class="muted">Tags for what you save</span><div class="grow ${pre}-tags">${tagEditor(`${pre}_tags`, tags)}</div></div>`;

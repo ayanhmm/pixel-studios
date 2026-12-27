@@ -175,7 +175,7 @@
   // (2026-12-19) off by default (a big feature is opt-in): the switch, and how many steps of one run may work at once
   function wfSettingsHtml() {
     const s = AP.st.settings;
-    return `<label class="ap-switch"><input type="checkbox" id="wf-set-on" ${s.workflows ? "checked" : ""}> Workflows ${help("Chains of Auto-pilot steps you make on the Auto-pilot page's Workflows section: each step a chat with its own tools, models and guides, handing a checked output to the next. Off: the section shows the workflows but can't change or run them, and Auto-pilot's workflow tools say they're off. ⌘⇧U turns it on or off.")}</label>
+    return `<label class="ap-switch"><input type="checkbox" role="switch" id="wf-set-on" ${s.workflows ? "checked" : ""}> Workflows ${help("Chains of Auto-pilot steps you make on the Auto-pilot page's Workflows section: each step a chat with its own tools, models and guides, handing a checked output to the next. Off: the section shows the workflows but can't change or run them, and Auto-pilot's workflow tools say they're off. ⌘⇧U turns it on or off.")}</label>
       <div class="ap-kv" style="margin-top:10px"><span>Steps at once ${help("How many steps of one run may work at the same time when the diagram runs them side by side (1–4). More is faster but uses more of your models' limits.")}</span><input type="number" id="wf-set-par" min="1" max="4" value="${s.workflow_steps_at_once || 2}" style="width:70px" ${s.workflows ? "" : "disabled"}></div>
       <button type="button" class="ghost small" id="wf-set-open" style="margin-top:10px">Open Workflows</button>`;
   }

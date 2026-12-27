@@ -122,7 +122,7 @@ function libCardHtml(L, x, opts = {}) {
   const c = L.card(x), sub = opts.project ? `${x.enabled ? "On" : "Off"} · ${esc(x[L.key] || "Other")}${x.by && x.by !== "you" ? ` · suggested by ${esc(x.by)}` : ""}` : c.sub;
   return `<div class="scard icard lib-card ${L.api === "instructions" ? "ui-card" : "st-card"} ${c.on === false ? "off" : ""}" data-lc="${esc(x.id)}" tabindex="0" role="button">
       <span class="icard-head">${folderPic(...L.look(x[L.key] || "Other"))}<span class="scard-title" style="padding:0">${esc(x.title)}</span>
-        <span class="row" style="gap:4px;flex:none">${"on" in c ? `<button type="button" class="ui-switch" role="switch" aria-checked="${!!c.on}" data-tip="${c.on ? `On: agents follow it${opts.project ? " for this project" : ""}. Click to turn it off` : "Off: agents ignore it. Click to turn it on"}" aria-label="${c.on ? "Turn off" : "Turn on"}"><i></i></button>` : ""}
+        <span class="row" style="gap:4px;flex:none">${"on" in c ? `<button type="button" class="ui-switch" role="switch" aria-checked="${!!c.on}" data-tip="${c.on ? `On: agents follow it${opts.project ? " for this project" : ""}. Click to turn it off` : "Off: agents ignore it. Click to turn it on"}" aria-label="${c.on ? "Turn off" : "Turn on"}"></button>` : ""}
           ${opts.project ? "" : kebab([["edit", "✎ Edit"], ["dup", "⧉ Duplicate"], ["del", "🗑 Delete", "danger"]])}</span></span>
       <span class="scard-text" data-ct="text">${esc(short(x.text, 260))}</span>
       <span class="scard-sub" data-ct="sub">${sub}</span>${opts.project ? "" : ctWhen(x)}</div>`;
@@ -162,7 +162,7 @@ function libCardDialog(L, x, folder = "", project = "") {
     <label>${L.textLabel}</label><textarea name="text" rows="${L.rows}" required ${L.textMax ? `maxlength="${L.textMax}"` : ""} placeholder="${esc(L.textPh)}">${esc(x?.text || "")}</textarea>
     <div class="row" style="gap:10px;align-items:flex-end;flex-wrap:wrap">
       <div><label>${L.Folder}</label>${folderSelect(groups, cur, L.folder)}</div>
-      ${on ? `<label class="check" style="margin:0 0 6px"><input type="checkbox" name="enabled" ${!x || x.enabled ? "checked" : ""}> On (agents follow it)</label>` : ""}</div>
+      ${on ? `<label class="check" style="margin:0 0 6px"><input type="checkbox" role="switch" name="enabled" ${!x || x.enabled ? "checked" : ""}> On (agents follow it)</label>` : ""}</div>
     ${!on && x && stUsers(x).length ? `<div class="muted" style="font-size:var(--size-small)">Picked by ${esc(stUsers(x).map((p) => p.name).join(", "))}: a change here changes what agents do for ${stUsers(x).length === 1 ? "it" : "them"}.</div>` : ""}
     <div class="row" style="margin-top:16px;justify-content:space-between"><span>${x ? `<button type="button" class="danger lib-del">Delete</button>` : ""}</span>
       <span class="row"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">${x ? "Save" : "Add"}</button></span></div>`,

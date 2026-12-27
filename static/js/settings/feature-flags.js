@@ -1,4 +1,4 @@
-// ---- Site Settings → Developer tools → Feature flags (2026-12-21, owner): one On / Off switch for each add-on, and for each feature inside an
+// ---- Site Settings → Developer tools → Feature flags (2026-12-21, owner): one on/off slider for each add-on, and for each feature inside an
 // add-on (an add-on in a "user-accessible-…" folder), indented under it. Off works as if the add-on's folder weren't there:
 // its pages and buttons open the "contact the administrator" box, with a line saying it was turned off here. (2026-12-24, owner)
 // A switch takes effect at once on the server (it answers or stops answering that add-on); the page on screen changes when it
@@ -42,7 +42,7 @@ function ffRowHtml(r) {
   return `<label class="ss-row ff-row" style="padding-left:${8 + 18 * (r.depth || 0)}px${!locked && !r.user_off && !r.on_next ? ";opacity:.55" : ""}" data-ff-row="${esc(r.id)}">
     <span>${r.depth ? `<span class="muted" aria-hidden="true">↳ </span>` : ""}<b>${esc(r.name || r.id)}</b>
       ${line ? `<div class="muted ff-line" style="font-size:var(--size-small)">${esc(line)}</div>` : ""}</span>
-    <input type="checkbox" data-onoff data-ff="${esc(r.id)}" ${!locked && !r.user_off ? "checked" : ""} ${locked ? "disabled" : ""}></label>`;
+    <input type="checkbox" role="switch" data-onoff data-ff="${esc(r.id)}" ${!locked && !r.user_off ? "checked" : ""} ${locked ? "disabled" : ""}></label>`;
 }
 // (2026-12-24, owner) an add-on with features inside it is a fold: its own switch on the heading, its features under it (closed at first)
 function ffGroupHtml({ top, kids }) {
@@ -51,7 +51,7 @@ function ffGroupHtml({ top, kids }) {
   return `<details class="ff-group" data-ff-fold="${esc(top.id)}" ${FF.open.has(top.id) ? "open" : ""}>
     <summary class="ss-row ff-row" data-ff-row="${esc(top.id)}" style="${!locked && !top.user_off && !top.on_next ? "opacity:.55" : ""}">
       <span><b>${esc(top.name || top.id)}</b> <span class="muted ff-line" style="font-size:var(--size-small)">${kids.length} feature${kids.length === 1 ? "" : "s"}, ${on} on${line ? " · " + esc(line) : ""}</span></span>
-      <input type="checkbox" data-onoff data-ff="${esc(top.id)}" ${!locked && !top.user_off ? "checked" : ""} ${locked ? "disabled" : ""} aria-label="${esc(top.name || top.id)} on or off"></summary>
+      <input type="checkbox" role="switch" data-onoff data-ff="${esc(top.id)}" ${!locked && !top.user_off ? "checked" : ""} ${locked ? "disabled" : ""} aria-label="${esc(top.name || top.id)} on or off"></summary>
     ${kids.map(ffRowHtml).join("")}</details>`;
 }
 function ffPanelHtml() {
@@ -76,7 +76,7 @@ function ffWire(box) {
       await ffLoad();
       ffReloadBar();
     } catch (err) { toast(err.message || "Couldn't change that switch"); await ffLoad(); }
-    box.innerHTML = ffPanelHtml();   // drawn here: the pressed On / Off button has the focus, which ssPanelsRedraw leaves alone
+    box.innerHTML = ffPanelHtml();   // drawn here: the pressed slider has the focus, which ssPanelsRedraw leaves alone
   });
 }
 SITE_SETTINGS.push({ id: "feature-flags", group: "devtools", sub: "Feature flags", say: "Turn add-ons, and the features inside them, on or off.", panel: { load: ffLoad, render: ffPanelHtml, wire: ffWire } });

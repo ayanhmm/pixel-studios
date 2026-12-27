@@ -50,7 +50,7 @@ function pickImage({ title = "Choose one of your images", kind = "", noneLabel =
     empty: `<div class="empty">${esc(only ? onlyEmpty || "None to choose from." : "No images yet: add some in Catalog → Images.")}</div>`,
     body: (list) => `
       <div class="row" style="gap:8px;margin-top:6px"><input id="ip-q" data-pk-q placeholder="Search names, descriptions, aliases, tags…" style="flex:1">
-        <label class="check" style="margin:0" data-tip="Use it without its background (a prop). Its copy without one is used; with none yet, you're asked how to remove it."><input type="checkbox" id="ip-nobg" ${prop ? "checked" : ""}> Without its background</label>
+        <label class="check" style="margin:0" data-tip="Use it without its background (a prop). Its copy without one is used; with none yet, you're asked how to remove it."><input type="checkbox" role="switch" id="ip-nobg" ${prop ? "checked" : ""}> Without its background</label>
         ${noneLabel ? `<button type="button" class="ghost small" id="ip-none" data-pk-none>${esc(noneLabel)}</button>` : ""}<a href="/library/images" class="small">Add images ↗</a></div>
       ${tags.length ? `<div class="im-tagbar">${tagFind(tags.length)}<button type="button" class="tog" data-ipt="" aria-pressed="true">All</button>${tags.map((t) => `<button type="button" class="tog" data-ipt="${esc(t)}" aria-pressed="false">${esc(t)}</button>`).join("")}</div>` : ""}
       <div id="ip-list" class="ip-list" data-pk-list>${list}</div>`,

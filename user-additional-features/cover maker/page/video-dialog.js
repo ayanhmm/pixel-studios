@@ -69,7 +69,7 @@ ${field("Title", `<input class="cvm-title" maxlength="120" value="${esc(was?.tit
         + (vs.length ? field("Variant", `<select class="cvm-var" data-i="${i}">${vs.map((v) => `<option value="${esc(v.default ? "" : v.id)}" ${(c.variant || "") === (v.default ? "" : v.id) ? "selected" : ""}>${esc(short(v.name, 30))}${v.default ? " (main)" : ""}</option>`).join("")}</select>`) : "")
         + (c.pic ? slotPose(i, type === "3d" && !(addOn("3d-player") && window.PS3D) ? "3d" : type, c.pose || "", note3d) : "")
         + (c.pic ? rotField(i, c, type === "3d" && !!(addOn("3d-player") && window.PS3D)) : "")
-        + field("Mirrored", `<input type="checkbox" class="cvm-flip" data-i="${i}" ${c.flip ? "checked" : ""}>`));
+        + field("Mirrored", `<input type="checkbox" role="switch" class="cvm-flip" data-i="${i}" ${c.flip ? "checked" : ""}>`));
     }).join("") : `<div class="muted" style="font-size:var(--size-small);margin:6px 0">This template has no characters.</div>`;
     if (n && !pics.chars.length) $(".cvm-chars", root).insertAdjacentHTML("beforeend", `<div class="muted" style="font-size:var(--size-small)">The video's scenes have no characters yet.</div>`);
   };

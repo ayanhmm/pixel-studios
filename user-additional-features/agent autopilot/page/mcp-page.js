@@ -34,7 +34,7 @@
         <p>Here, the studio offers the socket. An assistant on this computer can read the studio and its guides, and make or change videos, using the same tools Auto-pilot uses in its own chats. The assistant on the other end is the model, so these calls use none of Auto-pilot's models and don't count toward its Caps.</p>
         <ul class="muted" style="font-size:var(--size-note);margin:6px 0 0 18px">
           <li><b>Off until you turn it on.</b> It listens on this computer only (127.0.0.1) and refuses anything from elsewhere.</li>
-          <li><b>You choose what it may use.</b> Only tools set to Allowed in Permissions are offered, and you can untick whole groups.</li>
+          <li><b>You choose what it may use.</b> Only tools set to Allowed in Permissions are offered, and you can turn off whole groups.</li>
           <li><b>Pausing Auto-pilot pauses it too.</b></li></ul></div>`;
     wireSections();
     $("#mcp-open-settings")?.addEventListener("click", () => apOpenSettings("mcp"));

@@ -42,7 +42,7 @@ const sxFields = (l, part) => SX_KEYS[part].filter((f) => !(f.tone && sxNoise(l)
 function sxPanelHtml(l, i) {
   const sliders = (part) => sxFields(l, part).map((f) => sdSlider(f, f.g ? l[f.g]?.[f.k] : l[f.k])).join(""), type = l.filter?.type || "";
   const box = (part, name, inner) => `<section class="sx-box" data-part="${part}"><h4>${name}</h4>${inner}</section>`;
-  const more = (g, name) => `<div data-part="${g}"><label class="check"><input type="checkbox" class="sx-has" data-has="${g}" ${l[g] ? "checked" : ""}> ${name}</label>${l[g] ? sliders(g) : ""}</div>`;
+  const more = (g, name) => `<div data-part="${g}"><label class="check"><input type="checkbox" role="switch" class="sx-has" data-has="${g}" ${l[g] ? "checked" : ""}> ${name}</label>${l[g] ? sliders(g) : ""}</div>`;
   return `<div class="sx-kinds" role="group" aria-label="What layer ${i + 1} is made of">${Object.entries(SX_SOURCES).map(([k, [n, c, , say]]) => `<button type="button" class="sx-kind ${k === l.source ? "on" : ""}" data-src="${k}" style="--c:${c}" aria-pressed="${k === l.source}" data-tip="${esc(say)}">${sxWave(k)}${n}</button>`).join("")}</div>
     <div class="sx-boxes">${box("sound", "Sound", sliders("sound"))}${box("shape", "Shape in time", sliders("shape"))}
       ${box("filter", "Tone", `<div class="seg sx-filters" role="group" aria-label="Tone">${SX_FILTERS.map(([k, n]) => `<button type="button" class="seg-b ${type === k ? "on" : ""}" data-filter="${k}" aria-pressed="${type === k}">${n}</button>`).join("")}</div>${l.filter ? sliders("filter") : ""}`)}

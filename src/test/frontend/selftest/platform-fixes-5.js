@@ -115,19 +115,36 @@ export default async function (check) {
     return /^Prompts/.test(tab.trim()) || tab;
   });
 
-  await check("Site Settings' on/off checkboxes show as an On / Off choice that still sets the checkbox", () => {
+  await check("Site Settings' on/off settings are sliders, and a checkbox's slider still sets the checkbox", () => {
     const d = document.createElement("div");
     d.innerHTML = `<label class="ap-switch"><input type="checkbox" id="selftest-sw"> Workflows</label>`;
     document.body.append(d);
     try {
       const cb = d.querySelector("input"); let changes = 0; cb.addEventListener("change", () => changes++);
       ssOnOff(d);
-      const seg = d.querySelector(".ss-onoff"), [on, off] = seg ? [...seg.querySelectorAll("button")] : [];
-      on?.click();
-      const after = cb.checked;
-      off?.click();
-      return !!seg && cb.classList.contains("ss-onoff-cb") && after === true && cb.checked === false && changes === 2 || JSON.stringify({ seg: !!seg, after, now: cb.checked, changes });
+      const row = cb.closest("label"), slider = cb.matches("[role=switch].ss-onoff") && row.lastElementChild === cb;
+      cb.click(); const on = cb.checked; row.click();
+      const pairs = SITE_SETTINGS.filter((s) => s.options?.some(([, l]) => /^(On|Show)$/.test(l)) && !ssIsSwitch(s)).map((s) => s.id);
+      if (pairs.length) return "still two buttons: " + pairs.join(", ");
+      return slider && on && !cb.checked && changes === 2 || JSON.stringify({ slider, on, now: cb.checked, changes });
     } finally { d.remove(); }
+  });
+
+  await check("Tick boxes and on/off sliders each have three looks, and every look keeps its size", () => {
+    const root = document.documentElement, was = [prefs.ticks, prefs.sliders], d = document.createElement("div"), bad = [];
+    d.innerHTML = `<label class="check"><input type="checkbox" checked> a</label><label class="check"><input type="checkbox" role="switch" checked> b</label><button type="button" class="ui-switch" role="switch" aria-checked="true"></button>`;
+    document.body.append(d);
+    try {
+      const [tick, sw, button] = d.querySelectorAll("input, button"), size = (e) => { const r = e.getBoundingClientRect(); return Math.round(r.width) + "x" + Math.round(r.height); };
+      for (const [i, look] of ["plain", "soft", "round"].entries()) {
+        prefs.ticks = look; prefs.sliders = ["filled", "slim", "marked"][i]; applyTicks();
+        if ((root.dataset.ticks || "plain") !== look || (root.dataset.sliders || "filled") !== prefs.sliders) bad.push(look + " not set");
+        if (i && size(tick) !== "18x18") bad.push(look + " tick " + size(tick));
+        if (size(sw) !== "35x20" || size(button) !== "35x20") bad.push(prefs.sliders + " " + size(sw) + " " + size(button));
+      }
+      for (const id of ["ticks", "sliders"]) if (SITE_SETTINGS.find((s) => s.id === id)?.options.some(([v]) => !SS_PICS[id]?.[v])) bad.push(id + " has a look without a picture");
+      return !bad.length || bad.join("; ");
+    } finally { [prefs.ticks, prefs.sliders] = was; applyTicks(); d.remove(); }
   });
 
   await check("Workflows: the diagram has a ＋ after the last node (none when read-only), and the panel shows a step's settings in tabs", async () => {

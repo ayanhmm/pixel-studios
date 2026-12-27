@@ -16,7 +16,7 @@ function bwBlockEditor(host, api) {
   host.innerHTML = `<div class="row" style="gap:8px;flex-wrap:wrap;align-items:end;margin-bottom:8px">
       <label>Grid <select class="be-n"><option value="8">8 blocks</option><option value="12" selected>12 blocks</option><option value="16">16 blocks</option></select></label>
       ${[["paint", "🖌 Paint"], ["erase", "🧽 Erase"], ["pick", "💧 Pick a block"]].map(([k, l]) => `<button type="button" class="bw-card be-tool ${k === "paint" ? "on" : ""}" data-t="${k}"><b>${l}</b></button>`).join("")}
-      <label class="check" style="margin:0"><input type="checkbox" class="be-mirror"> Mirror left–right</label>
+      <label class="check" style="margin:0"><input type="checkbox" role="switch" class="be-mirror"> Mirror left–right</label>
       <label>Start from <select class="be-from"><option value="">Empty</option>${BW_GROUPS.map((g) => `<optgroup label="${esc(g)}">${optionList(BW_PROPS.filter((p) => p.group === g))}</optgroup>`).join("")}</select></label></div>
     <div class="row" style="gap:18px;flex-wrap:wrap;align-items:flex-start"><div><canvas class="be-grid" width="384" height="384" style="width:384px;max-width:100%;border-radius:var(--round-box);background:var(--panel2);cursor:crosshair;touch-action:none"></canvas>
         <label class="setting-row">Height <input type="range" class="be-layer" min="0" max="${N - 1}" value="0"><output class="be-lay">1</output></label>

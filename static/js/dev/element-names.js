@@ -120,7 +120,7 @@ function devSelectorOf(node) {
     let p = x.tagName.toLowerCase();
     const attr = [...x.attributes].find((a) => a.name.startsWith("data-") && !DEV_SKIP_ATTR.test(a.name) && a.value.length <= 40);
     if (attr) p += `[${attr.name}${attr.value ? `="${CSS.escape(attr.value).replace(/\\ /g, " ")}"` : ""}]`;
-    else p += [...x.classList].filter((c) => !/^(on|show|dirty|open|ss-onoff-cb|tb-moved)$/.test(c)).slice(0, 2).map((c) => "." + CSS.escape(c)).join("");
+    else p += [...x.classList].filter((c) => !/^(on|show|dirty|open|ss-onoff|tb-moved)$/.test(c)).slice(0, 2).map((c) => "." + CSS.escape(c)).join("");
     const sibs = x.parentElement ? [...x.parentElement.children].filter((y) => y.tagName === x.tagName) : [];
     if (sibs.length > 1 && !attr) p += `:nth-of-type(${sibs.indexOf(x) + 1})`;
     return p;

@@ -79,12 +79,12 @@ function vsHtml(opts, inline = false) {
         <div class="vs-count" hidden></div>
         <details class="vs-recset"><summary>Microphone</summary><div class="ss-grid" style="margin-top:6px">
           <label>Microphone</label><select class="vs-mic"><option value="">The Mac's default</option></select>
-          <label>Count in</label><label class="check" style="margin:0"><input type="checkbox" class="vs-countin" checked> 3, 2, 1 before it starts</label>
-          <label>Browser cleanup</label><label class="check" style="margin:0"><input type="checkbox" class="vs-bns" checked> Less background noise while recording</label></div></details></section>
+          <label>Count in</label><label class="check" style="margin:0"><input type="checkbox" role="switch" class="vs-countin" checked> 3, 2, 1 before it starts</label>
+          <label>Browser cleanup</label><label class="check" style="margin:0"><input type="checkbox" role="switch" class="vs-bns" checked> Less background noise while recording</label></div></details></section>
       <section class="vs-script card">${recHead("script", lyr ? "Words to read" : "Your words", lyr ? help("Type or paste the words (a song's lyrics, a script) to read while you record: they scroll as you speak. They're saved with the voice, and each word is timed (by the word-timing model when there is one, else spread over where you speak). 🎙 Edit opens the voice with them again.") : "")}
         ${lyr ? `<textarea class="vs-prompter vs-lyrics" maxlength="4000" aria-label="Lyrics: the words to read while recording" placeholder="Type or paste a script or lyrics here. They scroll while you record, and are saved with the voice.">${esc(opts.script || "")}</textarea>`
           : `<div class="vs-prompter" tabindex="0">${opts.script ? esc(opts.script).replace(/\n/g, "<br>") : `<span class="muted">No words for this one: just speak.</span>`}</div>`}
-        <div class="vs-rollrow"><label class="check"><input type="checkbox" class="vs-roll" checked> Scroll while recording</label>
+        <div class="vs-rollrow"><label class="check"><input type="checkbox" role="switch" class="vs-roll" checked> Scroll while recording</label>
           <span class="vs-pace"><span class="muted">slower</span><input type="range" class="vs-wpm" min="80" max="220" step="10" value="140" aria-label="Words a minute" data-tip="How fast the words scroll (words a minute)"><span class="muted">faster</span></span></div></section>
     </div>
     <section class="card vs-takes-card"><div class="row between" style="flex-wrap:wrap;gap:8px">${recHead("listshow", "Takes and clips", `<span class="muted vs-total"></span>${help("They play one after another, top to bottom. Drag ⠿ to reorder. Set where each starts and ends, a gap after it, and its volume. Click a wave to mark where to split it.")}`)}

@@ -40,7 +40,7 @@
         <div class="apd-body">
           <select id="apd-chat" aria-label="Chat">${chats.slice(0, 40).map((x) => `<option value="${esc(x.id)}" ${x.id === AP.cid ? "selected" : ""}>${esc(x.title || "New chat")}</option>`).join("")}<option value="" ${AP.cid ? "" : "selected"}>＋ New chat</option></select>
           <div class="ap-log apd-log" id="apd-log"></div>
-          <label class="apd-ctx" data-tip="Adds what you're looking at (the video and scene) to each message, so “fix this” knows where"><input type="checkbox" id="apd-ctx" ${DOCK.ctx ? "checked" : ""}><span>Tell it what I'm looking at</span></label>
+          <label class="apd-ctx" data-tip="Adds what you're looking at (the video and scene) to each message, so “fix this” knows where"><input type="checkbox" role="switch" id="apd-ctx" ${DOCK.ctx ? "checked" : ""}><span>Tell it what I'm looking at</span></label>
           <div class="apd-input-row"><textarea id="apd-input" rows="2" placeholder="Message Auto-pilot…" aria-label="Message"></textarea>
             <div class="apd-btns"><button type="button" class="apd-btn stop" id="apd-stop" data-tip="Stop now" aria-label="Stop" hidden>■</button><button type="button" class="apd-btn" id="apd-cont" data-tip="Go on from where it stopped" aria-label="Continue" hidden>↻</button><button type="button" class="apd-btn send" id="apd-send" data-tip="Send (Enter)" aria-label="Send">➤</button></div></div></div>`;
       $("#apd-min").onclick = () => { DOCK.open = false; saveDock(); drawDock(); };

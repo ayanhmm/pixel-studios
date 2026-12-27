@@ -1,0 +1,50 @@
+/* Tick boxes and on/off sliders (2026-12-27, owner). Site Settings → Appearance → Tick boxes sets <html data-ticks="soft|round">, On/off
+   sliders sets <html data-sliders="slim|marked">; no attribute = the first look of each.
+   A slider is <input type="checkbox" role="switch">, or a <button class="ui-switch" role="switch" aria-checked>. Which of the two a
+   thing gets: a slider for what is on or off by itself, a tick box for picking from a list, agreeing, or what goes into an import.
+   Sizes are !important because every page has a rule of its own for "input" (full width, a border, room inside). */
+:where(input[type=checkbox][role=switch], .ui-switch) { position: relative; flex: none; vertical-align: middle; cursor: pointer; }
+input[type=checkbox][role=switch], .ui-switch {
+  --h: 20px; --gap: 3px; --knob: calc(var(--h) - 2 * var(--gap)); --off: color-mix(in srgb, var(--muted) 62%, var(--panel)); --on: var(--ok);
+  -webkit-appearance: none; appearance: none; box-sizing: border-box !important; padding: 0 !important; min-width: 0; min-height: 0 !important;
+  width: calc(var(--h) * 1.75) !important; height: var(--h) !important; border: 0 !important; border-radius: var(--round-full) !important;
+  background: var(--off) !important; box-shadow: inset 0 1px 2px rgba(0, 0, 0, .22); transition: background .18s ease, border-color .18s ease; }
+input[type=checkbox][role=switch]::before, .ui-switch::before { content: ""; position: absolute; box-sizing: border-box; top: 50%; left: var(--gap); width: var(--knob); height: var(--knob);
+  margin-top: calc(var(--knob) / -2); border-radius: 50%; background: var(--over-picture) center / 62% no-repeat; box-shadow: 0 1px 3px rgba(0, 0, 0, .38); transition: transform .18s cubic-bezier(.3, 1.3, .6, 1), background-color .18s ease; }
+input[type=checkbox][role=switch]:checked, .ui-switch[aria-checked="true"] { background: var(--on) !important; }
+input[type=checkbox][role=switch]:checked::before, .ui-switch[aria-checked="true"]::before { transform: translateX(calc(var(--h) * 1.75 - var(--knob) - 2 * var(--gap))); }
+input[type=checkbox][role=switch]:focus-visible, .ui-switch:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+input[type=checkbox][role=switch]:disabled, .ui-switch:disabled { opacity: .45; cursor: not-allowed; }
+.ss-win .ui-switch, .ss-win input[type=checkbox][role=switch] { --h: 24px; }
+
+/* Slim: a thin blue line with a big round knob */
+:root[data-sliders="slim"] :is(input[type=checkbox][role=switch], .ui-switch) { --gap: 0px; --on: var(--accent); background: linear-gradient(var(--off), var(--off)) center / 100% 40% no-repeat !important; box-shadow: none; }
+:root[data-sliders="slim"] :is(input[type=checkbox][role=switch]:checked, .ui-switch[aria-checked="true"]) { background-image: linear-gradient(color-mix(in srgb, var(--accent) 50%, var(--panel)), color-mix(in srgb, var(--accent) 50%, var(--panel))) !important; }
+:root[data-sliders="slim"] :is(input[type=checkbox][role=switch], .ui-switch)::before { border: 1px solid color-mix(in srgb, var(--muted) 55%, transparent); }
+:root[data-sliders="slim"] :is(input[type=checkbox][role=switch]:checked, .ui-switch[aria-checked="true"])::before { background-color: var(--accent); border-color: transparent; }
+
+/* With a mark: an outline, and a knob that says it with a tick or a cross */
+:root[data-sliders="marked"] :is(input[type=checkbox][role=switch], .ui-switch) { --gap: 2px; background: transparent !important; box-shadow: inset 0 0 0 1.5px var(--off); }
+:root[data-sliders="marked"] :is(input[type=checkbox][role=switch], .ui-switch)::before { background-color: var(--off); box-shadow: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 3l6 6M9 3l-6 6' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"); }
+:root[data-sliders="marked"] :is(input[type=checkbox][role=switch]:checked, .ui-switch[aria-checked="true"]) { background: color-mix(in srgb, var(--ok) 16%, transparent) !important; box-shadow: inset 0 0 0 1.5px var(--ok); }
+:root[data-sliders="marked"] :is(input[type=checkbox][role=switch]:checked, .ui-switch[aria-checked="true"])::before { background-color: var(--ok);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6.500l2.800 2.800L10 3.500' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+
+/* ---- tick boxes. No attribute = Plain, the browser's own */
+:root[data-ticks] input[type=checkbox]:not([role=switch]) { -webkit-appearance: none; appearance: none; box-sizing: border-box !important; flex: none; vertical-align: middle; cursor: pointer;
+  width: 18px !important; height: 18px !important; min-height: 0 !important; padding: 0 !important; border: 1.5px solid color-mix(in srgb, var(--muted) 75%, transparent) !important;
+  background: color-mix(in srgb, var(--text) 5%, transparent) center / 74% no-repeat !important; transition: background-color .14s ease, border-color .14s ease, transform .14s cubic-bezier(.3, 1.6, .6, 1); }
+:root[data-ticks] input[type=checkbox]:not([role=switch]):hover:not(:disabled) { border-color: var(--tick) !important; }
+:root[data-ticks] input[type=checkbox]:not([role=switch]):active:not(:disabled) { transform: scale(.88); }
+:root[data-ticks] input[type=checkbox]:not([role=switch]):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+:root[data-ticks] input[type=checkbox]:not([role=switch]):checked { background-color: var(--tick) !important; border-color: var(--tick) !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6.500l2.800 2.800L10 3.500' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important; }
+:root[data-ticks] input[type=checkbox]:not([role=switch]):indeterminate { background-color: var(--tick) !important; border-color: var(--tick) !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 6h6' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") !important; }
+:root[data-ticks] input[type=checkbox]:not([role=switch]):disabled { opacity: .5; cursor: not-allowed; }
+:root[data-ticks="soft"] input[type=checkbox] { --tick: #2f7fe6; }
+:root[data-ticks="soft"] input[type=checkbox]:not([role=switch]) { border-radius: var(--round-control) !important; }
+:root[data-ticks="round"] input[type=checkbox] { --tick: #2a9d62; }
+:root[data-ticks="round"] input[type=checkbox]:not([role=switch]) { border-radius: 50% !important; }
+@media (prefers-reduced-motion: reduce) { input[type=checkbox], input[type=checkbox]::before, .ui-switch, .ui-switch::before { transition: none !important; } }

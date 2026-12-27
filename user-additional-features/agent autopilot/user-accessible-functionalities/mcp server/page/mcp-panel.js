@@ -24,7 +24,7 @@
 
   function mcpGroupRow(g) {
     const why = !g.installed ? "Not installed" : g.permission !== "allowed" ? `${PERM[g.permission] || g.permission} in Permissions, so not offered` : g.chosen ? `${g.tools} tool${g.tools === 1 ? "" : "s"}` : "Off";
-    return `<label class="ap-kv mcp-group"><span class="grow"><input type="checkbox" data-mcp-group="${esc(g.id)}" ${g.chosen ? "checked" : ""} ${g.installed ? "" : "disabled"}> ${esc(g.name)} ${help(g.what)}</span><span class="muted">${esc(why)}</span></label>`;
+    return `<label class="ap-kv mcp-group"><span class="grow"><input type="checkbox" role="switch" data-mcp-group="${esc(g.id)}" ${g.chosen ? "checked" : ""} ${g.installed ? "" : "disabled"}> ${esc(g.name)} ${help(g.what)}</span><span class="muted">${esc(why)}</span></label>`;
   }
 
   function mcpRender() {
@@ -34,8 +34,8 @@
     const desktop = JSON.stringify({ mcpServers: { "pixel-studios": st.bridge.endsWith(".bat")   // Windows runs a .bat through its command prompt
       ? { command: "cmd", args: ["/c", st.bridge, "--port", String(s.port)] } : { command: st.bridge, args: ["--port", String(s.port)] } } }, null, 2);
     const code = `claude mcp add --transport http pixel-studios ${mcpAddress(s)}`;
-    return `<div class="muted" style="font-size:var(--size-small);margin-bottom:8px">Lets AI assistants on this computer (Claude Code, Claude Desktop and other MCP clients) use the studio with Auto-pilot's own tools. They get only the groups ticked here, and of those only the tools Permissions has at Allowed: an assistant can't show you an Ask me card. It never uses Auto-pilot's models.</div>
-      <label class="ap-switch"><input type="checkbox" id="mcp-on" ${s.on ? "checked" : ""}> Let AI assistants on this computer use the studio ${help("Turns the MCP server on. It listens on this computer only (127.0.0.1), so other computers and web pages can't reach it. It stays on when the studio starts again, until you turn it off.")}</label>
+    return `<div class="muted" style="font-size:var(--size-small);margin-bottom:8px">Lets AI assistants on this computer (Claude Code, Claude Desktop and other MCP clients) use the studio with Auto-pilot's own tools. They get only the groups turned on here, and of those only the tools Permissions has at Allowed: an assistant can't show you an Ask me card. It never uses Auto-pilot's models.</div>
+      <label class="ap-switch"><input type="checkbox" role="switch" id="mcp-on" ${s.on ? "checked" : ""}> Let AI assistants on this computer use the studio ${help("Turns the MCP server on. It listens on this computer only (127.0.0.1), so other computers and web pages can't reach it. It stays on when the studio starts again, until you turn it off.")}</label>
       <div class="ap-kv" style="margin-top:8px"><span>Port ${help("Where it listens. The studio itself is on its own port; pick another if this one is taken.")}</span><input type="number" id="mcp-port" min="1024" max="65535" value="${esc(String(s.port))}" style="width:90px" aria-label="Port"></div>
       <div class="mcp-status" style="font-size:var(--size-small);margin:6px 0">${mcpStatus(st)}</div>
       ${st.paused ? `<div class="mcp-problem" style="font-size:var(--size-small)">Auto-pilot is paused (General), so every tool call waits until you turn it back on.</div>` : ""}

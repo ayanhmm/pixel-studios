@@ -8,7 +8,7 @@ function cropEditor(c = {}, srcFmt = "vertical", projectId = "", v = null) {
       ${v ? `<input class="crop-name" maxlength="40" value="${esc(v.name || "")}" placeholder="Name, e.g. Square for the feed" aria-label="Version name">
         ${sizePicker(pick)}`
         : `<b>Main</b><span class="muted crop-main-shape" style="font-size:var(--size-small)">${esc(mainShapeNote(shape))}</span>`}
-      <label class="check crop-lock-label" data-tip="Keep the box in this shape, so exactly what you frame is kept (nothing more is cut when it's fitted)"><input type="checkbox" class="crop-lock" ${(v ? v.lock : c.lock) ? "checked" : ""}> Lock shape</label>
+      <label class="check crop-lock-label" data-tip="Keep the box in this shape, so exactly what you frame is kept (nothing more is cut when it's fitted)"><input type="checkbox" role="switch" class="crop-lock" ${(v ? v.lock : c.lock) ? "checked" : ""}> Lock shape</label>
       ${v ? `<button type="button" class="mini-btn crop-del" data-tip="Remove this version" aria-label="Remove this version">${ICON.cross}</button>` : ""}
     </div>
     <div class="crop-row">

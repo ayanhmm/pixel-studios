@@ -43,7 +43,7 @@ const tyCards = (st, key, list, now, change, view) => `<div class="bk-cards bk-p
 function tyPanel(st, tab) {
   const toy = (k) => (id) => ({ toy: { ...st.toy, wear: null, [k]: id } });
   if (tab === "look") return `<h4>Look</h4>${tyCards(st, "look", TY_LOOKS.map((l) => [l.id, l.name]), st.look, (id) => { const l = TY_LOOKS.find((x) => x.id === id); return { colors: bkColors("toy", l), toy: l.toy, hairStyle: l.hairStyle, slim: l.slim }; }, "all")}
-    <label class="check"><input type="checkbox" class="bk-slim" ${st.slim ? "checked" : ""}> Slim body</label>`;
+    <label class="check"><input type="checkbox" role="switch" class="bk-slim" ${st.slim ? "checked" : ""}> Slim body</label>`;
   if (tab === "face") return `<h4>Face</h4>${tyCards(st, "face", TY_FACES, st.toy.face, (id) => ({ toy: { ...st.toy, face: id, hat: "none" } }), "head")}<div class="muted" style="font-size:var(--size-small)">It blinks, talks and shows feelings on its own. For a face of your own, pick “No face” and put a picture on it under Pictures and text.</div>`;
   if (tab === "hair") return `<h4>Hair</h4>${tyCards(st, "hairStyle", TY_HAIR, st.hairStyle, (id) => ({ hairStyle: id, toy: { ...st.toy, hat: "none" } }), "head")}<h4>Hat</h4>${tyCards(st, "hat", TY_HATS, st.toy.hat, toy("hat"), "head")}`;
   if (tab !== "clothes") return null;

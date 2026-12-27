@@ -43,8 +43,8 @@ xbRegister({
   form(d, r) {
     const ps = [...(d.panels || [])]; while (ps.length < 4) ps.push({});
     const cards = typeof cardsOf === "function" && r ? [...(reelProject(r)?.images || []), ...(r.images || [])] : [];
-    return `${ps.map((p, k) => `<label>Panel ${k + 1}${k > 1 ? " (optional)" : ""}</label><span class="row xbf-pn" style="gap:6px;flex-wrap:wrap"><select class="xbf-pic" style="width:auto"><option value="">No picture</option>${cards.map((x) => `<option value="${xbE(x.id)}" ${x.id === p.picture ? "selected" : ""}>${xbE(x.name)}</option>`).join("")}</select><input class="xbf-bub" maxlength="90" placeholder="Speech bubble" value="${xbE(p.bubble || "")}"><input class="xbf-cap" maxlength="40" placeholder="Caption" value="${xbE(p.caption || "")}" style="width:110px"><label class="check" style="margin:0"><input type="checkbox" class="xbf-right" ${p.bubble_at === "right" ? "checked" : ""}> bubble right</label></span>`).join("")}
-      <label>Camera</label><label class="check" style="margin:0"><input type="checkbox" class="xbf-cam" ${d.camera !== false ? "checked" : ""}> moves in to each panel as it comes</label>`;
+    return `${ps.map((p, k) => `<label>Panel ${k + 1}${k > 1 ? " (optional)" : ""}</label><span class="row xbf-pn" style="gap:6px;flex-wrap:wrap"><select class="xbf-pic" style="width:auto"><option value="">No picture</option>${cards.map((x) => `<option value="${xbE(x.id)}" ${x.id === p.picture ? "selected" : ""}>${xbE(x.name)}</option>`).join("")}</select><input class="xbf-bub" maxlength="90" placeholder="Speech bubble" value="${xbE(p.bubble || "")}"><input class="xbf-cap" maxlength="40" placeholder="Caption" value="${xbE(p.caption || "")}" style="width:110px"><label class="check" style="margin:0"><input type="checkbox" role="switch" class="xbf-right" ${p.bubble_at === "right" ? "checked" : ""}> bubble right</label></span>`).join("")}
+      <label>Camera</label><label class="check" style="margin:0"><input type="checkbox" role="switch" class="xbf-cam" ${d.camera !== false ? "checked" : ""}> moves in to each panel as it comes</label>`;
   },
   read(root, old = {}) {
     const was = old.panels || [];

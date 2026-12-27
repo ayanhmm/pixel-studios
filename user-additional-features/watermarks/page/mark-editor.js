@@ -24,7 +24,7 @@ function renderMarkPage(id, host = null) {
     ${ext ? `<div class="wm-ext card"><b style="font-size:var(--size-note)">Create it on an image site</b>
       <label>Describe it</label><textarea class="we-desc" rows="3" maxlength="400" placeholder="e.g. a minimal orange fox head, flat vector style">${esc(WMED.desc || "")}</textarea>
       <label>Site</label><select class="we-site" ${sites.length ? "" : "disabled"}>${sites.length ? byPlace(sites, (x) => `<option value="${esc(x.id)}" ${x.id === WMED.site ? "selected" : ""}>${esc(x.name)}${limitOf(x) ? ` (${esc(limitText(x))})` : ""}</option>`) : `<option>No image site yet (Connections)</option>`}</select>
-      <label class="check"><input type="checkbox" class="we-see" ${WMED.see === false ? "" : "checked"}> Make white see-through (image sites rarely give a transparent background)</label>
+      <label class="check"><input type="checkbox" role="switch" class="we-see" ${WMED.see === false ? "" : "checked"}> Make white see-through (image sites rarely give a transparent background)</label>
       <div class="muted" style="font-size:var(--size-small)">The prompt is copied and the site opens. Make the picture there and download it: the first picture downloaded from that site becomes this watermark (it shows on Branding → Watermarks, then you can place it).</div>
       <div class="row" style="justify-content:flex-end"><button type="button" class="we-go" ${sites.length ? "" : "disabled"}>Copy prompt &amp; open the site</button></div></div>`
     : `<div class="wm-body">
@@ -49,7 +49,7 @@ function renderMarkPage(id, host = null) {
           ${posGrid()}
           <div class="we-rng"><span>Size</span>${rangeBox("we-size", 2, 60, 5, { label: "Size" })}</div>
           <div class="we-rng"><span>Opacity</span>${rangeBox("we-op", 5, 100, 80, { step: 5, label: "Opacity" })}</div>
-          <label class="check"><input type="checkbox" class="we-own"> A place of its own in this shape</label>
+          <label class="check"><input type="checkbox" role="switch" class="we-own"> A place of its own in this shape</label>
           <div class="muted we-for" style="font-size:var(--size-small)"></div>
         </div>
       </div>

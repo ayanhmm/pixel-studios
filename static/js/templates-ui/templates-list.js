@@ -99,13 +99,13 @@ const CU_PRESETS = { rise: ["Rise in", "from{opacity:0;translate:0 12%}to{opacit
   spinin: ["Spin in", "from{rotate:-180deg;scale:0}to{rotate:0deg;scale:1}"], blurin: ["Blur in", "from{filter:blur(12px);opacity:0}to{filter:blur(0);opacity:1}"], fadeout: ["Fade out", "from{opacity:1}to{opacity:0}"],
   zoomout: ["Zoom out", "from{scale:1.2}to{scale:1}"], shake: ["Shake", "0%,100%{translate:0 0}25%{translate:1% 0}75%{translate:-1% 0}"] };
 function customFields(c) {
-  return `<div class="cu-box ${c ? "on" : ""}"><label class="check" style="margin-top:12px"><input type="checkbox" class="cu-on" ${c ? "checked" : ""}> <b style="font-size:var(--size-note)">A movement of its own</b> <span class="muted" style="font-weight:400">on top of what it does</span></label>
+  return `<div class="cu-box ${c ? "on" : ""}"><label class="check" style="margin-top:12px"><input type="checkbox" role="switch" class="cu-on" ${c ? "checked" : ""}> <b style="font-size:var(--size-note)">A movement of its own</b> <span class="muted" style="font-weight:400">on top of what it does</span></label>
     <div class="cu-fields"><div class="row" style="gap:4px;flex-wrap:wrap;margin:6px 0">${Object.entries(CU_PRESETS).map(([k, [l]]) => `<button type="button" class="ghost small" data-cu-preset="${k}">${esc(l)}</button>`).join("")}</div>
       <label>Keyframes <span class="muted" style="font-weight:400">CSS, changing only transform, translate, rotate, scale, opacity and filter</span></label><textarea class="cu-kf" rows="3" maxlength="3000" spellcheck="false" placeholder="from{opacity:0;translate:0 10%}to{opacity:1;translate:0 0}">${esc(c?.keyframes || "")}</textarea>
       <div class="ss-grid"><label>Lasts</label><span class="row" style="gap:6px"><input type="number" class="cu-dur" min="0.1" max="60" step="0.1" value="${c?.duration ?? 1}" style="width:80px"> s</span>
         <label>Starts</label><span class="row" style="gap:6px"><select class="cu-at" style="width:auto"><option value="start" ${c?.at !== "end" ? "selected" : ""}>after</option><option value="end" ${c?.at === "end" ? "selected" : ""}>to end with the scene</option></select><input type="number" class="cu-delay" min="0" max="60" step="0.1" value="${c?.delay ?? 0}" style="width:70px"> s</span>
         <label>Easing</label><select class="cu-ease">${["ease-in-out", "ease", "ease-in", "ease-out", "linear"].map((x) => `<option ${(c?.easing || "ease-in-out") === x ? "selected" : ""}>${x}</option>`).join("")}</select>
-        <label>Repeats</label><label class="check" style="margin:0"><input type="checkbox" class="cu-loop" ${c?.loop ? "checked" : ""}> Loops all through the scene</label></div></div></div>`;
+        <label>Repeats</label><label class="check" style="margin:0"><input type="checkbox" role="switch" class="cu-loop" ${c?.loop ? "checked" : ""}> Loops all through the scene</label></div></div></div>`;
 }
 function readCustom(root) {
   const box = $(".cu-box", root);

@@ -1,4 +1,4 @@
-// ---- Site Settings → Page menus (2026-12-21, owner): which options the Filters, Sort and Contents menus show, one On / Off for
+// ---- Site Settings → Page menus (2026-12-21, owner): which options the Filters, Sort and Contents menus show, one slider for
 // each. The options the menus had before start On; the ones added in ui/menu-options.js start Off. Kept in prefs.menuShow.
 const MS_HELP = {
   filters: "Turn each filter on or off in the Filters menu of every page. The filters the menu always had start on; the extra ones start off. A filter only shows on a page whose items have what it filters by (a length, tags, a kind…). A filter you turn off stops showing once it isn't filtering; while it is on, it stays in the menu so you can turn it off (or use Remove all filters).",
@@ -6,7 +6,7 @@ const MS_HELP = {
   contents: "Turn each part on or off in the Contents menu of each page. Off takes the part out of the menu; the cards keep showing or hiding it as you last ticked it there. The extra parts (id, last change, file size, picture size, number of words) start off and show on a card only when its item has them.",
 };
 const msHelp = (k) => help(MS_HELP[k], { inside: true, label: "What is this?" });
-const msRow = (kind, id, label, on, note = "") => `<label class="ss-row ms-row"><span><b>${esc(label)}</b>${note ? `<div class="muted" style="font-size:var(--size-small)">${esc(note)}</div>` : ""}</span><input type="checkbox" data-onoff data-mk="${esc(kind)}" data-mid="${esc(id)}" ${on ? "checked" : ""}></label>`;
+const msRow = (kind, id, label, on, note = "") => `<label class="ss-row ms-row"><span><b>${esc(label)}</b>${note ? `<div class="muted" style="font-size:var(--size-small)">${esc(note)}</div>` : ""}</span><input type="checkbox" role="switch" data-onoff data-mk="${esc(kind)}" data-mid="${esc(id)}" ${on ? "checked" : ""}></label>`;
 const msHead = (kind, title) => `<div class="row ms-head" style="gap:6px;align-items:center;margin:4px 0 8px"><span class="muted">${esc(title)}</span>${msHelp(kind)}<span class="grow"></span><button type="button" class="ghost small" data-ms-reset="${esc(kind)}" data-tip="Every option back to how it started">Restore defaults</button></div>`;
 const msRows = (rows) => `<div class="ms-rows">${rows.join("")}</div>`;
 const msSub = (t) => `<div class="muted ms-sub" style="margin:10px 0 4px;font-size:var(--size-small);text-transform:uppercase;letter-spacing:.04em">${esc(t)}</div>`;

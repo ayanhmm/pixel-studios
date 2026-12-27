@@ -288,7 +288,7 @@ function saveSceneTemplate(r, c, i, base) {
     <label>Name</label><input name="name" required maxlength="60" value="${esc(name0)}">
     <label>Description <span class="muted" style="font-weight:400">what it's for (optional)</span></label><textarea name="note" rows="3" maxlength="300" placeholder="e.g. Two warriors facing, dust drifting, a horn on the first word">${esc(t.note || "")}</textarea>
     <label>Tags</label>${tagEditor("tags", (t.tags || []).join(", "))}
-    <label class="check" style="margin-top:10px"><input type="checkbox" name="use" checked> Use it for this scene from now on ${help("The scene's template becomes the new one, and its own changes are cleared (they're in the template now). The new template is added to this video's templates (Setup → Templates).")}</label>
+    <label class="check" style="margin-top:10px"><input type="checkbox" role="switch" name="use" checked> Use it for this scene from now on ${help("The scene's template becomes the new one, and its own changes are cleared (they're in the template now). The new template is added to this video's templates (Setup → Templates).")}</label>
     <div class="row window-buttons"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Save the template</button></div>`,
   async (fd) => {
     const name = String(fd.get("name") || "").trim(), note = String(fd.get("note") || "").trim(), tags = String(fd.get("tags") || "").split(",").map((x) => x.trim()).filter(Boolean), use = !!fd.get("use");

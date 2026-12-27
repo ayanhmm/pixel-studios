@@ -79,7 +79,7 @@ function editTemplate(main, t, from) {
   const charRows = () => {
     const n = (st.layout.chars || []).length;
     tSel = Math.max(0, Math.min(tSel, n - 1));
-    $(".cvm-chars", root).innerHTML = n ? whoSel(n, tSel, () => "") + [tSel].map((i) => { const c = st.layout.chars[i]; return charRow(i, slotPose(i, null, c.pose || "") + rotField(i, c, true) + field("Mirrored", `<input type="checkbox" class="cvm-flip" data-i="${i}" ${c.flip ? "checked" : ""}>`)); }).join("")
+    $(".cvm-chars", root).innerHTML = n ? whoSel(n, tSel, () => "") + [tSel].map((i) => { const c = st.layout.chars[i]; return charRow(i, slotPose(i, null, c.pose || "") + rotField(i, c, true) + field("Mirrored", `<input type="checkbox" role="switch" class="cvm-flip" data-i="${i}" ${c.flip ? "checked" : ""}>`)); }).join("")
       + `<div class="muted" style="font-size:var(--size-tiny)">A template keeps each place's pose and turns (Horizontal and Vertical turn a 3D character only); a video picks its own pictures and variants.</div>` : "";
   };
   const ed = editor(root, {

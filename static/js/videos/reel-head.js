@@ -21,7 +21,7 @@ function clipView(c, project, fmt, before = "") {
       <div class="crop-keep">${["n", "s", "e", "w", "ne", "nw", "se", "sw"].map((x) => `<i class="h h-${x}" data-h="${x}"></i>`).join("")}</div>
       <div class="wm-layer">${wmAreas(project?.site, src)}</div>
     </div>
-    <div hidden>${EDGES.map((k) => `<input type="number" data-edge="${k}" value="${Number(crop[k] || 0)}">`).join("")}<input type="checkbox" class="crop-lock">
+    <div hidden>${EDGES.map((k) => `<input type="number" data-edge="${k}" value="${Number(crop[k] || 0)}">`).join("")}<input type="checkbox" role="switch" class="crop-lock">
       <button type="button" class="crop-reset"></button><button type="button" class="crop-corner"></button></div>
     <div class="clip-crop-bar">
       <span class="muted" style="font-size:var(--size-tiny)">${c.crop ? "Its own crop" : clipReel?.crop ? "The video's crop" : "Project's crop"}${c.brand !== undefined ? ` · ${brandActive(c.brand) ? "its own watermarks" : "no watermark"}` : ""}</span>
@@ -62,7 +62,7 @@ function reelLookCard(r, p, fmt) {
         <label class="lk-opt"><input type="radio" name="rl-crop" value="own" ${own ? "checked" : ""}><span>One crop for every clip of this video</span></label></div>
       <div class="crop-grid">${EDGES.map((k) => `<div><span class="muted" style="font-size:var(--size-tiny);text-transform:capitalize">${k} %</span><input type="number" min="0" max="90" step="0.5" data-edge="${k}" value="${edgeNum(c[k])}"></div>`).join("")}</div>
       <div class="row" style="gap:6px;flex-wrap:wrap">
-        <label class="check" style="margin:0" data-tip="Keep the box in the video's shape"><input type="checkbox" class="crop-lock" ${c.lock ? "checked" : ""}> Lock shape</label>
+        <label class="check" style="margin:0" data-tip="Keep the box in the video's shape"><input type="checkbox" role="switch" class="crop-lock" ${c.lock ? "checked" : ""}> Lock shape</label>
         <span class="grow"></span>
         <button type="button" class="ghost small crop-site" data-tip="Set the box so it cuts away the site's watermark areas">⌖ Site's marks</button>
         <button type="button" class="ghost small crop-corner" data-tip="A typical corner watermark: 8% off the bottom">Bottom 8%</button>

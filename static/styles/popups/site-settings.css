@@ -60,9 +60,8 @@
 
 .ss-onoff-row { position: relative; align-items: center !important; gap: 10px; width: 100%; }
 .ss-onoff-row:not([hidden]) { display: flex !important; }   /* a hidden row stays hidden */
-.ss-onoff-row > span:not(.seg):not(.help-i) { flex: 1 1 auto; }
-.ss-onoff-row > .ss-onoff { margin-left: auto; flex: 0 0 auto; }
-.ss-onoff-cb { position: absolute !important; opacity: 0; width: 1px !important; height: 1px; pointer-events: none; margin: 0; }
+.ss-onoff-row > span:not(.help-i) { flex: 1 1 auto; }
+.ss-onoff-row > .ss-onoff { margin: 0 0 0 auto !important; flex: 0 0 auto; }
 
 /* Page menus: many small switches, side by side */
 .ms-rows { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 0 32px; }

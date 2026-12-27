@@ -31,7 +31,7 @@ async function soundMaker(opts = {}) {
     <div class="sx-starts" data-nodirty>${cat.starters.map((x) => `<button type="button" class="sx-start" data-s="${esc(x.id)}" aria-pressed="false" data-tip="${esc(x.about)}">${sxPicture(x.recipe)}<b>${esc(x.name)}</b></button>`).join("")}</div>
     <div class="sd-card" data-nodirty>${sdPlayerHtml("sx-hear")}
       <div class="sx-tools"><button type="button" class="ghost small sx-vary" data-tip="The same kind of sound, a little different each time">Try a variation</button><button type="button" class="ghost small sx-undo" disabled>${lineIcon("undo", 16)} Undo</button>
-        <label class="check"><input type="checkbox" class="sx-auto" ${prefs.soundAuto === false ? "" : "checked"}> Play after each change</label><span class="muted sx-state" role="status"></span></div></div>
+        <label class="check"><input type="checkbox" role="switch" class="sx-auto" ${prefs.soundAuto === false ? "" : "checked"}> Play after each change</label><span class="muted sx-state" role="status"></span></div></div>
     <div class="sd-card sx-whole"></div>
     <div class="sd-card"><div class="row between" style="flex-wrap:wrap;gap:8px"><h3 class="sd-h" style="margin:0">Layers</h3><div class="row" style="gap:6px;flex-wrap:wrap;align-items:center"><span class="muted" style="font-size:var(--size-small)">Add</span>${["sine", "square", "noise-white", "noise-brown"].map((k) => `<button type="button" class="ghost small sx-add" data-add="${k}">＋ ${SX_SOURCES[k][0]}</button>`).join("")}</div></div>
       <div class="sx-layers"></div><div class="sx-times" aria-hidden="true"></div><div class="sx-panel"></div></div>

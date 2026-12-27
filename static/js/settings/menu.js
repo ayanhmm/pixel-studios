@@ -201,6 +201,10 @@ applyTheme(prefs.theme);
 const BOX_STYLES = ["quiet", "plain", "bar"], BOX_DEFAULT = "quiet";
 function applyBoxes(mode) { mode ||= BOX_DEFAULT; if (BOX_STYLES.includes(mode)) document.documentElement.dataset.boxes = mode; else document.documentElement.removeAttribute("data-boxes"); }
 applyBoxes(prefs.boxes);
+// (2026-12-27, owner) the looks of tick boxes and of on/off sliders (styles/shell/ticks-and-sliders.css); the first look of each has no attribute
+const TICK_LOOKS = ["soft", "round"], SLIDER_LOOKS = ["slim", "marked"];
+function applyTicks() { const d = document.documentElement, put = (k, v, all) => { if (all.includes(v)) d.dataset[k] = v; else delete d.dataset[k]; }; put("ticks", prefs.ticks, TICK_LOOKS); put("sliders", prefs.sliders, SLIDER_LOOKS); }
+applyTicks();
 
 
 // ------------------------------------------------------------ Auto-pilot's chat box: shown or hidden (Site Settings, or ⌘J)

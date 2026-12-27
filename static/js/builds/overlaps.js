@@ -96,7 +96,7 @@ async function reelWarnings(r, { force = false } = {}) {
     if (c.camera_note) out.push(W("Camera", c.camera_note));
     if (c.voice_missing) out.push(W("Voice", "Its voice recording is missing (moved to Recently deleted, or its file is gone): Compile makes it again (a build stops until it's there)."));
     if (c.file_missing) out.push(W("Left out", c.rendered ? "Its made video is missing: Compile makes the scene again." : "Its video file is missing: download or add it again (📎), or it's left out."));
-    if (c.voice && c.voice_stale && !c.voice_remake) out.push(W("Voice", "Its words changed since its voice was made, and the voice isn't marked Needs remake, so Compile keeps the old voice. Tick Needs remake in its Voice tab to make it again."));
+    if (c.voice && c.voice_stale && !c.voice_remake) out.push(W("Voice", "Its words changed since its voice was made, and the voice isn't marked Needs remake, so Compile keeps the old voice. Turn on Needs remake in its Voice tab to make it again."));
     const sig = sceneSig(parts) + (checks ? "+checks" : ""), hit = WARN_CACHE[c.id];
     if (hit?.sig === sig) { out.push(...hit.list); continue; }
     const list = [];
@@ -137,9 +137,9 @@ async function refreshWarnBtn(r) {
   list.forEach((x) => { kindCount[x.kind] = (kindCount[x.kind] || 0) + 1; });
   b.onclick = () => { modal(`<h2>⚠ Warnings about this video${list.length ? `<span class="badge rw-n2">${list.length}</span>` : ""}</h2>
     <div class="muted">${list.length ? `${list.length} thing${list.length === 1 ? "" : "s"} to look at, in ${scenes.length} place${scenes.length === 1 ? "" : "s"}. Compile still makes the video as it is.` : "Nothing to look at. Compile makes the video as it is."}</div>
-    <label class="rw-on" data-tip="After each Compile the studio measures the finished video with no model: how loud it is, the voice against the music, silence, black or still picture, and words cut off, too small or over a face. What it finds is listed here."><input type="checkbox" id="rw-checks" ${videoChecksOn(r) ? "checked" : ""}>
+    <label class="rw-on" data-tip="After each Compile the studio measures the finished video with no model: how loud it is, the voice against the music, silence, black or still picture, and words cut off, too small or over a face. What it finds is listed here."><input type="checkbox" role="switch" id="rw-checks" ${videoChecksOn(r) ? "checked" : ""}>
       <span><b>Check this video after each Compile</b><span class="muted">Loudness, voice against music, silence, black or still picture, words cut off, too small or over a face.</span></span></label>
-    ${list.length ? `<div class="rw-kinds">${Object.entries(kindCount).map(([k, n]) => `<span class="rw-chip">${esc(k)} <b>${n}</b></span>`).join("")}</div>` : `<div class="empty rw-none">${videoChecksOn(r) ? "No warnings. 🎉" : "No warnings yet. The sound, picture and words of the compiled video are only checked while the box above is ticked."}</div>`}
+    ${list.length ? `<div class="rw-kinds">${Object.entries(kindCount).map(([k, n]) => `<span class="rw-chip">${esc(k)} <b>${n}</b></span>`).join("")}</div>` : `<div class="empty rw-none">${videoChecksOn(r) ? "No warnings. 🎉" : "No warnings yet. The sound, picture and words of the compiled video are only checked while the switch above is on."}</div>`}
     <div class="rw-tree">${scenes.map((sc) => { const mine = list.filter((x) => x.scene === sc), clip = mine.find((x) => x.clip)?.clip;
       return `<details class="rw-scene" ${open || scenes.length <= 3 ? "open" : ""}><summary><b>${esc(sc)}</b><span class="badge rw-n2">${mine.length}</span>${clip ? `<button type="button" class="ghost small rw-go" data-clip="${esc(clip)}" data-tip="Go to this scene">Go to scene</button>` : ""}</summary>
         <ul class="rw-items">${mine.map((x) => `<li><span class="rw-tag">${esc(x.kind)}</span><span>${esc(x.text)}</span></li>`).join("")}</ul></details>`; }).join("")}</div>

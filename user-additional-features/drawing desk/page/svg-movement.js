@@ -78,7 +78,7 @@ function svgSkeletonMoveDialog() {
       <div class="svgm-pos">${pos("start", "Start", lo, hi, field)}${pos("middle", "Middle", lo, hi, field)}${pos("end", "End", lo, hi, field)}</div></div>`;
   modal(`<h2>Make a movement with sliders ${help("Switch on the parts that move and say where each is at the start, in the middle and at the end. The character on the right does it as you change it.")}</h2>
     <div class="sg-two"><div>
-      <div class="sg-set"><label>Plays ${svgWhenSelect()}</label><label>Takes <input type="number" name="seconds" min="0.1" max="20" step="0.1" value="1.2"> seconds</label><label class="check"><input type="checkbox" name="loop" checked> Goes round and round</label></div>
+      <div class="sg-set"><label>Plays ${svgWhenSelect()}</label><label>Takes <input type="number" name="seconds" min="0.1" max="20" step="0.1" value="1.2"> seconds</label><label class="check"><input type="checkbox" role="switch" name="loop" checked> Goes round and round</label></div>
       ${SVG_MOVE_GROUPS.map(([g, ids]) => `<div class="svgm-group"><h4>${g}</h4><div class="svgm-rows">${ids.map((id) => row(SVG_MOVE_JOINTS.find((j) => j[0] === id))).join("")}</div></div>`).join("")}</div>
       ${svgMoveSide}</div>
     ${svgMoveDetails("movement, drawn")}`,

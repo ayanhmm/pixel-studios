@@ -2,6 +2,7 @@
 /* ---- 🎙 Voice studio (2026-12-02) */
 .vs h2 { margin: 0; }
 .vs-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+#modal-body .vs-head { padding-right: 30px; }   /* room for the pop-up's × */
 .vs-recbtn:hover { transform: scale(1.05); filter: none; }
 .vs-rec.on .vs-recbtn { border-color: var(--bad); animation: vs-pulse 1.4s ease-in-out infinite; }
 .vs-rec.on .vs-recbtn span { width: 22px; height: 22px; border-radius: var(--round-small); }

@@ -5,7 +5,7 @@ function feLeft(x) {   // x: the one selected piece on a video track, or null
   el.innerHTML = `<h3 class="fe-ih">${FE.ctx.reel ? "This video" : "This project"} <small class="muted">${d.w} × ${d.h} · ${feTime(feTotal())}</small></h3>
     ${FE.ctx.project ? `<label>Name<input class="fe-dn" maxlength="120" value="${esc(d.name || "")}"></label>` : ""}
     <label data-tip="Only the sound: to fade the picture too, give the last piece a fade out">Fade the sound out at the end (s)<input class="fe-def" type="number" min="0" max="5" step="0.5" value="${d.end_fade ?? 1}"></label>
-    <label class="chk"><input type="checkbox" class="fe-loud" ${d.loudness === "normal" ? "checked" : ""}> Level the loudness (about −16 LUFS, as for posting)</label>
+    <label class="chk"><input type="checkbox" role="switch" class="fe-loud" ${d.loudness === "normal" ? "checked" : ""}> Level the loudness (about −16 LUFS, as for posting)</label>
     ${FE.ctx.reel ? `<h3 class="fe-ih">Final video</h3><div class="fe-post">${p?.file ? `<b>${p.use ? "It's this edit" : "It's the compiled one"}</b>
         <div class="muted">Exported ${esc(fmtDate(p.built))}${p.stale ? ". Changed since: export again for the changes" : ""}.</div>
         ${p.use && FE.compiled?.file ? `<button type="button" class="ghost small fe-usec" data-tip="Make the compiled video (without these edits) the Final video again; this edit is kept">↩ Use the compiled one</button>` : !p.use ? `<button type="button" class="ghost small fe-usee" data-tip="Make the last export of this edit the Final video">Use the edited one</button>` : ""}`
@@ -37,8 +37,8 @@ function feInsp() {
       ${what === "picture" && t.kind === "audio" ? "" : (what !== "picture" && (info.sound || what === "sound")) ? `<label>Volume <span class="muted fe-vv">${Math.round(x.volume ?? 100)} %</span><input class="fe-f" data-k="volume" type="range" min="0" max="200" step="1" value="${x.volume ?? 100}"></label>` : ""}
       <div class="fe-row2"><label>Fade in (s)<input class="fe-f" data-k="fade_in" type="number" step="0.1" min="0" value="${+(x.fade_in || 0).toFixed(2)}"></label>
         <label>Fade out (s)<input class="fe-f" data-k="fade_out" type="number" step="0.1" min="0" value="${+(x.fade_out || 0).toFixed(2)}"></label></div>
-      ${t.kind === "video" && what !== "picture" && info.sound ? `<label class="chk"><input type="checkbox" class="fe-f" data-k="mute" ${x.mute ? "checked" : ""}> Its own sound off</label>` : ""}
-      ${t.kind === "audio" ? `<label class="chk"><input type="checkbox" class="fe-f" data-k="loop" ${x.loop ? "checked" : ""}> Loop it (plays again from its start until the piece ends)</label>` : ""}
+      ${t.kind === "video" && what !== "picture" && info.sound ? `<label class="chk"><input type="checkbox" role="switch" class="fe-f" data-k="mute" ${x.mute ? "checked" : ""}> Its own sound off</label>` : ""}
+      ${t.kind === "audio" ? `<label class="chk"><input type="checkbox" role="switch" class="fe-f" data-k="loop" ${x.loop ? "checked" : ""}> Loop it (plays again from its start until the piece ends)</label>` : ""}
       <div class="row fe-ibtns">
         ${t.kind === "video" && what !== "picture" && info.sound && !x.mute ? `<button type="button" class="ghost small fe-detach" data-tip="Put its sound on a sound track of its own, linked to it: trim or move it on its own (to let a sound run past the cut)">🔊 Detach sound</button>` : ""}
         ${x.group ? `<button type="button" class="ghost small fe-unlink" data-tip="Its linked pieces move with it now. Unlink to move each on its own">⛓ Unlink</button>` : ""}

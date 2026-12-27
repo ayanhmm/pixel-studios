@@ -74,7 +74,7 @@ function pickCard(r, { title = "Choose a card", kind = "", noneLabel = "" } = {}
   return pickDialog({ title, key: "pc",
     body: () => `
       <div class="row" style="gap:8px;margin-top:6px;flex-wrap:wrap"><span class="muted" style="font-size:var(--size-small)">This video's and its project's cards: add more (and generate their pictures) in Components → Images or on the project's page.</span><span class="grow"></span>
-        <label class="check" style="margin:0" data-tip="Use its picture without its background (a prop): the card is switched to the copy without one, made now if needed"><input type="checkbox" id="pc-nobg" ${kind === "thing" || kind === "character" ? "checked" : ""}> Without its background</label>
+        <label class="check" style="margin:0" data-tip="Use its picture without its background (a prop): the card is switched to the copy without one, made now if needed"><input type="checkbox" role="switch" id="pc-nobg" ${kind === "thing" || kind === "character" ? "checked" : ""}> Without its background</label>
         ${noneLabel ? `<button type="button" class="ghost small" id="pc-none" data-pk-none>${esc(noneLabel)}</button>` : ""}</div>
       ${own.length ? `<div class="im-sec">This video's</div><div class="ip-grid">${sorted(own).map((x) => card(x, "this video")).join("")}</div>` : ""}
       ${common.length ? `<div class="im-sec">The project's</div><div class="ip-grid">${sorted(common).map((x) => card(x, "the project")).join("")}</div>` : ""}
@@ -105,11 +105,11 @@ function genFields(s, medium, prop) {
       <div><label>If none passes</label><select class="gen-fail"><option value="last" ${s.on_fail !== "fail" ? "selected" : ""}>Use the last one</option><option value="fail" ${s.on_fail === "fail" ? "selected" : ""}>Stop the compile</option></select></div></div>
     <div class="gen-opts">${genOptions(s.via, s.options)}</div>
     <div class="gen-via-about">${s.via ? connInfo(s.via) : ""}</div>
-    <label class="check" style="margin-top:8px"><input type="checkbox" class="gen-score-on" ${s.score ? "checked" : ""} ${scorers.length ? "" : "disabled"}> Score it, and keep it only at or above
+    <label class="check" style="margin-top:8px"><input type="checkbox" role="switch" class="gen-score-on" ${s.score ? "checked" : ""} ${scorers.length ? "" : "disabled"}> Score it, and keep it only at or above
       <input type="number" class="gen-thr" step="any" value="${s.score?.threshold ?? 0.25}" style="width:80px"> with <select class="gen-scorer" style="width:auto" data-about="gen-scorer-about">${opt(scorers, s.score?.via)}</select></label>
     <div class="gen-scorer-about">${s.score?.via ? connInfo(s.score.via) : ""}</div>
     ${scorers.length ? "" : `<div class="muted" style="font-size:var(--size-small)">Scoring needs a scorer on this Mac for ${medium === "video" ? "videos" : "pictures"} (Connections → ${medium === "video" ? "Video" : "Image"} based → Scoring → Locally hosted).</div>`}
-    ${prop ? `<label class="check" style="margin-top:6px"><input type="checkbox" class="gen-cut-on" ${s.cutout ? "checked" : ""} ${cutters.length ? "" : "disabled"}> Remove its background with <select class="gen-cutter" style="width:auto" data-about="gen-cutter-about">${opt(cutters, s.cutout?.via)}</select></label><div class="gen-cutter-about">${s.cutout?.via ? connInfo(s.cutout.via) : ""}</div>` : ""}`;
+    ${prop ? `<label class="check" style="margin-top:6px"><input type="checkbox" role="switch" class="gen-cut-on" ${s.cutout ? "checked" : ""} ${cutters.length ? "" : "disabled"}> Remove its background with <select class="gen-cutter" style="width:auto" data-about="gen-cutter-about">${opt(cutters, s.cutout?.via)}</select></label><div class="gen-cutter-about">${s.cutout?.via ? connInfo(s.cutout.via) : ""}</div>` : ""}`;
 }
 // A source's own options (as its search pop-up has them: Commons' kind of file, shape, licence, quality…), from /state.
 function genOptions(via, vals = {}) {
@@ -117,7 +117,7 @@ function genOptions(via, vals = {}) {
   if (!defs.length) return "";
   const v = (d) => vals?.[d.key] ?? d.default ?? "";
   return `<div class="gen-opt-grid">${defs.map((d) => d.type === "check"
-    ? `<label class="check gen-opt-check" ${d.tip ? `data-tip="${esc(d.tip)}"` : ""}><input type="checkbox" data-opt="${esc(d.key)}" ${v(d) === true ? "checked" : ""}> ${esc(d.label)}</label>`
+    ? `<label class="check gen-opt-check" ${d.tip ? `data-tip="${esc(d.tip)}"` : ""}><input type="checkbox" role="switch" data-opt="${esc(d.key)}" ${v(d) === true ? "checked" : ""}> ${esc(d.label)}</label>`
     : `<div ${d.tip ? `data-tip="${esc(d.tip)}"` : ""}><label>${esc(d.label)}</label>${d.type === "select"
       ? `<select data-opt="${esc(d.key)}">${d.choices.map(([k, l]) => `<option value="${esc(k)}" ${String(v(d)) === String(k) ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>`
       : `<input type="number" data-opt="${esc(d.key)}" min="0" step="any" value="${esc(v(d))}" style="width:110px">`}</div>`).join("")}</div>`;

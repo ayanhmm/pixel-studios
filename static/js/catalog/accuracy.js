@@ -124,7 +124,7 @@ function accFilter(key, items) {
       <div class="row af-row" style="gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px">
         <label class="row" style="gap:4px">At least <input type="number" class="af-min" min="0" max="100" step="1" value="${esc(String(f.min))}" placeholder="0" style="width:70px" data-nodirty aria-label="Lowest accuracy, 0 to 100"> <span class="muted">of 100</span></label>
         <label class="row grow" style="gap:4px;min-width:220px">${help(`${scored} of ${items.length} have a score (✎ Edit → Accuracy score). Accuracy is 0 to 100, the average of an item's scores unless you give a formula: min, max, latest, user (your own scores), scorers (everyone else's), by("Scorer name"), either(user, avg), numbers, + - * / and brackets.`, { inside: true, label: "What is this?", cls: "fx-help" })} Formula <input type="text" class="af-formula" value="${esc(f.formula)}" placeholder="avg (the average of its scores)" data-nodirty aria-label="Accuracy formula"></label>
-        <label class="check" style="margin:0" data-tip="Items with no accuracy score yet"><input type="checkbox" class="af-unscored" ${f.unscored === "drop" ? "" : "checked"}> Keep unscored</label></div>
+        <label class="check" style="margin:0" data-tip="Items with no accuracy score yet"><input type="checkbox" role="switch" class="af-unscored" ${f.unscored === "drop" ? "" : "checked"}> Keep unscored</label></div>
       ${err ? `<div class="au-warn" style="margin-top:4px">${esc(err)}</div>` : ""}
 </details>` };
 }

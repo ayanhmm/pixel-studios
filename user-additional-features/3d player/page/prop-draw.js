@@ -58,7 +58,7 @@ async function p3PropDraw(opts = {}) {
       <div class="muted" style="font-size:var(--size-small);margin:-2px 0 8px">An edge works like a hinge. A door: left edge, then use “twist” in the movement. A lid: left or right edge, then “turn”.</div>` : ""}
       ${settingRows([...P3D_FIELDS.map(([key, label, min, max]) => ({ key, label, min, max, step: key[0] === "r" ? 5 : 0.01 })), { key: "color", label: "Colour", type: "color" }], s)}
       <label class="setting-row">Finish<select data-k="finish">${optionList(Object.entries(P3D_FINISH), s.finish)}</select></label>
-      ${engine.holes ? `<label class="check"><input type="checkbox" data-k="hole"${s.hole ? " checked" : ""}> Cut this shape out of the others (a hole, a window, a hollow)</label>` : ""}
+      ${engine.holes ? `<label class="check"><input type="checkbox" role="switch" data-k="hole"${s.hole ? " checked" : ""}> Cut this shape out of the others (a hole, a window, a hollow)</label>` : ""}
       <div class="row" style="gap:6px;margin-top:6px"><button type="button" class="ghost small p3d-copy">⧉ Duplicate</button><button type="button" class="ghost small p3d-del">🗑 Remove this shape</button></div>`;
     wireSettingRows(box, s, (k) => { if (k === "color" || k === "hole") list(); MODAL.dirty = true; schedule(); });
     box.querySelector(".p3d-part").onchange = (e) => {   // a shape joining a part takes where that part turns

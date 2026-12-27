@@ -44,7 +44,7 @@ const sdFrom = (f, p) => { const x = p / SD_STEPS; return sdRound(f, f.scale ===
 const sdSlider = (f, v) => {
   const none = v === undefined || v === null, off = none && f.opt, at = Number(none ? f.def : v), name = esc(f.label);
   return `<div class="sd-sl ${off ? "off" : ""}" data-f="${esc(f.k)}">
-    <div class="sd-sl-top"><span class="sd-sl-name" ${f.tip ? `data-tip="${esc(f.tip)}"` : ""}>${f.opt ? `<label class="check"><input type="checkbox" class="sd-on" ${off ? "" : "checked"}> ${name}</label>` : name}</span>
+    <div class="sd-sl-top"><span class="sd-sl-name" ${f.tip ? `data-tip="${esc(f.tip)}"` : ""}>${f.opt ? `<label class="check"><input type="checkbox" role="switch" class="sd-on" ${off ? "" : "checked"}> ${name}</label>` : name}</span>
       <span class="sd-sl-num"><input type="number" class="sd-num" min="${f.lo}" max="${f.hi}" step="any" value="${at}" aria-label="${name}" ${off ? "disabled" : ""}>${f.unit ? `<span>${esc(f.unit)}</span>` : ""}</span></div>
     <input type="range" class="sd-range" min="0" max="${SD_STEPS}" value="${sdTo(f, Math.max(f.lo, Math.min(f.hi, at)))}" aria-label="${name}" ${off ? "disabled" : ""}>
     ${f.ends ? `<div class="sd-ends"><span>${esc(f.ends[0])}</span><span>${esc(f.ends[1])}</span></div>` : ""}</div>`;

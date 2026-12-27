@@ -8,7 +8,21 @@ const SS_PICS = (() => {
   const light = app("#eef1f6", "#ffffff", "#9aa5b5"), dark = app("#14171c", "#262b34", "#6c7787"), word = (x, y, w) => box(x, y, w, 4, "var(--muted)");
   const line = (x1, x2, y, more = "") => `<path d="M${x1} ${y}H${x2}" style="stroke:var(--muted);fill:none" ${more}/>`, edge = 'stroke="currentColor" stroke-opacity=".45"';
   const dot = (x, y, c, r = 7) => `<circle cx="${x}" cy="${y}" r="${r}" style="fill:${c}"/>`, C = ["var(--accent)", "#e06f9b", "#3fae7c"];
+  // two rows, on then off, each with its words
+  const pair = (on, off) => board(on + word(56, 18, 44) + off + word(56, 44, 36)), tick = (x, y, s = 1) => `<path d="M${x - 4 * s} ${y}l${3 * s} ${3 * s}l${5 * s} ${-6 * s}" style="fill:none;stroke:#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const cross = (x, y) => `<path d="M${x - 2.5} ${y - 2.5}l5 5M${x + 2.5} ${y - 2.5}l-5 5" style="fill:none;stroke:#fff" stroke-width="1.800" stroke-linecap="round"/>`, faint = "color-mix(in srgb, var(--muted) 62%, var(--panel))";
+  const ring = (x, y, w, h, r, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" style="fill:none;stroke:${c}" stroke-width="1.600"/>`;
   return {
+    ticks: {
+      plain: pair(box(30, 14, 11, 11, "var(--accent)", 2) + tick(35.5, 19.5, .7), box(30, 40, 11, 11, "var(--panel)", 2, edge)),
+      soft: pair(box(27, 11, 18, 18, "#2f7fe6", 5) + tick(35.5, 20.5), ring(27, 37, 18, 18, 5, "var(--muted)")),
+      round: pair(dot(36, 20, "#2a9d62", 9) + tick(35.5, 20.5), ring(27, 37, 18, 18, 9, "var(--muted)")),
+    },
+    sliders: {
+      filled: pair(box(14, 11, 32, 18, "var(--ok)", 9) + dot(37, 20, "#fff", 6.5), box(14, 37, 32, 18, faint, 9) + dot(23, 46, "#fff", 6.5)),
+      slim: pair(box(14, 16.5, 32, 7, "color-mix(in srgb, var(--accent) 50%, var(--panel))", 3.5) + dot(37, 20, C[0], 9), box(14, 42.5, 32, 7, faint, 3.5) + dot(23, 46, "#fff", 9) + ring(14, 37, 18, 18, 9, "var(--muted)")),
+      marked: pair(ring(14, 11, 32, 18, 9, "var(--ok)") + dot(37, 20, "var(--ok)", 7) + tick(36.5, 20.5, .75), ring(14, 37, 32, 18, 9, faint) + dot(23, 46, faint, 7) + cross(23, 46)),
+    },
     theme: { auto: board(light + `<clipPath id="ss-half"><path d="M72 0H120V66H42z"/></clipPath><g clip-path="url(#ss-half)">${dark}</g>`), light: board(light), dark: board(dark) },
     boxes: {
       quiet: board(box(14, 12, 92, 16, "color-mix(in srgb, var(--muted) 22%, transparent)", 4) + word(20, 18, 40) + word(20, 43, 52) + line(14, 106, 53, 'stroke-dasharray="1.500 3" stroke-width="1.500"')),

@@ -44,8 +44,8 @@ async function pictureFit(file, { title = "Crop and resize", why = "", sizes, sh
       <div class="fit-side"><b>What you get</b><canvas class="fit-out ${sharp ? "is-sharp" : ""}" role="img" aria-label="The picture as it will be used"></canvas>
         <label>Size <select class="fit-size">${sizes.map((s, i) => `<option value="${i}" ${i === closest ? "selected" : ""}>${esc(s.name)}</option>`).join("")}</select></label>
         <div class="fit-nums">${num("x", "Left")}${num("y", "Top")}${num("w", "Width")}${num("h", "Height")}</div>
-        <label class="check" data-tip="Off: the box can be any shape, and what is in it is stretched to the size"><input type="checkbox" class="fit-keep" checked> Keep the shape</label>
-        <label class="check" data-tip="On for pixel pictures: every small square keeps one clean colour. Off for photos and smooth drawings: the colours are blended"><input type="checkbox" class="fit-sharp" ${sharp ? "checked" : ""}> Sharp squares</label>
+        <label class="check" data-tip="Off: the box can be any shape, and what is in it is stretched to the size"><input type="checkbox" role="switch" class="fit-keep" checked> Keep the shape</label>
+        <label class="check" data-tip="On for pixel pictures: every small square keeps one clean colour. Off for photos and smooth drawings: the colours are blended"><input type="checkbox" role="switch" class="fit-sharp" ${sharp ? "checked" : ""}> Sharp squares</label>
         <div class="row fit-quick"><button type="button" class="ghost small fit-whole" data-tip="Everything in the picture, stretched if its shape is another">Whole picture</button><button type="button" class="ghost small fit-big" data-tip="As much of the picture as this shape allows">Biggest box</button></div></div></div>
     <div class="row window-buttons"><button type="button" class="ghost fit-no">Cancel</button><button type="button" class="fit-yes">Use this picture</button></div>`;
   const q = (s) => $(s, d), pic = q(".fit-stage img"), keepEl = q(".crop-keep");

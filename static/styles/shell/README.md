@@ -7,3 +7,5 @@ Files: `themes-and-basics.css`, `top-bar.css`, `left-menu-groups.css`, `alerts-a
 `workshop.css`: the second side column with the Workshop's tools, and the Workshop page's cards (2026-12-25).
 
 `section-shading.css` (2026-12-26): the soft shading of sections on every page. A new kind of section is added to its lists; the shades themselves are the `--sec-…` variables in `themes-and-basics.css`, one set for each theme.
+
+`ticks-and-sliders.css` (2026-12-27): tick boxes and on/off sliders, with the looks picked in Site Settings → Appearance (`data-ticks`, `data-sliders` on `<html>`).

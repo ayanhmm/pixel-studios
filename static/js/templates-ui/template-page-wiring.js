@@ -83,7 +83,7 @@ function boxNum(el) {
 function readCastMotion(box, o) {
   const keep = (k) => (o[k]?.moves ? { moves: o[k].moves } : {}), ease = (cls) => ($(cls, box)?.value ? { ease: $(cls, box).value } : {});
   // (2026-12-12) Smooth curve and Turns along the way (shown with the motion effects add-on; kept as they were without it)
-  // (turning along needs the smooth curve: unticking Smooth curve turns it off too)
+  // (turning along needs the smooth curve: turning off Smooth curve turns it off too)
   const pathFx = () => $(".mo-pa-c", box) ? ($(".mo-pa-c", box).checked ? { curve: "smooth", ...($(".mo-pa-t", box).checked ? { turn: true } : {}) } : {}) : { ...(o.path?.curve ? { curve: o.path.curve } : {}), ...(o.path?.turn && o.path?.curve === "smooth" ? { turn: true } : {}) };
   if ($(".mo-en", box)) { const en = $(".mo-en", box).value || "block", end = $(".mo-en-d", box)?.value; const on = phaseMomentRead(box, "mo-en", o.enter); if (en === "block" && !o.enter?.moves && !on.when) delete o.enter; else o.enter = { style: en, ...on, ...(end && !["block", "none"].includes(en) ? { duration: boxNum($(".mo-en-d", box)) } : {}), ...(["block", "none"].includes(en) ? {} : ease(".mo-en-e")), ...keep("enter") }; }
   if ($(".mo-ex", box)) { const ex = $(".mo-ex", box).value || "", exat = $(".mo-ex-at", box)?.value, exd = $(".mo-ex-d", box)?.value; if (!ex) delete o.exit; else o.exit = { style: ex, ...phaseMomentRead(box, "mo-ex", o.exit), ...(exat ? { at: boxNum($(".mo-ex-at", box)) } : {}), ...(exd ? { duration: boxNum($(".mo-ex-d", box)) } : {}), ...ease(".mo-ex-e"), ...keep("exit") }; }
