@@ -1,5 +1,10 @@
 # Status
 
+## 2026-12-27 (draft PR): 3D effects, Stage 1: wind, waves, ground, light rays, wobble, rough
+- Written, as the owner asked (one draft PR, four stages): **Wind** and **Waves** for smooth and blocky worlds, **Ground** (bumpy, rocky) for smooth ones, **Light rays** as a shot's film style, **Wobble** for a 3D scene's things, **Rough** for props with sliders and 3D words. All start off: an old land, scene, prop or word keeps its recipe and its look (props and words byte for byte, a page check and a node test say so).
+- Moving things move on the GPU from the video's time and the land's seed only (`3d player/page/worlds/world-motion.js`); the JS works out the same waves, for what floats. Shaders are compiled only by the page checks on GitHub (`selftest/motion-3d.js`); nothing was seen on a screen here.
+- Not done yet: Stages 2 to 4 (surfaces, trees and water, the five 3D styles); samples and render times wait for the owner's Mac.
+
 ## 2026-12-27 (night, latest): a Text section in the Catalog
 - Built, as the owner asked: Smart overlays moved to In the scene; the new section **Text** has **Motion effects** (each effect a tab, in place of the menu beside the search) and **Typography** (Title text, Captions). The "From the Catalog" button has the picture of a hand of cards.
 

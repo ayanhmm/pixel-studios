@@ -25,7 +25,7 @@ export default async function (check) {
 
   await check("an effect is the same at a moment however it is reached, waits for its start and stops after its time", () => {
     const e = { kind: "smoke", t0: 1, t1: 2, size: 1, seed: 40 }, at = (t) => JSON.stringify(st3Bits(e, t, () => [0, 0, 0])), first = at(1.8); at(4);
-    return (at(0.9) === "[]" && first !== "[]" && at(1.8) === first && at(9) === "[]" && Object.keys(ST3_KINDS).join() === Object.keys(ST3_EFFECTS).join() && Object.keys(ST3_GRADES).join() === Object.keys(ST3_LOOKS).join() && Object.keys(ST3_BLUR).join() === Object.keys(ST3_BLURS).join() && Object.keys(ST3_HAND).join() === Object.keys(ST3_SHAKES).join()) || first.slice(0, 200);
+    return (at(0.9) === "[]" && first !== "[]" && at(1.8) === first && at(9) === "[]" && Object.keys(ST3_KINDS).join() === Object.keys(ST3_EFFECTS).join() && Object.keys(ST3_GRADES).join() === Object.keys(ST3_LOOKS).join() && Object.keys(ST3_BLUR).join() === Object.keys(ST3_BLURS).join() && Object.keys(ST3_RAY).join() === Object.keys(ST3_RAYS).join() && Object.keys(ST3_HAND).join() === Object.keys(ST3_SHAKES).join()) || first.slice(0, 200);
   });
 
   await check("a shot can circle what it looks at, melt into the next or go through black; a plain one is filmed as before", () => {

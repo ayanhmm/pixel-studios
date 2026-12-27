@@ -148,3 +148,15 @@ Solid letters that stand in a 3D world like a house or a tree does: a shop's nam
 - **With every choice:** **Workshop → Basic art → 3D words**: also the sides' colour, matte, shiny, metal or glowing, how thick, and a board behind. Saved as a 3D thing in the library.
 - **Changing the words later:** Library → Images → **Edit** → **Words**. Lands and scenes show the new words the next time they are opened or built.
 
+
+## Wind, waves, light rays, wobble and rough (2026-12-27)
+
+All of these start off, so a land, scene, prop or word you made before looks exactly as it did.
+
+- **Wind** (none, a gentle breeze, strong wind): trees, bushes, grass and flowers bend, not at all at the trunk and most at the tips, in gusts that roll over the land. **Waves** (still, gentle, stormy): the sea or lake rolls, and boats and other floating things ride up and down on it. Both are in a world maker's **Scenery → Wind, waves and ground**, for smooth and blocky worlds. They move in the camera flight, when you walk around and in 3D scenes; the still picture in the maker stands still.
+- **Ground** (smooth, bumpy, rocky), in the same place, for smooth worlds only: small hills and rocks over the whole land. Houses, paths and water stay where they were.
+- **Light rays**: in the 3D scene maker, **Camera → film style**, a shot can have soft or strong rays of light coming from the sun, beside its colours and soft background. They show when the sun is ahead of the camera.
+- **Wobble** (none, gentle, strong): in the 3D scene maker, **Things**, pick a thing and choose how it wobbles, like jelly or something alive, and when it starts: at a second, or on a word that is said.
+- **Rough**: a prop with sliders (Build a prop) and 3D words (**Workshop → Basic art → 3D words**) have **Rough** and **Bump size**: small bumps all over, for stone, an old wall or a rough wooden sign. Glowing parts stay smooth.
+
+**Ask an AI agent:** make_3d_world and make_blocky_world take wind and waves (smooth worlds also ground), make_3d_scene takes rays on a shot and wobble on a thing, make_3d_prop and make_3d_words take rough and bumps.

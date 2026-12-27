@@ -272,3 +272,9 @@ Note: rows above that say "BG tab", "Images tab" or "Clip panel tabs" now mean s
 | **Site Settings** (2026-12-26 look) | `static/js/settings/site-settings.js`, `setting-pictures.js`; `popups/site-settings.css` | An add-on's page: push to `SITE_SETTINGS` with `panel` and a line `say` |
 | **Walk around tab** | `3d player/page/worlds/world-viewer.js` (`wdWalkDesk`), `ui/workshop-menu.js` | Lists saved worlds that have a recipe |
 | **Walk around in Edit** | `world-viewer.js` (`wdEditTabs`), `js/dialogs/edit-item.js` (`addonEditTabs`) | Library → Images → ✎ Edit of a saved world. Any add-on can add a tab there with `editTabs(kind, item)` |
+
+## Added 2026-12-27 (3D effects, Stage 1)
+- **Wind, waves, ground** for 3D worlds: World maker → Scenery → Wind, waves and ground. Code: `3d player/page/worlds/world-motion.js` (shared), `basic world/page/shapes.js`, `basic-world.js`, `land.js`, `blocky world/page/world-mesh.js`, `world-render.js`. Off at first.
+- **Light rays**: 3D scene maker → Camera → film style (`stage-lens.js`, `stage-data.js` `ST3_RAYS`).
+- **Wobble**: 3D scene maker → Things (`stage-props.js` `st3Wobbles`, `stage-data.js` `st3WobbleOf`).
+- **Rough**: prop maker sliders and 3D words (`wdRough`; `prop-engine.js` `p3pRoughen`, `word-models.js` `w3Roughen`).

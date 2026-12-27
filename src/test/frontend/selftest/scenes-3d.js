@@ -48,7 +48,7 @@ export default async function (check) {
 
   await check("the scripts a render gets start on their own, without the studio's page (a name only the page has would leave a still picture)", async () => {
     const urls = (id, pick = () => true) => (S.addons.find((a) => a.id === id)?.scripts || []).filter(pick), at = (parts) => urls("3d-player", (u) => parts.some((x) => u.endsWith(`/${x}.js`)));
-    const runtime = at(["three-loader", "skeleton-names", "face-and-keys", "wearables", "model", "scene-driver"]), lands = [...at(["world-looks", "world-3d", "world-light"]), ...at(["cut", "land-pictures"]), ...at(["stage-ground", "stage-movers", "stage-rides", "stage-props", "stage-gestures", "stage-actors", "stage-effects", "stage-lens", "stage-play"])], bad = [];
+    const runtime = at(["three-loader", "skeleton-names", "face-and-keys", "wearables", "model", "scene-driver"]), lands = [...at(["world-looks", "world-motion", "world-3d", "world-light"]), ...at(["cut", "land-pictures"]), ...at(["stage-ground", "stage-movers", "stage-rides", "stage-props", "stage-gestures", "stage-actors", "stage-effects", "stage-lens", "stage-play"])], bad = [];
     const text = async (list) => (await Promise.all(list.map((u) => fetch(u).then((r) => r.text())))).join("\n"), rows = await text(["/js/ui/setting-rows.js"]);
     for (const kit of ["blocky-world", "basic-world"].filter((k) => WD_KITS[k])) {
       const f = document.createElement("iframe"); f.style.display = "none"; document.body.append(f);
@@ -62,7 +62,7 @@ export default async function (check) {
   await check("the 3D scene maker's catalog (read by Auto-pilot) lists the same towns, steps, views and flights as the page", async () => {
     const c = await fetch("/addons/3d-scenes/catalog/scene-catalog.json").then((r) => r.json()), first = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, wdLabel(v)])), show = JSON.stringify;
     const page = { towns: Object.fromEntries(SC3_TOWNS.map(([id, name]) => [id, name])), steps: ST3_DO, paces: first(ST3_PACES), turns: ST3_TURNS, feelings: ST3_FACES, people: SC3_FRAMES, views: first(WD_VIEWS), flights: WD_FLIGHTS, lights: ST3_LIGHTS, time: first(WD_TIMES), weather: first(WD_WEATHER), shape: first(WD_SHAPES), most: ST3_MAX,
-      looks_to: ST3_LOOKS_TO, thing_steps: ST3_THING_DO, effects: ST3_EFFECTS, cuts: ST3_CUTS, colours: ST3_LOOKS, blurs: ST3_BLURS, shakes: ST3_SHAKES, rides: ST3_RIDES, ready: Object.fromEntries(Object.entries(SC3_READY).map(([id, [name, says, people, , thing]]) => [id, { name, says, people, ...(thing ? { thing: true } : {}) }])) };
+      looks_to: ST3_LOOKS_TO, thing_steps: ST3_THING_DO, effects: ST3_EFFECTS, cuts: ST3_CUTS, colours: ST3_LOOKS, blurs: ST3_BLURS, rays: ST3_RAYS, shakes: ST3_SHAKES, rides: ST3_RIDES, ready: Object.fromEntries(Object.entries(SC3_READY).map(([id, [name, says, people, , thing]]) => [id, { name, says, people, ...(thing ? { thing: true } : {}) }])) };
     const off = Object.keys(page).filter((k) => show(page[k]) !== show(c[k])); return !off.length || off.map((k) => `${k}: ${show(page[k])} / ${show(c[k])}`).join("; ").slice(0, 500);
   });
 

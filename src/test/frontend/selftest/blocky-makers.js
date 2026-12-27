@@ -18,7 +18,7 @@ export default async function (check) {
     for (const [id, file] of [["blocky-world", "blocky-catalog"], ["basic-world", "world-catalog"]]) {
       const K = WD_KITS[id]; if (!K) continue;   // (that maker isn't here)
       const c = await fetch(`/addons/${id}/catalog/${file}.json`).then((r) => r.json());
-      const page = { biome: K.biomes, water: K.waters, centre: K.centres, time: WD_TIMES, weather: WD_WEATHER, view: WD_VIEWS, shape: WD_SHAPES, size: K.sizes, scatter: K.scatter, ...(K.lights ? { light: WD_LIGHTS } : {}) };
+      const page = { biome: K.biomes, water: K.waters, centre: K.centres, time: WD_TIMES, weather: WD_WEATHER, view: WD_VIEWS, shape: WD_SHAPES, size: K.sizes, scatter: K.scatter, ...(K.lights ? { light: WD_LIGHTS } : {}), wind: WD_WIND, waves: WD_WAVES, ...(K.grounds ? { ground: K.grounds } : {}) };
       off.push(...Object.keys(page).filter((k) => names(page[k]) !== show(c.world[k])).map((k) => `${id}: ${k}`));
       if (show(c.world.scatterLevels) !== show(WD_LEVELS) || show(c.flights) !== show(WD_FLIGHTS)) off.push(`${id}: levels or flights`);
     }

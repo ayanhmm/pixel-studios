@@ -694,6 +694,69 @@
       "covers": [
         "Studio packs"
       ]
+    },
+    {
+      "id": "world-wind-waves",
+      "name": "A 3D world's wind and waves move, and an old world looks the same",
+      "description": "New on 2026-12-27 (owner: \"Everything new starts at None/off. Old projects ... look the same\").",
+      "folders": [
+        "Workshop"
+      ],
+      "start": "Workshop, Basic art, Worlds",
+      "steps": [
+        "Open a world you saved before 27 December 2026 with Edit, and look at its picture",
+        "Open Scenery, then Wind, waves and ground: Wind says None, Waves says Still, Ground says Smooth",
+        "Pick Strong wind, Stormy and Bumpy, open Camera flight and press Preview the flight",
+        "Do the same in Workshop, Blocky art, Worlds (it has no Ground)"
+      ],
+      "expect": "The old world's picture is as it was. In the flight the trees and flowers bend from their tips and the water rolls; boats go up and down on it. Bumpy ground has small hills but houses and paths stay flat. Nothing flickers or jumps between two plays of the same flight.",
+      "clean_up": "Close without saving.",
+      "covers": [
+        "World maker",
+        "Blocky world maker",
+        "Camera flight"
+      ]
+    },
+    {
+      "id": "scene-rays-wobble",
+      "name": "Light rays on a shot and a wobbling thing in a 3D scene",
+      "description": "New on 2026-12-27.",
+      "folders": [
+        "Workshop"
+      ],
+      "start": "Workshop, 3D scenes",
+      "steps": [
+        "Open a ready scene, open Camera and give the first shot Light rays: Strong, with the camera looking towards the sun",
+        "Open Things, add a prop, choose Wobble: Strong and Starts at 1 s",
+        "Press play"
+      ],
+      "expect": "Rays of light come from the sun while that shot lasts. The prop stands still for a second, then wobbles; its shadow wobbles with it. Played again, it looks the same.",
+      "clean_up": "Close without saving.",
+      "covers": [
+        "3D scene maker",
+        "Camera",
+        "Things"
+      ]
+    },
+    {
+      "id": "rough-prop-words",
+      "name": "A rough prop and rough 3D words",
+      "description": "New on 2026-12-27.",
+      "folders": [
+        "Workshop"
+      ],
+      "start": "Workshop, Basic art, Props",
+      "steps": [
+        "Press Prop maker: with sliders, pick Pillar, and move Rough to 0.6",
+        "Save it as TEST rough pillar",
+        "Open Workshop, Basic art, 3D words, write TEST, set Rough to 0.5 and save it"
+      ],
+      "expect": "The pillar and the letters get small bumps all over, with no holes at their edges, and they still stand on the ground. At Rough 0 they are smooth, as before. Edit on the saved ones opens them with Rough as you set it.",
+      "clean_up": "Delete TEST rough pillar and TEST.",
+      "covers": [
+        "Prop maker",
+        "3D words"
+      ]
     }
   ]
 }
