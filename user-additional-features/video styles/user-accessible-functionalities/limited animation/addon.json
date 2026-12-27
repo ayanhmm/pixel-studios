@@ -1,0 +1,25 @@
+{
+  "id": "limited-animation",
+  "name": "Limited Animation",
+  "what": "A scene as quick TV cartoon animation: each pose held for two or three pictures, bold outlines, flat colours in a few bands, and speed lines if you like. Captions stay clear above it. Part of the video styles add-on.",
+  "order": 30,
+  "scripts": ["page/limited-animation.js"],
+  "video_style": {
+    "works": "any",
+    "sample": "Run!",
+    "settings": [
+      { "key": "movement", "label": "Hold each pose", "type": "select", "default": "10 a second", "options": ["Smooth", "15 a second", "10 a second"], "help": "10 a second holds each pose for three pictures, 15 for two, like hand-drawn TV cartoons. Smooth moves as usual. Captions and mouths stay smooth." },
+      { "key": "outline", "label": "Outline", "type": "number", "default": 50, "min": 0, "max": 100, "step": 5, "unit": "%", "help": "How thick the line round the characters and things is. 0 for none." },
+      { "key": "outline_colour", "label": "Outline colour", "type": "colour", "default": "#1b1b22", "help": "The colour of that line." },
+      { "key": "bands", "label": "Colour bands", "type": "number", "default": 4, "min": 2, "max": 9, "step": 1, "help": "How many shades each colour keeps: fewer looks flatter, like painted cels. 9 leaves the colours as they are." },
+      { "key": "colour", "label": "Colour strength", "type": "number", "default": 60, "min": 0, "max": 100, "step": 5, "unit": "%", "help": "How strong the colours are. Higher is brighter, like a cartoon." },
+      { "key": "speed_lines", "label": "Speed lines", "type": "toggle", "default": false, "help": "Thin light lines rushing across the picture, for a chase or a sudden move." },
+      { "key": "variation", "label": "Variation", "type": "number", "default": 1, "min": 1, "max": 99, "step": 1, "help": "Another number moves the speed lines and shifts each colour band a little. The same number always looks the same." }
+    ],
+    "creation_style": {
+      "header": "Visual style",
+      "title": "Limited Animation",
+      "text": "Scenes look like a TV cartoon drawn by hand: clear poses held for a moment, bold outlines, flat bright colours and simple backgrounds. Give each scene one strong pose or gesture and one quick change, rather than slow drifting moves. Pick Limited Animation in the template editor's Video style tab, for a template or a scene."
+    }
+  }
+}

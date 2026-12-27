@@ -59,7 +59,8 @@ public final class Model {
      *  folder, picture, story items and the accounts it may post to. */
     private static final List<String> FROZEN = List.of("site", "format", "crop", "crops", "brand", "trim", "times", "prompt_prefix", "prompt_suffix", "credit",
             "clip_length", "source_url", "audio", "caption_site", "thumb_mode", "yt_thumb", "templates",
-            "language", "voice", "subtitles", "template", "music_mood", "maker", "camera");
+            "language", "voice", "subtitles", "template", "music_mood", "maker", "camera",
+            "video_style", "video_style_settings");   // (2026-12-27) a project's new style reaches only new videos, so old ones look as they did
 
     private static List<String> frozenKeys() {
         List<String> out = new ArrayList<>(FROZEN);

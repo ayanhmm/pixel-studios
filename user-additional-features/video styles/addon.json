@@ -1,0 +1,17 @@
+{
+  "id": "video-styles",
+  "name": "Video styles",
+  "what": "Whole looks for a video: a silent film, paper cutout puppets and more. A style changes how the pictures look (grain, grey or old brown, paper edges, soft shadows) and can make the movement jump in whole frames, 10 or 15 a second, like hand-made animation. Each style is a folder of its own in user-accessible-functionalities/, listed in Catalog → Templates → Video styles, and picked in the template editor's Video style tab, for a template or one scene. Everything starts at None, so nothing changes until a style is picked. Self-built; every picture comes from the video's time and a fixed seed, so the preview and the made video match.",
+  "holds": "user-accessible-functionalities",
+  "scripts": [
+    "core/seeded.js",
+    "core/registry.js",
+    "core/pixels.js",
+    "page/style-settings.js",
+    "page/catalog-tab.js",
+    "page/video-styles.js"
+  ],
+  "styles": [
+    "page/video-styles.css"
+  ]
+}

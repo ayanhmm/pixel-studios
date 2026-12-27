@@ -1,5 +1,21 @@
 # Status
 
+## 2026-12-27: video styles, Stage 3 (branch feat/video-styles, draft)
+- Built: four more styles: **Colored Shadow Puppetry** (a screen lit from behind, each character and thing a see-through colour of its own, a lamp that flickers), **Stop Motion Play** (10 pictures a second, a tiny shift and change of light on every frame, pieces standing a little crooked, a clay or felt surface, lamp shadow), **Woodcut Print** (two to four ink shades from ink to paper, carved lines, a second ink for characters if wanted) and **Dark Pixel Grunge** (dark, tinted square pixels, grime that moves each frame, heavy edge shadow; best with artwork made for it). The pixel filter Pixel Art and Dark Pixel Grunge share is now in the add-on's core. All start off.
+- Found and fixed: the template editor turned the Video style tab back into Layout each time it was drawn, so the tab never opened (the page check on GitHub's Windows run caught it).
+- Checked on Linux: each style's scene in node (the same checks as Stage 2, plus each one's promises); touched test groups. Not checked yet: how they look in a browser, renders, render times and samples (no Chrome here; the Mac was not connected).
+
+## 2026-12-27: video styles, Stage 2 (branch feat/video-styles, draft)
+- Built: six more styles, each a folder of its own: **Limited Animation** (poses held for two or three pictures, bold outline, flat colour bands, speed lines), **Pixel Art** (square pixels sized in parts of the picture, a few colours, blocky big text), **Minimal Counter Story** (plain background with seeded shapes, flat figures, a very large number), **Stick Figure Story** (our own stick figures in five poses, or a four-pose walk, over each character's box), **Sketch Note** (pencil on notebook paper, lines that wobble per frame, the big text as a sticky note) and **Whiteboard Explainer** (marker drawings drawn one after another by a hand and pen, timed by visible settings). All start off.
+- Found and fixed: a look's own @keyframes (Silent Film's grain, flicker and wobble) were dropped from the scene's CSS; the look is now asked for before the CSS is written, and a test checks it.
+- Checked on Linux: each style's scene in node (look under the words, steps, smooth captions, same every run, Variation changes it, each one's promises); touched test groups. Not checked yet: how they look in a browser, renders, render times and samples (no Chrome here; the Mac was not connected).
+
+## 2026-12-27: video styles, Stage 1 (branch feat/video-styles, draft)
+- Built: the **Video styles** add-on with **Silent Film** and **Paper Cutout Puppet**: Catalog → Templates → Video styles; the template editor's Video style tab (the last entry of its Blocks side menu: owner, 2026-12-27, not in Setup → Visuals) on a template or one scene (None by default), the style's controls under it and the preview beside them; a Creation style card for agents; Auto-pilot and MCP set it through the scene and video settings tools.
+- Checked on Linux: the scene with no style is exactly as before for all 7 templates; each style's output in node (steps, smooth captions, same every run); the server keeps and refuses settings; a studio with only Silent Film and with no add-on. Not checked yet: a real render, render times, samples, clicks in a browser, light and dark (no Chrome here).
+- New script files, `addon.json` and Java: restart the studio after taking this change.
+- Stages 2 and 3 (ten more styles) come next on the same branch; Stage 4 (3D) waits for the Surface picker.
+
 ## 2026-12-27: more for 3D scenes
 - Built: twelve more steps for people (riding too), *Looks at whoever talks*, things that move by themselves, ten effects, Film style per shot, four more views, Ready scenes, Undo and Redo in the 3D scene maker; Auto-pilot and MCP take all of it (`make_3d_scene`), which can start from a ready scene as well. Reasons in [history.md](history.md).
 - Checked on a scratch copy: every pose, effect and colour look seen in frames, on blocky and smooth characters; scenes made over a real MCP connection and rendered, the same as their preview; the most a scene holds (8 people, 20 steps each, 10 effects, 20 shots, 60 s) at full size. Not checked: a chat where a real model makes one itself.

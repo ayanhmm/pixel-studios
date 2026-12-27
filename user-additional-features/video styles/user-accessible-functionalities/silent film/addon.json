@@ -1,0 +1,27 @@
+{
+  "id": "silent-film",
+  "name": "Silent Film",
+  "what": "A scene as an old film: grey or old brown, with grain, a flicker of light, a dark edge, scratches and dust, and a small wobble of the frame. The big text can become a title card, and the movement jumps 15 or 10 times a second. Captions stay clear above it. Part of the video styles add-on.",
+  "order": 10,
+  "scripts": ["page/silent-film.js"],
+  "video_style": {
+    "works": "any",
+    "sample": "The end of the line",
+    "settings": [
+      { "key": "tone", "label": "Colour", "type": "select", "default": "Grey", "options": ["Grey", "Old brown"], "help": "Grey like the earliest films, or the warm brown of an old print." },
+      { "key": "grain", "label": "Grain", "type": "number", "default": 50, "min": 0, "max": 100, "step": 5, "unit": "%", "help": "Fine specks that change every frame. 0 for none." },
+      { "key": "flicker", "label": "Flicker", "type": "number", "default": 40, "min": 0, "max": 100, "step": 5, "unit": "%", "help": "The light going a little brighter and darker from frame to frame." },
+      { "key": "edge", "label": "Dark edge", "type": "number", "default": 50, "min": 0, "max": 100, "step": 5, "unit": "%", "help": "How dark the frame gets towards its corners." },
+      { "key": "scratches", "label": "Scratches and dust", "type": "toggle", "default": true, "help": "Thin lines and specks that come and go, as on a worn print." },
+      { "key": "wobble", "label": "Frame wobble", "type": "number", "default": 30, "min": 0, "max": 100, "step": 5, "unit": "%", "help": "The whole picture moving a hair's width each frame, as in an old projector. 0 keeps it still." },
+      { "key": "title_cards", "label": "Big text as title cards", "type": "toggle", "default": true, "help": "The scene's big text shown as light words on black inside a thin frame, like the cards between scenes of a silent film." },
+      { "key": "movement", "label": "Movement", "type": "select", "default": "15 a second", "options": ["Smooth", "15 a second", "10 a second"], "help": "How often the pictures move on: 15 or 10 times a second jumps like old film; Smooth moves as usual. Captions and mouths stay smooth." },
+      { "key": "variation", "label": "Variation", "type": "number", "default": 1, "min": 1, "max": 99, "step": 1, "help": "Another number gives other grain, scratches and wobble. The same number always looks the same." }
+    ],
+    "creation_style": {
+      "header": "Visual style",
+      "title": "Silent Film",
+      "text": "Scenes look like a film from the 1920s: black and white (or old brown), strong light and shadow, simple places, and people shown whole from head to toe with big, clear gestures, since nothing is heard. Keep each scene to one action. Put short words on a title card (the big text) between actions rather than long captions. Pick Silent Film in the template editor's Video style tab, for a template or a scene."
+    }
+  }
+}

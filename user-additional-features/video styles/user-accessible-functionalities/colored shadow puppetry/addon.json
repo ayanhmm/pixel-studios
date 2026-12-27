@@ -1,0 +1,26 @@
+{
+  "id": "colored-shadow-puppetry",
+  "name": "Colored Shadow Puppetry",
+  "what": "A scene as a shadow play with coloured puppets: a screen lit from behind, and the characters and things as see-through coloured shapes held against it, each in a colour of its own. Jointed characters bend at their joints. Captions stay clear above it. Part of the video styles add-on.",
+  "order": 90,
+  "scripts": ["page/colored-shadow-puppetry.js"],
+  "video_style": {
+    "works": "any",
+    "sample": "Once, long ago",
+    "settings": [
+      { "key": "screen", "label": "Light behind the screen", "type": "select", "default": "Warm lamp", "options": ["Warm lamp", "Candle", "Cool light"], "help": "The colour of the glow coming through the screen." },
+      { "key": "colour", "label": "Puppet colour", "type": "number", "default": 50, "min": 0, "max": 100, "step": 5, "unit": "%", "help": "How strong each puppet's colour is." },
+      { "key": "see_through", "label": "See-through", "type": "number", "default": 50, "min": 0, "max": 100, "step": 5, "unit": "%", "help": "How much of the light shines through the puppets. 0 is nearly solid." },
+      { "key": "softness", "label": "Soft edges", "type": "number", "default": 20, "min": 0, "max": 100, "step": 5, "unit": "%", "help": "How soft the puppets' edges are, as if held a little away from the screen." },
+      { "key": "set_shadows", "label": "Shadows of the set", "type": "number", "default": 35, "min": 0, "max": 100, "step": 5, "unit": "%", "help": "How much of the scene's background shows on the screen as dark shadows. 0 for a clean screen." },
+      { "key": "flicker", "label": "Lamp flicker", "type": "number", "default": 30, "min": 0, "max": 100, "step": 5, "unit": "%", "help": "The light behind the screen going a little brighter and darker from frame to frame." },
+      { "key": "movement", "label": "Movement", "type": "select", "default": "15 a second", "options": ["Smooth", "15 a second", "10 a second"], "help": "How often the puppets move on: 15 or 10 times a second, like puppets moved by hand, or Smooth as usual. Captions and mouths stay smooth." },
+      { "key": "variation", "label": "Variation", "type": "number", "default": 1, "min": 1, "max": 99, "step": 1, "help": "Another number gives the puppets other colours and the lamp another flicker. The same number always looks the same." }
+    ],
+    "creation_style": {
+      "header": "Visual style",
+      "title": "Colored Shadow Puppetry",
+      "text": "The story is told as a shadow play with coloured puppets on a glowing screen: characters shown side on, in profile, with clear outlines and big gestures; few props, each a simple shape; a storyteller's voice. Keep each scene to one moment of the tale. Pick Colored Shadow Puppetry in the template editor's Video style tab, for a template or a scene."
+    }
+  }
+}

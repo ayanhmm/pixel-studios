@@ -54,6 +54,31 @@ export default async function (check) {
       return five === 5 && col.children.length === 8 && col.scrollHeight > col.clientHeight && seen && left || JSON.stringify({ five, n: col.children.length, seen, left });
     } finally { root.remove(); }
   });
+  await check("Video style: the last entry of Blocks opens its box; a pick goes into the draft and the preview, and without the add-on it says who to ask", () => {
+    const t = TPL().templates.find((x) => x.id === "story-card") || TPL().templates[0], root = document.createElement("div"), out = [], was = ADDONS["video-styles"];
+    document.body.append(root);
+    try {
+      for (const gone of [false, true]) {
+        if (gone) delete ADDONS["video-styles"];
+        const st = { slots: { ...t.slots }, settings: {}, cast: null, sfx: [], elements: [], bg_motion: [], video_style: "", video_style_settings: {} };
+        const ed = { mode: "template", base: t, st, ro: false, ui: { slot: "video_style" }, content: () => null, redraw() {}, changed() {} };
+        root.innerHTML = tplEditorGrid(ed); wireTplEditor(root, ed);
+        const parts = [...root.querySelectorAll(".tpe-grid > .tpe-parts .tpe-part")], last = parts[parts.length - 1];
+        if (last?.dataset.part !== "video_style" || !last.classList.contains("on") || root.querySelectorAll(".tpe-grid > .tpe-parts .tpe-part.on").length !== 1) out.push("not the last entry, picked");
+        // (a page without the add-on, or where another check stood in for it, has no box to pick in: it says who to ask)
+        if (gone || !was?.editorPane) { if (!root.querySelector(".tpe-style-pane .vst-missing")) out.push("no contact-admin box without the add-on"); }
+        else {
+          const pick = root.querySelector(".tpe-style-pane .vst-pick"), id = [...pick.options].map((o) => o.value).find((v) => v && v !== "none");
+          pick.value = id; pick.dispatchEvent(new Event("change"));
+          if (st.video_style !== id || !root.querySelector(".tpe-style-pane [data-vst]")) out.push("a pick doesn't reach the draft or show its controls");
+          if (tpeStyleSettings(ed).video_style?.id !== id) out.push("the preview doesn't draw with it");
+          if (!last.isConnected || !root.querySelector(".tpe-style-part.own")) out.push("no dot once picked");
+        }
+        ed.pv?.stop();
+      }
+    } finally { if (was) ADDONS["video-styles"] = was; root.remove(); }
+    return !out.length || out.join("; ");
+  });
   await check("Explainer blocks: each folds to one line, one you add opens, and what's folded is still saved", async () => {
     if (typeof xbScenePanel !== "function") return true;
     const host = document.createElement("div"); document.body.append(host);

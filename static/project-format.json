@@ -155,6 +155,14 @@
           "type": "string",
           "description": "Defaults → camera move."
         },
+        "video_style": {
+          "type": "string",
+          "description": "A video style's id, kept from before the style moved to the template editor (2026-12-27) and still followed by a project's scenes (the video styles add-on: Silent Film is silent-film), or \"\" for none. Optional."
+        },
+        "video_style_settings": {
+          "type": "object",
+          "description": "The video style's own settings, {key: value} (numbers, true/false or short text; see /state addons[].video_style.settings). Optional."
+        },
         "emotions": {
           "type": "object",
           "description": "Its own emotion table for expressive voices."

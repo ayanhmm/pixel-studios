@@ -170,6 +170,10 @@ public final class AddOnData {
             for (Object s : Util.list(a.manifest().get(Keys.STYLES))) styles.add("/addons/" + a.id() + "/" + s);
             Map<String, Object> o = Util.obj(Keys.ID, a.id(), Keys.NAME, a.name(), Keys.FOLDER, AddOnFolders.dir().relativize(a.folder()).toString().replace('\\', '/'), Keys.WHAT, Util.str(a.manifest(), Keys.WHAT), Keys.SCRIPTS, scripts, Keys.STYLES, styles);
             if (a.manifest().get(Keys.BLOCK_SETTINGS) instanceof Map<?, ?> bs && !bs.isEmpty()) o.put(Keys.BLOCK_SETTINGS, bs);   // (what it adds to blocks: agents read it here)
+            if (a.manifest().get(Keys.VIDEO_STYLE) instanceof Map<?, ?> vs && !vs.isEmpty()) {   // (2026-12-27) a video style's settings, card and order (the video styles add-on reads them)
+                o.put(Keys.VIDEO_STYLE, vs);
+                if (a.manifest().get(Keys.ORDER) instanceof Number n) o.put(Keys.ORDER, n);
+            }
             if (a.problem() != null) o.put(Keys.PROBLEM, a.problem());
             out.add(o);
         }

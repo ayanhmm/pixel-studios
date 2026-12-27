@@ -19,6 +19,7 @@ const ADDON_INFO = {
   "explainer-blocks": { name: "Explainer blocks", folder: "explainer blocks", what: "quizzes, timelines, charts, comic panels, maps and Manim maths clips drawn into a scene and timed to its moments (its words, its start), set per scene in its template editor → Staging → 📊 Explainer blocks, and listed in Catalog → Templates → Explainer blocks" },
   "locally-hosted-models": { name: "Locally hosted models", folder: "locally hosted models", what: "add tools and models that run on this Mac (voices, word timing, a scene renderer, picture makers, scorers, background removers) to Connections, start, stop and test them, and use the hosts that come with the app" },
   "motion-effects": { name: "Motion effects", folder: "motion effects", what: "letters that come in one by one, lines drawn on like a pen, shapes that melt into other shapes, and curves that text and cast members travel along, picked in a block's Settings tab" },
+  "video-styles": { name: "Video styles", folder: "video styles", what: "whole looks for scenes, like Silent Film, Pixel Art or Whiteboard Explainer, picked in the template editor's Video style tab, for a template or one scene" },
   "film-editor": { name: "Film editor", folder: "film editor", what: "edit a finished video on a timeline (post production): trim, split, move, fade and speed up its scenes, voices, sound effects and music, then export it as the Final video" },
   "watermarks": { name: "Watermarks", folder: "watermarks", what: "make watermarks (a picture or a line of text, in your font and colour) and put them on videos, with the crop box (the watermark maker; 2026-12-19: also a tab of the film editor)" },
   "studio-packs": { name: "Studio packs", folder: "studio packs", what: "packs of guides, creation styles and agent instructions made by the studio's authors, imported into your own cards with one click (Workshop → Studio packs), and a Create pack tool to turn your own cards into a pack" },
@@ -50,7 +51,7 @@ function addOnConnGroup([g, gl, gic, subs]) {
   addOnReparse();
 }
 // (2026-12-12) a tab an add-on adds to Catalog → Templates, after Template blocks (the motion effects'):
-// key (its address: /catalog/<key>) → {icon, label, count(), render()}
+// key (its address: /catalog/<key>) → {icon, label, count(), render(), line (its line icon in the rail, else "effects")}
 const TPL_ADDON_TABS = {};
 function addOnTplTab(key, tab) { TPL_ADDON_TABS[key] = tab; addOnReparse(); }
 function addOnReparse() { const v = parseHash(); if (v.page !== view.page || v.reelId !== view.reelId) view = v; }

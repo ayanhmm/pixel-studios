@@ -1,0 +1,3 @@
+/* Video styles (2026-12-27). The Catalog tab uses Template blocks' own cards and play area (.tp-card, .tp-play:
+   static/styles/catalog), and the template editor's Video style tab the studio's own fields, so only the template editor's style menu needs a rule. */
+.tpe-style-pane .vst-pick { min-width: 0; width: 100%; }

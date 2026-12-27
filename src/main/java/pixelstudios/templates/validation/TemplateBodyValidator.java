@@ -56,6 +56,9 @@ public final class TemplateBodyValidator {
             String badEl = TemplateElements.elementsError(body.get(Keys.ELEMENTS));
             if (badEl != null) return badEl;
         }
+        // (2026-12-27) the video style the template's scenes have (the template editor's Video style tab), and its settings
+        if (body.get(Keys.VIDEO_STYLE) != null) { String bad = pixelstudios.scenes.Scenes.styleError(body.get(Keys.VIDEO_STYLE)); if (bad != null) return bad; }
+        if (body.get(Keys.VIDEO_STYLE_SETTINGS) != null) { String bad = pixelstudios.scenes.Scenes.styleSettingsError(body.get(Keys.VIDEO_STYLE_SETTINGS)); if (bad != null) return bad; }
         if (body.containsKey(TemplateKeys.BG_MOTION) && Videos.motions(body.get(TemplateKeys.BG_MOTION)) == null)
             return "bg_motion is a list of at most 6 of " + String.join(", ", Videos.MOTIONS);
         if (body.containsKey(TemplateKeys.NEEDS_OWN)) {

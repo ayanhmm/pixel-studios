@@ -43,9 +43,11 @@ public final class Records {
      *  compiled video measured after each Compile, FinishedChecks); (2026-12-18) equaliser: "off" or an equaliser's id (the whole
      *  sound through the voice studio add-on's equaliser; without the add-on the setting stays and isn't applied); (2026-12-18)
      *  auto_ducking: "off" or "on" (the music drops under the voice by itself in the sound mix, through the voice studio
-     *  add-on's equaliser hook; without the add-on the setting stays and isn't applied). */
-    public static final List<String> VIDEO_KEYS = List.of("language", "voice", "subtitles", "template", "music_mood", "maker", "camera", "voice_style", "voice_model", "voice_volume", "loudness", "video_checks", "equaliser", "auto_ducking");
-    static final Map<String, Object> DEFAULTS = Util.obj(Keys.LANGUAGE, "", Keys.VOICE, "", Keys.SUBTITLES, null, Keys.TEMPLATE, "", Keys.MUSIC_MOOD, "", Keys.MAKER, "site", Keys.CAMERA, "", Keys.VOICE_STYLE, "plain", Keys.VOICE_MODEL, "", Keys.VOICE_VOLUME, 100.0, Keys.LOUDNESS, "off", Keys.VIDEO_CHECKS, "off", Keys.EQUALISER, "off", Keys.AUTO_DUCKING, "off");
+     *  add-on's equaliser hook; without the add-on the setting stays and isn't applied); (2026-12-27) video_style: "" (none) or a
+     *  video style's id, and video_style_settings: {setting: value} for it (the video styles add-on draws it; without the add-on both stay,
+     *  and scenes are drawn without a style). */
+    public static final List<String> VIDEO_KEYS = List.of("language", "voice", "subtitles", "template", "music_mood", "maker", "camera", "voice_style", "voice_model", "voice_volume", "loudness", "video_checks", "equaliser", "auto_ducking", "video_style", "video_style_settings");
+    static final Map<String, Object> DEFAULTS = Util.obj(Keys.LANGUAGE, "", Keys.VOICE, "", Keys.SUBTITLES, null, Keys.TEMPLATE, "", Keys.MUSIC_MOOD, "", Keys.MAKER, "site", Keys.CAMERA, "", Keys.VOICE_STYLE, "plain", Keys.VOICE_MODEL, "", Keys.VOICE_VOLUME, 100.0, Keys.LOUDNESS, "off", Keys.VIDEO_CHECKS, "off", Keys.EQUALISER, "off", Keys.AUTO_DUCKING, "off", Keys.VIDEO_STYLE, "", Keys.VIDEO_STYLE_SETTINGS, null);
     /** What applies to a video: its own settings, else its project's, else the studio's defaults. */
     public static Map<String, Object> effective(Map<String, Object> project, Map<String, Object> reel) {
         Map<String, Object> out = new LinkedHashMap<>();

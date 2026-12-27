@@ -155,3 +155,21 @@ On a video's page, **Final video → Sound** mixes them in when it's built:
 - **Words cut off**, **Words too small** and **Caption over a face:** the big text or the captions go past the edge of the frame, are smaller than about 2.5 % of its height, or cover a character's face. These come from the scene as drawn, so they show before Compile too.
 
 Each warning says what to change. The list is only in the Warnings box: nothing is changed for you, and the video is compiled as before. **Check the compiled video** at the bottom of the Warnings box runs the checks now, whatever the setting (for a video compiled before you turned them on). After a new Compile the old findings go; a video changed since it was compiled says its findings may be out of date.
+
+## Video styles (2026-12-27, the Video styles add-on)
+
+A video style is a whole look laid over any template: colours, grain, paper edges, shadows, and movement in steps of 10
+or 15 pictures a second, as in hand-made films. Captions and talking mouths stay smooth. It starts at **None**.
+
+**How to: give a template or a scene a style**
+1. Open the template editor: a template's own page (Catalog → Templates, then the template) for all the scenes that
+   use it, or a scene's template editor (the box under the scene) for that scene only.
+2. In its **Blocks** side menu, press **Video style**, the last entry.
+3. Pick a style (Silent Film, Paper Cutout Puppet, Pixel Art, Whiteboard Explainer…). Its few controls show under it (hover each for what it does), and
+   the preview beside them moves as you change them. **Back to the style's own settings** clears your changes.
+4. Press **Save**. In a scene, the first entry (**Same as the template**) follows the template; **None** turns the
+   style off for that scene.
+
+(Owner, 2026-12-27: the style is picked in the template editor, not in Setup → Visuals.) A scene follows its own style,
+then its template's, then a style its video or project kept from before. **Variation** gives the same
+grain and wobble every time for the same number, so the preview and the made video match.

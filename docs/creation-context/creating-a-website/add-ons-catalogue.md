@@ -19,6 +19,7 @@ All are in `user-additional-features/`. "Alone" means `start.sh` runs it without
 | Semantic search | Search by meaning | 2026-12-13 | no |
 | Explainer blocks | Quizzes, charts, maps, timelines, comics | 2026-12-13 | no |
 | Motion effects | Letters, lines, shapes and paths that move | 2026-12-15 | no |
+| Video styles | Whole looks for scenes (Silent Film, Paper Cutout Puppet, Limited Animation, Pixel Art, Minimal Counter Story, Stick Figure Story, Sketch Note, Whiteboard Explainer, Colored Shadow Puppetry, Stop Motion Play, Woodcut Print, Dark Pixel Grunge) | 2026-12-27 | no |
 | Studio packs | Ready things to take, and share | 2026-12-24 | no |
 
 ## Voice studio
@@ -92,6 +93,11 @@ All are in `user-additional-features/`. "Alone" means `start.sh` runs it without
 - **Why:** scenes felt still. He liked what web animation libraries do and wanted them as an add-on more effects can join later.
 - **Useful for:** titles that arrive letter by letter, underlines and circles drawn like a pen, shapes that melt, curved paths.
 - **Worth copying:** built ourselves from the ideas, not the code; every effect starts at None; the same result every time it is rendered.
+
+## Video styles
+- **Why:** he wanted scenes that look made in one style from start to finish, "old" film, paper puppets and more, picked once for a project or video and changed per scene (2026-12-27).
+- **Useful for:** a channel with its own look; a story told like a silent film or a puppet show.
+- **Worth copying:** starts at None; a style is only settings plus a look drawn from time and a fixed seed, so preview and export match; a project's new style reaches only new videos; captions and mouths stay smooth while the rest moves in steps.
 
 ## Studio packs
 - **Why:** "currently we have so many resources like guides, prompts, images, audios … I think we should make them available for public use as well, since they have been created by us only" (2026-12-24). He chose the name.

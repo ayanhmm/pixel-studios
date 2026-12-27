@@ -1,0 +1,27 @@
+{
+  "id": "woodcut-print",
+  "name": "Woodcut Print",
+  "what": "A scene as a print cut in wood: only a few ink shades from the ink colour to the paper, carved lines across the darks, the characters in a second ink if wanted, and the paper's grain showing through. Captions stay clear above it. Part of the video styles add-on.",
+  "order": 110,
+  "scripts": ["page/woodcut-print.js"],
+  "video_style": {
+    "works": "any",
+    "sample": "The old tale",
+    "settings": [
+      { "key": "ink", "label": "Ink colour", "type": "colour", "default": "#1d1a17", "help": "The colour of the darkest ink." },
+      { "key": "paper", "label": "Paper colour", "type": "colour", "default": "#efe6d2", "help": "The colour of the paper, which shows where there is no ink." },
+      { "key": "shades", "label": "Ink shades", "type": "number", "default": 2, "min": 2, "max": 4, "step": 1, "help": "How many shades the print keeps, paper included. 2 is ink and paper only." },
+      { "key": "contrast", "label": "Contrast", "type": "number", "default": 40, "min": 0, "max": 100, "step": 5, "unit": "%", "help": "How hard the line is between ink and paper." },
+      { "key": "lines", "label": "Carved lines", "type": "number", "default": 50, "min": 0, "max": 100, "step": 5, "unit": "%", "help": "Thin lines cut across the dark parts, as on a wood block. 0 for none; more makes them closer and clearer." },
+      { "key": "second_ink", "label": "Second ink for characters", "type": "toggle", "default": false, "help": "Print the characters in a second colour, like a two-block print." },
+      { "key": "second_colour", "label": "Second ink colour", "type": "colour", "default": "#9c2f22", "help": "The characters' ink colour when the second ink is on." },
+      { "key": "movement", "label": "Movement", "type": "select", "default": "10 a second", "options": ["Smooth", "15 a second", "10 a second"], "help": "How often the pictures move on: 10 or 15 times a second, like a hand-made film, or Smooth as usual. Captions and mouths stay smooth." },
+      { "key": "variation", "label": "Variation", "type": "number", "default": 1, "min": 1, "max": 99, "step": 1, "help": "Another number turns the carved lines to another angle and gives other paper grain. The same number always looks the same." }
+    ],
+    "creation_style": {
+      "header": "Visual style",
+      "title": "Woodcut Print",
+      "text": "Scenes look like prints cut in wood: strong shapes, clear outlines and big areas of dark and light rather than fine detail, with one or two ink colours. Suits folk tales, history and old legends told by a steady voice. Pick Woodcut Print in the template editor's Video style tab, for a template or a scene."
+    }
+  }
+}

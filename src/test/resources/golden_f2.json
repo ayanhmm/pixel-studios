@@ -1238,7 +1238,9 @@
 "loudness": "off",
 "video_checks": "off",
 "equaliser": "off",
-"auto_ducking": "off"
+"auto_ducking": "off",
+"video_style": "",
+"video_style_settings": null
 },
 "final_versions": [],
 "versions_missing": [],
@@ -1547,7 +1549,7 @@
 {
 "id": "setup.colour",
 "where": "setup → colour",
-"problem": "Not a setting of a video (language, voice, subtitles, template, music_mood, maker, camera, voice_style, voice_model, voice_volume, loudness, video_checks, equaliser, auto_ducking, sound): left out.",
+"problem": "Not a setting of a video (language, voice, subtitles, template, music_mood, maker, camera, voice_style, voice_model, voice_volume, loudness, video_checks, equaliser, auto_ducking, video_style, video_style_settings, sound): left out.",
 "choices": [],
 "chosen": "ok"
 },
@@ -2113,7 +2115,7 @@
 {
 "id": "setup.colour",
 "where": "setup → colour",
-"problem": "Not a setting of a video (language, voice, subtitles, template, music_mood, maker, camera, voice_style, voice_model, voice_volume, loudness, video_checks, equaliser, auto_ducking, sound): left out.",
+"problem": "Not a setting of a video (language, voice, subtitles, template, music_mood, maker, camera, voice_style, voice_model, voice_volume, loudness, video_checks, equaliser, auto_ducking, video_style, video_style_settings, sound): left out.",
 "choices": [],
 "chosen": "ok"
 },
@@ -2696,7 +2698,7 @@
 {
 "id": "setup.colour",
 "where": "setup → colour",
-"problem": "Not a setting of a video (language, voice, subtitles, template, music_mood, maker, camera, voice_style, voice_model, voice_volume, loudness, video_checks, equaliser, auto_ducking, sound): left out.",
+"problem": "Not a setting of a video (language, voice, subtitles, template, music_mood, maker, camera, voice_style, voice_model, voice_volume, loudness, video_checks, equaliser, auto_ducking, video_style, video_style_settings, sound): left out.",
 "choices": [],
 "chosen": "ok"
 },
@@ -3403,7 +3405,7 @@
 {
 "id": "setup.colour",
 "where": "setup → colour",
-"problem": "Not a setting of a video (language, voice, subtitles, template, music_mood, maker, camera, voice_style, voice_model, voice_volume, loudness, video_checks, equaliser, auto_ducking, sound): left out.",
+"problem": "Not a setting of a video (language, voice, subtitles, template, music_mood, maker, camera, voice_style, voice_model, voice_volume, loudness, video_checks, equaliser, auto_ducking, video_style, video_style_settings, sound): left out.",
 "choices": [],
 "chosen": "ok"
 },
@@ -4447,7 +4449,9 @@
 "loudness": "off",
 "video_checks": "off",
 "equaliser": "off",
-"auto_ducking": "off"
+"auto_ducking": "off",
+"video_style": "",
+"video_style_settings": null
 },
 "final_versions": [],
 "versions_missing": [],
@@ -4968,7 +4972,9 @@
 "loudness": "off",
 "video_checks": "off",
 "equaliser": "off",
-"auto_ducking": "off"
+"auto_ducking": "off",
+"video_style": "",
+"video_style_settings": null
 },
 "final_versions": [],
 "versions_missing": [],
@@ -5660,7 +5666,9 @@
 "loudness": "off",
 "video_checks": "off",
 "equaliser": "off",
-"auto_ducking": "off"
+"auto_ducking": "off",
+"video_style": "",
+"video_style_settings": null
 },
 "final_versions": [],
 "versions_missing": [],
@@ -6081,7 +6089,9 @@
 "loudness": "off",
 "video_checks": "off",
 "equaliser": "off",
-"auto_ducking": "off"
+"auto_ducking": "off",
+"video_style": "",
+"video_style_settings": null
 },
 "final_versions": [],
 "versions_missing": [],
@@ -6141,7 +6151,7 @@
 {
 "id": "setup.colour",
 "where": "setup → colour",
-"problem": "Not a setting of a video (language, voice, subtitles, template, music_mood, maker, camera, voice_style, voice_model, voice_volume, loudness, video_checks, equaliser, auto_ducking, sound): left out.",
+"problem": "Not a setting of a video (language, voice, subtitles, template, music_mood, maker, camera, voice_style, voice_model, voice_volume, loudness, video_checks, equaliser, auto_ducking, video_style, video_style_settings, sound): left out.",
 "choices": [],
 "chosen": "ok"
 },
@@ -7045,7 +7055,9 @@
 "loudness": "off",
 "video_checks": "off",
 "equaliser": "off",
-"auto_ducking": "off"
+"auto_ducking": "off",
+"video_style": "",
+"video_style_settings": null
 },
 "final_versions": [],
 "versions_missing": [],
@@ -8859,7 +8871,9 @@
 "loudness": "off",
 "video_checks": "off",
 "equaliser": "off",
-"auto_ducking": "off"
+"auto_ducking": "off",
+"video_style": "",
+"video_style_settings": null
 },
 "final_versions": [],
 "versions_missing": [],
@@ -8934,7 +8948,9 @@
 "loudness": "off",
 "video_checks": "off",
 "equaliser": "off",
-"auto_ducking": "off"
+"auto_ducking": "off",
+"video_style": "",
+"video_style_settings": null
 },
 "final_versions": [],
 "versions_missing": [],
@@ -8977,7 +8993,9 @@
 "loudness": "off",
 "video_checks": "off",
 "equaliser": "off",
-"auto_ducking": "off"
+"auto_ducking": "off",
+"video_style": "",
+"video_style_settings": null
 },
 "final_versions": [],
 "versions_missing": [],
