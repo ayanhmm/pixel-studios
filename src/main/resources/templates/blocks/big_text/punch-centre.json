@@ -35,5 +35,5 @@
       "unit": "% of height"
     }
   ],
-  "instruction": "Big text: the scene's on-screen text in font {font}, colour {colour}, outlined in {outline}, height {size}% of the frame height. It punches in from 240% size and transparent to 92% and then 100% over 0.6 s (a bounce), starting 0.2 s into the scene, and stays."
+  "instruction": "Title text: the scene's on-screen text in font {font}, colour {colour}, outlined in {outline}, height {size}% of the frame height. It punches in from 240% size and transparent to 92% and then 100% over 0.6 s (a bounce), starting 0.2 s into the scene, and stays."
 }

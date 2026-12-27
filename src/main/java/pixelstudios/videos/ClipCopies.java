@@ -43,6 +43,7 @@ public final class ClipCopies {
     public static Map<String, Object> duplicate(Map<String, Object> clip) {
         @SuppressWarnings("unchecked") Map<String, Object> copy = (Map<String, Object>) Json.parse(Json.write(clip));
         NOT_COPIED.forEach(copy::remove);
+        if (copy.get(Keys.NARRATION_KEPT) instanceof Map<?, ?> kept) kept.keySet().removeAll(List.of(Keys.VOICE, Keys.VOICE_REMAKE));   // (its words wait with it; its voice is the other scene's)
         Map<String, Object> out = Scenes.newClip(Util.str(copy, Keys.PROMPT));
         copy.forEach((k, v) -> { if (!out.containsKey(k) || k.equals("prompt")) out.put(k, v); });
         String n = Util.str(clip, Keys.NAME);

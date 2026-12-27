@@ -1,6 +1,7 @@
 package pixelstudios.bin.service;
 
 import java.util.function.BiConsumer;
+import pixelstudios.scenes.script.SceneScript;
 import pixelstudios.connections.api.SiteFiles;
 import pixelstudios.projects.api.ProjectFiles;
 import pixelstudios.ai.api.IdeaFiles;
@@ -68,11 +69,13 @@ final class Reread {
                 Map<String, Object> reel = Store.REELS.get(Util.str(meta, Keys.REEL));
                 Map<String, Object> c = reel == null ? null : StoreFiles.readJson(VideoFiles.get().clipFile(reel, id));
                 if (c == null) return;
+                SceneScript.Before was = SceneScript.before(reel);
                 List<Object> clips = Util.list(reel.get(Keys.CLIPS));
                 clips.removeIf(o -> Util.str(Util.map(o), Keys.ID).equals(id));
                 clips.add(Math.max(0, Math.min(clips.size(), (int) Util.num(meta, Keys.INDEX))), Util.clean(c));
                 reel.put(Keys.FINAL_STALE, Util.truthy(reel, Keys.FINAL));
                 StoreSaves.saveReel(reel);
+                SceneScript.follow(reel, was);
                 StoreChanges.touchReel(reel);
             }
             case "site" -> {   // (code review 2026-12-08 #7) your own site or open API, as startup reads it

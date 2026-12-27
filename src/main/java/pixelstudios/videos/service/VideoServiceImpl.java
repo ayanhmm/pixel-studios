@@ -6,6 +6,7 @@ import pixelstudios.addons.AddOnData;
 import pixelstudios.http.Response;
 import pixelstudios.scenes.SceneElementFields;
 import pixelstudios.scenes.Scenes;
+import pixelstudios.templates.CameraMoves;
 import pixelstudios.store.Bin;
 import pixelstudios.store.Records;
 import pixelstudios.store.Store;
@@ -47,6 +48,7 @@ public final class VideoServiceImpl implements VideoService {
                 Keys.SCRIPT, body.get(Keys.SCRIPT) == null ? "" : Util.str(body, Keys.SCRIPT), Keys.PUBLISH, publish);
         for (String k : List.of("source_url", "credit")) if (body.containsKey(k)) reel.put(k, Util.str(body, k).strip());   // clipping projects
         Scenes.applyVideo(reel, body);   // language, voice, subtitles, template, music mood, scene maker and camera
+        for (Map<String, Object> c : Util.maps(clips)) CameraMoves.start(c, Records.effective(project, reel));
         SceneElementFields.applyLists(reel, body, true);
         Scenes.linkStory(reel, body.get(Keys.IMAGES));   // its characters, places and things, matched to each scene
         AudioMix.assignPicks(project, reel);   // the next music and thumbnail picture from the project's pools

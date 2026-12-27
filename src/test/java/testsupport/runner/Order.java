@@ -15,7 +15,7 @@ public final class Order {
             "video_options", "site_usage", "usage_notes", "scenes", "templates", "openverse", "local_models", "template_spec", "svg_images", "import", "queue",
             "project_import", "morphs", "video_import", "transparency", "videos", "commons", "lottie", "instructions", "bin", "media_details",
             "generate", "import_gen", "rigged_pictures", "movements_catalog", "cast_and_aspects", "cast_settings", "named_voices", "styles_and_layers", "cast_layers",
-            "import_cast_and_style", "scene_sfx", "cleanup", "failed_builds", "route_limits", "golden_f2", "import_fixes", "fit_fields", "move_sfx_elements",
+            "import_cast_and_style", "scene_sfx", "cleanup", "failed_builds", "route_limits", "golden_f2", "import_fixes", "fit_fields", "script_follows", "caption_words", "move_sfx_elements",
             "card_lengths", "elements_components", "keys_actions", "compile_stall", "overlaps_crop", "compile_stuck", "faces", "moving_faces", "desk_edit", "carry",
             "camera_when", "library_tags", "scene_elements", "element_carry", "own_only", "off_screen", "cast_hide", "guides", "refused_saves",
             "examples_kept", "web_safety", "damaged_scene", "import_rules", "deep_json", "page_checks", "video_voice_and_layout",

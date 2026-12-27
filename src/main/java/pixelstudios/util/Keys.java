@@ -60,7 +60,7 @@ public final class Keys {
     public static final String MESSAGE = "message", META = "meta", MIME = "mime", MIN = "min", MISMATCH = "mismatch", MISSING = "missing";
     public static final String MODE = "mode", MODEL = "model", MODELS = "models", MORE = "more", MORPHS = "morphs", MOTION = "motion", MOUTH = "mouth", MOUTH_LEN = "mouth_len";
     public static final String MOVE = "move", MOVEMENT = "movement", MOVEMENTS = "movements", MOVES = "moves", MS = "ms";
-    public static final String MUSIC_MOOD = "music_mood", MUTE = "mute", NAME = "name", NAMES = "names", NARRATION = "narration";
+    public static final String MUSIC_MOOD = "music_mood", MUTE = "mute", NAME = "name", NAMES = "names", NARRATION = "narration", NARRATION_KEPT = "narration_kept", CAPTION_TEXT = "caption_text";
     public static final String NEEDS = "needs", NEUTRAL = "neutral", NEW_VIDEOS = "new_videos", NOTE = "note", NOTES = "notes", NOW = "now";
     public static final String OFFSET = "offset", OK = "ok", ON = "on", ONCE = "once", ON_SCREEN_TEXT = "on_screen_text", OPACITY = "opacity";
     public static final String OPEN = "open", OPTIONS = "options", ORDER = "order", ORIGINAL = "original", OUTPUT = "output";

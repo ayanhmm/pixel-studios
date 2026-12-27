@@ -27,5 +27,5 @@
       "unit": "s"
     }
   ],
-  "instruction": "Camera: the whole scene (background, characters and big text, not the captions) slowly scales from 100% to {amount}% larger over {duration} seconds, ease-in-out, centred."
+  "instruction": "Camera: the whole scene (background, characters and title text, not the captions) slowly scales from 100% to {amount}% larger over {duration} seconds, ease-in-out, centred."
 }

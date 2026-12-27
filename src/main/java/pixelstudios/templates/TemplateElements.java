@@ -67,7 +67,7 @@ public final class TemplateElements {
                 }
             }
             String id = TemplateNeeds.resolveBlock(Templates.ELEMENT, x.get(Keys.ELEMENT));
-            if (id == null) return "element " + i + ": no BG elements block “" + x.get(Keys.ELEMENT) + "” (Catalog → Template blocks → BG elements)";
+            if (id == null) return "element " + i + ": no ambient motion “" + x.get(Keys.ELEMENT) + "” (Catalog → Ambient motion)";
             if (Util.truthy(x, Keys.IMAGE) && !Store.IMAGES.containsKey(Util.str(x, Keys.IMAGE))) return "element " + i + ": no picture '" + Util.str(x, Keys.IMAGE) + "' in Catalog → Images";
             if (x.get(Keys.SETTINGS) != null && !(x.get(Keys.SETTINGS) instanceof Map)) return "element " + i + ": settings is {key: value}";
             String bad = TemplateSettingsChecks.valuesError(Templates.block(id), Util.map(x.get(Keys.SETTINGS)));

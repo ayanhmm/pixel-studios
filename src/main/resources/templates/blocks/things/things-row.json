@@ -4,7 +4,7 @@
   "order": 520,
   "name": "A row by the text",
   "motion": "row",
-  "note": "Up to three pictures side by side, just under the big text (above it when the text is at the bottom).",
+  "note": "Up to three pictures side by side, just under the title text (above it when the text is at the bottom).",
   "settings": [
     {
       "key": "size",
@@ -103,5 +103,5 @@
       ]
     }
   ],
-  "instruction": "Things: up to {count} of the scene's things side by side in a row, each {size}% of the frame width, just under the big text (above it when the text is at the bottom). They come in with a {enter} at {delay} s, left to right. Once in, each keeps moving: {move}, by {amount} of 10 (auto: each thing a different gentle movement: sway, float, breathe; still: none). A thing drawn with named parts (ps-tail, ps-wing-l, ps-eyes…) also moves those parts. Behind each: {backing} (none; glow = a soft {backing_colour} light; card = a rounded {backing_colour} card), so dark pictures show on dark backgrounds. An animated thing plays: {plays} (loop; once = plays once and stops on its last frame; still = holds its fullest frame)."
+  "instruction": "Things: up to {count} of the scene's things side by side in a row, each {size}% of the frame width, just under the title text (above it when the text is at the bottom). They come in with a {enter} at {delay} s, left to right. Once in, each keeps moving: {move}, by {amount} of 10 (auto: each thing a different gentle movement: sway, float, breathe; still: none). A thing drawn with named parts (ps-tail, ps-wing-l, ps-eyes…) also moves those parts. Behind each: {backing} (none; glow = a soft {backing_colour} light; card = a rounded {backing_colour} card), so dark pictures show on dark backgrounds. An animated thing plays: {plays} (loop; once = plays once and stops on its last frame; still = holds its fullest frame)."
 }

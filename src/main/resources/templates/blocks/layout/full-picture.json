@@ -8,7 +8,7 @@
   "settings": [
     {
       "key": "text_at",
-      "label": "Big text at",
+      "label": "Title text at",
       "type": "select",
       "default": "top",
       "options": [
@@ -18,7 +18,7 @@
       ]
     }
   ],
-  "instruction": "Frame: the place picture fills the whole frame edge to edge. No characters are drawn. The big text sits in the {text_at} third of the frame, centred, with 6% side margins; captions sit in their own zone (see Captions) and must not overlap the big text.",
+  "instruction": "Frame: the place picture fills the whole frame edge to edge. No characters are drawn. The title text sits in the {text_at} third of the frame, centred, with 6% side margins; captions sit in their own zone (see Captions) and must not overlap the title text.",
   "needs": {
     "characters": 0
   }

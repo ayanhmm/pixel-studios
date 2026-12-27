@@ -7,7 +7,9 @@ import pixelstudios.store.Records;
 import pixelstudios.http.Response;
 import pixelstudios.catalog.Story;
 import pixelstudios.voices.ProjectVoices;
+import pixelstudios.scenes.CaptionWords;
 import pixelstudios.scenes.Scenes;
+import pixelstudios.scenes.script.SceneScript;
 import pixelstudios.store.Bin;
 import pixelstudios.store.StoreSaves;
 import pixelstudios.templates.TemplateLayerChecks;
@@ -40,9 +42,13 @@ public final class SceneServiceImpl implements SceneService {
         if (body.containsKey(Keys.NAME)) body.put(Keys.NAME, Util.str(body, Keys.NAME).strip());
         refused = ClipEditValidator.error(reel, clip, body);
         if (refused != null) return Response.err(400, refused);
+        SceneScript.Before was = SceneScript.before(reel);
         String saidBefore = VoiceRetime.said(clip);
         Map<String, String> followersBefore = ProjectVoices.followers(reel, clip);   // (code review 2026-12-08 #21) the scenes after it speaking with "the same voice"
+        boolean ownCaptions = CaptionWords.own(clip);
+        Map<String, Object> saidWas = CaptionWords.said(clip);
         Scenes.applyScene(clip, body);   // narration, on-screen text, camera, length, maker
+        CaptionWords.setAside(clip, body, ownCaptions, saidWas);   // (2026-12-27) captions of its own: its narration and voice wait
         for (String k : List.of("prompt", "crop", "description", "brand", "edit", "name", "image_refs")) if (body.containsKey(k)) clip.put(k, body.get(k));
         if (body.containsKey(Keys.VOICE_PICK)) { if (Util.str(body, Keys.VOICE_PICK).isEmpty()) clip.remove(Keys.VOICE_PICK); else clip.put(Keys.VOICE_PICK, Util.str(body, Keys.VOICE_PICK)); }
         if (body.containsKey(Keys.VOICE_MORE)) { List<Object> vm = body.get(Keys.VOICE_MORE) == null ? List.of() : Util.list(body.get(Keys.VOICE_MORE)); if (vm.isEmpty()) { clip.remove(Keys.VOICE_MORE); clip.remove(Keys.VOICE_TIMES); } else { clip.put(Keys.VOICE_MORE, VoiceMore.withoutMouths(vm)); VoiceMore.pruneTimes(clip); } }
@@ -53,6 +59,7 @@ public final class SceneServiceImpl implements SceneService {
         // (2026-12-02) a recorded or uploaded voice is never remade by a model because the words changed: its
         // Voice tab says to time its words again (or to record it again)
         else if (clip.get(Keys.VOICE) instanceof Map<?, ?> vm && !List.of("upload", "recording").contains(String.valueOf(vm.get(Keys.SOURCE))) && !saidBefore.equals(VoiceRetime.said(clip))) clip.put(Keys.VOICE_REMAKE, true);
+        CaptionWords.bringBack(clip);
         ProjectVoices.remakeFollowers(reel, clip, followersBefore);
         if (body.containsKey(Keys.IMAGES)) {   // empty or null = the story's pictures again
             Map<String, Object> pics = TemplateLayerChecks.cleanPictures(body.get(Keys.IMAGES));
@@ -76,10 +83,12 @@ public final class SceneServiceImpl implements SceneService {
             StoreSaves.saveReel(reel);
         }
         StoreSaves.saveClip(reel, clip);
+        SceneScript.follow(reel, was);   // (2026-12-27) the Script tab says what the scenes say
         return Response.ok(Model.clipOut(reel, clip));
     }
 
     @Override public Response delete(Map<String, Object> reel, Map<String, Object> clip) {
+        SceneScript.Before was = SceneScript.before(reel);
         int at = Util.list(reel.get(Keys.CLIPS)).indexOf(clip);
         Util.list(reel.get(Keys.CLIPS)).remove(clip);
         String label = Util.str(clip, Keys.ON_SCREEN_TEXT).isBlank() ? "Scene " + (at + 1) : Util.str(clip, Keys.ON_SCREEN_TEXT);   // into Recently deleted
@@ -87,16 +96,19 @@ public final class SceneServiceImpl implements SceneService {
                 Util.obj(Keys.ID, Util.str(clip, Keys.ID), Keys.REEL, Util.str(reel, Keys.ID), Keys.INDEX, at));
         reel.put(Keys.FINAL_STALE, Util.truthy(reel, Keys.FINAL));
         StoreSaves.saveReel(reel);
+        SceneScript.follow(reel, was);
         return Response.ok(Util.obj(Keys.OK, true));
     }
 
     /** (2026-12-08, owner: "the entire scene is not getting duplicated") everything that says what it shows, right after it. */
     @Override public Response duplicate(Map<String, Object> reel, Map<String, Object> clip) {
         if (Util.list(reel.get(Keys.CLIPS)).size() >= Scenes.MAX_SCENES) return Response.err(400, "A video has at most " + Scenes.MAX_SCENES + " scenes.");
+        SceneScript.Before was = SceneScript.before(reel);
         Map<String, Object> copy = ClipCopies.duplicate(clip);
         Util.list(reel.get(Keys.CLIPS)).add(Util.list(reel.get(Keys.CLIPS)).indexOf(clip) + 1, copy);
         StoreSaves.saveClip(reel, copy);
         StoreSaves.saveReel(reel);
+        SceneScript.follow(reel, was);
         return Response.ok(Model.clipOut(reel, copy));
     }
 }

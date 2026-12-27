@@ -6,6 +6,7 @@ import pixelstudios.store.Records;
 import pixelstudios.catalog.Story;
 import pixelstudios.store.StoreFiles;
 import pixelstudios.templates.TemplateNeeds;
+import pixelstudios.templates.CameraMoves;
 import pixelstudios.templates.TemplateScene;
 import pixelstudios.templates.Templates;
 import pixelstudios.voices.Voice;
@@ -22,7 +23,7 @@ import java.util.Map;
  *
  * <p><b>Each scene</b> (a clip) may have: {@code narration} (the words spoken in it: Hindi, English or Hinglish),
  * its {@code prompt} (what's shown, the "visual"), {@code story_refs} (its characters, places and things),
- * {@code on_screen_text}, {@code camera} (e.g. "slow push-in"), {@code length} (a hint in seconds; else the narration's
+ * {@code on_screen_text}, {@code caption_text} (captions of its own instead of the narration; CaptionWords), {@code camera} (e.g. "slow push-in"), {@code length} (a hint in seconds; else the narration's
  * length) and {@code maker}: {@code render} (a template), {@code custom} (Claude writes the scene's code), {@code site}
  * (the project's video site, as now) or {@code site:<id>} (another site from Connections).
  *
@@ -36,7 +37,7 @@ public final class Scenes {
     private Scenes() {}
 
     /** What a scene has besides its idea (prompt). */
-    public static final List<String> SCENE_KEYS = List.of("narration", "on_screen_text", "camera", "length", "maker", "emotion", "intensity", "speed", "pause_after", "lines", "video_style", "video_style_settings");   // emotion…lines: an expressive voice (see Voice); video_style…: the scene's own video style (2026-12-27)
+    public static final List<String> SCENE_KEYS = List.of("narration", "on_screen_text", "caption_text", "camera", "length", "maker", "emotion", "intensity", "speed", "pause_after", "lines", "video_style", "video_style_settings");   // emotion…lines: an expressive voice (see Voice); video_style…: the scene's own video style (2026-12-27)
     public static final List<String> LANGUAGES = List.of("en", "hi", "hinglish");
     static final List<String> MAKERS = List.of("site", "render", "custom");
 
@@ -114,7 +115,7 @@ public final class Scenes {
 
     /* Checks a scene's fields; the problem, or null. */
     /** A scene's name, prompt (its idea, also sent as visual) and description: at most this many characters. */
-    public static final int MAX_NAME = 60, MAX_PROMPT = 2000, MAX_DESCRIPTION = 500;
+    public static final int MAX_NAME = 60, MAX_PROMPT = 2000, MAX_DESCRIPTION = 500, MAX_CAPTIONS = 1000;
 
     public static String sceneError(Map<String, Object> body) {
         String bad = text(body, "prompt", MAX_PROMPT);
@@ -122,6 +123,7 @@ public final class Scenes {
         if (bad == null) bad = text(body, "description", MAX_DESCRIPTION);
         if (bad == null) bad = text(body, "narration", 3000);
         if (bad == null) bad = text(body, "on_screen_text", 300);
+        if (bad == null) bad = text(body, "caption_text", MAX_CAPTIONS);
         if (bad == null) bad = text(body, "camera", 80);
         if (bad == null && body.get(Keys.LENGTH) != null) {
             if (!(body.get(Keys.LENGTH) instanceof Number) || Util.num(body, Keys.LENGTH) < 0.5 || Util.num(body, Keys.LENGTH) > 600) bad = "length must be 0.5 to 600 seconds";
@@ -163,7 +165,7 @@ public final class Scenes {
     public static void addEffective(Map<String, Object> out, Map<String, Object> reel, Map<String, Object> clip) {
         Map<String, Object> v = Records.effective(Records.project(reel), reel);
         out.put(Keys.MAKER_EFFECTIVE, clip.get(Keys.MAKER) != null ? clip.get(Keys.MAKER) : v.get(Keys.MAKER));
-        out.put(Keys.CAMERA_EFFECTIVE, clip.get(Keys.CAMERA) != null ? clip.get(Keys.CAMERA) : v.get(Keys.CAMERA));
+        out.put(Keys.CAMERA_EFFECTIVE, clip.get(Keys.CAMERA) != null ? clip.get(Keys.CAMERA) : CameraMoves.isMove(v.get(Keys.CAMERA)) ? "" : v.get(Keys.CAMERA));   // (2026-12-27) the extra words: a default that is a move was given to the scene when it was made
         TemplateScene.addEffective(out, reel, clip, v);   // its template, the sound, and what the template still needs
     }
 

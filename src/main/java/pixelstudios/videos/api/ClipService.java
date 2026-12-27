@@ -16,6 +16,9 @@ public interface ClipService {
     /** {clip_ids}: the scenes in a new order. */
     Response order(Map<String, Object> reel, Map<String, Object> body);
 
+    /** The script written from the scenes as they are now. */
+    Response scriptFromScenes(Map<String, Object> reel);
+
     /** Puts the video in the build queue. */
     Response build(Map<String, Object> reel, Map<String, Object> body);
 

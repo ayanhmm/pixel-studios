@@ -39,5 +39,5 @@
       "unit": "s"
     }
   ],
-  "instruction": "Big text: the scene's on-screen text in font {font}, colour {colour}, height {size}% of the frame height, with a soft dark shadow. It fades in while rising 10% of its own height, over 0.8 s, starting {delay} s into the scene, and stays."
+  "instruction": "Title text: the scene's on-screen text in font {font}, colour {colour}, height {size}% of the frame height, with a soft dark shadow. It fades in while rising 10% of its own height, over 0.8 s, starting {delay} s into the scene, and stays."
 }

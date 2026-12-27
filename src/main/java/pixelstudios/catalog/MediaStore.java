@@ -90,7 +90,7 @@ public final class MediaStore {
             if (names(top, id)) { out.add("video “" + Util.str(r, Keys.TITLE) + "”"); continue; }
             for (Map<String, Object> c : Util.maps(r.get(Keys.CLIPS))) {
                 Map<String, Object> cc = c;
-                if (noSceneVoice) { cc = new java.util.LinkedHashMap<>(c); cc.remove(Keys.VOICE); }
+                if (noSceneVoice) { cc = new java.util.LinkedHashMap<>(c); cc.remove(Keys.VOICE); cc.remove(Keys.NARRATION_KEPT); }
                 if (names(cc, id)) { out.add("a scene of “" + Util.str(r, Keys.TITLE) + "”"); break; }
             }
         }

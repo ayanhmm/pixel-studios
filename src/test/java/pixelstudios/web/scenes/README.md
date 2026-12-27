@@ -6,6 +6,8 @@ Tests scenes and what is drawn in them.
 
 - `ScenesGroups`: registers this folder's groups.
 - `ScenesTests`: group `scenes`.
+- `CaptionWordsTests`: group `caption_words`: captions of a scene's own set its narration and voice aside, and give them back.
+- `ScriptFollowsTests`: group `script_follows`: a changed scene changes its lines in the script.
 - `SceneDetailTests`: groups `desk_edit`, `carry`, `camera_when`, `scene_elements`, `element_carry`.
 - `ElementsComponentsTests`, `KeysActionsTests`, `MoveSfxTests`: groups `elements_components`, `keys_actions`, `move_sfx_elements`.
 - `FacesTests`, `MovingFacesTests`, `TurnAxisTests`: groups `faces`, `moving_faces`, `turn_axis`.

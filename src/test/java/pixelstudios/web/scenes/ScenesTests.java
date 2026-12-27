@@ -59,8 +59,27 @@ final class ScenesTests {
         JsonValue hero = ok("/api/projects/" + pid + "/images", JsonValue.obj("kind", "character", "name", "Radha", "notes", "blue saree"));
         JsonValue v = storyVideo(pid, hero);
         scripts(pid, hero);
+        cameraMoves(pid);
         for (String x : List.of(v.str("id"), rid)) Api.delete("/api/reels/" + x);
         Api.delete("/api/projects/" + pid);
+    }
+
+    /** One camera setting (2026-12-27): a video's default move goes to its new scenes, the move writes itself into the prompt, typed words follow it. */
+    private static void cameraMoves(String pid) {
+        JsonValue v = ok("/api/reels", JsonValue.obj("project_id", pid, "title", "Camera", "template", "story-card", "camera", "pull-out",
+                "prompts", JsonValue.arr("a hill", JsonValue.obj("visual", "a lake", "camera", "drone shot circling"))));
+        String rid = v.str("id"), first = "/api/reels/" + rid + "/clips/" + reel(rid).get("clips").get(0).str("id");
+        JsonValue clips = reel(rid).get("clips");
+        check(clips.get(0).get("overrides").str("camera").equals("pull-out") && clips.get(0).str("camera_effective").isEmpty(), clips.get(0));
+        check(clips.get(0).str("full_prompt").endsWith("Camera: slow pull-out"), clips.get(0).str("full_prompt"));
+        check(clips.get(1).str("full_prompt").endsWith("Camera: slow pull-out, drone shot circling"), clips.get(1).str("full_prompt"));
+        ok("/api/reels/" + rid, JsonValue.obj("camera", "camera-pan"));   // another default: the scenes there are keep theirs
+        check(reel(rid).get("clips").get(0).get("overrides").str("camera").equals("pull-out"));
+        JsonValue c = ok(first, JsonValue.obj("overrides", JsonValue.obj("camera", "camera-still")));
+        check(c.str("full_prompt").endsWith("Camera: still, no camera move"), c.str("full_prompt"));
+        c = ok(first, JsonValue.obj("overrides", JsonValue.obj()));   // as its template: a slow push-in
+        check(c.str("full_prompt").endsWith("Camera: slow push-in"), c.str("full_prompt"));
+        Api.delete("/api/reels/" + rid);
     }
 
     private static JsonValue storyVideo(String pid, JsonValue hero) {

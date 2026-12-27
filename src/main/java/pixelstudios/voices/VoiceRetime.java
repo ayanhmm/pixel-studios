@@ -6,6 +6,7 @@ import pixelstudios.util.FileTypes;
 import pixelstudios.http.Request;
 import pixelstudios.http.Response;
 import pixelstudios.ai.ModelRole;
+import pixelstudios.scenes.script.SceneScript;
 import pixelstudios.ai.Models;
 import pixelstudios.store.Store;
 import pixelstudios.store.StoreSaves;
@@ -34,6 +35,7 @@ public final class VoiceRetime {
             if (!(v.get(Keys.HEARD_WORDS) instanceof List)) return Response.err(400, "This voice has no heard words (it was made without word timing).");
             String text = (Util.truthy(body, Keys.TEXT) ? Util.str(body, Keys.TEXT) : Util.str(v, Keys.HEARD)).strip();
             if (text.isEmpty() || text.length() > 3000) return Response.err(400, "The narration is 1 to 3,000 characters.");
+            SceneScript.Before was = SceneScript.before(reel);
             clip.put(Keys.NARRATION, text);
             clip.remove(Keys.LINES);   // the lines were the old words
             Map<String, Object> nv = new java.util.LinkedHashMap<>(v);
@@ -45,6 +47,7 @@ public final class VoiceRetime {
             if (Util.truthy(reel, Keys.FINAL)) reel.put(Keys.FINAL_STALE, true);
             StoreSaves.saveClip(reel, clip);
             StoreSaves.saveReel(reel);
+            SceneScript.follow(reel, was);
             return Response.ok(VoicesNeeds.clips().clipOut(reel, clip));
         }
     }

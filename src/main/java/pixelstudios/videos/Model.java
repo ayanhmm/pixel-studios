@@ -1,6 +1,7 @@
 package pixelstudios.videos;
 
 import pixelstudios.util.Keys;
+import pixelstudios.templates.CameraMoves;
 import pixelstudios.videos.api.VideoKeys;
 import pixelstudios.store.dao.UserData;
 import pixelstudios.store.dao.VideoDao;
@@ -132,7 +133,7 @@ public final class Model {
         if (!vo.isEmpty()) { Map<String, Object> a = Store.AUDIO.get(Util.str(vo, Keys.AUDIO)); if (a == null || !java.nio.file.Files.isRegularFile(Config.ud().resolve(Util.str(a, Keys.FILE)))) out.put(VideoKeys.VOICE_MISSING, true); }
         if (Util.truthy(clip, Keys.ORIGINAL) && !java.nio.file.Files.isRegularFile(Config.ud().resolve(Util.str(clip, Keys.ORIGINAL)))) out.put(VideoKeys.FILE_MISSING, true);
         if (!vo.isEmpty()) lipSync(out, vo);
-        String camera = Util.str(out, Keys.CAMERA_EFFECTIVE).strip();
+        String camera = CameraMoves.prompt(clip, Records.effective(project, reel), Util.str(out, Keys.CAMERA_EFFECTIVE));
         out.put(VideoKeys.FULL_PROMPT, isClipping(project) ? clippingPrompt(reel, project, Util.str(clip, Keys.PROMPT))
                 : fullPrompt(project, Util.str(clip, Keys.PROMPT)) + (story.isEmpty() ? "" : ". " + story) + (camera.isEmpty() ? "" : ". Camera: " + camera));
         out.put(Keys.FILE, Util.truthy(clip, Keys.ORIGINAL) ? "user-data/" + Util.str(clip, Keys.ORIGINAL) : "");   // the clip as downloaded; it's cropped at Build

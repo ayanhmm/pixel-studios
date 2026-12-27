@@ -4,7 +4,7 @@
   "order": 530,
   "name": "Spread evenly",
   "motion": "spread",
-  "note": "Up to ten pictures (five to start) shared out evenly above and below the big text, each in a free space: never on the text, a character, the subtitles or each other. The first is the biggest (the main one). For scenes that look empty.",
+  "note": "Up to ten pictures (five to start) shared out evenly above and below the title text, each in a free space: never on the text, a character, the subtitles or each other. The first is the biggest (the main one). For scenes that look empty.",
   "settings": [
     {
       "key": "size",
@@ -113,6 +113,6 @@
       ]
     }
   ],
-  "instruction": "Things: up to {count} of the scene's things, shared out evenly between the frame's free bands, above and below the big text and the subtitles, clear of them, the characters and a safe margin, and never overlapping each other. The first is the main one, {size}% of the frame width, in the middle of the roomiest band; the others {support}% (a little smaller if needed, never under 60% of it or 16% of the width), to either side or in the other bands; one with no room at all is left out. Sizes are measured by the drawing itself, not its empty margins, and by its own size in the scene. They come in with a {enter} at {delay} s, one after another. Once in, each keeps moving: {move}, by {amount} of 10 (auto: each thing a different gentle movement: sway, float, breathe; still: none). A thing drawn with named parts (ps-tail, ps-wing-l, ps-eyes…) also moves those parts. Behind each: {backing} (none; glow = a soft {backing_colour} light; card = a rounded {backing_colour} card), so dark pictures show on dark backgrounds. An animated thing plays: {plays} (loop; once = plays once and stops on its last frame; still = holds its fullest moment).",
+  "instruction": "Things: up to {count} of the scene's things, shared out evenly between the frame's free bands, above and below the title text and the subtitles, clear of them, the characters and a safe margin, and never overlapping each other. The first is the main one, {size}% of the frame width, in the middle of the roomiest band; the others {support}% (a little smaller if needed, never under 60% of it or 16% of the width), to either side or in the other bands; one with no room at all is left out. Sizes are measured by the drawing itself, not its empty margins, and by its own size in the scene. They come in with a {enter} at {delay} s, one after another. Once in, each keeps moving: {move}, by {amount} of 10 (auto: each thing a different gentle movement: sway, float, breathe; still: none). A thing drawn with named parts (ps-tail, ps-wing-l, ps-eyes…) also moves those parts. Behind each: {backing} (none; glow = a soft {backing_colour} light; card = a rounded {backing_colour} card), so dark pictures show on dark backgrounds. An animated thing plays: {plays} (loop; once = plays once and stops on its last frame; still = holds its fullest moment).",
   "move": null
 }

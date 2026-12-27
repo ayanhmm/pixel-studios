@@ -10,6 +10,8 @@ public final class ScenesGroups {
 
     public static void register(Map<String, Group> groups) {
         groups.put("scenes", ScenesTests::scenes);
+        groups.put("script_follows", ScriptFollowsTests::scriptFollows);
+        groups.put("caption_words", CaptionWordsTests::captionWords);
         groups.put("move_sfx_elements", MoveSfxTests::moveSfxElements);
         groups.put("elements_components", ElementsComponentsTests::elementsComponents);
         groups.put("keys_actions", KeysActionsTests::keysActions);

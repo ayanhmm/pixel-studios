@@ -35,5 +35,5 @@
       "unit": "% of height"
     }
   ],
-  "instruction": "Big text: a bar in {bar} starting at the left edge, 24% above the bottom, with the scene's on-screen text on it in font {font}, colour {colour}, height {size}% of the frame height, left-aligned. The bar slides in from the left over 0.6 s, starting 0.4 s into the scene."
+  "instruction": "Title text: a bar in {bar} starting at the left edge, 24% above the bottom, with the scene's on-screen text on it in font {font}, colour {colour}, height {size}% of the frame height, left-aligned. The bar slides in from the left over 0.6 s, starting 0.4 s into the scene."
 }

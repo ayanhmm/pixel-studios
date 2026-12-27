@@ -30,6 +30,7 @@ import pixelstudios.config.Config;
 import pixelstudios.connections.service.SiteServiceImplTest;
 import pixelstudios.connections.validation.SiteValidatorsTest;
 import pixelstudios.lipsync.LipSyncTest;
+import pixelstudios.scenes.script.SceneScriptTest;
 import pixelstudios.templates.MemberMomentsTest;
 import pixelstudios.voices.WordTimingTest;
 import pixelstudios.projects.validation.ProjectValidatorsTest;
@@ -101,6 +102,7 @@ public final class UnitGroups {
             LipSyncTest.run();
             WordTimingTest.run();
             MemberMomentsTest.run();
+        SceneScriptTest.run();
             AutopilotUnitTests.run();
             CoverTemplatesTest.run();
             CoverValidatorsTest.run();

@@ -39,5 +39,5 @@
       "unit": ""
     }
   ],
-  "instruction": "Big text: the scene's on-screen text in font {font}, colour {colour}, height {size}% of the frame height. It appears letter by letter at {speed} letters a second, starting 0.3 s into the scene, and stays."
+  "instruction": "Title text: the scene's on-screen text in font {font}, colour {colour}, height {size}% of the frame height. It appears letter by letter at {speed} letters a second, starting 0.3 s into the scene, and stays."
 }

@@ -8,6 +8,8 @@ import pixelstudios.store.Records;
 import pixelstudios.http.Request;
 import pixelstudios.http.Response;
 import pixelstudios.scenes.Scenes;
+import pixelstudios.scenes.script.SceneScript;
+import pixelstudios.templates.CameraMoves;
 import pixelstudios.store.StoreSaves;
 import pixelstudios.config.Config;
 import pixelstudios.util.Util;
@@ -29,11 +31,14 @@ public final class ClipServiceImpl implements ClipService {
         if (Util.list(reel.get(Keys.CLIPS)).size() >= Scenes.MAX_SCENES) return Response.err(400, "A video has at most " + Scenes.MAX_SCENES + " scenes.");   // (2026-12-02 #20h)
         String bad = Scenes.sceneError(body);
         if (bad != null) return Response.err(400, bad);
+        SceneScript.Before was = SceneScript.before(reel);
         Map<String, Object> clip = Scenes.clipFrom(body);
+        CameraMoves.start(clip, Records.effective(Records.project(reel), reel));
         Util.list(reel.get(Keys.CLIPS)).add(clip);
         if (clip.containsKey(Keys._NAMES)) { Scenes.linkStory(reel, null); StoreSaves.saveReel(reel); }
         StoreSaves.saveClip(reel, clip);
         StoreSaves.saveReel(reel);
+        SceneScript.follow(reel, was);
         return Response.ok(Model.clipOut(reel, clip));
     }
 
@@ -72,8 +77,16 @@ public final class ClipServiceImpl implements ClipService {
         a.sort(null);
         b.sort(null);
         if (!a.equals(b)) return Response.err(400, "clip_ids must list every clip exactly once");
+        SceneScript.Before was = SceneScript.before(reel);
         Util.list(reel.get(Keys.CLIPS)).sort((x, y) -> order.indexOf(Util.str(Util.map(x), Keys.ID)) - order.indexOf(Util.str(Util.map(y), Keys.ID)));
         reel.put(Keys.FINAL_STALE, Util.truthy(reel, Keys.FINAL));
+        StoreSaves.saveReel(reel);
+        SceneScript.follow(reel, was);
+        return Response.ok(Model.reelOut(reel));
+    }
+
+    @Override public Response scriptFromScenes(Map<String, Object> reel) {
+        SceneScript.all(reel);
         StoreSaves.saveReel(reel);
         return Response.ok(Model.reelOut(reel));
     }

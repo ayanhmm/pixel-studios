@@ -18,7 +18,7 @@
     },
     {
       "key": "text_at",
-      "label": "Big text at",
+      "label": "Title text at",
       "type": "select",
       "default": "top",
       "options": [
@@ -28,7 +28,7 @@
       ]
     }
   ],
-  "instruction": "Frame: the place picture behind everything. Each character stands where the template's cast (or the scene's Layers) puts it: its centre at its x % across the frame, raised by its lift, its height its own size or {size}% of the frame height, flipped only when the cast says so. Characters without a place are spread evenly across the frame, feet 3% above the bottom edge. The big text sits in the {text_at} third, centred, never covering a face (the top 30% of a character).",
+  "instruction": "Frame: the place picture behind everything. Each character stands where the template's cast (or the scene's Layers) puts it: its centre at its x % across the frame, raised by its lift, its height its own size or {size}% of the frame height, flipped only when the cast says so. Characters without a place are spread evenly across the frame, feet 3% above the bottom edge. The title text sits in the {text_at} third, centred, never covering a face (the top 30% of a character).",
   "needs": {
     "characters": 1
   }

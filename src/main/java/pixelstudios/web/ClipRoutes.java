@@ -30,6 +30,7 @@ public final class ClipRoutes {
         // ---- {clips: {clip id: [{audio, at: s into the scene, volume?}]}}: when each scene's SFX play
         if (sub.equals(List.of("sfx-times")) && m.equals("POST")) return service.sfxTimes(reel, body);
         if (sub.equals(List.of("order")) && m.equals("POST")) return service.order(reel, body);
+        if (sub.equals(List.of("script-from-scenes")) && m.equals("POST")) return service.scriptFromScenes(reel);
         if (sub.equals(List.of("build")) && m.equals("POST")) return service.build(reel, body);   // put in the build queue (Builds); ?wait=1 waits for it (Api)
         if (sub.equals(List.of("reveal")) && m.equals("POST")) return service.reveal(reel, body);
         // ---- /reels/<id>/publish/<platform>/<account>/mark

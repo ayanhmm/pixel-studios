@@ -61,7 +61,7 @@ public final class TemplateSpec {
         String tid = Util.truthy(clip, Keys.TEMPLATE) ? Util.str(clip, Keys.TEMPLATE) : Util.str(video, Keys.TEMPLATE);
         Map<String, Object> t = tid.isEmpty() ? null : Templates.rawTemplate(tid);
         boolean wide = "landscape".equals(Records.projectFormat(Records.project(reel)));
-        Map<String, Object> scene = Util.obj(Keys.VISUAL, Util.str(clip, Keys.PROMPT), Keys.NARRATION, Util.str(clip, Keys.NARRATION), Keys.ON_SCREEN_TEXT, Util.str(clip, Keys.ON_SCREEN_TEXT),
+        Map<String, Object> scene = Util.obj(Keys.VISUAL, Util.str(clip, Keys.PROMPT), Keys.NARRATION, Util.str(clip, Keys.NARRATION), Keys.ON_SCREEN_TEXT, Util.str(clip, Keys.ON_SCREEN_TEXT), Keys.CAPTION_TEXT, Util.str(clip, Keys.CAPTION_TEXT),
                 TemplateKeys.LENGTH_HINT, clip.get(Keys.LENGTH), TemplateKeys.CAMERA_WORDS, Util.str(clip, Keys.CAMERA), Keys.LANGUAGE, video.get(Keys.LANGUAGE), Keys.VOICE, video.get(Keys.VOICE), Keys.SUBTITLES, video.get(Keys.SUBTITLES));
         for (String kind : Story.KINDS) {
             List<Object> xs = new ArrayList<>();
@@ -93,7 +93,7 @@ public final class TemplateSpec {
         out.put(Keys.SLOTS, slots);
         out.put(TemplateKeys.CHECK, TemplateNeeds.check(reel, clip, tid));
         out.put(Keys.INSTRUCTIONS, "Make a " + (wide ? "1920×1080" : "1080×1920") + " scene, 30 fps, as long as its narration (or " + (clip.get(Keys.LENGTH) == null ? "about 5" : Util.str(clip, Keys.LENGTH)) + " s). "
-                + "Pictures come from the scene's characters, places and things; text from its on-screen text and narration.\n" + (specText(slots) + "\n" + TemplateElements.elementsText(els)).strip());
+                + "Pictures come from the scene's characters, places and things; text from its on-screen text and " + (Util.str(clip, Keys.CAPTION_TEXT).isBlank() ? "narration" : "caption_text (its captions are words of their own)") + ".\n" + (specText(slots) + "\n" + TemplateElements.elementsText(els)).strip());
         return out;
     }
 }

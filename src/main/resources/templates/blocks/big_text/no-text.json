@@ -2,11 +2,11 @@
   "id": "no-text",
   "kind": "big_text",
   "order": 270,
-  "name": "No big text",
+  "name": "No title text",
   "motion": "none",
   "note": "No on-screen text, even if the scene has some.",
   "settings": [],
-  "instruction": "Big text: none. Do not show the scene's on-screen text, even if it has some.",
+  "instruction": "Title text: none. Do not show the scene's on-screen text, even if it has some.",
   "needs": {
     "text": false
   }

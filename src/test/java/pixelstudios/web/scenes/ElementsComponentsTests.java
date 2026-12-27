@@ -96,7 +96,7 @@ final class ElementsComponentsTests {
         JsonValue chk = ok("/api/reels/" + rid2 + "/import", JsonValue.obj("doc", doc2));
         check(chk.get("applied").isFalse() && chk.get("issues").any(x -> {
             JsonValue text = x.has("problem") ? x.get("problem") : x.has("text") ? x.get("text") : JsonValue.of("");
-            return text.contains("no BG elements action “nope”") || x.toString().contains("nope");
+            return text.contains("no ambient motion “nope”") || x.toString().contains("nope");
         }), chk.get("issues"));
         ok("/api/reels/" + rid2 + "/import", JsonValue.obj("doc", doc2, "apply", true));
         JsonValue v2 = reel(rid2);

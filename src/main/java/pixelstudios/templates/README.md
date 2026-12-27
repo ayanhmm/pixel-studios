@@ -8,6 +8,7 @@ Ready-made looks for scenes the studio makes itself, shared by every project. A 
 - `TemplateScene`: a scene's template fields.
 - `TemplateSpec`: the instructions text saying what to make.
 - `TemplateNeeds`: names, and what a template needs.
+- `CameraMoves`: a scene's one camera setting: a default move given to new scenes, and the move's words in a site's prompt.
 - `TemplateElements`: checking and describing elements and sound effects.
 - `TemplateLayerChecks`, `TemplateSettingsChecks`: checks of pictures, layers and settings.
 - `MemberMoments`: a character or thing timed on a moment: its way in, way out and path, and parts of its picture that go or appear.
