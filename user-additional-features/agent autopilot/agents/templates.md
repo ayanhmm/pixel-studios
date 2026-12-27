@@ -318,7 +318,7 @@ only when the owner asks for them or the template already uses them (rules: big 
 
 ## Video styles (2026-12-27, add-on)
 
-When `/state` → `addons` has `video-styles`, each style is listed there too (`silent-film`, `paper-cutout-puppet`, `limited-animation`, `pixel-art`, `minimal-counter-story`, `stick-figure-story`, `sketch-note`, `whiteboard-explainer`) with
+When `/state` → `addons` has `video-styles`, each style is listed there too (`silent-film`, `paper-cutout-puppet`, `limited-animation`, `pixel-art`, `minimal-counter-story`, `stick-figure-story`, `sketch-note`, `whiteboard-explainer`, `colored-shadow-puppetry`, `stop-motion-play`, `woodcut-print`, `dark-pixel-grunge`) with
 `video_style`: `works` (`any`: works on any scene; `artwork`: needs its own artwork), `settings` (each `key`, `label`,
 `type`, `default`, limits and `help`) and `creation_style`. A style is laid over the template; it doesn't change blocks.
 

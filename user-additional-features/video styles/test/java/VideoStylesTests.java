@@ -23,7 +23,9 @@ import static testsupport.helpers.Check.check;
 final class VideoStylesTests {
     private VideoStylesTests() {}
 
-    static final List<String> STYLES = List.of("silent-film", "paper-cutout-puppet");
+    static final List<String> STYLES = List.of("silent-film", "paper-cutout-puppet", "limited-animation", "pixel-art", "minimal-counter-story",
+            "stick-figure-story", "sketch-note", "whiteboard-explainer", "colored-shadow-puppetry", "stop-motion-play", "woodcut-print",
+            "dark-pixel-grunge");
 
     /**
      * 2026-12-27: the Video styles add-on (user-additional-features/video styles): the add-on and its styles load with
@@ -38,7 +40,7 @@ final class VideoStylesTests {
         check(by.containsKey("video-styles") && !by.get("video-styles").truthy("problem"), by.keySet());
         for (String id : STYLES) check(by.containsKey(id) && !by.get(id).truthy("problem"), id);
         JsonValue scripts = by.get("video-styles").get("scripts");
-        check(scripts.strs().size() == 5 && scripts.strs().stream().allMatch(u -> u.startsWith("/addons/video-styles/")), scripts);
+        check(scripts.strs().size() == 6 && scripts.strs().stream().allMatch(u -> u.startsWith("/addons/video-styles/")), scripts);
         for (String u : scripts.strs()) check(Support.status(u) == 200, u);
         for (String u : by.get("video-styles").get("styles").strs()) check(Support.status(u) == 200, u);
         for (String id : STYLES) {

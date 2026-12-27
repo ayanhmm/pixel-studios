@@ -101,6 +101,15 @@ for (const s of list) {
   assert.ok(/vst-stick-walk0/.test(h("stick-figure-story", { swing: true })), "Stick figures: Swing arms and legs steps through poses");
   assert.ok(/\.bg\{background:[^}]*#f4f1ea!important/.test(h("minimal-counter-story")), "Minimal Counter Story: the background becomes its plain colour");
   assert.ok(/feFuncR type="discrete"/.test(h("limited-animation")) && !/feFuncR/.test(h("limited-animation", { bands: 9 })), "Limited Animation: colour bands, none at 9");
+  const dpg = h("dark-pixel-grunge");
+  assert.ok((dpg.match(/primitiveUnits="objectBoundingBox"/g) || []).length === 3 && /psX-vst-dpg-tall/.test(dpg) && /@keyframes psX-vst-dpg-grime\{/.test(dpg), "Dark Pixel Grunge: the shared pixels (its own filter names) and grime that moves each frame");
+  assert.ok(!/vst-dpg-grime/.test(h("dark-pixel-grunge", { grime: 0 })), "Dark Pixel Grunge: no grime at 0");
+  { const c = h("colored-shadow-puppetry"); assert.ok(/\.c0\{filter:brightness\(0\) invert\(1\) sepia\(1\)[^}]*mix-blend-mode:multiply/.test(c) && /@keyframes psX-vst-csp-lamp\{/.test(c), "Shadow Puppetry: each puppet a see-through colour, and the lamp flickers"); }
+  assert.ok(!/vst-csp-lamp/.test(h("colored-shadow-puppetry", { flicker: 0 })), "Shadow Puppetry: no flicker at 0");
+  { const m = h("stop-motion-play"); assert.ok(/@keyframes psX-vst-smp-shift\{/.test(m) && /\.c0\{rotate:-?[\d.]+deg\}/.test(m) && /vst-smp-surface/.test(m), "Stop Motion: the frame shifts, pieces stand crooked, the clay shows"); }
+  assert.ok(!/vst-smp-shift|vst-smp-surface|rotate:/.test(h("stop-motion-play", { jitter: 0, tilt: 0, surface: "None" })), "Stop Motion: all off at 0 and None");
+  { const w = h("woodcut-print"); assert.ok(/<filter id="psX-vst-wc-ink"/.test(w) && /tableValues="0\.11[0-9]* 0\.93[0-9]*"/.test(w) && !/vst-wc-second/.test(w), "Woodcut: two shades, ink to paper, no second ink by default"); }
+  assert.ok(/vst-wc-second/.test(h("woodcut-print", { second_ink: true })) && !/vst-wc-lines/.test(h("woodcut-print", { lines: 0 })), "Woodcut: second ink when on, no carved lines at 0");
   { const a = (h("sketch-note").match(/vst-sn-boil\d/g) || []).length, b = /vst-sn-boil/.test(h("sketch-note", { boil: 0 })); assert.ok(a >= 6 && !b, "Sketch Note: three wobble filters, none at 0: " + a + " " + b); }
 }
 

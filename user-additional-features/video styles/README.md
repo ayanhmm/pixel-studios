@@ -1,7 +1,7 @@
 # Video styles (an add-on)
 
 Whole looks for scenes (Silent Film, Paper Cutout Puppet, Limited Animation, Pixel Art, Minimal Counter Story, Stick
-Figure Story, Sketch Note, Whiteboard Explainer): a style changes how a scene looks (colour, grain, paper edges, shadows) and how it moves (in
+Figure Story, Sketch Note, Whiteboard Explainer, Colored Shadow Puppetry, Stop Motion Play, Woodcut Print, Dark Pixel Grunge): a style changes how a scene looks (colour, grain, paper edges, shadows) and how it moves (in
 steps of 10 or 15 pictures a second, with small fixed jitters), on top of any template. Added 2026-12-27 at the owner's
 ask, laid out like the motion effects add-on: one folder per style in `user-accessible-functionalities/`, so more styles
 can be added later. All of it is our own code and artwork; no library.

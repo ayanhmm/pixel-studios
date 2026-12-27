@@ -1,5 +1,9 @@
 # Status
 
+## 2026-12-27: video styles, Stage 3 (branch feat/video-styles, draft)
+- Built: four more styles: **Colored Shadow Puppetry** (a screen lit from behind, each character and thing a see-through colour of its own, a lamp that flickers), **Stop Motion Play** (10 pictures a second, a tiny shift and change of light on every frame, pieces standing a little crooked, a clay or felt surface, lamp shadow), **Woodcut Print** (two to four ink shades from ink to paper, carved lines, a second ink for characters if wanted) and **Dark Pixel Grunge** (dark, tinted square pixels, grime that moves each frame, heavy edge shadow; best with artwork made for it). The pixel filter Pixel Art and Dark Pixel Grunge share is now in the add-on's core. All start off.
+- Checked on Linux: each style's scene in node (the same checks as Stage 2, plus each one's promises); touched test groups. Not checked yet: how they look in a browser, renders, render times and samples (no Chrome here; the Mac was not connected).
+
 ## 2026-12-27: video styles, Stage 2 (branch feat/video-styles, draft)
 - Built: six more styles, each a folder of its own: **Limited Animation** (poses held for two or three pictures, bold outline, flat colour bands, speed lines), **Pixel Art** (square pixels sized in parts of the picture, a few colours, blocky big text), **Minimal Counter Story** (plain background with seeded shapes, flat figures, a very large number), **Stick Figure Story** (our own stick figures in five poses, or a four-pose walk, over each character's box), **Sketch Note** (pencil on notebook paper, lines that wobble per frame, the big text as a sticky note) and **Whiteboard Explainer** (marker drawings drawn one after another by a hand and pen, timed by visible settings). All start off.
 - Found and fixed: a look's own @keyframes (Silent Film's grain, flicker and wobble) were dropped from the scene's CSS; the look is now asked for before the CSS is written, and a test checks it.

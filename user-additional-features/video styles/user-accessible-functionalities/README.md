@@ -11,3 +11,7 @@ One folder per video style, each an add-on of its own with an `addon.json` (its 
 - `stick figure story/`
 - `sketch note/`
 - `whiteboard explainer/`
+- `colored shadow puppetry/`
+- `stop motion play/`
+- `woodcut print/`
+- `dark pixel grunge/`

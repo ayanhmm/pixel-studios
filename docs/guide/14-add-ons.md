@@ -86,9 +86,11 @@ Anime.js (MIT); no code copied. See `motion effects/README.md`.
 cards), **Paper Cutout Puppet** (paper edges, soft shadows, paper texture), **Limited Animation** (poses held, bold
 outlines, flat colours), **Pixel Art** (square pixels, a few colours), **Minimal Counter Story** (a plain background, simple
 shapes, a big number), **Stick Figure Story** (stick figures in a set of poses), **Sketch Note** (pencil on notebook
-paper, a sticky note) and **Whiteboard Explainer** (drawn by a hand and pen as you watch). See them playing in **Catalog → Templates →
+paper, a sticky note), **Whiteboard Explainer** (drawn by a hand and pen as you watch), **Colored Shadow Puppetry**
+(see-through coloured puppets on a glowing screen), **Stop Motion Play** (fewer frames, tiny jitters, clay or felt),
+**Woodcut Print** (carved lines, few ink colours) and **Dark Pixel Grunge** (dark, dirty pixels; best with artwork made for it). See them playing in **Catalog → Templates →
 Video styles**; pick one in the template editor's **Video style** tab (the last entry of its Blocks side menu), for a
-template (all its scenes) or for one scene. It starts at None. Without the folder the tab is gone, scenes look as before, and a picked style is kept
+template (all its scenes) or for one scene. It starts at None. Without the folder the tab says who to ask, scenes look as before, and a picked style is kept
 (it says "kept, not applied" and who to ask). See `video styles/README.md`.
 
 **Open APIs** (the free online libraries, and the open APIs Connections lists for scoring, background removal and rendering) are add-ons too, all in **`user-additional-features/open apis/`**, with no

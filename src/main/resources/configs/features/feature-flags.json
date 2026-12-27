@@ -46,7 +46,9 @@
     "basic-world": true,
     "blocky-characters": true,
     "blocky-world": true,
+    "colored-shadow-puppetry": true,
     "cover-maker": true,
+    "dark-pixel-grunge": true,
     "drawing-desk": true,
     "drawn-lines": true,
     "explainer-blocks": true,
@@ -87,6 +89,7 @@
     "silent-film": true,
     "sketch-note": true,
     "stick-figure-story": true,
+    "stop-motion-play": true,
     "studio-packs": true,
     "video-styles": true,
     "voice-studio": true,
@@ -94,6 +97,7 @@
     "whiteboard-explainer": true,
     "wikimedia-commons-api": true,
     "wikimedia-commons-pictures": true,
-    "wikimedia-commons-videos": true
+    "wikimedia-commons-videos": true,
+    "woodcut-print": true
   }
 }

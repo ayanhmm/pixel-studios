@@ -1,0 +1,26 @@
+{
+  "id": "dark-pixel-grunge",
+  "name": "Dark Pixel Grunge",
+  "what": "A scene as a dark, dirty pixel game: big square pixels and few colours pushed dark and cold, grime and dust that change on every frame, a heavy shadow round the edges and hard blocky big text. Looks best with artwork made for it. Captions stay clear above it. Part of the video styles add-on.",
+  "order": 120,
+  "scripts": ["page/dark-pixel-grunge.js"],
+  "video_style": {
+    "works": "artwork",
+    "sample": "Don't look back",
+    "settings": [
+      { "key": "pixels", "label": "Pixels down the picture", "type": "number", "default": 100, "min": 40, "max": 320, "step": 10, "help": "How many pixels from top to bottom. Fewer means bigger, rougher pixels." },
+      { "key": "colours", "label": "Shades of each colour", "type": "number", "default": 3, "min": 2, "max": 8, "step": 1, "help": "How many shades of red, green and blue are kept. Fewer means a harsher, older look." },
+      { "key": "darkness", "label": "Darkness", "type": "number", "default": 60, "min": 0, "max": 100, "step": 5, "unit": "%", "help": "How dark and drained of colour the picture gets." },
+      { "key": "tint", "label": "Tint", "type": "select", "default": "Cold green", "options": ["Cold green", "Rust", "Night blue", "None"], "help": "The colour cast over everything." },
+      { "key": "grime", "label": "Grime", "type": "number", "default": 50, "min": 0, "max": 100, "step": 5, "unit": "%", "help": "Dirt and dust over the picture, moving a little on every frame. 0 for none." },
+      { "key": "shadow", "label": "Edge shadow", "type": "number", "default": 60, "min": 0, "max": 100, "step": 5, "unit": "%", "help": "How dark and wide the shadow round the edges is." },
+      { "key": "movement", "label": "Movement", "type": "select", "default": "10 a second", "options": ["Smooth", "15 a second", "10 a second"], "help": "How often the pictures move on: 10 or 15 times a second, like an old game, or Smooth as usual. Captions and mouths stay smooth." },
+      { "key": "variation", "label": "Variation", "type": "number", "default": 1, "min": 1, "max": 99, "step": 1, "help": "Another number gives other grime and moves where each pixel's colour is taken. The same number always looks the same." }
+    ],
+    "creation_style": {
+      "header": "Visual style",
+      "title": "Dark Pixel Grunge",
+      "text": "Scenes look like a dark, dirty pixel game: gloomy places, few colours, simple bold shapes that read well in big pixels, and characters shown as clear dark figures. Make the artwork for it: dark backgrounds, little fine detail. Suits eerie, tense or lonely stories. Pick Dark Pixel Grunge in the template editor's Video style tab, for a template or a scene."
+    }
+  }
+}

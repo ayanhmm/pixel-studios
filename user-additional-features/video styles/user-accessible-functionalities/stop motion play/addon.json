@@ -1,0 +1,25 @@
+{
+  "id": "stop-motion-play",
+  "name": "Stop Motion Play",
+  "what": "A scene as a little stop-motion film made on a table: fewer pictures a second, a tiny shift and change of light on every frame, characters and things standing a little crooked, a clay or felt surface, and a lamp's soft shadow in the corners. Captions stay clear above it. Part of the video styles add-on.",
+  "order": 100,
+  "scripts": ["page/stop-motion-play.js"],
+  "video_style": {
+    "works": "any",
+    "sample": "Let's build it",
+    "settings": [
+      { "key": "movement", "label": "Movement", "type": "select", "default": "10 a second", "options": ["Smooth", "15 a second", "10 a second"], "help": "How often the pictures move on: 10 a second feels like stop motion, 15 smoother; Smooth moves as usual. Captions and mouths stay smooth." },
+      { "key": "jitter", "label": "Frame jitter", "type": "number", "default": 50, "min": 0, "max": 100, "step": 5, "unit": "%", "help": "How much the picture shifts and its light changes from frame to frame, as when each frame is a new photo. 0 keeps it still." },
+      { "key": "tilt", "label": "Crooked pieces", "type": "number", "default": 40, "min": 0, "max": 100, "step": 5, "unit": "%", "help": "How crooked each character and thing stands, each its own way, like hand-placed figures." },
+      { "key": "surface", "label": "Surface", "type": "select", "default": "Clay", "options": ["Clay", "Felt", "None"], "help": "The feel of everything in the picture: soft bumps like modelling clay, fine fibres like felt, or none." },
+      { "key": "surface_strength", "label": "Surface strength", "type": "number", "default": 50, "min": 0, "max": 100, "step": 5, "unit": "%", "help": "How strongly that surface shows." },
+      { "key": "lamp", "label": "Lamp shadow", "type": "number", "default": 50, "min": 0, "max": 100, "step": 5, "unit": "%", "help": "How dark the corners get, like a small set lit by one lamp." },
+      { "key": "variation", "label": "Variation", "type": "number", "default": 1, "min": 1, "max": 99, "step": 1, "help": "Another number gives other jitters, tilts and surface. The same number always looks the same." }
+    ],
+    "creation_style": {
+      "header": "Visual style",
+      "title": "Stop Motion Play",
+      "text": "Scenes look like a small stop-motion film made by hand on a table: chunky characters and props, simple sets, warm lamp light, and moves that are small and clear (a step, a turn, a wave) rather than fast or sweeping. Keep the story cosy and the words few. Pick Stop Motion Play in the template editor's Video style tab, for a template or a scene."
+    }
+  }
+}
