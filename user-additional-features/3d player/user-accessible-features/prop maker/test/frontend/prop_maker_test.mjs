@@ -98,4 +98,20 @@ vm.runInContext("this.t.p3pRoughen = p3pRoughen", ctx); ctx.t.p3pRoughen(box, { 
 const P = box.primitives[0].pos, I = box.primitives[0].idx, K = (v) => [0, 1, 2].map((a) => P[v * 3 + a].toFixed(5)).join(), edges = new Map();
 for (let t = 0; t < I.length; t += 3) for (const [a, b] of [[0, 1], [1, 2], [2, 0]]) { const x = K(I[t + a]), y = K(I[t + b]), k = x < y ? x + "|" + y : y + "|" + x; edges.set(k, (edges.get(k) || 0) + 1); }
 assert(I.length / 3 > 500 && [...edges.values()].every((c) => c === 2), "a rough box has enough corners and no gaps at its edges");
+// Surface (2026-12-27): off, nothing changes; on, the file carries the shine, the corners' shading and the recipe
+for (const f of ["surface-materials.js", "world-surface.js"]) vm.runInContext(fs.readFileSync(path.join(player, "worlds", f), "utf8"), ctx, { filename: f });
+assert(Buffer.from(p3pBuild(recipes[0][1], {})).equals(Buffer.from(plain)), "with the Surface code loaded, a prop with no surface is byte for byte as before");
+assert(Buffer.from(p3pBuild(recipes[0][1], { made: "none", worn: 0, dirty: 0 })).equals(Buffer.from(plain)), "Made of None changes nothing");
+vm.runInContext("this.t.WD_PRESETS = WD_PRESETS; this.t.wdSurfaceParams = wdSurfaceParams", ctx);
+assert.deepEqual(Object.keys(ctx.t.WD_PRESETS).sort(), Object.keys(ctx.t.P3P_MATERIALS).sort(), "the Surface section's simple materials are the prop maker's");
+for (const [id, [, c, m, r]] of Object.entries(ctx.t.WD_PRESETS)) { assert.deepEqual([c, m, r], [...ctx.t.P3P_MATERIALS[id]], id + " is the same in both"); }
+for (const made of ["paper", "card", "felt", "gold", "pb-copper"]) {
+  const a = p3pBuild(recipes[0][1], { made, worn: 0.3 }), b = p3pBuild(recipes[0][1], { made, worn: 0.3 }), j = jsonOf(a);
+  check(a, recipes[0][1].id + " " + made); assert(Buffer.from(a).equals(Buffer.from(b)), made + " is the same each time");
+  assert.deepEqual(j.scenes[0].extras.psSurface, { made, worn: 0.3 }, made + ": the recipe is in the file");
+  assert(j.meshes.every((m) => m.primitives.every((q) => q.attributes.COLOR_0 !== undefined)), made + ": every corner has its still shading");
+}
+const gold = jsonOf(p3pBuild(recipes[0][1], { made: "gold" })).materials.filter((m) => !m.emissiveFactor || m.emissiveFactor.every((v) => !v));
+assert(gold.every((m) => m.pbrMetallicRoughness.metallicFactor > 0.9), "gold is metal");
+assert(ctx.t.wdSurfaceParams([]).some((q) => q.key === "made" && q.sets), "the Made of list comes in groups");
 console.log("prop maker ok:", recipes.map(([, r]) => r.id).join(", "));

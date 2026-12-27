@@ -29,8 +29,9 @@ async function w3Build(font, values) {
   const heaps = w3Heaps(THREE, font, values, lines), rough = w3Roughen(heaps, values), lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity]; for (const h of heaps.values()) for (let i = 0; i < h.pos.length; i++) { const a = i % 3, x = h.pos[i]; if (x < lo[a]) lo[a] = x; if (x > hi[a]) hi[a] = x; }
   if (!Number.isFinite(lo[0])) throw new Error("These words have no letters that can be drawn.");
   if (values.board !== "none") { const [colour] = W3_BOARDS[values.board], b = { ...w3Heap(), colour, finish: "matte" }, m = 0.22; w3Box(b, [lo[0] - m, lo[1] - m, lo[2] - 0.1], [hi[0] + m, hi[1] + m, lo[2] - (font === "neon" ? 0.02 : 0)]); heaps.set("board", b); lo[1] -= m; lo[2] -= 0.1; }
-  const kept = values.rough > 0 ? values : Object.fromEntries(Object.entries(values).filter(([k]) => k !== "rough" && k !== "bumps"));   // words made before Rough are kept the same
-  return w3File(heaps, values, [-(lo[0] + hi[0]) / 2, -lo[1], -(lo[2] + hi[2]) / 2], { font, values: kept });
+  const surface = w3Dress(heaps, values), skip = (k) => (k === "rough" || k === "bumps" ? !(values.rough > 0) : ["made", "worn", "dirty"].includes(k) && !surface?.[k]);
+  const kept = Object.fromEntries(Object.entries(values).filter(([k]) => !skip(k)));   // words made before Rough and Surface are kept the same
+  return w3File(heaps, values, [-(lo[0] + hi[0]) / 2, -lo[1], -(lo[2] + hi[2]) / 2], { font, values: kept }, surface);
 }
 /** Rough (2026-12-27): small bumps on the letters (not on glowing ones or the board), values.bumps wide in blocks of a scene. Off at 0. */
 function w3Roughen(heaps, values) {
@@ -41,13 +42,25 @@ function w3Roughen(heaps, values) {
     for (const i of r.idx) { pos.push(r.pos[i * 3], r.pos[i * 3 + 1], r.pos[i * 3 + 2]); nor.push(r.nor[i * 3], r.nor[i * 3 + 1], r.nor[i * 3 + 2]); }
     h.pos = pos; h.nor = nor; }
 }
+/** The Surface section (world-surface.js, 2026-12-27): what the letters are made of (not glowing ones or the board), and their corners' still shading.
+ *  Returns {made, worn, dirty} for the file, or null when none is set (the words are then as before). */
+function w3Dress(heaps, values) {
+  const s = typeof wdSurfaceOf === "function" ? wdSurfaceOf(values) : null; if (!s) return null;
+  const made = wdMadeOf(s.made, (typeof S !== "undefined" && S?.images) || []), all = [...heaps.entries()].filter(([n, h]) => n !== "board" && h.finish !== "glow" && h.pos.length);
+  const pos = new Float32Array(all.reduce((t, [, h]) => t + h.pos.length, 0)), nor = new Float32Array(pos.length); let at = 0;
+  for (const [, h] of all) { pos.set(h.pos, at); nor.set(h.nor, at); at += h.pos.length; }
+  const shade = wdCorners(pos, nor); at = 0;
+  for (const [, h] of all) { h.shade = shade.slice(at / 3, at / 3 + h.pos.length / 3); at += h.pos.length;
+    if (made) { if (made.color && !made.maps) h.colour = made.color; h.made = [made.color && !made.maps ? made.metal : W3_FINISH[h.finish][0], made.rough]; } }
+  return s;
+}
 /** Soft shading for every corner, so letters look solid in a land that has no lights: lightest on top and in front, darker at the sides and below. Glowing ones have none. */
-function w3Shading({ nor, finish }) { const out = new Float32Array(nor.length); for (let i = 0; i < nor.length; i += 3) out[i] = out[i + 1] = out[i + 2] = finish === "glow" ? 1 : Math.min(1, 0.72 + 0.16 * nor[i + 1] + 0.28 * Math.max(0, nor[i + 2]) - 0.06 * nor[i]); return out; }
-function w3File(heaps, values, shift, words) {
-  const json = { asset: { version: "2.0", generator: "Pixel Studios 3D words" }, scene: 0, scenes: [{ nodes: [0] }], nodes: [{ mesh: 0, name: "words" }], meshes: [{ primitives: [] }], materials: [], accessors: [], bufferViews: [], extras: { words } }, parts = []; let size = 0;
+function w3Shading({ nor, finish, shade }) { const out = new Float32Array(nor.length); for (let i = 0; i < nor.length; i += 3) out[i] = out[i + 1] = out[i + 2] = finish === "glow" ? 1 : Math.min(1, 0.72 + 0.16 * nor[i + 1] + 0.28 * Math.max(0, nor[i + 2]) - 0.06 * nor[i]) * (shade ? shade[i / 3] : 1); return out; }
+function w3File(heaps, values, shift, words, surface) {
+  const json = { asset: { version: "2.0", generator: "Pixel Studios 3D words" }, scene: 0, scenes: [{ nodes: [0], ...(surface ? { extras: { psSurface: surface } } : {}) }], nodes: [{ mesh: 0, name: "words" }], meshes: [{ primitives: [] }], materials: [], accessors: [], bufferViews: [], extras: { words } }, parts = []; let size = 0;
   const put = (arr, more) => { json.bufferViews.push({ buffer: 0, byteOffset: size, byteLength: arr.byteLength, target: 34962 }); parts.push(new Uint8Array(arr.buffer)); size += arr.byteLength; return json.accessors.push({ bufferView: json.bufferViews.length - 1, componentType: 5126, count: arr.length / 3, type: "VEC3", ...more }) - 1; }, line = (hex) => [1, 3, 5].map((i) => (parseInt(hex.slice(i, i + 2), 16) / 255) ** 2.2);
   for (const [name, h] of heaps) { if (!h.pos.length) continue; const pos = new Float32Array(h.pos.length), min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity]; for (let i = 0; i < pos.length; i++) { const a = i % 3; pos[i] = (h.pos[i] + shift[a]) * values.size; min[a] = Math.min(min[a], pos[i]); max[a] = Math.max(max[a], pos[i]); }
-    const [metallicFactor, roughnessFactor] = W3_FINISH[h.finish], c = line(h.colour); json.materials.push({ name, pbrMetallicRoughness: { baseColorFactor: [...c, 1], metallicFactor, roughnessFactor }, ...(h.finish === "glow" ? { extras: { glow: true } } : {}), emissiveFactor: c.map((x) => x * (h.finish === "glow" ? 0.85 : 0.14)) });
+    const [metallicFactor, roughnessFactor] = h.made || W3_FINISH[h.finish], c = line(h.colour); json.materials.push({ name, pbrMetallicRoughness: { baseColorFactor: [...c, 1], metallicFactor, roughnessFactor }, ...(h.finish === "glow" ? { extras: { glow: true } } : {}), emissiveFactor: c.map((x) => x * (h.finish === "glow" ? 0.85 : 0.14)) });
     json.meshes[0].primitives.push({ attributes: { POSITION: put(pos, { min, max }), NORMAL: put(new Float32Array(h.nor)), COLOR_0: put(w3Shading(h)) }, material: json.materials.length - 1 }); }
   const bin = new Uint8Array(size); let at = 0; for (const p of parts) { bin.set(p, at); at += p.length; } return p3GlbFile(json, bin);
 }
