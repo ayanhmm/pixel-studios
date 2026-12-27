@@ -19,8 +19,9 @@ function sceneDoc(slots, settings = {}, content = {}, opts = {}) {
   // the parts in the order they are drawn: their @keyframes go into the CSS in this order
   const back = sceneBackground(ctx), charHtml = sceneCharacters(ctx), things = sceneThings(ctx), addHtml = sceneAddOnLayers(ctx), textHtml = sceneBigText(ctx), capHtml = (ctx.frame.off = true, sceneCaptions(ctx)), wmHtml = (ctx.frame.off = false, sceneWatermark(ctx));
   const cam = sceneCamera(ctx), tr = sceneTransition(ctx), sndHtml = sceneSound(ctx);
-  const css = sceneCss(ctx, back.bgm.css);
-  const look = sceneAddOnLook(ctx);   // (2026-12-27) a video style's look over the pictures, below the words: {css, cam, over, root}
+  // (2026-12-27) a video style's look over the pictures, below the words: {css, cam, over, root}. Before the CSS is
+  // written, since the look's own @keyframes go in with the rest.
+  const look = sceneAddOnLook(ctx), css = sceneCss(ctx, back.bgm.css);
   const html = sceneHtml(ctx, css + look.css, back, { charHtml, ...things, addHtml, textHtml, capHtml, wmHtml, ...cam, ...tr, sndHtml, look });
   return { html, duration: ctx.D, events: ctx.EV, voices: ctx.voices, loopStart: ctx.loopStart || {}, camMiss: ctx.camMiss || null, moveSfx: ctx.moveSfx.sort((a, b) => a.at - b.at), order: ctx.order.sort((a, b) => a.z - b.z), hold: Math.max(0.1, Math.min(tr.tat, ...ctx.exitsAt) - 0.05) };   // hold: the last moment all are in, before anyone leaves and before the transition out   // order: its pictures back to front (the Layers tab)
 }
