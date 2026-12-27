@@ -67,3 +67,6 @@
 .cvm-empty:hover { background: rgba(255, 255, 255, .16); border-color: var(--over-picture); filter: none; }
 .cvm-empty.wide { left: 12px; top: 12px; width: auto; height: auto; padding: 7px 12px; }
 @media (max-width: 520px) { .dt-board .cvm-ways { display: grid; grid-template-columns: minmax(0, 1fr); } .dt-f > * { max-width: 100%; min-width: 0; } }
+/* a turn's slider: beside its number, on a line of its own in a narrow window */
+.cvm-rotrow [type=range] { flex: 1; min-width: 0; }
+@media (max-width: 600px) { .cvm-rotrow [type=range] { flex: 1 0 100%; } }

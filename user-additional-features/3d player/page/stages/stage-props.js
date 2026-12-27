@@ -30,11 +30,12 @@ async function st3Things(S, ground, props, carry, actors, movers = new Map()) {
   /** Where its own steps have it at a moment (they count until somebody picks it up). */
   const own = (p, t = first(p.id)) => { if (!p.steps?.length) movers.set(p.id, st3Mover(p, ground)); return movers.get(p.id).at(Math.min(t, first(p.id), 1e6)); }, start = (p) => own(p).pos;
   for (const p of props) try {
-    const { root } = await wdAddCharacter(S, { name: p.name, model: p.glb }, {}), box = new THREE.Box3().setFromObject(root, true), mid = box.getCenter(new THREE.Vector3()), hold = new THREE.Group();
-    root.position.set(-mid.x, -box.min.y, -mid.z); hold.rotation.order = "YXZ"; hold.add(root); S.scene.add(hold); list.push({ id: p.id, p, root: hold, high: box.max.y - box.min.y, big: Math.max(...box.getSize(new THREE.Vector3()).toArray()), get tall() { return this.high * p.scale; } });
+    const { root } = await wdAddCharacter(S, { name: p.name, model: p.glb }, {}), box = new THREE.Box3().setFromObject(root, true), mid = box.getCenter(new THREE.Vector3()), hold = new THREE.Group(), lean = new THREE.Group();
+    root.position.set(-mid.x, -box.min.y, -mid.z); hold.rotation.order = lean.rotation.order = "YXZ"; lean.add(root); hold.add(lean); S.scene.add(hold); list.push({ id: p.id, p, root: hold, lean, model: root, upright: box.max.y - box.min.y, high: box.max.y - box.min.y, big: Math.max(...box.getSize(new THREE.Vector3()).toArray()), get tall() { return this.high * p.scale; } });
   } catch (e) { console.warn("3D scene: a thing was left out:", e); }
   // where each one comes to rest after every drop: the hand it leaves, as it was at that moment, and the ground just in front
   const settle = () => { rests.clear();
+    for (const x of list) { const tilt = x.p.tilt || 0, roll = x.p.roll || 0, by = tilt || roll ? wdTipped(THREE, x.model, tilt, roll, x.model.position) : { x: 0, y: 0, z: 0, tall: x.upright }; x.lean.rotation.x = tilt * Math.PI / 180; x.lean.rotation.z = -roll * Math.PI / 180; x.lean.position.set(by.x, by.y, by.z); x.high = by.tall; }   // tipped over as it was put, standing on what is under it
     for (const x of list) { let y = start(x.p)[1], floor = true; for (const m of carry.moves.get(x.id) || []) if (m.to !== "ground") {
       const a = actors.get(m.by), arm = carry.arms.get(m.by)?.find((k) => k.prop === x.id && k.t0 === m.t0); if (a && arm) arm.low = floor && y + x.tall / 2 - a.plan.place(m.t0)[1] < a.tall * 0.3; floor = false; } else floor = true, y = -Infinity; }   // (it lies low: they bend down for it)
     for (const x of list) for (const m of carry.moves.get(x.id) || []) if (m.to === "ground") {

@@ -32,10 +32,10 @@ async function posed2d(pic, pose) {
     return cv && trim(cv);
   } finally { stage.remove(); }
 }
-async function posed3d(pic, pose) {
+async function posed3d(pic, pose, { turn = 0, tilt = 0 } = {}) {
   const pl = addOn("3d-player");
   if (!pl?.scene || !window.PS3D) return null;
-  const plan = pl.scene(pic.model, { mv: pic.moves || {}, tags: pic.tags || [], said: [], speaks: false, motion: "still", x: 50, i: 0, start: 0, delay: 0, enter: 0, walk: false, pose });
+  const plan = pl.scene(pic.model, { mv: pic.moves || {}, tags: pic.tags || [], said: [], speaks: false, motion: "still", x: 50, i: 0, start: 0, delay: 0, enter: 0, walk: false, pose, look: { turn, tilt } });
   const tmp = document.createElement("div"); tmp.innerHTML = `<img ${plan.attrs}>`;
   const el = tmp.firstElementChild, o = JSON.parse(el?.dataset.ps3dOpts || "{}");
   return offScreen(512, 768, async (host) => {
@@ -43,21 +43,23 @@ async function posed3d(pic, pose) {
     try {
       st = await PS3D.stage(host, { buffer: `/user-data/${pic.model}`, view: o.view });
       st.set({ ...o, moves: JSON.parse(el?.dataset.ps3dMoves || "[]"), said: [] });
-      const img = await loadImg(st.poster(720, 2));
+      if (turn || tilt) st.seek(2);   // turned: as big as it stands, taken from the screen (a poster is always from its own angle)
+      const img = await loadImg(turn || tilt ? st.canvas.toDataURL("image/png") : st.poster(720, 2));
       if (!img) return null;
       const cv = document.createElement("canvas"); cv.width = img.width; cv.height = img.height; cv.getContext("2d").drawImage(img, 0, 0);
-      return trim(cv) || cv;
+      return (pose && trim(cv)) || cv;
     } finally { st?.dispose(); }
   });
 }
-/** A character's picture for the cover: pic {url, model?, moves?, tags?}, pose (an id, or ""). */
-function charImage(pic, pose) {
+/** A character's picture for the cover: pic {url, model?, moves?, tags?}, pose (an id, or ""), at {turn, tilt} (degrees: a 3D one, turned round and tipped). */
+function charImage(pic, pose, at = null) {
   if (!pic?.url) return Promise.resolve(null);
   const p = pose && typeof poseOf === "function" ? poseOf(pose) : null, type = pic.model ? "3d" : "rigged-2d";
-  if (!p || moveType(p) !== type) return loadImg(pic.url);
-  const key = (pic.model || pic.url) + "|" + pose;
+  const held = p && moveType(p) === type ? pose : "", { turn = 0, tilt = 0 } = (pic.model && at) || {};
+  if (!held && !turn && !tilt) return loadImg(pic.url);
+  const key = [pic.model || pic.url, held, turn, tilt].join("|");
   if (!POSED.has(key)) {
-    POSED.set(key, (pic.model ? posed3d(pic, pose) : posed2d(pic, pose)).catch(() => null).then((x) => x || loadImg(pic.url)));
+    POSED.set(key, (pic.model ? posed3d(pic, held, { turn, tilt }) : posed2d(pic, held)).catch(() => null).then((x) => x || loadImg(pic.url)));
     while (POSED.size > 12) POSED.delete(POSED.keys().next().value);
   }
   return POSED.get(key);

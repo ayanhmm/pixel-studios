@@ -30,6 +30,18 @@ export default async function (check) {
     return boxed(async (v, d, put) => { const flat = await put({ view: { turn: 30, tilt: 10, spin: 0 } }), was = flat.info.aspect, old = flat.poster(200), zero = await put({ view: { turn: 30, tilt: 10, roll: 0, spin: 0 } }), same = zero.poster(200) === old && zero.info.aspect === was, up = (await put({ view: { turn: 0, tilt: 0, roll: 90, spin: 0 } })).info.aspect;
       return (same && was > 1 && up < 1) || JSON.stringify({ same, was, up }); });
   });
+  await check("a 3D picture on a layer turns about three axes: its two turns reach the player, and nothing is added when they aren't set", async () => {
+    if (!ADDONS["3d-player"]) return true;
+    const optsOf = (look) => { const d = document.createElement("div"); d.innerHTML = `<img${ADDONS["3d-player"].scene("a/b.glb", { mv: {}, tags: [], said: [], start: 0, delay: 0, enter: 0, x: 50, i: 0, thing: true, look }).attrs}>`; return JSON.parse(d.firstChild.dataset.ps3dOpts); };
+    const set = optsOf({ turn: 50, tilt: -20, rotate: 5 }), none = optsOf({ rotate: 5 }), old = optsOf(undefined);
+    return (set.yaw === 50 && set.lift === -20 && !("yaw" in none) && !("lift" in none) && JSON.stringify(none) === JSON.stringify(old) && lyRange("things.0", "tilt").join() === "-90,90") || JSON.stringify({ set, none, old });
+  });
+  await check("a thing tipped in a land or a 3D scene stands on the ground by its lowest point, about its middle", async () => {
+    if (!ADDONS["3d-player"]) return true;
+    const { THREE } = await PS3D.lib(await PS3D.fetchSrcs()), box = new THREE.Mesh(new THREE.BoxGeometry(2, 4, 1)), root = new THREE.Group(); box.position.y = 2; root.add(box);
+    const flat = wdTipped(THREE, root, 90, 0), over = wdTipped(THREE, root, 0, 90), near = (a, b) => Math.abs(a - b) < 0.001, m = wdModelOf({ image: "x", turn: -0.5, tilt: 200 }), plain = wdModelOf({ image: "x", turn: 3 });
+    return (near(flat.tall, 1) && near(flat.y, 0.5) && near(flat.z, -2) && near(over.tall, 2) && near(over.y, 1) && m.turn === 3.5 && m.tilt === 90 && plain.turn === 3 && !("tilt" in plain)) || JSON.stringify({ flat, over, m, plain });
+  });
   await check("a template's preview shows its own picture and words; a 3D scene plays in it; without one, or once it's gone, the sample", async () => {
     const a = tplSample({ slots: { layout: "full-picture" } }), id = "img-selftestscene", scene = { seconds: 9 }; S.images.push({ id, name: "x", url: "a/b.png", scene3d: scene });
     try { const b = tplSample({ slots: { layout: "full-picture" }, preview: { place: id, text: "Hi" } }), gone = tplSample({ slots: {}, preview: { place: "img-gone" } }), t = { preview: { place: id } };

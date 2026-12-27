@@ -110,7 +110,7 @@ public final class TemplateLayerChecks {
     }
     public static String layersError(Object v) {
         if (v == null) return null;
-        if (!(v instanceof Map)) return "layers must be {characters.<n> | things.<n>: {x, y, size, rotate, opacity, z, hide}}";
+        if (!(v instanceof Map)) return "layers must be {characters.<n> | things.<n>: {x, y, size, turn, tilt, rotate, opacity, z, hide}}";
         for (var e : Util.map(v).entrySet()) {
             String k = e.getKey();
             boolean ch = k.startsWith("characters.");
@@ -118,7 +118,7 @@ public final class TemplateLayerChecks {
             if (!k.matches("(characters|things)\\.\\d{1,2}")) return "layers: no picture '" + k + "' (characters.<n>, things.<n>, text or captions)";
             if (!(e.getValue() instanceof Map)) return "layers → " + k + " must be an object";
             Map<String, Object> x = Util.map(e.getValue());
-            for (String f : x.keySet()) if (!List.of("x", "y", "size", "rotate", "opacity", "z", "hide", "overlap_ok", "carry", "faces", "talks", "lipsync").contains(f)) return "layers → " + k + ": unknown setting '" + f + "' (x, y, size, rotate, opacity, z, hide, overlap_ok, carry, faces, talks, lipsync)";
+            for (String f : x.keySet()) if (!List.of("x", "y", "size", "turn", "tilt", "rotate", "opacity", "z", "hide", "overlap_ok", "carry", "faces", "talks", "lipsync").contains(f)) return "layers → " + k + ": unknown setting '" + f + "' (x, y, size, turn, tilt, rotate, opacity, z, hide, overlap_ok, carry, faces, talks, lipsync)";
             String badFaces = Facing.error(x.get(TemplateKeys.FACES));   // (2026-12-03) which way it looks in this scene
             if (badFaces != null) return "layers → " + k + ": " + badFaces;
             if (x.get(Keys.TALKS) != null && (!ch || !(x.get(Keys.TALKS) instanceof Boolean))) return "layers → " + k + ": talks is true or false, for a character";

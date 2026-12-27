@@ -68,7 +68,7 @@ ${field("Title", `<input class="cvm-title" maxlength="120" value="${esc(was?.tit
       return charRow(i, field("Picture", `<select class="cvm-chp" data-i="${i}"><option value="">None</option>${pics.chars.map((p) => `<option value="${esc(p.id)}" ${c.pic === p.id ? "selected" : ""}>${esc(short(p.name, 30))}</option>`).join("")}</select>`)
         + (vs.length ? field("Variant", `<select class="cvm-var" data-i="${i}">${vs.map((v) => `<option value="${esc(v.default ? "" : v.id)}" ${(c.variant || "") === (v.default ? "" : v.id) ? "selected" : ""}>${esc(short(v.name, 30))}${v.default ? " (main)" : ""}</option>`).join("")}</select>`) : "")
         + (c.pic ? slotPose(i, type === "3d" && !(addOn("3d-player") && window.PS3D) ? "3d" : type, c.pose || "", note3d) : "")
-        + (c.pic ? rotField(i, c.rot) : "")
+        + (c.pic ? rotField(i, c, type === "3d" && !!(addOn("3d-player") && window.PS3D)) : "")
         + field("Mirrored", `<input type="checkbox" class="cvm-flip" data-i="${i}" ${c.flip ? "checked" : ""}>`));
     }).join("") : `<div class="muted" style="font-size:var(--size-small);margin:6px 0">This template has no characters.</div>`;
     if (n && !pics.chars.length) $(".cvm-chars", root).insertAdjacentHTML("beforeend", `<div class="muted" style="font-size:var(--size-small)">The video's scenes have no characters yet.</div>`);
@@ -79,7 +79,7 @@ ${field("Title", `<input class="cvm-title" maxlength="120" value="${esc(was?.tit
     title: () => $(".cvm-title", root).value,
     hasBg: () => true,
     bg: async () => way === "scene" ? still : way !== "layout" ? pic : st.layout.bg === "frame" && frame ? frame : await loadImg(placeUrl()) || frame,
-    char: (i) => way !== "layout" ? null : charImage(charPic(i), slot(i)?.pose || ""),
+    char: (i) => way !== "layout" ? null : charImage(charPic(i), slot(i)?.pose || "", slot(i)),
     onUndo: () => { restyle(root, st.layout); charRows(); const bgF = $(".cvm-bg", root)?.closest(".cvm-f"); if (bgF) bgF.hidden = way !== "layout"; },
   });
   ed.onPick = (k) => { if (/^c\d+$/.test(k) && Number(k.slice(1)) !== charSel) { charSel = Number(k.slice(1)); charRows(); } };
@@ -117,7 +117,7 @@ ${field("Title", `<input class="cvm-title" maxlength="120" value="${esc(was?.tit
   // the design as the video keeps it (its cover field)
   const design = () => {
     const l = clone(cmReadStyle(root, st.layout));
-    (l.chars || []).forEach((c) => { if (!c.pic) { delete c.pic; delete c.variant; } if (!c.variant) delete c.variant; if (!c.pose) delete c.pose; if (!c.flip) delete c.flip; if (!c.rot) delete c.rot; });
+    (l.chars || []).forEach((c) => { if (!c.pic) { delete c.pic; delete c.variant; } if (!c.variant) delete c.variant; if (!c.pose) delete c.pose; if (!c.flip) delete c.flip; if (!c.rot) delete c.rot; if (!c.turn) delete c.turn; if (!c.tilt) delete c.tilt; });
     if (way === "layout" || way === "upload") delete l.fit; else if (way !== "scene") l.fit = $(".cvm-fit2", root).value;
     const d = { way: way === "upload" ? "layout" : way, template: CVM.sel, size: { ...st.size }, layout: l, title: $(".cvm-title", root).value.slice(0, 120) };
     if ($(".cvm-t", root)) d.frame = Number($(".cvm-t", root).value) || 0;

@@ -177,27 +177,29 @@ const stageHtml = (z) => `<div class="cvm-table"><div class="cvm-stagebox"><canv
 // character's settings at a time: pick which in a menu, its form shows below.
 const charRow = (i, html) => `<div class="cvm-charrow" data-i="${i}">${html}</div>`;
 const whoSel = (n, sel, nameOf) => field("Character", `<select class="cvm-who" aria-label="Which character's settings">${Array.from({ length: n }, (_, k) => `<option value="${k}" ${k === sel ? "selected" : ""}>Character ${k + 1}${nameOf(k) ? ` · ${esc(short(nameOf(k), 24))}` : ""}</option>`).join("")}</select>`);
-const rotField = (i, v) => field("Turn", `<span class="row cvm-rotrow" style="gap:6px;flex:1"><input type="range" class="cvm-rot" data-i="${i}" min="-180" max="180" step="1" value="${v || 0}" style="flex:1" aria-label="Turn by an angle"><input type="number" class="cvm-rot cvm-rotn" data-i="${i}" min="-180" max="180" step="1" value="${v || 0}" style="width:64px" aria-label="Angle in degrees">°<button type="button" class="ghost small cvm-rot0" data-i="${i}" data-tip="Straight again (0°)">↺</button></span>`);
+// (2026-12-27, owner: "make sure we have 3 axes") a 3D character also turns round (turn) and tips (tilt): its picture is taken again from there
+const rotField = (i, c, three) => (three ? rotRow(i, "turn", "Horizontal", c.turn, 180) + rotRow(i, "tilt", "Vertical", c.tilt, 90) : "") + rotRow(i, "rot", three ? "Lean" : "Turn", c.rot, 180);
+const rotRow = (i, k, label, v, most) => field(label, `<span class="row cvm-rotrow" style="gap:6px;flex:1"><input type="range" class="cvm-rot" data-i="${i}" data-k="${k}" min="${-most}" max="${most}" step="1" value="${v || 0}" aria-label="${label}: turn by an angle"><input type="number" class="cvm-rot cvm-rotn" data-i="${i}" data-k="${k}" min="${-most}" max="${most}" step="1" value="${v || 0}" style="width:64px" aria-label="${label}: angle in degrees">°<button type="button" class="ghost small cvm-rot0" data-i="${i}" data-k="${k}" data-tip="Straight again (0°)">↺</button></span>`);
 // the angle in degrees, clockwise, about the character's middle; one undo step for each go at the slider
 const wireRot = (root, get, redraw, ed) => {
-  let armed = true;
+  let armed = true, soon = 0;
   root.addEventListener("input", (e) => {
     if (!e.target.matches(".cvm-rot")) return;
     const i = Number(e.target.dataset.i), c = get(i);
     if (!c) return;
     if (armed) { ed.undoPush(clone(ed.layout())); armed = false; }
-    const v = Math.max(-180, Math.min(180, Math.round(Number(e.target.value)) || 0));
+    const k = e.target.dataset.k, most = k === "tilt" ? 90 : 180, v = Math.max(-most, Math.min(most, Math.round(Number(e.target.value)) || 0));
     e.target.closest(".cvm-rotrow").querySelectorAll(".cvm-rot").forEach((x) => { if (x !== e.target) x.value = v; });
-    if (v) c.rot = v; else delete c.rot;
-    redraw();
+    if (v) c[k] = v; else delete c[k];
+    clearTimeout(soon); if (k === "rot") redraw(); else soon = setTimeout(redraw, 120);   // (its picture is taken again: not at every step of the slider)
   });
   root.addEventListener("change", (e) => { if (e.target.matches(".cvm-rot")) armed = true; });
   root.addEventListener("click", (e) => {
     const b = e.target.closest(".cvm-rot0");
     if (!b) return;
-    const c = get(Number(b.dataset.i));
-    if (!c || !c.rot) return;
-    ed.undoPush(clone(ed.layout())); delete c.rot;
+    const c = get(Number(b.dataset.i)), k = b.dataset.k;
+    if (!c || !c[k]) return;
+    ed.undoPush(clone(ed.layout())); delete c[k];
     b.closest(".cvm-rotrow").querySelectorAll(".cvm-rot").forEach((x) => { x.value = 0; });
     redraw();
   });

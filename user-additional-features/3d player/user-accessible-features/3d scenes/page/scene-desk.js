@@ -3,7 +3,7 @@
 /** opts: {image: a saved 3D scene to change, scene: one to start from, tab, voice: [a video's id, its scene's id] (heard with it)}. */
 function sc3Desk(opts = {}) {
   const old = opts.image || null, from = old?.scene3d || opts.scene, first = sc3Towns()[0]; if (!first && !from) { needAddOn("blocky-world"); return; }
-  const root = () => $("#modal-body"), D = { scene: st3Clean(from ? JSON.parse(JSON.stringify(from)) : { world: sc3World(first[2]), cast: [], shots: [] }), stage: null, t: 0, playing: false, free: null, tab: opts.tab || "town", who: "", pick: null, shot: 0, above: "", worldId: "", old, said: [], voice: null, thing: "", checks: [] }, tabs = [...SC3_TABS].sort((a, b) => a.at - b.at), speaker = typeof sc3Speaker === "function" ? sc3Speaker() : { start() {}, stop() {} };
+  const root = () => windowWith(".s3-desk"), D = { scene: st3Clean(from ? JSON.parse(JSON.stringify(from)) : { world: sc3World(first[2]), cast: [], shots: [] }), stage: null, t: 0, playing: false, free: null, tab: opts.tab || "town", who: "", pick: null, shot: 0, above: "", worldId: "", old, said: [], voice: null, thing: "", checks: [] }, tabs = [...SC3_TABS].sort((a, b) => a.at - b.at), speaker = typeof sc3Speaker === "function" ? sc3Speaker() : { start() {}, stop() {} };
   let live = true, timer = 0, last = 0, checking = 0;
   D.who = D.scene.cast[0]?.id || ""; D.thing = D.scene.props?.[0]?.id || ""; D.effect = D.scene.effects?.[0]?.id || "";
   // Undo and Redo: the scene as it was after each change (a drag, or typing, counts once)

@@ -55,14 +55,16 @@ public final class LayoutValidator {
         for (Object o : Util.list(l.get(CoverMakerKeys.CHARS))) {
             if (!(o instanceof Map)) return "each of chars is {x, y, h, flip?, rot?, pose?}";
             Map<String, Object> c = Util.map(o);
-            for (String k : c.keySet()) if (!(videoSlots ? List.of("x", "y", "h", "flip", "rot", "pose", "pic", "variant") : List.of("x", "y", "h", "flip", "rot", "pose")).contains(k))
-                return videoSlots ? "a character has x, y, h, flip, rot, pose, pic and variant" : "a character has x, y, h, flip, rot and pose (a template keeps no picture or variant: characters differ per video)";
+            for (String k : c.keySet()) if (!(videoSlots ? List.of("x", "y", "h", "flip", "rot", "turn", "tilt", "pose", "pic", "variant") : List.of("x", "y", "h", "flip", "rot", "turn", "tilt", "pose")).contains(k))
+                return videoSlots ? "a character has x, y, h, flip, rot, turn, tilt, pose, pic and variant" : "a character has x, y, h, flip, rot, turn, tilt and pose (a template keeps no picture or variant: characters differ per video)";
             if (c.get(Keys.POSE) != null) { if (!(c.get(Keys.POSE) instanceof String) || Util.str(c, Keys.POSE).isEmpty()) return "a character's pose is a pose's id (Catalog → Templates → Poses)"; String badP = Poses.pickError(c.get(Keys.POSE), null); if (badP != null) return "a character's pose: " + badP; }
             for (String k : List.of("pic", "variant")) if (c.get(k) != null && !(c.get(k) instanceof String s0 && s0.matches(ID))) return "a character's " + k + " is an id (" + (k.equals("pic") ? "one of the video's pictures" : "one of that picture's variants, or default") + ")";
             for (String k : List.of("x", "y")) if (!(c.get(k) instanceof Number) || !Ranges.inRange(c.get(k), 0, 100)) return "a character's " + k + " is 0 to 100 (% of the cover; y: where its feet are)";
             if (!(c.get(Keys.H) instanceof Number) || !Ranges.inRange(c.get(Keys.H), 10, 150)) return "a character's h is 10 to 150 (% of the cover's shorter side)";
             if (c.get(Keys.FLIP) != null && !(c.get(Keys.FLIP) instanceof Boolean)) return "a character's flip is true or false";
             if (c.get(CoverMakerKeys.ROT) != null && (!(c.get(CoverMakerKeys.ROT) instanceof Number) || !Ranges.inRange(c.get(CoverMakerKeys.ROT), -180, 180))) return "a character's rot is -180 to 180 (degrees it is turned, clockwise, about its middle)";
+            if (c.get(CoverMakerKeys.TURN) != null && (!(c.get(CoverMakerKeys.TURN) instanceof Number) || !Ranges.inRange(c.get(CoverMakerKeys.TURN), -180, 180))) return "a character's turn is -180 to 180 (degrees a 3D one is turned round)";
+            if (c.get(CoverMakerKeys.TILT) != null && (!(c.get(CoverMakerKeys.TILT) instanceof Number) || !Ranges.inRange(c.get(CoverMakerKeys.TILT), -90, 90))) return "a character's tilt is -90 to 90 (degrees a 3D one is tipped towards the front)";
         }
         return null;
     }

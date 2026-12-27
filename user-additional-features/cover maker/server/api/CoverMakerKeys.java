@@ -7,6 +7,6 @@ package pixelstudios.addons.covermaker.api;
 public final class CoverMakerKeys {
     private CoverMakerKeys() {}
 
-    public static final String ALIGN = "align", BAND = "band", BGBOX = "bgbox", CHARS = "chars", OUTLINE = "outline", PIC = "pic", ROT = "rot";
+    public static final String ALIGN = "align", BAND = "band", BGBOX = "bgbox", CHARS = "chars", OUTLINE = "outline", PIC = "pic", ROT = "rot", TILT = "tilt", TURN = "turn";
     public static final String WAY = "way";
 }

@@ -31,6 +31,8 @@
       try { const stage = await onPicture(img); stage.seek(t); shot(img.nextElementSibling); stage.dispose(); img.style.visibility = "hidden"; } catch (e) { MOUNTED.delete(img); console.warn("3D player:", e); }
     }
   };
+  /** A model already live over its picture, turned (degrees) as it stands: false when there is none. */
+  PS3D.turnLive = (img, turn, tilt) => { const stage = MOUNTED.get(img)?.stage; stage?.set({ yaw: Number(turn) || 0, lift: Number(tilt) || 0 }); return !!stage; };
   /** Put a live model over each picture of root that names one (data-ps3d = the .glb's address; data-ps3d-moves, data-ps3d-said = JSON). */
   PS3D.mountAll = async (root = document) => {
     PS3D.mountLands?.(root);   // 3D scenes behind the scene (page/stages/stage-play.js)

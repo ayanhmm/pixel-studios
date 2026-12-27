@@ -44,7 +44,7 @@ async function wdBuilder(opts = {}) {
   if (K.lights) st.light = WD_LIGHTS[st.light] ? st.light : "flat";
   let live = true, timer = 0, pane = opts.tab || "land";
   const fl = { on: false, kind: "path", secs: 6 };   // (a camera flight to record too: not part of the land's recipe)
-  const root = () => $("#modal-body");
+  const root = () => windowWith(".wd-sided");
   const note = (t) => { const n = $(".wd-note", root()); if (n && n.textContent !== t) n.textContent = t; };
   const show = oneAtATime(async () => {
     note("Building the land…");

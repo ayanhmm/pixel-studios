@@ -10,7 +10,7 @@ async function renderDesign(r, d, cv) {
   if (d.way === "image" && imageOf(d.image)) return draw(cv, { ...l, chars: [], fit: d.layout?.fit || "fill" }, await loadImg("/" + imageOf(d.image).url), [], title);
   const frame = l.bg === "frame" && r.final_file ? await frameAt(r, d.frame || 0) : null;
   const bg = frame || await loadImg((pics.places.find((p) => p.id === d.place) || pics.places[0])?.url);
-  const chars = await Promise.all((l.chars || []).map((c) => c.pic ? charImage(slotPicOf(r, c.pic, c.variant || ""), c.pose || "") : null));
+  const chars = await Promise.all((l.chars || []).map((c) => c.pic ? charImage(slotPicOf(r, c.pic, c.variant || ""), c.pose || "", c) : null));
   return draw(cv, l, bg, chars, title);
 }
 function strip(r, box) {

@@ -17,9 +17,9 @@ const memberDeleteAsk = (st, key, name) => { const [kind, k] = key.split("."), n
 const fillMove = (st) => { const v = st.settings.things?.move ?? (blockOf(st.slots.things)?.settings || []).find((x) => x.key === "move")?.default; return v || "still"; };
 const MAX_CHARS = 20, MAX_THINGS = 30;   // per template and per scene (the server checks the same)
 // A template's cast has places of its own (🎭 Staging shows "own").
-const castLaid = (cast) => [...(cast?.characters || []), ...(cast?.things?.items || [])].some((o) => ["x", "lift", "y", "size", "rotate", "opacity", "z"].some((k) => o?.[k] != null)) || !!Object.keys(cast?.layers || {}).length;
+const castLaid = (cast) => [...(cast?.characters || []), ...(cast?.things?.items || [])].some((o) => ["x", "lift", "y", "size", "turn", "tilt", "rotate", "opacity", "z"].some((k) => o?.[k] != null)) || !!Object.keys(cast?.layers || {}).length;
 // The template editor's 🎭 Staging → Layers: its own preview screen becomes the stage, with sample pictures;
-// the list and the picked one's settings are on the right. Kept on each cast member (x, lift or y, size, rotate, opacity, z).
+// the list and the picked one's settings are on the right. Kept on each cast member (x, lift or y, size, turn and tilt (3D), rotate, opacity, z).
 function wireTplLayers(root, st, ro, needs, changed, redraw, ui = TPED) {
   const nOf = () => Array.isArray(st.cast?.characters) ? st.cast.characters.length : needs.characters;
   const nT = () => Number.isFinite(st.cast?.things?.count) ? st.cast.things.count : 3;
@@ -43,7 +43,7 @@ function wireTplLayers(root, st, ro, needs, changed, redraw, ui = TPED) {
     watermarkNote: true,
     read: (key) => { if (TPL_LAYERS.includes(key)) return { ...(st.cast?.layers?.[key] || {}) };
       const [kind, k] = key.split("."), o = kind === "characters" ? st.cast?.characters?.[Number(k)] || {} : st.cast?.things?.items?.[Number(k)] || {};
-      return { x: o.x, y: kind === "characters" ? o.lift : o.y, size: o.size, rotate: o.rotate, opacity: o.opacity, z: o.z }; },
+      return { x: o.x, y: kind === "characters" ? o.lift : o.y, size: o.size, turn: o.turn, tilt: o.tilt, rotate: o.rotate, opacity: o.opacity, z: o.z }; },
     put: (key, f, v) => { if (ro) return toast("A built-in template: ⧉ Duplicate it to change it.");
       if (TPL_LAYERS.includes(key)) {   // (2026-12-02) the big text's, captions' or watermark's place, order (or hidden)
         castNow(); const l = st.cast.layers = { ...(st.cast.layers || {}) }, o = l[key] = { ...(l[key] || {}) };
@@ -64,7 +64,7 @@ function wireTplLayers(root, st, ro, needs, changed, redraw, ui = TPED) {
     range: lyRange,
   });
   $(".tpl-ly-reset", root)?.addEventListener("click", () => {
-    [...(st.cast?.characters || []), ...(st.cast?.things?.items || [])].forEach((o) => ["x", "lift", "y", "size", "rotate", "opacity", "z"].forEach((k) => delete o?.[k]));
+    [...(st.cast?.characters || []), ...(st.cast?.things?.items || [])].forEach((o) => ["x", "lift", "y", "size", "turn", "tilt", "rotate", "opacity", "z"].forEach((k) => delete o?.[k]));
     if (st.cast?.layers) delete st.cast.layers;   // the text's and captions' order too
     tidy(); changed(); redraw();
   });

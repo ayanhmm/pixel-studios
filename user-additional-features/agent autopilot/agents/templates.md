@@ -69,7 +69,8 @@ A template in `/state` looks like this: `{id, name, note, slots: {slot: block id
 | `hide` | `[part names]` (characters and things, at most 40) | Parts of its picture hidden in this place, whatever its movements do (a rider in a chariot: `["leg-l","leg-r","shin-l","shin-r"]`); a part inside one goes with it. |
 | `path` | `{points: [{x, y}] 2–8 (each -150–250: off screen is fine, so a wide picture can start and end fully outside), duration 0.1–60, mode: once / loop / pingpong, start 0–60, ease?, face?, moves?, curve?: straight / smooth, turn?: true / false}` | Moves across the frame; `loop` glides from the last point back to the first and goes again. For characters, `y` is how far it's raised. |
 | `part_times` | up to 8 `{part, show: true / false, when, offset?}` (characters and things) | A named part of its picture goes (`show: false`) or appears (`show: true`: hidden before) at a moment: a bow dropped, armour taken off. Drawn pictures only, not 3D. |
-| `rotate`, `opacity`, `z` | -180–180, 5–100, 0–99 | Turn, see-through, order (higher is in front) |
+| `rotate`, `opacity`, `z` | -180–180, 5–100, 0–99 | Turn (its lean), see-through, order (higher is in front) |
+| `turn`, `tilt` | -180–180, -90–90 | (2026-12-27) A 3D picture's two other axes, in degrees: turned round (Horizontal) and seen from above (Vertical; minus: from below). A flat picture ignores them |
 
 **`cast.things`** = `{count 0–30, size 25–300, max 0–30, items: [...]}`. Each item goes with the scene's `images.things[n]`:
 
@@ -80,7 +81,7 @@ A template in `/state` looks like this: `{id, name, note, slots: {slot: block id
 | `move` | `still`, `float`, `sway`, `wiggle`, `breathe`, `spin`, `tilt`, `pulse` | Its loop while on screen |
 | `delay` | 0–30 s | When it comes in |
 | `enter`, `exit`, `path` | as for characters | (`path` `y` is down for things) |
-| `faces`, `rotate`, `opacity`, `z` | as above | (`faces` replaces `flip`, which did nothing on a thing) |
+| `faces`, `turn`, `tilt`, `rotate`, `opacity`, `z` | as above | (`faces` replaces `flip`, which did nothing on a thing) |
 | `settings` | `{enter, amount, backing, backing_colour, plays}` | Its Things-block settings for it alone; each value is checked like the block's own (2026-12-02): `backing_colour` is `#rrggbb`, `amount` 1–10, choices from the block's list. A character's `settings` are checked the same way against its Characters block's settings. |
 
 **Timed on a moment, not on seconds (2026-12-24).** `enter`, `exit` and `path` each take `when` (a moment like a sound's, section 4b: `word:4`, `action:characters.0.0`, `pathend:things.1`…) and `offset` (-5–30 s). `when` wins over `delay`, `exit.at` and `path.start`, and it follows the voice when that is made again, so use it for everything the story times.
@@ -97,7 +98,7 @@ A template in `/state` looks like this: `{id, name, note, slots: {slot: block id
 - **`curve: "smooth"`, `turn: true`** (2026-12-15, the Motion effects add-on): a smooth curve through the points instead of straight stretches (two points: a straight line), at an even pace (its `ease` isn't used), and with `turn` the member tilts with the curve (`turn` needs `curve: "smooth"`; back and forth, it turns round for the way back). Kept but ignored (straight, no turn) while that add-on isn't installed.
 - **Phase `moves`:** up to 4 step-movements done **only during** that phase: while coming in, while going out, or while moving along the path.
 
-**Placing them by eye (🎭 Staging → 📐 Layers; one part with Cast and Element-wise since 2026-12-08):** the template editor has a **📐 Layers** tab in its **🎭 Staging** part: its own screen shows the scene with sample pictures, held when all are in and before anyone leaves; the owner drags each member there, orders them front to back and sets turn and see-through. It writes the same fields (`x`, `lift` / `y`, `size`, `rotate`, `opacity`, `z`). A scene changes its own in its template pop-up → 📐 Layers (`images.layers`, section 5). A thing its block finds no room for is shown faded there until it's placed.
+**Placing them by eye (🎭 Staging → 📐 Layers; one part with Cast and Element-wise since 2026-12-08):** the template editor has a **📐 Layers** tab in its **🎭 Staging** part: its own screen shows the scene with sample pictures, held when all are in and before anyone leaves; the owner drags each member there, orders them front to back and sets turn and see-through. It writes the same fields (`x`, `lift` / `y`, `size`, `turn`, `tilt`, `rotate`, `opacity`, `z`). A scene changes its own in its template pop-up → 📐 Layers (`images.layers`, section 5). A thing its block finds no room for is shown faded there until it's placed.
 
 **Walking along a path:** legs only move if you give the path a step movement. The built-in `walk` is an action and is refused there. Use **"March step"** (`mv-ab5140`: legs, arms and head in rhythm), or make one with `POST /api/movements {name, steps: [{part, kind: swing|nod|bob|pulse|spin|blink|glow|shake, amount, speed, mirror}], when}`.
 
@@ -188,7 +189,7 @@ Everything below lives on the clip, in `POST /api/reels/<rid>/clips/<cid>` or in
 - **`template_settings`:** `{slot: {key: value}}`, e.g. `{"things": {"count": 3}, "transition": {"duration": 0.6}}`. When you switch a Things block, reset its settings or set `count`; old values carry over.
 - **Transition:** `overrides.transition` is how this scene goes into the next one.
 - **Background:** `bg: {same: true}` keeps the scene before's background, so only the foreground changes. `bg.motion` adds subtle background movement.
-- **Layers:** `images.layers` = `{"characters.<n>" | "things.<n>": {x, y, size, rotate, opacity, z, hide}}`, where one picture ends up in this scene. It wins over the cast.
+- **Layers:** `images.layers` = `{"characters.<n>" | "things.<n>": {x, y, size, turn, tilt, rotate, opacity, z, hide}}`, where one picture ends up in this scene. It wins over the cast.
 - **Size:** `images.thing_sizes` makes one thing bigger or smaller.
 - **Cast:** `cast` (the same shape as a template's) replaces the template's cast in this scene; `null` = the template's.
 - **SFX:** `sfx` (as in 4b, words of this scene's narration included) replaces the template's sounds in this scene; `[]` = none here; `null` = the template's.

@@ -273,7 +273,7 @@ function sceneAsTemplate(c, t) {
     const o = slot(kind, k);
     if (v.x != null) o.x = v.x;
     if (v.y != null) o[kind === "characters" ? "lift" : "y"] = v.y;
-    ["size", "rotate", "opacity", "z"].forEach((f) => { if (v[f] != null) o[f] = v[f]; });
+    ["size", "turn", "tilt", "rotate", "opacity", "z"].forEach((f) => { if (v[f] != null) o[f] = v[f]; });
   });
   return { slots: st.slots, settings: st.settings, cast, sfx: st.sfx || [], elements: st.elements || [], bg_motion: st.bg_motion || [] };
 }

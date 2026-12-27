@@ -6,7 +6,7 @@ const sampleChar = (i) => { const u = SAMPLES().chars[i % Math.max(1, SAMPLES().
 const SAMPLE_TITLE = "Your title here";
 async function drawSample(cv, t) {
   const z = sizeOf(t); cv.width = z.w; cv.height = z.h;
-  const [bg, chars] = await Promise.all([loadImg(SAMPLES().place), Promise.all((t.layout.chars || []).map((c, i) => charImage(sampleChar(i), c.pose || "")))]);
+  const [bg, chars] = await Promise.all([loadImg(SAMPLES().place), Promise.all((t.layout.chars || []).map((c, i) => charImage(sampleChar(i), c.pose || "", c)))]);
   return draw(cv, t.layout, bg, chars, SAMPLE_TITLE);
 }
 const sizeMatch = (t, f) => !f || (f === "custom" ? sizeOf(t).preset === "custom" : sizeOf(t).preset === f);
@@ -79,13 +79,13 @@ function editTemplate(main, t, from) {
   const charRows = () => {
     const n = (st.layout.chars || []).length;
     tSel = Math.max(0, Math.min(tSel, n - 1));
-    $(".cvm-chars", root).innerHTML = n ? whoSel(n, tSel, () => "") + [tSel].map((i) => { const c = st.layout.chars[i]; return charRow(i, slotPose(i, null, c.pose || "") + rotField(i, c.rot) + field("Mirrored", `<input type="checkbox" class="cvm-flip" data-i="${i}" ${c.flip ? "checked" : ""}>`)); }).join("")
-      + `<div class="muted" style="font-size:var(--size-tiny)">A template keeps each place's pose and turn; a video picks its own pictures and variants.</div>` : "";
+    $(".cvm-chars", root).innerHTML = n ? whoSel(n, tSel, () => "") + [tSel].map((i) => { const c = st.layout.chars[i]; return charRow(i, slotPose(i, null, c.pose || "") + rotField(i, c, true) + field("Mirrored", `<input type="checkbox" class="cvm-flip" data-i="${i}" ${c.flip ? "checked" : ""}>`)); }).join("")
+      + `<div class="muted" style="font-size:var(--size-tiny)">A template keeps each place's pose and turns (Horizontal and Vertical turn a 3D character only); a video picks its own pictures and variants.</div>` : "";
   };
   const ed = editor(root, {
     state: st, title: () => $(".cvm-title", root).value,
     bg: () => loadImg(SAMPLES().place),
-    char: (i) => charImage(sampleChar(i), st.layout.chars[i]?.pose || ""),
+    char: (i) => charImage(sampleChar(i), st.layout.chars[i]?.pose || "", st.layout.chars[i]),
     onUndo: () => { restyle(root, st.layout); charRows(); },
   });
   const redraw = () => { cmReadStyle(root, st.layout); return ed.redraw(); };

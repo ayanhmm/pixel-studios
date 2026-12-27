@@ -11,7 +11,7 @@ function sc3ThingsHtml(D) {
   const write = props.length < ST3_MAX.props ? `<div class="s3-addwords"></div>` : "";
   const users = p ? D.scene.cast.filter((c) => c.steps.some((s) => s.prop === p.id)).map((c) => c.name) : [];
   const one = !p ? "" : `<div class="s3-sec"><div class="s3-lab">${esc(p.name)}</div><div class="s3-fields">
-      ${sc3Box("s3-pscale", "Size", p.scale, { min: 0.1, max: 8 })}${sc3Box("s3-pup", "Height off the ground", p.up, { min: 0, max: 20, tip: "For a thing on a table: how high its foot is, in blocks" })}${sc3Box("s3-pturn", "Turned", p.turn, { min: -360, max: 360, step: 15, unit: "°" })}
+      ${sc3Box("s3-pscale", "Size", p.scale, { min: 0.1, max: 8 })}${sc3Box("s3-pup", "Height off the ground", p.up, { min: 0, max: 20, tip: "For a thing on a table: how high its foot is, in blocks" })}${sc3Turns("s3-p", p)}
       <button type="button" class="ghost small s3-pcopy" ${props.length < ST3_MAX.props ? "" : "disabled"}>Duplicate</button><button type="button" class="ghost small s3-pout">Take out</button></div>
       <div class="muted s3-say">${users.length ? `Used by ${esc(users.join(", "))}. This is where it lies before they pick it up.` : "Drag it in the picture to move it. To have somebody use it, give them the step “Pick up a thing” in Characters."}</div>${sc3MoverHtml(D, p)}</div>`;
   return `<div class="s3-castdesk"><div>${sc3PlanHtml(D)}<div class="muted s3-say">The land from above; the front is at the bottom. Drag a yellow square to move that thing.</div></div><div class="s3-castside">${props.length ? `<div class="s3-whos">${mine}</div>` : ""}${add}${write}</div></div>${one}`;
@@ -19,7 +19,7 @@ function sc3ThingsHtml(D) {
 function sc3ThingsWire(D, root) {
   const props = D.scene.props || [], p = props.find((x) => x.id === D.thing), done = () => { D.changed("cast"); D.redraw(); };
   /** Put it there now, on the land as it stands; built whole again only where somebody uses it (their hands and the drops follow). */
-  const put = (q) => { const on = D.stage?.props?.list.find((x) => x.id === q.id); MODAL.dirty = true; D.keep(); if (!on || q.steps?.length) return D.changed("cast"); Object.assign(on.p, { x: q.x, z: q.z, up: q.up, scale: q.scale, turn: q.turn }); D.stage.props.settle(); D.draw(); };
+  const put = (q) => { const on = D.stage?.props?.list.find((x) => x.id === q.id); MODAL.dirty = true; D.keep(); if (!on || q.steps?.length) return D.changed("cast"); Object.assign(on.p, { x: q.x, z: q.z, up: q.up, scale: q.scale, turn: q.turn, tilt: q.tilt, roll: q.roll }); D.stage.props.settle(); D.draw(); };
   const add = (im, like = {}, ahead = 12) => { const S0 = D.stage, w = S0?.S.w, n = D.scene.props?.length || 0, [x, z] = like.x != null ? [like.x + 0.8, like.z] : S0 ? S0.ground.near(w.hx + (n % 5 - 2) * 1.2, w.hz + ahead) : [20, 26]; let k = 1; while (props.some((q) => q.id === `p${k}`)) k++;
     (D.scene.props ||= []).push({ up: 0, scale: 1, turn: 0, ...like, id: `p${k}`, image: im.id, name: im.name, x: st3Round(x), z: st3Round(z) }); D.thing = `p${k}`; done(); };
   $$("[data-thing]", root).forEach((b) => { b.onclick = () => { D.thing = b.dataset.thing; D.pick = null; D.redraw(); }; });
@@ -37,7 +37,7 @@ function sc3ThingsWire(D, root) {
     return { move(ev) { aim(ev); const now = at(); if (!now) return; const hold = (v) => st3Round(Math.max(0.5, Math.min(n - 0.5, v))); q.x = hold(was[0] + now.x - from.x); q.z = hold(was[1] + now.z - from.z); put(q); D.dots(); }, end() { D.redraw(); } };
   };
   if (!p) return;
-  for (const [cls, key, lo, hi] of [["s3-pscale", "scale", 0.1, 8], ["s3-pup", "up", 0, 20], ["s3-pturn", "turn", -360, 360]]) $(`.${cls}`, root).onchange = (e) => { p[key] = st3Round(st3Num(e.target.value, lo, hi, p[key])); put(p); };
+  for (const [cls, key, lo, hi] of [["s3-pscale", "scale", 0.1, 8], ["s3-pup", "up", 0, 20], ["s3-pturn", "turn", -360, 360], ["s3-ptilt", "tilt", -90, 90], ["s3-proll", "roll", -180, 180]]) $(`.${cls}`, root).onchange = (e) => { p[key] = st3Round(st3Num(e.target.value, lo, hi, p[key] || 0)); put(p); };
   sc3MoverWire(D, root, p, done);
   $(".s3-pcopy", root).onclick = () => add({ id: p.image, name: p.name }, JSON.parse(JSON.stringify(p)));
   $(".s3-pout", root).onclick = () => { sc3Gone(D, p.id); D.scene.props = props.filter((x) => x !== p); D.scene.cast.forEach((c) => c.steps.forEach((s) => { if (s.prop === p.id) s.prop = ""; })); D.thing = D.scene.props[0]?.id || ""; if (!D.scene.props.length) delete D.scene.props; done(); };

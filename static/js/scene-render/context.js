@@ -103,7 +103,7 @@ function sceneCtx(slots, settings, content, opts) {
   const EV = { start: 0, end: D };   // the scene's moments, in seconds (its SFX are pinned to them)
   if (own.length) { EV["word:first"] = own[0].start; EV["word:last"] = own.at(-1).start; own.forEach((w, n) => { EV[`word:${n}`] = w.start; }); }
   // a scene's Layers tab: each picture's own place, size, turn, see-through and order (front/back), or hidden
-  const LY = {}, lyOf = (o) => Object.fromEntries(["rotate", "opacity", "z"].filter((k) => Number.isFinite(o?.[k])).map((k) => [k, o[k]]));
+  const LY = {}, lyOf = (o) => Object.fromEntries(["turn", "tilt", "rotate", "opacity", "z"].filter((k) => Number.isFinite(o?.[k])).map((k) => [k, o[k]]));
   castC.forEach((cc, i) => { if (Object.keys(lyOf(cc)).length) LY[`characters.${i}`] = lyOf(cc); });
   (settings.cast?.things?.items || []).forEach((it, i) => { if (Object.keys(lyOf(it)).length) LY[`things.${i}`] = lyOf(it); });
   Object.entries(settings.cast?.layers || {}).forEach(([k, v]) => { if (TPL_LAYERS.includes(k) && v && Object.keys(v).length) LY[k] = { ...v }; });   // a template's text and captions in the order

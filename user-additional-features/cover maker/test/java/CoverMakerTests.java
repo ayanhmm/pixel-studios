@@ -45,7 +45,7 @@ final class CoverMakerTests {
                 named(lay.with("chars", JsonValue.arr(spot, spot, spot, spot))),
                 named(lay.with("title", title.with("color", "red"))),
                 named(lay.with("title", title.with("size", 50))),
-                named(lay.with("chars", JsonValue.arr(spot.with("turn", 3)))),
+                named(lay.with("chars", JsonValue.arr(spot.with("skew", 3)))),
                 JsonValue.obj("name", "Big title", "layout", lay), JsonValue.obj("name", "", "layout", lay), JsonValue.obj("id", "cv-hero", "name", "Mine"), named(lay).with("x", 1))) {
             Http.Res e = Support.post(TEMPLATES, bad);
             check(e.status() == 400, bad, e);
@@ -60,6 +60,11 @@ final class CoverMakerTests {
         chars.set(0, c0.with("rot", -25));
         JsonValue turned = ok(TEMPLATES, JsonValue.obj("name", "TEST rot", "layout", lay.with("chars", chars)));
         check(turned.get("layout").get("chars").get(0).get("rot").is(-25), turned);
+        // (2026-12-27, owner: "make sure we have 3 axes") a 3D character also turns round and tips
+        for (JsonValue bad3 : List.of(c0.with("turn", 181), c0.with("tilt", 91), c0.with("tilt", "9"))) check(Support.status("POST", TEMPLATES, JsonValue.obj("name", "TEST rot", "layout", lay.with("chars", JsonValue.arr(bad3)))) == 400, bad3);
+        chars.set(0, c0.with("turn", 40).with("tilt", -20));
+        JsonValue tipped = ok(TEMPLATES, JsonValue.obj("id", turned.str("id"), "name", "TEST rot", "layout", lay.with("chars", chars))).get("layout").get("chars").get(0);
+        check(tipped.get("turn").is(40) && tipped.get("tilt").is(-20), tipped);
         Api.delete(TEMPLATES + "/" + turned.str("id"));
         JsonValue mine = ok(TEMPLATES, named(lay.with("dim", 55)));
         check(mine.str("id").startsWith("cv-") && mine.get("layout").get("dim").is(55) && !mine.truthy("builtin"), mine);

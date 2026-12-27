@@ -108,7 +108,7 @@ function sceneCharacter(ctx, x, pic, i) {
     const lipsync = (content.layers?.[`characters.${i}`]?.lipsync ?? castC[i]?.lipsync) !== false;   // (2026-12-12, owner: lip sync is on unless turned off)
     // (carried on from the scene before: each goes on from its own time, a new one eases in now, as on a drawn character)
     const cast = [...(cc.moves || []).map((m) => ({ movement: m, ...(!cr ? {} : cr.mt?.[m] != null ? { from: -cr.mt[m] } : { from: 0, fresh: true }) })), ...phaseMoves(cc, delay, enter, ctx.D, ctx, `characters.${i}`)];   // the template's or scene's movements for it: all along, in its ways in and out, along its path, its actions
-    const plan = pl.scene(model, { mv: cast.length ? { ...mv, custom: [...(mv.custom || []), ...cast] } : mv, tags: ptags, said: ctx.said || [], speaks: charTalks(content.layers?.[`characters.${i}`]?.talks, castC[i]?.talks), lipsync, motion: ch.motion, x, i, start: T, delay, enter, walk, pose: cc.pose });
+    const plan = pl.scene(model, { mv: cast.length ? { ...mv, custom: [...(mv.custom || []), ...cast] } : mv, tags: ptags, said: ctx.said || [], speaks: charTalks(content.layers?.[`characters.${i}`]?.talks, castC[i]?.talks), lipsync, motion: ch.motion, x, i, start: T, delay, enter, walk, pose: cc.pose, look: ctx.LY[`characters.${i}`] });
     plan.sounds.forEach(([sfx, at]) => ctx.hear(sfx, at));   // its movements' sounds, timed as a drawn character's
     return plan.attrs;
   })();

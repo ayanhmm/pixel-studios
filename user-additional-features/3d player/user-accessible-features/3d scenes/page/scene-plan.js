@@ -3,8 +3,8 @@
 // framing as the desk's buttons, on the land itself. Names start with sc3.
 //
 // plan: {town (a ready one) or world (a saved world's picture id), time, weather, shape, light,
-//   cast: [{character (a 3D model's id or name), name, x, z, turn, scale, steps: [{do, secs, x, z | beside (someone's name), pace, to, movement, word, together}]}],
-//   things: [{thing (a 3D model's id or name), name, x, z, up, turn, scale}] (a step hold, give or drop names one: thing; give also says to: someone),
+//   cast: [{character (a 3D model's id or name), name, x, z, turn, tilt, roll, scale, steps: [{do, secs, x, z | beside (someone's name), pace, to, movement, word, together}]}],
+//   things: [{thing (a 3D model's id or name), name, x, z, up, turn, tilt, roll, scale}] (a step hold, give or drop names one: thing; give also says to: someone),
 //   a thing may have steps too ({do (ST3_THING_DO), x, z | beside, up, pace, ahead, turns, size, secs, word, together}); effects: [{kind (ST3_EFFECTS), on (a name) | x, z, up, size, start | word, secs}]; a shot also takes cut, look, blur, shake, lean, round; a cast member looks: "speaker",
 //   shots: [{secs, who, show (SC3_FRAMES) | view (WD_VIEWS) | flight, push, word}], voice: {video, scene} (its lengths are then fitted to what is said there)}
 
@@ -18,7 +18,7 @@ async function sc3FromPlan(plan) {
   const things = (plan.things || []).map((p, i) => { const im = model(p.thing); return { ...p, id: `p${i + 1}`, image: im.id, name: p.name || im.name, x: on(p.x, 50), z: on(p.z, 68) }; }), thingOf = (name) => { const p = things.find((x) => x.name.toLowerCase() === String(name || "").toLowerCase()); if (!p) throw new Error(`A step uses “${name || ""}”, which isn't one of the things.`); return p; };
   const who = (plan.cast || []).map((c, i) => {
     const im = model(c.character);
-    return { id: `c${i + 1}`, image: im.id, name: c.name || im.name, x: on(c.x, 50 + i * 6), z: on(c.z, 65), turn: c.turn, scale: c.scale, looks: c.looks, plan: c.steps || [] };
+    return { id: `c${i + 1}`, image: im.id, name: c.name || im.name, x: on(c.x, 50 + i * 6), z: on(c.z, 65), turn: c.turn, tilt: c.tilt, roll: c.roll, scale: c.scale, looks: c.looks, plan: c.steps || [] };
   });
   const named = (name) => who.find((c) => c.name.toLowerCase() === String(name).toLowerCase()) || who.find((c) => c.id === name), known = (name, what) => { const c = named(name); if (!c) throw new Error(`${what} “${name}”, who isn't in the cast.`); return c; };
   /** Somebody or a thing, by name. */

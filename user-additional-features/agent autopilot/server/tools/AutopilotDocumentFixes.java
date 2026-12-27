@@ -54,7 +54,7 @@ public final class AutopilotDocumentFixes {
         return fixed.isEmpty() ? "" : " Voice models corrected to real ones: " + String.join(", ", fixed) + ".";
     }
 
-    static final List<String> CAST_KEYS = List.of("x", "lift", "size", "faces", "talks", "lipsync", "delay", "block", "settings", "moves", "enter", "exit", "path", "rotate", "opacity", "z", "actions", "overlap_ok", "hide", "pose");
+    static final List<String> CAST_KEYS = List.of("x", "lift", "size", "faces", "talks", "lipsync", "delay", "block", "settings", "moves", "enter", "exit", "path", "turn", "tilt", "rotate", "opacity", "z", "actions", "overlap_ok", "hide", "pose");
 
     /**
      * (2026-12-09, found testing: one wrong field — "name", an action like "talk" in moves, a "hide" that wasn't a list —

@@ -101,7 +101,7 @@ function sceneThingBox(ctx, u, i, w, x, y, behind) {
     const model = !rig && !lt && url && (URL_MODEL[url] || (S.images || []).find((o) => o.model && "/" + o.url === url)?.model), pl = model && addOn("3d-player");
     if (!pl) return "";
     const mv0 = movesOf(u), ph = phaseMoves(it, d, 0.7, D, ctx, `things.${i}`);
-    const plan = pl.scene(model, { mv: ph.length ? { ...mv0, custom: [...(mv0.custom || []), ...ph] } : mv0, tags: tagsOfPic(u), said: [], speaks: false, motion: "", x, i, start: d + 0.6, delay: d, enter: 0.6, walk: false, thing: true });
+    const plan = pl.scene(model, { mv: ph.length ? { ...mv0, custom: [...(mv0.custom || []), ...ph] } : mv0, tags: tagsOfPic(u), said: [], speaks: false, motion: "", x, i, start: d + 0.6, delay: d, enter: 0.6, walk: false, thing: true, look: ctx.LY[`things.${i}`] });
     plan.sounds.forEach(([sfx, at]) => ctx.hear(sfx, at));
     return plan.attrs;
   })();

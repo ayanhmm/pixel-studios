@@ -46,7 +46,7 @@ function sc3CastHtml(D) {
   const add = `<details class="s3-add" ${cast.length ? "" : "open"}><summary>Add a character</summary>${models.length || rest.length ? `<input type="search" class="s3-findface" placeholder="Search your 3D characters…" aria-label="Search your 3D characters"><div class="s3-faces">${[...models, ...rest].map(tile).join("")}</div>` : `<div class="muted s3-say">You have no 3D characters yet: build one in Blocky art or Basic art, under Characters.</div>`}</details>`;
   const one = !c ? "" : `<div class="s3-sec"><div class="s3-lab">${esc(c.name)}</div><div class="s3-fields">
       <button type="button" class="ghost small s3-place ${D.pick && D.pick.step == null ? "on" : ""}" aria-pressed="${!!(D.pick && D.pick.step == null)}">${D.pick && D.pick.step == null ? "Now click the plan" : "Move where they start"}</button>
-      ${sc3Box("s3-turn", "Faces", c.turn, { min: -360, max: 360, step: 15, unit: "°", tip: "0 is towards the front, 90 towards the right of the plan" })}${sc3Box("s3-scale", "Size", c.scale, { min: 0.1, max: 8 })}
+      ${sc3Turns("s3-", c)}${sc3Box("s3-scale", "Size", c.scale, { min: 0.1, max: 8 })}
       <label class="check s3-f" data-tip="Their head turns to whoever is talking, unless one of their steps says where to look"><input type="checkbox" class="s3-listens" ${c.looks ? "checked" : ""}> Looks at whoever talks</label>
       <button type="button" class="ghost small s3-out">Take out</button></div>
       <div class="s3-lab">What they do</div>${c.steps.length ? `<ol class="s3-steps">${c.steps.map((s, i) => sc3StepHtml(D, c, s, i)).join("")}</ol>` : `<div class="muted s3-say">Nothing yet: they stand, breathe and blink.</div>`}
@@ -73,7 +73,7 @@ function sc3CastWire(D, root) {
     ([x, z]) => { if (!D.pick || !c) return false; Object.assign(D.pick.step == null ? c : c.steps[D.pick.step], { x, z }); D.pick = null; done(); return true; });
   if (!c) return;
   $(".s3-place", root).onclick = () => { D.pick = D.pick && D.pick.step == null ? null : {}; D.redraw(); };
-  $(".s3-turn", root).onchange = (e) => { c.turn = Math.round(st3Num(e.target.value, -360, 360, 0)); D.changed("cast"); };
+  for (const [key, most] of [["turn", 360], ["tilt", 90], ["roll", 180]]) $(`.s3-${key}`, root).onchange = (e) => { const v = Math.round(st3Num(e.target.value, -most, most, 0)); if (v || key === "turn") c[key] = v; else delete c[key]; D.changed("cast"); };
   $(".s3-scale", root).onchange = (e) => { c.scale = st3Num(e.target.value, 0.1, 8, 1); D.changed("cast"); };
   $(".s3-listens", root).onchange = (e) => { if (e.target.checked) c.looks = "speaker"; else delete c.looks; D.changed("cast"); };
   $(".s3-out", root).onclick = () => { sc3Gone(D, c.id); D.scene.cast = D.scene.cast.filter((x) => x !== c); D.scene.cast.forEach((x) => x.steps.forEach((s) => { if (s.do === "give" && s.to === c.id) s.to = ""; })); D.scene.shots.forEach((s) => { if (s.follow?.who === c.id) delete s.follow; }); D.who = D.scene.cast[0]?.id || ""; D.pick = null; done(); };

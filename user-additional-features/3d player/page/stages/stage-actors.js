@@ -54,10 +54,11 @@ function st3Plan(c, ground, eye, whereIs, seats = null) {
 /** A cast member's body in the land: {plan, tall, stand(t), palm(hand) (where that hand is, as it stands now)}. walk: the steps of the walk; said: the words of the scene (a talk follows them); arms: what it carries (st3Carry), or null; land: {plans, whereIs, tall, eye} (the others and the camera, for looks and pointing). */
 async function st3Actor(S, c, plan, walk, said = [], arms = null, land = null) {
   const { THREE } = S, { faceShapes, SHOW, hash, keyAt, KINDS, LIP_OPEN } = PS3D.parts, { root } = await wdAddCharacter(S, { name: c.name, model: c.glb }, {});
-  const body = new THREE.Group(), who = new THREE.Group(); S.scene.add(who); who.add(body); body.add(root); root.updateMatrixWorld(true);
+  const body = new THREE.Group(), who = new THREE.Group(); who.rotation.order = "YXZ"; S.scene.add(who); who.add(body); body.add(root); root.updateMatrixWorld(true);
   const bones = []; root.traverse((o) => { if (o.isBone) bones.push(o); });
   const joints = PS3D.mapSkeleton(bones), face = faceShapes(root), box = new THREE.Box3().setFromObject(root, true), high = Math.max(0.1, box.max.y - box.min.y);
   root.position.y -= box.min.y; root.updateMatrixWorld(true);
+  const tilted = c.tilt || c.roll ? wdTipped(THREE, root, c.tilt || 0, c.roll || 0, root.position) : null;
   const moving = Object.values(joints), rest = new Map(moving.map((b) => [b, { q: b.quaternion.clone(), p: b.parent.getWorldQuaternion(new THREE.Quaternion()).invert() }]));
   const X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0), Z = new THREE.Vector3(0, 0, 1);
   const turn = (b, axis, deg) => { if (b && deg) b.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(axis.clone().applyQuaternion(rest.get(b).p), deg * Math.PI / 180)); };
@@ -105,6 +106,7 @@ async function st3Actor(S, c, plan, walk, said = [], arms = null, land = null) {
     if (wink > 3.2) shape(face.blink, Math.sin((wink - 3.2) / 0.2 * Math.PI));
     if (open) { shape(face.mouth, open); turn(joints.head, X, -2.2 * (0.5 - 0.5 * Math.cos(t * 9))); }
     const [x, y, z] = plan.place(t), g = own.pose(t); who.position.set(x, y, z); who.rotation.y = plan.facing(t); who.visible = g.shown > 0.01; who.scale.setScalar(c.scale * Math.max(0.01, g.shown)); tip += g.tip;
+    if (tilted) { who.rotation.x = (c.tilt || 0) * Math.PI / 180; who.rotation.z = -(c.roll || 0) * Math.PI / 180; who.position.add(new THREE.Vector3(tilted.x, tilted.y, tilted.z).multiplyScalar(who.scale.x).applyAxisAngle(Y, who.rotation.y)); }   // tipped over as it was put
     body.position.set(across / 100 * high, (up / 100 + g.up) * high, 0); body.scale.setScalar(big); body.rotation.set(tip * Math.PI / 180, round * Math.PI / 180, -lean * Math.PI / 180, "YXZ");
     who.updateMatrixWorld(true); if (arms) hands.put(t); own.point(t);
   };

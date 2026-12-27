@@ -126,11 +126,16 @@ function p3Attrs(im, moves = [], said = [], opts = {}) {
   if (!im?.model) return "";
   return ` data-ps3d="/user-data/${esc(im.model)}"${moves.length ? ` data-ps3d-moves="${esc(JSON.stringify(moves))}"` : ""}${said.length ? ` data-ps3d-said="${esc(JSON.stringify(said))}"` : ""}${Object.keys(opts).length ? ` data-ps3d-opts="${esc(JSON.stringify(opts))}"` : ""}`;
 }
+/** The three angles under a small preview that is a picture, not a live model: view {yaw, lift, roll} (degrees, as PS3D.orbit's), changed() after each move. */
+const p3AngleBar = (view) => `<div class="ps3d-angles" style="max-width:none">${[["yaw", "Horizontal", 180], ["lift", "Vertical", 90], ["roll", "Lean", 180]].map(([k, l, m]) => `<label>${l}<input type="range" class="p3-angle" data-k="${k}" min="${-m}" max="${m}" step="1" value="${view[k]}" aria-label="View angle, ${l.toLowerCase()}"><output>${view[k]}°</output></label>`).join("")}</div>`;
+const p3AngleWire = (root, view, changed) => $$(".p3-angle", root).forEach((i) => { i.oninput = (e) => { e.stopPropagation(); view[i.dataset.k] = Number(i.value); i.nextElementSibling.textContent = `${i.value}°`; changed(); }; });
+/** A layer's two turns of a 3D picture (turn: horizontal, tilt: vertical; its third, the lean, is the layer's own rotate), as the player takes them. */
+const p3Turned = (l) => ({ ...(Number(l?.turn) ? { yaw: Number(l.turn) } : {}), ...(Number(l?.tilt) ? { lift: Number(l.tilt) } : {}) });
 /** For a scene: {attrs, sounds: [[sfx list, {start, cycle, iter}]]} (the sounds of the movements it plays). */
 function p3Scene(model, c) {
   const p = p3Plan({ ...c, grown: p3Grown(model) });
   const view = p3ViewOf(model);
-  return { attrs: p3Attrs({ model }, p.steps, p.said, { ...p.opts, ...(view ? { view } : {}), ...(c.thing ? { center: true } : {}) }), sounds: p.sounds };
+  return { attrs: p3Attrs({ model }, p.steps, p.said, { ...p.opts, ...(view ? { view } : {}), ...(c.thing ? { center: true } : {}), ...p3Turned(c.look) }), sounds: p.sounds };
 }
 
 /** The parts a model's movements can move (for the Movements panel, which drawn and 3D pictures share). */
@@ -233,5 +238,5 @@ document.addEventListener("click", (e) => {   // 🧊 View angle in a model's �
 /** What the add-ons inside this one bring to the player's page (2026-12-09): tools = buttons {id, label, tip, open()}; propEngines =
  *  the ways to make a prop {id, label, recipes: [{id, name, params}], build(recipe, values) → a .glb as an ArrayBuffer}. */
 const P3_TOOLS = [], P3_PROP_ENGINES = [];
-ADDONS["3d-player"] = { tools: P3_TOOLS, editTabs: (kind, x) => [...wdEditTabs(kind, x), ...poEditTabs(kind, x)], propEngines: P3_PROP_ENGINES, makeProp: (o) => p3PropMaker(o), drawProp: (o) => p3PropDraw(o), putPictures: (...a) => poPutOn(...a), import: p3Import, attrs: p3Attrs, scene: p3Scene, backdrop: (...a) => st3Backdrop(...a), play: p3Play, parts: p3Parts, stage: (host, opts) => PS3D.stage(host, opts), models: p3Models, viewAngle: p3ViewDialog, previewField: (...a) => p3vField(...a), previewWire: (...a) => p3vWire(...a), previewShot: (...a) => p3vShot(...a), mount: (root) => PS3D.mountAll(root), still: (root, t) => PS3D.stillAll(root, t), page: (main) => p3Page(main), get help() { return P3_HELP; },
+ADDONS["3d-player"] = { tools: P3_TOOLS, turnLive: (img, turn, tilt) => PS3D.turnLive(img, turn, tilt), editModel: (x, v) => p3EditModel(x, v), keepMade: (glb, made) => p3KeepMade(glb, made), editTabs: (kind, x) => [...wdEditTabs(kind, x), ...poEditTabs(kind, x)], propEngines: P3_PROP_ENGINES, makeProp: (o) => p3PropMaker(o), drawProp: (o) => p3PropDraw(o), putPictures: (...a) => poPutOn(...a), import: p3Import, attrs: p3Attrs, scene: p3Scene, backdrop: (...a) => st3Backdrop(...a), play: p3Play, parts: p3Parts, stage: (host, opts) => PS3D.stage(host, opts), models: p3Models, viewAngle: p3ViewDialog, previewField: (...a) => p3vField(...a), previewWire: (...a) => p3vWire(...a), previewShot: (...a) => p3vShot(...a), mount: (root) => PS3D.mountAll(root), still: (root, t) => PS3D.stillAll(root, t), page: (main) => p3Page(main), get help() { return P3_HELP; },
   sections: () => ["Import a 3D model", ...P3_TOOLS.map((t) => t.label), "Make a prop"] };   // the tabs its page shows, tools of the add-ons inside it too (named on the 3D character maker's page before this one is opened)

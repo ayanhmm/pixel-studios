@@ -42,10 +42,24 @@ function wdFlightCam(w, flight, u0) {
 }
 
 // ---- your own 3D things in the land ------------------------------------------------------------------------------------------
-// A world's recipe may hold models (world-models.js: the list on the builder and the viewer): [{image (a 3D model of Library → Images), x, z, up, scale, turn, walk}]. They are in the
+// A world's recipe may hold models (world-models.js: the list on the builder and the viewer): [{image (a 3D model of Library → Images), x, z, up, scale, turn, tilt, roll, walk}]. They are in the
 // picture, the views and the flights.
 const WD_GLB = new Map();   // a model's bytes, kept while the page is open (a picture is drawn again at each change)
 const wdSpot = (w, m) => [Math.max(1, Math.min(w.size - 2, w.hx + (Number(m.x) || 0))), Math.max(1, Math.min(w.size - 2, w.hz + 9 + (Number(m.z) || 0)))];
+/** Every point of a model, in its own space (kept with it). */
+function wdPoints(THREE, root) {
+  if (root.userData.points) return root.userData.points;
+  root.updateWorldMatrix(true, true); const out = [], back = root.matrixWorld.clone().invert(), v = new THREE.Vector3();
+  root.traverse((o) => { const n = o.isMesh ? o.geometry.attributes.position.count : 0; for (let i = 0; i < n; i++) out.push(o.getVertexPosition(i, v).applyMatrix4(o.matrixWorld).applyMatrix4(back).clone()); });
+  return (root.userData.points = out);
+}
+/** A thing tipped (tilt, towards its front) and leaned over (roll, to its right), in degrees, about its middle, and still standing on the ground by its real lowest point.
+ *  at: where the model is inside what turns (nowhere else: left out). → {x, y, z: how far it moves for that (before its size and its turn), tall: how high it is then}. Order "YXZ": turned round first, then these. */
+function wdTipped(THREE, root, tilt, roll, at = new THREE.Vector3()) {
+  const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(tilt * Math.PI / 180, 0, -roll * Math.PI / 180, "YXZ")), pts = wdPoints(THREE, root), box = new THREE.Box3().setFromPoints(pts).translate(at), mid = box.getCenter(new THREE.Vector3()), to = mid.clone().applyQuaternion(q), v = new THREE.Vector3();
+  let low = Infinity, high = -Infinity; for (const p of pts) { const { y } = v.copy(p).add(at).applyQuaternion(q); low = Math.min(low, y); high = Math.max(high, y); }
+  return { x: mid.x - to.x, y: box.min.y - low, z: mid.z - to.z, tall: high - low };
+}
 /** Stand a 3D model of Library → Images in the land. cfg: one of the recipe's models (kept: change its fields and update() again). → {root, update(u, seconds)}:
  *  puts it where it is at moment u of a flight (0..1); a blocky character swings its arms and legs while it walks. */
 async function wdAddCharacter(S, image, cfg = {}) {
@@ -58,6 +72,7 @@ async function wdAddCharacter(S, image, cfg = {}) {
     const m = o.material, glow = !!m.userData?.glow;   // (a model that says its material glows keeps its brightness at night; one with its own shading, like 3D words, keeps that)
     o.material = new THREE.MeshBasicMaterial({ map: m.map || null, vertexColors: !!o.geometry.attributes.color, color: glow ? m.color.clone() : m.map ? tint.clone() : m.color.clone().multiply(tint), side: THREE.DoubleSide, alphaTest: m.alphaTest || (m.alphaMode === "MASK" ? 0.5 : 0) });
   });
+  root.rotation.order = "YXZ";
   S.scene.add(root);
   const bone = (n) => root.getObjectByName(n), legs = [bone("upperleg01.L"), bone("upperleg01.R")], arms = [bone("upperarm01.L"), bone("upperarm01.R")], blocky = legs.every(Boolean), w = S.w;
   return {
@@ -66,6 +81,8 @@ async function wdAddCharacter(S, image, cfg = {}) {
       const k = Math.max(0, Math.min(1, u)), [x0, z0] = wdSpot(w, cfg), walk = !!cfg.walk, from = [x0, Math.min(w.size - 2, z0 + 12)], to = [x0, w.hz + 6];
       const x = walk ? from[0] + (to[0] - from[0]) * k : x0, z = walk ? from[1] + (to[1] - from[1]) * k : z0;
       root.position.set(x, S.at(x, z) + 1 + (Number(cfg.up) || 0), z); root.rotation.y = walk ? Math.PI : (Number(cfg.turn) || 0) * (Math.PI / 2); root.scale.setScalar(Math.max(0.05, Number(cfg.scale) || 1));
+      const tilt = Number(cfg.tilt) || 0, roll = Number(cfg.roll) || 0; root.rotation.x = tilt * Math.PI / 180; root.rotation.z = -roll * Math.PI / 180;
+      if (tilt || roll) { const by = wdTipped(THREE, root, tilt, roll); root.position.add(new THREE.Vector3(by.x, by.y, by.z).multiplyScalar(root.scale.x).applyAxisAngle(new THREE.Vector3(0, 1, 0), root.rotation.y)); }
       if (blocky) { const a = walk ? Math.sin(secs * 7) : 0; legs[0].rotation.x = a * 0.7; legs[1].rotation.x = -a * 0.7; if (arms[0]) { arms[0].rotation.x = -a * 0.6; arms[1].rotation.x = a * 0.6; } }
     },
     remove() { S.scene.remove(root); },

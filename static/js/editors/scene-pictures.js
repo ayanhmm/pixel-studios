@@ -109,6 +109,7 @@ function layerEditor(box, opts) {
     const loading = [...Object.values(SVG_TEXT), ...Object.values(FIT)].filter((v) => v instanceof Promise);   // a picture still loading or being measured: drawn again once it's ready
     if (loading.length && !waitingFor) { waitingFor = true; Promise.all(loading).finally(() => { waitingFor = false; if (stage.isConnected) redraw(); }); }
   };
+  const live3d = (key) => { const [kind, k] = key.split("."); return $(`.${kind === "characters" ? "c" : "t"}${k} img[data-ps3d]`, stage); };   // a 3D picture's place on the screen
   const list = () => {
     const front = [...order].reverse();
     $(".ly-list", box).innerHTML = front.length ? front.map((o, n) => { const l = opts.read(o.key);
@@ -138,10 +139,11 @@ function layerEditor(box, opts) {
         <div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap"><button type="button" class="ghost small ly-centre" data-tip="Centre it across the frame">⇔ Centre</button><button type="button" class="ghost small ly-front" data-tip="In front of everything">⤒ To front</button><button type="button" class="ghost small ly-back" data-tip="Behind every picture">⤓ To back</button><button type="button" class="ghost small ly-one" data-tip="Where its block puts it, in front of the pictures">↺ Auto</button></div>`;
       return;
     }
-    const l = opts.read(key), ch = isC(key);
+    const l = opts.read(key), ch = isC(key), three = !opts.hide || !!live3d(key);   // (2026-12-27, owner: "3d images should have 3 axes for turning") a template doesn't know its pictures: all three
     const row = (f, label, unit, hint) => { const [min, max] = opts.range(key, f); return `<label>${label}</label><span class="row" style="gap:6px"><input type="range" data-ly="${f}" min="${min}" max="${max}" step="1" value="${l[f] ?? hint}" style="flex:1"><input type="number" data-lyn="${f}" min="${min}" max="${max}" step="1" value="${l[f] ?? ""}" placeholder="auto" style="width:64px"> ${unit}</span>`; };
     $(".ly-fields", box).innerHTML = `<div class="muted" style="font-size:var(--size-small);margin:8px 0 4px"><b>${esc(opts.nameOf(key))}</b>: “auto” is where ${opts.hide ? "its template" : "its blocks"} put${opts.hide ? "s" : ""} it.</div>
-      <div class="ss-grid">${row("x", "Across", "%", 50)}${row("y", ch ? "Raised" : "Down", "%", ch ? 0 : 50)}${row("size", ch ? "Height" : "Width", "%", ch ? 55 : 20)}${row("rotate", "Turned", "°", 0)}${row("opacity", "Seen", "%", 100)}</div>
+      <div class="ss-grid">${row("x", "Across", "%", 50)}${row("y", ch ? "Raised" : "Down", "%", ch ? 0 : 50)}${row("size", ch ? "Height" : "Width", "%", ch ? 55 : 20)}${three ? row("turn", "Horizontal", "°", 0) + row("tilt", "Vertical", "°", 0) : ""}${row("rotate", three ? "Lean" : "Turned", "°", 0)}${row("opacity", "Seen", "%", 100)}</div>
+      ${three && !opts.hide ? `<div class="muted" style="font-size:var(--size-small);margin-top:4px">Horizontal and Vertical turn a 3D picture; a flat one only leans.</div>` : ""}
       <div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap"><button type="button" class="ghost small ly-centre" data-tip="Centre it across the frame">⇔ Centre</button><button type="button" class="ghost small ly-front" data-tip="In front of everything">⤒ To front</button><button type="button" class="ghost small ly-back" data-tip="Behind everything">⤓ To back</button><button type="button" class="ghost small ly-one" data-tip="Its place, size, turn and see-through back to auto">↺ Auto</button></div>`;
     opts.after?.(key, $(".ly-fields", box));
   };
@@ -184,7 +186,7 @@ function layerEditor(box, opts) {
     const sel = LY_SEL[opts.id];
     if (sel && e.target.closest(".ly-centre")) { put(sel, "x", 50); return redraw(); }
     if (sel && e.target.closest(".ly-front, .ly-back")) { const ks = order.map((o) => o.key).filter((k) => k !== sel); if (e.target.closest(".ly-front")) ks.push(sel); else ks.unshift(sel); reorder(ks); return redraw(); }
-    if (sel && e.target.closest(".ly-one")) { (TEXT_LAYERS.includes(sel) ? ["x", "y", "z"] : sel === "watermark" ? ["x", "y", "size", "opacity", "z", "hide"] : ["x", "y", "size", "rotate", "opacity"]).forEach((f) => put(sel, f, null)); return redraw(); }
+    if (sel && e.target.closest(".ly-one")) { (TEXT_LAYERS.includes(sel) ? ["x", "y", "z"] : sel === "watermark" ? ["x", "y", "size", "opacity", "z", "hide"] : ["x", "y", "size", "turn", "tilt", "rotate", "opacity"]).forEach((f) => put(sel, f, null)); return redraw(); }
     if (e.target.closest(".ly-play")) { playing = !playing; e.target.textContent = playing ? "⏸ Hold" : "▶ Play"; still(); if (playing) stage.getAnimations({ subtree: true }).forEach((a) => { a.currentTime = 0; a.play(); }); }
   });
   box.addEventListener("input", (e) => {
@@ -193,6 +195,8 @@ function layerEditor(box, opts) {
     e.stopPropagation();
     put(LY_SEL[opts.id], f, e.target.value === "" ? null : clamp(LY_SEL[opts.id], f, Number(e.target.value)));
     const twin = $(e.target.dataset.ly ? `[data-lyn="${f}"]` : `[data-ly="${f}"]`, box); if (twin && e.target.value !== "") twin.value = e.target.value;
+    const l = opts.read(LY_SEL[opts.id]);
+    if ((f === "turn" || f === "tilt") && addOn("3d-player")?.turnLive?.(live3d(LY_SEL[opts.id]), l.turn, l.tilt)) return;   // turned as it stands there, not made again at every step
     redraw(false);
   });
   let drag = null;   // drag a picture to move it (it's picked as you press on it); arrow keys nudge the picked one
@@ -243,7 +247,7 @@ function layerEditor(box, opts) {
 const scenePicName = (r, c, key) => { if (TEXT_LAYERS.includes(key)) return TEXT_LAYER_NAME[key]; const [kind, k] = key.split("."), id = (c.images?.[kind] || [])[Number(k)], word = kind === "characters" ? "Character" : "Thing";
   return `${kind === "characters" ? "👤" : "◆"} ${id ? picOf(r, id)?.name || `${word} ${Number(k) + 1}` : `${word} ${Number(k) + 1}`}`; };
 // Where a character or thing can be put (the server checks the same): one set for a template's cast and a scene's layers.
-const LY_RANGE = { x: [-150, 250], rotate: [-180, 180], opacity: [5, 100], z: [0, 99] };   // (2026-12-01: x and a thing's y wide enough to sit fully off screen)
+const LY_RANGE = { x: [-150, 250], rotate: [-180, 180], turn: [-180, 180], tilt: [-90, 90], opacity: [5, 100], z: [0, 99] };   // (2026-12-01: x and a thing's y wide enough to sit fully off screen)
 const lyRange = (key, f) => { const ch = key.startsWith("characters."); return f === "y" ? (ch ? [-30, 60] : [-150, 250]) : f === "size" ? (ch ? [5, 150] : [2, 150]) : LY_RANGE[f]; };
 // Who makes this clip: an online site (copy its prompt and open the site), or this Mac (a local renderer, or the
 // studio from a template, or a custom scene), where there's no site to paste into.

@@ -54,6 +54,8 @@ function sc3Fly(cv, now, moved, grab = () => null) {
 const SC3_FLY_SAYS = "Drag to look round · Shift and drag to slide · wheel for nearer and further · W A S D to move";
 
 /** A small number box with its name. */
+/** The three ways a thing or somebody is turned, in degrees. cls: the start of its boxes' names; q: what is turned. */
+const sc3Turns = (cls, q) => sc3Box(`${cls}turn`, "Horizontal", q.turn, { min: -360, max: 360, step: 15, unit: "°", tip: "Turned round: 0 is towards the front, 90 towards the right of the plan" }) + sc3Box(`${cls}tilt`, "Vertical", q.tilt || 0, { min: -90, max: 90, step: 5, unit: "°", tip: "Tipped towards its front (minus: back): 90 lies flat" }) + sc3Box(`${cls}roll`, "Lean", q.roll || 0, { min: -180, max: 180, step: 5, unit: "°", tip: "Leaned over to its side" });
 const sc3Box = (cls, label, value, { min, max, step = 0.1, unit = "", tip = "", hold = "" } = {}) => `<label class="s3-f"${tip ? ` data-tip="${esc(tip)}"` : ""}>${esc(label)} <input type="number" form="none" class="${cls}" min="${min}" max="${max}" step="${step}" value="${esc(value)}"${hold ? ` placeholder="${esc(hold)}"` : ""}>${unit ? `<span class="muted">${unit}</span>` : ""}</label>`;
 const sc3Pick = (cls, label, list, value) => `<label class="s3-f">${esc(label)} <select class="${cls}">${optionList(list, value)}</select></label>`;
 const sc3Cue = (value, what) => `<label class="s3-f s3-cue" data-tip="${esc(what)} when this word is said in the scene. Here, without a voice, it follows the one before.">Starts on the word <input type="text" class="s3-word" maxlength="60" value="${esc(value || "")}" placeholder="after the one before"></label>`;

@@ -77,7 +77,7 @@ public final class TemplateNeeds {
             for (Object o : Util.list(c.get(Keys.CHARACTERS))) {
                 Map<String, Object> x = Util.map(o);
                 if (x.containsKey(Keys.FLIP)) return "a character's flip is replaced by faces (2026-12-03): \"left\", \"right\" or \"as drawn\", which way it looks on screen, whatever its place in the cast (nothing is turned by itself any more)";
-                for (String k : x.keySet()) if (!List.of("x", "lift", "size", "faces", "talks", "lipsync", "delay", "block", "settings", "moves", "enter", "exit", "path", "rotate", "opacity", "z", "actions", "overlap_ok", "hide", "pose", MemberMoments.PART_TIMES).contains(k)) return "a character has x, lift, size, faces, talks, lipsync, delay, block, settings, moves, hide, part_times, pose, actions, overlap_ok, enter, exit, path, rotate, opacity and z";
+                for (String k : x.keySet()) if (!List.of("x", "lift", "size", "faces", "talks", "lipsync", "delay", "block", "settings", "moves", "enter", "exit", "path", "turn", "tilt", "rotate", "opacity", "z", "actions", "overlap_ok", "hide", "pose", MemberMoments.PART_TIMES).contains(k)) return "a character has x, lift, size, faces, talks, lipsync, delay, block, settings, moves, hide, part_times, pose, actions, overlap_ok, enter, exit, path, turn, tilt, rotate, opacity and z";
                 String badLook = placeError(x, true, "lift");
                 if (badLook != null) return "a character's " + badLook;
                 String badMotion = motionError(x);
@@ -109,7 +109,7 @@ public final class TemplateNeeds {
                     if (x.containsKey(Keys.FLIP)) return "a thing's flip is replaced by faces (2026-12-03): \"left\", \"right\" or \"as drawn\"";
                     String badTf = Facing.error(x.get(TemplateKeys.FACES));
                     if (badTf != null) return "a thing's " + badTf;
-                    for (String k : x.keySet()) if (!List.of("x", "y", "size", "move", "delay", "enter", "exit", "path", "faces", "rotate", "opacity", "z", "settings", "actions", "overlap_ok", "hide", MemberMoments.PART_TIMES).contains(k)) return "a thing has x, y, size, move, delay, actions, overlap_ok, hide, part_times, enter, exit, path, faces, rotate, opacity, z and settings";
+                    for (String k : x.keySet()) if (!List.of("x", "y", "size", "move", "delay", "enter", "exit", "path", "faces", "turn", "tilt", "rotate", "opacity", "z", "settings", "actions", "overlap_ok", "hide", MemberMoments.PART_TIMES).contains(k)) return "a thing has x, y, size, move, delay, actions, overlap_ok, hide, part_times, enter, exit, path, faces, turn, tilt, rotate, opacity, z and settings";
                     String badLook = placeError(x, false, "y");
                     if (badLook != null) return "a thing's " + badLook;
                     if (x.get(Keys.SETTINGS) != null) {   // its own Things-block settings: how it comes in, how much it moves, its backing, how it plays
@@ -134,15 +134,17 @@ public final class TemplateNeeds {
     /** Where a character or thing ends up (a template's cast member, or a scene's layer), one set of ranges for both:
      *  x across -150–250 % (2026-12-01: wide enough for a big picture to start and end fully off screen); y a character's
      *  raised -30–60 % (its lift), a thing's down -150–250 %; size a character's
-     *  height 5–150 %, a thing's width 2–150 %; rotate -180–180°; opacity 5–100 %; z 0–99 (front is higher). */
+     *  height 5–150 %, a thing's width 2–150 %; rotate -180–180°; opacity 5–100 %; z 0–99 (front is higher).
+     *  (2026-12-27) a 3D picture turns about two more axes: turn (horizontal) -180–180°, tilt (vertical) -90–90°; a flat one ignores them. */
     static final double[] PLACE_X = {-150, 250}, LIFT = {-30, 60}, DOWN = {-150, 250}, CHAR_SIZE = {5, 150}, THING_SIZE = {2, 150};
     /** A path's points, in % of the frame (2026-12-01: off screen too, so a chariot as wide as the frame comes in from fully outside). */
     static final double[] PATH_XY = {-150, 250};
     static String placeError(Map<String, Object> x, boolean character, String yKey) {
-        for (String k : List.of("x", yKey, "size", "rotate", "opacity", "z")) if (x.get(k) != null && !(x.get(k) instanceof Number)) return k + " must be a number";
+        for (String k : List.of("x", yKey, "size", "turn", "tilt", "rotate", "opacity", "z")) if (x.get(k) != null && !(x.get(k) instanceof Number)) return k + " must be a number";
         double[] y = character ? LIFT : DOWN, size = character ? CHAR_SIZE : THING_SIZE;
         if (!Ranges.inRange(x.get(Keys.X), PLACE_X[0], PLACE_X[1]) || !Ranges.inRange(x.get(yKey), y[0], y[1]) || !Ranges.inRange(x.get(Keys.SIZE), size[0], size[1]))
             return "x is " + (long) PLACE_X[0] + "–" + (long) PLACE_X[1] + " %, " + yKey + " " + (long) y[0] + "–" + (long) y[1] + " %, size " + (long) size[0] + "–" + (long) size[1] + " %";
+        if (!Ranges.inRange(x.get(TemplateKeys.TURN), -180, 180) || !Ranges.inRange(x.get(TemplateKeys.TILT), -90, 90)) return "turn is -180–180, tilt -90–90 (degrees, for a 3D picture)";
         return Ranges.inRange(x.get(TemplateKeys.ROTATE), -180, 180) && Ranges.inRange(x.get(Keys.OPACITY), 5, 100) && Ranges.inRange(x.get(TemplateKeys.Z), 0, 99) ? null : "rotate is -180–180, opacity 5–100, z 0–99";
     }
     /** How a cast member comes in (enter: {style, duration?}), goes out (exit: {style, at?: seconds before the end,

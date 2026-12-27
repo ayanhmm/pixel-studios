@@ -33,7 +33,7 @@ public final class WorldChoices {
         Map<String, Object> w = Util.map(cat.get("world"));
         for (Map.Entry<String, Object> e : w.entrySet()) t.append("- ").append(e.getKey()).append(": ").append(e.getValue() instanceof Map<?, ?> m ? m.toString() : String.valueOf(e.getValue())).append('\n');
         t.append("- also: seed (whole number), trees 0-1, hills 0-1, path true|false, clouds true|false; scatter levels 0 none, 1 a few, 2 some, 3 lots.\n");
-        t.append("- models: your own 3D things from Catalog → Images stand in the land: [{image: its name or id, x: blocks right of the building (-30..30), z: blocks toward the camera (-12..12), scale (0.1-8, 1 as made), turn 0-3 quarter turns (0 faces the camera), walk: true|false (walks to the building)}], up to 8.\n");
+        t.append("- models: your own 3D things from Catalog → Images stand in the land: [{image: its name or id, x: blocks right of the building (-30..30), z: blocks toward the camera (-12..12), scale (0.1-8, 1 as made), turn 0-3 quarter turns (0 faces the camera; parts too: 0.5 is 45 degrees), tilt (-90..90 degrees, tipped towards the front) and roll (-180..180, leaned to its right), walk: true|false (walks to the building)}], up to 8.\n");
         t.append("- pictures: up to 12 of the owner's pictures pressed onto houses, rocks or the ground: [").append(PicturesOn.SAYS).append("]; size 5-15 suits a wall. Look at the world after, to see where they landed.\n");
         t.append("- flight (flight.move): ").append(Util.map(cat.get("flights")).toString()).append(", flight.seconds 3-20.\n");
         return t.toString();
@@ -54,13 +54,14 @@ public final class WorldChoices {
             if (!(e.getValue() instanceof Number n) || n.intValue() < 0 || n.intValue() > 3) return "scatter levels are 0 (none) to 3 (lots).";
         }
         if (w.containsKey("models")) {
-            if (!(w.get("models") instanceof List<?> ms) || ms.size() > 8) return "models is a list of up to 8 things: [{image, x, z, up, scale, turn, walk}].";
+            if (!(w.get("models") instanceof List<?> ms) || ms.size() > 8) return "models is a list of up to 8 things: [{image, x, z, up, scale, turn, tilt, roll, walk}].";
             for (Object o : ms) {
                 if (!(o instanceof Map<?, ?> m) || !(m.get("image") instanceof String s) || s.isBlank()) return "each of models needs image: the name (or id) of a 3D model in Catalog → Images.";
                 for (String k : List.of("x", "z", "up", "scale")) if (m.containsKey(k) && !(m.get(k) instanceof Number)) return "models: " + k + " is a number.";
-                if (m.containsKey("turn") && !(m.get("turn") instanceof Number t && t.intValue() >= 0 && t.intValue() <= 3)) return "models: turn is 0 (faces the camera), 1 (its right), 2 (away) or 3 (its left).";
+                if (m.containsKey("turn") && !(m.get("turn") instanceof Number t && t.doubleValue() >= 0 && t.doubleValue() < 4)) return "models: turn is in quarter turns: 0 (faces the camera), 1 (its right), 2 (away) or 3 (its left), or a part of one (0.5).";
+                for (String[] r : new String[][] {{"tilt", "90"}, {"roll", "180"}}) if (m.containsKey(r[0]) && !(m.get(r[0]) instanceof Number d && Math.abs(d.doubleValue()) <= Double.parseDouble(r[1]))) return "models: " + r[0] + " is -" + r[1] + " to " + r[1] + " degrees.";
                 if (m.containsKey("walk") && !(m.get("walk") instanceof Boolean)) return "models: walk is true or false.";
-                for (Object k : m.keySet()) if (!List.of("image", "x", "z", "up", "scale", "turn", "walk").contains(String.valueOf(k))) return "a model has no “" + k + "”.";
+                for (Object k : m.keySet()) if (!List.of("image", "x", "z", "up", "scale", "turn", "tilt", "roll", "walk").contains(String.valueOf(k))) return "a model has no “" + k + "”.";
             }
         }
         if (w.containsKey("pictures")) {
