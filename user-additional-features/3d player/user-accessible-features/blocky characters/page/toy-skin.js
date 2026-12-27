@@ -58,16 +58,12 @@ function tyPaint(colors, toy, wear = {}) {
 const TY_WEAR_SIZE = [585, 559], TY_LIMB = (xs, ux) => ({ ...Object.fromEntries(Object.entries(xs).map(([f, x]) => [f, [x, 355, 64, 128]])), top: [ux, 289, 64, 64], bottom: [ux, 485, 64, 64] });
 const TY_WEAR = { body: { right: [165, 74, 64, 128], front: [231, 74, 128, 128], left: [361, 74, 64, 128], back: [427, 74, 128, 128], top: [231, 8, 128, 64], bottom: [231, 204, 128, 64] },
   legR: TY_LIMB({ left: 19, back: 85, right: 151, front: 217 }, 217), legL: TY_LIMB({ front: 308, left: 374, back: 440, right: 506 }, 308) };
-/** A clothing picture someone chose → its address, kept in the character (or a plain sentence why not). */
+/** A clothing picture someone chose → its address, kept in the character; one of another shape is cropped first (null: Cancel). */
 async function tyWearLoad(file) {
-  const img = new Image(), url = URL.createObjectURL(file);
-  try {
-    img.src = url; try { await img.decode(); } catch { throw new Error("That file isn't a picture the studio can read. Use a PNG."); }
-    const [w, h] = TY_WEAR_SIZE, W = img.naturalWidth, H = img.naturalHeight;
-    if (W < w || W > 4 * w || Math.abs(W / H - w / h) > 0.01) throw new Error(`That picture is ${W}×${H}. Clothes are pictures of 585×559 (or the same shape, up to four times as big).`);
-    const cv = document.createElement("canvas"); [cv.width, cv.height] = [w, h]; const g = cv.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(img, 0, 0, w, h);
-    return cv.toDataURL("image/png");
-  } finally { URL.revokeObjectURL(url); }
+  const img = await chosenPicture(file), [w, h] = TY_WEAR_SIZE, W = img.naturalWidth, H = img.naturalHeight;
+  const cv = W >= w && Math.abs(W / H - w / h) <= 0.01 ? fitDraw(img, { x: 0, y: 0, w: W, h: H }, w, h, false)
+    : await pictureFit(file, { title: "Crop and resize your clothes", why: "Clothes are pictures of 585×559.", sizes: [{ name: "585×559", w, h }] });
+  return cv && cv.toDataURL("image/png");
 }
 /** An empty clothing picture with every place outlined and named, to draw on. what: shirt | pants. */
 function tyWearSheet(what) {

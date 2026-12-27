@@ -35,8 +35,12 @@ async function closeModal() {
   stopModalMedia();   // (review 2026-12-23) here as well as on the event: see modal(), the event is not always delivered
   m.close();
 }
-$("#modal").addEventListener("cancel", (e) => { e.preventDefault(); closeModal(); });   // Esc
-$("#modal .modal-x").addEventListener("click", closeModal);
+// Esc, as the browser tells a dialog. (2026-12-27, owner) Only the window's own: a file chooser closed with Cancel sends "cancel" too,
+// from its <input type=file>, and that one travels up: the window took it for Esc and closed, with nothing chosen and nothing saved.
+windowShell((m) => {
+  m.addEventListener("cancel", (e) => { if (e.target !== m) return; e.preventDefault(); closeModal(); });
+  $(".modal-x", m).addEventListener("click", closeModal);
+});
 // (2026-12-02) Every pop-up gets a fresh frame (#modal-body): listeners a pop-up added to it went on living in the
 // pop-ups after it, so a pop-up opened twice ran each click twice (the voice studio's record and play cancelled
 // themselves out). The frame's own listener (a change marks the pop-up as changed) is added to each new frame.
@@ -56,17 +60,18 @@ function wireModalFrame(body) {
   });
 }
 wireModalFrame($("#modal-body"));
-$("#modal").addEventListener("close", () => { if (!$("#modal").open) MODAL.dirty = false; });
+windowShell((m) => m.addEventListener("close", () => { if (!$("#modal").open) MODAL.dirty = false; }));
 // (2026-12-17, owner) Closing a pop-up stops what it plays: its own <audio> and <video> (a <dialog> that closes stays in the
 // page, so they went on playing) and a sound started from one of its buttons (playToggle).
 function stopModalMedia() {
   $$("#modal-body audio, #modal-body video").forEach((m) => { try { m.pause(); } catch { /* */ } });
   if (LISTEN.inModal) listenStop();
 }
-$("#modal").addEventListener("close", () => { if (!$("#modal").open) stopModalMedia(); });
+windowShell((m) => m.addEventListener("close", () => { if (!$("#modal").open) stopModalMedia(); }));
 // opts: cls = classes for the pop-up while it's open ("wide", "wide xwide", "wide src-pop"…), taken off when it closes;
-// nodirty = its choices aren't changes to save; onClose = run when it closes; popup = always a pop-up, also on a Workshop page.
+// nodirty = its choices aren't changes to save; onClose = run when it closes; popup = always a pop-up, also on a Workshop page, and above a window that is open.
 function modal(html, onSubmit, { cls = "", nodirty = false, onClose = null, popup = false } = {}) {
+  windowOver(popup);   // from outside the open window: a frame of its own above it (dialogs/window-over.js)
   const m = $("#modal");
   if (!m.open) { MODAL.dirty = false; MODAL.tidy.splice(0).forEach((f) => f(true)); }   // a new pop-up: the one before is tidied first (its classes off); drawn again while open: keep what's changed
   // (review 2026-12-23) Stop the pop-up before this one here, not only on its "close" event. That event is delivered a
@@ -108,7 +113,7 @@ function modal(html, onSubmit, { cls = "", nodirty = false, onClose = null, popu
     };
   }
 }
-$("#modal").addEventListener("close", () => { if (refresh.pending) { refresh.pending = false; render(); } });
+windowShell((m) => m.addEventListener("close", () => { if (refresh.pending) { refresh.pending = false; render(); } }));
 
 function editProject(p, siteId = "") {
   const st = p || Object.assign({ name: "", topic: "", site: siteId || S.sites[0]?.id, format: "vertical", prompt_prefix: "", prompt_suffix: "vertical 9:16 framing",

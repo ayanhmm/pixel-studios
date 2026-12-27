@@ -33,7 +33,7 @@ const BIN_KIND = { project: ["📁", "Project"], video: ["🎬", "Video"], clip:
 async function binDialog(keep = {}) {
   const d = await call("GET", "bin").catch(() => null);
   if (!d) return;
-  const m = $("#modal"), kinds = [...new Set(d.items.map((x) => x.kind))], picked = new Set((keep.picked || []).filter((id) => d.items.some((x) => x.id === id)));
+  const kinds = [...new Set(d.items.map((x) => x.kind))], picked = new Set((keep.picked || []).filter((id) => d.items.some((x) => x.id === id)));
   let kind = kinds.includes(keep.kind) ? keep.kind : "", q = keep.q || "", last = null;
   modal(`<div class="row between"><div class="row" style="gap:6px"><h2 style="margin:0">🗑 Recently deleted</h2>${help(`What you delete in the studio (projects, videos, scenes, images, audio, ideas, instructions, watermarks, your templates and blocks) comes here first, with its files, instead of being removed from your Mac. Restore puts it back where it was. Delete for good removes its files from this Mac, and can't be undone. Nothing leaves here by itself. Tick several (Shift-click ticks a run) to restore or delete them together. The files are kept in user-data/${d.folder}/.`)}</div>
       <span class="muted" style="font-size:var(--size-small)">${d.items.length} item${d.items.length === 1 ? "" : "s"} · ${fmtBytes(d.bytes)}</span></div>
@@ -47,7 +47,7 @@ async function binDialog(keep = {}) {
     <div class="bin-list" role="list" data-pg-anchor="bin"></div>` : `<div class="empty" style="margin:16px 0">Nothing here. What you delete comes here first, so you can restore it.</div>`}
     <div class="bin-fail"></div>
     <div class="row window-buttons"><button value="cancel" class="ghost" formnovalidate>Close</button></div>`, () => {}, { cls: "wide", nodirty: true });
-  const root = $("#modal-body");
+  const m = $("#modal"), root = $("#modal-body");
   if (keep.failed?.length) $(".bin-fail", root).innerHTML = `<div class="alert warn" style="font-size:var(--size-small)">${keep.failed.map((f) => `<div><b>${esc(f.name)}:</b> ${esc(f.error)}</div>`).join("")}</div>`;
   if (!d.items.length) return;
   const shown = () => d.items.filter((x) => (!kind || x.kind === kind) && wordsMatch(q, x.name));
@@ -110,7 +110,7 @@ async function exportOneFile(what, label, btn) {
   if (d) toast(`Saved ${d.name}: ${d.videos} video${d.videos === 1 ? "" : "s"} (shown in Finder). Bring it back with ⚙ ▾ → Export & import → Import.`);
 }
 function backupDialog(tab = "export") {
-  const m = $("#modal"), folders = [...new Set(S.projects.map((x) => x.folder || ""))];
+  const folders = [...new Set(S.projects.map((x) => x.folder || ""))];
   const nAcc = PLATFORMS().reduce((n, pl) => n + accountsOf(pl).length, 0);
   const projBox = (x) => `<label class="check" style="margin:0"><input type="checkbox" name="bk-p" value="${esc(x.id)}" checked> ${avatar(x, 16)} ${esc(x.name)} <span class="muted">${reelsOf(x.id).length} videos</span></label>`;
   modal(`<h2>Export &amp; import</h2>
@@ -133,7 +133,7 @@ function backupDialog(tab = "export") {
       <div class="bk-what"></div>
       <div class="row window-buttons"><button value="cancel" class="ghost" formnovalidate>Close</button></div>
     </div>`, () => {}, { cls: "wide", nodirty: true });
-  const root = $("#modal-body");
+  const m = $("#modal"), root = $("#modal-body");
   $$(".bk-tab", root).forEach((b) => b.onclick = () => backupDialog(b.dataset.bk));
   $(".bk-all", root)?.addEventListener("change", (e) => $$("[name=bk-p]", root).forEach((x) => { x.checked = e.target.checked; }));
   $("[name=bk-conn]", root).onchange = (e) => { $(".bk-pass", root).hidden = !e.target.checked; };

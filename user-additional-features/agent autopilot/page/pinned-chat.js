@@ -15,7 +15,7 @@
   }
   function drawDock() {
     let d = $("#ap-dock");
-    if (!d) { d = document.createElement("div"); d.id = "ap-dock"; d.setAttribute("role", "complementary"); d.setAttribute("aria-label", "Auto-pilot chat"); document.body.append(d); }
+    if (!d) { d = document.createElement("div"); d.id = "ap-dock"; d.dataset.overWindows = "";   /* a window it opens goes above the one that is open */ d.setAttribute("role", "complementary"); d.setAttribute("aria-label", "Auto-pilot chat"); document.body.append(d); }
     const show = dockShown();   // (2026-12-17) includes the Site Settings / ⌘J choice
     d.hidden = !show;
     if (!show) return;

@@ -9,7 +9,8 @@
 // section and opened with show() (not showModal), and goes back to the end of <body> when it closes, so every other page keeps its
 // pop-ups. Nothing in the add-ons changes: they still call modal(). A page that is drawn again while the window is open keeps it.
 // What is not a window stays as it was: the film editor's full-screen editor opens over the page as before; windows opened from outside
-// the page (top bar menus, the command palette, needAddOn's box: modal(..., { popup: true })) stay pop-ups.
+// the page (top bar menus, the command palette, needAddOn's box: modal(..., { popup: true })) stay pop-ups, above the
+// window that is open in the page (dialogs/window-over.js), which is there again when they close.
 const WS = { tab: "", way: 0, dlg: null, page: "", fromPage: false, syncing: false, failed: "" };   // tab: the tab whose window is open (or opening); way: which of its ways
 const wsDialog = () => WS.dlg || (WS.dlg = document.getElementById("modal"));
 const wsText = (t) => String(t || "").replace(/\s+/g, " ").trim().replace(/^[^\p{L}\p{N}]+/u, "").replace(/^Create:\s*/, "").replace(/[…:]+$/, "").trim() || "Open";
@@ -59,7 +60,7 @@ document.addEventListener("keydown", wsFrom, true);
 function workshopInline(m, popup = false) {
   if (!m.open && (m.classList.contains("ws-inline") || m.classList.contains("ws-float"))) wsClosed();   // closed, but its "close" event hasn't come yet
   const pane = $("#ws-pane");
-  if (popup || !pane || !onToolPage() || m.open || !WS.fromPage) return false;
+  if (popup || m !== wsDialog() || !pane || !onToolPage() || m.open || !WS.fromPage) return false;
   WS.page = wsHere().id;   // the page it belongs to: on another page it closes (wsKeep)
   pane.append(m);
   m.classList.add("ws-inline");
@@ -88,7 +89,7 @@ function wsWindowAddr() {
 }
 // The address says which tab is open (Back, Forward, a reload, a saved link): make the page show that one, closing another window first
 async function wsSyncTab() {
-  if (WS.syncing || !onToolPage() || view.ws !== wsHere().id) return;
+  if (WS.syncing || $("#modal") !== wsDialog() || !onToolPage() || view.ws !== wsHere().id) return;
   const t = wsHere(), m = wsDialog(), open = m.open && m.classList.contains("ws-inline"), want = view.tab || "", cur = open ? (t.tabs?.some((x) => x.name === WS.tab) ? wsSlug(WS.tab) : "") : "";
   const tab = wsTabOf(t, want);
   if (want === cur || (want && !tab) || WS.failed === location.pathname) return;
@@ -106,6 +107,7 @@ function wsKeep() {
   if (!m || !m.classList.contains("ws-inline") || $("#ws-pane")?.contains(m)) return;
   const pane = $("#ws-pane");
   if (m.open && pane && onToolPage() && wsHere().id === WS.page) { pane.append(m); wsMark(true); return; }
+  if (m.open && $("#modal") !== m) { if (!m.isConnected) document.body.append(m); return; }   // another window is open above it: settled when that one closes (OVER.after)
   if (!m.isConnected || m.parentElement !== document.body) document.body.append(m);
   m.classList.remove("ws-inline");
   if (!m.open) return;
@@ -145,6 +147,7 @@ wsDialog()?.addEventListener("keydown", (e) => { const m = wsDialog(); if (e.key
 AFTER_RENDER.add(workshopSections);
 AFTER_RENDER.add(wsCanon);
 AFTER_RENDER.add(wsSyncTab);
+OVER.after.add(() => { wsKeep(); wsSyncTab(); });   // the page may have changed while a window above it was open
 new MutationObserver(() => { const m = wsDialog(); if (m && !m.isConnected) wsKeep(); if (onToolPage() && !$("#ws-pane") && $("#main").firstElementChild) workshopSections(); }).observe(document.getElementById("main") || document.body, { childList: true });
 // An older address of a tool (/addon/voice-studio?part=music, /ideas on the Workshop's tab bar…) is written as the tool's own: /workshop/<tool>
 function wsCanon() {

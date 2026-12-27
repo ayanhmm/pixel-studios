@@ -63,10 +63,10 @@ const SS_PANEL_BOX = (id) => `<div class="ss-panel-box ap-pane" data-ss-panel="$
 function ssPanelsRedraw() { $$("[data-ss-panel]").forEach((box) => { const e = SITE_SETTINGS.find((x) => x.id === box.dataset.ssPanel); if (e?.panel && !box.contains(document.activeElement)) { box.innerHTML = e.panel.render(); e.panel.wire?.(box); } }); }
 // without the add-on that owns a category, it says so and who to ask (the same words every missing add-on uses: ADDON_ASK, core/addons.js)
 const missingAddOnHtml = (name) => `<div class="card" style="margin:6px 0"><b>${esc(name)} is an add-on that isn't installed here.</b><div class="muted" style="margin-top:4px">${esc(typeof ADDON_ASK === "string" ? ADDON_ASK : "Contact the app administrator to get it.")}</div></div>`;
-function siteSettingsToggle() { if (SS.isOpen && $("#modal").open) $("#modal").close(); else siteSettings(); }
+function siteSettingsToggle() { if (SS.isOpen && $("#modal .ss-wrap")) $("#modal").close(); else siteSettings(); }
 function siteSettings(opts = {}) {
   if (opts.group) { const [g, sub] = SS_MOVED[opts.group] || [opts.group, ""]; SS.group = g; SS.sub = opts.sub || sub; SS.q = ""; }
-  const root0 = () => $("#modal-body");
+  const root0 = () => windowWith(".ss-wrap"), above = !(SS.isOpen && $("#modal .ss-wrap"));   // above: over a window that is open, never in its place
   const shown = (s) => (!s.when || s.when());
   const rowHtml = (s) => `<div class="ss-row" data-ss="${esc(s.id)}"><div><b>${esc(s.title)}</b>${s.help ? " " + help(s.help, { label: `About ${s.title}` }) : ""}${s.key ? ` <kbd class="ss-key">${esc(s.key)}</kbd>` : ""}<div class="muted" style="font-size:var(--size-small)">${esc(s.tip)}</div></div>
     <div class="seg">${s.button ? `<button type="button" class="seg-b" data-ss-run="${esc(s.id)}">${esc(s.button)}</button>`
@@ -166,7 +166,7 @@ function siteSettings(opts = {}) {
   modal(`<div class="ss-wrap"><div class="ss-side"><h2>Site Settings</h2>
       <input type="search" class="ss-q" placeholder="Search settings…" aria-label="Search settings" value="${esc(SS.q)}">
       <nav class="ss-nav" aria-label="Settings categories"></nav><div class="muted ss-saved">Changes are saved as you make them.</div></div>
-      <div class="ss-main"><div class="ss-head"></div><div class="ss-pane no-cap"></div></div></div>`, () => {}, { cls: "wide xwide ss-win", nodirty: true, onClose: () => { SS.isOpen = false; KEYCAPTURE = null; } });
+      <div class="ss-main"><div class="ss-head"></div><div class="ss-pane no-cap"></div></div></div>`, () => {}, { cls: "wide xwide ss-win", nodirty: true, popup: above, onClose: () => { SS.isOpen = false; KEYCAPTURE = null; } });
   const r = root0(); r.dataset.nodirty = "";
   // (2026-12-19, owner) every on/off checkbox here, an add-on's panel's too, shows as an On / Off choice (ssOnOff below); panels
   // that draw themselves again get theirs back by this watcher

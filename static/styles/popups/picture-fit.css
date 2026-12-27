@@ -1,0 +1,19 @@
+/* Crop and resize a picture to the size a maker needs (js/dialogs/picture-fit.js, 2026-12-27). The box and its handles are the crop
+   box's own (projects/new-project-and-crop-box.css). */
+.fit-win { width: min(780px, 94vw); max-height: 92vh; overflow: auto; }
+.fit-why { margin: 0 0 14px; font-size: var(--size-note); padding-right: 0; }
+.fit-cols { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+.fit-stage { max-width: 100%; }
+.fit-stage img { display: block; width: 100%; height: 100%; user-select: none; -webkit-user-select: none; }
+.is-sharp:is(img, canvas) { image-rendering: pixelated; }
+.fit-stage .crop-keep:focus-visible { outline: 3px solid var(--accent); }
+.fit-side { flex: 1 1 220px; min-width: 0; display: grid; gap: 10px; justify-items: start; }
+.fit-side label { margin: 0; }
+/* see-through places show as a quiet check pattern */
+.fit-stage, .fit-out { background: repeating-conic-gradient(var(--panel2) 0 25%, var(--panel) 0 50%) 0 0 / 16px 16px; }
+.fit-out { width: 180px; max-width: 100%; border: 1px solid var(--line); border-radius: var(--round-box); }
+.fit-nums { display: grid; grid-template-columns: repeat(4, minmax(0, 76px)); gap: 8px; }
+.fit-num span { display: block; font-size: var(--size-small); }
+.fit-num input { width: 100%; }
+.fit-quick { gap: 8px; flex-wrap: wrap; }
+@media (max-width: 600px) { .fit-nums { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

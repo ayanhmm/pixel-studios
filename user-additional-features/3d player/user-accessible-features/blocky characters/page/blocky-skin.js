@@ -76,6 +76,20 @@ const BK_LOOKS = [
   { id: "traveller", name: "Traveller", skin: "#6a4228", hair: "#15110e", eyes: "#2a1a10", shirt: "#e8e1c8", pants: "#7a5a32", shoes: "#2e2218", hairStyle: "long", slim: true },
 ];
 
+/** Whether a picture is a skin as it is: square, 64×64 or a multiple up to 512, or the old 64×32. */
+const bkSkinFits = (img) => { const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height; return w >= 64 && w <= 512 && w % 64 === 0 && (h === w || h * 2 === w); };
+/** What the crop window offers for one that isn't. */
+const BK_SKIN_FIT = { title: "Crop and resize your skin", why: "A skin is 64×64 squares (or the old 64×32).", sharp: true,
+  sizes: [{ name: "64×64 (usual)", w: 64, h: 64 }, { name: "128×128 (finer)", w: 128, h: 128 }, { name: "256×256 (finest)", w: 256, h: 256 }, { name: "64×32 (old layout)", w: 64, h: 32 }] };
+
+/** (2026-12-27) A picture with no see-through place at all (a JPG, a skin on white): its background, the colour of its corner (no body part uses
+ *  that place), would cover the whole body as an outer layer, so it is cleared. The body's own colours, white too, are made solid again after this. */
+function bkClearBack({ data }) {
+  for (let i = 3; i < data.length; i += 4) if (data[i] < 250) return;
+  const back = [data[0], data[1], data[2]];
+  for (let i = 0; i < data.length; i += 4) if (back.every((c, n) => Math.abs(data[i + n] - c) <= 24)) data[i + 3] = 0;
+}
+
 /** A picture you bring → a 64k×64k canvas (k = 1, 2, 4…). An old 64×32 skin gets its left arm and leg made from the right ones. */
 function bkFromImage(img) {
   const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
@@ -92,8 +106,9 @@ function bkFromImage(img) {
       for (const [from, to] of [["top", "top"], ["bottom", "bottom"], ["front", "front"], ["back", "back"], ["right", "left"], ["left", "right"]]) mirror(s[from][0], s[from][1], d[to][0], d[to][1], s[from][2], s[from][3]); };
     move([0, 16], [16, 48]); move([40, 16], [32, 48]);
   }
+  const data = g.getImageData(0, 0, w, w); bkClearBack(data);
   // the inner layer is solid, whatever the picture says
-  const data = g.getImageData(0, 0, w, w), set = (r) => { for (let y = r[1] * k; y < (r[1] + r[3]) * k; y++) for (let x = r[0] * k; x < (r[0] + r[2]) * k; x++) data.data[(y * w + x) * 4 + 3] = 255; };
+  const set = (r) => { for (let y = r[1] * k; y < (r[1] + r[3]) * k; y++) for (let x = r[0] * k; x < (r[0] + r[2]) * k; x++) data.data[(y * w + x) * 4 + 3] = 255; };
   for (const slim of [false, true]) for (const [, [o, , pw, ph, pd]] of Object.entries(bkParts(slim))) { const r = bkRects(o[0], o[1], pw, ph, pd); Object.values(r).forEach(set); }
   g.putImageData(data, 0, 0);
   return cv;

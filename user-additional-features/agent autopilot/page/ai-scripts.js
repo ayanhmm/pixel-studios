@@ -107,9 +107,8 @@ function inboxNeeds(sc, x) {
 function openInboxScript(name) {
   const x = (inbox.list || []).find((y) => y.name === name);
   if (!x) return;
-  const m = $("#modal");
   modal(`${inboxCard(x)}<div class="row window-buttons"><button value="cancel" class="ghost" formnovalidate>Close</button></div>`, () => {}, { cls: "wide" });
-  const card = $("#modal-body [data-script]");
+  const m = $("#modal"), card = $("#modal-body [data-script]");
   const again = () => { const top = $("#modal-body").scrollTop; openInboxScript(name); $("#modal-body").scrollTop = top; };
   $$("[data-f]", card).forEach((f) => f.oninput = f.onchange = () => { (inboxDraft[x.name] ||= {})[f.dataset.f] = f.value; });
   const body = () => {

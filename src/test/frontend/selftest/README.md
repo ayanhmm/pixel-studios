@@ -43,4 +43,5 @@ Run by opening the page with `?selftest=1` (test group `page_checks`). `index.js
 - `looking-over.js`: the overview sheet and the report of a finished video (2026-12-26).
 - `edit-and-settings.js`: the Library's Edit pop-up for a picture, a sound and a video; every page of Site Settings, its pictures of choices and its search; the character makers' side menus; the Workshop's Walk around tabs.
 - `maker-looks.js`: each maker's tools and its Details are two separate cards; Sound from text's sliders and text agree; a movement file fills Details; the setting rows and the Workshop page that add-ons share; the one bar over cards (`searchedList`) searches, sorts and filters; styles use only theme colours that exist and the one scale of text sizes and corners; a drop-down's choices (`optionList`)
+- `windows-above.js`: a window from outside the open one opens above it and gives it back as it was; a file chooser's Cancel closes nothing; the crop and resize window; a skin on white (2026-12-27)
 - `blocky-makers.js`: the Blocky world maker's catalog file (read by Auto-pilot) and the blocky studio packs match the recipes and choices the page has (2026-12-25)

@@ -10,7 +10,7 @@
 function pickDialog({ title, body, foot, items = [], text = () => "", draw = null, empty = "", filter = null, key = "", pick = null, multi = null, onChange = null, onDone = null }) {
   return new Promise((resolve) => {
     let done = false, q = "", f = "", result = null;
-    const m = $("#modal"), chosen = multi ? new Set(multi) : null;
+    let m = $("#modal"); const chosen = multi ? new Set(multi) : null;
     const finish = (v) => { if (done) return; done = true; onDone?.(); resolve(v); if (m.open) m.close(); };
     // answered once the pop-up has closed (e.g. its picture without its background, made first): got() resolves the answer
     const later = (got) => { done = true; m.addEventListener("close", () => got().then(resolve), { once: true }); m.close(); };
@@ -20,6 +20,7 @@ function pickDialog({ title, body, foot, items = [], text = () => "", draw = nul
     modal(`<h2>${esc(title)}</h2>${body(list())}${foot}`,
       multi ? () => { result = items.map((x) => x.id).filter((id) => chosen.has(id)); return true; } : () => {},
       { cls: "wide", nodirty: true, onClose: () => finish(result) });
+    m = $("#modal");   // (its own frame, when it opened above another window)
     const root = $("#modal-body"), box = $("[data-pk-list]", root), redraw = () => { box.innerHTML = list(); };
     const qIn = $("[data-pk-q]", root);
     if (qIn) { qIn.oninput = (e) => { q = e.target.value.trim().toLowerCase(); redraw(); }; setTimeout(() => qIn.focus(), 0); }

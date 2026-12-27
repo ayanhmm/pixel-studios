@@ -50,8 +50,8 @@ function tyPanel(st, tab) {
   const wear = st.toy.wear || {}, own = (k, name) => `<div class="row" style="gap:8px;margin-top:6px;flex-wrap:wrap"><b style="min-width:70px">${name}</b><button type="button" class="ghost small bk-wear" data-wear="${k}">⬆ Choose a picture</button><button type="button" class="ghost small bk-sheet" data-wear="${k}" data-tip="An empty clothing picture with every place marked, to draw on in any drawing app">⬇ Empty sheet</button>${wear[k] ? `<span class="badge ready">yours is on</span><button type="button" class="ghost small bk-unwear" data-wear="${k}">Take it off</button>` : ""}</div>`;
   return `<h4>Shirt</h4>${tyCards(st, "shirt", TY_SHIRTS, wear.shirt ? "" : st.toy.shirt, toy("shirt"), "all")}<h4>Trousers</h4>${tyCards(st, "trousers", TY_PANTS, wear.pants ? "" : st.toy.trousers, toy("trousers"), "all")}
     <h4>On the back</h4>${tyCards(st, "back", TY_BACKS, st.toy.back, toy("back"), "all")}
-    <details class="mk-more bk-own" ${wear.shirt || wear.pants ? "open" : ""}><summary>Clothes of your own</summary><div class="muted" style="font-size:var(--size-small);margin-top:6px">A PNG in the usual 585×559 clothing layout; clear places show skin. Use only clothes you made or are allowed to use: the studio keeps none of anyone else's.</div>
-      ${own("shirt", "Shirt")}${own("pants", "Trousers")}<input type="file" class="bk-wearfile" accept="image/png" hidden></details>`;
+    <details class="mk-more bk-own" ${wear.shirt || wear.pants ? "open" : ""}><summary>Clothes of your own</summary><div class="muted" style="font-size:var(--size-small);margin-top:6px">A PNG in the usual 585×559 clothing layout; clear places show skin. A picture of another size opens a window to crop and resize it. Use only clothes you made or are allowed to use: the studio keeps none of anyone else's.</div>
+      ${own("shirt", "Shirt")}${own("pants", "Trousers")}<input type="file" class="bk-wearfile" accept="image/png,image/jpeg,image/webp" hidden></details>`;
 }
 /** Wires a toy character's part. again(): draw it again; changed(): the body needs making again. */
 function tyPanelWire(r, st, again, changed) {
@@ -65,7 +65,7 @@ function tyPanelWire(r, st, again, changed) {
   });
   const file = $(".bk-wearfile", r); let which = "";
   $$(".bk-wear", r).forEach((b) => b.onclick = () => { which = b.dataset.wear; file.click(); });
-  if (file) file.onchange = async () => { const f = file.files[0]; file.value = ""; if (!f) return; try { st.toy = { ...st.toy, wear: { ...st.toy.wear, [which]: await tyWearLoad(f) } }; both(); } catch (e) { showError(String(e.message || "That picture couldn't be read.")); } };
+  if (file) file.onchange = async () => { const f = file.files[0]; file.value = ""; if (!f) return; try { const pic = await tyWearLoad(f); if (!pic) return; st.toy = { ...st.toy, wear: { ...st.toy.wear, [which]: pic } }; both(); } catch (e) { showError(String(e.message || "That picture couldn't be read.")); } };
   $$(".bk-unwear", r).forEach((b) => b.onclick = () => { st.toy = { ...st.toy, wear: { ...st.toy.wear, [b.dataset.wear]: "" } }; both(); });
   $$(".bk-sheet", r).forEach((b) => b.onclick = () => { const a = document.createElement("a"); a.href = tyWearSheet(b.dataset.wear).toDataURL("image/png"); a.download = `empty ${b.dataset.wear === "shirt" ? "shirt" : "trousers"}.png`; a.click(); });
 }

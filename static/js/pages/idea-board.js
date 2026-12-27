@@ -100,9 +100,9 @@ const ideaDetails = (title, tags, colour, project, buttons, more = "") => detail
   extra: `<div class="dt-f"><label>Colour</label>${colour}</div><div class="dt-f"><label>For project</label>${project}</div>${more}`, buttons });
 // ＋ New idea: the box in a pop-up. What you write is kept (ideaDraft) if you close it before saving.
 function newIdeaDialog() {
-  const m = $("#modal");
   modal(`<h2>✏️ New idea</h2>${$("#ni-tpl").innerHTML}`, () => {}, { cls: "wide", onClose: () => { newIdeaDialog.open = false; } });
   newIdeaDialog.open = true;
+  const m = $("#modal");
   const box = $("#modal-body #new-idea");
   wireTagEditors(box);
   $(".id-title", box).oninput = (e) => ideaDraft.title = e.target.value;
