@@ -12,7 +12,7 @@ import java.util.Map;
 public final class WorldChoices {
     private WorldChoices() {}
 
-    static final List<String> WORLD_CHOICES = List.of("biome", "water", "centre", "time", "weather", "light", "view", "shape");
+    static final List<String> WORLD_CHOICES = List.of("biome", "water", "centre", "time", "weather", "light", "wind", "waves", "ground", "view", "shape");
 
     /** Null when a call's world, and its flight if it asks for one, are ones the maker can make. */
     public static String problem(Map<String, Object> cat, Map<String, Object> a) {
@@ -42,7 +42,7 @@ public final class WorldChoices {
     /** Null when every choice of a world is one the catalog lists. */
     private static String worldProblem(Map<String, Object> world, Map<String, Object> w) {
         if (w.isEmpty()) return "Send world (an object), e.g. {biome: \"forest\", centre: \"village\"}.";
-        if (w.containsKey("light") && !world.containsKey("light")) return "This kind of world has no light choice: leave light out.";
+        for (String k : List.of("light", "wind", "waves", "ground")) if (w.containsKey(k) && !world.containsKey(k)) return "This kind of world has no " + k + " choice: leave " + k + " out.";
         for (String k : WORLD_CHOICES) if (w.containsKey(k) && !Util.map(world.get(k)).containsKey(String.valueOf(w.get(k))))
             return k + " is one of " + Util.map(world.get(k)).keySet() + ".";
         if (w.containsKey("size") && !Util.map(world.get("size")).containsKey(String.valueOf(w.get("size")).replaceAll("\\.0$", ""))) return "size is one of " + Util.map(world.get("size")).keySet() + ".";
@@ -70,7 +70,7 @@ public final class WorldChoices {
             if (bad != null) return bad;
         }
         Object nameKey = w.get("name"); if (nameKey != null) return "Leave name out of world: the tool's name is used.";
-        for (String k : w.keySet()) if (!List.of("biome", "water", "centre", "time", "weather", "light", "view", "shape", "size", "seed", "trees", "hills", "path", "clouds", "scatter", "models", "pictures").contains(k)) return "world has no “" + k + "”.";
+        for (String k : w.keySet()) if (!List.of("biome", "water", "centre", "time", "weather", "light", "wind", "waves", "ground", "view", "shape", "size", "seed", "trees", "hills", "path", "clouds", "scatter", "models", "pictures").contains(k)) return "world has no “" + k + "”.";
         return null;
     }
 
