@@ -15,7 +15,7 @@
 .ss-grid { display: grid; grid-template-columns: 130px 1fr; gap: 6px 10px; align-items: center; margin-top: 8px; }
 .ss-grid > label { margin: 0; font-size: var(--size-small); color: var(--muted); }
 .ss-grid textarea { min-height: 0; }
-@media (max-width: 700px) { .ss-grid { grid-template-columns: 1fr; } }
+@media (max-width: 700px) { .ss-grid { grid-template-columns: minmax(0, 1fr); } }
 
 /* ---- Templates: previews (a small stage per card, a big one in the editor) */
 .tp-stage { position: relative; aspect-ratio: 9/16; overflow: hidden; border-radius: var(--round-box); background: var(--stage); container-type: size; }

@@ -7,7 +7,7 @@
 .re-script { display: flex; flex-direction: column; gap: 6px; }
 .re-script .re-paper { min-height: 30vh; }
 .re-board .re-vbody { max-height: none; overflow: visible; }
-@media (max-width: 860px) { .reel-ed .re-grid { grid-template-columns: 1fr; } }
+@media (max-width: 860px) { .reel-ed .re-grid { grid-template-columns: minmax(0, 1fr); } }
 
 /* ===== The player's buttons and trim panel; the script full screen (2026-11-28) ===== */
 .re-stage .re-trim { width: 100%; max-width: 560px; margin-top: 10px; padding: 10px 12px; border-radius: var(--round-box); background: var(--panel); color: var(--text); border: 1px solid var(--line); }

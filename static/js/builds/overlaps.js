@@ -216,26 +216,20 @@ async function buildsPoll() {
   if (view.reelId && sceneJobs(BUILDS.jobs) !== before && !document.activeElement?.matches?.("input, textarea, [contenteditable]")) refresh(true);   // (2026-12-08) its scenes' Cancel build shows and goes
   const b = $("#btn-builds"), n = BUILDS.jobs.length, building = BUILDS.jobs.filter((j) => j.state === "building" || j.state === "preparing").length;
   b.hidden = !n;
-  $(".builds-n", b).textContent = n ? `${building ? `Building ${building}` : ""}${building && n - building ? " · " : ""}${n - building ? `${n - building} waiting` : ""}` : "";
+  $(".builds-n", b).innerHTML = [building && `Building ${building}`, n - building && `${n - building} waiting`].filter(Boolean).map((t) => `<span>${t}</span>`).join(" ");   // a line each: the left menu is narrow
   clearTimeout(BUILDS.timer);
   BUILDS.timer = setTimeout(buildsPoll, n || view.page === "compiling" ? 1500 : 8000);
-  if ($("#modal").open && $("#modal-body .bq-list")) $("#modal-body .bq-list").outerHTML = buildsList();
+  if ($("#modal").open && $("#modal-body .bq-list")) queueRedraw($("#modal-body .bq-list"), compilingList());
   if (view.page === "compiling" && $("#main .cq-list")) {
-    $("#main .cq-list").innerHTML = COMPILING_TAB === "failed" ? failedList() : compilingList();
+    queueRedraw($("#main .cq-list"), COMPILING_TAB === "failed" ? failedList() : compilingList());
     $$("#main [data-cqtab] .pt-n").forEach((n) => { n.textContent = n.parentElement.dataset.cqtab === "failed" ? (BUILDS.failed || []).length : BUILDS.jobs.length; });
   }
 }
-function buildsList() {
-  const title = (id) => reelOf(id)?.title || id, proj = (id) => reelOf(id)?.project;
-  return `<div class="bq-list">${BUILDS.jobs.length ? BUILDS.jobs.map((j) => { const scene = j.kind === "scene"; return `<div class="bq-job"><span class="badge ${j.state === "building" ? "ready" : "waiting"}">${j.state === "building" ? `${scene ? "making" : "building"} ${Math.round(j.percent || 0)}%` : `${ordinal(j.position)} in line`}</span>
-      <a href="/${esc(proj(j.video) || "")}/${esc(j.video)}" class="grow">${esc(title(j.video))}${scene ? ` · 🎞 ${esc(j.scene || "a scene")}` : ""}</a>${j.state === "building" && j.now ? `<span class="muted" style="font-size:var(--size-small)">${esc(j.now)}</span>` : ""}
-      ${`<button type="button" class="ghost small bq-cancel" data-bq="${esc(scene ? `${j.video}--${j.clip}` : j.video)}">Cancel</button>`}</div>`; }).join("") : `<div class="muted">Nothing is building.</div>`}</div>`;
-}
-$("#btn-builds").addEventListener("click", () => {
-  modal(`<h2>Build queue</h2><div class="muted" style="font-size:var(--size-small)">One video, or one scene made on this Mac, at a time: videos in the order asked, scenes ahead of waiting videos; you can keep working meanwhile. Cancel takes one out of line, or stops the one building (its video stays as it was).</div>
-    ${buildsList()}<div class="row window-buttons"><button value="cancel" formnovalidate>Close</button></div>`, () => {});
-  $("#modal-body").dataset.nodirty = "1";
-  $("#modal-body").addEventListener("click", async (e) => { const c = e.target.closest(".bq-cancel"); if (!c) return; c.disabled = true; await call("DELETE", `builds/${c.dataset.bq}`).catch(() => null); buildsPoll(); });
+$("#btn-builds").addEventListener("click", () => {   // (2026-12-27) its rows are the Compiling page's (compilingList): one look, one Cancel
+  modal(`<div class="row bq-head"><h2>Build queue</h2>${help("One video, or one scene made on this Mac, at a time: videos in the order asked, scenes ahead of waiting videos. You can keep working meanwhile. Cancel takes one out of line, or stops the one building (its video stays as it was).")}</div>
+    <div class="cq-list bq-list">${compilingList()}</div><div class="row window-buttons"><button type="button" class="ghost bq-all">Open the Compiling page</button><button value="cancel" formnovalidate>Close</button></div>`, () => {}, { nodirty: true });
+  $("#modal-body .bq-all").onclick = () => { $("#modal").close(); go("compiling"); };
+  $("#modal-body .bq-list").addEventListener("click", (e) => { if (e.target.closest("a, .cq-resume")) $("#modal").close(); });   // it goes to that video's page
 });
 buildsPoll();
 

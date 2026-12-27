@@ -34,13 +34,19 @@ dialog#modal .modal-x { top: 8px; right: 10px; }
 .imp-table td:first-child { white-space: nowrap; }
 
 /* The build queue: ⏳ in the top bar (only while something builds or waits) and its list */
-.builds-btn { font-size: var(--size-small); white-space: nowrap; }
-.bq-list { margin-top: 10px; }
-.bq-job { display: flex; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); }
+.builds-btn { font-size: var(--size-small); }
+.builds-n { display: grid; text-align: center; line-height: 1.35; }
+.bq-head { gap: 6px; }
+.bq-list { margin-top: 6px; max-height: 60vh; overflow-y: auto; }
 
 /* Compiling (left menu): the build queue as a page */
 .cq-job { display: flex; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
 .cq-job:first-child { border-top: 0; }
 .cq-job.on .cp-bar { margin-top: 6px; }
+.cq-job > .grow { min-width: 0; }
+.cq-job > .row { flex: none; }
+.cq-title { display: block; font-weight: 600; color: var(--text); text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cq-title:hover { text-decoration: underline; }
+.cq-about { gap: 4px 8px; margin-top: 4px; }
 .cq-what { font-size: var(--size-small); color: var(--muted); }
 

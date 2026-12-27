@@ -277,4 +277,17 @@ export default async function (check) {
       return ok || JSON.stringify({ all, to, line, inWrite, inBuild });
     } finally { WF.chatTab = keep.tab; WF.sayTo = keep.to; WF.openAsks = keep.open; }
   });
+  await check("the Build queue pop-up: a long title takes one line above its status, never a narrow column, and a redraw leaves the pressed Cancel", async () => {
+    const was = BUILDS.jobs, F = window.fetch; clearTimeout(BUILDS.timer);
+    const jobs = [{ video: "selftest-a", kind: "scene", clip: "c1", scene: "The coin", title: "In this town, a smell has a price ".repeat(4), state: "building", position: 1, percent: 26, now: "Making The coin on this Mac (8 s so far, about 31 s in all)" }, { video: "selftest-b", kind: "video", title: "Short", state: "queued", position: 2 }];
+    window.fetch = (u, o) => (String(u).endsWith("/api/builds") ? Promise.resolve(new Response(JSON.stringify({ jobs, failed: [] }), { headers: { "Content-Type": "application/json" } })) : F(u, o));
+    try {
+      await buildsPoll(); document.querySelector("#btn-builds").click(); await wait(60);
+      const box = document.querySelector("#modal-body .bq-list"), t = box.querySelector(".cq-title"), about = box.querySelector(".cq-about"), a = t.getBoundingClientRect(), b = about.getBoundingClientRect();
+      const wide = a.width > box.clientWidth * 0.5 && a.height < 30 && b.top >= a.bottom - 1, two = box.querySelectorAll(".cq-job").length === 2, fits = box.scrollWidth <= box.clientWidth + 1;
+      queueRedraw(box, compilingList()); const c = box.querySelectorAll(".cq-cancel")[1]; c.focus(); jobs[0].percent = 40; await buildsPoll();
+      const kept = document.activeElement?.dataset.cq === "selftest-b" && /40%/.test(box.textContent);
+      return (wide && two && fits && kept) || JSON.stringify({ wide, two, fits, kept, w: a.width, h: a.height });
+    } finally { window.fetch = F; BUILDS.jobs = was; MODAL.dirty = false; document.querySelector("#modal").close(); buildsPoll(); }
+  });
 }
