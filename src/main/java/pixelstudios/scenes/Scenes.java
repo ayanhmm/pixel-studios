@@ -36,7 +36,7 @@ public final class Scenes {
     private Scenes() {}
 
     /** What a scene has besides its idea (prompt). */
-    public static final List<String> SCENE_KEYS = List.of("narration", "on_screen_text", "camera", "length", "maker", "emotion", "intensity", "speed", "pause_after", "lines");   // the last five: an expressive voice (see Voice)
+    public static final List<String> SCENE_KEYS = List.of("narration", "on_screen_text", "camera", "length", "maker", "emotion", "intensity", "speed", "pause_after", "lines", "video_style", "video_style_settings");   // emotion…lines: an expressive voice (see Voice); video_style…: the scene's own video style (2026-12-27)
     public static final List<String> LANGUAGES = List.of("en", "hi", "hinglish");
     static final List<String> MAKERS = List.of("site", "render", "custom");
 
@@ -70,6 +70,23 @@ public final class Scenes {
         return s.length() > max ? k + " is at most " + max + " characters" : null;
     }
 
+    /** (2026-12-27) A video style: "" (the level above's), "none" (no style, even if the level above has one) or a style's
+     *  id. Any id is kept, so a style that isn't installed (or comes later) keeps its place; the add-on draws it. */
+    static String styleError(Object v) {
+        return v instanceof String s && (s.isEmpty() || s.matches("[a-z0-9][a-z0-9-]{0,59}")) ? null : "video_style must be none or a video style's id (small letters, digits and -)";
+    }
+    /** (2026-12-27) A video style's own settings: {name: text, number or true/false}, at most 40. */
+    static String styleSettingsError(Object v) {
+        if (!(v instanceof Map<?, ?> m)) return "video_style_settings must be an object: {setting: value}";
+        if (m.size() > 40) return "video_style_settings has at most 40 settings";
+        for (Map.Entry<?, ?> e : m.entrySet()) {
+            if (!(e.getKey() instanceof String k) || !k.matches("[a-z0-9_]{1,40}")) return "video_style_settings: a setting's name is small letters, digits and _";
+            Object x = e.getValue();
+            if (!(x instanceof Number || x instanceof Boolean || x instanceof String s && s.length() <= 200)) return "video_style_settings." + k + " must be text (at most 200 characters), a number or true/false";
+        }
+        return null;
+    }
+
     /** Checks a video's or project's settings (null = the level above's); the problem, or null. */
     public static String videoError(Map<String, Object> body) {
         for (String k : Records.VIDEO_KEYS) {
@@ -86,6 +103,8 @@ public final class Scenes {
                 case "equaliser" -> "".equals(v) || v instanceof String s && s.matches("[A-Za-z0-9_-]{1,80}") ? null : "equaliser must be off or an equaliser's id (the voice studio's equalisers)";
                 case "video_checks" -> List.of("off", "on").contains(String.valueOf(v)) || "".equals(v) ? null : "video_checks must be off or on";
                 case "auto_ducking" -> List.of("off", "on").contains(String.valueOf(v)) || "".equals(v) ? null : "auto_ducking must be off or on";
+                case "video_style" -> styleError(v);
+                case "video_style_settings" -> styleSettingsError(v);
                 default -> text(body, k, 80);
             };
             if (bad != null) return bad;
@@ -108,6 +127,8 @@ public final class Scenes {
             if (!(body.get(Keys.LENGTH) instanceof Number) || Util.num(body, Keys.LENGTH) < 0.5 || Util.num(body, Keys.LENGTH) > 600) bad = "length must be 0.5 to 600 seconds";
         }
         if (bad == null && body.get(Keys.MAKER) != null && !"".equals(body.get(Keys.MAKER))) bad = makerError(body.get(Keys.MAKER));
+        if (bad == null && body.get(Keys.VIDEO_STYLE) != null) bad = styleError(body.get(Keys.VIDEO_STYLE));
+        if (bad == null && body.get(Keys.VIDEO_STYLE_SETTINGS) != null) bad = styleSettingsError(body.get(Keys.VIDEO_STYLE_SETTINGS));
         if (bad == null) bad = Voice.sceneError(body);   // emotion, intensity, speed, pause_after, lines (an expressive voice)
         if (bad == null) bad = TemplateScene.sceneError(body);   // its template and the parts it changes
         return bad;
