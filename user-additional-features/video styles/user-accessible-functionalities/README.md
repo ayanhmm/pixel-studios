@@ -5,3 +5,9 @@ One folder per video style, each an add-on of its own with an `addon.json` (its 
 
 - `silent film/`
 - `paper cutout puppet/`
+- `limited animation/`
+- `pixel art/`
+- `minimal counter story/`
+- `stick figure story/`
+- `sketch note/`
+- `whiteboard explainer/`

@@ -83,7 +83,10 @@ Anime.js (MIT); no code copied. See `motion effects/README.md`.
 
 **Video styles** (`video styles/`, 2026-12-27) gives scenes a whole look, one folder per style in
 `video styles/user-accessible-functionalities/`: **Silent Film** (grey or old brown, grain, flicker, scratches, title
-cards) and **Paper Cutout Puppet** (paper edges, soft shadows, paper texture). See them playing in **Catalog → Templates →
+cards), **Paper Cutout Puppet** (paper edges, soft shadows, paper texture), **Limited Animation** (poses held, bold
+outlines, flat colours), **Pixel Art** (square pixels, a few colours), **Minimal Counter Story** (a plain background, simple
+shapes, a big number), **Stick Figure Story** (stick figures in a set of poses), **Sketch Note** (pencil on notebook
+paper, a sticky note) and **Whiteboard Explainer** (drawn by a hand and pen as you watch). See them playing in **Catalog → Templates →
 Video styles**; pick one in the template editor's **Video style** tab (the last entry of its Blocks side menu), for a
 template (all its scenes) or for one scene. It starts at None. Without the folder the tab is gone, scenes look as before, and a picked style is kept
 (it says "kept, not applied" and who to ask). See `video styles/README.md`.

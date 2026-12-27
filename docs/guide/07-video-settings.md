@@ -165,7 +165,7 @@ or 15 pictures a second, as in hand-made films. Captions and talking mouths stay
 1. Open the template editor: a template's own page (Catalog → Templates, then the template) for all the scenes that
    use it, or a scene's template editor (the box under the scene) for that scene only.
 2. In its **Blocks** side menu, press **Video style**, the last entry.
-3. Pick a style (Silent Film, Paper Cutout Puppet). Its few controls show under it (hover each for what it does), and
+3. Pick a style (Silent Film, Paper Cutout Puppet, Pixel Art, Whiteboard Explainer…). Its few controls show under it (hover each for what it does), and
    the preview beside them moves as you change them. **Back to the style's own settings** clears your changes.
 4. Press **Save**. In a scene, the first entry (**Same as the template**) follows the template; **None** turns the
    style off for that scene.

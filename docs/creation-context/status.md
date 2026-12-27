@@ -1,5 +1,10 @@
 # Status
 
+## 2026-12-27: video styles, Stage 2 (branch feat/video-styles, draft)
+- Built: six more styles, each a folder of its own: **Limited Animation** (poses held for two or three pictures, bold outline, flat colour bands, speed lines), **Pixel Art** (square pixels sized in parts of the picture, a few colours, blocky big text), **Minimal Counter Story** (plain background with seeded shapes, flat figures, a very large number), **Stick Figure Story** (our own stick figures in five poses, or a four-pose walk, over each character's box), **Sketch Note** (pencil on notebook paper, lines that wobble per frame, the big text as a sticky note) and **Whiteboard Explainer** (marker drawings drawn one after another by a hand and pen, timed by visible settings). All start off.
+- Found and fixed: a look's own @keyframes (Silent Film's grain, flicker and wobble) were dropped from the scene's CSS; the look is now asked for before the CSS is written, and a test checks it.
+- Checked on Linux: each style's scene in node (look under the words, steps, smooth captions, same every run, Variation changes it, each one's promises); touched test groups. Not checked yet: how they look in a browser, renders, render times and samples (no Chrome here; the Mac was not connected).
+
 ## 2026-12-27: video styles, Stage 1 (branch feat/video-styles, draft)
 - Built: the **Video styles** add-on with **Silent Film** and **Paper Cutout Puppet**: Catalog → Templates → Video styles; the template editor's Video style tab (the last entry of its Blocks side menu: owner, 2026-12-27, not in Setup → Visuals) on a template or one scene (None by default), the style's controls under it and the preview beside them; a Creation style card for agents; Auto-pilot and MCP set it through the scene and video settings tools.
 - Checked on Linux: the scene with no style is exactly as before for all 7 templates; each style's output in node (steps, smooth captions, same every run); the server keeps and refuses settings; a studio with only Silent Film and with no add-on. Not checked yet: a real render, render times, samples, clicks in a browser, light and dark (no Chrome here).

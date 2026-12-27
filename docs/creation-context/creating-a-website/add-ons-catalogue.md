@@ -19,7 +19,7 @@ All are in `user-additional-features/`. "Alone" means `start.sh` runs it without
 | Semantic search | Search by meaning | 2026-12-13 | no |
 | Explainer blocks | Quizzes, charts, maps, timelines, comics | 2026-12-13 | no |
 | Motion effects | Letters, lines, shapes and paths that move | 2026-12-15 | no |
-| Video styles | Whole looks for scenes (Silent Film, Paper Cutout Puppet, more later) | 2026-12-27 | no |
+| Video styles | Whole looks for scenes (Silent Film, Paper Cutout Puppet, Limited Animation, Pixel Art, Minimal Counter Story, Stick Figure Story, Sketch Note, Whiteboard Explainer; more later) | 2026-12-27 | no |
 | Studio packs | Ready things to take, and share | 2026-12-24 | no |
 
 ## Voice studio
