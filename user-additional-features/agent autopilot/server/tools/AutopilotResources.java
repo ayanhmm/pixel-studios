@@ -81,6 +81,7 @@ public final class AutopilotResources {
         Map<String, List<String>> bySlot = new LinkedHashMap<>();
         for (Map<String, Object> x : Util.maps(t.get(Keys.BLOCKS))) bySlot.computeIfAbsent(Util.str(x, Keys.KIND), k -> new ArrayList<>()).add(Util.str(x, Keys.ID) + " (" + Util.cut(Util.str(x, Keys.NAME), 40) + ")");
         for (Map.Entry<String, List<String>> e : bySlot.entrySet()) b.append("- ").append(e.getKey()).append(": ").append(String.join(", ", e.getValue())).append("\n");
+        b.append(videoStyles(st));
         for (Map<String, Object> p : Util.maps(st.get(Keys.PROJECTS))) if (Util.str(p, Keys.ID).equals(pid)) {
             b.append("\n## This project's voice cards (voice_pick)\n");
             for (Map<String, Object> v : Util.maps(p.get(Keys.VOICES))) b.append("- ").append(Util.str(v, Keys.ID)).append(": ").append(Util.str(v, Keys.NAME)).append(" ").append(Util.cut(Json.write(Util.clean(new LinkedHashMap<>(v))), 200)).append("\n");
@@ -148,6 +149,25 @@ public final class AutopilotResources {
             b.append("\n## Voices of ").append(Util.str(x, Keys.ID)).append(" ").append(Util.str(x, Keys.NAME)).append("\n").append(String.join(", ", Util.list(x.get(Keys.VOICES)).stream().map(String::valueOf).toList())).append("\n")
              .append(Util.cut(Util.str(x, ConnectionKeys.USAGE_NOTES), 3500)).append("\n");
         return b.toString();
+    }
+
+    /** (2026-12-27) The video styles add-on's styles, each with its settings and what they may be, so an agent never has to
+     *  guess a style's id or a setting's name; "" without the add-on. */
+    static String videoStyles(Map<String, Object> st) {
+        StringBuilder b = new StringBuilder();
+        for (Map<String, Object> x : Util.maps(st.get(Keys.ADDONS))) {
+            Map<String, Object> v = Util.map(x.get(Keys.VIDEO_STYLE));
+            if (v.isEmpty()) continue;
+            List<String> set = new ArrayList<>();
+            for (Map<String, Object> s : Util.maps(v.get(Keys.SETTINGS))) {
+                String may = s.get("options") instanceof List<?> o ? String.join("|", o.stream().map(String::valueOf).toList())
+                        : s.containsKey("min") ? s.get("min") + "–" + s.get("max") : Util.str(s, "type").equals("toggle") ? "true|false" : "#colour";
+                set.add(Util.str(s, "key") + " " + may + " (" + s.get("default") + ")");
+            }
+            b.append("- ").append(Util.str(x, Keys.ID)).append(": ").append(Util.str(x, Keys.NAME)).append(Util.str(v, "works").equals("artwork") ? " [best with artwork made for it]" : "")
+             .append(" — ").append(Util.cut(Util.str(x, Keys.WHAT), 170)).append(" Settings: ").append(String.join("; ", set)).append("\n");
+        }
+        return b.isEmpty() ? "" : "\n## Video styles (video_style on a template or a scene; none = no style; video_style_settings takes only what differs from the default in brackets)\n" + b;
     }
 
     /** The search sources the semantic index reads (searched by meaning); [] without the semantic search add-on, without

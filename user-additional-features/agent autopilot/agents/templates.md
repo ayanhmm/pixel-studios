@@ -327,6 +327,8 @@ When `/state` → `addons` has `video-styles`, each style is listed there too (`
   `video_style_settings`; every scene that uses it) or on one scene (`change_scene`, same fields). A scene follows its
   own, then its template's, then its video's, then its project's; `set_video_settings` and `set_project_settings` still
   take the fields (kept from before 2026-12-27), but set it on the template or the scene unless asked otherwise. A scene's `"none"` turns it off for that scene; `null` takes the field away (the level above's again).
+- The `studio_resources` tool lists every style with its settings and defaults, so no id or setting has to be guessed.
+- **Which fits what:** light looks (`sketch-note`, `whiteboard-explainer`, `stick-figure-story`, `minimal-counter-story`) replace or pale the background, so don't tell the story with the place (a 3D scene as the place stays, paler: its people are in it); `colored-shadow-puppetry` hides faces, so nothing may depend on a look or a mouth; `pixel-art` and `dark-pixel-grunge` lose small things, so keep people and things large. `whiteboard-explainer` draws the characters first, then the things, and is done by three quarters of the scene: give it two or three.
 - `movement`: `Smooth`, `15 a second` or `10 a second`. In steps, everything moves in steps except captions and talking mouths. (Limited Animation calls it Hold each pose.)
 - `variation`: 1–99; the same number always gives the same grain, wobble, shapes or poses, a new one a different but steady pattern.
 - A wrong id shape or value type is refused; an unknown id is kept (drawn without a style until it is installed). A

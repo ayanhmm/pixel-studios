@@ -53,6 +53,8 @@ final class AutopilotRouteToolsTests {
         check(!steps.get("set_video_settings").truthy("ok") && steps.get("set_video_settings").str("detail").contains("must be an id"));
         String sent = JsonValue.of(AutopilotChats.localLog().stream().map(x -> x.get("body")).toList()).toString();
         check(steps.get("studio_resources").str("detail").contains("story-card") && sent.contains("AP sun"), "studio_resources lists the templates and the new picture");
+        // (2026-12-27) and the video styles, with their settings, so an agent doesn't guess them
+        check(sent.contains("## Video styles") && sent.contains("- woodcut-print: Woodcut Print") && sent.contains("shades 2–4 (3)"), "studio_resources lists the video styles with their settings");
         // (2026-12-09, found testing on FreeLLMAPI) a chat is offered the everyday tools and load_tools, not all of them; the
         // "More tools" list names the rest
         String first = AutopilotChats.body(0).toString();
