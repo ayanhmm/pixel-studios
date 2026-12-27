@@ -56,6 +56,7 @@ public final class Keys {
     public static final String VIDEO_STYLE = "video_style", VIDEO_STYLE_SETTINGS = "video_style_settings";   // (2026-12-27) a video style (the video styles add-on's) on a project, video or scene, and its own settings
     public static final String AUTO_DUCKING = "auto_ducking", DUCKING_FILTERS = "ducking_filters", DUCK_KEY_ONLY = "duck_key_only";   // (2026-12-18) music lowered under the voice (the voice studio add-on's)
     public static final String LOUDNESS = "loudness", MADE = "made", MAKER = "maker", MAKER_EFFECTIVE = "maker_effective", MARK = "mark";
+    public static final String MAPS = "maps", MATERIAL = "material";
     public static final String MARKED_FILE = "marked_file", MATCH_DOMAINS = "match_domains", MAX = "max", MEDIA = "media", MEDIUM = "medium";
     public static final String MESSAGE = "message", META = "meta", MIME = "mime", MIN = "min", MISMATCH = "mismatch", MISSING = "missing";
     public static final String MODE = "mode", MODEL = "model", MODELS = "models", MORE = "more", MORPHS = "morphs", MOTION = "motion", MOUTH = "mouth", MOUTH_LEN = "mouth_len";

@@ -9,6 +9,7 @@ import testsupport.helpers.Media;
 import testsupport.helpers.Programs;
 import testsupport.helpers.TempDirs;
 import testsupport.helpers.Text;
+import testsupport.helpers.standins.FakeAmbientCg;
 import testsupport.helpers.standins.FakeCommons;
 import testsupport.helpers.standins.FakeGoogle;
 import testsupport.helpers.standins.FakeInstagram;
@@ -75,6 +76,8 @@ final class TestStudio implements AutoCloseable {
         ours.put("openverseApi", "http://127.0.0.1:" + TestEnvironment.OV_PORT + "/v1");
         ours.put("commonsApi", cm + "/w/api.php");
         ours.put("wikidataApi", cm + "/wikidata");
+        ours.put("ambientcgApi", "http://127.0.0.1:" + TestEnvironment.AC_PORT + "/api/v2");
+        ours.put("ambientcgSite", "http://127.0.0.1:" + TestEnvironment.AC_PORT);
         ours.put("lottieApi", "http://127.0.0.1:" + TestEnvironment.LT_PORT + "/graphql");
         return JsonValue.of(ours).toString();
     }
@@ -90,11 +93,15 @@ final class TestStudio implements AutoCloseable {
         FakeCommons.PNG = Text.bytes(png);
         FakeCommons.VIDEO = Text.bytes(ctx.wide);
         FakeLottie.PNG = FakeCommons.PNG;
+        Path jpg = tmp.resolve("ac.jpg");
+        Media.ffmpeg("-f", "lavfi", "-i", "color=c=brown:s=64x64", "-frames:v", "1", jpg);
+        FakeAmbientCg.JPG = Text.bytes(jpg);
         standIns.add(new FakeInstagram().serve(TestEnvironment.IG_PORT));
         standIns.add(new FakeGoogle().serve(TestEnvironment.G_PORT));
         standIns.add(new FakeOpenverse().serve(TestEnvironment.OV_PORT));
         standIns.add(new FakeCommons().serve(TestEnvironment.CM_PORT));
         standIns.add(new FakeLottie().serve(TestEnvironment.LT_PORT));
+        standIns.add(new FakeAmbientCg().serve(TestEnvironment.AC_PORT));
     }
 
     private void startServer(Path data) {

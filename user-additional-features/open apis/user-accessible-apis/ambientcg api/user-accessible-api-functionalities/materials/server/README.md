@@ -1,0 +1,4 @@
+# ambientCG materials: server part
+
+- `AmbientCgMaterialsAddOn.java`: its routes, `GET /api/ambientcg/materials/search?q=&page=` and `POST /api/ambientcg/materials/save {id, tags?}`.
+- `AmbientCgMaterials.java`: asks ambientCG's own API (version 2, `ambientcgApi` in `../../../resources/configs/addresses.json`), and saves one material. Saving downloads only that material's 1K JPG zip (at most 60 MB), then reads it safely: at most 64 entries, no entry that points outside its folder, only `.jpg` maps named for that material (Color, Displacement, Roughness, AmbientOcclusion, Metalness), each at most 25 MB and 80 MB in all. Everything else in the zip is left out. The colour map becomes the picture; the rest are kept beside it in `material.maps` and go to Recently deleted with it. Its licence (CC0 1.0), its page on ambientCG and a credit line are saved with it.

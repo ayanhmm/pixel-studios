@@ -9,6 +9,8 @@
     "3d-scenes": true,
     "3d-words": true,
     "agent-autopilot": true,
+    "ambientcg-api": true,
+    "ambientcg-materials": true,
     "autopilot-blocky": true,
     "autopilot-building": true,
     "autopilot-characters3d": true,
