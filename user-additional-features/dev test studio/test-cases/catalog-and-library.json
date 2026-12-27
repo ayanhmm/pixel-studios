@@ -167,10 +167,10 @@
         "Point at the thin column beside it",
         "On Browse all, press Poses on the Rigging card",
         "Open each page from the column and press each of its tabs",
-        "On Text, Motion effects, pick one effect in the menu beside the search",
+        "On Motion effects, press the tab of one effect, then All effects",
         "Open Library"
       ],
-      "expect": "Browse all opens with a card for each page. The column and Browse all have the same sections: Ready-made (Templates), In the scene (Staging, Backdrop, Rigging), Over the scene (Text, Smart overlays), Camera and sound (Camera, Audio). Connections is a picture above Library in the left menu. Each page is headed by its name in the column, which stays marked; its tab is lit and shows only its own cards. The menu leaves only that effect's cards. Names carry no counts. The Library has no second column.",
+      "expect": "Browse all opens with a card for each page. The column and Browse all have the same sections: Ready-made (Templates), In the scene (Staging, Backdrop, Rigging, Smart overlays), Text (Motion effects, Typography), Camera and sound (Camera, Audio). Connections is a picture above Library in the left menu. Each page is headed by its name in the column, which stays marked; its tab is lit and shows only its own cards. An effect's tab shows only its cards; All effects shows them all. Names carry no counts. The Library has no second column.",
       "clean_up": "",
       "covers": [
         "Catalog",

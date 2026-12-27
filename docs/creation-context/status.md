@@ -1,5 +1,8 @@
 # Status
 
+## 2026-12-27 (night, latest): a Text section in the Catalog
+- Built, as the owner asked: Smart overlays moved to In the scene; the new section **Text** has **Motion effects** (each effect a tab, in place of the menu beside the search) and **Typography** (Title text, Captions). The "From the Catalog" button has the picture of a hand of cards.
+
 ## 2026-12-27 (night, latest): the template editor's settings redesigned
 - Built, as the owner asked: Title text and Captions settings and Element-wise's Motion and Moves are lines that fold and say what they're set to; Atmosphere and Smart overlays have an "Add" menu; Layers shows Order beside Place.
 - The template editor fits a phone: its top bar and lower tabs go into rows in a narrow window (in one row they made the page 551 pixels wide on a 375 pixel phone).

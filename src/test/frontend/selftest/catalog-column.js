@@ -46,6 +46,14 @@ export default async function (check) {
     return !gone.length && !kinds.length && !told.length || JSON.stringify({ gone, kinds, told });
   });
 
+  await check("Catalog: Smart overlays stands in In the scene; Text holds Motion effects, a tab for each effect, and Typography", () => {
+    const at = Object.fromEntries(catalogSections().map(([n, list]) => [n, list.map((g) => g.name)])), tabs = (id) => catalogGroups().find((g) => g.id === id)?.pages.map((p) => p.name).join(), bad = [];
+    if (installed("explainer-blocks") && !at["In the scene"].includes("Smart overlays")) bad.push("In the scene: " + at["In the scene"]);
+    if (at["Over the scene"] || at.Text.at(-1) !== "Typography" || tabs("typography") !== "Title text,Captions") bad.push(`Text: ${at.Text}; ${tabs("typography")}`);
+    if (TPL_ADDON_TABS["motion-effects"] && tabs("motion-effects") !== ["All effects", ...ADDONS["motion-effects"].effects().map((e) => e.name)].join()) bad.push("effects: " + tabs("motion-effects"));
+    return !bad.length || bad.join("; ");
+  });
+
   await check("Catalog: /catalog/explainers opens its first page, and each page shows only its own", async () => {
     const bad = [];
     try {
@@ -75,7 +83,7 @@ export default async function (check) {
         const effects = () => new Set([...document.querySelectorAll("#main [data-mfx]")].map((x) => x.dataset.mfx));
         await open("/catalog/motion-effects"); const all = effects(), one = [...all][0];
         await open(`/catalog/motion-effects/${one}`);
-        if (all.size < 2 || effects().size !== 1 || document.querySelector(".mfx-effect")?.value !== one) bad.push(`effects: ${all.size}, then ${effects().size}`);
+        if (all.size < 2 || effects().size !== 1 || catalogNow() !== `motion-effects/${one}`) bad.push(`effects: ${all.size}, then ${effects().size}`);
       }
     } finally { go("home"); }
     return !bad.length || bad.join("; ");

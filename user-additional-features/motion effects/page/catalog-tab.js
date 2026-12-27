@@ -56,11 +56,11 @@ function mfxNewDialog(list) {
 }
 function renderMotionEffects() {
   const all = mfxList(), slots = mfxSampleSlots();
-  // (2026-12-27, owner) one tab of Catalog → Text: every effect's looks, or one effect's (the menu beside the search: /catalog/motion-effects/<effect>)
+  // (2026-12-27, owner) Catalog → Text → Motion effects: every effect's looks (All effects), or one effect's; each is a tab at the top (pages(), below)
   const eff = all.find((e) => e.id === view.sub), shown = eff ? [eff] : all;
   if (!all.length) return void ($("#main").innerHTML = `${catalogNav("motion")}<div class="card">${pageHead("Motion effects")}${emptyBox("No motion effect is installed.")}</div>`);
   const found = searchedList("mfx", shown.flatMap((e) => e.looks.map((l, li) => ({ e, l, li }))), { textOf: ({ e, l }) => [l.name, e.name, e.what], nameOf: (x) => x.l.name || "", placeholder: "Search motion effects…",
-    note: eff?.what || "", before: `<select class="mfx-effect" data-own-menu aria-label="Effect" style="width:auto"><option value="">All effects</option>${optionList(all.map((e) => [e.id, e.name]), eff?.id || "")}</select>` }), looks = found.list;
+    note: eff?.what || "" }), looks = found.list;
   const card = ({ e, l, li }) => `<div class="tp-card" data-mfx="${esc(e.id)}" data-look="${li}" tabindex="0" role="button" aria-label="Play ${esc(e.name)}: ${esc(l.name)}">
       <div class="tp-card-body"><div class="row between" style="gap:4px;align-items:flex-start">${slots ? PLAY_BTN : ""}<b class="tp-name grow">${esc(l.name)}</b>
         ${kebab([["try", "✎ Change and try"], ...(mfxBase(e) ? [["new", "＋ Make a block with it"]] : [])])}</div>
@@ -74,7 +74,6 @@ function renderMotionEffects() {
     <div class="tp-layout">${playList("motion-effects", found, looks.map(card))}
     ${playAreaHtml("With a sample scene. Only one plays at a time.")}</div>`;
   found.wire(() => renderMotionEffects());
-  $(".mfx-effect").onchange = (e) => go("templates", "motion-effects" + (e.target.value ? "/" + e.target.value : ""));
   $("#mfx-new").onclick = () => mfxNewDialog(shown);
   const pa = wirePlayArea($("#main"));
   $$(".tp-card[data-mfx]").forEach((el) => {
@@ -87,4 +86,4 @@ function renderMotionEffects() {
     });
   });
 }
-addOnTplTab("motion-effects", { icon: "✦", label: "Motion effects", count: () => MFX_EFFECTS.length, render: renderMotionEffects });
+addOnTplTab("motion-effects", { icon: "✦", label: "Motion effects", count: () => MFX_EFFECTS.length, pages: () => mfxList().map((e) => [e.id, e.name, e.pic]), render: renderMotionEffects });

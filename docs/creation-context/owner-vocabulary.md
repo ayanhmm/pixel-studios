@@ -15,7 +15,8 @@ Personal preference app making skill, Personal pref Before models created, code 
 - **commit**: he decides when. **creation context**: `docs/creation-context/`. **user instructions / guides**: his instruction cards and the Guides page.
 
 ## The left menu (the rail)
-- **card button** / **catalog button** (2026-12-27): the small round button with a cards picture beside a choice whose options are Catalog cards (`fromCatalog`).
+- **card button** / **catalog button** (2026-12-27): the small round button with a hand of cards beside a choice whose options are Catalog cards (`fromCatalog`).
+- **Typography** (2026-12-27): the Catalog page of Title text and Captions, in the section Text beside Motion effects.
 - Since 2026-12-27 **Catalog** is a word above **Workshop** at the bottom, and **Connections** a picture where Catalog was.
 - **left menu**: the sidebar. Groups: **Concepts** (AI scripts, Idea board), **Prompts** (Global instructions, Creation style, Guides), **Branding** (Hashtags, Captions, Watermarks, Thumbnails), **Catalog** (since 2026-12-27 a page with a second column, like Workshop: Templates and a page for each kind of block, motion effect and group of smart overlays, named as in the template editor), **Library** (Audios, Images, Videos), **Connections**, **Workshop** (add-on tools; was "Tools"; since 2026-12-25 a page with every tool as a card, not a drop-down).
 - **editing desk** (2026-12-25): the tab where a tool's work is done, beside its Overview (drawing desk, cover maker, watermark maker, film editor).

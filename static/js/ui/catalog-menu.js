@@ -13,15 +13,17 @@ const CATALOG_IN_CAMERA = "video-styles";   // (the add-on's page that stands in
 // A group: {section, id, name, pic, say (one plain line for its card), pages}.
 const CATALOG_ALL = "browse-all";
 function catalogGroups() {
-  const overlays = ADDONS["explainer-blocks"], tab = (key) => TPL_ADDON_TABS[key] && { id: key, name: TPL_ADDON_TABS[key].label, pic: TPL_ADDON_TABS[key].line || "effects" };
+  const overlays = ADDONS["explainer-blocks"], effects = TPL_ADDON_TABS["motion-effects"], tab = (key) => TPL_ADDON_TABS[key] && { id: key, name: TPL_ADDON_TABS[key].label, pic: TPL_ADDON_TABS[key].line || "effects" };
   const group = (section, id, name, pic, say, pages) => ({ section, id, name, pic, say, pages: pages.filter(Boolean) });
   return [   // (2026-12-27, owner: "divide it into sections, similar to how we have in workshop") section: the heading it stands under, in the column and on Browse all
     group("Ready-made", "templates", "Templates", "all", "Whole looks for a scene, ready to use.", [{ id: "", name: "Templates", pic: "all" }]),
     group("In the scene", "staging", "Staging", "templates", "Where everyone stands, and who and what is in the scene.", ["layout", "character", "things"].map(catalogKind)),
     group("In the scene", "backdrop", "Backdrop", "land", "How the background moves, and what moves in it.", ["background", "bg_element"].map(catalogKind)),
     group("In the scene", "rigging", "Rigging", "movement", "How characters move: movements, poses and the parts that can move.", [{ id: "movements", name: "Movements", pic: "movement" }, { id: "poses", name: "Poses", pic: "pose" }, { id: "aspects", name: "Movable aspects", pic: "aspects" }]),
-    group("Over the scene", "text", "Text", "letter", "Big words, captions, and the effects that animate them.", [...["big_text", "captions"].map(catalogKind), tab("motion-effects")]),
-    group("Over the scene", "overlays", "Smart overlays", "explainer", "Quizzes, charts, maps and clips drawn over a scene.", overlays?.pages ? catalogTabPages("explainers", overlays) : [{ id: "explainers", name: "Smart overlays", pic: "explainer" }]),
+    group("In the scene", "overlays", "Smart overlays", "explainer", "Quizzes, charts, maps and clips drawn over a scene.", overlays?.pages ? catalogTabPages("explainers", overlays) : [{ id: "explainers", name: "Smart overlays", pic: "explainer" }]),
+    // (2026-12-27, owner) a section for words: the effects, each a tab (the add-on names them), and the letters themselves
+    group("Text", "motion-effects", "Motion effects", "effects", "Letters, lines, shapes and paths that make words move.", effects ? [{ id: "motion-effects", name: "All effects", pic: "effects" }, ...catalogTabPages("motion-effects", effects)] : []),
+    group("Text", "typography", "Typography", "letter", "How the big words and the captions look.", ["big_text", "captions"].map(catalogKind)),
     group("Camera and sound", "camera", "Camera", "clip", "Camera moves, the cut to the next scene, and whole video looks.", [...["camera", "transition"].map(catalogKind), tab(CATALOG_IN_CAMERA)]),
     group("Camera and sound", "audio", "Audio", "music", "How a scene uses music and sound.", [catalogKind("sound")]),
     // another add-on's tab: a group of its own
@@ -59,7 +61,7 @@ function catalogNow() {
   if (k === CATALOG_ALL) return k;
   if (k === "motion") return MI_KIND || TPL_SLOTS[0];   // (/catalog/motion-instructions, the older address of all the block kinds)
   const ids = catalogPages().map((p) => p.id), full = `${k}/${view.sub || ""}`;
-  return ids.includes(k) ? k : ids.includes(full) ? full : ids.find((id) => id.startsWith(k + "/")) || "";
+  return ids.includes(full) ? full : ids.includes(k) ? k : ids.find((id) => id.startsWith(k + "/")) || "";
 }
 const CATALOG_COLOURS = [["#9a6bff", "#6a55e8"], ["#4fa3f7", "#4a5fe6"], ["#35bfa0", "#2583b8"], ["#ef6f8f", "#b44ad6"], ["#6f86f7", "#7a4fe8"], ["#f2657a", "#d2408f"], ["#f2a33a", "#e5604f"], ["#4bb8d8", "#2f6fd8"], ["#f5a13c", "#e8583f"]];   // one pair for each group
 const catalogPicture = (g) => linePicture(g.pic, catalogColour(catalogGroups().findIndex((x) => x.id === g.id)));   // its own colour, the same in the column and on Browse all
