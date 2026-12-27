@@ -21,7 +21,7 @@
     "creation_style": {
       "header": "Visual style",
       "title": "Silent Film",
-      "text": "Scenes look like a film from the 1920s: black and white (or old brown), strong light and shadow, simple places, and people shown whole from head to toe with big, clear gestures, since nothing is heard. Keep each scene to one action. Put short words on a title card (the big text) between actions rather than long captions. Set the video's Style to Silent Film in Setup → Visuals."
+      "text": "Scenes look like a film from the 1920s: black and white (or old brown), strong light and shadow, simple places, and people shown whole from head to toe with big, clear gestures, since nothing is heard. Keep each scene to one action. Put short words on a title card (the big text) between actions rather than long captions. Pick Silent Film in the template editor's Video style tab, for a template or a scene."
     }
   }
 }

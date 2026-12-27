@@ -1,0 +1,28 @@
+{
+  "id": "whiteboard-explainer",
+  "name": "Whiteboard Explainer",
+  "what": "A scene drawn on a whiteboard while you watch: the characters and things turn into marker drawings and appear one after another as a hand with a pen moves across them, and the big text is written in marker. Captions stay clear above it. Part of the video styles add-on.",
+  "order": 80,
+  "scripts": ["page/whiteboard-explainer.js"],
+  "video_style": {
+    "works": "any",
+    "sample": "Here's how it works",
+    "settings": [
+      { "key": "reveal", "label": "Draw while you watch", "type": "toggle", "default": true, "help": "Each character and thing appears as the hand and pen move across it. Off: they are there from the start." },
+      { "key": "start", "label": "Start drawing at", "type": "number", "default": 0.3, "min": 0, "max": 10, "step": 0.1, "unit": "s", "help": "When, in the scene, the hand starts drawing the first picture." },
+      { "key": "draw_time", "label": "Drawing time", "type": "number", "default": 1.2, "min": 0.2, "max": 6, "step": 0.1, "unit": "s", "help": "How long the hand takes to draw each picture." },
+      { "key": "overlap", "label": "Overlap", "type": "number", "default": 0, "min": 0, "max": 80, "step": 10, "unit": "%", "help": "How soon the next picture starts while the one before is still being drawn. 0: one after another." },
+      { "key": "ink", "label": "Drawings", "type": "select", "default": "Black marker", "options": ["Black marker", "A few colours", "As they are"], "help": "How the characters and things look: black marker, marker with a little colour, or as drawn." },
+      { "key": "pen_colour", "label": "Pen colour", "type": "colour", "default": "#1f4fa8", "help": "The colour of the marker in the hand and of the big text." },
+      { "key": "board", "label": "Board colour", "type": "colour", "default": "#fbfbf8", "help": "The colour of the whiteboard." },
+      { "key": "fade", "label": "Fade the background", "type": "number", "default": 85, "min": 0, "max": 100, "step": 5, "unit": "%", "help": "How far the scene's background fades into the board. 100 leaves a clean board." },
+      { "key": "movement", "label": "Movement", "type": "select", "default": "15 a second", "options": ["Smooth", "15 a second", "10 a second"], "help": "How often the pictures and the pen move on: 15 or 10 times a second, or Smooth as usual. Captions and mouths stay smooth." },
+      { "key": "variation", "label": "Variation", "type": "number", "default": 1, "min": 1, "max": 99, "step": 1, "help": "Another number moves the hand's path up or down a little. The same number always looks the same." }
+    ],
+    "creation_style": {
+      "header": "Visual style",
+      "title": "Whiteboard Explainer",
+      "text": "Each scene is drawn on a whiteboard as the narrator explains: one or two simple drawings per scene (a person, an object, an arrow), drawn in order as they are mentioned, and a short key phrase written as the big text. Explain one step per scene, in plain words. Pick Whiteboard Explainer in the template editor's Video style tab, for a template or a scene."
+    }
+  }
+}

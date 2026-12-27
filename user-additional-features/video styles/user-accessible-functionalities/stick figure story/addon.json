@@ -1,0 +1,25 @@
+{
+  "id": "stick-figure-story",
+  "name": "Stick Figure Story",
+  "what": "A scene told with stick figures on paper: each character drawn as a stick figure in one of a set of poses (standing, waving, pointing, cheering, thinking), standing and moving where the character does, and swinging its arms and legs if you like. The background fades to paper. Captions stay clear above it. Part of the video styles add-on.",
+  "order": 60,
+  "scripts": ["page/stick-figure-story.js"],
+  "video_style": {
+    "works": "any",
+    "sample": "Meanwhile…",
+    "settings": [
+      { "key": "ink", "label": "Ink colour", "type": "colour", "default": "#222222", "help": "The colour the stick figures are drawn in." },
+      { "key": "colours", "label": "A colour for each figure", "type": "toggle", "default": false, "help": "Draw each figure in a colour of its own, so they're easy to tell apart. Off: all in the ink colour." },
+      { "key": "line", "label": "Line thickness", "type": "number", "default": 40, "min": 0, "max": 100, "step": 5, "unit": "%", "help": "How thick the figures' lines are." },
+      { "key": "swing", "label": "Swing arms and legs", "type": "toggle", "default": false, "help": "The figures step through a few poses, like walking, instead of holding one pose." },
+      { "key": "paper", "label": "Fade the background", "type": "number", "default": 70, "min": 0, "max": 100, "step": 5, "unit": "%", "help": "How far the scene's background fades towards plain paper. 100 leaves only a trace of it." },
+      { "key": "movement", "label": "Movement", "type": "select", "default": "10 a second", "options": ["Smooth", "15 a second", "10 a second"], "help": "How often the pictures move on: 10 or 15 times a second, like drawings, or Smooth as usual. Captions stay smooth." },
+      { "key": "variation", "label": "Variation", "type": "number", "default": 1, "min": 1, "max": 99, "step": 1, "help": "Another number gives the figures other poses (and colours). The same number always looks the same." }
+    ],
+    "creation_style": {
+      "header": "Visual style",
+      "title": "Stick Figure Story",
+      "text": "The story is told with simple stick figures on paper: one or two figures per scene, each doing one clear thing (waving, pointing, cheering, thinking), with few props and plain backgrounds. The figures have no faces, so let the words and the poses carry the feeling. Pick Stick Figure Story in the template editor's Video style tab, for a template or a scene."
+    }
+  }
+}

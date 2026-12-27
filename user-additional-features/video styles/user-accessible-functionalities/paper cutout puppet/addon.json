@@ -19,7 +19,7 @@
     "creation_style": {
       "header": "Visual style",
       "title": "Paper Cutout Puppet",
-      "text": "Scenes look like a paper puppet show: flat cutout characters made of a few simple shapes (head, body, arms, legs) joined at the joints, flat paper places with layers one behind another, and few colours. Characters move by turning at their joints rather than bending. Prefer jointed characters (Workshop → SVG art → Build from skeleton → Jointed character) and drawings with clear outlines. Set the video's Style to Paper Cutout Puppet in Setup → Visuals."
+      "text": "Scenes look like a paper puppet show: flat cutout characters made of a few simple shapes (head, body, arms, legs) joined at the joints, flat paper places with layers one behind another, and few colours. Characters move by turning at their joints rather than bending. Prefer jointed characters (Workshop → SVG art → Build from skeleton → Jointed character) and drawings with clear outlines. Pick Paper Cutout Puppet in the template editor's Video style tab, for a template or a scene."
     }
   }
 }

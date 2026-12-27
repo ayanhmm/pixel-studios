@@ -84,6 +84,26 @@ for (const s of list) {
   assert.notStrictEqual(draw(P, other).html, h, `${s.id}: another Variation looks different`);
 }
 
+// ---- what some styles promise, in the scene they draw
+{
+  const h = (id, set = {}) => draw(P, styled(P, id, set)).html;
+  // a look's own @keyframes reach the scene's CSS (they are written with the rest)
+  for (const [id, nm] of [["silent-film", "sf-grain"], ["paper-cutout-puppet", "pc-wobble"], ["whiteboard-explainer", "wb-wipe"]]) assert.ok(h(id).includes(`@keyframes psX-vst-${nm}{`), `${id}: its keyframes are in the scene`);
+  const px = h("pixel-art");
+  assert.strictEqual((px.match(/primitiveUnits="objectBoundingBox"/g) || []).length, 3, "Pixel Art: one filter each for wide, square and tall pictures, sized in parts of the picture");
+  assert.ok(/@container \(aspect-ratio < 0\.8\)/.test(px), "Pixel Art: the scene's frame picks the tall one");
+  assert.notStrictEqual(h("pixel-art", { pixels: 60 }), px, "Pixel Art: Pixels down the picture changes the squares");
+  const wb = h("whiteboard-explainer", { start: 1, draw_time: 2, overlap: 50 });
+  assert.ok(/\.c0::after\{[^}]*animation:psX-vst-wb-wipe 2s steps\(30, jump-end\) 1s both/.test(wb), "Whiteboard: the first character is drawn from second 1 for 2 seconds, in 15 steps a second");
+  assert.ok(/\.c1::after\{[^}]*2s steps\(30, jump-end\) 2s both/.test(wb), "Whiteboard: the next starts half way through (Overlap 50%)");
+  assert.ok(!/vst-wb-wipe \d/.test(h("whiteboard-explainer", { reveal: false }).replace(/@keyframes[^}]*\}[^}]*\}/g, "")), "Whiteboard: Draw while you watch off: nothing is covered");
+  assert.ok(/\.c>\*\{opacity:0\}/.test(h("stick-figure-story")) && /\.c0::after\{background-image:url\("data:image\/svg\+xml/.test(h("stick-figure-story")), "Stick figures: the character's picture is hidden and a figure drawn in its box");
+  assert.ok(/vst-stick-walk0/.test(h("stick-figure-story", { swing: true })), "Stick figures: Swing arms and legs steps through poses");
+  assert.ok(/\.bg\{background:[^}]*#f4f1ea!important/.test(h("minimal-counter-story")), "Minimal Counter Story: the background becomes its plain colour");
+  assert.ok(/feFuncR type="discrete"/.test(h("limited-animation")) && !/feFuncR/.test(h("limited-animation", { bands: 9 })), "Limited Animation: colour bands, none at 9");
+  { const a = (h("sketch-note").match(/vst-sn-boil\d/g) || []).length, b = /vst-sn-boil/.test(h("sketch-note", { boil: 0 })); assert.ok(a >= 6 && !b, "Sketch Note: three wobble filters, none at 0: " + a + " " + b); }
+}
+
 // ---- frame steps: the grid and the keyframes
 {
   const st = P.frameSteps({ frames: "0%{opacity:0}40%{opacity:.5}to{opacity:1}", dur: 1.03, delay: 0.21, fps: 10 });
