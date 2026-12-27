@@ -60,6 +60,7 @@ Recipes, not models: the app ships none. **Goonj** and **Kokoro** (voices, Hindi
 | Importing studio packs | A pack can hold instructions, so it asks first (2026-12-26) |
 | Changing instructions, styles and guides | It can improve its own guides, with permission |
 | Ideas; models on this Mac | Small helpers |
+| Testing the studio | An agent reads a test case, follows it and saves what it saw (2026-12-27) |
 | Workflows | Chains of steps, each with its own tools, models and checks |
 | MCP server | Other AI assistants on this computer use the same tools |
 | Debugging; raising issues | Find out why a chat went wrong, and report it |

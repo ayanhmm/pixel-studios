@@ -15,6 +15,24 @@
 - Checked on Linux: the scene with no style is exactly as before for all 7 templates; each style's output in node (steps, smooth captions, same every run); the server keeps and refuses settings; a studio with only Silent Film and with no add-on. Not checked yet: a real render, render times, samples, clicks in a browser, light and dark (no Chrome here).
 - New script files, `addon.json` and Java: restart the studio after taking this change.
 - Stages 2 and 3 (ten more styles) come next on the same branch; Stage 4 (3D) waits for the Surface picker.
+A **"case `name`"** is a test case of the Dev test studio; see the top of [history.md](history.md).
+
+## 2026-12-27: 3D scenes in the Video library
+- Built: tab **3D scenes** in Library → Videos; gone from Images; found among the videos by the page's search, Auto-pilot and MCP. Kept as before. Later, if wanted: "Save as a video file".
+- **Restart the studio** for the searches (Java).
+
+## 2026-12-27: sliders in Site Settings
+- Built: the Dev test studio's case page drawn anew; one Create (Report a problem is a slider in it); the title bar says Dev test studio. No restart.
+- Built: sliders for everything that is on or off, in the whole studio and its add-ons (a checkbox with `role="switch"`); tick boxes stay for picking from lists. Site Settings → Appearance has three looks for each; the owner still has to pick (`prefs.ticks`, `prefs.sliders`; the first look is the default). No restart.
+
+## 2026-12-27: Dev test studio
+- Built (the owner's design): add-on `dev test studio/`, reached only from Site Settings → Developer tools → **Open**. Test cases in folders, with description, starting point, steps, what you should see, clean up, and a result for each run. Own cases and folders, Duplicate, Report a problem, Copy for an agent.
+- Auto-pilot group **Testing the studio**, over MCP too. The owner's MCP settings name their groups, so this one has to be ticked there.
+- 149 cases from the notes (154 with the sliders, the looks, the tick boxes and this page): [the list, and what was left out](test-cases-from-past-issues.md). The fault stories in history.md and here are cut down to a pointer to their case. The checklists ([when-you-add-something.md](when-you-add-something.md), [pr-self-review.md](pr-self-review.md), rules.md, testing-and-running.md, the agents' guide) now ask for the cases to be updated with every change.
+- Trial run of *Whole website* on a copy: 22 of 27 followed, all pass now; unclear wording was put right. Not run: no flash of the old layout, a feature switched off and on, the studio stopped, the Build queue window, the left menu's building line. The other folders have not been run.
+- It found a real fault: every page with a **Filters** button rewrote its Filters box about 16 times a second for ever. Fixed in `ui/filters-menu.js`, with a page check.
+- **Restart the studio** for the add-on. Not committed. The full tests only before a push.
+
 ## 2026-12-27: a fresh reader for scripts
 - Built (owner: "Have a fresh reader judge it … If it guesses the ending, rewrite", "their own step to write and review script … loop the review", "create a guide for reviewer and link it to that step"): **Make a video** and **Make a short from an idea** now go plan → **Write the script** → **Fresh reader** → *Reader says OK?*. A no sends the script back, up to three times, with a new reader each time; then the cards.
 - Any step can have **Fresh eyes** and **Reads line by line** (workflow panel → Setup). The studio itself keeps the next line back until the reader has said what it expects.
@@ -29,8 +47,8 @@
 - Voice lines were written from measurements: the owner's ear decides. **Restart the studio** to get it (Java and config files).
 
 ## 2026-12-27 (night, later): the Build queue pop-up
-- Fixed (owner: "the ui of this popup … is bad and breaking"): a title was squeezed into a narrow column beside the status text. The pop-up now shows the Compiling page's own rows (`compilingList`): title, what it is doing, a bar, Cancel; its explanation sits behind the ?; **Open the Compiling page** leads to the failed ones.
-- The left menu's "Building 1 · 2 waiting" was cut off at both ends: a line each now.
+- Fixed (owner: "the ui of this popup … is bad and breaking"): the pop-up now shows (case `build-queue-window`) the Compiling page's own rows (`compilingList`): title, what it is doing, a bar, Cancel; its explanation sits behind the ?; **Open the Compiling page** leads to the failed ones.
+- The left menu's building line: a line each for building and waiting (case `left-menu-building-line`).
 - The list is drawn again only when something changed (`queueRedraw`), so a button keeps the keyboard and says "Cancelling…" until it's gone. Page files only: reload.
 
 ## 2026-12-27 (night): three axes wherever a 3D thing is turned
@@ -38,7 +56,7 @@
 - One turn stays for flat pictures, and for a picture put on a 3D thing (it lies on a surface).
 - Fields, all optional and left out when 0: `turn` and `tilt` on layers, cast members and cover characters (`rotate` / `rot` is the lean); `tilt` and `roll` in 3D scenes and worlds. A world's `turn` stays in quarter turns, now with parts of one. Old scenes look as before.
 - Checked on a scratch copy with real clicks: a scene's Layers (dragged, saved, opened again), a template's page, covers and cover templates, the 3D scene maker, a rendered scene, the light theme and a phone-wide window.
-- Fixed on the way: the clips editor was wider than a narrow window; a cover's turn sliders were stubs there; one page check still looked for a card's old Edit button.
+- Fixed on the way: widths of the clips editor (case `phone-width-pages`) and of a cover's turn sliders (case `cover-3d-turns`) in a narrow window; one page check still looked for a card's old Edit button.
 - The server's checks and Auto-pilot's words changed: **restart the studio**, or saving a Horizontal or Vertical turn on a layer is refused.
 
 ## 2026-12-27 (evening): Edit on every 3D thing and every variant
@@ -49,7 +67,7 @@
 - One new route (`POST /images/<id>/variants/<vid>/upload`, a photo cropped in place): restart the studio for it. The rest needs only a page reload.
 
 ## 2026-12-27 (later): windows above one another, file choosers, crop and resize
-- Fixed: **Cancel in a file chooser** closed the window it was opened from (in the Workshop: back to Overview). **Site Settings** (and Recently deleted, Export & import, anything from the menus, the top bar or the command palette) took the place of an open Workshop window; it now opens above it, and the window below is as it was when it closes. Causes and the two rules in [history.md](history.md) and [when-you-add-something.md](when-you-add-something.md).
+- Fixed: **Cancel in a file chooser** keeps the window (case `cancel-file-chooser`). **Site Settings**, and anything else from the menus, the top bar or the command palette, opens above an open window (case `site-settings-over-open-window`). Causes and the two rules in [history.md](history.md) and [when-you-add-something.md](when-you-add-something.md).
 - Built: **Crop and resize** (`dialogs/picture-fit.js`), a window of the core for makers that need a picture of an exact size. Used by a blocky character's skin and a toy character's own clothes; PNG, JPG and WebP.
 - Checked on a scratch copy with real clicks: Site Settings above each of the 22 Workshop tabs that open a window, and back; the 13 file choosers in them; the crop window by dragging, typing and keys. Page checks in `selftest/windows-above.js`.
 - Only page files changed: reload the page to get it, no restart.
@@ -70,7 +88,7 @@
 - New script files and new tool inputs: restart the studio after taking this change.
 
 ## 2026-12-26 (late night): the Sound part no longer redraws the page for ever; Backgrounds has side tabs
-- Fixed: in a scene's Template editor, opening **Sound** drew the whole page again about 26 times a second (104 times in 4 seconds, measured) until another part was opened. Cause and rule in [history.md](history.md) and [when-you-add-something.md](when-you-add-something.md).
+- Fixed: a page that drew itself for ever (cases `sound-tab-steady`, `page-does-not-redraw-itself`). Cause and rule in [history.md](history.md) and [when-you-add-something.md](when-you-add-something.md).
 - Built: the template editor's **Backgrounds** part has its tabs down the side and a box for the picked one, on a template's page and in a scene.
 - Checked on a scratch copy: every page, every Workshop tool, every tab of a project and a video, and every part and tab of the template editor were left alone and watched (127 places): none draws itself again. The new layout was looked at in a wide, a medium and a phone-width window. Not checked: Safari.
 - Only page files changed: reload the page to get it, no restart.
@@ -80,9 +98,9 @@
 Built: **Add text** in the pictures list of every 3D maker (and Auto-pilot's `words`); the add-on **3D words** (five fonts), **Write 3D words** in both World makers and the 3D scene maker, the Words tab of Edit, `make_3d_words`.
 
 Checked afterwards, and fixed:
-- **Safari's engine** (WebKit): a line mixing Hindi and Latin letters was cut off in 3D words and flat text, because Safari centres such a line wrongly; lines are now placed from their left edge (`poLine`), and the size is read from the drawn letters. Colour boxes were empty in Safari and a thin line in Chrome; they are now filled, and no longer squeezed to nothing beside words in the blocky makers. All page checks pass there.
-- **Phone width**: the World maker's picture stayed pinned over its own settings; it now scrolls with them. **Blocky font**: a text with Hindi in it draws its Latin letters and numbers thinner, so they can be read.
-- **Found by a last look at every Workshop page**: the row of tabs ran past the right edge on wide windows on pages with folders (Watermark maker, Ideas keeper), and what a character holds had sliders too short to use; both fixed. GitHub's Windows run had failed since 2026-12-25 on a check that read the guide in the Mac's words; its Workshop checks failed for two more reasons: a guide left before it had loaded was drawn over the next page (a real fault, fixed in `static/js/pages/guides.js`), and a check read a style too soon where less motion is asked for (`--force-prefers-reduced-motion` recreates it). Linux failed because Ubuntu has no Hindi or Korean font; the workflow now installs them.
+- **Safari's engine** (WebKit): Safari centres a line mixing Hindi and Latin letters wrongly (case `safari-hindi-with-latin`); lines are now placed from their left edge (`poLine`), and the size is read from the drawn letters. Colour boxes were empty in Safari and a thin line in Chrome; they are now filled, and no longer squeezed to nothing beside words in the blocky makers. All page checks pass there.
+- **Phone width**: the World maker's picture scrolls with its settings (case `world-maker-phone`). **Blocky font**: a text with Hindi in it draws its Latin letters and numbers thinner, so they can be read.
+- **Found by a last look at every Workshop page**: the row of tabs on pages with folders (case `workshop-row-inside-page`), and sliders too short to use for what a character holds; both fixed. GitHub's Windows run had failed since 2026-12-25 on a check that read the guide in the Mac's words; its Workshop checks failed for two more reasons: a guide left before it had loaded was drawn over the next page (a real fault, fixed in `static/js/pages/guides.js`), and a check read a style too soon where less motion is asked for (`--force-prefers-reduced-motion` recreates it). Linux failed because Ubuntu has no Hindi or Korean font; the workflow now installs them.
 - **A real chat with a free model**: it picked `make_3d_words` by itself, but for "a crate with FRESH BREAD on it" it found no way to write on the crate. `make_blocky_prop` and `make_3d_prop` now take `pictures` (`PicturesOn.onNew`).
 - The voice button of a scene's background, the voice under ▶, and the smooth character maker's Pictures and text tab (saved, opened again): fine.
 
@@ -95,7 +113,7 @@ Checked afterwards, and fixed:
 - Built: Workshop → 3D scenes (town, characters with steps, camera shots), a 3D scene as a scene's background, cues on spoken words, Auto-pilot's `make_3d_scene`. Reasons in [history.md](history.md).
 - Then, the same day: the **town kit** (shop, town house, clock tower, flower box, post box; the main building “Town street”; the pack “Blocky town kit”), **feelings** on blocky faces and as a step in a 3D scene, and **light** (soft or flat) as a choice in the blocky world maker.
 - New script files, a new add-on and a new Auto-pilot tool: restart the studio after taking this change.
-- Later: two faults found while making the first whole video with 3D scenes are fixed: word cues jumped when a 3D scene carried on into the next one, and a cover's still showed a 3D scene's first picture. An animal's smile no longer looks like a frown. No restart needed.
+- Later: two faults found while making the first whole video with 3D scenes are fixed (cases `scene-word-cues-after-cut`, `scene-cover-still`), and an animal's smile (case `scene-animal-smile`). No restart needed.
 
 ## 2026-12-26 (last of the day): Walk around tab, the Edit pop-up, Site Settings, no flash on redraw
 - Built: side menus in both character makers; a Walk around tab in Basic and Blocky art; the Library's Edit pop-up and the whole of Site Settings laid out anew; a page's old heading is no longer painted for a moment when it draws itself again (`static/js/ui/page-titles.js`). Reasons in [history.md](history.md).
@@ -170,7 +188,7 @@ Checked afterwards, and fixed:
 ## 2026-12-20: platform wide bug fixes 6 (branch fix/platform-wide-bug-fixes-6)
 - A Mac test of PRs #8 to #29 (master 9de0621, in the owner's Chrome): about 50 pages, every workshop included, swept for failed requests and page errors (none); then the owner's 11 points and what the test found.
 - The owner's points: the clips editor's template editor in its box under the video (`sceneTplDialog(…, inline)`, `STP_KEEP`); the writing desk on the Script tab (`writingDesk(r, inline)`, `WD_LIVE`); the template editor's ▶ with explainer blocks; one row of top tabs per workshop group, the same on every page (`wsGroupTabs`, prefs.wsSecs), the cover maker keeping its tabs; Remove all filters; a Prompts tab on a workflow step (`prompts`, at most 20); ＋ inserts after its step and offers Paste from clipboard; the Workflows page's breakages (Run follows the alerts, diagrams open fitted, ⌘D, free names, paste placement); the Auto-pilot top bar names its section.
-- Found in the test: Status counts ignored Project/Created; a hovered "?" blocked the Filters button and outlived its page; the Filters menu reopened on the next page; Tidy put unreached nodes past the right edge; Site Settings jumped in height between categories. Self-review fixes: the desk clean after Save, the template editor kept while its preview plays, one click handler per box, paste keeps only copied links, prompts with their own room in a step's brief, Run again saves first.
+- Found in the test: Status counts (case `filter-counts-agree`); the Filters menu and a hovered "?" outliving their page (case `filters-close-with-page`); Tidy put unreached nodes past the right edge; the height of Site Settings (case `site-settings-steady`). Self-review fixes: the desk clean after Save, the template editor kept while its preview plays, one click handler per box, paste keeps only copied links, prompts with their own room in a step's brief, Run again saves first.
 - Backward compatible: a workflow step gains an optional `prompts` list (old workflows have none and run as before); prefs gain `wsSecs` only when a group page is opened; no other stored file changes shape.
 - Not run here (need paid models or the owner's yes): a real render and Manim clip, Compile with checks, semantic search with a real embedder, ducking in an export, the starter workflow's real run. GitHub runs the tests (page checks in `platform-fixes-6.js`).
 ## 2026-12-19: platform wide bug fixes 5 (branch fix/platform-wide-bug-fixes-5)
@@ -295,7 +313,7 @@ Checked afterwards, and fixed:
 ## 2026-12-12: six fixes in one PR (branch `fix/batch-2026-12-12`, for the owner to review)
 - Tests `publishing_addon` and `watermarks_addon` no longer copy an add-on's `user-data/` (an open Chrome profile there has links to nothing, like `RunningChromeVersion`); copies skip links to nothing.
 - 🏷 Filter by tag takes several tags (a list shows what has all of them).
-- The error box no longer stays as an invisible layer catching clicks after it fades (alerts' ✕ and the top tabs stopped working until a reload).
+- The error box is gone for clicks too after it fades (case `error-box-lets-clicks-through`).
 - Lip sync is on by default (the owner's exception to the opt-in rule, rules.md); default mouth shapes for drawings without the nine lip-sync mouths; a 3D model without mouth shapes drops its jaw (with lip sync only).
 - **Older videos change:** a saved video or template that never set `lipsync` now renders with lip sync, in the page and in Compile (nothing is rewritten in the saved files). To keep the old open-and-shut mouth, set Lip sync: Off on the template's cast or on the scene's Pictures.
 - After the owner's review of PR #8: the 3D jaw opens about a hinge worked out from the jaw bone itself (any rig), only with lip sync; a drawing's own `transform` on a part is kept while it moves (rigSvg moves it one group in); a rest mouth stretches to at most 1.5 times its height; ✎ Edit's Edit buttons ask before leaving unsaved Details changes; two-tag uploads and the 13-tag refusal have a test.
@@ -423,7 +441,7 @@ The owner: "Fix 1–6" (layout-review-2026-12-10.md). Behaviour unchanged.
 - **Live studio:** restarted on the owner's word (detached, `build/studio-run.log`); FreeLLMAPI started and connected (key saved by the owner, `auto` answered OK). Page changes need only a reload.
 
 ## 2026-12-09 (later): Auto-pilot chat list and small additions (owner: "allow renaming the chats aswell + search the web…"; uncommitted)
-- **Built:** rename in place (double-click or F2 in the list, ✎ or double-click on the title); 📌 pin (top group, Delete refused while pinned: `POST …/pin`, `AutopilotChat.delete`); search by name and content (`GET /api/autopilot/chats?q=`, `AutopilotChat.list(q)` with a `hit` snippet); groups Pinned / Today / Yesterday / Last 7 / Last 30 days / Older; unsent draft per chat (`prefs.apDrafts`, "draft" mark); ⧉ copy on messages; ↓ Newest / New messages; Export as Markdown. Found and fixed: opening a chat changed the address but not `view`, so the 15-second refresh jumped back to the chat the page was opened on.
+- **Built:** rename in place (double-click or F2 in the list, ✎ or double-click on the title); 📌 pin (top group, Delete refused while pinned: `POST …/pin`, `AutopilotChat.delete`); search by name and content (`GET /api/autopilot/chats?q=`, `AutopilotChat.list(q)` with a `hit` snippet); groups Pinned / Today / Yesterday / Last 7 / Last 30 days / Older; unsent draft per chat (`prefs.apDrafts`, "draft" mark); ⧉ copy on messages; ↓ Newest / New messages; Export as Markdown. Found and fixed: opening a chat now changes `view` as well as the address (case `autopilot-new-chat`).
 - **Tested:** autopilot (pin, delete refused, search) + page_checks + addons on a spare-port copy; by hand in the browser pane on a scratch studio (rename both ways, pin, search "forts", draft kept across chats, copy toast, export file content, the jump fixed). Full suite before them: 146 passed, 0 failed, 1 part skipped (`--changed` right after: nothing to run); with them, on a fresh copy: **146 passed, 0 failed, 1 part skipped**.
 - **Not built (from the research, for the owner to pick):** retry the last answer, edit and resend, fork a chat, find in this chat, archive, keyboard shortcut sheet, model-written titles (may leave the Mac), per-message tokens/time, sort/filter the list.
 

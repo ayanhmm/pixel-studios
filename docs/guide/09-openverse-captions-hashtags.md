@@ -8,7 +8,7 @@
 
 - Type what you want (for example *temple bells*, *calm flute*, *whoosh*), choose **Music** or **Sound effects** and a length, and press **Search**. **▶** plays a result (streamed from its source only when you press it).
 - **Save** puts it in your audio with its **licence**, **creator**, **source** link and **credit line** kept beside it. Saving the same file twice doesn't make a copy.
-- **Licences:** by default only **CC0**, **Public Domain** and **CC BY** are shown: they allow monetised videos and changes (trimming, looping, lowering it under a voice). CC BY needs a credit: **📋 Copy credit** on the file, then paste it into the caption or description. Tick **All licences** to also see ones with limits (non-commercial, no changes, share-alike): they're marked ⚠, and saving one asks first.
+- **Licences:** by default only **CC0**, **Public Domain** and **CC BY** are shown: they allow monetised videos and changes (trimming, looping, lowering it under a voice). CC BY needs a credit: **📋 Copy credit** on the file, then paste it into the caption or description. Turn on **All licences** to also see ones with limits (non-commercial, no changes, share-alike): they're marked ⚠, and saving one asks first.
 - Openverse asks you to double-check each licence on the source page (**source ↗**). Some openly licensed tracks are wrongly registered in YouTube's Content ID, so for monetised videos CC0 is safest.
 - The search goes from the studio to Openverse's address in `open apis/user-accessible-apis/openverse api/resources/configs/addresses.json` (`openverseApi`); the page never talks to Openverse.
 
@@ -17,7 +17,7 @@
 **Connections → Captions** lists sites that add animated captions to a finished video (CapCut, VEED, Kapwing, Captions, Zubtitle, …), with their free-plan limits and watermarks. On a video's page, **Final video → Captions**:
 1. Pick a site and press **Export & open the site**: a copy of the finished video is saved (and shown in Finder) and the site opens.
 2. Upload the copy there, add captions, and download the result. It's **picked up by itself** (the download is matched to the caption site, like clips are), or use **or add the captioned file yourself…**.
-3. The captioned version is then **the one posted** (untick **Post the captioned version** to post the plain one). If you rebuild the video, the captioned version is out of date and isn't posted until you caption the new build.
+3. The captioned version is then **the one posted** (turn off **Post the captioned version** to post the plain one). If you rebuild the video, the captioned version is out of date and isn't posted until you caption the new build.
 
 
 ### No captions

@@ -92,6 +92,8 @@ Read this before you suggest or design something. Left: what was tried or offere
 - **Tidying a page after it is drawn must happen before the screen is painted** (2026-12-26): in a MutationObserver's callback, not in a timer after it. A timer shows the untidied page for a moment at every redraw. Measure it frame by frame.
 - **No styles on a bare tag such as `aside`** (2026-12-26): every later one inherits them; the left menu's style covered the workflow board. Name the thing.
 - **What can't be changed says so where you try to change it**, with the way out as a button (2026-12-26).
+- **Code called by an observer writes only what differs** (2026-12-27): putting a row where it already is, or writing the same number, counts as a change and calls it again, for ever. Nothing is seen but the computer works all the time.
+- **Follow the test steps once before trusting them** (2026-12-27): the first run found several cases with unclear words and one real fault nobody had noticed.
 - **A helper that sends and also redraws** (2026-12-26): used from code that runs while drawing, it never ends, and the page flickers. Keep "send" and "draw again" apart, redraw only after a change, and have a check that leaves each page alone and counts how often it is drawn.
 
 ## What he said was good

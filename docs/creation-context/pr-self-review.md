@@ -15,7 +15,8 @@ Work committed straight to `master` without a pull request goes through sections
 - **Security:** paths and traversal, downloads (redirects, private and non-public addresses, size limits), key and token files owner-only from creation, input validation.
 - **Rules** (enforced by the `layout_guard` test): layers web → api → service → dao → store; package = folder; a README in each code folder; files at most 500 lines; no two features using each other; **add-ons stay independent** (see `rules.md`): one never requires or imports another's code, folder or ids, and works when another is absent; **what two add-ons need lives in the core** (section 3); user data only in `user-data` folders; config in `resources/configs`; no personal names, accounts or absolute `/Users/` paths in a public repo.
 - **Tests:** each fix has a test that fails on the old code (say when it is a race that can't be tested); new test files get into the test map (`src/test/test-map/`) through GitHub's map job on the PR: don't rebuild it or run the whole suite yourself (the owner, 2026-12-16); GitHub's run on the PR is the test run. A quick run of the PR's own groups is fine. Later pushes rerun only the groups that failed plus what the push changed (2026-12-17); there is no full run before merging: only PRs whose number is a multiple of 5 run the whole suite (see `testing-and-running.md`, "On GitHub").
-- **What had to change with it:** docs, how-tos, Auto-pilot, MCP, packs, import and export (section 4). Something forgotten there is a finding like any other.
+- **Test cases** (2026-12-27): a fault that was seen on the screen has a case in the Dev test studio; cases that name something renamed, moved or taken away were changed too; the ones touched were followed on a scratch copy.
+- **What had to change with it:** docs, test cases, how-tos, Auto-pilot, MCP, packs, import and export (section 4). Something forgotten there is a finding like any other.
 - **Verify every finding** in the code before reporting it; drop the ones that don't survive. Do not run tests the owner said are already done.
 
 ## 3. Shared code (2026-12-26, the owner: "make them share from core - not with each other")
@@ -44,6 +45,7 @@ Look at every new page, window, list, row of settings and helper, and ask:
 | Can a studio pack hold it? | `SPK_KINDS`, `SPK_ORDER`, `KINDS` in `StudioPacksRoutes.java` |
 | Does a new field or setting survive? | import, export, duplicate, backup, Recently deleted, undo; old files still open; [data-and-names.md](data-and-names.md) |
 | Can it be found? | `WORKSHOP` (`workshop-menu.js`), ⌘K, the page's title, `ADDON_INFO` |
+| Do the Dev test studio's cases still fit? | Search `user-additional-features/dev test studio/test-cases/` for each page, button and tab the change touches: new cases for new things, new words in the steps, *What you should see* after a wanted change, none left for what is gone. The rows are in [when-you-add-something.md](when-you-add-something.md), *Test cases* |
 | Do the builders' notes know? | [status.md](status.md), [history.md](history.md) (why), [features.md](features.md), [architecture.md](architecture.md), [pending.md](pending.md), [owner-vocabulary.md](owner-vocabulary.md), **a README in each folder** and the files it lists; [creating-a-website/](creating-a-website/README.md) for a general lesson; [rules.md](rules.md) for a new rule of the owner |
 | Does it need a restart? | a changed `addon.json` or Java file does; say so in the description |
 | Borrowed code, pictures or sounds? | `NOTICE` and credit on screen |

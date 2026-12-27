@@ -21,6 +21,9 @@ Notes further down that say `tests/…` are from before the move: it is `src/tes
 - **The earlier Python tests** are kept unchanged in `archive/deprecated-python-based-tests/` (never delete them: the owner asked for this again on 2026-12-24); they are not run any more.
 - `src/test/check-pages.sh` for page syntax (`node --check` on every page file under `static/` and the add-ons).
 
+## Test cases to follow (2026-12-27)
+Besides the automatic tests there are written cases in the Dev test studio (Site Settings → Developer tools), which an agent follows in a browser on a scratch copy. After a change: the cases of what you touched. Before a push: the folder *Before a push*, after the full tests. Save each result with `save_test_result`. What to add or change when: *Test cases* in [when-you-add-something.md](when-you-add-something.md).
+
 ## On GitHub (2026-12-15)
 - Both workflows end with `src/test/say-failures.sh`: each failed group and its first lines show on the run's own page, readable without signing in (2026-12-26). Look there after every push.
 - `.github/workflows/tests.yml` runs on every pull request and every push to `master` (and by hand from the Actions tab): Ubuntu, Java 21, Node 22, ffmpeg, rsvg-convert, numpy and Google Chrome (the runner's own), `LC_ALL=C.UTF-8`; first `src/test/check-pages.sh`, then the whole `src/test/run.sh`. The result shows on the PR (Checks tab) and as the badge on the README. A failed run keeps its output and the studios' logs as the run's `test-log` download for 14 days. A newer push to the same PR stops the older run.

@@ -21,7 +21,7 @@ The ⚙ menu once held folding groups, then became **Site Settings** (⌘⇧S), 
 | Developer tools | Feature flags, Develop app |
 | Shortcuts | Every shortcut, editable |
 
-**Offer a choice of looks when taste differs.** Text boxes and top tabs each have three or four styles because "Depends on people's taste" (2026-12-25). Keep the original look as one of them, and name each plainly.
+**Offer a choice of looks when taste differs.** Text boxes, top tabs, tick boxes and on/off sliders each have three or four styles because "Depends on people's taste" (2026-12-25). Keep the original look as one of them, and name each plainly.
 
 When you move a setting, let the old address open the new place (`SS_MOVED`).
 

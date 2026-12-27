@@ -10,7 +10,25 @@ Many parts of the studio now lean on each other. This page says, for each kind o
 3. This folder: [status.md](status.md), [history.md](history.md) (why), the topic file, [pending.md](pending.md), and [owner-vocabulary.md](owner-vocabulary.md) for a new name.
 4. The README of each folder you added a file to (**a folder without one fails**).
 5. The owner's preferences folder, when he said how he likes something in general.
-6. A test, and the test map (**a stale map fails** on a Mac).
+6. **The Dev test studio's cases**, added, changed or taken away: see *Test cases* just below.
+7. A test, and the test map (**a stale map fails** on a Mac).
+
+## Test cases (Dev test studio, 2026-12-27)
+The owner: whenever something is touched, the test studio is updated too. The built-in cases are `user-additional-features/dev test studio/test-cases/*.json`, a file for each area. First search them for the page, button or word you touched (`grep -rn "Template editor" "user-additional-features/dev test studio/test-cases/"`).
+
+| You | Do |
+|---|---|
+| Add a page, add-on, maker, tool or setting that a person uses | A case for its main use, from opening it to the saved result, in the folder of its area; a new folder when it has none. A case for each part that could lose someone's work |
+| Fix a fault that could be seen on the screen | A case with what went wrong, the date and the owner's words, also in *Bugs you reported* when the owner found it. In `history.md` write the cause and the rule, and point to the case; don't tell the fault twice |
+| Rename or move a button, tab, page or section | The steps, starting point and `covers` of every case that names it: a step with a word that isn't on the screen is *Blocked* |
+| Change how something behaves on purpose | *What you should see* of its cases |
+| Take something away | Its cases too, and a look at the ones that pass through it |
+| Touch something that may lose work, or that every page uses | Put its case in *Before a push* as well |
+| Change what a case is about, but not what is seen | Nothing in the case; follow it once |
+
+- Then follow the cases you wrote or changed, on a scratch copy, and save the results. **A case that isn't whole, has no folder or holds a private path fails `unit`** (`DevTestStudioTest`).
+- Keep a case's `id` when you change it: results, links in these notes and the owner's own copy hang on it. If you must take one away, search the notes for ``case `its-id` ``.
+- What a program can check well (data, sums, addresses, a server's answer) belongs in an automatic test, not here. How to write a case: the [add-on's README](../../user-additional-features/dev%20test%20studio/README.md).
 
 ## An add-on
 | Update | Where |
@@ -21,6 +39,7 @@ Many parts of the studio now lean on each other. This page says, for each kind o
 | Its entry in the Workshop, if it makes something: name, picture, one line, tabs | `WORKSHOP` in `static/js/ui/workshop-menu.js`; the tab's picture in `TAB_SYMBOLS` (`static/js/ui/tab-symbols.js`), or `nameTabSymbols` from the add-on; **no two alike in one row** |
 | Auto-pilot: a folder of tools (below), and what it needs | `AutopilotAddOnNeeds` (names, routes, groups) |
 | Settings, import, export, duplicate, backup and Recently deleted, for what it stores | the add-on's own hooks |
+| Its test cases, in a folder of their own or its area's | `dev test studio/test-cases/` (above) |
 | Its row, and why it exists | [creating-a-website/add-ons-catalogue.md](creating-a-website/add-ons-catalogue.md); the guide's chapter 14 |
 | New script or style files | listed in its `addon.json`, which is read **at start: restart the studio** |
 
@@ -34,6 +53,7 @@ Many parts of the studio now lean on each other. This page says, for each kind o
 | Whether an assistant over **MCP** gets the group from the start | `McpData.READ_GROUPS` / `EDIT_GROUPS`; the list in guide 06. Leave out what builds, deletes or changes rules. Page work needs nothing more: `McpToolbox` waits for it. A list of objects is declared `"objects"` in `AutopilotTools.schema`, not `"array"` (that says strings) |
 | **Workflows**: nothing. A step's list of tool groups is read from the server | (check that it shows on a node) |
 | A new picture it saves needs a description and tags | `NEW_ITEM`, `NEW_3D` or `NEW_VIEW` in `AutopilotRouteTools` |
+| A test case where an agent uses it, when it does something a person can see | `dev test studio/test-cases/auto-pilot.json` |
 | What the model is told | the tool's own description first; `AutopilotPrompt` only for something every chat needs |
 
 **Work only a page can do** (WebGL, a canvas, the page's import): add a `PageJobKind` in Java and **the same id in `JOBS`** in `page/page-jobs.js`, which calls the add-on's own function. Never a second copy of how the maker does it.
@@ -50,10 +70,11 @@ Many parts of the studio now lean on each other. This page says, for each kind o
 ## A maker (a window or desk where something is made)
 - `modal()` or a Workshop page, the settings as `.mk-side` tabs, **one Details card at the bottom** (`detailsBoard`, `detailsApart`): name, tags, description, Save. Never a tab for it.
 - **A window that may be opened from a menu, a notice or a shortcut** passes `popup: true` to `modal()`, or is opened by a press on the studio's own frame: it then opens above an open window instead of in its place (`dialogs/window-over.js`). A part of an add-on that floats over the page and opens windows carries `data-over-windows`. Take `$("#modal")` **after** calling `modal()`, never before; a maker that looks its window up again later uses `windowWith(".a-class-of-its-own")`.
-- **An event the browser also sends from inside** (`cancel` and `close` of a dialog, `toggle` of a details): check `e.target` before acting. A file chooser's Cancel sends `cancel` too, and it travels up.
+- **An event the browser also sends from inside** (`cancel` and `close` of a dialog, `toggle` of a details): check `e.target` before acting. A file chooser's Cancel sends `cancel` too, and it travels up (case `cancel-file-chooser`).
 - **A picture of an exact size** isn't refused when it is another size: `await pictureFit(file, { title, why, sizes, sharp })` (`dialogs/picture-fit.js`) crops and resizes it and answers a canvas, or null for Cancel.
 - Saves to the library with `keepDetails`; its cards on the tool's Overview with `workshopCards`.
 - A "?" (`help(…)`) that says what it is for and links to a how-to.
+- A test case: make one, save it, open it again (above).
 - Can Auto-pilot make the same thing? Give it a tool. Can a pack hold it? See below.
 
 ## A maker of 3D things
@@ -68,12 +89,12 @@ Many parts of the studio now lean on each other. This page says, for each kind o
 ## Something on the page
 | Adding | Update |
 |---|---|
-| A page | `PAGES` and the router; its title, its "?" (`page-help.js`), ⌘K |
+| A page | `PAGES` and the router; its title, its "?" (`page-help.js`), ⌘K; a test case. *Every page opens without an error* finds it through the menu |
 | A kind of section or card | the lists in `static/styles/shell/section-shading.css`, so it is shaded like the rest |
 | A colour or shade | a variable in `themes-and-basics.css` (**a name that isn't there fails**; write `var(--warn)`, with no spare colour after a comma), in the dark **and both light blocks, which must be equal** |
 | An icon | `static/js/ui/line-icons.js`; no emoji in names |
-| A script or style file of the studio | `static/index.html`, in the order it is needed; also `3d player/page/look.html` and the node tests, when a script they load on its own uses it; **no style sheet writes a rule for `[hidden]`** |
-| A setting | Site Settings, its default, import and export of settings, the guide |
+| A script or style file of the studio | `static/index.html`, in the order it is needed; also `3d player/page/look.html` and the node tests, when a script they load on its own uses it; **no style sheet writes a rule for `[hidden]`** (case `hidden-things-stay-hidden`) |
+| A setting | Site Settings, its default, import and export of settings, the guide, a test case that turns it on and off |
 
 ## A request to the server from the page
 | It | Use |
@@ -82,7 +103,7 @@ Many parts of the studio now lean on each other. This page says, for each kind o
 | only reads | `call("GET", …)`: draws nothing |
 | only asks, but needs a POST (a suggestion, a check before an import) | `askStudio(path, body)`: draws nothing |
 
-**Never send `call("POST", …)` from code that runs while the page is drawn** (a `wire…`, `mount…` or draw function): the page is drawn, it asks, the page is drawn again, for ever. If something must be asked while drawing, use `askStudio` and keep the answer. A page check opens every page and fails if one does it.
+**Never send `call("POST", …)` from code that runs while the page is drawn** (a `wire…`, `mount…` or draw function): the page is drawn, it asks, the page is drawn again, for ever. If something must be asked while drawing, use `askStudio` and keep the answer. A page check opens every page and fails if one does it (cases `sound-tab-steady`, `page-does-not-redraw-itself`).
 
 ## Something on the server
 | Adding | Update |
@@ -117,6 +138,7 @@ Look here before you write something that may exist. If you need it slightly dif
 | A page of cards kept in folders | `sideFolders`, `projectFoldersOf`, `folderPic`, `sfEmpty` (`static/js/ui/side-folders.js`): the folders on the left, the cards beside them |
 | A side menu of symbols in a maker | `.mk-sided` with `tabBar(…, { cls: "mk-side" })`, each tab's words from `sideTab(icon, name, count)` (`maker-parts.js`) |
 | A search box over an open library | `srcFrame`, `srcQuery`, `srcPick`, `srcTick`, `srcMore`, `srcTags` and `sourceSearch` (`static/js/ui/library-search.js`); the library gives its filters and its card |
+| Anything that is only on or off | a slider: `<input type="checkbox" role="switch">` (or `<button class="ui-switch" role="switch" aria-checked>`); its look, and the looks to pick from, are in `static/styles/shell/ticks-and-sliders.css`. Its words say "turn on", not "tick". In Site Settings options `1` and `0` get one by themselves; mark a checkbox `data-onoff` to stand it at the end of its row. Picking from a list, agreeing, or choosing what goes into a file stays a plain checkbox: write no style of its own |
 | Line icons; the "?" button; what folds | `line-icons.js`, `help-button.js`, `folding.js` (all in `static/js/ui/`) |
 | Shades of sections; colours of the themes | `section-shading.css`, `themes-and-basics.css` (both in `static/styles/shell/`) |
 | Both kinds of 3D world: builder, walk, flights, preview, saving | `3d player/page/worlds/` |
@@ -133,5 +155,6 @@ Look here before you write something that may exist. If you need it slightly dif
 1. `src/test/check-pages.sh`, then `src/test/run.sh --changed` (`layout_guard`, `page_checks`, `unit` and `autopilot` hold the bold rules above).
 2. Look at it: light and dark, 1440, 1024, 768 and phone width.
 3. Take the add-on's folder away on a scratch copy: the rest still works, and its buttons say who to ask.
-4. Search for the old name if you renamed or moved something: code, guides, READMEs, tests.
-5. Go through [pr-self-review.md](pr-self-review.md), sections 3 and 4: the same list, asked as a reviewer would.
+4. Search for the old name if you renamed or moved something: code, guides, READMEs, tests, **test cases**.
+5. Follow the Dev test studio's cases for what you touched; before a push, the whole folder *Before a push*.
+6. Go through [pr-self-review.md](pr-self-review.md), sections 3 and 4: the same list, asked as a reviewer would.

@@ -21,6 +21,7 @@ All are in `user-additional-features/`. "Alone" means `start.sh` runs it without
 | Motion effects | Letters, lines, shapes and paths that move | 2026-12-15 | no |
 | Video styles | Whole looks for scenes (Silent Film, Paper Cutout Puppet, Limited Animation, Pixel Art, Minimal Counter Story, Stick Figure Story, Sketch Note, Whiteboard Explainer, Colored Shadow Puppetry, Stop Motion Play, Woodcut Print, Dark Pixel Grunge) | 2026-12-27 | no |
 | Studio packs | Ready things to take, and share | 2026-12-24 | no |
+| Dev test studio | Test cases an agent or a person can follow | 2026-12-27 | no |
 
 ## Voice studio
 - **Why:** made voices sounded flat ("all are kinda mid and emotionless/bland"), and he wanted to record his own: "voice over opens a new pop up - voice studio - it should allow user to record voice live and give various editing options" (2026-12-02). With the drawing desk it was the first thing moved out of the core, because not every user needs it.
