@@ -17,6 +17,7 @@ const LINE = {
   templates: `<rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M3.5 9h17M10 9v11"/>`,
   blocks: `<path d="M10 4.5a2 2 0 0 1 4 0V6h4a1 1 0 0 1 1 1v4h-1.5a2 2 0 0 0 0 4H19v4a1 1 0 0 1-1 1h-4v-1.5a2 2 0 0 0-4 0V20H6a1 1 0 0 1-1-1v-4h1.5a2 2 0 0 0 0-4H5V7a1 1 0 0 1 1-1h4z"/>`,
   effects: `<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15v4M17 17h4M5 16v3M3.5 17.5h3"/>`,
+  filmstrip: `<rect x="4" y="3.5" width="16" height="17" rx="2"/><path d="M8 3.5v17M16 3.5v17M4 8h4M4 12h4M4 16h4M16 8h4M16 12h4M16 16h4"/>`,   // (2026-12-27) video styles
   explainer: `<path d="M4 20V4M4 20h16"/><rect x="7.5" y="12" width="3" height="5" rx=".8"/><rect x="12.5" y="8" width="3" height="9" rx=".8"/><rect x="17.5" y="5" width="2.5" height="12" rx=".8"/>`,
   movement: `<circle cx="13" cy="4.5" r="1.8"/><path d="M13 7.5l-2.5 4 3 2.5-1 5.5M10.5 11.5L7 12.5M13.5 14l3 1.5 1.5-3M10 8.5L8 10"/>`,
   pose: `<circle cx="12" cy="4.5" r="1.8"/><path d="M12 7v7M7 9.5l5-1.5 5 1.5M12 14l-3.5 6M12 14l3.5 6"/>`,

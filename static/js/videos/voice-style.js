@@ -13,7 +13,22 @@ const langName = (v) => (RO().languages || []).find(([k]) => k === v)?.[1] || v 
 const makerName = (v) => v === "site" ? "on the project's site" : v === "render" ? "from a template" : v === "custom" ? "custom (Claude)" : String(v || "").startsWith("site:") ? `on ${siteOf(v.slice(5))?.name || v.slice(5)}` : v || "";
 const eqShow = (v) => !v || v === "off" ? "off" : ADDONS["voice-studio"]?.eqName?.(v) || v;
 const ssShow = (k, v) => k === "auto_ducking" ? (v === "on" ? "on" : "off") : k === "equaliser" ? eqShow(v) : k === "video_checks" ? (v === "on" ? "checked after each Compile" : "not checked") : k === "voice_volume" ? `${v ?? 100} %` : k === "loudness" ? (v === "normal" ? "levelled" : "as mixed") : k === "voice_style" ? (v === "expressive" ? "expressive" : "plain") : k === "voice_model" ? (S.local_models || []).find((x) => x.id === v)?.name || "the first voice model" : k === "template" ? tplOf(v)?.name || "none" : k === "language" ? langName(v) || "none" : k === "subtitles" ? (v === false ? "off" : v === true ? "on" : "none") : k === "maker" ? makerName(v) : v || "none";
-const projectSS = (p) => Object.fromEntries(SS_KEYS.map((k) => [k, p?.[k] ?? SS_DEFAULTS[k]]));
+const projectSS = (p) => ({ ...Object.fromEntries(SS_KEYS.map((k) => [k, p?.[k] ?? SS_DEFAULTS[k]])), ...Object.fromEntries(VIDEO_STYLE_KEYS.map((k) => [k, p?.[k] ?? null])) });
+// (2026-12-27) video_style: the look of the scenes (a style of the video styles add-on: its id; "none" = no style) and
+// video_style_settings (its settings, as an object). A project, a video and a scene each have them; empty = the level
+// above's. They're not in SS_KEYS, so only the Setup sections that show the Style row read and save them.
+const VIDEO_STYLE_KEYS = ["video_style", "video_style_settings"];
+// The Style row (project and video Setup, a scene's fields). attr: "ss" or "sc". The style itself is the add-on's;
+// without it the row stays, keeps what was saved, and opens the contact-admin box (needAddOn).
+const videoStyleName = (id) => !id ? "" : id === "none" ? "None" : (ADDONS["video-styles"]?.styles?.() || []).find((x) => x.id === id)?.name || id;
+function videoStyleRow(attr, own = {}, aboveText = "None (default)") {
+  const vsx = ADDONS["video-styles"];
+  if (vsx?.styleField) return vsx.styleField(attr, own, aboveText);
+  const id = typeof own.video_style === "string" ? own.video_style : "";
+  return `<label>Video style ${help("A whole look for the scenes, such as a silent film or paper cutout puppets. Styles come with the video styles add-on.")}</label><span class="row" style="gap:6px"><input type="hidden" data-${attr}="video_style" value="${esc(id)}"><input type="hidden" data-${attr}="video_style_settings" value="${esc(JSON.stringify(own.video_style_settings || {}))}"><button type="button" class="ghost small ss-video-style-need">${id && id !== "none" ? esc(id) : "Choose a style"}</button><span class="muted" style="font-size:var(--size-small)">${id && id !== "none" ? "kept, not applied: " : ""}the video styles add-on</span></span>`;
+}
+// A saved video_style_settings field as an object (empty: null, the level above's)
+const videoStyleSettingsOf = (v) => { try { const o = JSON.parse(v || "{}"); return o && typeof o === "object" && !Array.isArray(o) && Object.keys(o).length ? o : null; } catch { return null; } };
 // A template picker: the given ones first (a project's), then the rest, built in and yours. attr = its data attribute.
 // onlyPreferred: just the given ones (a scene: its project's and video's templates), plus the one it has if that's another.
 function tplSelect(attr, cur, first, preferred = [], onlyPreferred = false, curPrefix = "") {
@@ -162,6 +177,7 @@ function styleFields(own = {}, above = SS_DEFAULTS, aboveName = "the project", p
   rows.auto_ducking = vsx
     ? `<label>Auto-ducking ${duckHelp}</label><select data-ss="auto_ducking"><option value="">${aboveName === null ? "Off (default)" : esc(same("auto_ducking"))}</option><option value="off" ${own.auto_ducking === "off" ? "selected" : ""}>Off: the music stays as mixed</option><option value="on" ${own.auto_ducking === "on" ? "selected" : ""}>On: the music drops under the voice</option></select>`
     : `<label>Auto-ducking ${duckHelp}</label><span class="row" style="gap:6px"><input type="hidden" data-ss="auto_ducking" value="${esc(own.auto_ducking ?? "")}"><button type="button" class="ghost small ss-eq-need">🔉 ${own.auto_ducking === "on" ? "On" : "Turn on auto-ducking"}</button><span class="muted" style="font-size:var(--size-small)">${own.auto_ducking === "on" ? "kept, not applied: " : ""}the voice studio add-on</span></span>`;
+  rows.video_style = videoStyleRow("ss", own, aboveName === null ? "None (default)" : `Same as ${aboveName} (${videoStyleName(above.video_style) || "None"})`);
   if (grouped) return rows;   // the caller puts them in its own sections (a video's Setup tab)
   return `<div class="ss-grid">${SS_KEYS.map((k) => rows[k]).join("")}</div>`;
 }
@@ -169,6 +185,7 @@ function styleFields(own = {}, above = SS_DEFAULTS, aboveName = "the project", p
 function readStyle(root) {
   return Object.fromEntries($$("[data-ss]", root).map((f) => {
     const v = f.value.trim();
+    if (f.dataset.ss === "video_style_settings") return [f.dataset.ss, videoStyleSettingsOf(v)];
     return [f.dataset.ss, f.dataset.ss === "subtitles" ? (v === "on" ? true : v === "off" ? false : null) : f.dataset.ss === "voice_volume" ? (v === "" ? null : Number(v)) : v || null];
   }));
 }
@@ -181,6 +198,7 @@ function sceneFields(c = {}, above = SS_DEFAULTS, preferred = [], hosted = false
     <label>Camera</label><input data-sc="camera" list="${id}" maxlength="80" value="${esc(c.camera || "")}" placeholder="${above.camera ? esc(`Same as the video (${above.camera})`) : "e.g. slow push-in"}">${dl}
     <label>Length</label><span class="row" style="gap:6px"><input data-sc="length" type="number" min="0.5" max="600" step="0.5" value="${c.length ?? ""}" style="width:90px" placeholder="auto"><span class="muted" style="font-size:var(--size-small)">seconds (empty = as long as the narration)</span></span>
     <label>Made</label>${makerPick('data-sc="maker"', c.maker, `Same as the video (${makerName(above.maker)})`)}
+    ${videoStyleRow("sc", c, `Same as the video (${videoStyleName(above.video_style) || "the project's"})`)}
     <label>Template ${help(sceneTweaked(c) ? "“Custom template” means this scene changed its template for itself (🧩 Template editor, under the video): the template stays as it is, and the menu still picks the template it starts from. ＋ saves this scene's version as a template of its own (a name, a description, tags) to use again. Only this video's and its project's templates are listed: add more in this video's Setup → Templates, or the project's page → Default settings → Templates." : "Only this video's and its project's templates are listed. For more here, add them first: this video's Setup → Templates, or the project's page → Default settings → Templates.")}${sceneTweaked(c) ? ` <button type="button" class="mini-btn sc-tpl-save" data-tip="Save this scene's version as a template of its own" aria-label="Save as a template">＋</button>` : ""}</label>${tplSelect('data-sc="template"', c.template, `${sceneTweaked(c) ? "Custom template: " : ""}Same as the video (${ssShow("template", above.template)})`, preferred, true, sceneTweaked(c) ? "Custom template: " : "")}
   </div>
   ${c.camera_note ? `<div class="tp-check">⚠ ${esc(c.camera_note)}</div>` : ""}
@@ -200,10 +218,11 @@ function castWithLayers(own, base) {
 // (2026-12-02) a scene that changed its template for itself (its parts, settings, cast, layers, sounds or elements)
 const sceneTweaked = (c) => !!(Object.keys({ ...(c.overrides || {}), ...(c.template_settings || {}) }).length || c.cast || c.sfx || c.elements || (c.images?.layers && Object.keys(c.images.layers).length) || (c.bg?.motion != null && !c.bg?.video && !c.bg?.same));
 const SC_NUM = ["length", "intensity", "speed", "pause_after"];
-const readScene = (root) => Object.fromEntries($$("[data-sc]", root).map((f) => [f.dataset.sc, SC_NUM.includes(f.dataset.sc) ? (f.value === "" ? null : Number(f.value)) : f.value.trim() || null]));
+const readScene = (root) => Object.fromEntries($$("[data-sc]", root).map((f) => [f.dataset.sc, f.dataset.sc === "video_style_settings" ? videoStyleSettingsOf(f.value) : SC_NUM.includes(f.dataset.sc) ? (f.value === "" ? null : Number(f.value)) : f.value.trim() || null]));
 const sceneSummary = (c) => [c.template ? tplOf(c.template)?.name : "", (c.template_check || []).length ? "⚠" : "", c.narration ? "narration" : "", c.on_screen_text ? "text" : "", c.camera ? c.camera : "", c.length ? `${c.length} s` : "", c.maker ? makerName(c.maker) : ""].filter(Boolean).join(" · ");
 // (2026-12-18) the video's equaliser without the voice studio add-on: the contact-admin box
-document.addEventListener("click", (e) => { if (e.target.closest?.(".ss-eq-need")) { e.preventDefault(); needAddOn("voice-studio"); }
+document.addEventListener("click", (e) => { if (e.target.closest?.(".ss-video-style-need")) { e.preventDefault(); needAddOn("video-styles"); }
+  if (e.target.closest?.(".ss-eq-need")) { e.preventDefault(); needAddOn("voice-studio"); }
   const ask = e.target.closest?.(".ss-eq-suggest"); if (!ask) return; e.preventDefault();   // (2026-12-26) the add-on compares them; choosing one fills the row, saved as every row is
   const sel = $("[data-ss=equaliser]", ask.closest(".ss-grid")), rid = ask.dataset.video;
   needAddOn("voice-studio")?.eqSuggest({ video: rid, use: (id) => editStep(`Set the equaliser of “${short(reelOf(rid)?.title || "the video")}”`, `reels/${rid}`, { equaliser: id }, { equaliser: sel?.value || null }, pagePath(), false).catch(() => {}) }); });

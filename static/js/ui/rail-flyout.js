@@ -18,7 +18,7 @@ const RAIL_GROUPS = {
   }),
   branding: () => BRANDING_TABS.map(([k, l, ic, n]) => ({ href: addr(k), label: l, ic: "line:" + ({ hashtags: "hashtag", captions: "captions", watermarks: "watermark", thumbnails: "thumbnail" }[k] || "photo"), n: n(), on: view.page === k || (k === "hashtags" && view.page === "library") })),
   catalog: () => [["templates", "Templates", "templates", () => TPL().templates.length], ["motion", "Template blocks", "blocks", () => TPL().blocks.length],
-    ...Object.entries(TPL_ADDON_TABS).map(([k, x]) => [k, x.label, "effects", () => x.count()]), ["explainers", "Explainer blocks", "explainer", () => ADDONS["explainer-blocks"]?.count?.() ?? 0],
+    ...Object.entries(TPL_ADDON_TABS).map(([k, x]) => [k, x.label, x.line || "effects", () => x.count()]), ["explainers", "Explainer blocks", "explainer", () => ADDONS["explainer-blocks"]?.count?.() ?? 0],
     ["movements", "Movements", "movement", () => (S.movements || []).length], ["poses", "Poses", "pose", () => (S.poses || []).length], ["aspects", "Movable aspects", "aspects", () => (S.aspects || []).length]]
     .map(([k, l, ic, n]) => ({ href: addr("templates", k), label: l, ic: "line:" + ic, n: n(), on: onCatalogTab(k) })),
   library: () => [["audios", "Audios", "music", (S.audio || []).length], ["images", "Images", "photo", (S.images || []).length], ["videos", "Videos", "clip", (S.videos || []).length]]
