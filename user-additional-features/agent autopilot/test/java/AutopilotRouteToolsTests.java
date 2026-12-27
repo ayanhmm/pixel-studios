@@ -121,7 +121,8 @@ final class AutopilotRouteToolsTests {
         // (2026-12-23) 74 000: PRs #28 to #31 added the workflow, debugging, issue, pick_best_match and sound_check tools and their
         // standing lines; a full run on GitHub came to about 70 700 (their descriptions already cut short)
         // (2026-12-24) 78 000: the video rules in the chat, still-scene warnings and moments; a full run came to about 74 400
-        check(lastBody.toString().contains("an older answer, shortened") || Support.asciiLength(lastBody) < 78000, Support.asciiLength(lastBody));
+        // (2026-12-27) 82 000: master's Text section commit (a90a8d8b) took a full run on GitHub to 78 036, on master as on this branch
+        check(lastBody.toString().contains("an older answer, shortened") || Support.asciiLength(lastBody) < 82000, Support.asciiLength(lastBody));
         check(st4.get(0).truthy("ok") && st4.get(0).str("detail").contains("drawing") && st4.get(0).str("detail").contains("nope"), st4.get(0));
         check(!st4.get(1).truthy("ok") && st4.get(1).str("detail").contains(guide) && st4.get(1).str("detail").contains("Nothing saved"), st4.get(1));
         check(st4.get(3).truthy("ok") && st4.get(3).str("detail").contains("look_at_picture"), st4.get(3));
