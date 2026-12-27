@@ -48,7 +48,7 @@ public final class AutopilotRouteTools {
         if (tags.size() < 2 || tags.size() > 12 || tags.stream().anyMatch(t -> t.isBlank() || t.length() > 30))
             return "Nothing saved: give 2–12 tags (each at most 30 characters): character, place or thing first, then what it is (boy, grandmother, fox, village, jointed, 3d…).";
         if (!tool.equals("make_cover") && !KINDS.contains(tags.get(0))) return "Nothing saved: the first tag must be character, place or thing (what kind of picture it is); then what it is.";
-        if (tags.stream().anyMatch(t -> List.of("wikimedia commons", "commons", "openverse", "ai", "ai generated", "auto-pilot", "autopilot").contains(t)))
+        if (tags.stream().anyMatch(t -> List.of("wikimedia commons", "commons", "openverse", "nasa library", "ai", "ai generated", "auto-pilot", "autopilot").contains(t)))
             return "Nothing saved: where it came from is its source, not a tag; leave it out of the tags (the studio sets the source).";
         if (NEW_3D.contains(tool) && !tags.contains("3d")) return "Nothing saved: a 3D object's tags must include 3d.";
         return null;

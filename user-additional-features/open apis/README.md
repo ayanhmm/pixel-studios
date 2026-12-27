@@ -21,6 +21,10 @@ open apis/                      what they share: field names (the search box is 
     ambientcg api/              ambientcgApi, ambientcgSite, ambientcgLicence (2026-12-27)
       user-accessible-api-functionalities/
         materials/              surface materials (CC0) for the 3D player's Surface, saved into Images
+    nasa api/                   what NASA's parts share: search, whose an item is, its files' addresses
+      user-accessible-api-functionalities/
+        pictures/
+        videos/                 with how big each is, before saving
     hugging face spaces api/    cards only
       user-accessible-api-functionalities/
         scoring/

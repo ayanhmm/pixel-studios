@@ -12,6 +12,7 @@ public final class CatalogGroups {
         groups.put("catalog_cards", CatalogCardsTests::catalogCards);
         groups.put("generate", GenerateTests::generate);
         groups.put("commons", CommonsTests::commons);
+        groups.put("nasa", NasaTests::nasa);
         groups.put("lottie", LottieTests::lottie);
         groups.put("bin", BinTests::bin);
         groups.put("transparency", CommonsTests::transparency);

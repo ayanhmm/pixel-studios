@@ -287,7 +287,7 @@
           },
           "gen": {
             "type": "object",
-            "description": "Got from a prompt at Compile (\u2728 Generate on the card), when the card has no file yet. via is one of /state \u2192 generators (a search: wikimedia-commons, openverse-images, lottiefiles for characters and things, wikimedia-commons-videos for a video card; or a picture model on this Mac). options are that source's own (generators[].options, e.g. Commons {type: \"svg\"}). score and cutout name tools on this Mac.",
+            "description": "Got from a prompt at Compile (\u2728 Generate on the card), when the card has no file yet. via is one of /state \u2192 generators (a search: wikimedia-commons, openverse-images, nasa-pictures, lottiefiles for characters and things, wikimedia-commons-videos or nasa-videos for a video card; or a picture model on this Mac). options are that source's own (generators[].options, e.g. Commons {type: \"svg\"}). score and cutout name tools on this Mac.",
             "required": [
               "prompt",
               "via"
@@ -367,7 +367,7 @@
               },
               "gen": {
                 "type": "object",
-                "description": "Got from a prompt at Compile (\u2728 Generate on the card), when the card has no file yet. via is one of /state \u2192 generators (a search: wikimedia-commons, openverse-images, lottiefiles for characters and things, wikimedia-commons-videos for a video card; or a picture model on this Mac). options are that source's own (generators[].options, e.g. Commons {type: \"svg\"}). score and cutout name tools on this Mac.",
+                "description": "Got from a prompt at Compile (\u2728 Generate on the card), when the card has no file yet. via is one of /state \u2192 generators (a search: wikimedia-commons, openverse-images, nasa-pictures, lottiefiles for characters and things, wikimedia-commons-videos or nasa-videos for a video card; or a picture model on this Mac). options are that source's own (generators[].options, e.g. Commons {type: \"svg\"}). score and cutout name tools on this Mac.",
                 "required": [
                   "prompt",
                   "via"

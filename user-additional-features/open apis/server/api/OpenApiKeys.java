@@ -25,5 +25,8 @@ public final class OpenApiKeys {
     public static final String SA = "sa", SAFE = "safe", SEARCH = "search", SEARCHED = "searched";
     public static final String SEARCH_PUBLIC_ANIMATIONS = "searchPublicAnimations", SECONDS = "seconds", SHORT_SIDE = "short_side";
     public static final String SIZES = "sizes", SORT = "sort", THUMBURL = "thumburl", TIP = "tip", UI = "ui", VARIABLES = "variables";
+    public static final String COLLECTION = "collection", DATE = "date", DATE_CREATED = "date_created", HREF = "href", LINKS = "links", MEDIA_TYPE = "media_type";
+    public static final String METADATA = "metadata", NASA_ID = "nasa_id", PHOTOGRAPHER = "photographer", REL = "rel", RENDER = "render";
+    public static final String REASON = "reason", RIGHTS = "rights", SECONDARY_CREATOR = "secondary_creator", TOTAL_HITS = "total_hits";
     public static final String VIDEOINFO = "videoinfo", WARNINGS = "warnings";
 }

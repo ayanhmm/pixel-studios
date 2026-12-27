@@ -95,7 +95,7 @@ template (all its scenes) or for one scene. It starts at None. Without the folde
 
 **Open APIs** (the free online libraries, and the open APIs Connections lists for scoring, background removal and rendering) are add-ons too, all in **`user-additional-features/open apis/`**, with no
 window of their own. `open apis/` holds what every one needs (the search box); in `user-accessible-apis/` is one folder
-per API (`wikimedia commons api/`, `openverse api/`, `lottiefiles api/`, `hugging face spaces api/`, `renderer apis/`) with what that API needs, and in its
+per API (`wikimedia commons api/`, `openverse api/`, `lottiefiles api/`, `nasa api/`, `hugging face spaces api/`, `renderer apis/`) with what that API needs, and in its
 `user-accessible-api-functionalities/` one folder per thing it gives (`pictures/`, `videos/`, `sounds/`, `animations/`).
 All of theirs is in there: code, styles, web addresses and Connections cards (`resources/configs/`) and logos. Take out an API or
 one functionality and its card under **Online libraries**, its **Generate** choice and its Connections card are gone;
@@ -110,8 +110,8 @@ media and versions of what you save): start.sh starts the studio with `PIXEL_STU
 example projects, captions, guides, instructions and the studio's own jobs.
 
 **Add → Online libraries** (2026-12-03): in ＋ Add images / audio / videos, the online libraries (open APIs)
-are one tab with a card each (images: Wikimedia Commons, Openverse, LottieFiles; audio: Openverse; videos: Wikimedia
-Commons); a card opens that library's search, and **← All libraries** goes back. The cards are the installed folders of
+are one tab with a card each (images: Wikimedia Commons, Openverse, LottieFiles, NASA; audio: Openverse; videos: Wikimedia
+Commons, NASA); a card opens that library's search, and **← All libraries** goes back. The cards are the installed folders of
 `open apis/`; the **+** beside the **?** says whom to ask for more.
 
 **The drawing desk's ready-made shapes** (2026-12-03) are packs in its folder: `drawing desk/user-readymade-shapes/<pack

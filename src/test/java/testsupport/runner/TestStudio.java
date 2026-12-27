@@ -14,6 +14,7 @@ import testsupport.helpers.standins.FakeCommons;
 import testsupport.helpers.standins.FakeGoogle;
 import testsupport.helpers.standins.FakeInstagram;
 import testsupport.helpers.standins.FakeLottie;
+import testsupport.helpers.standins.FakeNasa;
 import testsupport.helpers.standins.FakeOpenverse;
 import testsupport.helpers.standins.Mock;
 
@@ -78,6 +79,8 @@ final class TestStudio implements AutoCloseable {
         ours.put("wikidataApi", cm + "/wikidata");
         ours.put("ambientcgApi", "http://127.0.0.1:" + TestEnvironment.AC_PORT + "/api/v2");
         ours.put("ambientcgSite", "http://127.0.0.1:" + TestEnvironment.AC_PORT);
+        ours.put("nasaApi", "http://127.0.0.1:" + TestEnvironment.NASA_PORT + "/api");
+        ours.put("nasaFiles", "http://127.0.0.1:" + TestEnvironment.NASA_PORT);
         ours.put("lottieApi", "http://127.0.0.1:" + TestEnvironment.LT_PORT + "/graphql");
         return JsonValue.of(ours).toString();
     }
@@ -100,6 +103,7 @@ final class TestStudio implements AutoCloseable {
         standIns.add(new FakeGoogle().serve(TestEnvironment.G_PORT));
         standIns.add(new FakeOpenverse().serve(TestEnvironment.OV_PORT));
         standIns.add(new FakeCommons().serve(TestEnvironment.CM_PORT));
+        standIns.add(new FakeNasa().serve(TestEnvironment.NASA_PORT));
         standIns.add(new FakeLottie().serve(TestEnvironment.LT_PORT));
         standIns.add(new FakeAmbientCg().serve(TestEnvironment.AC_PORT));
     }

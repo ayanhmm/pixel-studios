@@ -1,0 +1,20 @@
+{
+  "id": "nasa-videos",
+  "name": "NASA videos",
+  "url": "https://images.nasa.gov",
+  "description": "Free videos from NASA's Image and Video Library (launches, spacewalks, the Earth from space, animations of planets, old missions), no account or key. Search and save them in Catalog > Videos > NASA at the quality you choose, as a scene's background (BG tab). Each card says how much is downloaded; NASA's own smaller copies are used. Kept without sound.",
+  "plan": "free",
+  "domains": [
+    "images.nasa.gov",
+    "images-assets.nasa.gov"
+  ],
+  "order": 11,
+  "kind": "video",
+  "type": "api",
+  "testUrl": "https://images-api.nasa.gov/search?q=moon&media_type=video&page_size=1",
+  "usageNotes": [
+    "Use it for: real footage of launches, astronauts and the Earth from space, and NASA's animations of planets.",
+    "Tip: many are talks of half an hour. Look at the length, and set From and Keep.",
+    "Watch out: credit NASA (the line is kept). Some items belong to someone else: read the card's mark. Never use its logos, or make it look as if NASA approved your video."
+  ]
+}

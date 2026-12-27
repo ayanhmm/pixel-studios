@@ -59,6 +59,12 @@ public abstract class StandIn {
             write(code, data);
         }
 
+        /** What a HEAD asks: how big a file is, without the file. */
+        public void size(long bytes) {
+            x.getResponseHeaders().set("Content-Length", String.valueOf(bytes));
+            write(200, new byte[0]);
+        }
+
         public void redirect(String to) {
             x.getResponseHeaders().set("Location", to);
             write(302, new byte[0]);

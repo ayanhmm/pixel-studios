@@ -41,7 +41,7 @@ function editTags(name, tags, save) {
   wireTagEditors($("#modal-body"));
   setTimeout(() => $("#modal-body .tag-in")?.focus(), 0);
 }
-const IMG_AUTO = ["picture", "svg", "animation", "rigged", "hidden", "wikimedia commons", "openverse", "lottiefiles", "uploaded", "background removal"];
+const IMG_AUTO = ["picture", "svg", "animation", "rigged", "hidden", "wikimedia commons", "openverse", "nasa", "lottiefiles", "uploaded", "background removal"];
 const imgTagsOf = (x) => [x.kind === "svg" ? "svg" : x.kind === "lottie" ? "animation" : "picture", ...(x.rig ? ["rigged"] : []), ...(x.hidden ? ["hidden"] : []),
   ...srcTagsOf(x), ...(x.tags || [])];   // where it came from: its source tags (2026-12-17: several, in general names), shown as tags here
 let SHOW_HIDDEN = false;   // Catalog → Images: also the hidden ones (pictures without their background, made from another)

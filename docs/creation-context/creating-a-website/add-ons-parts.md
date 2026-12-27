@@ -19,6 +19,7 @@ Parts are small add-ons in their parent's `user-accessible-…` folder: the same
 |---|---|---|
 | **Wikimedia Commons** | Pictures and SVGs; videos | Real, free pictures and moving backgrounds, no key |
 | **Openverse** | Pictures; sounds | Sounds and music with clear licences |
+| **NASA** | Pictures; videos | Real footage of space, no key; its size is known before saving |
 | **LottieFiles** | Animations | Animals and things that move by themselves |
 | **Hugging Face Spaces** | Cutting out picture and video backgrounds; scoring | Free models to try, listed as cards |
 | **Renderer APIs** | Services that draw a described scene | So a different renderer can be chosen |

@@ -22,7 +22,8 @@ final class AutopilotAddOnNeeds {
             Map.entry("cover-maker", "cover-maker"), Map.entry("studio-packs", "studio-packs"), Map.entry("dev-test-studio", "dev-test-studio"),
             Map.entry("watermarks", "watermarks"), Map.entry("3d-characters", "3d-characters"), Map.entry("3d-player", "3d-player"),
             Map.entry("local-models", "locally-hosted-models"), Map.entry("publish", "publishing"), Map.entry("openverse/images", "openverse-pictures"),
-            Map.entry("openverse", "openverse-sounds"), Map.entry("commons", "wikimedia-commons-pictures"));
+            Map.entry("openverse", "openverse-sounds"), Map.entry("commons", "wikimedia-commons-pictures"),
+            Map.entry("nasa", "nasa-api"));
 
     /** Groups that work only through other add-ons: any one of these makes the group usable. */
     static final Map<String, List<String>> GROUPS = Map.of(
@@ -37,7 +38,8 @@ final class AutopilotAddOnNeeds {
             Map.entry("blocky-world", "Blocky world maker"), Map.entry("basic-world", "World maker"), Map.entry("3d-scenes", "3D scene maker"), Map.entry("cover-maker", "Cover maker"), Map.entry("studio-packs", "Studio packs"), Map.entry("dev-test-studio", "Dev test studio"), Map.entry("prop-maker", "Prop maker"), Map.entry("sculta-prop-maker", "Sculta prop maker"), Map.entry("movement-maker", "Movement maker"),
             Map.entry("locally-hosted-models", "Locally hosted models"), Map.entry("publishing", "Publishing"),
             Map.entry("openverse-pictures", "Openverse pictures"), Map.entry("openverse-sounds", "Openverse sounds"),
-            Map.entry("wikimedia-commons-pictures", "Wikimedia Commons pictures"));
+            Map.entry("wikimedia-commons-pictures", "Wikimedia Commons pictures"),
+            Map.entry("nasa-api", "NASA library"));
 
     /** The add-on a route needs (null when core or Auto-pilot itself serves it). */
     static String routeNeeds(String path) {

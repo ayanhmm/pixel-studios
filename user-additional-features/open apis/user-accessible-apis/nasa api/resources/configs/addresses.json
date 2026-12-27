@@ -1,0 +1,6 @@
+{
+  "nasaApi": "https://images-api.nasa.gov",
+  "nasaFiles": "https://images-assets.nasa.gov",
+  "nasaSite": "https://images.nasa.gov",
+  "nasaGuidelines": "https://www.nasa.gov/nasa-brand-center/images-and-media/"
+}

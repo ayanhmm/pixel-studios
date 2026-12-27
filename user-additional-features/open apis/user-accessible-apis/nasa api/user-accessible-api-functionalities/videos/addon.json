@@ -1,0 +1,7 @@
+{
+  "id": "nasa-videos",
+  "name": "NASA videos",
+  "what": "Free videos from NASA's Image and Video Library (no account or key): search, see how big each is, and save them at the quality you choose, with their credit; Generate can fetch them.",
+  "server": "pixelstudios.addons.openapis.nasa.videos.NasaVideosAddOn",
+  "scripts": ["page/nasa-videos.js"]
+}

@@ -28,7 +28,7 @@ final class StartTests {
         JsonValue s = state();
         JsonValue sites = s.get("sites");
         check(sites.filter(x -> x.str("kind").equals("video") && !x.opt("type").is("api") && !x.truthy("local")).size() == 17, "video sites", sites);
-        eq(sites.filter(x -> x.str("kind").equals("video") && x.opt("type").is("api")).stream().map(x -> x.str("name")).toList(), List.of("Wikimedia Commons videos"));
+        eq(sites.filter(x -> x.str("kind").equals("video") && x.opt("type").is("api")).stream().map(x -> x.str("name")).toList(), List.of("NASA videos", "Wikimedia Commons videos"));
         eq(sites.filter(x -> x.str("kind").equals("clipping")).size(), 6);
         check(sites.strs("id").containsAll(Set.of("kling", "pixverse", "seedance-dreamina", "opusclip", "vizard")), sites.strs("id"));
         eq(s.get("projects").strs("id").stream().sorted().toList(), List.of("anime-shorts", "cinematic-nature", "funny-animals"));

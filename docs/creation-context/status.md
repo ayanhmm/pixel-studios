@@ -1,5 +1,9 @@
 # Status
 
+## 2026-12-27 (night, latest): NASA's library
+- Built, as the owner asked: **NASA** under ＋ Add → Online libraries, for pictures and videos, in Generate, and for Auto-pilot and MCP (`search_nasa`, `save_nasa`). Each video's card says how much is downloaded before you save. Tried on the real library; tests use a stand-in. A new add-on: it shows after a restart. The full tests wait for the next push.
+- Asked for with it and not started: sounds in 3D scenes ([pending.md](pending.md)).
+
 ## 2026-12-27 (night, latest): one folder column, connection pop-ups, Back closes a pop-up
 - Six points of the owner, done and checked (page checks in Chrome and Safari): ＋ New topic last in every folder column, one column code for all pages (`sfColumn`), the connections' pop-ups in boxes (their −, + and count work again), Back closes an open pop-up, the movements' menu stays in its box, "From the Catalog" buttons as big as the "?". Details in history.md. Not pushed yet.
 - The page checks pass in Safari again (388, as in Chrome): 12 had met Safari's limit on address changes.

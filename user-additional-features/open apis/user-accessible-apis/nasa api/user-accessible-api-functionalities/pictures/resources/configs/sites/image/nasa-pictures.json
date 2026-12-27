@@ -1,0 +1,20 @@
+{
+  "id": "nasa-pictures",
+  "name": "NASA pictures",
+  "url": "https://images.nasa.gov",
+  "description": "Free pictures from NASA's Image and Video Library (planets, nebulae, rockets, astronauts, the Earth from space, old missions), no account or key. Search and save them in Catalog > Images > NASA, with the credit line kept.",
+  "plan": "free",
+  "domains": [
+    "images.nasa.gov",
+    "images-assets.nasa.gov"
+  ],
+  "order": 11,
+  "kind": "images",
+  "type": "api",
+  "testUrl": "https://images-api.nasa.gov/search?q=moon&media_type=image&page_size=1",
+  "usageNotes": [
+    "Use it for: planets, stars, nebulae, rockets, the Moon landings, the Earth from space.",
+    "Search with the mission or object's name (Apollo 11, Saturn, Pillars of Creation).",
+    "Watch out: credit NASA (the line is kept). Some items belong to someone else: read the card's mark. Many colours in space pictures are added by scientists: don't call them what the eye would see."
+  ]
+}

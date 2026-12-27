@@ -53,6 +53,7 @@ The owner: whenever something is touched, the test studio is updated too. The bu
 | Whether an assistant over **MCP** gets the group from the start | `McpData.READ_GROUPS` / `EDIT_GROUPS`; the list in guide 06. Leave out what builds, deletes or changes rules. Page work needs nothing more: `McpToolbox` waits for it. A list of objects is declared `"objects"` in `AutopilotTools.schema`, not `"array"` (that says strings) |
 | **Workflows**: nothing. A step's list of tool groups is read from the server | (check that it shows on a node) |
 | A new picture it saves needs a description and tags | `NEW_ITEM`, `NEW_3D` or `NEW_VIEW` in `AutopilotRouteTools` |
+| How long its words are: they are sent with every message of every chat | Keep the description to a line; one tool with a choice in it, rather than one for each kind |
 | A test case where an agent uses it, when it does something a person can see | `dev test studio/test-cases/auto-pilot.json` |
 | What the model is told | the tool's own description first; `AutopilotPrompt` only for something every chat needs |
 

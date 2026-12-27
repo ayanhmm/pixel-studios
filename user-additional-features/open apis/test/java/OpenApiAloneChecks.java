@@ -23,7 +23,7 @@ import static testsupport.helpers.Check.eq;
 public final class OpenApiAloneChecks {
     private OpenApiAloneChecks() {}
 
-    public static final Set<String> OPEN_API_SITES = Set.of("wikimedia-commons", "wikimedia-commons-videos", "openverse", "openverse-images", "lottiefiles");
+    public static final Set<String> OPEN_API_SITES = Set.of("wikimedia-commons", "wikimedia-commons-videos", "openverse", "openverse-images", "lottiefiles", "nasa-pictures", "nasa-videos");
 
     /** Here only Wikimedia Commons' videos stay (with the folders they sit in), and the studio builds (run.sh) and runs. */
     public static void oneOpenApiAlone(TestContext ctx) {

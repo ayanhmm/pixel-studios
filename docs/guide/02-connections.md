@@ -50,7 +50,7 @@ Every address outside your Mac that the app uses is in a config file, never in t
 
 All the fields (download domains, an open API's Test address, the default limit and watermark areas, …) are explained in `sites/README.md` beside them. An add-on keeps its own in `<its folder>/resources/configs/`, e.g. the open APIs' cards and addresses, and Instagram's and YouTube's API and sign-in addresses in their publishing folders; the studio's wins over an add-on's. To change one without touching the app's files, copy it to the same path under `user-data/configs/` (an add-on's under `user-data/configs/addons/<its path>/`). Restart Pixel Studios after a change.
 
-The built-in open APIs: Openverse (audio), Wikimedia Commons, LottieFiles and Openverse images (images), and the Hugging Face Spaces API (scoring); their files are in the **open apis** add-on.
+The built-in open APIs: Openverse (audio), Wikimedia Commons, LottieFiles, Openverse images and NASA pictures (images), Wikimedia Commons videos and NASA videos (video), and the Hugging Face Spaces API (scoring); their files are in the **open apis** add-on.
 
 The 17 built-in sites: Kling, Seedance (Dreamina), PixVerse, Hailuo (MiniMax), Google Flow (Veo), Google Vids, Wan (Alibaba), Vidu, Krea, Leonardo, Pika, Luma Dream Machine, Runway, Higgsfield, Grok Imagine, Meta AI, Hedra.
 

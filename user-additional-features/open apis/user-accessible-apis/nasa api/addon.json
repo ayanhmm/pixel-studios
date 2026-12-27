@@ -1,0 +1,7 @@
+{
+  "id": "nasa-api",
+  "name": "NASA Image and Video Library API",
+  "what": "What the NASA library's functionalities share. They're in user-accessible-api-functionalities/.",
+  "holds": "user-accessible-api-functionalities",
+  "scripts": ["page/nasa-shared.js"]
+}

@@ -245,6 +245,52 @@
         "Online libraries",
         "Prop maker"
       ]
+    },
+    {
+      "id": "nasa-video",
+      "name": "A NASA video says its size, then saves small",
+      "description": "NASA's originals can be 4 GB, and its search doesn't say how big anything is.\n\nFrom history.md 2026-12-27. Needs the internet.",
+      "folders": [
+        "Catalog and Library"
+      ],
+      "start": "Library, Videos",
+      "steps": [
+        "Press Create, then Online libraries, then NASA",
+        "Search for rocket launch and wait a few seconds",
+        "Choose 360p in Save at and look at the sizes on the cards",
+        "Type 4 in keep, press Save on the card with the smallest size",
+        "Close the window and open the new video's Edit"
+      ],
+      "expect": "Each card in view shows its length and a size such as 7.4 MB at 360p, and the sizes change with the quality. The saved video is 4 seconds long, a few hundred KB, without sound, its source is nasa and its credit line names NASA.",
+      "clean_up": "Delete the video you saved.",
+      "covers": [
+        "Library",
+        "NASA",
+        "Online libraries"
+      ]
+    },
+    {
+      "id": "nasa-other-owner",
+      "name": "A NASA item that is someone else's is marked and asks",
+      "description": "Some items in NASA's library belong to others, and only their description says so. They must never be called NASA's.\n\nFrom history.md 2026-12-27. Needs the internet.",
+      "folders": [
+        "Catalog and Library"
+      ],
+      "start": "Library, Images",
+      "steps": [
+        "Press Create, then Online libraries, then NASA",
+        "Search for comet lander",
+        "Choose With other owners' too and search again",
+        "Rest the pointer on an Owner? badge, then press Save on that card",
+        "Press Cancel"
+      ],
+      "expect": "The first search leaves most out and says how many. The second shows them with an amber Owner? badge whose words name ESA. Save asks first with the same words, and after Cancel nothing is saved.",
+      "clean_up": "Nothing to clean up.",
+      "covers": [
+        "Library",
+        "NASA",
+        "Online libraries"
+      ]
     }
   ]
 }

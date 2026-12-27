@@ -21,7 +21,7 @@ function freeLibCards(kind) {
 }
 const addNav = (kind, on) => tabBar(ADD_TABS[kind].map(([k, l]) => [k, esc(l)]), on, { attr: "addtab", cls: "imp-tabs add-tabs", label: "Ways to add" });
 function addUploadBox(kind) {
-  const tag = kind === "images" ? userTag(TAGF.img, IMG_AUTO) : kind === "videos" ? userTag(TAGF.vid, ["video", "uploaded", "wikimedia commons"]) : "";
+  const tag = kind === "images" ? userTag(TAGF.img, IMG_AUTO) : kind === "videos" ? userTag(TAGF.vid, ["video", "uploaded", "wikimedia commons", "nasa"]) : "";
   return `<div class="card add-up"><label class="add-drop">${kind === "images" ? "Choose pictures or SVG files" : kind === "audio" ? "Choose audio files (MP3, M4A, WAV, AAC, OGG or FLAC)" : "Choose video files (MP4, MOV, WebM)"}…
       <input type="file" class="add-file" multiple hidden accept="${kind === "images" ? "image/*,.heic,.heif,.svg" : kind === "audio" ? ".mp3,.m4a,.wav,.aac,.ogg,.flac,audio/*" : "video/mp4,video/quicktime,video/webm,.m4v"}"></label>
     ${kind === "audio" ? `<div class="row" style="gap:8px;margin-top:10px"><span class="muted" style="font-size:var(--size-small)">They are</span><select class="add-akind" style="width:auto" aria-label="What these audio files are"><option value="music">Music</option><option value="effect">Sound effects</option><option value="voice">Voiceovers</option></select></div>` : ""}
@@ -129,7 +129,7 @@ function addDialog(kind, tab) {
       note.textContent = kind === "videos" ? `Adding ${f.name} at ${vqName(VQ.quality)} (converting can take a minute)…` : `Adding ${f.name}…`;
       const path = kind === "images" ? `images/upload?name=${encodeURIComponent(name)}${userTag(TAGF.img, IMG_AUTO) ? `&tags=${encodeURIComponent(userTag(TAGF.img, IMG_AUTO))}` : ""}`
         : kind === "audio" ? `audio/upload?kind=${$(".add-akind", root).value}&name=${encodeURIComponent(name)}`
-        : `videos/upload?${new URLSearchParams({ name, quality: VQ.quality, ...span, ...(userTag(TAGF.vid, ["video", "uploaded", "wikimedia commons"]) ? { tags: userTag(TAGF.vid, ["video", "uploaded", "wikimedia commons"]) } : {}) })}`;
+        : `videos/upload?${new URLSearchParams({ name, quality: VQ.quality, ...span, ...(userTag(TAGF.vid, ["video", "uploaded", "wikimedia commons", "nasa"]) ? { tags: userTag(TAGF.vid, ["video", "uploaded", "wikimedia commons", "nasa"]) } : {}) })}`;
       const got = await upload(path, f).catch(() => null);
       if (got?.warnings?.length) warned.push(`“${got.name}”: ${got.warnings.map((w) => w.kind.toLowerCase()).join(", ")}`);   // (2026-12-18) e.g. a rigged picture with no eyes
     }

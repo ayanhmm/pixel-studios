@@ -14,9 +14,9 @@ public final class TestEnvironment {
     /** The app folder (src/test/run.sh starts the runner there). */
     public static final Path ROOT = Path.of(System.getProperty("ps.root", ".")).toAbsolutePath().normalize();
 
-    // The studio under test and the stand-in sites. PS_TEST_PORT_BASE moves all seven, so two runs can go side by side.
+    // The studio under test and the stand-in sites. PS_TEST_PORT_BASE moves all eight, so two runs can go side by side.
     public static final int PORT = Integer.parseInt(System.getenv().getOrDefault("PS_TEST_PORT_BASE", "8799"));
-    public static final int IG_PORT = PORT - 1, G_PORT = PORT - 2, OV_PORT = PORT - 3, CM_PORT = PORT - 4, LT_PORT = PORT - 5, AC_PORT = PORT - 6;
+    public static final int IG_PORT = PORT - 1, G_PORT = PORT - 2, OV_PORT = PORT - 3, CM_PORT = PORT - 4, LT_PORT = PORT - 5, AC_PORT = PORT - 6, NASA_PORT = PORT - 7;
     public static final String B = "http://127.0.0.1:" + PORT;
     /** Small upload pieces, so a short test video needs several (and one can fail). */
     public static final int CHUNK = 262144;

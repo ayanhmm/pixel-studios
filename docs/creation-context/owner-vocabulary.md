@@ -60,7 +60,7 @@ Personal preference app making skill, Personal pref Before models created, code 
 - **catalog / catalog items**: the pictures, audio and videos kept in the studio. **tags / descriptions**: what every item needs. **accuracy score**: the score filter. **semantic search / search results**: search by meaning.
 - **bg / backgrounds / blur**: place pictures with their Soften and Blurred-behind effects. **characters / new characters / mouth positions / talking**: rigged jointed SVG cut-outs with mouth-open and mouth-closed parts.
 - **watermarks / watermarked areas / watermark windows / drag canvas / edit screen**: a site's marks, where and when they show, and the placing canvas.
-- **audio section / Images section**: Library → Audios, Images. **openverse**, **wikimedia commons**: free sources.
+- **audio section / Images section**: Library → Audios, Images. **openverse**, **wikimedia commons**, **NASA library**: free sources.
 - **idea board**, **captions and hashtags**, **AI scripts**, **resources**, **templates** (blocks: backgrounds, characters, title text).
 
 ## Auto-pilot

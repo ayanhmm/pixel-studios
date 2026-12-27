@@ -33,19 +33,19 @@ final class AddonsTests {
         JsonValue all = st.opt("addons").isNull() ? JsonValue.arr() : st.get("addons");
         Map<String, JsonValue> apis = Support.by(JsonValue.of(all.filter(a -> a.str("folder").equals("open apis") || a.str("folder").startsWith("open apis/"))), "id");
         check(apis.keySet().equals(Set.of("open-apis-search", "wikimedia-commons-api", "wikimedia-commons-pictures", "wikimedia-commons-videos", "openverse-api", "openverse-pictures", "openverse-sounds",
-                "lottiefiles-api", "lottiefiles-animations", "huggingface-spaces-api", "huggingface-spaces-scoring", "huggingface-spaces-picture-removal", "huggingface-spaces-video-removal", "renderer-apis", "ambientcg-api", "ambientcg-materials"))
+                "nasa-api", "nasa-pictures", "nasa-videos", "lottiefiles-api", "lottiefiles-animations", "huggingface-spaces-api", "huggingface-spaces-scoring", "huggingface-spaces-picture-removal", "huggingface-spaces-video-removal", "renderer-apis", "ambientcg-api", "ambientcg-materials"))
                 && apis.values().stream().noneMatch(a -> a.truthy("problem")), all);
         eq(apis.get("openverse-sounds").str("folder"), "open apis/user-accessible-apis/openverse api/user-accessible-api-functionalities/sounds", apis.get("openverse-sounds").str("folder"));
         for (String bad : List.of("open-apis-search/user-accessible-apis/openverse api/server/Openverse.java", "openverse-api/user-accessible-api-functionalities/sounds/server/OpenverseSounds.java"))
             Support.notServed("/addons/" + Text.quote(bad), "served it");   // (an inner add-on's server code, asked through an outer one)
         Map<String, JsonValue> sites = Support.by(st.get("sites"), "id");
-        for (String i : List.of("wikimedia-commons", "wikimedia-commons-videos", "openverse", "openverse-images", "lottiefiles")) {
+        for (String i : List.of("wikimedia-commons", "wikimedia-commons-videos", "openverse", "openverse-images", "lottiefiles", "nasa-pictures", "nasa-videos")) {
             String icon = sites.get(i).str("icon");
             check(icon.startsWith("/addons/") && Support.status(icon) == 200, i, icon);
         }
         String studios = Support.filesUnder(TestEnvironment.ROOT.resolve("src/main/resources/configs")).stream()
                 .filter(f -> f.toString().endsWith(".json")).map(Text::read).collect(java.util.stream.Collectors.joining("\n"));
-        check(studios.contains("\"Kling\"") && List.of("commonsApi", "openverseApi", "lottieApi", "wikidataApi", "\"Openverse\"", "\"LottieFiles\"").stream().noneMatch(studios::contains), "an open API is back in the studio's configs");
+        check(studios.contains("\"Kling\"") && List.of("commonsApi", "openverseApi", "lottieApi", "nasaApi", "wikidataApi", "\"Openverse\"", "\"LottieFiles\"").stream().noneMatch(studios::contains), "an open API is back in the studio's configs");
         // (2026-12-10, owner: "make sure all open apis codes are only saved there") no built-in open API is listed outside the add-on
         check(Text.search("\"type\"\\s*:\\s*\"api\"", studios) == null, "an open API's file is back in the studio's configs");
         Map<String, JsonValue> byName = Support.by(st.get("sites"), "name");
@@ -53,7 +53,7 @@ final class AddonsTests {
         for (String[] k : kinds) check(byName.get(k[0]).str("kind").equals(k[1]) && byName.get(k[0]).str("type").equals("api"), k[0], byName.get(k[0]));
         OpenApiAloneChecks.oneOpenApiAlone(ctx);
         eq(st.get("generators").filter(g -> g.str("kind").equals("search")).stream().map(g -> g.str("id")).toList(),
-                List.of("wikimedia-commons", "openverse-images", "lottiefiles", "wikimedia-commons-videos"), st.get("generators"));
+                List.of("wikimedia-commons", "openverse-images", "lottiefiles", "wikimedia-commons-videos", "nasa-pictures", "nasa-videos"), st.get("generators"));
         JsonValue vs = all.findOrNull(a -> a.str("id").equals("voice-studio"));
         check(vs.truthy() && vs.get("scripts").get(0).str().equals("/addons/voice-studio/page/studio/open.js") && !vs.truthy("problem"), all);
         check(Support.status(vs.get("scripts").get(0).str()) == 200);

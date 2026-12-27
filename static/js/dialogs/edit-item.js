@@ -6,7 +6,7 @@
 // added), not its own tags; aliases are other names to find it by (a search it was saved from adds one by itself).
 const MEDIA_KINDS = { images: ["picture", () => S.images || []], audio: ["sound", () => S.audio || []], videos: ["video", () => S.videos || []] };
 const mediaOf = (kind, id) => MEDIA_KINDS[kind][1]().find((x) => x.id === id);
-const SOURCE_NAMES = { commons: "Wikimedia Commons", openverse: "Openverse", lottiefiles: "LottieFiles", upload: "Uploaded", code: "SVG code", thumbnail: "Kept thumbnail", "background removal": "Background removal", "3d characters": "3D characters builder", "3d model": "Imported 3D model", "voice studio": "Voice studio" };
+const SOURCE_NAMES = { commons: "Wikimedia Commons", openverse: "Openverse", nasa: "NASA", lottiefiles: "LottieFiles", upload: "Uploaded", code: "SVG code", thumbnail: "Kept thumbnail", "background removal": "Background removal", "3d characters": "3D characters builder", "3d model": "Imported 3D model", "voice studio": "Voice studio" };
 const sourceName = (x) => SOURCE_NAMES[x.source] || x.source || "";
 const mediaText = (x) => [x.name, x.description, ...(x.aliases || []), sourceName(x), ...srcTagsOf(x), x.credit, x.creator, ...(x.tags || [])].filter(Boolean).join(" ");   // what a search looks through
 // (2026-12-26) An add-on adds its own part with editTabs(kind, item) → [{key, icon, label, wide (it takes the whole width), open(host, leave),
