@@ -20,9 +20,9 @@ export default async function (check) {
     } finally { renderer.dispose(); renderer.forceContextLoss(); console.error = was; console.warn = warned; }
   };
 
-  await check("Surface: paper, card and felt are the studio's own, every simple and measured material is listed, and none leaves things as they are", async () => {
+  await check("Surface: paper, card and felt are the studio's own, every simple and measured material is listed (Yours only once you saved one), and none leaves things as they are", async () => {
     const groups = wdMadeGroups([]), made = wdSurfaceParams([]).find((p) => p.key === "made"), bad = [];
-    if (show(groups.map(([g, l]) => [g, l.length])) !== show([["The studio's own", 3], ["Simple", 18], ["Measured", WD_MEASURED.materials.length], ["Yours", 0]])) bad.push("groups " + show(groups.map(([g, l]) => [g, l.length])));
+    if (show(groups.map(([g, l]) => [g, l.length])) !== show([["The studio's own", 3], ["Simple", 18], ["Measured", WD_MEASURED.materials.length]])) bad.push("groups " + show(groups.map(([g, l]) => [g, l.length])));
     if (made?.def !== "none" || !made.options.includes("felt") || !made.options.includes("pb-copper") || made.group !== "Surface") bad.push("made " + show(made?.def));
     if (wdSurfaceOf({ made: "none", worn: 0, dirty: 0 }) !== null || show(wdSurfaceOf({ made: "card", worn: 0.333 })) !== show({ made: "card", worn: 0.33 })) bad.push("surfaceOf");
     if (show(wdPatternBytes("paper", 32)) !== show(wdPatternBytes("paper", 32)) || show(wdPatternBytes("paper", 32)) === show(wdPatternBytes("felt", 32))) bad.push("patterns");
