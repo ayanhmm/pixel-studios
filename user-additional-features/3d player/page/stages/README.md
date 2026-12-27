@@ -10,7 +10,7 @@ Plays a 3D scene: a land, a cast walking and talking on it, and the camera's sho
 - `stage-gestures.js`: what a body does beyond walking: sit, lie, bow, jump, point, shake the head, and where the head looks.
 - `stage-actors.js`: when each step happens, where somebody is and faces at a moment, and how their body stands.
 - `stage-effects.js`: fire, smoke, confetti and the like: many small flat pictures, each worked out from the moment alone.
-- `stage-lens.js`: how a shot is filmed: a soft background, colours, circling, leaning, hand-held, and melting into the next shot. A shot without them is drawn exactly as before.
+- `stage-lens.js`: how a shot is filmed: a soft background, colours, light rays from the sun (2026-12-27), circling, leaning, hand-held, and melting into the next shot. A shot without them is drawn exactly as before.
 - `stage-play.js`: `st3Stage` builds it and answers `show(t)`; `PS3D.mountLands` plays the ones in the studio's previews, `PS3D.stillLands` holds them at one moment as still pictures (a cover), `PS3D.bootLands` the one in a scene being rendered.
 
 **A scene that carries on** (`bg.same`): the words it gets are those of every scene it plays through, on its own clock (0 = where it began), and `from` says how far it has played. So a cue has one moment, whichever of the scenes is drawn.

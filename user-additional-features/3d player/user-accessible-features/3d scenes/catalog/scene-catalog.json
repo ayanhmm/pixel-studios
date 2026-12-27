@@ -152,6 +152,10 @@
   "soft": "A little soft",
   "strong": "Very soft"
  },
+ "rays": {
+  "soft": "Soft light rays",
+  "strong": "Strong light rays"
+ },
  "shakes": {
   "light": "A little",
   "strong": "A lot"
