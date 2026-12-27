@@ -25,7 +25,7 @@ final class VideoStylesTests {
 
     static final List<String> STYLES = List.of("silent-film", "paper-cutout-puppet", "limited-animation", "pixel-art", "minimal-counter-story",
             "stick-figure-story", "sketch-note", "whiteboard-explainer", "colored-shadow-puppetry", "stop-motion-play", "woodcut-print",
-            "dark-pixel-grunge");
+            "dark-pixel-grunge", "low-poly-neon-3d", "papercraft");   // (2026-12-28: the last two are for 3D scenes)
 
     /**
      * 2026-12-27: the Video styles add-on (user-additional-features/video styles): the add-on and its styles load with
@@ -49,6 +49,7 @@ final class VideoStylesTests {
             check(vs.has("settings") && vs.has("creation_style") && by.get(id).has("order"), id + " " + vs);
         }
         check(!by.get("video-styles").has("video_style"), "the add-on itself is no style");
+        for (String id : List.of("low-poly-neon-3d", "papercraft")) check("3d".equals(by.get(id).get("video_style").str("works")), id + " is for 3D scenes");
 
         // a project, a video and a scene keep a style and its settings, and refuse wrong ones
         JsonValue p = ok("/api/projects", JsonValue.obj("name", "TEST video styles", "topic", "t", "site", "kling", "format", "vertical"));

@@ -173,3 +173,10 @@ or 15 pictures a second, as in hand-made films. Captions and talking mouths stay
 (Owner, 2026-12-27: the style is picked in the template editor, not in Setup → Visuals.) A scene follows its own style,
 then its template's, then a style its video or project kept from before. **Variation** gives the same
 grain and wobble every time for the same number, so the preview and the made video match.
+
+**Styles for 3D scenes** (2026-12-28, shown only when the 3D player add-on is installed): **Low Poly Neon 3D** (flat
+faces, dark colours, glowing neon edges and floor lines, a dark sky) and **Papercraft** (folded paper or card, soft
+colours, darker cut edges, a paper sky, 15 pictures a second). Their card says **For 3D scenes**: they change only a
+scene whose picture behind is a 3D scene made in the 3D scene maker, and leave any other scene exactly as it is (the
+settings say so when you pick one there). A land or thing that has its own **Surface** keeps it under Papercraft.
+Without the 3D player a saved one is kept, not applied. **None** brings the 3D scene's own look back.

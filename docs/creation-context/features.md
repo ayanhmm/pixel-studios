@@ -288,3 +288,6 @@ Note: rows above that say "BG tab", "Images tab" or "Clip panel tabs" now mean s
 - **Clear water** and **light patterns under water**: the same section (`water_look: clear`, `underwater: soft|bright`). Code: `basic world/page/clear-water.js` (`wbClearWater`, `wbLightUnderWater`).
 - **Soft glow**: the Surface section's fourth slider (`glow`, `world-surface.js` `WD_SURFACE_GLOW`).
 - **Corner shading**: 3D scene maker → Camera → film style (`shade: soft|strong`; `stage-data.js` `ST3_SHADES`, `stage-lens.js` `corners`).
+
+## Added 2026-12-28 (3D effects, Stage 4)
+- **Low Poly Neon 3D** and **Papercraft** video styles for 3D scenes: Catalog → Templates → Video styles, and the template editor's Camera → Video style (listed only with the 3D player). Code: `video styles/user-accessible-functionalities/low poly neon 3d/`, `papercraft/`; core hook `scene3dLook`/`scenePlainLook` in `static/js/scene-render/context.js`; drawing in `3d player/page/stages/stage-style.js`.

@@ -1,7 +1,7 @@
 # Video styles (an add-on)
 
 Whole looks for scenes (Silent Film, Paper Cutout Puppet, Limited Animation, Pixel Art, Minimal Counter Story, Stick
-Figure Story, Sketch Note, Whiteboard Explainer, Colored Shadow Puppetry, Stop Motion Play, Woodcut Print, Dark Pixel Grunge): a style changes how a scene looks (colour, grain, paper edges, shadows) and how it moves (in
+Figure Story, Sketch Note, Whiteboard Explainer, Colored Shadow Puppetry, Stop Motion Play, Woodcut Print, Dark Pixel Grunge, and for 3D scenes Low Poly Neon 3D and Papercraft): a style changes how a scene looks (colour, grain, paper edges, shadows) and how it moves (in
 steps of 10 or 15 pictures a second, with small fixed jitters), on top of any template. Added 2026-12-27 at the owner's
 ask, laid out like the motion effects add-on: one folder per style in `user-accessible-functionalities/`, so more styles
 can be added later. All of it is our own code and artwork; no library.
@@ -37,6 +37,15 @@ is kept and shows "kept, not applied" with the contact-admin box; a style whose 
 - Every picture comes from the scene's time and a fixed seed (the video's and the scene's ids and the style's
   **Variation** setting): grain, flicker and wobble are `@keyframes` with one held picture per frame, so any moment can
   be drawn first and every export is the same. No `Math.random`, no clock (the node checks fail if one appears).
+- **Styles for 3D scenes (2026-12-28):** a style with `works: "3d"` also gives `look3d(settings, seed)`: plain values
+  only (numbers, on/off, short text such as colours). The core asks add-ons for them with `scene3dLook(settings,
+  content)` only when the scene's picture behind is a 3D scene, keeps only plain keys and values (`scenePlainLook`), and
+  hands them to whatever draws the 3D scene with the backdrop call (`look`). The 3D player reads them in its own
+  `stage-style.js`; neither add-on calls the other's code. A scene without a 3D scene is left exactly as it is (its
+  frames and its picture don't change), and the Settings window says so. The scene's style comes first, then the
+  template's, then the video's or project's, as for every style. These styles are listed only when the 3D player is
+  installed; without it a saved one is kept, not applied. They never change saved data, and None draws the 3D scene as
+  before. They don't add a second pixel filter or grain: everything is done in the 3D drawing.
 - Smoothing inside a keyframe step becomes even steps (`steps(n)` per segment), so a style's movement is plain and
   regular, like a hand-made film.
 - `core/`: the seed and pattern helpers and the list of styles. `page/`: the studio's hooks, the Style field and its
@@ -45,7 +54,7 @@ is kept and shows "kept, not applied" with the contact-admin box; a style whose 
 ## Adding a style
 
 1. Make `user-accessible-functionalities/<name>/` with an `addon.json` (`id`, `name`, `what`, `order`, `scripts`, and
-   `video_style`: `works` ("any" or "artwork"), `sample` (the sample scene's title text), `settings` (each `key`, `label`,
+   `video_style`: `works` ("any", "artwork" or "3d"), `sample` (the sample scene's title text), `settings` (each `key`, `label`,
    `type` number/select/toggle/colour, `default`, `help`; give it `movement` and `variation`) and `creation_style`
    (`header`, `title`, `text`)) and a README.
 2. In `page/<name>.js` call `vstRegister({ id, look(ctx, settings, seed) })` and return `{ css, cam, camAnims, over,
@@ -54,6 +63,11 @@ is kept and shows "kept, not applied" with the contact-admin box; a style whose 
 3. Look at it in Catalog → Templates → Video styles, on a dark sunset and on a light picture, and render a scene: can the
    captions and the title text be read, and are the people still to be made out? A light look adds `vstCaptionEdge`.
 4. Add its checks to `test/frontend/video_styles.mjs`.
+5. A style for 3D scenes (`works: "3d"`): in `page/<name>.js` give `look3d(settings, seed)` and return only the plain
+   values the 3D player knows (`facets`, `tint`, `tint_mix`, `pastel`, `rim`, `rim_glow`, `ink`, `grid`, `grid_glow`,
+   `light`, `sky`, `made`, `fps`, `seed`: see the 3D player's `page/stages/README.md`); a new kind of value needs the
+   3D player to learn it too. Add its page checks to `src/test/frontend/selftest/styles-3d.js` (smooth and blocky lands,
+   smooth, blocky and toy characters).
 
 ## Styles
 
@@ -71,6 +85,8 @@ is kept and shows "kept, not applied" with the contact-admin box; a style whose 
 | `stop motion play` | A scene as a little stop-motion film made on a table: fewer pictures a second, a tiny shift and change of light on every frame, characters and things standing a little crooked, a clay or felt surface, and a lamp's soft shadow in the corners. Works on any scene. | Movement, Frame jitter, Crooked pieces, Surface, Surface strength, Lamp shadow, Variation |
 | `woodcut print` | A scene as a print cut in wood: only a few ink shades from the ink colour to the paper, carved lines across the darks, the characters in a second ink if wanted, and the paper's grain showing through. Works on any scene. | Ink colour, Paper colour, Ink shades, Contrast, Carved lines, Second ink for characters, Second ink colour, Movement, Variation |
 | `dark pixel grunge` | A scene as a dark, dirty pixel game: big square pixels and few colours pushed dark and cold, grime and dust that change on every frame, a heavy shadow round the edges and hard blocky title text. Best with artwork made for it. | Pixels down the picture, Shades of each colour, Darkness, Tint, Grime, Edge shadow, Movement, Variation |
+| `low poly neon 3d` | For 3D scenes (2026-12-28): the 3D scene with flat faces, dark colours, glowing neon edges, neon lines on the floor and a dark sky. | Neon colour, Glow, Floor lines, Floor line colour, Darkness, Sky, Flat faces, Movement, Variation |
+| `papercraft` | For 3D scenes (2026-12-28): the 3D scene folded from paper or card: flat folded faces, soft colours, darker cut edges, a paper sky and the paper's own texture (a land or thing with its own Surface keeps it). Moves at 15 pictures a second. | Paper, Softness, Cut edges, Folded faces, Light, Sky, Movement, Variation |
 
 ## Files
 
@@ -81,4 +97,6 @@ is kept and shows "kept, not applied" with the contact-admin box; a style whose 
 
 `src/test/run.sh video_styles`: the add-on and its styles load and are served with their settings; projects, videos and
 scenes keep a style and refuse wrong ones; a project's new style reaches only new videos; a studio with only Silent
-Film, and with no add-on at all (the saved style is kept); and `test/frontend/video_styles.mjs` in node.
+Film, and with no add-on at all (the saved style is kept); and `test/frontend/video_styles.mjs` in node (with and
+without the 3D player for the 3D styles). The 3D drawing itself is checked in GitHub's Chrome by the page checks
+`src/test/frontend/selftest/styles-3d.js`.

@@ -83,6 +83,48 @@
         "Video styles",
         "Making videos"
       ]
+    },
+    {
+      "id": "video-style-3d-looks",
+      "name": "Low Poly Neon 3D and Papercraft on 3D scenes",
+      "description": "New on 2026-12-28 (owner: \"Test on smooth and blocky worlds, with smooth, blocky and toy characters\"; \"None brings the original look back\"). Never seen on a screen when written.",
+      "folders": [
+        "Videos/Video styles"
+      ],
+      "start": "A video called TEST 3D styles with three scenes whose picture behind is a 3D scene: one on a smooth world, one on a blocky world, and one with a toy character",
+      "steps": [
+        "Open Catalog, Templates, Video styles: Low Poly Neon 3D and Papercraft say For 3D scenes; press each card to play its sample",
+        "In each scene's template editor, Camera, Video style, pick Low Poly Neon 3D, then Papercraft with Card, then None",
+        "Move Variation and Glow (or Softness) and watch the preview",
+        "Make one scene with each style and compare it with its preview"
+      ],
+      "expect": "Neon: flat faces, dark colours, glowing edges, lines on the floor and a dark sky. Papercraft: soft paper or card colours, darker edges, a paper sky, moving in steps. The characters can still be made out. None looks exactly as before. Made scenes match their previews; note how much longer they take than None.",
+      "clean_up": "Delete the video TEST 3D styles.",
+      "covers": [
+        "Video styles",
+        "3D scenes"
+      ]
+    },
+    {
+      "id": "video-style-3d-not-3d",
+      "name": "A 3D style on a scene without a 3D scene, and without the 3D player",
+      "description": "New on 2026-12-28 (owner: \"On a scene without 3D, say so plainly and change nothing\"; \"If the 3D player is removed, a saved style shows kept, not applied\").",
+      "folders": [
+        "Videos/Video styles"
+      ],
+      "start": "A video called TEST 3D styles off with one scene on a plain picture",
+      "steps": [
+        "Give the scene Papercraft in its template editor, Camera, Video style, and save",
+        "Turn the 3D player off in the add-ons and restart the studio",
+        "Open the scene's template editor again and look at Video style and at Catalog, Templates, Video styles",
+        "Turn the 3D player back on and restart"
+      ],
+      "expect": "The settings say the style changes nothing here, and the scene looks exactly as before. Without the 3D player the two styles aren't listed and the saved one says kept, not applied; the scene is drawn as before. With it back, the style is still saved.",
+      "clean_up": "Delete the video TEST 3D styles off.",
+      "covers": [
+        "Video styles",
+        "Add-ons"
+      ]
     }
   ]
 }
