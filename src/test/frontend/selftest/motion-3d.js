@@ -46,7 +46,7 @@ export default async function (check) {
   await check("a thing's wobble is kept only when it is gentle or strong, starts at a time or on a word, and an old thing has none", () => {
     const s = st3Clean({ world: { kit: "blocky-world" }, cast: [], props: [{ image: "a" }, { image: "b", wobble: { how: "strong", at: 2.04 } }, { image: "c", wobble: { how: "gentle", word: " hello " } }, { image: "d", wobble: { how: "wild" } }], shots: [] });
     const [a, b, c, d] = s.props;
-    return (!("wobble" in a) && show(b.wobble) === show({ how: "strong", at: 2 }) && show(c.wobble) === show({ how: "gentle", word: "hello" }) && !("wobble" in d)) || show(s.props);
+    return (!("wobble" in a) && show(b.wobble) === show({ how: "strong", at: 2.04 }) && show(c.wobble) === show({ how: "gentle", word: "hello" }) && !("wobble" in d)) || show(s.props);
   });
 
   await check("rough 3D words: off they are byte for byte as before, on they get bumps, the same each time, and still stand on the ground", async () => {

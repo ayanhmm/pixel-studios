@@ -31,7 +31,7 @@ function st3Lens(S) {
             c = sum / n; }
           if (glow > 0.) { vec3 g = vec3(0.); for (int i = 0; i < 24; i++) { float k = sqrt((float(i) + .5) / 24.), a = float(i) * 2.39996; g += max(texture2D(pic, at + vec2(cos(a), sin(a)) * k * 2.6 * px).rgb - .35, 0.); } c += g / 24. * glow; }
           if (rays > 0.) { vec2 d = (sun - at) / 48., p = at; float a = 0., w = 1.;   // light rays: the bright sky between here and the sun, smeared toward it (nothing in front lets it through)
-            for (int i = 0; i < 48; i++) { p += d; vec2 q = clamp(p, 0., 1.); a += step(.99995, texture2D(deep, q).x) * max(dot(texture2D(pic, q).rgb, vec3(.333)) - .25, 0.) * w; w *= .955; }
+            for (int i = 0; i < 48; i++) { p += d; vec2 q = min(max(p, 0.), 1.); a += step(.99995, texture2D(deep, q).x) * max(dot(texture2D(pic, q).rgb, vec3(.333)) - .25, 0.) * w; w *= .955; }
             c += vec3(1., .94, .82) * a / 48. * rays; }
           c = pow(max(c, 0.), vec3(1. / 2.2));
           float l = dot(c, vec3(.299, .587, .114)); c = mix(vec3(l), c, grade.x) * tint; c = (c - .5) * grade.y + .5; c *= grade.z; vec2 e = at - .5; c *= 1. - grade.w * smoothstep(.18, .62, dot(e, e) * 1.5);
@@ -53,7 +53,7 @@ function st3Lens(S) {
 }
 /** Where the sun is on the picture ({x, y} 0..1 from the bottom left) and how much of its rays show (k: none when it is behind the camera, fewer far off the picture). */
 function st3SunOnScreen(S) {
-  const v = new S.THREE.Vector3(...S.sunAt).project(S.camera); if (v.z > 1 || v.z < -1) return null;
+  S.camera.updateMatrixWorld(); const v = new S.THREE.Vector3(...S.sunAt).project(S.camera); if (v.z > 1 || v.z < -1) return null;   // (where the camera is now, not where it was drawn last)
   const x = v.x * 0.5 + 0.5, y = v.y * 0.5 + 0.5, off = Math.hypot(x - 0.5, y - 0.5);
   return { x, y, k: Math.max(0, Math.min(1, 1 - (off - 0.6) / 0.9)) };
 }
