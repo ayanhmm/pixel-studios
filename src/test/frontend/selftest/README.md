@@ -46,6 +46,7 @@ Run by opening the page with `?selftest=1` (test group `page_checks`). `index.js
 - `pictures-on.js`: 2D pictures on 3D things and lands: placed, written into the model, taken off (2026-12-26).
 - `toy-characters.js`: the toy style of the blocky character maker: its two tabs, every choice builds, the skeleton and the face, clothes pictures, what is kept for ✎ Edit (2026-12-26).
 - `settled-page.js`: a drawn page stays still (no request that draws it again), and the Backgrounds part's side tabs (2026-12-26).
+- `back-and-folders.js`: Back closes an open window and stays on the page, the folder column's last button (New topic), a connection's pop-up, and menus that stay inside their box (2026-12-27).
 - `looking-over.js`: the overview sheet and the report of a finished video (2026-12-26).
 - `edit-and-settings.js`: the Library's Edit pop-up for a picture, a sound and a video; every page of Site Settings, its pictures of choices and its search; the character makers' side menus; the Workshop's Walk around tabs.
 - `maker-looks.js`: each maker's tools and its Details are two separate cards; Sound from text's sliders and text agree; a movement file fills Details; the setting rows and the Workshop page that add-ons share; the one bar over cards (`searchedList`) searches, sorts and filters; styles use only theme colours that exist and the one scale of text sizes and corners; a drop-down's choices (`optionList`)
