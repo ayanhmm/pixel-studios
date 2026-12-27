@@ -163,7 +163,7 @@ All of these start off, so a land, scene, prop or word you made before looks exa
 
 ## Surface: what a 3D thing is made of (2026-12-27)
 
-Smooth props (Build a prop), 3D words and smooth worlds (**Scenery → Surface**) have one **Surface** section. It starts at **Made of: None**, so what you made before looks the same.
+Smooth props (Build a prop), 3D words and smooth worlds (**Scenery → Surface**) have one **Surface** section. It starts at **Made of: As it is**, so what you made before looks the same.
 
 - **Made of**, in groups: *The studio's own* (**Paper**, with fibres and soft folds; **Card**, with corrugated edges; **Felt**, soft and fuzzy), *Simple* (the prop maker's 18 materials: gold, wood, stone, glass…), *Measured* (real materials, from Physically Based's free measurements) and *Yours* (materials you saved from ambientCG, below). Paper, card and felt are drawn by the studio itself and need no internet.
 - **Worn** (0 to 1): faded, rubbed patches, most on the raised parts. **Dirty** (0 to 1): darker dirt that settles low down and on what faces up.

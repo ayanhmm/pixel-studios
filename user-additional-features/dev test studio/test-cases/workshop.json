@@ -768,7 +768,7 @@
       "start": "Workshop, Basic art, Build a prop",
       "steps": [
         "Open a prop you saved before 27 December 2026 with Edit, and look at its picture",
-        "Open Surface: Made of says None, Worn and Dirty are 0",
+        "Open Surface: Made of says As it is, Worn and Dirty are 0",
         "Pick Paper, then Card, then Felt, and turn the preview round each time",
         "Set Worn to 0.6 and Dirty to 0.5",
         "Do the same in Workshop, Basic art, 3D words, and in a smooth world's Scenery, Surface",
@@ -796,7 +796,7 @@
         "In Things, set the thing's Made of to Felt",
         "Play it twice"
       ],
-      "expect": "The characters look like card and the thing like felt. Both plays look the same. Made of None brings back the old look.",
+      "expect": "The characters look like card and the thing like felt. Both plays look the same. Made of As it is brings back the old look.",
       "clean_up": "Close without saving.",
       "covers": [
         "3D scene maker"
