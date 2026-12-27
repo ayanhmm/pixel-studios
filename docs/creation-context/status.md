@@ -2,6 +2,7 @@
 
 ## 2026-12-27: video styles, Stage 3 (branch feat/video-styles, draft)
 - Built: four more styles: **Colored Shadow Puppetry** (a screen lit from behind, each character and thing a see-through colour of its own, a lamp that flickers), **Stop Motion Play** (10 pictures a second, a tiny shift and change of light on every frame, pieces standing a little crooked, a clay or felt surface, lamp shadow), **Woodcut Print** (two to four ink shades from ink to paper, carved lines, a second ink for characters if wanted) and **Dark Pixel Grunge** (dark, tinted square pixels, grime that moves each frame, heavy edge shadow; best with artwork made for it). The pixel filter Pixel Art and Dark Pixel Grunge share is now in the add-on's core. All start off.
+- Found and fixed: the template editor turned the Video style tab back into Layout each time it was drawn, so the tab never opened (the page check on GitHub's Windows run caught it).
 - Checked on Linux: each style's scene in node (the same checks as Stage 2, plus each one's promises); touched test groups. Not checked yet: how they look in a browser, renders, render times and samples (no Chrome here; the Mac was not connected).
 
 ## 2026-12-27: video styles, Stage 2 (branch feat/video-styles, draft)

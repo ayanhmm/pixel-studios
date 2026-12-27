@@ -51,7 +51,7 @@ function tplEditorGrid(ed) {
   if (ui.slot === "layers") { ui.slot = "layout"; ui.stab = "layers"; }
   if (ui.slot === "staging") ui.slot = "layout";
   if (ui.slot === "sfx") { ui.slot = "sound"; ui.itab = "sfx"; }   // (2026-12-02) SFX is a tab of 🔈 Sound
-  if (!TPL_SLOTS.includes(ui.slot)) ui.slot = "layout";
+  if (!TPL_SLOTS.includes(ui.slot) && ui.slot !== TPE_STYLE) ui.slot = "layout";   // (2026-12-27: the Video style tab is kept too)
   if (!STAGE_TABS.some(([k]) => k === ui.stab)) ui.stab = "cast";
   // (2026-12-27) the Video style tab (template-editor/video-style.js) isn't a part: the parts' panes keep the layout's
   const vstOn = ui.slot === TPE_STYLE, k0 = vstOn ? "layout" : ui.slot, lyOn = ui.stab === "layers", slotOn = true, b0 = blockOf(st.slots[k0]), off = offBlock(k0);
