@@ -45,6 +45,7 @@ final class AutopilotFixesUnitTest {
         drawings();
         spoken();
         sameVideoRules();
+        storyBeforeFormat();
         storyFaults();
         AutopilotStillScenesTest.run();
     }
@@ -75,6 +76,22 @@ final class AutopilotFixesUnitTest {
                     "m-face-worried", "about the same size", "feet on ground, not on water", "Expressions", "visibly moves in every scene", "Nothing happens"))
                 check(text.contains(rule), f + " doesn't say: " + rule);
         }
+    }
+
+    /** (2026-12-27, owner: "story is very weak") Both video workflows settle the story before its lines, with the same script and reader steps. */
+    private static void storyBeforeFormat() throws IOException {
+        java.nio.file.Path flows = java.nio.file.Path.of(System.getProperty("ps.root", "."), "user-additional-features", "agent autopilot", "resources", "workflows");
+        Map<String, String> first = new java.util.HashMap<>();
+        for (String f : List.of("make-a-video.json", "make-a-short-from-an-idea.json")) {
+            String text = java.nio.file.Files.readString(flows.resolve(f));
+            for (String rule : List.of("the hard choice THEY make", "three really different versions", "One voice a scene", "What stands in brackets is seen", "all six hold"))
+                check(text.contains(rule), f + " doesn't say: " + rule);
+            for (Map<String, Object> n : Util.maps(Util.map(pixelstudios.util.Json.parse(text)).get("nodes"))) {
+                String name = Util.str(n, "name"), step = Util.str(n, "instruction");
+                if (List.of("Write the script", "Fresh reader").contains(name)) eq(first.merge(name, step, (was, now) -> was), step);
+            }
+        }
+        eq(first.size(), 2);
     }
 
     /** (2026-12-24) The words a document speaks, counted: a scene's lines, else its narration; pauses and stops aren't words. */
