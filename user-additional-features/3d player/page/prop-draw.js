@@ -21,24 +21,26 @@ function p3dPartName(text) {
 const P3D_FIELDS = [["x", "Left / right", -1.5, 1.5], ["y", "Up / down", 0, 3], ["z", "Back / front", -1.5, 1.5], ["w", "Width", 0.02, 2], ["h", "Height", 0.02, 2], ["d", "Depth", 0.02, 2],
   ["rx", "Tip forward", -180, 180], ["ry", "Spin", -180, 180], ["rz", "Tip sideways", -180, 180]];
 
-function p3PropDraw(opts = {}) {
+/** opts: {engine: a maker's id; image, variant (p3EditOf), made {shapes}: a drawn prop opened again (glb-file.js)}. */
+async function p3PropDraw(opts = {}) {
+  const E = p3EditOf(opts), was = E.x ? await p3ModelOf(E).catch(() => null) : null;
   const engine = (ADDONS["3d-player"].propEngines || []).find((e) => (!opts.engine || e.id === opts.engine) && e.fromShapes);
   if (!engine) { toast(ADDON_ASK); return; }
-  const shapes = [];
-  let sel = -1, glb = null, busy = 0, timer = 0;
-  modal(`<h2>✏️ Draw a prop <span class="muted" style="font-weight:400;font-size:var(--size-body)">with ${esc(engine.label)}</span></h2>
+  const shapes = (opts.made?.shapes || []).map((s) => ({ ...s }));
+  let sel = shapes.length ? 0 : -1, glb = null, busy = 0, timer = 0;
+  modal(`<h2>${E.head("drawn from shapes", `✏️ Draw a prop <span class="muted" style="font-weight:400;font-size:var(--size-body)">with ${esc(engine.label)}</span>`)}</h2>
     ${engine.credit ? `<div class="muted" style="font-size:var(--size-small);margin-bottom:6px">${esc(engine.credit)}</div>` : ""}
     <div class="row p3d-add" style="gap:6px;flex-wrap:wrap">${Object.entries(P3D_SHAPES).map(([k, [ic, t]]) => `<button type="button" class="ghost small" data-add="${k}">${ic} Add a ${t.toLowerCase()}</button>`).join("")}</div>
     <div class="row" style="gap:18px;flex-wrap:wrap;align-items:flex-start;margin-top:8px">
       <div style="flex:1;min-width:280px"><div class="p3d-list" role="list"></div><div class="p3d-edit"></div><details class="po-sec"><summary>Pictures and text on it</summary><div class="p3d-pics"></div></details></div>
       <div style="flex:1;min-width:260px"><div class="p3q-view p3d-view" hidden></div><div class="muted p3d-state" style="font-size:var(--size-small);margin-top:6px"></div></div></div>
-    ${detailsBoard({ name: "", nameCls: "p3d-name", nameMax: 40, namePlaceholder: "e.g. Water pot", tags: "prop", about: "", extra: p3vField(null, { shot: true }), buttons: `<button value="cancel" class="ghost" formnovalidate>Close</button>
+    ${detailsBoard({ name: "", nameCls: "p3d-name", nameMax: 40, namePlaceholder: "e.g. Water pot", ...(E.x ? { ...E.board, nameMax: 80 } : { tags: "prop", about: "" }), ...(E.vr ? {} : { extra: p3vField(E.x, { shot: true }) }), buttons: `<button value="cancel" class="ghost" formnovalidate>Close</button>
       <button type="button" class="ghost p3d-recipe" disabled data-tip="It appears under Build a prop, with a Size slider">📋 Save as a recipe to use again</button>
-      <button type="button" class="p3d-go" disabled data-tip="Keeps it in the library's Images as a 3D thing for your scenes">Save as a 3D thing</button>` })}`, () => true, { cls: "wide xwide" });
+      <button type="button" class="p3d-go" disabled data-tip="Keeps it in the library's Images as a 3D thing for your scenes">${E.x ? E.save : "Save as a 3D thing"}</button>` })}`, () => true, { cls: "wide xwide" });
   const root = $("#modal-body"), q = (c) => root.querySelector(c);
   const shown = p3PropPreview(root, q(".p3d-view"));
-  wireTagEditors(root); const preview = p3vWire(root, { shot: () => p3vShot(shown.stage()) });
-  const pics = [], drawPics = p3PicsPart(q(".p3d-pics"), pics, { host: () => q(".p3d-view"), stage: shown.stage }, () => { MODAL.dirty = true; schedule(); });
+  wireTagEditors(root); const preview = E.vr ? null : p3vWire(root, { x: E.x, shot: () => p3vShot(shown.stage()) });
+  const pics = was ? poListOf(was) : [], drawPics = p3PicsPart(q(".p3d-pics"), pics, { host: () => q(".p3d-view"), stage: shown.stage }, () => { MODAL.dirty = true; schedule(); });
   const say = (t) => { q(".p3d-state").textContent = t; };
   const enable = (on) => { q(".p3d-go").disabled = !on; q(".p3d-recipe").disabled = !on; };
   const name = () => q(".p3d-name").value.trim();
@@ -78,7 +80,7 @@ function p3PropDraw(opts = {}) {
     try {
       const g = await engine.build(engine.fromShapes(shapes, name() || "Prop"), {});
       if (my !== busy || !root.isConnected) return;
-      const on = await poBake(g, pics); if (my !== busy || !root.isConnected) return;
+      const on = await poBake(p3KeepMade(g, { engine: engine.id, shapes }), pics); if (my !== busy || !root.isConnected) return;
       glb = on.glb; drawPics.missed(on.missed);
       if (!(await shown.show(glb, () => my === busy))) return;
       say(`✓ ${shapes.length} shape${shapes.length === 1 ? "" : "s"}. Drag the preview to turn it (? shows the rest).`);
@@ -95,10 +97,7 @@ function p3PropDraw(opts = {}) {
   q(".p3d-go").onclick = async (e) => {
     if (!named() || !glb) return;
     e.target.disabled = true;
-    const im = await p3Import(new File([glb], name().replace(/[^\w -]+/g, "") + ".glb", { type: "model/gltf-binary" }), name());
-    if (!im) { e.target.disabled = false; return; }
-    await keepDetails("images", im, detailsOf(root)); await preview.save(im.id);
-    toast(`“${name()}” is in the library's Images`);
+    if (!(await p3SaveMade(root, preview, E, glb, name()))) { e.target.disabled = false; return; }
     MODAL.dirty = false; shown.clear(); $("#modal").close(); refresh?.(true);
   };
   q(".p3d-recipe").onclick = async (e) => {
@@ -108,7 +107,7 @@ function p3PropDraw(opts = {}) {
     catch (err) { showError("The recipe couldn't be saved: " + String(err?.message || err).slice(0, 200)); }
     e.target.disabled = false;
   };
-  edit();
+  if (shapes.length) { list(); edit(); schedule(0); } else edit();
 }
 
 /** Keeps a recipe with an add-on's own recipes (its POST route); gives the kept recipe, or throws what the studio said. */

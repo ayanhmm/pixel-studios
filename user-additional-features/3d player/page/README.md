@@ -14,5 +14,5 @@ The page part of the 3D player add-on.
 - `prop-draw.js`: The 3D player's "Draw a prop": add basic shapes one at a time, move, resize, turn and colour them with a live preview, then save it as a 3D thing
 - `prop-form.js`: The 3D player's "🧱 Make a prop" form: the one place a prop is made, whichever way it is built
 - `prop-preview.js`: the live 3D preview both prop windows show
-- `glb-file.js`: writes a `.glb` file; every maker of 3D files uses it
+- `glb-file.js`: a 3D thing's own file: writes it, keeps how it was made in it, and opens the maker it was made in again (✎ Edit, for a thing or a variant)
 - `key-moments.js`: a movement from its key moments (easing, sampling, playing it on a stage), for the 3D and the blocky movement makers

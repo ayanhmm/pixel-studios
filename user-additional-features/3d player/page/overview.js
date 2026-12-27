@@ -39,7 +39,7 @@ function p3Page(main) {
       <b class="ws-name" data-tip="${esc(m.name)}">${esc(m.name)}</b>
       <div class="muted p3-info" data-ct="details" style="font-size:var(--size-note)">${esc(p3Facts(m))}</div>
       <div class="row ws-acts" data-ct="actions" style="gap:6px;flex-wrap:wrap"><button type="button" class="small p3-live" aria-expanded="false" data-tip="Draw it in 3D here: turn it and try its moves">▶ Open in 3D</button>
-        ${m.character_spec && ADDONS["3d-characters"] ? `<button type="button" class="ghost small p3-edit" data-tip="Change it in the 3D character maker">✎ Edit</button>` : ""}<button type="button" class="ghost small p3-view-btn" data-tip="The side scenes see it from, and the preview picture its card shows">🧊 View angle and preview</button></div>
+        ${cardButtons([editButton(m)])}<button type="button" class="ghost small p3-view-btn" data-tip="The side scenes see it from, and the preview picture its card shows">🧊 View angle and preview</button></div>
       <div class="row p3-tries" hidden style="gap:6px;flex-wrap:wrap"><select class="p3-clip" style="width:auto" aria-label="Its own animation"></select>
         ${P3_TEST_MOVES.map((t, k) => `<button type="button" class="ghost small p3-try" data-k="${k}">${esc(t.name)}</button>`).join("")}<button type="button" class="ghost small p3-talk">Talk</button><button type="button" class="ghost small p3-stop">Still</button></div>${ctWhen(m)}</div>`;
   const list = workshopCards("3d-player", ms, { card, wide: true, fields: [["preview", "Its preview picture"], ["angles", "Horizontal and vertical angle sliders (when it is open in 3D)"], ["details", "Skeleton and face shapes"], ["actions", "Buttons (open in 3D, view angle, edit)"]],
@@ -53,7 +53,7 @@ function p3Page(main) {
   $$(".p3-tool", main).forEach((b) => b.onclick = () => (b.dataset.tool === "prop" ? p3PropMaker() : P3_TOOLS.find((t) => t.id === b.dataset.tool)?.open()));
   $(".p3-import", main).onclick = () => p3ImportDialog();
   wireMadeCards(main, ms, {
-    ".p3-edit": (m) => ADDONS["3d-characters"].build({ image: m }),   // (2026-12-25) the character maker is a tab of this page
+    ...EDIT_ACT,   // (2026-12-27) every 3D thing opens in the maker it was made in
     ".p3-view-btn": (m) => p3ViewDialog(m),
     ".p3-walk": (m) => worlds.walk({ image: m }),
     ".p3-again": (m) => worlds.again(m),

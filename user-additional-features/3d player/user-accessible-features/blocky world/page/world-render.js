@@ -36,8 +36,9 @@ function bwFloor(w) {
   };
 }
 
-/** One prop drawn small (a canvas), from a corner above, for its card. */
-async function bwThumb(prop, size = 220, angle = 36) {
+const BW_CORNER = { yaw: -36, lift: 28, roll: 0 };   // how a small picture of a prop looks at it: from a corner above
+/** One prop drawn small (a canvas), for its card and the makers' previews. view: {yaw, lift, roll} in degrees (turned, seen from above, leaned to the right). */
+async function bwThumb(prop, size = 220, view = BW_CORNER) {
   const THREE = await wdThree(), mesh = bwMeshProp(prop, [1, 1, 1], true);
   const canvas = document.createElement("canvas"); canvas.width = canvas.height = size;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true, alpha: true });
@@ -47,7 +48,9 @@ async function bwThumb(prop, size = 220, angle = 36) {
   g.computeBoundingBox(); const bb = g.boundingBox, ctr = bb.getCenter(new THREE.Vector3()), r = bb.getSize(new THREE.Vector3()).length() / 2;
   const mat = new THREE.MeshBasicMaterial({ map: tex, vertexColors: true, side: THREE.DoubleSide }), scene = new THREE.Scene(); scene.add(new THREE.Mesh(g, mat));
   const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 200), d = r / Math.sin((32 / 2) * Math.PI / 180) * 1.12;
-  const az = (angle * Math.PI) / 180; camera.position.set(ctr.x + d * 0.8 * Math.sin(az), ctr.y + d * 0.42, ctr.z + d * 0.8 * Math.cos(az)); camera.lookAt(ctr);
+  const [az, up, over] = [-view.yaw, view.lift, view.roll].map((v) => v * Math.PI / 180), far = d * 0.904;
+  camera.up.set(-Math.sin(up) * Math.sin(az), Math.cos(up), -Math.sin(up) * Math.cos(az));   // (its own up, so straight from above works too)
+  camera.position.set(ctr.x + far * Math.cos(up) * Math.sin(az), ctr.y + far * Math.sin(up), ctr.z + far * Math.cos(up) * Math.cos(az)); camera.lookAt(ctr); camera.rotateZ(over);
   renderer.render(scene, camera);
   const out = document.createElement("canvas"); out.width = out.height = size; out.getContext("2d").drawImage(canvas, 0, 0);
   g.dispose(); mat.dispose(); tex.dispose(); renderer.dispose(); renderer.forceContextLoss();

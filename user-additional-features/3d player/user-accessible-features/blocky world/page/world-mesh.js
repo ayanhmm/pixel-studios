@@ -91,3 +91,35 @@ function bwGlb(mesh, png, name = "Blocky prop") {
   const blob = new Uint8Array(size); let at = 0; for (const p of parts) { blob.set(p, at); at += p.byteLength; }
   return p3GlbFile({ ...json, bufferViews: views, accessors }, blob);   // (3d player/page/glb-file.js)
 }
+
+// A saved prop read back into its blocks (2026-12-27), so ✎ Edit works for one built block by block, and for one saved before a prop kept its recipe. bwGlb wrote every face as four
+// points with the part of the tiles picture it shows: whole blocks first (only the sides that show), then each thin part as six faces.
+/** A prop's .glb (an ArrayBuffer) → {cells: [[x, y, z, block]], boxes: [{ext, tiles}]}; null when it isn't one of ours. */
+function bwReadProp(buffer) {
+  let json, bin; try { ({ json, bin } = poRead(poBare(buffer))); } catch { return null; }
+  if (!json.extras?.blockyProp) return null;
+  const A = json.meshes[0].primitives[0].attributes, read = (i, n) => { const a = json.accessors[i], v = json.bufferViews[a.bufferView], at = (v.byteOffset || 0) + (a.byteOffset || 0); return new Float32Array(bin.slice(at, at + a.count * n * 4).buffer); };
+  const pos = read(A.POSITION, 3), nor = read(A.NORMAL, 3), uv = read(A.TEXCOORD_0, 2), faces = [], near = (a, b) => Math.abs(a - b) < 1e-3, cut = (v) => Math.round(v * 1e4) / 1e4;
+  for (let i = 0; i < pos.length / 3; i += 4) {
+    const lo = [0, 1, 2].map((k) => Math.min(...[0, 1, 2, 3].map((c) => pos[(i + c) * 3 + k]))), hi = [0, 1, 2].map((k) => Math.max(...[0, 1, 2, 3].map((c) => pos[(i + c) * 3 + k])));
+    const u = [0, 1, 2, 3].reduce((s, c) => s + uv[(i + c) * 2], 0) / 4, v = [0, 1, 2, 3].reduce((s, c) => s + uv[(i + c) * 2 + 1], 0) / 4;
+    faces.push({ side: BW_FACES.findIndex((f) => f[1].every((n, k) => near(n, nor[i * 3 + k]))), lo, hi, tile: BW_TILES[Math.floor(u * 8) + Math.floor(v * 8) * 8] });
+  }
+  // from the end: six faces in the writer's order round one space are a thin part (or a block on its own)
+  const boxes = [];
+  while (faces.length >= 6) {
+    const six = faces.slice(-6), [t, b, e, w] = six; if (!six.every((f, i) => f.side === i)) break;
+    const lo = [w.lo[0], b.lo[1], t.lo[2]], hi = [e.hi[0], t.hi[1], t.hi[2]];
+    if (!six.every((f) => [0, 1, 2].every((k) => near(f.lo[k], BW_FACES[f.side][1][k] > 0 ? hi[k] : lo[k]) && near(f.hi[k], BW_FACES[f.side][1][k] < 0 ? lo[k] : hi[k])))) break;
+    boxes.unshift({ lo, hi, tiles: { top: t.tile, bottom: b.tile, side: e.tile } }); faces.length -= 6;
+  }
+  const blockOf = (s) => BW_BLOCKS.findIndex((d) => d && (!s.top || d[1] === s.top) && (!s.bottom || d[2] === s.bottom) && (!s.side || d[3] === s.side));
+  const whole = (x) => [0, 1, 2].every((k) => near(x.hi[k] - x.lo[k], 1));
+  // the model was moved so its middle is at 0: moved back so its blocks are on whole numbers again
+  const cellLo = (f) => f.lo.map((v, k) => (BW_FACES[f.side][1][k] > 0 ? v - 1 : v)), first = faces.length ? cellLo(faces[0]) : boxes.find((x) => whole(x) && blockOf(x.tiles) > 0)?.lo || [0, 0, 0], off = first.map((v) => Math.round(v) - v);
+  const cells = new Map(), put = (lo, seen) => { const p = lo.map((v, k) => Math.round(v + off[k])), id = p.join(); cells.set(id, { p, seen: { ...(cells.get(id)?.seen || {}), ...seen } }); };
+  for (const f of faces) put(cellLo(f), { [f.side === 0 ? "top" : f.side === 1 ? "bottom" : "side"]: f.tile });
+  const thin = [];
+  for (const x of boxes) { const at = x.lo.map((v, k) => v + off[k]); if (whole(x) && at.every((v) => near(v, Math.round(v))) && blockOf(x.tiles) > 0) put(x.lo, x.tiles); else thin.push({ ext: [...at, ...x.hi.map((v, k) => v + off[k])].map((v) => cut(v * 16)), tiles: x.tiles }); }
+  return { cells: [...cells.values()].map(({ p, seen }) => [...p, Math.max(1, blockOf(seen))]), boxes: thin };
+}

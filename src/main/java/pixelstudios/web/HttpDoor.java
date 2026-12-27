@@ -69,6 +69,7 @@ public final class HttpDoor {
                 || (parts.size() == 4 && parts.get(0).equals("reels") && parts.get(2).equals("captions") && last.equals("upload"))   // a captioned version
                 || (parts.size() == 4 && parts.get(0).equals("images") && parts.get(2).equals("cutout") && last.equals("upload"))   // a picture without its background
                 || (parts.size() == 4 && parts.get(0).equals("images") && parts.get(2).equals("variants") && last.equals("upload"))   // a variant from the Mac (2026-12-03)
+                || (parts.size() == 5 && parts.get(0).equals("images") && parts.get(2).equals("variants") && last.equals("upload"))   // a variant's picture, cropped or resized
                 || (parts.size() == 3 && parts.get(0).equals("sites") && last.equals("icon"))                                    // a site's own icon
                 || (parts.size() == 2 && parts.get(0).equals("backup") && last.equals("inspect"))                                // a backup to bring back
                 || AddOnData.isUpload(method, parts)                                                                               // an add-on's (the voice studio's takes)

@@ -100,15 +100,15 @@ export default async function (check) {
     return !out.length || out.join("; ");
   });
 
-  await check("a 3D character built in the maker has Edit character in ✎ Edit (2026-12-12)", async () => {
+  await check("a 3D character built in the maker has Edit in its ✎ Edit window, which opens its maker (2026-12-12)", async () => {
     const x = { id: "selftest-3d", name: "Selftest 3D", kind: "picture", url: "logo.svg", model: "media/models/selftest.glb", character_spec: { sliders: { age: 30 } }, tags: [] };
-    const built = [], back = stand(["needAddOn"], [() => ({ build: (o) => built.push(o) })]);
+    const built = [], back = stand(["needAddOn"], [() => ({ editModel: (image) => built.push({ image }) })]);
     S.images = [...(S.images || []), x];
     try {
       mediaEdit("images", x.id);
       await wait(30);
-      const b = $("#modal-body .me-edit3d");
-      if (!b) return "no 🧍 Edit character";
+      const b = $("#modal-body .me-maker");
+      if (!b) return "no Edit button";
       // changes not saved in Details: asked first, and "no" keeps the pop-up open with them
       MODAL.dirty = true;
       const asked = [], undo = stand(["confirm"], [(q) => { asked.push(q); return false; }]);
@@ -120,5 +120,22 @@ export default async function (check) {
       await wait(30);
       return (built.length === 1 && built[0].image?.id === x.id && !$("#modal").open) || `opened ${JSON.stringify(built)}`;
     } finally { back(); MODAL.dirty = false; S.images = S.images.filter((o) => o.id !== x.id); if ($("#modal").open) $("#modal").close(); }
+  });
+
+  await check("every variant has an Edit button that opens its own workshop: a drawing, a photo, a 3D thing (2026-12-27)", async () => {
+    const svg = { id: "selftest-v1", name: "Drawing", kind: "svg", file: "media/images/library/a.svg", url: "logo.svg", variants: [{ id: "v-a", name: "Night", file: "media/images/library/b.svg", url: "logo.svg" }], tags: [] };
+    const photo = { id: "selftest-v2", name: "Photo", kind: "picture", file: "media/images/library/a.jpg", url: "a.jpg", variants: [{ id: "v-b", name: "Cut", file: "media/images/library/b.png", url: "b.png" }], tags: [] };
+    const prop = { id: "selftest-v3", name: "Crate", kind: "picture", file: "media/images/library/c.png", url: "c.png", model: "media/images/models/c.glb", variants: [{ id: "v-c", name: "Broken", file: "media/images/library/d.png", url: "d.png", model: "media/images/models/d.glb" }], tags: [] };
+    const went = [], back = stand(["needAddOn"], [(id) => ({ editModel: (x, v) => went.push([id, x.id, v?.id || ""]), drawBoard: (mode, o) => went.push([id, o.edit.id, o.variant?.id || ""]) })]), out = [];
+    try {
+      for (const x of [svg, photo, prop]) {
+        const box = document.createElement("div"); box.innerHTML = variantsPanel(x);
+        const cards = $$(".vr-card[data-v]", box), without = cards.filter((c) => !$(".vr-edit", c)).length;
+        if (cards.length !== 2 || without) out.push(`“${x.name}”: ${without} of ${cards.length} without Edit`);
+        if (x !== photo) for (const v of variantsOf(x)) await makerOf(x, v).open();
+      }
+      if (JSON.stringify(went) !== JSON.stringify([["drawing-desk", "selftest-v1", ""], ["drawing-desk", "selftest-v1", "v-a"], ["3d-player", "selftest-v3", ""], ["3d-player", "selftest-v3", "v-c"]])) out.push(`opened ${JSON.stringify(went)}`);
+    } finally { back(); }
+    return !out.length || out.join("; ");
   });
 }

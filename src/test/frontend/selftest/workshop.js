@@ -186,20 +186,20 @@ export default async function (check) {
     finally { closeFly(); go("home"); }
   });
 
-  await check("Workshop: Blocky art lists characters, worlds and props together, and a character's Edit opens the blocky character maker with it", async () => {
-    const maker = ADDONS["blocky-characters"], bad = [];
+  await check("Workshop: Blocky art lists characters, worlds and props together, and every card's Edit opens that 3D thing", async () => {
+    const maker = ADDONS["3d-player"], bad = [];
     if (!ADDONS["blocky-world"]?.page || !maker) return true;   // not in this install
-    const was = S.images, build = maker.build; let got = "";
+    const was = S.images, edit = maker.editModel, got = [];
     try {
       const pic = (S.images || [])[0]?.url || "icons/images.svg";
-      S.images = ["character", "world", "prop"].map((k) => ({ id: "selftest-" + k, name: k, url: pic, tags: ["blocky " + k], created: "2026-12-25" }));
-      maker.build = (o) => { got = o?.image?.id; };
+      S.images = ["character", "world", "prop"].map((k) => ({ id: "selftest-" + k, name: k, url: pic, model: k === "world" ? undefined : "media/selftest.glb", tags: ["blocky " + k], created: "2026-12-25" }));
+      maker.editModel = (x) => { got.push(x.id); };
       go("addon", "blocky-world"); await wait(100);
       const cards = [...document.querySelectorAll("#main .ws-card")].map((c) => c.dataset.id).sort().join();
       if (cards !== "selftest-character,selftest-prop,selftest-world") bad.push("cards: " + cards);
-      document.querySelector("#main .bw-edit")?.click();
-      if (got !== "selftest-character") bad.push("Edit gave " + got);
-    } finally { S.images = was; maker.build = build; go("home"); }
+      for (const k of ["character", "prop"]) document.querySelector(`#main .ws-card[data-id="selftest-${k}"] .ws-edit`)?.click();
+      if (got.join() !== "selftest-character,selftest-prop") bad.push("Edit gave " + got);
+    } finally { S.images = was; maker.editModel = edit; go("home"); }
     return !bad.length || bad.join("; ");
   });
 }

@@ -27,7 +27,8 @@
     const base = { x: 0, y: 0.5, z: 0, w: 0.4, h: 0.4, d: 0.4, rx: 0, ry: 0, rz: 0, color: "#b8862f", finish: "matte", hole: false, part: "", pivot: "" };
     const recipe = s.shapes ? engine.fromShapes(s.shapes.map((x) => ({ ...base, ...x })), j.title) : (await engine.recipes()).find((r) => r.id === s.recipe);
     if (!recipe) throw new Error("No such recipe.");
-    const glb = await engine.build(recipe, s.values || {});
+    // how it was made is kept in its file, so ✎ Edit opens the maker again
+    const bare = await engine.build(recipe, s.values || {}), glb = player.keepMade ? player.keepMade(bare, s.shapes ? { engine: engine.id, shapes: s.shapes.map((x) => ({ ...base, ...x })) } : { engine: engine.id, recipe: recipe.id, values: s.values || {} }) : bare;
     const im = await player.import(new File([glb], `${j.title.replace(/[^\w -]+/g, "") || "prop"}.glb`), j.title);
     if (!im) throw new Error("The model couldn't be read.");
     const have = im.tags || [], look = await pressOn(im.id, s.pictures);

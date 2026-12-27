@@ -27,8 +27,7 @@ function mediaEdit(kind, id, tab) {
   if (!tabs.some(([k]) => k === on)) on = "about";
   const pane = (k, html, cls = "") => `<div class="me-pane ${cls}" data-mp="${k}" ${on === k ? "" : "hidden"}>${html}</div>`;
   const field = (label, html, hint = "") => `<div class="me-f"><label>${label}${hint ? ` <span class="muted me-hint">${hint}</span>` : ""}</label>${html}</div>`;
-  const makers = [x.model && x.character_spec ? `<button type="button" class="small me-edit3d" data-tip="Change this 3D character (body, face, clothes, pieces, ornaments) in the Pixel Studios 3D character maker">Edit character</button>` : "",
-    deskable(x) ? `<button type="button" class="small me-desk" data-tip="Change this drawing on the drawing desk">Edit drawing</button>` : "",
+  const maker = makerOf(x), makers = [maker ? `<button type="button" class="small me-maker" data-tip="${esc(maker.tip)}">${maker.label}</button>` : "",
     x.model && addOn("3d-player") ? `<button type="button" class="ghost small me-view3d" data-id="${esc(x.id)}" data-tip="The side this 3D model is seen from, and whether it turns">View angle</button>` : ""].join("");
   const about = `${img ? imgWarnBox(x) : ""}<div class="me-fields">
       ${kind === "audio" ? field("Kind", `<select name="kind">${optionList([["music", "Music"], ["effect", "Sound effect"], ["voice", "Voiceover"]], x.kind || "music")}</select>`) + field("Note", `<input name="note" maxlength="200" value="${esc(x.note || "")}" placeholder="e.g. licence: Pixabay, no credit needed">`) : ""}
@@ -65,8 +64,7 @@ function mediaEdit(kind, id, tab) {
   // (2026-12-12, owner) 3D characters get an Edit like drawings: both open their maker from here. The maker
   // takes the place of this pop-up, so changes not saved here are asked about first, not dropped without a word
   const leave = () => !MODAL.dirty || confirm("Your changes here aren't saved. Open the maker and leave them?");
-  $(".me-edit3d", root)?.addEventListener("click", () => { const mk = needAddOn("3d-characters"); if (!mk || !leave()) return; MODAL.dirty = false; m.close(); setTimeout(() => mk.build({ image: x }), 0); });
-  $(".me-desk", root)?.addEventListener("click", () => { const desk = needAddOn("drawing-desk"); if (!desk || !leave()) return; MODAL.dirty = false; m.close(); setTimeout(() => desk.drawBoard(deskModeOf(x), { edit: x }), 0); });
+  $(".me-maker", root)?.addEventListener("click", () => { if (!leave()) return; MODAL.dirty = false; m.close(); setTimeout(maker.open, 0); });
   $(".me-del", root).onclick = async () => {
     if (!confirm(`Delete “${x.name}”? It moves to Recently deleted (⚙ ▾), where you can restore it.`)) return;
     const r = await fetch(`/api/${kind}/${id}`, { method: "DELETE" }), d = await r.json().catch(() => ({}));
@@ -94,15 +92,15 @@ function variantsPanel(x) {
       <input class="vr-tags" maxlength="200" value="${esc((v.tags || []).join(", "))}" aria-label="Its tags" placeholder="Tags: e.g. night, armour" data-tip="Its own tags, comma separated (agents can find a variant by them)">
       <div class="vr-badges">${v.default ? `<span class="badge ready">★ Default</span>` : ""}${own.cutout_by ? `<span class="badge">✂ no background</span>` : ""}${own.moves ? `<span class="badge">🎞 its own movements</span>` : ""}${miss.length ? `<span class="badge error" data-tip="The default has parts this one lacks: ${esc(miss.join(", "))}. Add them on the desk so its movements work.">⚠ lacks ${miss.length} part${miss.length > 1 ? "s" : ""}</span>` : ""}</div>
       <div class="row vr-acts" style="gap:4px;flex-wrap:wrap">${v.default ? "" : `<button type="button" class="ghost small vr-def" data-tip="Make this the default: how “${esc(x.name)}” is shown unless a card or scene picks another">Make default</button>`}
-        ${/\.svg$/i.test(v.url) && deskable(x) ? `<button type="button" class="ghost small vr-desk" data-tip="Change this drawing on the drawing desk">Edit drawing</button>${v.default ? addOn("drawing-desk")?.deskTools(x) || "" : ""}` : ""}
-        ${x.model && (v.default ? x.character_spec : own.character_spec) ? `<button type="button" class="ghost small vr-3d" data-tip="Open it in the Pixel Studios 3D character maker">Edit character</button>` : ""}
+        ${makerOf(x, v) ? `<button type="button" class="ghost small vr-edit" data-tip="${esc(makerOf(x, v).tip)}">Edit</button>` : ""}
+        ${/\.svg$/i.test(v.url) && deskable(x) && v.default ? addOn("drawing-desk")?.deskTools(x) || "" : ""}
         ${((x.rig || []).length || x.model) && !v.default ? `<button type="button" class="ghost small vr-moves" data-tip="Its movements (it plays the picture's unless it needs its own)">Movements</button>` : ""}
         ${v.default ? "" : `<button type="button" class="ghost small danger vr-del" data-tip="Delete this variant (to Recently deleted)">Delete</button>`}</div></div>`; };
   return `<div class="muted" style="font-size:var(--size-note);margin:8px 0">Versions of “${esc(x.name)}”: ${variantKind(x) === "character" ? "an outfit, armour, a disguise, younger or older" : variantKind(x) === "place" ? "day or night, rain, ruined" : "on or off, broken, decorated"}. The ★ default is how it's shown; a card or a scene can show another, or change to one at a moment (a scene's Images → 🎭 Variant). ${(x.rig || []).length ? "It's rigged: each variant is an SVG with at least its parts, so its movements work on all of them." : ""} ${help("Scripts and agents name a variant by its name: a card's \"variant\" and a scene's images.variants (see the video format).")}</div>
     <div class="vr-grid" data-nodirty>${all.map(card).join("")}
       <div class="vr-card vr-new"><b>＋ New variant</b><input class="vr-newname" maxlength="40" placeholder="Its name, e.g. ${esc(ideas[0] || "Night")}" aria-label="The new variant's name">
         ${ideas.length ? `<div class="vr-ideas">${ideas.slice(0, 5).map((n) => `<button type="button" class="tog small vr-idea">${esc(n)}</button>`).join("")}</div>` : ""}
-        <div class="row" style="gap:4px;flex-wrap:wrap">${x.model && x.character_spec ? `<button type="button" class="small vr-build" data-tip="Starts as a copy of the default in the Pixel Studios 3D character maker: change the clothes, the hair, the age…">🧍 Build it</button>` : ""}${deskable(x) ? `<button type="button" class="small vr-draw" data-tip="Starts as a copy of the default on the drawing desk: change the outfit, the colours, turn the lamp off…">🎨 Draw it</button>` : ""}
+        <div class="row" style="gap:4px;flex-wrap:wrap">${x.model && makerOf(x) ? `<button type="button" class="small vr-build" data-tip="Starts as a copy of the default in the workshop it was made in: change what is different, then save it">🧍 Build it</button>` : ""}${deskable(x) ? `<button type="button" class="small vr-draw" data-tip="Starts as a copy of the default on the drawing desk: change the outfit, the colours, turn the lamp off…">🎨 Draw it</button>` : ""}
           <label class="ghost-btn small" data-tip="${x.model ? "A 3D model (.glb) from your Mac" : `A picture from your Mac${(x.rig || []).length ? " (an SVG with the same parts)" : ""}`}">⬆ Upload<input type="file" class="vr-file" accept="${x.model ? ".glb,.gltf" : (x.rig || []).length ? ".svg,image/svg+xml" : "image/*,.svg"}" hidden></label>
           ${x.kind === "picture" && !x.model ? `<button type="button" class="ghost small vr-cut" data-tip="Without its background: the Background part">✂ No background</button>` : ""}</div></div></div>`;
 }
@@ -141,21 +139,15 @@ function wireVariantsPanel(pane, x, root) {
     if (!b) return;
     if (b.matches(".vr-idea")) { $(".vr-newname", pane).value = b.textContent; return; }
     if (b.matches(".vr-cut")) return $('[data-me="cutout"]', root)?.click();
-    if (b.matches(".vr-build")) { const n = newName(); if (!n) return;
+    if (b.matches(".vr-build, .vr-draw")) { const n = newName(); if (!n) return;
       if ((x.variants || []).some((v) => v.name.toLowerCase() === n.toLowerCase()) || (x.variant_name || "Default").toLowerCase() === n.toLowerCase()) return toast(`“${n}” is already a variant of “${x.name}”.`);
-      const mk = needAddOn("3d-characters"); if (!mk) return; MODAL.dirty = false; $("#modal").close(); return setTimeout(() => mk.build({ image: x, variant: { id: "new", name: n } }), 0); }
-    if (b.matches(".vr-draw")) { const n = newName(); if (!n) return;
-      if ((x.variants || []).some((v) => v.name.toLowerCase() === n.toLowerCase()) || (x.variant_name || "Default").toLowerCase() === n.toLowerCase()) return toast(`“${n}” is already a variant of “${x.name}”.`);
-      const desk = needAddOn("drawing-desk"); if (!desk) return;
-      MODAL.dirty = false; $("#modal").close(); return setTimeout(() => desk.drawBoard(deskModeOf(x), { edit: { ...x, name: n }, variant: { image: x.id, id: "", name: n, of: x.name } }), 0); }
+      MODAL.dirty = false; $("#modal").close(); return setTimeout(() => makerOf(x, { id: "new", name: n })?.open(), 0); }
     if (!c) return;
     const v = variantOf(x, c.dataset.v);
     if (b.matches(".vr-def")) { const d = await call("POST", `${url(c.dataset.v)}/default`).catch(() => null); if (d) again(`“${v.name}” is the default now`); }
     if (b.matches(".vr-del")) { if (!confirm(`Delete the variant “${v.name}” of “${x.name}”? It moves to Recently deleted (⚙ ▾), where you can restore it. Scenes and cards that show it show the default instead.`)) return;
       const d = await call("DELETE", url(c.dataset.v)).catch(() => null); if (d) again(`Deleted “${v.name}”`); }
-    if (b.matches(".vr-3d")) { const mk = needAddOn("3d-characters"); if (!mk) return; MODAL.dirty = false; $("#modal").close(); return setTimeout(() => mk.build({ image: x, variant: v.default ? null : { id: v.id, name: v.name } }), 0); }
-    if (b.matches(".vr-desk")) { const desk = needAddOn("drawing-desk"); if (!desk) return; MODAL.dirty = false; $("#modal").close();
-      setTimeout(() => desk.drawBoard(deskModeOf(x), v.default ? { edit: x } : { edit: { ...x, url: v.url.replace(/^\//, ""), name: v.name, moves: v.moves }, variant: { image: x.id, id: v.id, name: v.name, of: x.name } }), 0); }
+    if (b.matches(".vr-edit")) { const mk = makerOf(x, v); MODAL.dirty = false; $("#modal").close(); return setTimeout(() => mk?.open(), 0); }
     if (b.matches(".vr-moves")) { const tb = $('[data-me="moves"]', root); MV_FOR[x.id] = v.id; if (tb) { tb.click(); const sel = $(".mv-forsel", root); if (sel) { sel.value = v.id; sel.dispatchEvent(new Event("change")); } } }
   });
 }

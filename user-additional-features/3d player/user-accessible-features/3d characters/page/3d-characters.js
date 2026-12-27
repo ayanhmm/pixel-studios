@@ -26,8 +26,8 @@ async function c3Builder(opts = {}) {
   if (!cat) { showError(C3.catErr || "The builder isn't ready."); return; }
   const editing = opts.image || null, vr = editing ? opts.variant || null : null;   // vr: {id | "new", name}: a variant of it
   const kept = vr && vr.id !== "new" ? (editing.variants || []).find((v) => v.id === vr.id)?.character_spec : null;
-  const spec = JSON.parse(JSON.stringify(kept || editing?.character_spec || C3_DEFAULT));
-  if (vr) spec.name = vr.name;
+  const spec = JSON.parse(JSON.stringify(kept || (vr && vr.id !== "new" ? opts.spec : null) || editing?.character_spec || opts.spec || C3_DEFAULT));   // (opts.spec: what the model's own file says it was built from)
+  if (vr) spec.name = vr.name; else if (editing && opts.spec) spec.name = editing.name;
   spec.sliders ||= {}; spec.colors ||= {}; spec.pieces ||= []; spec.tints ||= {};
   const orn = { open: new Set(), picking: false, places: {} };   // the Ornaments tab, and where each prop last sat
   try { orn.places = (await (await fetch("/api/3d-characters/ornament-places")).json()).places || {}; } catch { /* each starts on the head */ }
@@ -97,7 +97,7 @@ async function c3Builder(opts = {}) {
     return true;
   }, { cls: "wide xwide", nodirty: true, onClose: () => { live = false; stage?.dispose(); refresh(true); } });
 
-  const root = () => $("#modal-body");
+  const root = () => windowWith(".c3-view");
   wireTagEditors(root()); const preview = player.previewWire(root(), { x: editing, shot: () => player.previewShot(stage) });
   const fillUnits = () => { const sel = $(".c3-unit", root()), units = stage?.info.units || []; if (sel && units.length && sel.options.length !== units.length + 1) sel.innerHTML = `<option value="">Choose a face shape… (${units.length})</option>${units.map((u) => `<option value="${esc(u)}" ${u === face ? "selected" : ""}>${esc(u.slice(2).replace(/-([lr])$/, (m, s) => s === "l" ? " (screen left)" : " (screen right)").replace(/-/g, " "))}</option>`).join("")}`; };
   const note = (t) => { const n = $(".c3-note", root()); if (n) n.textContent = t; };
@@ -162,4 +162,7 @@ function c3Page(main) {
     list, items: mine, acts: { ".c3-edit": (m) => c3Builder({ image: m }) } });
 }
 
-ADDONS["3d-characters"] = { build: c3Builder, page: c3Page, sections: ["Build a 3D character"] };   // sections: the tabs its page shows (the 3D player's tab row names them before the page is opened)
+ADDONS["3d-characters"] = { editsModel: (json, o) => { const p = json.extras?.pixelstudios, spec = p?.maker === "3d-characters" ? p.spec : null; if (!spec && !o.image.character_spec) return null;
+  // an outfit made specially for it (a uniform modelled outside the maker) isn't something the maker can build again: it would come off on Save
+  const special = (spec?.pieces || []).some((x) => !C3_PIECES.some(([k]) => k === x.piece));
+  return special ? { why: "It wears an outfit that was made specially for it, outside the character maker. The maker can't build that outfit again and saving there would take it off, so here you can put pictures and text on it." } : () => c3Builder({ ...o, spec }); }, build: c3Builder, page: c3Page, sections: ["Build a 3D character"] };   // sections: the tabs its page shows (the 3D player's tab row names them before the page is opened)

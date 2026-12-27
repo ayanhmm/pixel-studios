@@ -12,4 +12,7 @@ public interface VariantAddService {
 
     /** A file from the Mac; query: ?name=&description=&tags= */
     Response upload(String imageId, Path upload, String filename, Map<String, String> query) throws IOException;
+
+    /** Another file in the place of a variant's picture (or the default's): cropped or resized. Not for drawings and 3D models. */
+    Response replace(String imageId, String variantId, Path upload, String filename) throws IOException;
 }

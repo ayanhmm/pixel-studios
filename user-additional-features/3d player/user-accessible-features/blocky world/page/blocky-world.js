@@ -15,7 +15,7 @@ function bwPage(main) {
   const kindOf = (m) => Object.keys(BW_KINDS).find((k) => (m.tags || []).includes(k));
   const card = (m) => { const kind = kindOf(m); return madeCard(m, { badge: BW_KINDS[kind][0], actions: cardButtons(kind === "blocky world"
     ? [["bw-walk", "🧊 Walk around it", "Open it as a real 3D place: walk around, stand characters in it, save views, record a camera flight as a video"], ["bw-again", "↻ Build another like this"]]
-    : [kind === "blocky character" && ADDONS["blocky-characters"] && ["bw-edit", "✎ Edit"], ["bw-angle", "🧊 View angle", "Turn it to another angle: scenes and its picture use it"]]) }); };
+    : [editButton(m), ["bw-angle", "🧊 View angle", "Turn it to another angle: scenes and its picture use it"]]) }); };
   const list = workshopCards("blocky-world", mine, { card, fields: [["preview", "Picture"], ["actions", "Buttons (walk around, build another, view angle, edit)"]],
     filters: { all: ["All", () => true], ...Object.fromEntries(Object.entries(BW_KINDS).map(([k, [, many]]) => [k, [many, (m) => kindOf(m) === k]])) },
     empty: "Nothing yet: make a blocky character, world or prop.", placeholder: "Search your blocky art…" });
@@ -24,7 +24,7 @@ function bwPage(main) {
     credit: "Our own blocks, painted by the studio. Not Mojang's textures or worlds.",
     about: "A world is a picture (twelve lands, water, a house or a whole village or castle, six times of day, weather, eight camera angles) to use behind a scene, and a real 3D place too: 🧊 walk around it, stand your characters in it, and record a camera flight through it as a video background. Props (more than 60: trees, houses, towers, furniture, boats, a rainbow… or built block by block) are 3D things you place in the scene.",
     list, items: mine, acts: {
-      ".bw-edit": (m) => ADDONS["blocky-characters"].build({ image: m }), ".bw-angle": (m) => addOn("3d-player")?.viewAngle(m), ".bw-walk": (m) => wdWalkDesk({ kit: "blocky-world", image: m }),
+      ...EDIT_ACT, ".bw-angle": (m) => addOn("3d-player")?.viewAngle(m), ".bw-walk": (m) => wdWalkDesk({ kit: "blocky-world", image: m }),
       ".bw-again": (m) => bwBuild({ spec: { ...(prefs.bwWorlds?.[m.id] || {}), seed: undefined, name: `${m.name || "Blocky world"} 2` } }),
     } });
 }
@@ -32,10 +32,10 @@ function bwPage(main) {
 // makeProp: one recipe saved as a 3D thing without the window (Studio packs' blocky sets, Auto-pilot and MCP use it); values are the recipe's own choices.
 async function bwMakeProp(recipeId, values, name, tags = []) {
   const p = bwPropById(recipeId); if (!p) throw new Error(`no blocky prop recipe “${recipeId}”`);
-  return bwSaveProp(bwMake(p, values), name || p.name, [p.group.toLowerCase(), ...tags]);
+  return bwSaveProp(bwMake(p, values), name || p.name, [p.group.toLowerCase(), ...tags], "", [], { recipe: p.id, values: { ...bwDefaults(p), ...values } });
 }
 // (each named inside a function: a 3D scene being rendered has this file without the player's own windows, LandPacker.java)
-ADDONS["blocky-world"] = { build: bwBuild, props: bwPropsBuilder, makeProp: bwMakeProp, makeWorld: (...a) => wdSaveWorld(...a), walk: (...a) => wdWalk(...a), walkDesk: (image) => wdWalkDesk({ kit: "blocky-world", image }), flight: (...a) => wdSaveFlight(...a), page: bwPage, sections: ["Build a blocky world", "Make blocky props"] };
+ADDONS["blocky-world"] = { editsModel: (json, o, buffer) => (json.extras?.blockyProp ? () => bwPropsBuilder({ ...o, made: json.extras.made, buffer }) : null), build: bwBuild, props: (o) => bwPropsBuilder(o), makeProp: bwMakeProp, makeWorld: (...a) => wdSaveWorld(...a), walk: (...a) => wdWalk(...a), walkDesk: (image) => wdWalkDesk({ kit: "blocky-world", image }), flight: (...a) => wdSaveFlight(...a), page: bwPage, sections: ["Build a blocky world", "Make blocky props"] };
 
 // The pinned tabs' pictures (ui/tab-symbols.js): a stepped hill with a sun, the same with a ＋, and a blocky tree. (If that file isn't
 // here, the tabs show two letters, as any tab without a picture does.)
