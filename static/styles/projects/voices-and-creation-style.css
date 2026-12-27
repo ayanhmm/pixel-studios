@@ -13,7 +13,8 @@
 .pv-card > .row { flex-wrap: nowrap; gap: 6px; }
 .pv-card .pv-name { font-weight: 600; flex: 1; min-width: 0; }
 .cast-box .cast-tabs { margin: 10px 0 8px; }
-.ph-moves { margin-top: 8px; padding: 8px; border: 1px dashed var(--line); border-radius: var(--round-box); }
+.ph-moves select { max-width: 100%; }   /* a long movement name never makes the menu wider than its box */
+.ph-moves { min-width: 0; margin-top: 8px; padding: 8px; border: 1px dashed var(--line); border-radius: var(--round-box); }
 .ly-row .grow { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ly-stage { position: relative; width: 100%; overflow: hidden; border-radius: var(--round-box); background: var(--stage); container-type: size; cursor: grab; touch-action: none; outline: none; user-select: none; -webkit-user-select: none; }
 .ly-stage:focus-visible { box-shadow: 0 0 0 2px var(--accent); }

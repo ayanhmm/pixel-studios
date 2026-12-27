@@ -242,6 +242,27 @@
         "Template editor",
         "Atmosphere"
       ]
+    },
+    {
+      "id": "movement-menu-in-its-box",
+      "name": "The menu of movements stays in its box",
+      "description": "With long movement names the menu under While it comes in ran over the box beside it. The From the Catalog buttons were also bigger than the ? beside them.\n\nFrom history.md 2026-12-27.",
+      "folders": [
+        "Videos/Templates",
+        "Bugs you reported"
+      ],
+      "start": "A scene with a jointed character, its Template editor, Element-wise, the character, Moves",
+      "steps": [
+        "Open Movements only while it comes in, goes out or moves across",
+        "Look at the menu under While it comes in, at a wide and a narrow window",
+        "Compare the round Catalog button with the ? beside it"
+      ],
+      "expect": "The menu ends inside its dashed box. The two round buttons are the same size.",
+      "clean_up": "",
+      "covers": [
+        "Template editor",
+        "Movements"
+      ]
     }
   ]
 }

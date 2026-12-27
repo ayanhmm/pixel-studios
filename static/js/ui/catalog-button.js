@@ -10,7 +10,7 @@ function fromCatalog(page, { card = "", what = "", name = "", cards = null } = {
   if (!p) return "";
   const say = `These choices are cards in the Catalog, on its ${name || p.name} page. ${what || "Make a new card there and it joins them here."}`;
   const at = `data-catalog="${esc(page.startsWith(p.id) ? page : p.id)}" data-card="${esc(card)}" ${cards ? `data-cards="${esc(cards.join("|"))}" ` : ""}data-page-name="${esc(name || p.name)}"`;
-  return help(say, { label: `From the Catalog: ${name || p.name}`, cls: "cat-i" }).replace("<button ", () => `<button ${at} `).replace(">?<", () => `>${lineIcon("cards", 13)}<`);
+  return help(say, { label: `From the Catalog: ${name || p.name}`, cls: "cat-i" }).replace("<button ", () => `<button ${at} `).replace(">?<", () => `>${lineIcon("cards", 11)}<`);
 }
 /** A block setting whose options are an add-on's Catalog cards (the motion effects' "Flies in along"): the add-on says which page. */
 function settingFromCatalog(s) {
