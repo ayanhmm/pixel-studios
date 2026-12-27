@@ -19,7 +19,7 @@
     "creation_style": {
       "header": "Visual style",
       "title": "Pixel Art",
-      "text": "Scenes look like an old video game: simple shapes with clear outlines, a few strong colours, flat backgrounds like a game level, and characters seen whole, small in the frame. Keep the words short, like a game's messages. Pick Pixel Art in the template editor's Video style tab, for a template or a scene."
+      "text": "Scenes look like an old video game: simple shapes with clear outlines, a few strong colours, flat backgrounds like a game level, and characters seen whole, small in the frame. Keep the words short, like a game's messages. Pick Pixel Art in the template editor under Camera → Video style, for a template or a scene."
     }
   }
 }

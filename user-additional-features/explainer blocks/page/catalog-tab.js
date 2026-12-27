@@ -78,7 +78,7 @@ function xbCatalog(main) {
         ${kebab([...(xbSample(b) || b.form ? [["try", "✎ Change and try"]] : []), ["scene", "＋ Add to a scene…"]])}</div>
         <div class="muted tp-note" data-ct="what">${xbE(what(b))}</div>
         ${b.sample ? "" : `<div class="tp-needs" data-ct="made">Made on this Mac with Manim (see the guide's Manim clips steps): ✎ Change and try makes one${xbSample(b) ? ", and the newest plays here" : ""}.</div>`}
-        <div class="tp-needs" data-ct="needs">Set in: a scene's template editor → Staging → 📊 Explainer blocks</div>${ctWhen(b)}</div></div>`;
+        <div class="tp-needs" data-ct="needs">Set in: a scene's template editor → Blocks → 📊 Explainer blocks</div>${ctWhen(b)}</div></div>`;
   const tabs = tabBar([["", "All", XB_BLOCKS], ...groups].map(([g, name, bs]) => [g, `${xbE(name)} <span class="muted">${bs.length}</span>`]), XB_TAB, { attr: "xb-tab", cls: "sub-nav mi-nav", label: "Groups of explainer blocks" });
   main.innerHTML = `${catalogNav("explainers")}${tplSubNav("explainers")}
     <div class="card">${pageHead("Explainer blocks", help("Blocks from the explainer blocks add-on, in groups along the top. Press a card to play its sample in the play area on the right; its ⋮ lets you change it and try it, or add it to a scene. A scene made from a template takes up to 3 blocks, each coming in at a moment of the scene (its start, a word), set with 📊 Explainer blocks… in the scene's Scene tab."),

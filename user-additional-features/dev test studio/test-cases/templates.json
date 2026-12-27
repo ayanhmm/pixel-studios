@@ -109,6 +109,30 @@
       "covers": [
         "Backgrounds"
       ]
+    },
+    {
+      "id": "template-editor-menus",
+      "name": "Each part of a template is where its menu says",
+      "description": "The owner had Layouts moved to Staging, Explainer blocks to Blocks, and Transitions and Video style into Camera, which got a side menu. With two parts open at once, a pick could have gone to the wrong one.\n\nFrom history.md 2026-12-27 (the template editor's menus).",
+      "folders": [
+        "Videos/Templates",
+        "Videos/Clips editor"
+      ],
+      "start": "A scene made from a template, its Template editor",
+      "steps": [
+        "Read the entries of Blocks and of Staging",
+        "Press Camera, then Transitions, and pick another block",
+        "In Staging, Layouts, pick another layout",
+        "Press Reset in Transitions (This part as the template)",
+        "Press Explainer blocks and add a quiz"
+      ],
+      "expect": "Blocks: Backgrounds, Big text, Captions, Camera, Sound, Explainer blocks. Staging: Layouts, Cast, Layers, Element-wise. Camera's own menu: Block, Settings, Transitions, Video style, Instruction. Each pick changes only its own part; a changed transition puts a dot on Transitions and on Camera, and the reset takes it off. The quiz shows when the scene plays.",
+      "clean_up": "Take the quiz off and close without saving.",
+      "covers": [
+        "Template editor",
+        "Staging",
+        "Explainer blocks"
+      ]
     }
   ]
 }

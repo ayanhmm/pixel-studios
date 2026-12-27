@@ -1,6 +1,6 @@
 // ---- One template, on a page of its own (/template/<id>; /template/new, or new~<id> to start from a copy):
 // the slots and their settings on the left, the preview in the middle, what it needs on the right.
-const TPED = { id: "", st: null, dirty: false, slot: "layout", tab: "part", btab: "needs", solo: false };
+const TPED = { id: "", st: null, dirty: false, slot: "background", tab: "part", btab: "needs", solo: false };
 // ✨ A template's instructions written from it: what it's for, what a scene needs, who's in it and how each stands and
 // moves, then every part with this template's values (what a renderer or an agent needs to make a scene with it).
 function autoInstructions(st, needs) {
@@ -165,10 +165,10 @@ function whoCardIn(k, label, ui) {
 /** The cards again after a picture was chosen (it's saved at once, and the editor around it isn't drawn again). */
 const whoCardsNow = (box, ui) => $$(".cast-who", box).forEach((b) => { b.innerHTML = whoCardIn(b.dataset.who, b.dataset.label, ui); });
 const THING_OWN = ["enter", "amount", "backing", "backing_colour", "plays"];   // a Things block's settings each thing may set for itself
-// (2026-12-08) the Staging part's tabs; (2026-12-19, owner) 📊 Explainer blocks joined them (a scene's own, from the explainer
+// (2026-12-08) the Staging part's tabs, Layouts first since 2026-12-27; (2026-12-19, owner) 📊 Explainer blocks joined them until it went to Blocks (a scene's own, from the explainer
 // blocks add-on: it was a button in the clips editor's Scene tab)
-const STAGE_TABS = [["cast", "Cast", "👥", "How many characters and things there are, and how they come in together"], ["layers", "Layers", "📐", "Where each one ends up, and which is in front (drag them on the screen)"],
-  ["element", "Element-wise", "◎", "One character or thing at a time: how it comes in, moves and goes out"], ["xb", "Explainer blocks", "📊", "A scene's quizzes, timelines, charts, maps and Manim clips"]];
+const STAGE_TABS = [["layout", "Layouts", "▦", "Where the characters and the words go: which layout the scene uses"], ["cast", "Cast", "👥", "How many characters and things there are, and how they come in together"], ["layers", "Layers", "📐", "Where each one ends up, and which is in front (drag them on the screen)"],
+  ["element", "Element-wise", "◎", "One character or thing at a time: how it comes in, moves and goes out"]];
 // (2026-12-08, owner: "in the staging>layers, allow deleting a layer/object aswell, make sure that syncs up with rest of the
 // tabs") Deleting a character or thing: it goes with its place, moves, actions and Visibility; the ones after it move up
 // (Character 3 becomes Character 2), and every moment naming them follows. A moment that named the deleted one (another's

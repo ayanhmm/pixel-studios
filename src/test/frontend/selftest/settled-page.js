@@ -38,17 +38,26 @@ export default async function (check) {
         const ed = editor(scene, { slot: "background", itab: "block" }); host.innerHTML = tplEditorGrid(ed);
         const tabs = [...host.querySelectorAll(".tpe-iside [role=tab]")];
         if (tabs.map((x) => x.dataset.itab).join() !== want) bad.push(`${scene ? "scene" : "template"}: ${tabs.map((x) => x.dataset.itab)}`);
-        if (host.querySelector(".tpe-itabs")) bad.push("the row of tabs is still there");
+        if (host.querySelector(".tpe-insp .tpe-itabs")) bad.push("the row of tabs is still there");
         wireTplEditor(host, ed, () => {});
         tabs.forEach((x) => {
           x.click();
-          const open = [...host.querySelectorAll(".tpe-ip")].filter((p) => !p.hidden).map((p) => p.dataset.ip).join();
+          const open = [...host.querySelectorAll(".tpe-insp .tpe-ip")].filter((p) => !p.hidden).map((p) => p.dataset.ip).join();
           if (open !== x.dataset.itab || x.getAttribute("aria-selected") !== "true") bad.push(`${x.dataset.itab} opens "${open}"`);
           if (!host.querySelector(".tpe-insp-h").textContent.includes(x.querySelector(".tpe-txt").textContent)) bad.push(`${x.dataset.itab}: the box is headed "${host.querySelector(".tpe-insp-h").textContent}"`);
         });
       }
+      // Camera has a side menu too, with Transitions and Video style in it; Layouts is Staging's, and both boxes are for their own part
+      const cam = editor(false, { slot: "transition", itab: "block" }); host.innerHTML = tplEditorGrid(cam); wireTplEditor(host, cam);
+      const names = (at) => [...host.querySelectorAll(at)].map((x) => x.querySelector(".tpe-txt").textContent.trim()).join();
+      if (names(".tpe-iside .tpe-part") !== "Block,Settings,Transitions,Video style,Instruction") bad.push(`Camera: ${names(".tpe-iside .tpe-part")}`);
+      if (names(".stage-side .tpe-part") !== "Layouts,Cast,Layers,Element-wise") bad.push(`Staging: ${names(".stage-side .tpe-part")}`);
+      const was = { ...cam.st.slots }, press = (at) => { const b = host.querySelector(`${at} .tpe-blk:not(.on)`); b.click(); return b.dataset.blk; };
+      const tr = press(".tpe-insp"), ly = press(".stage-main");
+      if (cam.st.slots.transition !== tr || cam.st.slots.layout !== ly || cam.st.slots.camera !== was.camera) bad.push("a block went to another part");
+      cam.pv?.stop();
       host.innerHTML = tplEditorGrid(editor(true, { slot: "sound", itab: "block" }));
-      if (host.querySelector(".tpe-iside") || !host.querySelector(".tpe-itabs")) bad.push("Sound lost its row of tabs");
+      if (host.querySelector(".tpe-iside") || !host.querySelector(".tpe-insp .tpe-itabs")) bad.push("Sound lost its row of tabs");
     } finally { host.remove(); }
     return !bad.length || bad.join("; ");
   });

@@ -6,9 +6,9 @@
 .xb-side { position: sticky; top: 0; }
 .xb-stage { aspect-ratio: 9 / 16; width: 100%; }
 @media (max-width: 800px) { .xb-dialog { grid-template-columns: 1fr; } }
-/* (2026-12-19) a scene's blocks inside its template editor → Staging → 📊 Explainer blocks (xbScenePanel) */
+/* (2026-12-19) a scene's blocks inside its template editor → Blocks → 📊 Explainer blocks (xbScenePanel) */
 .xb-items.xb-inline { max-height: none; overflow: visible; }
-@media (max-width: 800px) { .xb-inline .ss-grid { grid-template-columns: 1fr; } }   /* (Staging is as wide as the page now) */
+@media (max-width: 800px) { .xb-inline .ss-grid { grid-template-columns: 1fr; } }
 .xb-item { margin-top: 0; }
 .xb-item > summary { display: flex; align-items: center; gap: 8px; }
 .xb-sum { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 8px; }

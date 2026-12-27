@@ -19,7 +19,7 @@
     "creation_style": {
       "header": "Visual style",
       "title": "Stick Figure Story",
-      "text": "The story is told with simple stick figures on paper: one or two figures per scene, each doing one clear thing (waving, pointing, cheering, thinking), with few props and plain backgrounds. The figures have no faces, so let the words and the poses carry the feeling. Pick Stick Figure Story in the template editor's Video style tab, for a template or a scene."
+      "text": "The story is told with simple stick figures on paper: one or two figures per scene, each doing one clear thing (waving, pointing, cheering, thinking), with few props and plain backgrounds. The figures have no faces, so let the words and the poses carry the feeling. Pick Stick Figure Story in the template editor under Camera → Video style, for a template or a scene."
     }
   }
 }

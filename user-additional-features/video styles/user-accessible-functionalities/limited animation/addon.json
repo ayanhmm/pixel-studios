@@ -19,7 +19,7 @@
     "creation_style": {
       "header": "Visual style",
       "title": "Limited Animation",
-      "text": "Scenes look like a TV cartoon drawn by hand: clear poses held for a moment, bold outlines, flat bright colours and simple backgrounds. Give each scene one strong pose or gesture and one quick change, rather than slow drifting moves. Pick Limited Animation in the template editor's Video style tab, for a template or a scene."
+      "text": "Scenes look like a TV cartoon drawn by hand: clear poses held for a moment, bold outlines, flat bright colours and simple backgrounds. Give each scene one strong pose or gesture and one quick change, rather than slow drifting moves. Pick Limited Animation in the template editor under Camera → Video style, for a template or a scene."
     }
   }
 }

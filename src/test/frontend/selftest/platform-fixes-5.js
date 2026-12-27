@@ -18,15 +18,19 @@ export default async function (check) {
     const words = /Change the template|Background…|Pictures…|Explainer blocks…/.test(d.textContent.replace(/Template editor/g, ""));
     // (2026-12-20) the box holds the editor itself (.stp-inline) for a scene with a template; otherwise it says what it waits for
     const t0 = TPL().templates[0];
+    const sel = RE.sel; RE.sel = "c-x";   // (a video with no clips, opened before, leaves the Final video picked: its box is the film editor)
     const box = document.createElement("div"); box.innerHTML = reelTplBox(false, { id: "c-x", template_effective: t0?.id });
+    RE.sel = sel;
     const off = document.createElement("div"); off.innerHTML = reelTplBox(true, null);
     const inBox = t0 ? !!box.querySelector(".stp-inline[data-clip='c-x']") : !!box.querySelector(".re-tpl-box:not(.stp-inline)");
     const ok = tpl && tpl.hidden && !gone && !words && inBox && off.querySelector(".re-tpl-box:not(.stp-inline)");
     return !!ok || JSON.stringify({ tpl: !!tpl, hidden: tpl?.hidden, gone, words, inBox, off: !!off.querySelector(".re-tpl-box") });
   });
 
-  await check("the template editor's Staging has an Explainer blocks tab, and a missing add-on shows the contact-admin card there", () => {
-    const tab = STAGE_TABS.some(([k]) => k === "xb");
+  await check("the template editor's Blocks has Explainer blocks, and a missing add-on shows the contact-admin card there", () => {
+    const t = TPL().templates[0], g = document.createElement("div"), ui = { slot: "background", stab: "xb" };   // (the old place leads to the new one)
+    g.innerHTML = tplEditorGrid({ mode: "template", base: t, st: { slots: { ...t.slots }, settings: {}, cast: null, sfx: [], elements: [], bg_motion: [] }, ro: false, ui, content: () => null });
+    const tab = !!g.querySelector('.tpe-grid > .tpe-parts [data-part="explainer_blocks"].on') && !g.querySelector('.stage-side [data-stab="xb"]');
     const d = document.createElement("div"); d.innerHTML = xbStagePane(null);
     const panel = typeof ADDONS["explainer-blocks"]?.panel === "function" || !installed("explainer-blocks");
     const h = document.createElement("div"), was = window.needAddOn; let asked = "";

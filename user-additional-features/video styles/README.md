@@ -12,7 +12,7 @@ can be added later. All of it is our own code and artwork; no library.
   has **Change and try** (nothing is saved) and **Add its Creation style card** (a card that tells agents how to write for the
   style; added only if no card has the same title, and never over one of yours). Each card says **Works on any scene**
   or **Needs its own artwork**.
-- **The template editor's Video style tab** (the last entry of its Blocks side menu), on a template's own page (all
+- **The template editor, Camera → Video style**, on a template's own page (all
   its scenes) or in a scene's template editor (that scene only). A scene follows its own, then its template's, then
   what its video or project kept from before (owner, 2026-12-27: not in Setup → Visuals).
   It starts at **None**, so nothing changes until you pick one (opt-in, rules.md). The style's few controls show under

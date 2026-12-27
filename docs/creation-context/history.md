@@ -1071,3 +1071,9 @@ The owner: "when we click on the sound left tab, the entire page starts glitchin
 - **The reader can't rewrite** (it doesn't know the brief), so the loop goes through the writer, who gets the reading line by line.
 - **Before the cards**, so no picture is drawn for a scene that a rewrite drops.
 - **A guide in a starter:** a starter could name none, as guides are the owner's data. Now one can ship with the add-on, and the owner's own copy wins.
+
+## 2026-12-27: the template editor's menus
+- **Asked by the owner:** "move the layouts choice from the blocks tab to the staging tab and explainer blocks choice from staging to blocks / and video style, transitions options inside the camera option - also change the camera option to side menu based layout like backgrounds tab".
+- **Two parts open at once.** Staging is always on screen, so Layouts there and a part of Blocks are both open. One part's box became `partPanes` (`part-panes.js`), and each box says which part it is for (`data-for`); a click on a block asks its box, no longer the picked entry of Blocks.
+- **Transitions keeps its own row of tabs** (Block, Settings, Instruction) inside Camera's menu, as it is a part of its own with all three.
+- **"Layouts only"** is offered beside the preview while Staging shows Layouts, so playing a layout alone wasn't lost.

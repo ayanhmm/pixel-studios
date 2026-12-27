@@ -89,7 +89,7 @@ shapes, a big number), **Stick Figure Story** (stick figures in a set of poses),
 paper, a sticky note), **Whiteboard Explainer** (drawn by a hand and pen as you watch), **Colored Shadow Puppetry**
 (see-through coloured puppets on a glowing screen), **Stop Motion Play** (fewer frames, tiny jitters, clay or felt),
 **Woodcut Print** (carved lines, few ink colours) and **Dark Pixel Grunge** (dark, dirty pixels; best with artwork made for it). See them playing in **Catalog → Templates →
-Video styles**; pick one in the template editor's **Video style** tab (the last entry of its Blocks side menu), for a
+Video styles**; pick one in the template editor, **Camera → Video style**, for a
 template (all its scenes) or for one scene. It starts at None. Without the folder the tab says who to ask, scenes look as before, and a picked style is kept
 (it says "kept, not applied" and who to ask). See `video styles/README.md`.
 
@@ -141,7 +141,7 @@ pictures (Movements, variants, scenes).
 
 **Make a sound effect** (redesigned 2026-12-25): press a ready sound to hear it, change the whole of it (Pitch, Tail, Room, Length), or **Try a variation**. Each layer is drawn over time: drag its shape to start it earlier or later, copy it or take it out; the picked layer's sliders are below. **Play after each change** can be switched off; **Undo** goes back a step.
 
-**📊 Explainer blocks** (2026-12-13, add-on `user-additional-features/explainer blocks/`): blocks drawn into a scene for explainer videos, up to 3 per scene, each coming at a moment of the scene (its start, a word of its narration, another block's moment) and staying to the scene's end or for a length you give. Open a scene's template editor (the **🧩 Template editor** box under the clips editor's video) → **🎭 Staging → 📊 Explainer blocks** (since 2026-12-19; it was a button on the Scene tab), ＋ a block, fill in its fields and ▶ Play the scene with these: each change is saved at once (undo puts it back). They are listed, playing, in Catalog → Templates → **Explainer blocks**. Each block is a folder of its own in `user-accessible-functionalities/`; take one away and the rest still work. Without the add-on the Staging tab and the Catalog tab stay and say who to ask.
+**📊 Explainer blocks** (2026-12-13, add-on `user-additional-features/explainer blocks/`): blocks drawn into a scene for explainer videos, up to 3 per scene, each coming at a moment of the scene (its start, a word of its narration, another block's moment) and staying to the scene's end or for a length you give. Open a scene's template editor (the **🧩 Template editor** box under the clips editor's video) → **Blocks → 📊 Explainer blocks** (since 2026-12-27; it was under Staging), ＋ a block, fill in its fields and ▶ Play the scene with these: each change is saved at once (undo puts it back). They are listed, playing, in Catalog → Templates → **Explainer blocks**. Each block is a folder of its own in `user-accessible-functionalities/`; take one away and the rest still work. Without the add-on the entry in Blocks and the Catalog tab stay and say who to ask.
 - **Quiz:** a question and 2 to 4 options that pop in, a countdown (1 to 10 s), then the right option lights up with a ✓ (or at a moment you pick).
 - **Timeline:** 2 to 8 dated points along a line that grows to each in turn; with more than 4 the line slides along.
 - **Chart:** bars that grow, a line that draws itself, or one number counted up (Indian grouping if you like: 1,40,00,00,000), each value at its own moment if you want it timed to a word.

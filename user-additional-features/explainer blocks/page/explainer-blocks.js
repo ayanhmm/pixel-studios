@@ -1,6 +1,6 @@
 // ---- Explainer blocks: what the add-on offers the studio (2026-12-13, the owner). The studio asks each add-on in ADDONS
 // for sceneSettings (a scene's own blocks, read from the video's "explainers" field), sceneLayer (the blocks drawn
-// with the scene), sceneReady (a map's outlines read before a scene is made), panel (a scene's template editor → Staging →
+// with the scene), sceneReady (a map's outlines read before a scene is made), panel (a scene's template editor → Blocks →
 // 📊 Explainer blocks; since 2026-12-19), edit (the pop-up that Catalog's ＋ Add to a scene… opens; it was the clips editor's
 // 📊 Explainer blocks… button until 2026-12-19), catalog (Catalog → Templates → Explainer blocks) and count. A scene without
 // blocks is drawn as before.
@@ -123,7 +123,7 @@ function xbReadItems(root, items) {
 // the same value whatever order its keys came back in (the studio may store them in another order)
 const xbSame = (v) => JSON.stringify(v, (k, x) => (x && typeof x === "object" && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map((y) => [y, x[y]])) : x));
 
-// ---- (2026-12-19, owner) a scene's blocks inside its template editor → Staging → 📊 Explainer blocks (the clips editor's
+// ---- (2026-12-19, owner) a scene's blocks inside its template editor → Blocks → 📊 Explainer blocks (the clips editor's
 // Scene tab lost its 📊 Explainer blocks… button). Drawn into the box the editor gives; each change is saved on the video at
 // once (undo puts it back), like the scene's background and pictures there, while the rest of that pop-up waits for its Save.
 // The editor calls this again whenever the page is drawn: the box is only drawn again when the saved blocks changed.

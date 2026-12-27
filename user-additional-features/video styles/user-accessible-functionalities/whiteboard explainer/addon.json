@@ -22,7 +22,7 @@
     "creation_style": {
       "header": "Visual style",
       "title": "Whiteboard Explainer",
-      "text": "Each scene is drawn on a whiteboard as the narrator explains: one or two simple drawings per scene (a person, an object, an arrow), drawn in order as they are mentioned, and a short key phrase written as the big text. Explain one step per scene, in plain words. Pick Whiteboard Explainer in the template editor's Video style tab, for a template or a scene."
+      "text": "Each scene is drawn on a whiteboard as the narrator explains: one or two simple drawings per scene (a person, an object, an arrow), drawn in order as they are mentioned, and a short key phrase written as the big text. Explain one step per scene, in plain words. Pick Whiteboard Explainer in the template editor under Camera → Video style, for a template or a scene."
     }
   }
 }

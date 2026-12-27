@@ -50,8 +50,8 @@
       ],
       "start": "A video with one scene, and a template of your own that it uses",
       "steps": [
-        "Open the template, press Video style in Blocks, pick Silent Film and save",
-        "Open the scene's template editor and its Video style",
+        "Open the template, press Camera in Blocks, then Video style, pick Silent Film and save",
+        "Open the scene's template editor, Camera, Video style",
         "Read the first choice in the menu",
         "Pick Sketch Note and save for this scene",
         "Pick None and save again"

@@ -1,5 +1,9 @@
 # Status
 
+## 2026-12-27: the template editor's menus rearranged
+- Built, as the owner asked: **Layouts** moved from Blocks to Staging (first there), **Explainer blocks** from Staging to Blocks (last there), **Transitions** and **Video style** inside **Camera**, which has a side menu like Backgrounds. The dot on Camera covers all three. Old names of places still lead to the new ones. Nothing stored changed; no restart for the pages.
+- Looked at on a template and a scene, dark, and at phone width. The full tests wait for the next push.
+
 ## 2026-12-27: video styles looked at, rendered and fixed
 - All twelve styles seen in the browser (dark, light, phone width), the Catalog tab, Change and try, the template editor's Video style tab on a template and on a scene, and which style wins (scene, template, video, project). Each was rendered on a 3D scene: a 4 s scene takes 16 to 24 seconds to make and compile on the owner's Mac, 21 without a style.
 - Fixed: Sketch Note, Woodcut Print, Dark Pixel Grunge, Whiteboard Explainer, Stick Figure Story, Shadow Puppetry, the colours of Limited Animation and Pixel Art, Paper Cutout's rim, Minimal Counter's number, captions on light looks, and four styles that faded a 3D scene (with its people) away; slider values beside their bars; switches in the settings; words that sent people to the old place. The empty play area's words are below its circle on every Catalog tab.

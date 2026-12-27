@@ -116,7 +116,7 @@ function sceneTplDialog(r, c, i, base, keep = null, inline = null) {   // keep: 
     for (const kd of ["characters", "things", "thing_sizes"]) if (Array.isArray(o[kd]) && !o[kd].length) delete o[kd];
     return o; };
   const voiceAfterDels = (vm) => (vm || []).map((x) => ({ ...x, start: afterDels((w, kd, n) => refAfterDelete(w, kd, n), x.start) }));
-  const ui = STP_UI[c.id] || (STP_UI[c.id] = { slot: "layout", itab: "block", solo: false, ctab: "", ccomp: "" });
+  const ui = STP_UI[c.id] || (STP_UI[c.id] = { slot: "background", itab: "block", solo: false, ctab: "", ccomp: "" });
   if (STP_OPEN[c.id]) { ui.slot = STP_OPEN[c.id]; delete STP_OPEN[c.id]; }
   if (!keep) delete ui.lyUndo;   // a delete's undo is this draft's only
   const lyClean = () => Object.fromEntries(Object.entries(ly).map(([k, v]) => [k, Object.fromEntries(Object.entries(v).filter(([, x]) => x != null && x !== false))]).filter(([, v]) => Object.keys(v).length));
@@ -138,7 +138,7 @@ function sceneTplDialog(r, c, i, base, keep = null, inline = null) {   // keep: 
     placeVariants: () => { const bc = c.bg?.same ? bgClipOf(r, c) || c : c, p = bc.images?.place ? picOf(r, bc.images.place) : null; return variantsOf(p?.image); },   // (2026-12-03) its place's variants
     parts: () => sceneParts(r, sceneNow()),
     addOns: () => { const { rr, cc } = live(); return sceneAddOnSettings(rr, cc); },
-    // (2026-12-27) its Video style tab: empty follows its template, then its video, then its project
+    // (2026-12-27) Camera → Video style: empty follows its template, then its video, then its project
     styleAbove: () => { const { rr } = live(); return [t, rr, typeof reelProject === "function" ? reelProject(rr) : null]; }, styleIds: () => [r.id, c.id],   // what add-ons draw in it (its explainer blocks, saved at once)
     content: () => { const p = sceneParts(r, sceneNow()); return p && (p.content.place || p.content.text || p.content.narration) ? p.content : null; },
     duration: () => sceneParts(r, sceneNow())?.duration || PREVIEW_SECS,
@@ -186,7 +186,7 @@ function sceneTplDialog(r, c, i, base, keep = null, inline = null) {   // keep: 
     if (!host.isConnected) { AFTER_RENDER.delete(fill); if (inline) { ed.pv?.stop(); listenStop("sfx"); } return; }
     const hb = $('[data-host="bg"]', host), hp = $('[data-host="pics"]', host), hx = $('[data-host="xb"]', host);
     if (!hb && !hp && !hx) return;
-    if (hx) {   // (2026-12-19) Staging → 📊 Explainer blocks: the add-on draws them; without it, who to ask (no disappearing features)
+    if (hx) {   // (2026-12-19) Blocks → 📊 Explainer blocks: the add-on draws them; without it, who to ask (no disappearing features)
       const { rr: xr, cc: xc } = live(), xb = ADDONS["explainer-blocks"];
       if (xb?.panel) xb.panel(hx, xr, xc, i);
       else if (!hx.querySelector(".xb-missing")) {

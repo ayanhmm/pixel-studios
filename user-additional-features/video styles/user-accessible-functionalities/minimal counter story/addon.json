@@ -19,7 +19,7 @@
     "creation_style": {
       "header": "Visual style",
       "title": "Minimal Counter Story",
-      "text": "Scenes are clean and flat, built round one number each: put that number (a count, a price, a year, a score) in the big text, keep the words short, and use few simple figures or icons. Let the numbers tell the story from scene to scene, going up or down. Pick Minimal Counter Story in the template editor's Video style tab, for a template or a scene."
+      "text": "Scenes are clean and flat, built round one number each: put that number (a count, a price, a year, a score) in the big text, keep the words short, and use few simple figures or icons. Let the numbers tell the story from scene to scene, going up or down. Pick Minimal Counter Story in the template editor under Camera → Video style, for a template or a scene."
     }
   }
 }

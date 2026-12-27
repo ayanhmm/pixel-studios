@@ -42,7 +42,7 @@ function wireClipEdits(k, order, reorder) {
     (sec || box).scrollIntoView({ block: "start", behavior: "smooth" });
   });
   // (2026-12-19, owner) the Scene tab's ✎ This scene only / 🏞 Background / 🖼 Pictures / 📊 Explainer blocks buttons are gone: all of it is in
-  // the template editor (the box under the video), Explainer blocks under its Staging → 📊 Explainer blocks
+  // the template editor (the box under the video), Explainer blocks under its Blocks → 📊 Explainer blocks
   $(".sc-tpl-save", el)?.addEventListener("click", (e) => { e.preventDefault(); saveSceneTemplate(r, c, i, base); });
   $$("[data-ov]", el).forEach((f) => f.addEventListener("change", () => {   // a part of its template, for this scene only
     const ov = Object.fromEntries($$("[data-ov]", el).filter((x) => x.value).map((x) => [x.dataset.ov, x.value]));

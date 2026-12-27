@@ -43,7 +43,7 @@ final class ExplainerBlocksTests {
         for (String id : List.of("explainer-blocks", "explainer-quiz", "explainer-map", "explainer-manim-clips"))
             for (String u : by.get(id).get("scripts").strs()) check(Support.status(u) == 200, u);
         String app = Api.pageSource();
-        // (2026-12-19) the blocks are in the template editor's Staging → 📊 Explainer blocks; without the add-on its card asks the administrator
+        // (2026-12-19) the blocks are in the template editor's Blocks → 📊 Explainer blocks; without the add-on its card asks the administrator
         check(app.contains("ADDONS[\"explainer-blocks\"]") && app.contains("needAddOn(\"explainer-blocks\")") && app.contains("\"explainer-blocks\": { name: \"Explainer blocks\"") && app.contains("sceneAddOnSettings(r, c)"));
 
         fieldOfAVideo();

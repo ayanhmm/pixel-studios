@@ -1,5 +1,5 @@
-// ---- Video styles: the template editor's Video style tab (2026-12-27). The studio's template editor has a Video style
-// entry at the end of its Blocks side menu (static/js/template-editor/video-style.js); this add-on fills its box
+// ---- Video styles: the template editor under Camera → Video style (2026-12-27). The studio's template editor has a Video style
+// entry in Camera's side menu (static/js/template-editor/video-style.js); this add-on fills its box
 // (editorPane): a menu of styles (what the level above has, None, or one of them) and, under it, the picked style's
 // few controls. The choice is kept in two fields of the template or the scene: video_style (the style's id; empty = the
 // level above's, "none" = no style) and video_style_settings (only the settings changed from the style's own defaults).

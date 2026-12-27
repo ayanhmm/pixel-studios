@@ -1,7 +1,7 @@
 // ---- Video styles: what the add-on offers the studio (2026-12-27). The studio asks each add-on in ADDONS for
 // sceneSettings (here: the scene's style and its settings, from the scene, else its template, else its video, else its
 // project), sceneFrames (how many pictures a second its movement jumps in) and sceneLook (the style's look over the
-// pictures), and the template editor's Video style tab asks for editorPane (its box), forDraft (what its preview
+// pictures), and the template editor under Camera → Video style asks for editorPane (its box), forDraft (what its preview
 // draws with) and styleName. Without this add-on, or with the style left at None, scenes are drawn exactly as before.
 const VST_ADDON = "video-styles";
 // A scene's style as the scene drawing gets it: {id, settings (every one with a value), seed}, or null.

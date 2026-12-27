@@ -323,7 +323,7 @@ When `/state` → `addons` has `video-styles`, each style is listed there too (`
 `video_style`: `works` (`any`: works on any scene; `artwork`: needs its own artwork), `settings` (each `key`, `label`,
 `type`, `default`, limits and `help`) and `creation_style`. A style is laid over the template; it doesn't change blocks.
 
-- The owner picks it in the template editor's Video style tab: on a template (`POST /templates` with `video_style`,
+- The owner picks it in the template editor under Camera → Video style: on a template (`POST /templates` with `video_style`,
   `video_style_settings`; every scene that uses it) or on one scene (`change_scene`, same fields). A scene follows its
   own, then its template's, then its video's, then its project's; `set_video_settings` and `set_project_settings` still
   take the fields (kept from before 2026-12-27), but set it on the template or the scene unless asked otherwise. A scene's `"none"` turns it off for that scene; `null` takes the field away (the level above's again).

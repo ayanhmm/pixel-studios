@@ -81,7 +81,7 @@ final class VideoStylesTests {
         check(c.str("video_style").equals("woodcut-print") && c.get("video_style_settings").num("ink") == 40, c);
         c = ok(clip, JsonValue.obj("video_style", null, "video_style_settings", null));
         check(!c.has("video_style") && !c.has("video_style_settings"), c);
-        // (2026-12-27) a template keeps one too (the template editor's Video style tab), a copy keeps it, and empty takes it off
+        // (2026-12-27) a template keeps one too (the template editor under Camera → Video style), a copy keeps it, and empty takes it off
         JsonValue tp = ok("/api/templates", JsonValue.obj("from", "story-card", "name", "TEST styled", "video_style", "silent-film", "video_style_settings", JsonValue.obj("grain", 0)));
         String tid = tp.has("template") ? tp.get("template").str("id") : tp.str("id");
         JsonValue tpl = Support.by(state().get("templates").get("templates"), "id").get(tid);
