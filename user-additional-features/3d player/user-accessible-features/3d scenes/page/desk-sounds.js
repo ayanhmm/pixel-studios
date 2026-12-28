@@ -13,7 +13,7 @@ function sc3SoundPick(holder, kind, own) {
 function sc3SoundWire(row, holder, done) {
   const el = $(".s3-sound", row); if (!el) return;
   el.onchange = async () => {
-    if (el.value === "pick") { const id = await pickAudio({ title: "Choose a sound" }); if (id) holder.sound = { audio: id }; done(); return;   // (the picker answers with the id) }
+    if (el.value === "pick") { const id = await pickAudio({ title: "Choose a sound" }); if (id) holder.sound = { audio: id }; done(); return; }   // (the picker answers with the id)
     if (el.value === "") delete holder.sound; else if (el.value === "none") holder.sound = "none"; else holder.sound = { audio: el.value };
     done();
   };
