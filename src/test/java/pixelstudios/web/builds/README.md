@@ -4,6 +4,7 @@ Tests building videos and the build queue.
 
 ## Classes
 
+- `CardMusicTests`: the music of the scenes' Audio cards, measured in compiled videos.
 - `BuildsGroups`: registers this folder's groups.
 - `BuildsTests`: groups `failed_builds`, `queue`.
 - `CompileTests`: groups `compile_stall`, `compile_stuck`.

@@ -45,12 +45,31 @@ public final class TemplateScene {
         }
     }
 
+    /** (2026-12-28) A scene's Audio card with the values that apply: {block, values}, or null (no template and none picked). The
+     *  scene's own changes win over the card the video picked, which wins over the template's. video: the video's settings as they apply. */
+    public static Map<String, Object> sound(Map<String, Object> reel, Map<String, Object> clip, Map<String, Object> video) {
+        String t = Util.truthy(clip, Keys.TEMPLATE) ? Util.str(clip, Keys.TEMPLATE) : Util.str(video, Keys.TEMPLATE);
+        Map<String, Object> raw = t.isEmpty() ? null : Templates.rawTemplate(t), tweaks = Util.map(Util.map(clip.get(Keys.TEMPLATE_SETTINGS)).get(Keys.SOUND));
+        String own = Util.str(Util.map(clip.get(Keys.OVERRIDES)), Keys.SOUND), id = own;
+        boolean ofScene = !own.isEmpty() || !tweaks.isEmpty();
+        if (!ofScene) id = Util.str(reel, Keys.SOUND);
+        boolean ofTemplate = id.isEmpty();
+        if (ofTemplate) id = raw == null ? "" : Util.str(Util.map(raw.get(Keys.SLOTS)), Keys.SOUND);
+        Map<String, Object> b = id.isEmpty() ? null : Templates.block(id);
+        if (b == null) return null;
+        Map<String, Object> values = new LinkedHashMap<>();
+        for (Map<String, Object> s : Util.maps(b.get(Keys.SETTINGS))) values.put(Util.str(s, Keys.KEY), s.get(Keys.DEFAULT));
+        if (ofTemplate) values.putAll(Util.map(Util.map(raw.get(Keys.SETTINGS)).get(Keys.SOUND)));
+        if (ofScene) values.putAll(tweaks);
+        return Util.obj(Keys.BLOCK, id, Keys.VALUES, values);
+    }
+
     /** What a clip shows about its template: which applies, its sound, and what's missing. */
     public static void addEffective(Map<String, Object> out, Map<String, Object> reel, Map<String, Object> clip, Map<String, Object> video) {
         String t = Util.truthy(clip, Keys.TEMPLATE) ? Util.str(clip, Keys.TEMPLATE) : Util.str(video, Keys.TEMPLATE);
         out.put(TemplateKeys.TEMPLATE_EFFECTIVE, t);
-        Map<String, Object> raw = t.isEmpty() ? null : Templates.rawTemplate(t);
-        out.put(TemplateKeys.SOUND_EFFECTIVE, Util.truthy(reel, Keys.SOUND) ? Util.str(reel, Keys.SOUND) : raw == null ? "" : Util.str(Util.map(raw.get(Keys.SLOTS)), Keys.SOUND));
+        Map<String, Object> card = sound(reel, clip, video);
+        out.put(TemplateKeys.SOUND_EFFECTIVE, card == null ? "" : Util.str(card, Keys.BLOCK));
         out.put(TemplateKeys.TEMPLATE_CHECK, TemplateNeeds.check(reel, clip, t));
     }
 }

@@ -1,5 +1,8 @@
 # Status
 
+## 2026-12-28: the Catalog's Audio cards play
+- Built: a card with a track is heard under its scenes at Compile (`SceneMusic`), with suggestions that fit its mood. No saved video, template or card named a track that day, so none changed. The last Chrome page checks had 3 failures of 391 (pinned tabs, and the Workshop voice studio tabs), not looked into yet: the owner put further testing off. **Open, for the owner:** should a scene's "No music" also silence the video's Background music there? Today it doesn't. Needs a restart. The full tests wait for the next push.
+
 ## 2026-12-28: smart overlays' colours and sizes, pins by clicking
 - Built, as the owner asked: every smart overlay's **Look** has a colour and a size for each of its parts; a Map's pins are dropped by clicking a map of the world, which is now built in; the Catalog's Audio page says its cards are instructions, not sounds. Fixed on the way: the Catalog's ＋ Add to a scene… never found a scene. Needs a restart (the server checks the look). The full tests wait for the next push.
 

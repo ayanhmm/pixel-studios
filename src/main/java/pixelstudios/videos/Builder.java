@@ -133,7 +133,7 @@ public final class Builder {
 
     /** What a build needs, copied under the lock. */
     record Plan(String rid, Path dir, String fmt, List<VideoBuild.Part> parts, Map<String, Object> sound, List<Map<String, Object>> versions,
-                List<Integer> stepOf, int finishStep, String signature, List<String> clips) {
+                List<Integer> stepOf, int finishStep, String signature, String music, List<String> clips) {
         /** Set to carry watermarks that can't be stamped on (no watermarks add-on). */
         boolean unmarked() { return AddOns.watermarks() == null && parts.stream().anyMatch(p -> !p.brand().isEmpty()); }
     }
@@ -204,6 +204,7 @@ public final class Builder {
                 reel.put(Keys.FINAL_DURATION, Probe.duration(fin));
                 reel.put(Keys.FINAL_BUILT, Util.stamp());
                 reel.put(Keys.FINAL_STALE, changed);   // edited while it built: this build is out of date
+                if (plan.music().isEmpty()) reel.remove(VideoKeys.FINAL_MUSIC); else reel.put(VideoKeys.FINAL_MUSIC, plan.music());   // (2026-12-28)
                 if (plan.unmarked()) reel.put(Keys.FINAL_UNMARKED, true); else reel.remove(Keys.FINAL_UNMARKED);
                 reel.put(Keys.FINAL_FORMAT, plan.fmt());
                 reel.put(VideoKeys.FINAL_VERSIONS, versions);

@@ -25,7 +25,7 @@ public final class TemplateSpec {
             String shown = v == null ? "" : String.valueOf(v);
             if (v instanceof Double d && d == Math.floor(d)) shown = String.valueOf(d.longValue());
             if (Util.str(s, Keys.TYPE).equals("image")) shown = shown.isEmpty() ? "(none: use the place)" : shown + " (" + Util.str(Store.IMAGES.getOrDefault(shown, Util.obj()), Keys.NAME) + ")";
-            if (Util.str(s, Keys.TYPE).equals("audio")) shown = shown.isEmpty() ? "(none: choose by mood)" : shown + " (" + Util.str(Store.AUDIO.getOrDefault(shown, Util.obj()), Keys.NAME) + ")";
+            if (Util.str(s, Keys.TYPE).equals("audio")) shown = shown.isEmpty() ? "(none: choose by mood)" : shown + " (" + Util.str(Store.AUDIO.getOrDefault(shown, Util.obj()), Keys.NAME) + "; the studio plays it at Compile, so the scene itself has no music)";
             if (Util.str(s, Keys.TYPE).equals("font")) for (String[] f : Fonts.ALL) if (f[0].equals(shown)) shown = f[1];
             text = text.replace("{" + k + "}", shown);
         }

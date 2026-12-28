@@ -7,6 +7,7 @@ import pixelstudios.store.Store;
 import pixelstudios.util.Keys;
 import pixelstudios.util.Util;
 import pixelstudios.videos.AudioMix;
+import pixelstudios.videos.SceneMusic;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -30,7 +31,7 @@ final class AutopilotSoundCheck {
         Map<String, Object> eff, bg;
         String musicName = "";
         int scenes = 0, voiced = 0, tracks;
-        boolean fromProject;
+        boolean fromProject, cards;
         List<Integer> noSfx = new ArrayList<>(), noVoice = new ArrayList<>();
         int sfxAll = 0;
         synchronized (Store.LOCK) {
@@ -42,6 +43,7 @@ final class AutopilotSoundCheck {
             if (audio != null) musicName = Util.str(audio, Keys.NAME);
             // The video's own sound tracks, or the music its project gives it in turn (AudioMix.audioFor).
             fromProject = false;
+            cards = !SceneMusic.said(reel).isEmpty();   // (2026-12-28) its scenes' Audio cards name tracks, and nothing else plays
             Map<String, Object> mix = AudioMix.audioFor(Records.project(reel), reel);
             tracks = mix == null ? 0 : Util.maps(mix.get(Keys.TRACKS)).size();
             if (mix != null && Util.truthy(mix, "from_project")) fromProject = true;
@@ -60,11 +62,12 @@ final class AutopilotSoundCheck {
         String eq = Util.str(eff, "equaliser"), duck = Util.str(eff, Keys.AUTO_DUCKING), loud = Util.str(eff, Keys.LOUDNESS);
         boolean bed = !Util.str(bg, Keys.ID).isBlank() && !musicName.isBlank();
         // Music from the project or already in the video's own sound tracks counts too, so no second bed goes under it.
-        boolean music = bed || tracks > 0;
+        boolean music = bed || tracks > 0 || cards;
         StringBuilder out = new StringBuilder("Sound of video ").append(id).append(":\n");
         out.append("- Background music: ").append(bed ? "\u201c" + musicName + "\u201d (" + Util.str(bg, Keys.ID) + ", volume " + (bg.get(Keys.VOLUME) == null ? "12" : Util.str(bg, Keys.VOLUME)) + ")"
                 : Util.str(bg, Keys.ID).isBlank() ? "none" : "its audio " + Util.str(bg, Keys.ID) + " is gone")
-                .append(tracks > 0 ? (fromProject ? "; the project gives it music (" + tracks + " track)" : "; " + tracks + " sound track(s) under the video") : "").append('\n');
+                .append(tracks > 0 ? (fromProject ? "; the project gives it music (" + tracks + " track)" : "; " + tracks + " sound track(s) under the video") : "")
+                .append(cards ? "; its scenes' Audio cards play their tracks (they lower the music under the voice themselves)" : "").append('\n');
         out.append("- Music mood: ").append(Util.str(eff, Keys.MUSIC_MOOD).isBlank() ? "none" : Util.str(eff, Keys.MUSIC_MOOD)).append('\n');
         out.append("- Voice volume: ").append(Util.str(eff, Keys.VOICE_VOLUME)).append("%; levelling (loudness): ").append(loud.isBlank() ? "off" : loud).append('\n');
         out.append("- Equaliser: ").append(eq.isBlank() || eq.equals("off") ? "off" : eq).append("; auto-ducking: ").append(duck.equals("on") ? "on" : "off")
@@ -73,7 +76,7 @@ final class AutopilotSoundCheck {
         List<String> todo = new ArrayList<>();
         if (!music) todo.add("No background music: pick_best_match {source: \"audio\", descriptions: [the mood, the kind of music, the tempo, what the story is about]}, listen to the best by its details, then set_video_settings {video_id, fields: {background_music: {id: the audio's id, volume: 8 to 15}}}; "
                 + "or make one with music_moods, then render_music_bed and save_music_bed (local, no cost).");
-        if (music && voiced > 0 && studio && !duck.equals("on")) todo.add("Music plays under a voice with auto-ducking off: set_video_settings {auto_ducking: \"on\"} so the music drops while someone speaks.");
+        if (music && !cards && voiced > 0 && studio && !duck.equals("on")) todo.add("Music plays under a voice with auto-ducking off: set_video_settings {auto_ducking: \"on\"} so the music drops while someone speaks.");
         if (voiced > 0 && studio && (eq.isBlank() || eq.equals("off"))) todo.add("No equaliser on a spoken video: suggest_equaliser {video} compares them on its own voices, "
                 + "then set_video_settings {equaliser: the one it suggests}; music alone under a voice can be saved through under_voice with equalise_audio.");
         if (voiced > 0 && !loud.equals("normal")) todo.add("Levelling is off: set_video_settings {loudness: \"normal\"} so the finished video is as loud as other videos.");

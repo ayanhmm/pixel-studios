@@ -304,11 +304,34 @@
         "Press the ? beside the page's name",
         "Press Go to the Audio library"
       ],
-      "expect": "The words begin by saying that these are instructions, not sounds. The link opens the Library's Audio page.",
+      "expect": "The words begin by saying that these are instructions, not sounds, and that a card plays only once it has a track. The link opens the Library's Audio page.",
       "clean_up": "Nothing to clean up.",
       "covers": [
         "Catalog",
         "Library"
+      ]
+    },
+    {
+      "id": "audio-card-track",
+      "name": "An Audio card with a track plays it",
+      "description": "The owner asked to make the Audio cards play: a chosen track was only a label.\n\nFrom history.md 2026-12-28.",
+      "folders": [
+        "Catalog and Library"
+      ],
+      "start": "Catalog, Audio",
+      "steps": [
+        "Open Calm's three dots and press Duplicate",
+        "Press ▶ beside a track under Fits this mood, then press Use",
+        "Press ▶ on the preview and move the Volume",
+        "Name the card TEST calm and press Make my block, then press the card",
+        "In a TEST video with no music of its own, open a scene's template, choose Audio, pick TEST calm, save, and compile the video",
+        "Add Background music to the video and open the scene's Audio settings again"
+      ],
+      "expect": "No track is chosen until Use is pressed. The preview and the play area play the track, and it gets louder with the Volume. The card shows the track's name; cards without one say no track. The compiled video has the music only under that scene, quieter while the voice speaks. With Background music the settings say Silent here and why.",
+      "clean_up": "Delete the TEST card and the TEST video.",
+      "covers": [
+        "Catalog",
+        "Compiling"
       ]
     }
   ]

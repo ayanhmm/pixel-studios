@@ -44,6 +44,7 @@ function partPanes(ed, k, open, needs) {
       </div>`)
     + pane("settings", `${note(`${esc(b0?.name || "")}: its settings for ${where} (the block itself stays as it is).`)}
       ${b0 ? blockSettingsFields(b0, st.settings[k] || {}, `data-ts-${k}`, ro, ed.ownPics ? ed.ownPics() : null) : ""}
+      ${k === "sound" ? trackHeard(ed, b0, st.settings[k] || {}) : ""}
       ${k === "camera" && CAM_WHEN.includes(b0?.motion) ? camWhenFields(ed, needs) : ""}
       ${own && !ro ? `<button type="button" class="ghost small tp-reset" data-slot="${k}" style="margin-top:8px">↺ ${scene ? "This part as the template" : "The block's own settings"}</button>` : ""}`)
     + pane("instr", `${note(`What a renderer (or an AI model) follows for this part, with ${where}'s values.`)}<pre class="tp-instr tpe-instr-part"></pre>`);

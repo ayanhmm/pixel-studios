@@ -64,7 +64,7 @@ public final class FinishedChecks {
         Map<String, Object> r = Util.truthy(reel, Keys.FINAL) ? StoreFiles.readJson(VideoDao.dir(reel).resolve(RESULT)) : null;
         if (r == null) return Util.obj(Keys.STATE, "none", Keys.BUILT, built, Keys.ON, on(reel));
         Map<String, Object> out = new LinkedHashMap<>(r);
-        out.put(Keys.STALE, !Util.str(r, Keys.BUILT).equals(built) || Util.truthy(reel, Keys.FINAL_STALE));
+        out.put(Keys.STALE, !Util.str(r, Keys.BUILT).equals(built) || SceneMusic.outOfDate(reel));
         out.put(Keys.ON, on(reel));
         Map<String, Object> plan = StoreFiles.readJson(VideoDao.dir(reel).resolve(PLAN));   // each scene's time, for pictures of it (Auto-pilot)
         if (plan != null && Util.str(plan, Keys.BUILT).equals(built)) out.put(Keys.SCENES, plan.get(Keys.SCENES));

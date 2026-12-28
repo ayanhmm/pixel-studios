@@ -16,6 +16,7 @@ public final class BuildsGroups {
         groups.put("overlaps_crop", OverlapsCropTests::overlapsCrop);
         groups.put("cancel_requeued_build", RequeuedBuildTests::cancelRequeuedBuild);
         groups.put("rotated_video_crop", RotatedVideoTests::rotatedVideoCrop);
+        groups.put("card_music", CardMusicTests::cardMusic);
         groups.put("finished_checks", FinishedChecksTests::finishedChecks);
     }
 }

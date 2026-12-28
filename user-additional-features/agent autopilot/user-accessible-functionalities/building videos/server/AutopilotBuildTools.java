@@ -9,6 +9,7 @@ import pixelstudios.util.Keys;
 import pixelstudios.http.Response;
 import pixelstudios.util.Util;
 import pixelstudios.videos.AudioMix;
+import pixelstudios.videos.SceneMusic;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -40,6 +41,7 @@ public final class AutopilotBuildTools extends AutopilotTools.RoutePart {
             Map<String, Object> reel = Store.REELS.get(rid);
             if (reel == null || Util.maps(reel.get(Keys.CLIPS)).stream().noneMatch(c -> !Util.str(c, Keys.NARRATION).isBlank() || !Util.list(c.get(Keys.LINES)).isEmpty())) return false;
             if (Store.AUDIO.containsKey(Util.str(Util.map(reel.get(Keys.BACKGROUND_MUSIC)), Keys.ID))) return false;
+            if (!SceneMusic.said(reel).isEmpty()) return false;   // (2026-12-28) its Audio cards play their tracks
             Map<String, Object> mix = AudioMix.audioFor(Records.project(reel), reel);
             return mix == null || Util.maps(mix.get(Keys.TRACKS)).isEmpty();
         }

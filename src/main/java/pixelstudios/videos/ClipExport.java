@@ -58,7 +58,7 @@ public final class ClipExport {
                 if (AddOns.watermarks() == null && !parts.get(0).brand().isEmpty()) warning = "This copy has no watermark: the clip is set to carry one. " + AddOns.NO_WATERMARKS;
             } else {
                 if (!Util.truthy(reel, Keys.FINAL)) return Response.err(400, "Build the video first.");
-                if (Util.truthy(reel, Keys.FINAL_STALE)) return Response.err(400, "The clips changed since the last build. Rebuild first, so the copy is current.");
+                if (SceneMusic.outOfDate(reel)) return Response.err(400, "The clips changed since the last build. Rebuild first, so the copy is current.");
                 if (Brand.stale(reel)) return Response.err(400, "The last build has no watermark. Rebuild first, so the copy has it.");
                 if (Brand.unmarked(reel)) warning = Brand.warning();
                 String name;

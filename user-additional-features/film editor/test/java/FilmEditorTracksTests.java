@@ -32,11 +32,27 @@ final class FilmEditorTracksTests {
         JsonValue r = Api.newReel(p.str("id"), "TEST fe tracks v", List.of("a"));
         String rid = r.str("id");
         try {
+            cardMusic(ctx, r);
             tracks(ctx, r);
         } finally {
             Http.call("DELETE", "/api/reels/" + rid);
             Http.call("DELETE", "/api/projects/" + p.str("id"));
         }
+    }
+
+    /** (2026-12-28) an Audio card's track comes in on the Music track, at its volume, lowered under the voice. */
+    private static void cardMusic(TestContext ctx, JsonValue r) {
+        String editor = "/api/film-editor/reel/" + r.str("id"), clip = "/api/reels/" + r.str("id") + "/clips/" + r.get("clips").get(0).str("id");
+        Api.importAndWait(r, 0, ctx.tall);
+        JsonValue a = Support.raw("/api/audio/upload?kind=music&name=FE%20card", Text.bytes(AudioChecks.tone(ctx.tmp().resolve("fe-card.wav"), "sine=f=500:duration=1")), "fe-card.wav").json();
+        String id = (a.truthy("audio") ? a.get("audio") : a).str("id");
+        ok(clip, JsonValue.obj("template", "story-card", "template_settings", JsonValue.obj("sound", JsonValue.obj("track", id, "volume", 25))));
+        JsonValue doc = Api.get(editor).get("doc");
+        List<JsonValue> music = doc.get("items").filter(x -> x.str("track").equals("a3"));
+        check(music.size() == 1 && music.get(0).get("src").str("audio").equals(id) && music.get(0).dbl("volume") == 25 && music.get(0).truthy("loop"), music);
+        check(Support.by(doc.get("tracks"), "id").get("a3").truthy("duck"), doc.get("tracks"));
+        ok(clip, JsonValue.obj("template_settings", JsonValue.obj()));
+        Http.call("DELETE", "/api/audio/" + id);
     }
 
     private static void tracks(TestContext ctx, JsonValue r) {

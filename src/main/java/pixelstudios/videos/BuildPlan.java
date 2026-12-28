@@ -39,7 +39,8 @@ final class BuildPlan {
                     Util.map(c.get(Keys.EDIT))));
         Map<String, Object> eff = Records.effective(project, reel);
         double voiceVol = eff.get(Keys.VOICE_VOLUME) instanceof Number n ? n.doubleValue() : 100;   // (2026-12-02) the video's voice volume
-        Map<String, Object> sound = AudioMix.withBackground(AudioMix.withSfx(AudioMix.withVoices(AudioMix.audioFor(project, reel), ready, parts, voiceVol), ready, parts), reel);
+        Map<String, Object> sound = AudioMix.withSfx(AudioMix.withVoices(AudioMix.audioFor(project, reel), ready, parts, voiceVol), ready, parts);
+        sound = AudioMix.withBackground(SceneMusic.withCards(sound, reel, ready, parts, true), reel);   // (2026-12-28) the Audio cards' tracks, unless it has music of its own
         if ("normal".equals(Util.str(eff, Keys.LOUDNESS))) { sound = new LinkedHashMap<>(sound == null ? Util.obj(Keys.CLIP_VOLUME, 100.0) : sound); sound.put(Keys.LOUDNESS, "normal"); }   // music etc., each scene's voice and sound effects at its scene, and the background music
         String eq = equaliser(eff);   // (2026-12-18) the video's equaliser, on the whole mix (the voice studio add-on's)
         if (eq != null) { sound = new LinkedHashMap<>(sound == null ? Util.obj(Keys.CLIP_VOLUME, 100.0) : sound); sound.put(Keys.EQUALISER_FILTERS, eq); }
@@ -48,7 +49,7 @@ final class BuildPlan {
         List<Map<String, Object>> versions = new ArrayList<>(Model.versions(project));
         int finishStep = steps.size() - 1 - versions.size();
         Progress.start(rid, steps);
-        return new Builder.Plan(rid, VideoDao.dir(reel), fmt, parts, Json.copy(sound), versions, stepOf, finishStep, signature(reel),
+        return new Builder.Plan(rid, VideoDao.dir(reel), fmt, parts, Json.copy(sound), versions, stepOf, finishStep, signature(reel), SceneMusic.said(reel),
                 ready.stream().map(c -> Util.str(c, Keys.ID)).toList());
     }
 
@@ -79,7 +80,7 @@ final class BuildPlan {
         String eqId = Util.str(Records.effective(project, reel), Keys.EQUALISER);
         String eqText = eqId.isEmpty() || "off".equals(eqId) ? "" : AddOns.as("voice-studio", AddOns.Equaliser.class) != null ? "; its equaliser" : "; without its equaliser (the voice studio add-on isn't installed)";
         String duckText = !"on".equals(Util.str(Records.effective(project, reel), Keys.AUTO_DUCKING)) ? "" : AddOns.as("voice-studio", AddOns.Equaliser.class) != null ? "; the music lowered under the voice" : "; without auto-ducking (the voice studio add-on isn't installed)";
-        steps.add(Progress.step("Sound and finishing", "waiting", "the clips' sound, the voices, music and background music mixed in" + eqText + duckText + "; the file made ready to post"));
+        steps.add(Progress.step("Sound and finishing", "waiting", "the clips' sound, the voices, music and background music mixed in" + (SceneMusic.said(reel).isEmpty() ? "" : "; its scenes' Audio cards play their tracks") + eqText + duckText + "; the file made ready to post"));
         for (Map<String, Object> v : Model.versions(project)) steps.add(Progress.step(Util.str(v, Keys.NAME) + " version", "waiting", "the same video in that shape, from the originals"));
         return steps;
     }
@@ -95,7 +96,8 @@ final class BuildPlan {
                 VideoKeys.P_CROP, project.get(Keys.CROP), VideoKeys.P_CROPS, project.get(Keys.CROPS), VideoKeys.P_BRAND, project.get(Keys.BRAND), VideoKeys.P_FORMAT, project.get(Keys.FORMAT), VideoKeys.P_AUDIO, project.get(Keys.AUDIO),
                 Keys.VOICE_VOLUME, Records.effective(project, reel).get(Keys.VOICE_VOLUME), Keys.LOUDNESS, Records.effective(project, reel).get(Keys.LOUDNESS),   // (2026-12-02)
                 Keys.EQUALISER, equaliser(Records.effective(project, reel)),   // (2026-12-18) its filters, so an edited equaliser builds again
-                Keys.AUTO_DUCKING, ducking(Records.effective(project, reel)));   // (2026-12-18) and auto-ducking
+                Keys.AUTO_DUCKING, ducking(Records.effective(project, reel)),   // (2026-12-18) and auto-ducking
+                VideoKeys.FINAL_MUSIC, SceneMusic.said(reel));   // (2026-12-28) and its Audio cards' music
         return Json.write(s);
     }
 

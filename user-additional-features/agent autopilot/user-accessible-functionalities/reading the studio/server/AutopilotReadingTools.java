@@ -1,5 +1,6 @@
 package pixelstudios.addons.autopilot.reading;
 
+import pixelstudios.videos.SceneMusic;
 import pixelstudios.addons.autopilot.api.AutopilotKeys;
 import pixelstudios.addons.autopilot.chat.AutopilotSpending;
 import pixelstudios.addons.autopilot.dao.AutopilotData;
@@ -116,7 +117,7 @@ public final class AutopilotReadingTools implements AddOns.Server, AutopilotTool
             if (waiting) hint = "Its build is asked for and waits for an Auto-pilot page to start it: wait_for_page_jobs waits for that.";
             else if (Util.truthy(reel, Keys.FINAL))
                 hint = "No build is running. It is compiled" + (Util.str(reel, Keys.FINAL_BUILT).isBlank() ? "" : " (" + Util.str(reel, Keys.FINAL_BUILT) + ")")
-                        + (Util.truthy(reel, Keys.FINAL_STALE) ? ", but it changed since then: build_video builds it again." : ": check_built_video measures it.");
+                        + (SceneMusic.outOfDate(reel) ? ", but it changed since then: build_video builds it again." : ": check_built_video measures it.");
             else hint = "No build is running and this video was never compiled: ask to build it with build_video.";
         }
         if (ctx != null) {

@@ -89,7 +89,7 @@
         },
         "sound": {
           "type": "string",
-          "description": "Setup \u2192 Visuals \u2192 Music (sound): a Sound block's name or id; empty = the template's."
+          "description": "Setup \u2192 Visuals \u2192 Music (sound): an Audio card's (Sound block's) name or id; empty = the template's. A card with a track (its own, or a scene's template_settings.sound.track: an audio's id) plays it under its scenes at Compile, unless the video has music of its own (background_music, a music track in audio, or its project's)."
         }
       },
       "additionalProperties": false

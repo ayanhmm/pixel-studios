@@ -12,6 +12,8 @@ import pixelstudios.videos.Media;
 import pixelstudios.videos.Model;
 import pixelstudios.videos.VideoBuild;
 import pixelstudios.videos.AudioMix;
+import pixelstudios.videos.SceneMusic;
+import pixelstudios.videos.api.VideoKeys;
 import pixelstudios.config.Config;
 import pixelstudios.addons.filmeditor.api.FilmEditorKeys;
 import pixelstudios.addons.filmeditor.api.FilmProgress;
@@ -112,12 +114,13 @@ public final class FilmReelDocument {
         double voiceVol = eff.get(Keys.VOICE_VOLUME) instanceof Number n ? n.doubleValue() : 100;
         // (2026-12-08, owner: "film editor should show all the voices") the voices are put in here, every one (a voice
         // used twice is shown twice), with the pieces after a scene's own voice; the sound effects and music as Compile mixes them
-        Map<String, Object> sound = AudioMix.withBackground(AudioMix.withSfx(AudioMix.audioFor(project, reel), ready, parts), reel);
+        Map<String, Object> sound = AudioMix.withBackground(SceneMusic.withCards(AudioMix.withSfx(AudioMix.audioFor(project, reel), ready, parts), reel, ready, parts, false), reel);
+        boolean cardDucks = Util.maps(sound == null ? null : sound.get(Keys.TRACKS)).stream().anyMatch(t -> Util.truthy(t, VideoKeys.CARD_DUCK));   // (2026-12-28) an Audio card's music, quieter under the voice
         double clipVol = sound == null || sound.get(Keys.CLIP_VOLUME) == null ? 100 : Util.num(sound, Keys.CLIP_VOLUME);
         Map<String, Object> music = FilmTracks.track("a3", "audio", "Music");
         // (2026-12-18) the video's auto-ducking: the Music track gets the film editor's own ducking (under the other sound), only
         // while the voice studio add-on applies it (core's hook gives its filter), so with the add-on absent the setting is kept, not applied
-        if (AudioMix.duckingFilter(eff) != null) music.put(FilmEditorKeys.DUCK, true);
+        if (cardDucks || AudioMix.duckingFilter(eff) != null) music.put(FilmEditorKeys.DUCK, true);
         List<Object> tracks = new ArrayList<>(List.of(FilmTracks.track("v2", "video", "Overlay"), FilmTracks.track("v1", "video", "Video"),
                 FilmTracks.track("a1", "audio", "Voices"), FilmTracks.track("a2", "audio", "Sound effects"), music));
         List<Object> items = new ArrayList<>();

@@ -33,3 +33,9 @@
 .atm-row b { flex: 1; min-width: 0; font-weight: 600; }
 .atm-row .set-pic { color: var(--accent); }
 .atm-none { margin-top: 10px; padding: 18px 12px; border: 1px dashed var(--line); border-radius: var(--round-box); text-align: center; font-size: var(--size-note); }
+/* an Audio card's track (2026-12-28): the list with its ▶, and the tracks that fit its mood */
+.trk-row { display: flex; gap: 6px; align-items: center; min-width: 0; }
+.trk-row select { flex: 1; min-width: 0; }
+.trk-row .trk-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.trk-fit { display: grid; gap: 4px; margin-top: 6px; font-size: var(--size-small); }
+.trk-heard { font-size: var(--size-small); margin-top: 10px; }

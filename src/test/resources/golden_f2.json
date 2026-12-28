@@ -1208,6 +1208,7 @@
 }
 ],
 "final_file": "",
+"music_from": "project",
 "audio_effective": {
 "clip_volume": 100.0,
 "tracks": [
@@ -4404,6 +4405,7 @@
 }
 ],
 "final_file": "",
+"music_from": "background",
 "audio_effective": {
 "clip_volume": 50,
 "tracks": [
@@ -4927,6 +4929,7 @@
 }
 ],
 "final_file": "",
+"music_from": "background",
 "audio_effective": {
 "clip_volume": 50,
 "tracks": [
@@ -5621,6 +5624,7 @@
 }
 ],
 "final_file": "",
+"music_from": "background",
 "audio_effective": {
 "clip_volume": 50,
 "tracks": [
@@ -6044,6 +6048,7 @@
 }
 ],
 "final_file": "",
+"music_from": "background",
 "audio_effective": {
 "clip_volume": 50,
 "tracks": [
@@ -7010,6 +7015,7 @@
 }
 ],
 "final_file": "",
+"music_from": "background",
 "audio_effective": {
 "clip_volume": 50,
 "tracks": [
@@ -8855,6 +8861,7 @@
 }
 ],
 "final_file": "",
+"music_from": "",
 "audio_effective": null,
 "captions_off": false,
 "setup": {
@@ -8932,6 +8939,7 @@
 }
 ],
 "final_file": "",
+"music_from": "",
 "audio_effective": null,
 "captions_off": false,
 "setup": {
@@ -8977,6 +8985,7 @@
 "format": "vertical",
 "clips": [],
 "final_file": "",
+"music_from": "",
 "audio_effective": null,
 "captions_off": false,
 "setup": {

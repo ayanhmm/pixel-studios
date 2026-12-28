@@ -1,5 +1,6 @@
 package pixelstudios.addons.autopilot.building;
 
+import pixelstudios.videos.SceneMusic;
 import pixelstudios.addons.autopilot.api.AutopilotKeys;
 import pixelstudios.addons.autopilot.llm.AutopilotLlm;
 import pixelstudios.addons.autopilot.tools.AutopilotContext;
@@ -76,7 +77,7 @@ final class AutopilotBuiltVideoCheck {
         }
 
         StringBuilder out = new StringBuilder("Facts about the compiled video “" + Util.str(reel, Keys.TITLE) + "” (" + rid + "), measured, no model:\n");
-        if (Util.truthy(reel, Keys.FINAL_STALE)) out.append("- Note: it changed after it was compiled; these facts are about the compiled file, which is out of date.\n");
+        if (SceneMusic.outOfDate(reel)) out.append("- Note: it changed after it was compiled; these facts are about the compiled file, which is out of date.\n");
         double dur = Util.num(measured, Keys.DURATION);
         out.append("- Length: ").append(one(dur)).append(" s");
         if (target > 0) {

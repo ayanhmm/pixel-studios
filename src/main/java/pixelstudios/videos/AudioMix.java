@@ -234,12 +234,12 @@ public final class AudioMix {
             double fi = Math.min(Util.num(t, Keys.FADE_IN), len / 2), fo = Math.min(Util.num(t, Keys.FADE_OUT), len / 2);
             String fades = (fi > 0 ? String.format(Locale.ROOT, ",afade=t=in:st=0:d=%.2f", fi) : "")
                     + (fo > 0 ? String.format(Locale.ROOT, ",afade=t=out:st=%.3f:d=%.2f", len - fo, fo) : "");
-            f.append(String.format(Locale.ROOT, "[%d:a:0]atrim=start=%.3f,asetpts=PTS-STARTPTS,atrim=duration=%.3f,aresample=44100,aformat=sample_fmts=fltp:channel_layouts=stereo,volume=%.2f%s,adelay=%d|%d%s[t%d];",
-                    next + k, Util.num(t, Keys.OFFSET), len, vol / 100, fades, delay, delay, duck.isEmpty() ? "" : pad, k));
+            f.append(String.format(Locale.ROOT, "[%d:a:0]atrim=start=%.3f,asetpts=PTS-STARTPTS,atrim=duration=%.3f,aresample=44100,aformat=sample_fmts=fltp:channel_layouts=stereo,volume=%.2f%s%s,adelay=%d|%d%s[t%d];",
+                    next + k, Util.num(t, Keys.OFFSET), len, vol / 100, duck.isEmpty() ? SceneMusic.quieter(t) : "", fades, delay, delay, duck.isEmpty() ? "" : pad, k));
             String label = "[t" + k + "]";
             if (keyOnly && duck.isEmpty() && Util.truthy(t, Keys.VOICE)) f.append(label).append("anullsink;");
             else if (!duck.isEmpty() && Util.truthy(t, Keys.VOICE)) voices.add(label);
-            else if (!duck.isEmpty() && !Util.truthy(t, Keys.SFX)) music.add(label);
+            else if (!duck.isEmpty() && !Util.truthy(t, Keys.SFX) && !(Util.truthy(t, VideoKeys.CARD) && !Util.truthy(t, VideoKeys.CARD_DUCK))) music.add(label);   // (a card may say its music stays as loud)
             else mixIn.append(label);
             k++;
         }

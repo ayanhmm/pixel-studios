@@ -224,7 +224,8 @@ public final class Model {
         for (Map<String, Object> c : Util.maps(reel.get(Keys.CLIPS))) clips.add(clipOut(reel, c));
         out.put(Keys.CLIPS, clips);
         out.put(VideoKeys.FINAL_FILE, Util.truthy(reel, Keys.FINAL) ? "user-data/" + Util.str(reel, Keys.FINAL) : "");
-        if (Brand.stale(reel)) out.put(Keys.FINAL_STALE, true);
+        if (Brand.stale(reel) || SceneMusic.outOfDate(reel)) out.put(Keys.FINAL_STALE, true);
+        out.put(VideoKeys.MUSIC_FROM, SceneMusic.other(reel));   // (2026-12-28) music of its own keeps its scenes' Audio cards silent
         if (Brand.unmarked(reel)) out.put(VideoKeys.NO_WATERMARK, Brand.warning());   // built without the watermarks it's set to carry
         out.put(VideoKeys.AUDIO_EFFECTIVE, AudioMix.audioFor(Records.project(reel), reel));
         out.put(VideoKeys.CAPTIONS_OFF, Captions.captionsOff(reel));

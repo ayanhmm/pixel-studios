@@ -1,6 +1,7 @@
 # js/templates-ui
 
 - `preview.js`: previews
+- `sound-track.js`: an Audio card's track: its setting with suggestions, whether it will be heard, its music in previews (2026-12-28)
 - `play-area.js`: the play area beside a list of cards (Templates, Template blocks, Motion effects, Smart overlays)
 - `movement-pages.js`: aspects, movements, poses pages
 - `block-settings.js`: a block's settings as fields, and the line that folds (`setSection`)

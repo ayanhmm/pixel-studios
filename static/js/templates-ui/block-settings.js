@@ -18,7 +18,7 @@ function blockSettingsFields(b, values = {}, attr = "data-bs", disabled = false,
       : s.type === "colour" ? `<input type="color" ${a} value="${esc(v)}">`
       : s.type === "select" ? `<select ${a}>${s.options.map((o) => `<option ${o === v ? "selected" : ""}>${esc(o)}</option>`).join("")}</select>`
       : s.type === "image" ? `<select ${a}><option value="">The scene's place</option>${optionList((pics || S.images || []), v)}${v && pics && !pics.some((x) => x.id === v) ? `<option value="${esc(v)}" selected>${esc(imageOf(v)?.name || v)} (not this video's: pick another)</option>` : ""}</select>`
-      : s.type === "audio" ? `<select ${a}><option value="">Picked by the mood</option>${(S.audio || []).filter((x) => x.kind !== "voice").map((x) => `<option value="${esc(x.id)}" ${x.id === v ? "selected" : ""}>${x.kind === "effect" ? "🔊" : "🎵"} ${esc(x.name)}${x.license ? ` (${esc(licenceCode(x))})` : ""}</option>`).join("")}</select>`
+      : s.type === "audio" ? trackField(b, v, a, disabled)
       : s.type === "font" ? `<select ${a}>${(S.watermark_fonts || []).map((f) => `<option value="${esc(f.id)}" ${f.id === v ? "selected" : ""} style="font-family:'${esc(f.css)}';font-weight:${f.weight}">${esc(f.name)}</option>`).join("")}</select>` : "";
     const cards = s.type === "select" ? settingFromCatalog(s) : "";   // (ui/catalog-button.js)
     return `<div class="bs-f ${s.type === "colour" ? "bs-colour" : ""}"><label>${esc(s.label)}${cards ? " " + cards : ""}</label>${input}</div>`;

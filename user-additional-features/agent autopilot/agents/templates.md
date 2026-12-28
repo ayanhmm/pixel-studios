@@ -18,7 +18,7 @@ A scene made by the studio (`maker: render`) is drawn from a **template**: a rec
 | `captions` | `word-highlight`, `karaoke-bar`, `two-line`, `no-captions` | `font`, `colour`, `highlight`, `fill`, `size`, `position` |
 | `camera` | `camera-still`, `push-in`, `pull-out`, `camera-pan`, `zoom-on-face`, `shake` | `amount`, `duration`, `direction`, `distance`, `strength`, `delay`; the moving ones also `when` (a moment, like a sound's) and `offset` (s) |
 | `transition` | `cut`, `crossfade`, `dip-to-black`, `flash`, `whip` | `duration`, `direction`, `colour` |
-| `sound` | `no-music`, `calm`, `upbeat`, `tense`, `epic`, `soft-devotional` (+ the owner's) | `track`, `volume`, `duck`, `fade` |
+| `sound` | `no-music`, `calm`, `upbeat`, `tense`, `epic`, `soft-devotional` (+ the owner's) | `track` (an audio's id; empty = the card plays nothing), `volume` (0-100), `duck` (yes / no), `fade` (0-5 s). With a track it is heard under its scenes at Compile (2026-12-28), unless the video has music of its own (`music_from` below). Never pick one for the owner unasked: suggest it |
 
 The owner can also have **blocks of their own** (`POST /templates/blocks {from, name, values}`), some with their own keyframes (`custom`). Read each block's `instruction` before using it: the name alone doesn't say everything it does.
 

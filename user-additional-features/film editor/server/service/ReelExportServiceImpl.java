@@ -14,6 +14,8 @@ import pixelstudios.store.dao.UserData;
 import pixelstudios.videos.Model;
 import pixelstudios.videos.Captions;
 import pixelstudios.videos.AudioMix;
+import pixelstudios.videos.SceneMusic;
+import pixelstudios.videos.api.VideoKeys;
 import pixelstudios.config.Config;
 import pixelstudios.addons.filmeditor.api.FilmProgress;
 import pixelstudios.addons.filmeditor.api.FilmScene;
@@ -153,12 +155,13 @@ public final class ReelExportServiceImpl implements ReelExportService {
     private static void useEdited(Map<String, Object> reel) {
         Map<String, Object> post = Util.map(reel.get(Keys.POST));
         if (!Util.str(reel, Keys.FINAL).equals(Util.str(post, Keys.FILE))) {
-            if (Util.truthy(reel, Keys.FINAL)) reel.put(Keys.FINAL_COMPILED, Util.obj(Keys.FILE, reel.get(Keys.FINAL), Keys.DURATION, reel.get(Keys.FINAL_DURATION), Keys.BUILT, reel.get(Keys.FINAL_BUILT), Keys.STALE, Util.truthy(reel, Keys.FINAL_STALE)));
+            if (Util.truthy(reel, Keys.FINAL)) reel.put(Keys.FINAL_COMPILED, Util.obj(Keys.FILE, reel.get(Keys.FINAL), Keys.DURATION, reel.get(Keys.FINAL_DURATION), Keys.BUILT, reel.get(Keys.FINAL_BUILT), Keys.STALE, Util.truthy(reel, Keys.FINAL_STALE), VideoKeys.FINAL_MUSIC, Util.str(reel, VideoKeys.FINAL_MUSIC)));
             reel.put(Keys.FINAL, Util.str(post, Keys.FILE));
         }
         reel.put(Keys.FINAL_DURATION, Util.num(post, Keys.DURATION));
         reel.put(Keys.FINAL_BUILT, Util.str(post, Keys.BUILT));
         reel.put(Keys.FINAL_STALE, false);
+        reel.put(VideoKeys.FINAL_MUSIC, SceneMusic.said(reel));   // (2026-12-28) current with its Audio cards as they are
         if (!Util.truthy(reel, Keys.FINAL_FORMAT)) reel.put(Keys.FINAL_FORMAT, Records.projectFormat(Records.project(reel)));
         post.put(Keys.USE, true);
         post.remove(Keys.STALE);
@@ -188,6 +191,7 @@ public final class ReelExportServiceImpl implements ReelExportService {
                 reel.put(Keys.FINAL_DURATION, c.get(Keys.DURATION));
                 reel.put(Keys.FINAL_BUILT, c.get(Keys.BUILT));
                 reel.put(Keys.FINAL_STALE, Util.truthy(c, Keys.STALE));
+                reel.put(VideoKeys.FINAL_MUSIC, Util.str(c, VideoKeys.FINAL_MUSIC));
                 reel.remove(Keys.FINAL_COMPILED);
                 post.put(Keys.USE, false);
                 captionsFollow(reel);

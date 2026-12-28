@@ -10,6 +10,7 @@ const tplSampleSecs = (t) => { const s = imageOf(t.preview?.place)?.scene3d?.sec
 // play = false draws it still (as it looks a moment before it ends). Calling it again on the same stage replaces it.
 // (code review 2026-12-02 #35) it always plays; play stays a parameter so the callers' places don't move
 function tplPreview(stage, slots, settings = {}, play = true, content = null, duration = PREVIEW_SECS, sfx = []) {
+  const music = stage._music; stage._music = null;   // (2026-12-28) the Audio card's track goes on when only the settings changed
   stage._stop?.();
   const sounds = [];   // its SFX, played at their moments each time it plays (a preview only)
   const hush = () => { sounds.splice(0).forEach((x) => { clearTimeout(x.t); x.a?.pause(); }); };
@@ -24,11 +25,12 @@ function tplPreview(stage, slots, settings = {}, play = true, content = null, du
     playLotties(stage, true).then((stop) => { stage._lt = stop; });
   };
   draw();
+  stage._music = previewMusic(stage, slots, settings, music);
   const loading = [...Object.values(SVG_TEXT).filter((v) => v instanceof Promise),   // an SVG character still loading, or a thing being measured: draw again once it's here
     ...(content || { things: SAMPLE.things }).things?.map((u) => FIT[fitKey(u)]).filter((v) => v instanceof Promise) || []];
   if (loading.length) Promise.all(loading).then(() => { if (stage.isConnected && stage._stop) draw(); });
   const timer = setInterval(draw, duration * 1000 + 350);
-  stage._stop = () => { clearInterval(timer); hush(); stage._lt?.(); stage._lt = null; stage._stop = null; };
+  stage._stop = () => { clearInterval(timer); hush(); stage._music?.audio.pause(); stage._music = null; stage._lt?.(); stage._lt = null; stage._stop = null; };
 }
 // A preview spot: empty until ▶ is pressed (nothing is built or animated before that), ⏹ stops it and empties it
 // again. get() gives [slots, settings] at the moment it plays, so changed settings show on the next ▶ (or refresh()).
@@ -52,7 +54,7 @@ function fillInstr(b, values = {}) {
   for (const s of b?.settings || []) {
     let v = values[s.key] ?? s.default;
     if (s.type === "image") v = v ? `${v} (${imageOf(v)?.name || "?"})` : "(none: use the place)";
-    if (s.type === "audio") v = v ? `${v} (${audioOf(v)?.name || "?"})` : "(none: choose by mood)";
+    if (s.type === "audio") v = v ? `${v} (${audioOf(v)?.name || "?"}; the studio plays it at Compile, so the scene itself has no music)` : "(none: choose by mood)";
     if (s.type === "font") v = fontOf(v).name;
     t = t.replaceAll(`{${s.key}}`, String(v));
   }

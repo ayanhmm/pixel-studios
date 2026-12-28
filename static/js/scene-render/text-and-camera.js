@@ -262,5 +262,5 @@ function sceneTransition(ctx) {
 // the sound's label (previews only)
 function sceneSound(ctx) {
   const { opts, snd, val } = ctx;
-  return !opts.preview ? "" : snd.motion === "music" ? `<div class="snd">♪ ${esc(audioOf(val("sound", "track"))?.name || snd.name)} · ${val("sound", "volume")}%</div>` : snd.id ? `<div class="snd">♪ ${esc(snd.name)}</div>` : "";
+  return !opts.preview ? "" : snd.motion === "music" ? `<div class="snd">♪ ${ctx.settings.music_off ? `${esc(snd.name)}: silent, the video has its own music` : audioOf(val("sound", "track")) ? `${esc(audioOf(val("sound", "track")).name)} · ${val("sound", "volume")}%` : `${esc(snd.name)}: no track, silent`}</div>` : snd.id ? `<div class="snd">♪ ${esc(snd.name)}</div>` : "";
 }

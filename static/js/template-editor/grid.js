@@ -109,7 +109,7 @@ function wireTplEditor(root, ed) {
   const { st, ro, ui } = ed, scene = ed.mode === "scene", t = ed.base, needs = tplNeeds(st), lyOn = ui.stab === "layers";
   // (2026-12-20, owner: play broke "especially after adding smart overlays") a scene's preview carries what add-ons draw in it
   // (its smart overlays), and waits for what they read first (a map's outlines), as the scene's own video does
-  const settingsNow = () => ({ ...st.settings, ...(st.cast ? { cast: st.cast } : {}), ...((st.elements || []).length ? { elements: st.elements } : {}), bg_motion: st.bg_motion || [], ...(scene && ed.addOns ? ed.addOns() : {}), ...tpeStyleSettings(ed) });
+  const settingsNow = () => ({ ...st.settings, ...(st.cast ? { cast: st.cast } : {}), ...((st.elements || []).length ? { elements: st.elements } : {}), bg_motion: st.bg_motion || [], ...(scene && ed.addOns ? ed.addOns() : {}), ...(scene && ed.scene?.()[0]?.music_from ? { music_off: true } : {}), ...tpeStyleSettings(ed) });
   const pv = lyOn ? { refresh() {}, stop() {} } : wirePreviewBox($(".tp-big", root), () => {
     const c0 = ed.content(), dur = ed.duration?.() || PREVIEW_SECS;
     const only = soloPart(ui);
@@ -122,6 +122,7 @@ function wireTplEditor(root, ed) {
   const instructions = () => $$(".tpe-instr-part", root).forEach((x) => { x.textContent = partInstruction(ed, x.dataset.partOf || forPart(x), needs); });   // (instructions.js)
   const play = () => {
     instructions();
+    const heard = $(".trk-heard", root); if (heard) heard.outerHTML = trackHeard(ed, blockOf(st.slots.sound), st.settings.sound || {});   // (2026-12-28) will its track be heard
     pv.refresh();
   };
   // (2026-12-02 #27) kept at once; the preview drawn again 200 ms after the last change (a dragged slider rebuilt the scene each step)

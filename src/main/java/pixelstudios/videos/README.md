@@ -12,11 +12,12 @@ Everything about a video: its clips, thumbnail and captions, and joining the cli
 - `SceneRenderer`: makes a scene on this Mac.
 - Building: `Builds` (the queue), `Builder` (works through it in the background), `BuildPlan`, `Progress` (the progress bar).
 - `FinishedChecks`, `FinishedMeasure`: checks of the compiled video that need no model (loudness, voice over music, dead air, black or still picture), kept beside it; pictures of it at given moments (2026-12-14).
+- `SceneMusic`: the music of its scenes' Audio cards, mixed in where the video has no music of its own (2026-12-28).
 - `Media`, `VideoBuild`, `AudioMix`, `Captions`: the `ffmpeg` work (taking in clips, joining them, mixing sound, adding captions).
 
 ## Depends on
 
-`addons`, `ai`, `catalog`, `catalog.api`, `config`, `connections`, `http`, `lipsync`, `scenes`, `store`, `store.dao`, `util`, `videos.api`, `voices`, `voices.api`.
+`addons`, `ai`, `catalog`, `catalog.api`, `config`, `connections`, `http`, `lipsync`, `scenes`, `store`, `store.dao`, `templates`, `util`, `videos.api`, `voices`, `voices.api`.
 
 ## Used by
 

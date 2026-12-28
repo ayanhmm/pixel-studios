@@ -1,5 +1,6 @@
 package pixelstudios.addons.autopilot.watching;
 
+import pixelstudios.videos.SceneMusic;
 import pixelstudios.addons.AddOns;
 import pixelstudios.addons.autopilot.api.AutopilotKeys;
 import pixelstudios.addons.autopilot.dao.AutopilotChoices;
@@ -50,7 +51,7 @@ public final class AutopilotVideoReview implements AddOns.Server, AutopilotTools
         if (g.status() != 200) return AutopilotTools.Out.err(AutopilotTools.bad(g));
         Map<String, Object> reel = Util.map(g.body());
         if (!Util.truthy(reel, Keys.FINAL)) return AutopilotTools.Out.err("It isn't compiled yet: build_video first, then review it when build_status says compiled.");
-        if (Util.truthy(reel, Keys.FINAL_STALE)) return AutopilotTools.Out.err("It changed since it was compiled, so the compiled video is out of date: build_video, then review it when build_status says compiled.");
+        if (SceneMusic.outOfDate(reel)) return AutopilotTools.Out.err("It changed since it was compiled, so the compiled video is out of date: build_video, then review it when build_status says compiled.");
         int max = Math.max(1, AutopilotChoices.load().reviewRounds()), round = peekRound(ctx.c);
         if (round > max) return AutopilotTools.Out.err("You've already reviewed it " + max + " time(s) for this message, the most allowed. Stop fixing and tell the owner what is still wrong, so they can decide.");
 

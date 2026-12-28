@@ -28,7 +28,7 @@ function bgmSection(r) {
   const b = r.background_music || {}, music = (S.audio || []).filter((a) => (a.kind || "music") === "music");
   return `<details class="pd-sec" id="cmp-bgm"><summary>Background music</summary>
     <div class="bgm" data-nodirty>
-      <div class="muted" style="font-size:var(--size-small);margin-top:8px">One track that plays through the whole video, quietly in the background (looped if it's shorter), mixed in when you compile the video.</div>
+      <div class="muted" style="font-size:var(--size-small);margin-top:8px">One track that plays through the whole video, quietly in the background (looped if it's shorter), mixed in when you compile the video. While it's here, the scenes' Audio cards stay silent: only one music plays.</div>
       <div class="ss-grid" style="margin-top:8px">
         <label>Track</label><span class="row" style="gap:6px"><select class="bgm-id" style="flex:1"><option value="">None</option>${music.map((a) => `<option value="${esc(a.id)}" ${a.id === b.id ? "selected" : ""}>${esc(a.name)} · ${secs(a.duration)} s</option>`).join("")}</select>
           <button type="button" class="ghost small icon-only bgm-play" data-tip="Listen" aria-label="Listen">▶</button></span>

@@ -240,6 +240,8 @@ curl -s -X POST $B/reels/<rid>/publish/instagram/<ig-account-id>/upload
 
 **2026-12-01 (export speed):** `POST /api/reels/<id>/export {what, speed}`: speed is any number 0.25–3 (was 1, 1.25 … 3); slower than 0.5 the sound is slowed in steps.
 
+**2026-12-28 (Audio cards play):** a scene's Audio card (`sound_effective`: the scene's own, else the video's `sound`, else the template's) with a `track` is mixed in at Compile under its scenes. A video also carries `music_from`: `background`, `tracks` or `project` (it has music of its own, so its cards are silent) or `""` (its cards are heard). Changing what the cards play makes a built video `final_stale`. For music under a whole video, use `background_music`; use cards for different music in different scenes.
+
 **2026-12-02 (voice and the built video):** making a scene's voice (`POST /api/reels/<id>/clips/<cid>/voice`) marks a built video `final_stale` (voices are mixed in at Build): Compile again to hear the new voice in the finished video.
 
 **2026-12-02 (requests):** a request body must be sent with `Content-Type: application/json` (else 415; uploads keep their own type). Project and site ids are letters, digits, - and _ only.
