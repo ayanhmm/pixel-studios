@@ -15,15 +15,18 @@ import java.util.Map;
  * by a word, which must not; and {@code -word} or {@code !word}, the same. A word in the item's name counts double.
  */
 public record WordSearch(List<String> want, List<String> not) {
+    /** The spaces between words, as the page's {@code \\s} reads them. */
+    private static final String SPACES = "[\\t\\n\\u000B\\f\\r \\u00A0\\u1680\\u2000-\\u200A\\u2028\\u2029\\u202F\\u205F\\u3000\\uFEFF]+";
 
     /** Reads a search as the owner typed it. */
     public static WordSearch of(String q) {
         List<String> want = new ArrayList<>(), not = new ArrayList<>();
-        String[] ws = String.valueOf(q).toLowerCase(Locale.ROOT).trim().split("\\s+");
-        for (int k = 0; k < ws.length; k++) {
-            String w = ws[k];
-            if (w.isEmpty()) continue;
-            if (List.of("not", "no", "without").contains(w) && k + 1 < ws.length) { not.add(ws[++k]); continue; }
+        // (2026-12-28) split where the page's search splits (JavaScript's \s: also no-break and wide spaces), empty parts left out
+        List<String> ws = new ArrayList<>();
+        for (String w : String.valueOf(q).toLowerCase(Locale.ROOT).split(SPACES)) if (!w.isEmpty()) ws.add(w);
+        for (int k = 0; k < ws.size(); k++) {
+            String w = ws.get(k);
+            if (List.of("not", "no", "without").contains(w) && k + 1 < ws.size()) { not.add(ws.get(++k)); continue; }
             if ((w.startsWith("-") || w.startsWith("!")) && w.length() > 1) { not.add(w.substring(1)); continue; }
             want.add(w);
         }

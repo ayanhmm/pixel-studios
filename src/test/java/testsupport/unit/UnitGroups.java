@@ -24,6 +24,7 @@ import addontests.watermarks.unit.WatermarkServicesTest;
 import addontests.watermarks.unit.WatermarkValidatorTest;
 import pixelstudios.catalog.AccuracyTest;
 import pixelstudios.catalog.ImageWarningsTest;
+import pixelstudios.catalog.MediaFindTest;
 import pixelstudios.catalog.SoundTriggersTest;
 import pixelstudios.catalog.validation.CatalogValidatorsTest;
 import pixelstudios.config.Config;
@@ -78,6 +79,7 @@ public final class UnitGroups {
             SiteValidatorsTest.run();
             SiteServiceImplTest.run();
             CatalogValidatorsTest.run();
+            MediaFindTest.run();   // (2026-12-28) the paged search reads a search as the page does
             SoundTriggersTest.run();
             AccuracyTest.run();
             ImageWarningsTest.run();

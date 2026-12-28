@@ -11,6 +11,7 @@ Tests the Catalog, Recently deleted, ideas and generating files.
 - `PicturesTests`, `SvgImagesTests`: groups `pictures`, `svg_images`.
 - `VariantsTests`, `VariantsInScenes`, `VariantsMigrateTests`: groups `variants` (two halves) and `variants_migrate`.
 - `RiggedPicturesTests`: groups `rigged_pictures`, `movements_catalog`.
+- `MediaFindTests`: group `media_find` (paged search of pictures and sounds).
 - `VideosTests`: group `videos`.
 - `CatalogCardsTests`: group `catalog_cards` (Add from catalog: cards made from a Catalog picture or video; 2026-12-15).
 - `MediaDetailsTests`, `MediaModelChecks`: group `media_details`.

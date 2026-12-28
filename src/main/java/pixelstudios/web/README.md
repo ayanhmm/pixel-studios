@@ -29,6 +29,7 @@ Takes each request, finds the route for it, and replies. A request goes `HttpDoo
 | `IdeaRoutes`, `ReviewRoutes` | The Idea Board, a video's reviews. |
 | `CutoutRoutes`, `ScoreRoutes`, `GenerateRoutes` | Remove background, accuracy score, a file from a prompt (outside the lock). |
 | `CatalogSearchRoutes` | One search of the Catalog, by meaning or by words (`GET /catalog/search`, outside the lock). |
+| `MediaFindRoutes` | One paged search of pictures or sounds (`GET`/`POST /api/images/find`, `/api/audio/find`). |
 | `FeatureFlagRoutes` | Site Settings → Feature flags: every add-on's switch, now and at the next start (`GET`/`POST /feature-flags`, outside the lock). |
 | `SceneRoutes`, `LocalModelRoutes` | Making a scene and its voice; locally hosted models. |
 | `RateLimit` | How often one caller may ask, per minute (limits in `server.json`). |

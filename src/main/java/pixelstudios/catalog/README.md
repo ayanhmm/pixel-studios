@@ -12,6 +12,7 @@ What videos are made from: pictures, sounds, videos, cards, movements, poses and
 - `CatalogFilesImpl`: where the Catalog's files are, for other features (`api.CatalogFiles`).
 - `CatalogNeeds`: what the Catalog needs from other packages; `app.Main` fills it in.
 - `CatalogSearch`: one search of the pictures, sounds and videos for the Catalog box and Auto-pilot: by meaning when the semantic search add-on has an embedder, by words otherwise; (2026-12-17) a `Filter` by accuracy and source tags, and each result's variants.
+- `MediaFindText`: what a picture or a sound says, as one lower-case text, read exactly as the Library page reads it, for the paged search (2026-12-28).
 - `Accuracy` (2026-12-17): one 0 to 100 value from an item's accuracy scores, the average or a small formula (parsed, never run); the page's `static/js/catalog/accuracy.js` does the same sums.
 - `Sources` (2026-12-17): source tags in general names, several per item; an older single `source` counts as one.
 

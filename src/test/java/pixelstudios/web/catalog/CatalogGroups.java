@@ -38,5 +38,6 @@ public final class CatalogGroups {
         groups.put("idea_bin_name", DeletingTests::ideaBinName);
         groups.put("search_sources", SearchSourcesChecks::searchSources);
         groups.put("accuracy_filter", AccuracyFilterTests::accuracyFilter);
+        groups.put("media_find", MediaFindTests::mediaFind);   // (2026-12-28) the paged search of pictures and sounds
     }
 }

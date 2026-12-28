@@ -1,0 +1,376 @@
+{
+ "_about": "(2026-12-28) Cases that the studio's search (util/WordSearch.java, catalog/MediaFindText.java; unit test pixelstudios.catalog.MediaFindTest) and the page's (wordsMatch in static/js/pages/all-generations.js, imgSearchText and audSearchText in static/js/catalog/; page check media-find.js) must both answer the same way. Made-up items; nothing here is anyone's data.",
+ "words": [
+  {
+   "q": "red boat",
+   "text": "a red boat on the water",
+   "match": true
+  },
+  {
+   "q": "red boat",
+   "text": "a red car",
+   "match": false
+  },
+  {
+   "q": "Boat",
+   "text": "BOAT house",
+   "match": true
+  },
+  {
+   "q": "boa",
+   "text": "boat",
+   "match": true
+  },
+  {
+   "q": "",
+   "text": "anything",
+   "match": true
+  },
+  {
+   "q": "boat -red",
+   "text": "red boat",
+   "match": false
+  },
+  {
+   "q": "boat -red",
+   "text": "blue boat",
+   "match": true
+  },
+  {
+   "q": "boat !red",
+   "text": "red boat",
+   "match": false
+  },
+  {
+   "q": "boat not red",
+   "text": "red boat",
+   "match": false
+  },
+  {
+   "q": "boat no red",
+   "text": "red boat",
+   "match": false
+  },
+  {
+   "q": "boat without red",
+   "text": "blue boat",
+   "match": true
+  },
+  {
+   "q": "boat not",
+   "text": "boat not here",
+   "match": true
+  },
+  {
+   "q": "boat not",
+   "text": "boat",
+   "match": false
+  },
+  {
+   "q": "-",
+   "text": "a - b",
+   "match": true
+  },
+  {
+   "q": "-red",
+   "text": "blue",
+   "match": true
+  },
+  {
+   "q": "-red",
+   "text": "red",
+   "match": false
+  },
+  {
+   "q": "  boat   red  ",
+   "text": "red boat",
+   "match": true
+  },
+  {
+   "q": "red boat",
+   "text": "boat red",
+   "match": true
+  },
+  {
+   "q": "red　boat",
+   "text": "boat red",
+   "match": true
+  },
+  {
+   "q": "red\tboat\nsea",
+   "text": "sea boat red",
+   "match": true
+  },
+  {
+   "q": "राम",
+   "text": "राम और सीता",
+   "match": true
+  },
+  {
+   "q": "राम -सीता",
+   "text": "राम और सीता",
+   "match": false
+  },
+  {
+   "q": "सीता",
+   "text": "Sita सीता",
+   "match": true
+  },
+  {
+   "q": "रामचंद्र",
+   "text": "राम",
+   "match": false
+  },
+  {
+   "q": "café",
+   "text": "CAFÉ au lait",
+   "match": true
+  },
+  {
+   "q": "STRASSE",
+   "text": "straße",
+   "match": false
+  },
+  {
+   "q": "İstanbul",
+   "text": "istanbul",
+   "match": false
+  }
+ ],
+ "items": {
+  "images": [
+   {
+    "id": "c-boat",
+    "name": "Red boat",
+    "tags": [
+     "thing"
+    ],
+    "kind": "picture",
+    "source": "commons",
+    "credit": "Photo by a made-up maker"
+   },
+   {
+    "id": "c-ram",
+    "name": "Ram",
+    "description": "राम और सीता",
+    "aliases": [
+     "Rama",
+     "रामचंद्र"
+    ],
+    "kind": "svg",
+    "file": "media/x.svg",
+    "tags": [
+     "character"
+    ],
+    "rig": {}
+   },
+   {
+    "id": "c-hid",
+    "name": "Hidden boat",
+    "hidden": true,
+    "kind": "picture",
+    "source": "background removal: c-boat"
+   },
+   {
+    "id": "c-anim",
+    "name": "Dance",
+    "kind": "lottie",
+    "lottie": "media/x.json",
+    "sources": [
+     "lottiefiles",
+     "auto-pilot"
+    ]
+   }
+  ],
+  "audio": [
+   {
+    "id": "s-rain",
+    "name": "Rain on roof",
+    "kind": "effect",
+    "note": "from the garden",
+    "license": "by",
+    "creator": "Sample Maker",
+    "tags": [
+     "weather"
+    ]
+   },
+   {
+    "id": "s-voice",
+    "name": "My video · scene 2 voice",
+    "kind": "voice"
+   },
+   {
+    "id": "s-song",
+    "name": "Song",
+    "license": "cc0"
+   }
+  ]
+ },
+ "finds": [
+  {
+   "list": "images",
+   "q": "boat",
+   "ids": [
+    "c-boat",
+    "c-hid"
+   ]
+  },
+  {
+   "list": "images",
+   "q": "boat -hidden",
+   "ids": [
+    "c-boat"
+   ]
+  },
+  {
+   "list": "images",
+   "q": "rama",
+   "ids": [
+    "c-ram"
+   ]
+  },
+  {
+   "list": "images",
+   "q": "रामचंद्र",
+   "ids": [
+    "c-ram"
+   ]
+  },
+  {
+   "list": "images",
+   "q": "सीता",
+   "ids": [
+    "c-ram"
+   ]
+  },
+  {
+   "list": "images",
+   "q": "rigged",
+   "ids": [
+    "c-ram"
+   ]
+  },
+  {
+   "list": "images",
+   "q": "wikimedia",
+   "ids": [
+    "c-boat"
+   ]
+  },
+  {
+   "list": "images",
+   "q": "made-up maker",
+   "ids": [
+    "c-boat"
+   ]
+  },
+  {
+   "list": "images",
+   "q": "background removal",
+   "ids": [
+    "c-hid"
+   ]
+  },
+  {
+   "list": "images",
+   "q": "animation",
+   "ids": [
+    "c-anim"
+   ]
+  },
+  {
+   "list": "images",
+   "q": "auto-pilot",
+   "ids": [
+    "c-anim"
+   ]
+  },
+  {
+   "list": "images",
+   "q": "svg",
+   "ids": [
+    "c-ram"
+   ]
+  },
+  {
+   "list": "images",
+   "q": "picture",
+   "ids": [
+    "c-boat",
+    "c-hid"
+   ]
+  },
+  {
+   "list": "images",
+   "q": "not picture",
+   "ids": [
+    "c-ram",
+    "c-anim"
+   ]
+  },
+  {
+   "list": "audio",
+   "q": "sound effect",
+   "ids": [
+    "s-rain"
+   ]
+  },
+  {
+   "list": "audio",
+   "q": "needs credit",
+   "ids": [
+    "s-rain"
+   ]
+  },
+  {
+   "list": "audio",
+   "q": "music",
+   "ids": [
+    "s-song"
+   ]
+  },
+  {
+   "list": "audio",
+   "q": "voiceover",
+   "ids": [
+    "s-voice"
+   ]
+  },
+  {
+   "list": "audio",
+   "q": "scene voice",
+   "ids": [
+    "s-voice"
+   ]
+  },
+  {
+   "list": "audio",
+   "q": "my video",
+   "ids": [
+    "s-voice"
+   ]
+  },
+  {
+   "list": "audio",
+   "q": "sample garden",
+   "ids": [
+    "s-rain"
+   ]
+  },
+  {
+   "list": "audio",
+   "q": "cc0",
+   "ids": [
+    "s-song"
+   ]
+  },
+  {
+   "list": "audio",
+   "q": "-needs",
+   "ids": [
+    "s-voice",
+    "s-song"
+   ]
+  }
+ ]
+}

@@ -17,11 +17,12 @@ Each one belongs to a feature, named below: only that feature, `app` and `store`
 - `UserData`: the `user-data` folder, the settings folder in it, and paths written from it.
 - `AddOnDao`: an add-on's own folder.
 - `EntryFolder`: the shape of a folder that keeps one JSON file per id (`dir()`, `file(id)`); the DAOs above expose theirs (`CatalogDao.VIDEOS`, `IdeaDao.IDEAS`…), with the same paths as their older methods.
+- `MediaListDao` (`catalog`): every picture or every sound, newest first, for the search (2026-12-28).
 - `BinDao` (`bin`): what is in Recently deleted, and where it goes back to.
 
 ## Depends on
 
-`config`, `store`.
+`config`, `store`, `util`.
 
 ## Used by
 

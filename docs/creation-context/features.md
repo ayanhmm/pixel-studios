@@ -294,3 +294,6 @@ Note: rows above that say "BG tab", "Images tab" or "Clip panel tabs" now mean s
 
 ## Added 2026-12-28 (3D effects, Stage 4)
 - **Low Poly Neon 3D**, **Papercraft**, **Cardboard Diorama**, **HD Pixel Sprite 3D** and **Hand Puppet Theater** video styles for 3D scenes: Catalog → Templates → Video styles, and the template editor's Camera → Video style (listed only with the 3D player). Code: `video styles/user-accessible-functionalities/low poly neon 3d/`, `papercraft/`, `cardboard diorama/`, `hd pixel sprite 3d/`, `hand puppet theater/`; core hook `scene3dLook`/`scenePlainLook` in `static/js/scene-render/context.js`; drawing in `3d player/page/stages/stage-style.js`.
+
+## Added 2026-12-28 (paged search)
+- **One paged search of pictures and sounds** (`/api/images/find`, `/api/audio/find`; `MediaFindRoutes` → `MediaFindService` → `MediaFindServiceImpl` → `MediaListDao`; `MediaFindText`, `MediaFindValidator`; page `by-words.js`): words, tags, kind, only these ids, sort and page, 40 at a time with the total. Words are matched as the page's `wordsMatch` (`-word`, Hindi, other names); `search-cases.json` is checked on both sides.

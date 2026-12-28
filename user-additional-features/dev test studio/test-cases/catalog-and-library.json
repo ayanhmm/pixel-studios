@@ -333,6 +333,27 @@
         "Catalog",
         "Compiling"
       ]
+    },
+    {
+      "id": "library-word-search-server",
+      "name": "The Library's word search finds the same things through the studio",
+      "description": "The owner asked for one paged search of pictures and sounds on the studio, with words matched exactly as the page's.\n\nFrom history.md 2026-12-28.",
+      "folders": [
+        "Catalog and Library"
+      ],
+      "start": "Library, Images",
+      "steps": [
+        "Type a word from a picture's name and press Enter",
+        "Add -rigged after it",
+        "Type a picture's other name (alias) or a Hindi word from a description",
+        "Go to Library, Audio, type a word from a sound's note, and press Enter",
+        "Stop the studio, type another word in Library, Images, and start the studio again"
+      ],
+      "expect": "The same pictures and sounds as before this change, with the tag filters, sorting and pages as they were. -rigged leaves out the rigged ones. Other names and Hindi words find their items. While the studio is stopped the page still shows its own match, with a calm line that the studio can't be reached just now.",
+      "clean_up": "Nothing to clean up.",
+      "covers": [
+        "Catalog"
+      ]
     }
   ]
 }

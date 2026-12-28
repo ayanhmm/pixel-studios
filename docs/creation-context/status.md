@@ -712,3 +712,6 @@ The owner: "Fix 1–6" (layout-review-2026-12-10.md). Behaviour unchanged.
 - 2026-12-17 (later): one type scale (11–24 px, plus 30 and 34) and one corner-radius scale (2, 4, 6, 8, 12, 16, round) across all CSS, core and add-ons; decorative leading emoji hidden from screen readers (`static/js/ui/page-access.js`); avatar initials at least 9 px; section headers at least 24 px tall. Scales are listed in `history.md` (2026-12-17). Tests pass; not yet committed.
 
 - 2026-12-17: top bar has no ⊟ or ↶ ↷ buttons (⌘⇧E and ⌘Z instead); Settings menu = Site Settings, Shortcuts, Recently deleted, Export & import, How to use; Storage lives in Site Settings; no Home in the left menu.
+
+## 2026-12-28: one paged search of pictures and sounds
+- Built: `/api/images/find` and `/api/audio/find` (web → `MediaFindRoutes`, api → `MediaFindService`, service → `MediaFindServiceImpl`, dao → `MediaListDao`), 40 at a time with the total. Words are matched as the page matches them, checked on both sides with one list of cases. The Library's Images and Audio pages use it for the word match.

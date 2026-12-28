@@ -124,3 +124,4 @@ creation-context/   this handover
   style's plain 3D values (`facets`, `tint`, `tint_mix`, `pastel`, `rim`, `rim_glow`, `ink`, `grid`, `grid_glow`,
   `light`, `sky`, `made`, `fps`, `pixels`, `shades`, `spot`, `curtain`, `bob`, `seed`) are worked out from the saved settings each time and handed to the 3D player
   as the backdrop's `look`; the 3D scene's `scene3d` is never changed.
+- **2026-12-28 (paged search):** `GET`/`POST /api/images/find` and `/api/audio/find` answer `{items, total, page, per, pages}`; inputs `q, tags, kind, ids, sort, first, page, per, fields, hidden`. Reads only; no stored field changed. `src/test/frontend/selftest/search-cases.json` holds the word cases both sides must answer alike.

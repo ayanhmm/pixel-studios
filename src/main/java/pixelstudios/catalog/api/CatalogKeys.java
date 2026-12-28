@@ -24,4 +24,6 @@ public final class CatalogKeys {
     public static final String WARNINGS = "warnings";
     /** (2026-12-18) the search's order: az, za, newest, oldest (the Library pages' Sort). */
     public static final String SORT = "sort";
+    /** (2026-12-28) the paged search of pictures and sounds (MediaFindService): who made a sound, its licence, the page and its size, how many match. */
+    public static final String CREATOR = "creator", FIELDS = "fields", LICENSE = "license", PAGE = "page", PAGES = "pages", PER = "per", TOTAL = "total";
 }
