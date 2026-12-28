@@ -60,7 +60,6 @@ import nature3d from "./nature-3d.js";
 import styles3d from "./styles-3d.js";
 import scenes3dSounds from "./scenes-3d-sounds.js";
 import mediaFindChecks from "./media-find.js";
-import { wait } from "./helpers.js";
 import { addressRoom, wait } from "./helpers.js";
 const PART_AT = location.search;   // read now: a check moves to another page
 
