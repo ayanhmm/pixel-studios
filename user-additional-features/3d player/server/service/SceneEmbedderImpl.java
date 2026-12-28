@@ -16,6 +16,8 @@ import java.util.regex.Pattern;
 /** Putting the player inside a scene about to be rendered: the renderer takes one HTML page and nothing else. */
 public final class SceneEmbedderImpl implements SceneEmbedder {
     /** page/runtime/'s scripts, in the order they load: a rendered scene gets them joined. */
+    /** page/worlds/'s scripts that dress a model made of something (the Surface section, 2026-12-27), in the order they load. */
+    private static final java.util.List<String> SURFACES = java.util.List.of("world-looks", "world-motion", "surface-materials", "world-surface");
     private static final java.util.List<String> RUNTIME = java.util.List.of("three-loader", "skeleton-names", "face-and-keys", "wearables", "model", "orbit", "scene-driver");
 
     /** (code review 2026-12-08 #35) What the scene renderer takes in one request (hyperframes-render/serve.js). */
@@ -50,6 +52,7 @@ public final class SceneEmbedderImpl implements SceneEmbedder {
         models.append('}');
         String b64 = "{\"three\":\"" + ModelFiles.packed(page.resolve("vendor/three.module.js")) + "\",\"gltf\":\"" + ModelFiles.packed(page.resolve("vendor/GLTFLoader.js")) + "\",\"bgu\":\"" + ModelFiles.packed(page.resolve("vendor/BufferGeometryUtils.js")) + "\"}";
         StringBuilder code = new StringBuilder();
+        for (String part : SURFACES) code.append(Files.readString(page.resolve("worlds/" + part + ".js"))).append('\n');   // so a model made of something is dressed as it says
         for (String part : RUNTIME) code.append(Files.readString(page.resolve("runtime/" + part + ".js"))).append('\n');
         String runtime = code.toString().replace("</script", "<\\/script"), stages = hasLands ? LandPacker.scripts(html, page) : "", glbs = hasLands ? LandPacker.models(html) : "";
         long total = (long) models.length() + b64.length() + runtime.length() + out.length() + stages.length() + glbs.length();   // (code review 2026-12-08 #35)

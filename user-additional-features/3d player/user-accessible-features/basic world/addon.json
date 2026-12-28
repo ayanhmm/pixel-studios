@@ -6,8 +6,10 @@
     "page/shapes.js",
     "page/land.js",
     "page/plants.js",
+    "page/branching-plants.js",
     "page/buildings.js",
     "page/things.js",
+    "page/clear-water.js",
     "page/basic-world.js"
   ],
   "styles": []

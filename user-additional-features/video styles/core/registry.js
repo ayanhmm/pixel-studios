@@ -4,6 +4,9 @@
 // page script calls vstRegister once with how it draws. Styles never use each other.
 //
 // A style: {id, look(ctx, set, seed) → {css, cam, camAnims, over, root}, frames(set) → 0, 10 or 15}
+//   (2026-12-28) a style made for 3D scenes (its addon.json says works "3d") gives look3d(set, seed) → plain values for whatever
+//   draws the 3D scene (the studio passes them on: scene-render/context.js, sceneAddOn3dLook). It is listed only when the 3D
+//   player is installed, and on a scene without a 3D scene it changes nothing.
 //   set: its settings for this scene, each one a value (its addon.json defaults, then what the person chose)
 //   seed: a whole number fixed for this video and scene (and the style's Variation setting)
 // The parts' class names come from the studio's SCENE_PART_CLASSES, never written out here.
@@ -17,12 +20,14 @@ function vstRegister(s) {
 (globalThis.VST_WAITING || []).splice(0).forEach(vstRegister);
 // What a style's addon.json says, from the studio's list of add-ons ({name, what, order, video_style}), or null.
 const vstManifest = (id) => ((typeof S === "object" && S ? S.addons || [] : []).find((a) => a.id === id && !a.problem)) || null;
+// Whether the 3D player is installed (from the studio's list of add-ons: its code is never used here).
+const vst3dHere = () => !!vstManifest("3d-player");
 // Only plain settings: a key, a label, and a number, a list to pick from, on/off or a colour.
 const vstSettingOk = (x) => !!x && /^[a-z0-9_]{1,40}$/.test(x.key || "") && typeof x.label === "string" && ["number", "select", "toggle", "colour"].includes(x.type);
 // The styles that are ready (registered and in the list of add-ons), in their order, each with its manifest's parts:
 // {id, name, what, order, works ("any" or "artwork"), settings, creation_style, look, frames}.
 function vstList() {
-  return VST_STYLES.map((s) => ({ s, m: vstManifest(s.id) })).filter((x) => x.m)
+  return VST_STYLES.map((s) => ({ s, m: vstManifest(s.id) })).filter((x) => x.m && (x.m.video_style?.works !== "3d" || vst3dHere()))
     .map(({ s, m }) => ({ ...(m.video_style || {}), ...s, name: m.name || s.id, what: m.what || "", order: Number.isFinite(m.order) ? m.order : 50, settings: (m.video_style?.settings || []).filter(vstSettingOk) }))
     .sort((a, b) => a.order - b.order || a.name.localeCompare(b.name));
 }

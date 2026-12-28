@@ -3,9 +3,9 @@
 // framing as the desk's buttons, on the land itself. Names start with sc3.
 //
 // plan: {town (a ready one) or world (a saved world's picture id), time, weather, shape, light,
-//   cast: [{character (a 3D model's id or name), name, x, z, turn, tilt, roll, scale, steps: [{do, secs, x, z | beside (someone's name), pace, to, movement, word, together}]}],
-//   things: [{thing (a 3D model's id or name), name, x, z, up, turn, tilt, roll, scale}] (a step hold, give or drop names one: thing; give also says to: someone),
-//   a thing may have steps too ({do (ST3_THING_DO), x, z | beside, up, pace, ahead, turns, size, secs, word, together}); effects: [{kind (ST3_EFFECTS), on (a name) | x, z, up, size, start | word, secs}]; a shot also takes cut, look, blur, shake, lean, round; a cast member looks: "speaker",
+//   cast: [{character (a 3D model's id or name), name, x, z, turn, tilt, roll, scale, made? (paper|card|felt), steps: [{do, secs, x, z | beside (someone's name), pace, to, movement, word, together}]}],
+//   things: [{thing (a 3D model's id or name), name, x, z, up, turn, tilt, roll, scale, wobble?: {how: gentle|strong, at? | word?}, made? (paper|card|felt)}] (a step hold, give or drop names one: thing; give also says to: someone),
+//   a thing may have steps too ({do (ST3_THING_DO), x, z | beside, up, pace, ahead, turns, size, secs, word, together}); effects: [{kind (ST3_EFFECTS), on (a name) | x, z, up, size, start | word, secs}]; a shot also takes cut, look, blur, rays, shake, lean, round; a cast member looks: "speaker",
 //   shots: [{secs, who, show (SC3_FRAMES) | view (WD_VIEWS) | flight, push, word}], voice: {video, scene} (its lengths are then fitted to what is said there)}
 
 /** The scene a plan describes, whole: its cast on free ground, its shots framed. Says what is wrong with it by throwing a sentence. */
@@ -18,7 +18,7 @@ async function sc3FromPlan(plan) {
   const things = (plan.things || []).map((p, i) => { const im = model(p.thing); return { ...p, id: `p${i + 1}`, image: im.id, name: p.name || im.name, x: on(p.x, 50), z: on(p.z, 68) }; }), thingOf = (name) => { const p = things.find((x) => x.name.toLowerCase() === String(name || "").toLowerCase()); if (!p) throw new Error(`A step uses “${name || ""}”, which isn't one of the things.`); return p; };
   const who = (plan.cast || []).map((c, i) => {
     const im = model(c.character);
-    return { id: `c${i + 1}`, image: im.id, name: c.name || im.name, x: on(c.x, 50 + i * 6), z: on(c.z, 65), turn: c.turn, tilt: c.tilt, roll: c.roll, scale: c.scale, looks: c.looks, plan: c.steps || [] };
+    return { id: `c${i + 1}`, image: im.id, name: c.name || im.name, x: on(c.x, 50 + i * 6), z: on(c.z, 65), turn: c.turn, tilt: c.tilt, roll: c.roll, scale: c.scale, looks: c.looks, made: c.made, plan: c.steps || [] };
   });
   const named = (name) => who.find((c) => c.name.toLowerCase() === String(name).toLowerCase()) || who.find((c) => c.id === name), known = (name, what) => { const c = named(name); if (!c) throw new Error(`${what} “${name}”, who isn't in the cast.`); return c; };
   /** Somebody or a thing, by name. */
@@ -51,7 +51,7 @@ async function sc3FromPlan(plan) {
 }
 /** A plan's shots, framed where people are when each begins. begins(shot, its place) → when. */
 const sc3PlanShots = (plan, stage, known, begins) => (plan.shots || []).map((s, i) => {
-  const at = begins(s, i), o = { secs: st3Num(s.secs, 0.3, ST3_MAX.secs, 3), ease: "smooth", ...Object.fromEntries(["word", "cut", "look", "blur", "shake", "lean", "round"].filter((k) => s[k]).map((k) => [k, s[k]])) };
+  const at = begins(s, i), o = { secs: st3Num(s.secs, 0.3, ST3_MAX.secs, 3), ease: "smooth", ...Object.fromEntries(["word", "cut", "look", "blur", "rays", "shade", "shake", "lean", "round"].filter((k) => s[k]).map((k) => [k, s[k]])) };
   if (s.show && !s.who && s.show !== "all") throw new Error("A shot with show needs who: whom to show.");
   if (s.flight) return { ...o, flight: s.flight, from: st3CamOf(wdCamera(stage.S.w, "front", 1)) };
   const whom = s.who || (s.show === "all" ? plan.cast?.[0]?.name : ""), id = whom ? known(whom, "A shot shows").id : "", from = id ? sc3Frame(stage, id, s.show || "half", at) : st3CamOf(wdCamera(stage.S.w, WD_VIEWS[s.view] ? s.view : "front", 1));

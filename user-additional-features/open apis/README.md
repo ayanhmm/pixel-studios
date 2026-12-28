@@ -18,6 +18,9 @@ open apis/                      what they share: field names (the search box is 
     lottiefiles api/            lottieApi
       user-accessible-api-functionalities/
         animations/
+    ambientcg api/              ambientcgApi, ambientcgSite, ambientcgLicence (2026-12-27)
+      user-accessible-api-functionalities/
+        materials/              surface materials (CC0) for the 3D player's Surface, saved into Images
     hugging face spaces api/    cards only
       user-accessible-api-functionalities/
         scoring/

@@ -48,3 +48,10 @@ host/pixel_manim.py only imports it. Its map outlines are files the owner puts i
 user-data; the guide suggests Natural Earth's, which are in the public domain.
 Its charts and timelines are our own code (ideas from Chart.js and D3; nothing
 copied).
+
+The 3D player's measured surface materials (user-additional-features/3d player/page/worlds/
+surface-materials.js) are values from Physically Based (physicallybased.info), CC0 1.0: the
+colours, metalness and roughness of real materials, written into our own file. None of its code
+is used. Materials saved from ambientCG (ambientcg.com, CC0 1.0) by the open APIs add-on are
+downloaded by the owner into user-data and are not part of this repository; the add-on's code is
+our own.

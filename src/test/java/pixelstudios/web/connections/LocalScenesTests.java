@@ -116,6 +116,16 @@ final class LocalScenesTests {
         // (2026-12-26) a 3D scene behind it: its land's own scripts and its cast go inside; a land nobody makes is refused in words, not left as a still picture
         String land = "<div class=\"ps-scene\"><div class=\"ps3d-land\" data-ps3d-kit=\"blocky-world\" data-ps3d-glbs=\"[&quot;" + file + "&quot;]\" data-ps3d-land=\"{}\"></div></div>";
         if (testsupport.helpers.Api.addonThere("blocky-world")) ok(render, JsonValue.obj("html", land, "duration", 1.5));
+        // (2026-12-28) a saved material's maps named among the land's pictures go inside too; a file outside the studio's pictures never does
+        Path map = run.ctx.tmp().resolve("saved-material.jpg");
+        Media.ffmpeg("-f", "lavfi", "-i", "color=c=gray:s=64x64", "-frames:v", "1", map);
+        String colour = okRaw("/api/images/upload?name=Saved%20material", map).str("file");
+        String withMaps = land.replace("data-ps3d-land=", "data-ps3d-pictures=\"[&quot;user-data/" + colour + "&quot;]\" data-ps3d-land=");
+        if (testsupport.helpers.Api.addonThere("blocky-world")) {
+            ok(render, JsonValue.obj("html", withMaps, "duration", 1.5));
+            r = Http.call("POST", render, JsonValue.obj("html", withMaps.replace(colour, "media/images/../../settings.txt"), "duration", 1.5));
+            check(r.status() == 502 && r.error().contains("3D scene was not put inside"), r);
+        }
         r = Http.call("POST", render, JsonValue.obj("html", land.replace("blocky-world", "no-such-land"), "duration", 1.5));
         check(r.status() == 502 && r.error().contains("no-such-land"), r);
         // (code review 2026-12-08 #35) a model too big for the renderer: a warning when it's added, a clear refusal when rendered

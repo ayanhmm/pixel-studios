@@ -222,6 +222,29 @@
         "Workshop",
         "Movements"
       ]
+    },
+    {
+      "id": "ambientcg-save-material",
+      "name": "Save a free material from ambientCG and use it on a prop",
+      "description": "New on 2026-12-27 (owner: \"ambientCG... search with previews, download only the chosen material, 1K JPG by default, showing its size first\").",
+      "folders": [
+        "Catalog"
+      ],
+      "start": "Catalog, Images, ＋ Add, Online libraries, ambientCG",
+      "steps": [
+        "Search for wood",
+        "Look at a card's preview and its download size",
+        "Save one, and wait for it",
+        "Open it in Images and look at its source and licence",
+        "In Workshop, Basic art, Build a prop, open Surface, Made of, Yours, and pick it",
+        "Delete the material in Images"
+      ],
+      "expect": "Each card says 1K JPG and how many MB it downloads before you save. The saved material says CC0 and links back to ambientCG. It shows under Yours and the prop takes its look. Deleting it moves it, with its pictures, to Recently deleted.",
+      "clean_up": "Empty it from Recently deleted.",
+      "covers": [
+        "Online libraries",
+        "Prop maker"
+      ]
     }
   ]
 }

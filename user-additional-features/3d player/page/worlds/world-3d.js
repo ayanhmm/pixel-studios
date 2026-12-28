@@ -13,7 +13,7 @@
 const WD_RECIPE = /\[3D recipe\]\s*(\{.*\})/s;
 /** The description of a saved world: a sentence for people and, after it, its recipe as one line. */
 function wdDescribe(spec, words = "") {
-  const st = wdModern(spec), K = wdKit(st), keep = ["kit", "name", "seed", "biome", "water", "centre", "time", "weather", "view", "shape", "size", "trees", "hills", "path", "clouds", "scatter", "models", "light", "pictures"];
+  const st = wdModern(spec), K = wdKit(st), keep = ["kit", "name", "seed", "biome", "water", "centre", "time", "weather", "view", "shape", "size", "trees", "hills", "path", "clouds", "scatter", "models", "light", "pictures", "wind", "waves", "ground", "surface", "plants", "water_look", "underwater"];
   const line = JSON.stringify(Object.fromEntries(keep.filter((k) => st[k] !== undefined).map((k) => [k, st[k]])));
   return `${words || `${K.noun[0].toUpperCase() + K.noun.slice(1)}: ${K.biomes[st.biome].name.toLowerCase()}, ${WD_TIMES[st.time].name.toLowerCase()}. Open it in 3D with 🧊 Walk around it.`}\n[3D recipe] ${line}`;
 }
@@ -72,6 +72,9 @@ async function wdAddCharacter(S, image, cfg = {}) {
     const m = o.material, glow = !!m.userData?.glow;   // (a model that says its material glows keeps its brightness at night; one with its own shading, like 3D words, keeps that)
     o.material = new THREE.MeshBasicMaterial({ map: m.map || null, vertexColors: !!o.geometry.attributes.color, color: glow ? m.color.clone() : m.map ? tint.clone() : m.color.clone().multiply(tint), side: THREE.DoubleSide, alphaTest: m.alphaTest || (m.alphaMode === "MASK" ? 0.5 : 0) });
   });
+  // (2026-12-27) what it is made of: its file's Surface, or the thing's own Made of in a 3D scene (cfg.made: paper, card or felt); not a part that glows
+  const own = typeof cfg.made === "string" && cfg.made !== "none" ? cfg.made : "", surface = own ? { ...(root.userData?.psSurface || {}), made: own } : root.userData?.psSurface;
+  if (surface && typeof wdDress === "function") { try { await wdDress(THREE, root, surface, { renderer: S.renderer, basic: !S.lit, look: S.t && { top: S.t.top, bottom: S.t.bottom } }); } catch (e) { console.warn("a model's surface couldn't be shown", e); } }
   root.rotation.order = "YXZ";
   S.scene.add(root);
   const bone = (n) => root.getObjectByName(n), legs = [bone("upperleg01.L"), bone("upperleg01.R")], arms = [bone("upperarm01.L"), bone("upperarm01.R")], blocky = legs.every(Boolean), w = S.w;
@@ -118,7 +121,7 @@ async function wdFlightPreview(host, spec, now, onState = () => {}) {
       const { flight, seconds } = now(), dt = Math.min(0.1, Math.max(0, t - last) / 1000); last = t;
       if (flight !== kind) { kind = flight; u = 0; }
       u += dt / seconds; if (u > 1 + 0.6 / seconds) u = 0;   // (it rests a moment on its last view, then starts again)
-      if (cv.offsetParent) { S3.aim(wdFlightCam(S3.w, kind, u)); people.forEach((p) => p.update(Math.min(1, u), (t - t0) / 1000)); S3.draw(); onState("playing", Math.min(1, u)); }
+      if (cv.offsetParent) { S3.time((t - t0) / 1000); S3.aim(wdFlightCam(S3.w, kind, u)); people.forEach((p) => p.update(Math.min(1, u), (t - t0) / 1000)); S3.draw(); onState("playing", Math.min(1, u)); }
       raf = requestAnimationFrame(tick);
     };
     if (live) raf = requestAnimationFrame(tick);
@@ -141,7 +144,7 @@ async function wdFlightVideo(spec, opts = {}, onProgress = () => {}) {
   try {
     canvas.width = W; canvas.height = H; S = await wdScene({ ...wdModern(spec), view: "front" }, canvas, W, H);
     const people = await wdPlaceModels(S, (opts.models || wdModern(spec).models || []).map((m) => ({ ...m, walk: opts.walk === "stand" ? false : opts.walk === "toward" ? true : m.walk })));
-    const frame = (u, t) => { S.aim(wdFlightCam(S.w, flight, u)); people.forEach((p) => p.update(u, t)); S.draw(); };
+    const frame = (u, t) => { S.time(u * secs); S.aim(wdFlightCam(S.w, flight, u)); people.forEach((p) => p.update(u, t)); S.draw(); };
     frame(0, 0);
     const rec = new MediaRecorder(canvas.captureStream(30), { mimeType: type, videoBitsPerSecond: 5_000_000 }), parts = [], done = new Promise((r) => { rec.onstop = r; });
     rec.ondataavailable = (e) => { if (e.data?.size) parts.push(e.data); };

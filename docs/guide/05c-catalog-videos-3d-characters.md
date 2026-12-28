@@ -148,3 +148,40 @@ Solid letters that stand in a 3D world like a house or a tree does: a shop's nam
 - **With every choice:** **Workshop → Basic art → 3D words**: also the sides' colour, matte, shiny, metal or glowing, how thick, and a board behind. Saved as a 3D thing in the library.
 - **Changing the words later:** Library → Images → **Edit** → **Words**. Lands and scenes show the new words the next time they are opened or built.
 
+
+## Wind, waves, light rays, wobble and rough (2026-12-27)
+
+All of these start off, so a land, scene, prop or word you made before looks exactly as it did.
+
+- **Wind** (none, a gentle breeze, strong wind): trees, bushes, grass and flowers bend, not at all at the trunk and most at the tips, in gusts that roll over the land. **Waves** (still, gentle, stormy): the sea or lake rolls, and boats and other floating things ride up and down on it. Both are in a world maker's **Scenery → Wind, waves and ground**, for smooth and blocky worlds. They move in the camera flight, when you walk around and in 3D scenes; the still picture in the maker stands still.
+- **Ground** (smooth, bumpy, rocky), in the same place, for smooth worlds only: small hills and rocks over the whole land. Houses, paths and water stay where they were.
+- **Light rays**: in the 3D scene maker, **Camera → film style**, a shot can have soft or strong rays of light coming from the sun, beside its colours and soft background. They show when the sun is ahead of the camera.
+- **Wobble** (none, gentle, strong): in the 3D scene maker, **Things**, pick a thing and choose how it wobbles, like jelly or something alive, and when it starts: at a second, or on a word that is said.
+- **Rough**: a prop with sliders (Build a prop) and 3D words (**Workshop → Basic art → 3D words**) have **Rough** and **Bump size**: small bumps all over, for stone, an old wall or a rough wooden sign. Glowing parts stay smooth.
+
+**Ask an AI agent:** make_3d_world and make_blocky_world take wind and waves (smooth worlds also ground), make_3d_scene takes rays on a shot and wobble on a thing, make_3d_prop and make_3d_words take rough and bumps.
+
+## Surface: what a 3D thing is made of (2026-12-27)
+
+Smooth props (Build a prop), 3D words and smooth worlds (**Scenery → Surface**) have one **Surface** section. It starts at **Made of: As it is**, so what you made before looks the same.
+
+- **Made of**, in groups: *The studio's own* (**Paper**, with fibres and soft folds; **Card**, with corrugated edges; **Felt**, soft and fuzzy), *Simple* (the prop maker's 18 materials: gold, wood, stone, glass…), *Measured* (real materials, from Physically Based's free measurements) and *Yours* (materials you saved from ambientCG, below). Paper, card and felt are drawn by the studio itself and need no internet.
+- **Worn** (0 to 1): faded, rubbed patches, most on the raised parts. **Dirty** (0 to 1): darker dirt that settles low down and on what faces up.
+- Metal and glass reflect a soft sky, so they don't look flat.
+- In the 3D scene maker, **Cast** and **Things** have **Made of** (paper, card or felt) for any character or thing, smooth, blocky or toy.
+
+**Free materials from ambientCG** (needs the open APIs add-on): **Catalog → Images → ＋ Add → Online libraries → ambientCG**. Search, look at the previews, and each card shows how much it would download (1K JPG). Saving downloads only that material, keeps only the pictures the 3D player uses, and stores its source and licence (CC0) with it. It then shows under Made of → Yours. Without the add-on, the 3D player still works; only Yours is empty.
+
+**Ask an AI agent:** make_3d_world takes `surface: {made, worn, dirty}`, make_3d_prop and make_3d_words take made, worn and dirty, and make_3d_scene takes `made` (paper, card or felt) on cast and things.
+
+## Trees, water, glow and corner shading (2026-12-28)
+
+These start off too, so what you made before looks the same.
+
+- **Plants** (smooth worlds, **Scenery → Plants and water**): **Branching trees, grass and flowers** grows each leafy tree from its own recipe, a trunk that splits again and again with leaves at the tips, and covers the green ground with a meadow of grass and flowers. Pines, palms and cacti stay as they are, and sand, snow and rock get no meadow. The meadow bends in the wind like the trees.
+- **How the water looks**: **Clear** lets you see the ground and things under the water and behind it, a little bent by the ripples. The land is drawn twice for it, so it renders more slowly.
+- **Under the water**: soft or bright light patterns that drift over the ground below the water, strongest just under the top. It is an imitation, not real light through the waves.
+- **Soft glow**, in the **Surface** section of props, 3D words and smooth worlds (0 to 1): light seems to come through the thing, warm and brightest at its edges, for skin, wax or a lit paper lantern.
+- **Corner shading**: in the 3D scene maker, **Camera → film style**, soft or deep shading where things meet, in corners and under edges, worked out from the picture itself as each shot is drawn.
+
+**Ask an AI agent:** make_3d_world takes `plants`, `water_look`, `underwater` and `surface.glow`, make_3d_prop and make_3d_words take `glow`, and make_3d_scene takes `shade` on a shot.

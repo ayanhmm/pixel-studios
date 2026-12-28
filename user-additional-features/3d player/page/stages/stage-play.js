@@ -37,6 +37,7 @@ async function st3Stage(canvas, play, width, height) {
   for (const m of play.things || []) { try { (await wdAddCharacter(S, { name: m.name, model: m.glb }, { ...m, walk: false })).update(0, 0); } catch (e) { console.warn("3D scene: a thing was left out:", e); } }
   const props = carry ? await st3Things(S, ground, play.props, carry, new Map(cast.map((a) => [a.id, a])), movers) : null; props?.list.forEach((x) => high.set(x.id, Math.max(0.5, x.tall))); if (props && play.cast.some((c) => c.steps.some((s) => s.do === "ride"))) { props.list.forEach((x) => seats.measure(x.id, x.root, x.p.scale)); props.settle(); }
   const effects = play.effects?.length ? st3Effects(S, st3EffectTimes(play.effects), (e, t) => { if (!e.on) return [e.x, ground.y(e.x, e.z) + e.up, e.z]; const p = plans.has(e.on) ? whereIs(e.on, t) : props?.held(e.on, t) ? props.at(e.on) : movers.get(e.on)?.at(t).pos; return p && [p[0], p[1] + e.up, p[2]]; }) : null, lens = st3Lens(S);
+  const look = play.look ? st3StyleOf(play.look) : null; if (look) await st3Styled(S, look);   // (2026-12-28) a video style made for 3D scenes (stage-style.js); none: as before
   const falls = play.world.weather === "rain" || play.world.weather === "snow", sky = document.createElement("canvas"); let drawn = false;   // over the picture: rain and snow, and what one shot leaves while the next begins
   sky.width = width; sky.height = height; sky.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none"; canvas.after(sky);
   return { S, ground, cast, plans, movers, props, effects, get wrong() { return [...(carry ? [...carry.wrong, ...(props?.far() || [])] : []), ...st3RideFaults(play.cast, plans, seats, loop, tall)]; }, sky, cameraAt, whereIs, tall, planOf: (id) => plans.get(id) || movers.get(id), low: (id, t) => cast.find((a) => a.id === id)?.low(t) || 0,
@@ -44,7 +45,10 @@ async function st3Stage(canvas, play, width, height) {
     /** Other shots, on the same land and cast (the maker changes them all the time). */
     shoot(list) { ({ list: shots, end: shotsEnd } = st3Order(list, (s) => s.secs)); },
     show(t, cam = null) {
+      t = st3StyleTime(look, t);   // (in whole pictures when the look asks for it)
+      S.time(t);   // (the wind, the waves: world-motion.js)
       for (const a of cast) a.stand(t);
+      st3StyleBob(look, cast, t);   // (hand puppets, when the look asks for it)
       if (props) props.show(t);
       const g = sky.getContext("2d"), film = (s, own) => { const c = own || filmed(s, t); st3Aim(S, ground, c); effects?.show(t, S.camera); if (own) S.draw(); else lens.draw(s, c); };
       if (drawn || falls) { g.clearRect(0, 0, sky.width, sky.height); drawn = false; }
@@ -53,16 +57,24 @@ async function st3Stage(canvas, play, width, height) {
       film(shots[i], cam);
       if (over?.cover) { g.globalAlpha = over.dark; g.fillStyle = over.cover; g.fillRect(0, 0, sky.width, sky.height); g.globalAlpha = 1; drawn = true; }
       if (falls) wdFalling(sky, play.world.weather, t);
+      if (st3StyleOver(look, canvas, sky, t)) drawn = true;   // (big pixels, a lamp, curtains: when the look asks for them)
     },
     resize(w, h) { S.resize(w, h); sky.width = w; sky.height = h; },
     dispose() { sky.remove(); lens.dispose(); S.scene.traverse((o) => { if (o.isSkinnedMesh) { o.geometry.dispose(); o.material.map?.dispose(); o.material.dispose(); } }); S.dispose(); } };
 }
 /** Draw one inside its box (a .ps3d-land of a scene), at the box's own size. → the stage, with seek(t). */
 async function st3Fill(box) {
-  const play = JSON.parse(box.dataset.ps3dLand), cv = document.createElement("canvas"), k = Math.min(1, 1920 / Math.max(box.offsetWidth, box.offsetHeight, 1));
+  const play = JSON.parse(box.dataset.ps3dLand); st3KeepSurfaces(play);
+  const cv = document.createElement("canvas"), k = Math.min(1, 1920 / Math.max(box.offsetWidth, box.offsetHeight, 1));
   cv.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block"; cv.width = Math.max(2, Math.round(box.offsetWidth * k)); cv.height = Math.max(2, Math.round(box.offsetHeight * k)); box.append(cv);
   const stage = await st3Stage(cv, play, cv.width, cv.height); stage.seek = (t) => stage.show(t + (play.from || 0)); stage.seek(0);
   return stage;
+}
+
+/** (2026-12-28) The saved materials a play brought along, added to the list of pictures where it hasn't them (a rendered video has none). */
+function st3KeepSurfaces(play) {
+  if (!Array.isArray(play?.surfaces) || typeof S === "undefined" || !Array.isArray(S.images)) return;
+  for (const x of play.surfaces) if (x && typeof x.id === "string" && typeof x.file === "string" && x.material && typeof x.material === "object" && !S.images.some((y) => y.id === x.id)) S.images.push(x);
 }
 
 // ---- in the studio's page: a scene's preview -----------------------------------------------------------------------------------

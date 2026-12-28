@@ -7,7 +7,7 @@ const W3_VIEW = { yaw: -25, lift: 8 };   // a little from the side, so the depth
 async function w3Fonts() {
   if (w3Catalog) return w3Catalog;
   const r = await fetch("/addons/3d-words/catalog/word-fonts.json"); if (!r.ok) throw new Error("The 3D fonts couldn't be loaded.");
-  const c = await r.json(); return (w3Catalog = c.fonts.map((f) => ({ id: f.id, name: f.name, what: f.what, params: c.params.map((p) => (p.key in f.values ? { ...p, def: f.values[p.key] } : p)) })));
+  const c = await r.json(); return (w3Catalog = c.fonts.map((f) => ({ id: f.id, name: f.name, what: f.what, params: [...c.params.map((p) => (p.key in f.values ? { ...p, def: f.values[p.key] } : p)), ...(typeof wdSurfaceParams === "function" ? wdSurfaceParams(S?.images || []) : [])] })));   // and the 3D player's Surface section
 }
 const w3Font = async (id) => { const f = (await w3Fonts()).find((x) => x.id === id); if (!f) throw new Error(`There is no 3D font “${id}”.`); return f; };
 /** A small picture of a font, seen a little from the side. */

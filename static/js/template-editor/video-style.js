@@ -22,6 +22,7 @@ function wireTpeStyle(root, ed, changed) {
     return;
   }
   vsx.editorPane(host, { own: { video_style: ed.st.video_style || "", video_style_settings: ed.st.video_style_settings || {} }, above: ed.styleAbove?.() || [], scene: ed.mode === "scene", ro: ed.ro,
+    ...(ed.mode === "scene" ? { has3d: !!ed.content?.()?.stage3d } : {}),   // (2026-12-28) a style made for 3D scenes says when this scene has none
     onChange: (v) => { ed.st.video_style = v.video_style; ed.st.video_style_settings = v.video_style_settings; $(`.tpe-iside [data-side="${TPE_STYLE}:"]`, root)?.classList.toggle("own", tpeStyleOwn(ed.st));
       $(".tpe-grid > .tpe-parts [data-part=camera]", root)?.classList.toggle("own", tpeStyleOwn(ed.st) || partOwn(ed, "camera") || partOwn(ed, "transition")); changed(); } });
 }

@@ -164,7 +164,7 @@ public final class AutopilotResources {
                         : s.containsKey("min") ? s.get("min") + "–" + s.get("max") : Util.str(s, "type").equals("toggle") ? "true|false" : "#colour";
                 set.add(Util.str(s, "key") + " " + may + " (" + s.get("default") + ")");
             }
-            b.append("- ").append(Util.str(x, Keys.ID)).append(": ").append(Util.str(x, Keys.NAME)).append(Util.str(v, "works").equals("artwork") ? " [best with artwork made for it]" : "")
+            b.append("- ").append(Util.str(x, Keys.ID)).append(": ").append(Util.str(x, Keys.NAME)).append(Util.str(v, "works").equals("artwork") ? " [best with artwork made for it]" : Util.str(v, "works").equals("3d") ? " [for 3D scenes: changes only a scene whose picture behind is a 3D scene]" : "")
              .append(" — ").append(Util.cut(Util.str(x, Keys.WHAT), 170)).append(" Settings: ").append(String.join("; ", set)).append("\n");
         }
         return b.isEmpty() ? "" : "\n## Video styles (video_style on a template or a scene; none = no style; video_style_settings takes only what differs from the default in brackets)\n" + b;

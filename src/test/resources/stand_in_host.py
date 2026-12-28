@@ -28,9 +28,11 @@ class H(BaseHTTPRequestHandler):
             if 'class="ps3d-land"' in seen:   # (2026-12-26) a 3D scene: its land's scripts, and each of its cast packed under its address (there the address is only a name)
                 import re
                 cast = [u for g in re.findall(r'data-ps3d-glbs="([^"]*)"', seen) for u in json.loads(g.replace("&quot;", '"'))]
-                if "PS3D.bootLands(" not in seen or "WD_KITS[" not in seen or any(f'"/user-data/{u}":"H4sI' not in seen for u in cast):
+                # (2026-12-28) and the pictures it names (a land's pictures, a saved material's maps), by the same rule
+                shown = [re.sub(r"^/?user-data/", "", u) for g in re.findall(r'data-ps3d-pictures="([^"]*)"', seen) for u in json.loads(g.replace("&quot;", '"'))]
+                if "PS3D.bootLands(" not in seen or "WD_KITS[" not in seen or any(f'"/user-data/{u}":"H4sI' not in seen for u in cast + shown):
                     return self.send(400, {"error": "a 3D scene was not put inside the scene"})
-                seen = re.sub(r'<script>.*?</script>|data-ps3d-(glbs|land)="[^"]*"', "", seen, flags=re.S)
+                seen = re.sub(r'<script>.*?</script>|data-ps3d-(glbs|land|pictures)="[^"]*"', "", seen, flags=re.S)
             if "/template-samples/" in seen or "/user-data/" in seen:
                 return self.send(400, {"error": "pictures were not put inside the scene"})
             if "data-ps3d=" in seen and not ('data-ps3d="m0"' in req["html"] and "PS3D.boot(" in req["html"] and "hf-seek" in req["html"] and '"m0":"H4sI' in req["html"]):

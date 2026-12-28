@@ -272,3 +272,22 @@ Note: rows above that say "BG tab", "Images tab" or "Clip panel tabs" now mean s
 | **Site Settings** (2026-12-26 look) | `static/js/settings/site-settings.js`, `setting-pictures.js`; `popups/site-settings.css` | An add-on's page: push to `SITE_SETTINGS` with `panel` and a line `say` |
 | **Walk around tab** | `3d player/page/worlds/world-viewer.js` (`wdWalkDesk`), `ui/workshop-menu.js` | Lists saved worlds that have a recipe |
 | **Walk around in Edit** | `world-viewer.js` (`wdEditTabs`), `js/dialogs/edit-item.js` (`addonEditTabs`) | Library → Images → ✎ Edit of a saved world. Any add-on can add a tab there with `editTabs(kind, item)` |
+
+## Added 2026-12-27 (3D effects, Stage 1)
+- **Wind, waves, ground** for 3D worlds: World maker → Scenery → Wind, waves and ground. Code: `3d player/page/worlds/world-motion.js` (shared), `basic world/page/shapes.js`, `basic-world.js`, `land.js`, `blocky world/page/world-mesh.js`, `world-render.js`. Off at first.
+- **Light rays**: 3D scene maker → Camera → film style (`stage-lens.js`, `stage-data.js` `ST3_RAYS`).
+- **Wobble**: 3D scene maker → Things (`stage-props.js` `st3Wobbles`, `stage-data.js` `st3WobbleOf`).
+- **Rough**: prop maker sliders and 3D words (`wdRough`; `prop-engine.js` `p3pRoughen`, `word-models.js` `w3Roughen`).
+
+## Added 2026-12-27 (3D effects, Stage 2)
+- **Surface** (Made of, Worn, Dirty) for props with sliders, 3D words and smooth worlds (Scenery → Surface); Made of for a 3D scene's Cast and Things. Code: `3d player/page/worlds/world-surface.js` (`wdDress`, `wdSurfaceParams`, `wdMadeOf`), `surface-materials.js` (`WD_MEASURED`), `prop-engine.js`, `word-models.js`, `basic-world.js`, `desk-cast.js`, `desk-things.js`, `stage-props.js`. Off at first.
+- **ambientCG** library: Catalog → Images → ＋ Add → Online libraries. Code: `open apis/user-accessible-apis/ambientcg api/` (`AmbientCgMaterials.java`, `page/ambientcg-materials.js`).
+
+## Added 2026-12-28 (3D effects, Stage 3)
+- **Branching trees, grass and flowers** for smooth worlds: World maker → Scenery → Plants and water → Plants (`plants: branching`). Code: `basic world/page/branching-plants.js` (`wbBranchingTree`, `wbMeadow`), `plants.js` (`wbTreeKind`), `basic-world.js`; wind for copies `wdWindyMany` in `3d player/page/worlds/world-motion.js`. Off at first.
+- **Clear water** and **light patterns under water**: the same section (`water_look: clear`, `underwater: soft|bright`). Code: `basic world/page/clear-water.js` (`wbClearWater`, `wbLightUnderWater`).
+- **Soft glow**: the Surface section's fourth slider (`glow`, `world-surface.js` `WD_SURFACE_GLOW`).
+- **Corner shading**: 3D scene maker → Camera → film style (`shade: soft|strong`; `stage-data.js` `ST3_SHADES`, `stage-lens.js` `corners`).
+
+## Added 2026-12-28 (3D effects, Stage 4)
+- **Low Poly Neon 3D**, **Papercraft**, **Cardboard Diorama**, **HD Pixel Sprite 3D** and **Hand Puppet Theater** video styles for 3D scenes: Catalog → Templates → Video styles, and the template editor's Camera → Video style (listed only with the 3D player). Code: `video styles/user-accessible-functionalities/low poly neon 3d/`, `papercraft/`, `cardboard diorama/`, `hd pixel sprite 3d/`, `hand puppet theater/`; core hook `scene3dLook`/`scenePlainLook` in `static/js/scene-render/context.js`; drawing in `3d player/page/stages/stage-style.js`.

@@ -22,3 +22,5 @@ Group `prop_maker`: the add-on is listed and its page and recipes are served (no
 ## For agents
 
 The form runs in the page. To make a prop an agent can tell the owner to use **🧱 Make a prop**, or add a recipe file (a new prop is data). Props saved become Catalog images with a `model`.
+
+**Rough** (2026-12-27): every recipe gets two more sliders, Rough and Bump size (the 3D player's `wdRough`, in `page/worlds/world-motion.js`): the triangles are split until they are smaller than the bumps, then every corner is moved by noise from where it is, the same way for every face that shares it, so a box keeps its edges closed. At 0 a prop is byte for byte as before. Glowing parts stay smooth. Tested in `test/frontend/prop_maker_test.mjs`.

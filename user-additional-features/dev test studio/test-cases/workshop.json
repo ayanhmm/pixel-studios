@@ -694,6 +694,156 @@
       "covers": [
         "Studio packs"
       ]
+    },
+    {
+      "id": "world-wind-waves",
+      "name": "A 3D world's wind and waves move, and an old world looks the same",
+      "description": "New on 2026-12-27 (owner: \"Everything new starts at None/off. Old projects ... look the same\").",
+      "folders": [
+        "Workshop"
+      ],
+      "start": "Workshop, Basic art, Worlds",
+      "steps": [
+        "Open a world you saved before 27 December 2026 with Edit, and look at its picture",
+        "Open Scenery, then Wind, waves and ground: Wind says None, Waves says Still, Ground says Smooth",
+        "Pick Strong wind, Stormy and Bumpy, open Camera flight and press Preview the flight",
+        "Do the same in Workshop, Blocky art, Worlds (it has no Ground)"
+      ],
+      "expect": "The old world's picture is as it was. In the flight the trees and flowers bend from their tips and the water rolls; boats go up and down on it. Bumpy ground has small hills but houses and paths stay flat. Nothing flickers or jumps between two plays of the same flight.",
+      "clean_up": "Close without saving.",
+      "covers": [
+        "World maker",
+        "Blocky world maker",
+        "Camera flight"
+      ]
+    },
+    {
+      "id": "scene-rays-wobble",
+      "name": "Light rays on a shot and a wobbling thing in a 3D scene",
+      "description": "New on 2026-12-27.",
+      "folders": [
+        "Workshop"
+      ],
+      "start": "Workshop, 3D scenes",
+      "steps": [
+        "Open a ready scene, open Camera and give the first shot Light rays: Strong, with the camera looking towards the sun",
+        "Open Things, add a prop, choose Wobble: Strong and Starts at 1 s",
+        "Press play"
+      ],
+      "expect": "Rays of light come from the sun while that shot lasts. The prop stands still for a second, then wobbles; its shadow wobbles with it. Played again, it looks the same.",
+      "clean_up": "Close without saving.",
+      "covers": [
+        "3D scene maker",
+        "Camera",
+        "Things"
+      ]
+    },
+    {
+      "id": "rough-prop-words",
+      "name": "A rough prop and rough 3D words",
+      "description": "New on 2026-12-27.",
+      "folders": [
+        "Workshop"
+      ],
+      "start": "Workshop, Basic art, Props",
+      "steps": [
+        "Press Prop maker: with sliders, pick Pillar, and move Rough to 0.6",
+        "Save it as TEST rough pillar",
+        "Open Workshop, Basic art, 3D words, write TEST, set Rough to 0.5 and save it"
+      ],
+      "expect": "The pillar and the letters get small bumps all over, with no holes at their edges, and they still stand on the ground. At Rough 0 they are smooth, as before. Edit on the saved ones opens them with Rough as you set it.",
+      "clean_up": "Delete TEST rough pillar and TEST.",
+      "covers": [
+        "Prop maker",
+        "3D words"
+      ]
+    },
+    {
+      "id": "surface-paper-card-felt",
+      "name": "Paper, card and felt on a prop, 3D words and a world, and an old one looks the same",
+      "description": "New on 2026-12-27 (owner: \"Paper, card and felt... made by us\" and \"Everything new starts at None/off\").",
+      "folders": [
+        "Workshop"
+      ],
+      "start": "Workshop, Basic art, Build a prop",
+      "steps": [
+        "Open a prop you saved before 27 December 2026 with Edit, and look at its picture",
+        "Open Surface: Made of says As it is, Worn and Dirty are 0",
+        "Pick Paper, then Card, then Felt, and turn the preview round each time",
+        "Set Worn to 0.6 and Dirty to 0.5",
+        "Do the same in Workshop, Basic art, 3D words, and in a smooth world's Scenery, Surface",
+        "Turn off the internet and open the prop again"
+      ],
+      "expect": "The old prop's picture is as it was. Paper shows fine fibres and soft folds, card shows ribbed edges, felt looks soft and fuzzy at its edges; the pattern stays on the thing as it turns. Worn shows faded patches, Dirty darker dirt low down. Gold and glass show a sky in them. With no internet, paper, card and felt look the same.",
+      "clean_up": "Close without saving.",
+      "covers": [
+        "Prop maker",
+        "3D words",
+        "World maker"
+      ]
+    },
+    {
+      "id": "surface-scene-made-of",
+      "name": "A 3D scene's cast and things made of card",
+      "description": "New on 2026-12-27.",
+      "folders": [
+        "Workshop"
+      ],
+      "start": "Workshop, 3D scenes",
+      "steps": [
+        "Open a 3D scene with a smooth character, a blocky character and a thing",
+        "In Cast, pick each character and set Made of to Card",
+        "In Things, set the thing's Made of to Felt",
+        "Play it twice"
+      ],
+      "expect": "The characters look like card and the thing like felt. Both plays look the same. Made of As it is brings back the old look.",
+      "clean_up": "Close without saving.",
+      "covers": [
+        "3D scene maker"
+      ]
+    },
+    {
+      "id": "world-plants-water",
+      "name": "Branching trees, a meadow, clear water and light under it in a smooth 3D world",
+      "description": "New on 2026-12-28 (owner: \"Everything new starts at None/off\").",
+      "folders": [
+        "Workshop"
+      ],
+      "start": "Workshop, Basic art, Worlds",
+      "steps": [
+        "Open a world you saved before 28 December 2026 with Edit: in Scenery, Plants and water, Plants says As they are, How the water looks says As it is and Under the water says None",
+        "Build a Meadow with a Lake, then pick Branching trees, grass and flowers",
+        "Pick Clear (slower to render) and Bright light patterns",
+        "Pick Strong wind, open Camera flight and press Preview the flight"
+      ],
+      "expect": "The old world's picture is as it was. The leafy trees branch, with leaves at the tips; pines stay as they were; grass and flowers cover the green ground but not the path or the houses. Through the water you see its bottom, a little bent, and bright lines drift over the ground under the water. In the flight the grass bends with the trees. Played twice, the flight looks the same.",
+      "clean_up": "Close without saving.",
+      "covers": [
+        "World maker",
+        "Camera flight"
+      ]
+    },
+    {
+      "id": "soft-glow-corner-shading",
+      "name": "Soft glow on a prop and corner shading on a 3D scene's shot",
+      "description": "New on 2026-12-28.",
+      "folders": [
+        "Workshop"
+      ],
+      "start": "Workshop, Basic art, Props",
+      "steps": [
+        "Build a prop, open Surface: Soft glow is at 0",
+        "Set Soft glow to 0.8 and save it",
+        "In Workshop, 3D scenes, open a ready scene, open Camera and give the first shot Corner shading: Deep corner shading",
+        "Press play"
+      ],
+      "expect": "With Soft glow the prop looks lit from inside, warmer and brighter at its edges, also in shadow; at 0 it is as before. With corner shading the corners, the ground under things and where walls meet are darker; the sky is not. Played again, it looks the same.",
+      "clean_up": "Delete the prop from Recently deleted if you don't want it, and close the scene without saving.",
+      "covers": [
+        "Prop maker",
+        "3D scene maker",
+        "Camera"
+      ]
     }
   ]
 }

@@ -1,0 +1,91 @@
+{
+  "id": "hd-pixel-sprite-3d",
+  "name": "HD Pixel Sprite 3D",
+  "what": "A 3D scene as a modern pixel game: the 3D picture drawn in big square pixels with a few shades of each colour, a dark outline round the shapes and a clear sky. It is the only pixel step: nothing else pixelates it. For 3D scenes: on a scene without a 3D scene behind it, nothing changes. Part of the video styles add-on.",
+  "order": 160,
+  "scripts": [
+    "page/hd-pixel-sprite-3d.js"
+  ],
+  "video_style": {
+    "works": "3d",
+    "sample": "Pixel quest",
+    "settings": [
+      {
+        "key": "pixels",
+        "label": "Pixels down the picture",
+        "type": "number",
+        "default": 240,
+        "min": 90,
+        "max": 480,
+        "step": 30,
+        "help": "How many big square pixels the picture is tall. Fewer is chunkier."
+      },
+      {
+        "key": "shades",
+        "label": "Shades of each colour",
+        "type": "number",
+        "default": 8,
+        "min": 3,
+        "max": 16,
+        "step": 1,
+        "help": "How many steps each colour has. Fewer looks more like an old game."
+      },
+      {
+        "key": "outline",
+        "label": "Outline",
+        "type": "number",
+        "default": 50,
+        "min": 0,
+        "max": 100,
+        "step": 5,
+        "unit": "%",
+        "help": "How dark the line round every shape is, like a sprite's outline."
+      },
+      {
+        "key": "light",
+        "label": "Light",
+        "type": "number",
+        "default": 110,
+        "min": 60,
+        "max": 150,
+        "step": 5,
+        "unit": "%",
+        "help": "How bright the sun and the lamps are."
+      },
+      {
+        "key": "sky",
+        "label": "Sky colour",
+        "type": "colour",
+        "default": "#6fb7ff",
+        "help": "The sky and the haze in the distance."
+      },
+      {
+        "key": "movement",
+        "label": "Movement",
+        "type": "select",
+        "default": "15 a second",
+        "options": [
+          "Smooth",
+          "15 a second",
+          "10 a second"
+        ],
+        "help": "How often the pictures move on: 15 or 10 a second jumps in whole frames, like a game's animation; Smooth moves as usual. Captions and mouths stay smooth."
+      },
+      {
+        "key": "variation",
+        "label": "Variation",
+        "type": "number",
+        "default": 1,
+        "min": 1,
+        "max": 99,
+        "step": 1,
+        "help": "Another number moves the pixel grid a little. The same number always looks the same."
+      }
+    ],
+    "creation_style": {
+      "header": "Visual style",
+      "title": "HD Pixel Sprite 3D",
+      "text": "Scenes are 3D scenes drawn like a modern pixel game: pick bright lands with clear shapes, characters that stand out, and simple camera moves. Short, playful words. Pick HD Pixel Sprite 3D in the template editor under Camera → Video style, for a template or a scene whose picture behind is a 3D scene."
+    }
+  }
+}

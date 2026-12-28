@@ -144,7 +144,7 @@ function p3pMesh(recipe, given) {
   const vals = p3pValues(recipe, given), vars = { ...Object.fromEntries(Object.entries(vals).filter(([, v]) => typeof v === "number")) };
   for (const [k, e] of Object.entries(recipe.vars || {})) vars[k] = p3pExpr(e, vars);
   const E = (e) => p3pExpr(e, vars), V = (a, d) => (Array.isArray(a) ? a : d).map(E);
-  const mats = [], matIndex = new Map();
+  const mats = [], matIndex = new Map(), made = typeof wdSurfaceOf === "function" ? wdMadeOf(wdSurfaceOf(given || {})?.made, p3pImages()) : null;   // (the Surface rows are added when the recipes load, so a recipe alone has none)
   const matOf = (name) => {
     const def = (recipe.materials || {})[name];
     if (!def) throw new Error("A recipe part uses a material it doesn't have: " + name);
@@ -153,6 +153,7 @@ function p3pMesh(recipe, given) {
     if (def.preset) { const pr = P3P_MATERIALS[pick(def.preset)]; if (!pr) throw new Error("A recipe material names a preset it doesn't have."); [c, m, r] = pr; }
     if (def.color) c = pick(def.color);
     if (!/^#[0-9a-f]{6}$/i.test(String(c))) throw new Error("A recipe material has no colour.");
+    if (made && !def.emit) { if (made.color && !made.maps) { c = made.color; m = made.metal; } r = made.rough; }   // Made of (world-surface.js): the studio's own keep their colours
     const key = `${c}|${m}|${r}|${def.emit || 0}`;
     if (!matIndex.has(key)) { matIndex.set(key, mats.length); mats.push({ color: c, metal: m, rough: r, emit: def.emit || 0 }); }
     return matIndex.get(key);
@@ -207,6 +208,16 @@ function p3pMesh(recipe, given) {
   return { materials: mats, primitives, triangles, values: vals, pivots };
 }
 
+/** Rough (the 3D player's wdRough, 2026-12-27): when values.rough is above 0 every smooth part gets small bumps, values.bumps wide
+ *  (metres). Glowing parts stay smooth. Off (0, or no 3D player page), the prop is exactly as before. */
+function p3pRoughen(mesh, values = {}) {
+  const rough = Math.max(0, Math.min(1, Number(values.rough) || 0)), size = Math.max(0.02, Math.min(1, Number(values.bumps) || 0.15));
+  if (!rough || typeof wdRough !== "function") return mesh;
+  const each = Math.max(2000, Math.floor(P3P_MAX_TRIANGLES / Math.max(1, mesh.primitives.length)));
+  mesh.primitives = mesh.primitives.map((p, i) => { if (mesh.materials[p.mat]?.emit) return p; const r = wdRough(p.pos, p.normal, p.idx, rough * size * 0.35, size, 40 + i, each); return { ...p, pos: r.pos, normal: r.nor, idx: r.idx }; });
+  mesh.triangles = mesh.primitives.reduce((t, p) => t + p.idx.length / 3, 0);
+  return mesh;
+}
 /** The prop as a binary glTF (an ArrayBuffer). */
 function p3pGlb(mesh, name = "prop") {
   const bufs = [], views = [], accessors = [], prims = [];
@@ -219,11 +230,12 @@ function p3pGlb(mesh, name = "prop") {
     accessors.push({ bufferView: push(p.pos, 34962), componentType: 5126, count: p.pos.length / 3, type: "VEC3", min: lo, max: hi });
     accessors.push({ bufferView: push(p.normal, 34962), componentType: 5126, count: p.normal.length / 3, type: "VEC3" });
     accessors.push({ bufferView: push(p.idx, 34963), componentType: 5125, count: p.idx.length, type: "SCALAR" });
-    prims.push({ attributes: { POSITION: a, NORMAL: a + 1 }, indices: a + 2, material: p.mat, mode: 4 });
+    if (p.color) accessors.push({ bufferView: push(p.color, 34962), componentType: 5126, count: p.color.length / 3, type: "VEC3" });   // (the corners' still shading)
+    prims.push({ attributes: { POSITION: a, NORMAL: a + 1, ...(p.color ? { COLOR_0: a + 3 } : {}) }, indices: a + 2, material: p.mat, mode: 4 });
   }
   const groups = [...new Set(mesh.primitives.map((p) => p.name || ""))];
   const json = {
-    asset: { version: "2.0", generator: "Pixel Studios prop maker" }, scene: 0, scenes: [{ nodes: groups.map((_, i) => i) }],
+    asset: { version: "2.0", generator: "Pixel Studios prop maker" }, scene: 0, scenes: [{ nodes: groups.map((_, i) => i), ...(mesh.surface ? { extras: { psSurface: mesh.surface } } : {}) }],
     nodes: groups.map((g, i) => ({ name: g || name, mesh: i, ...(g ? { extras: { psPart: g, ...(mesh.pivots?.[g] ? { psPivot: mesh.pivots[g] } : {}) } } : {}) })),   // a named part gets a node of its own
     meshes: groups.map((g) => ({ name: g || name, primitives: prims.filter((_, i) => (mesh.primitives[i].name || "") === g) })),
     materials: mesh.materials.map((m, i) => ({ name: "m" + i, doubleSided: true, pbrMetallicRoughness: { baseColorFactor: [...p3pHex(m.color), 1], metallicFactor: m.metal, roughnessFactor: m.rough },
@@ -234,10 +246,24 @@ function p3pGlb(mesh, name = "prop") {
   return p3GlbFile(json, bin);   // (3d player/page/glb-file.js)
 }
 
+/** Your saved materials (world-surface.js) are in the page's list of pictures; there is none outside the page. */
+const p3pImages = () => (typeof S !== "undefined" && S?.images) || [];
+/** The Surface section (world-surface.js): {made, worn, dirty, glow} when any is set. The file then carries the colour, metalness and shine, and the corners'
+ *  still shading (a colour for each corner), and the rest as a recipe the 3D player follows when it shows it (psSurface). */
+function p3pSurface(mesh, values = {}) {
+  const s = typeof wdSurfaceOf === "function" ? wdSurfaceOf(values) : null; if (!s) return mesh;
+  const all = mesh.primitives, n = all.reduce((t, p) => t + p.pos.length, 0), pos = new Float32Array(n), nor = new Float32Array(n);
+  let at = 0; for (const p of all) { pos.set(p.pos, at); nor.set(p.normal, at); at += p.pos.length; }
+  const shade = wdCorners(pos, nor); at = 0;
+  mesh.primitives = all.map((p) => { const k = p.pos.length / 3, col = new Float32Array(k * 3); for (let i = 0; i < k; i++) col[i * 3] = col[i * 3 + 1] = col[i * 3 + 2] = mesh.materials[p.mat]?.emit ? 1 : shade[at + i]; at += k; return { ...p, color: col }; });
+  mesh.surface = s;
+  return mesh;
+}
 /** A recipe's prop as a .glb: recipe (a data object), values (the sliders' values). Throws an Error saying what is wrong with the recipe. */
 function p3pBuild(recipe, values) {
   const mesh = p3pMesh(recipe, values);
   if (!mesh.primitives.length) throw new Error("That recipe makes nothing.");
+  p3pRoughen(mesh, values); p3pSurface(mesh, values);
   return p3pGlb(mesh, String(recipe.name || recipe.id || "prop").slice(0, 40));
 }
 
@@ -247,7 +273,8 @@ async function p3pLoadRecipes() {
   if (p3pRecipes) return p3pRecipes;
   const r = await fetch("/api/prop-maker/recipes");
   if (!r.ok) throw new Error("The recipes couldn't be loaded.");
-  p3pRecipes = (await r.json()).recipes || [];
+  const has = (x, k) => (x.params || []).some((q) => q.key === k), more = (x) => [...(typeof WD_ROUGH_PARAMS !== "undefined" && !has(x, "rough") ? WD_ROUGH_PARAMS : []), ...(typeof wdSurfaceParams === "function" && !has(x, "made") ? wdSurfaceParams(p3pImages()) : [])];
+  p3pRecipes = ((await r.json()).recipes || []).map((x) => (more(x).length ? { ...x, params: [...(x.params || []), ...more(x)] } : x));   // every prop can be made rough, and of something
   return p3pRecipes;
 }
 /** A drawing (the Draw a prop form's shapes) as a recipe with one slider, Size. */

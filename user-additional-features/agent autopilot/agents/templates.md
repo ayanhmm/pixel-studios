@@ -319,8 +319,8 @@ only when the owner asks for them or the template already uses them (rules: big 
 
 ## Video styles (2026-12-27, add-on)
 
-When `/state` → `addons` has `video-styles`, each style is listed there too (`silent-film`, `paper-cutout-puppet`, `limited-animation`, `pixel-art`, `minimal-counter-story`, `stick-figure-story`, `sketch-note`, `whiteboard-explainer`, `colored-shadow-puppetry`, `stop-motion-play`, `woodcut-print`, `dark-pixel-grunge`) with
-`video_style`: `works` (`any`: works on any scene; `artwork`: needs its own artwork), `settings` (each `key`, `label`,
+When `/state` → `addons` has `video-styles`, each style is listed there too (`silent-film`, `paper-cutout-puppet`, `limited-animation`, `pixel-art`, `minimal-counter-story`, `stick-figure-story`, `sketch-note`, `whiteboard-explainer`, `colored-shadow-puppetry`, `stop-motion-play`, `woodcut-print`, `dark-pixel-grunge`, and with the 3D player installed `low-poly-neon-3d`, `papercraft`, `cardboard-diorama`, `hd-pixel-sprite-3d`, `hand-puppet-theater`) with
+`video_style`: `works` (`any`: works on any scene; `artwork`: needs its own artwork; `3d`, 2026-12-28: for 3D scenes only), `settings` (each `key`, `label`,
 `type`, `default`, limits and `help`) and `creation_style`. A style is laid over the template; it doesn't change blocks.
 
 - The owner picks it in the template editor under Camera → Video style: on a template (`POST /templates` with `video_style`,
@@ -329,6 +329,7 @@ When `/state` → `addons` has `video-styles`, each style is listed there too (`
   take the fields (kept from before 2026-12-27), but set it on the template or the scene unless asked otherwise. A scene's `"none"` turns it off for that scene; `null` takes the field away (the level above's again).
 - The `studio_resources` tool lists every style with its settings and defaults, so no id or setting has to be guessed.
 - **Which fits what:** light looks (`sketch-note`, `whiteboard-explainer`, `stick-figure-story`, `minimal-counter-story`) replace or pale the background, so don't tell the story with the place (a 3D scene as the place stays, paler: its people are in it); `colored-shadow-puppetry` hides faces, so nothing may depend on a look or a mouth; `pixel-art` and `dark-pixel-grunge` lose small things, so keep people and things large. `whiteboard-explainer` draws the characters first, then the things, and is done by three quarters of the scene: give it two or three.
+- **For 3D scenes (2026-12-28):** `low-poly-neon-3d` (flat faces, dark colours, neon edges and floor lines, a dark sky) `papercraft` (paper or card, folded faces, soft colours, cut edges, a paper sky), `cardboard-diorama` (card in a box, brown, one lamp), `hd-pixel-sprite-3d` (big square pixels, few shades, outlines) and `hand-puppet-theater` (felt, the cast bobbing like puppets, a stage lamp and curtains) change only a scene whose place is a 3D scene (a picture with `scene3d`); any other scene stays exactly as it is, so give them to scenes made in the 3D scene maker. They are listed only when the 3D player is installed; without it a saved one is kept, not applied. A land or thing with its own Surface keeps it under Papercraft, Cardboard Diorama and Hand Puppet Theater. Their Movement steps the 3D scene too.
 - `movement`: `Smooth`, `15 a second` or `10 a second`. In steps, everything moves in steps except captions and talking mouths. (Limited Animation calls it Hold each pose.)
 - `variation`: 1–99; the same number always gives the same grain, wobble, shapes or poses, a new one a different but steady pattern.
 - A wrong id shape or value type is refused; an unknown id is kept (drawn without a style until it is installed). A

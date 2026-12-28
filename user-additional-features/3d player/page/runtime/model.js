@@ -98,6 +98,8 @@
     host.appendChild(canvas);
     const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, preserveDrawingBuffer: true });
     renderer.setClearColor(0x000000, 0);
+    // (2026-12-27) a model made of something (the Surface section, worlds/world-surface.js) is dressed as it says; with that code missing it shows as saved
+    if (root.userData?.psSurface && typeof wdDress === "function") { try { await wdDress(THREE, root, root.userData.psSurface, { renderer }); } catch (e) { console.warn("a model's surface couldn't be shown", e); } }
     const mixer = gltf.animations.length ? new THREE.AnimationMixer(root) : null;
     const face = faceShapes(root);
     const clipsByName = Object.fromEntries(gltf.animations.map((c) => [c.name, c]));

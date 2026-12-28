@@ -53,7 +53,7 @@ function st3Plan(c, ground, eye, whereIs, seats = null) {
 
 /** A cast member's body in the land: {plan, tall, stand(t), palm(hand) (where that hand is, as it stands now)}. walk: the steps of the walk; said: the words of the scene (a talk follows them); arms: what it carries (st3Carry), or null; land: {plans, whereIs, tall, eye} (the others and the camera, for looks and pointing). */
 async function st3Actor(S, c, plan, walk, said = [], arms = null, land = null) {
-  const { THREE } = S, { faceShapes, SHOW, hash, keyAt, KINDS, LIP_OPEN } = PS3D.parts, { root } = await wdAddCharacter(S, { name: c.name, model: c.glb }, {});
+  const { THREE } = S, { faceShapes, SHOW, hash, keyAt, KINDS, LIP_OPEN } = PS3D.parts, { root } = await wdAddCharacter(S, { name: c.name, model: c.glb }, { made: c.made });
   const body = new THREE.Group(), who = new THREE.Group(); who.rotation.order = "YXZ"; S.scene.add(who); who.add(body); body.add(root); root.updateMatrixWorld(true);
   const bones = []; root.traverse((o) => { if (o.isBone) bones.push(o); });
   const joints = PS3D.mapSkeleton(bones), face = faceShapes(root), box = new THREE.Box3().setFromObject(root, true), high = Math.max(0.1, box.max.y - box.min.y);

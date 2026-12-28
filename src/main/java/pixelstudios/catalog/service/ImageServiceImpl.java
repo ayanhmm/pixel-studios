@@ -62,6 +62,7 @@ public final class ImageServiceImpl implements ImageService {
         List<Path> files = new ArrayList<>(Arrays.asList(Images.picture(Util.str(e, Keys.FILE)), SavedAnimations.owned(Util.str(e, Keys.LOTTIE))));
         for (Map<String, Object> v : Variants.list(e)) { files.add(Images.picture(Util.str(v, Keys.FILE))); files.add(Bin.ud(Util.str(v, Keys.MODEL))); }   // its variants go with it
         if (!Util.str(e, Keys.PREVIEW).isEmpty()) files.add(Images.picture(Util.str(e, Keys.PREVIEW)));   // (2026-12-26) and its preview picture
+        for (Object m : Util.map(Util.map(e.get(Keys.MATERIAL)).get(Keys.MAPS)).values()) files.add(Images.picture(String.valueOf(m)));   // (2026-12-27) a surface material's other maps go with it
         files.add(Bin.ud(Util.str(e, Keys.MODEL)));   // (2026-12-03) a 3D model's .glb goes with its poster (and comes back with it)
         MediaDetails.toBin(Store::removeImage, "image", e, Library.imageDir().resolve(Util.str(e, Keys.ID) + ".json"), files.toArray(new Path[0]));
         MediaStore.writeIndex();

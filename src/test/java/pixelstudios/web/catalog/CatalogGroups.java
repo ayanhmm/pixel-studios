@@ -21,6 +21,7 @@ public final class CatalogGroups {
         groups.put("pictures", PicturesTests::pictures);
         groups.put("ideas", IdeasTests::ideas);
         groups.put("openverse", OpenverseTests::openverse);
+        groups.put("ambientcg", AmbientCgTests::ambientcg);
         groups.put("svg_images", SvgImagesTests::svgImages);
         groups.put("videos", VideosTests::videos);
         groups.put("sound_suggestions", SoundSuggestionsTests::soundSuggestions);

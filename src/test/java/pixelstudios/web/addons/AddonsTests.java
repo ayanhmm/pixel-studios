@@ -33,7 +33,7 @@ final class AddonsTests {
         JsonValue all = st.opt("addons").isNull() ? JsonValue.arr() : st.get("addons");
         Map<String, JsonValue> apis = Support.by(JsonValue.of(all.filter(a -> a.str("folder").equals("open apis") || a.str("folder").startsWith("open apis/"))), "id");
         check(apis.keySet().equals(Set.of("open-apis-search", "wikimedia-commons-api", "wikimedia-commons-pictures", "wikimedia-commons-videos", "openverse-api", "openverse-pictures", "openverse-sounds",
-                "lottiefiles-api", "lottiefiles-animations", "huggingface-spaces-api", "huggingface-spaces-scoring", "huggingface-spaces-picture-removal", "huggingface-spaces-video-removal", "renderer-apis"))
+                "lottiefiles-api", "lottiefiles-animations", "huggingface-spaces-api", "huggingface-spaces-scoring", "huggingface-spaces-picture-removal", "huggingface-spaces-video-removal", "renderer-apis", "ambientcg-api", "ambientcg-materials"))
                 && apis.values().stream().noneMatch(a -> a.truthy("problem")), all);
         eq(apis.get("openverse-sounds").str("folder"), "open apis/user-accessible-apis/openverse api/user-accessible-api-functionalities/sounds", apis.get("openverse-sounds").str("folder"));
         for (String bad : List.of("open-apis-search/user-accessible-apis/openverse api/server/Openverse.java", "openverse-api/user-accessible-api-functionalities/sounds/server/OpenverseSounds.java"))

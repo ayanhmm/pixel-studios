@@ -13,3 +13,5 @@ Words as solid 3D letters that stand in a land or a scene (2026-12-26). Workshop
 No server part and no font files: the letters come from the fonts of the computer that makes them, and the saved model holds their shapes, so a video looks the same everywhere.
 
 Tests: `src/test/frontend/selftest/words-3d.js`.
+
+**Rough** (2026-12-27): Rough and Bump size (in `catalog/word-fonts.json`) put small bumps on the letters with the 3D player's `wdRough`; glowing letters and the board stay smooth. At 0 the file is byte for byte as before, and what was chosen is kept only when it is on. Tests: `selftest/motion-3d.js`.

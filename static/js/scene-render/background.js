@@ -37,8 +37,10 @@ function sceneBackground(ctx) {
   const bgm = bgMotionHtml(over, id, D);
   const pxBg = over.includes("parallax") && !content.stage3d ? A("px", "from{transform:scale(1.12) translate(-2.6%,-1%)}to{transform:scale(1.12) translate(2.6%,1%)}", D, 0, { easing: "ease-in-out" }) : "";
   const pxFg = over.includes("parallax") ? A("pxf", "from{transform:translateX(.8%)}to{transform:translateX(-.8%)}", D, 0, { easing: "ease-in-out" }) : "";
+  // (2026-12-28) a video style made for 3D scenes: its plain settings go to what draws the 3D scene (context.js); none, nothing added
+  const stageLook = (c) => { const look = sceneAddOn3dLook(c.settings, c.content); return look ? { look } : {}; };
   // (2026-12-26) a 3D scene: it plays over its picture, with its own camera, so the block's zoom, pan or drift stay off it
-  const stage = content.stage3d && !bgVid && !libPic && bg.motion !== "colour" ? addOn("3d-player")?.backdrop?.(content.stage3d, { said: runWords(ctx.said, content), from: Number(content.keepBgIn) || 0 }) || "" : "";
+  const stage = content.stage3d && !bgVid && !libPic && bg.motion !== "colour" ? addOn("3d-player")?.backdrop?.(content.stage3d, { said: runWords(ctx.said, content), from: Number(content.keepBgIn) || 0, ...stageLook(ctx) }) || "" : "";
   const goOn = -(Number(content.keepBgIn) || 0);   // the scene before's background goes on from where it was
   const bgAnim = stage ? "" : bg.motion === "zoom" ? A("bg", `from{transform:scale(${num("background", "from", 100) / 100})}to{transform:scale(${num("background", "to", 112) / 100})}`, num("background", "duration", 6), goOn, { neg: true })
     : bg.motion === "pan" ? (() => { const d = (val("background", "direction") === "right" ? 1 : -1) * num("background", "distance", 10); return A("bg", `from{transform:scale(1.25) translateX(${-d / 2}%)}to{transform:scale(1.25) translateX(${d / 2}%)}`, num("background", "duration", 6), goOn, { neg: true }); })() : "";

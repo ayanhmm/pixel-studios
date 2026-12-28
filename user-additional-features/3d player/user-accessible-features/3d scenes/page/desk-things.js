@@ -12,6 +12,7 @@ function sc3ThingsHtml(D) {
   const users = p ? D.scene.cast.filter((c) => c.steps.some((s) => s.prop === p.id)).map((c) => c.name) : [];
   const one = !p ? "" : `<div class="s3-sec"><div class="s3-lab">${esc(p.name)}</div><div class="s3-fields">
       ${sc3Box("s3-pscale", "Size", p.scale, { min: 0.1, max: 8 })}${sc3Box("s3-pup", "Height off the ground", p.up, { min: 0, max: 20, tip: "For a thing on a table: how high its foot is, in blocks" })}${sc3Turns("s3-p", p)}
+      ${sc3Made("s3-pmade", p)}${sc3Pick("s3-pwobble", "Wobble", [["none", "None"], ["gentle", "Gentle"], ["strong", "Strong"]], p.wobble?.how || "none")}${p.wobble ? sc3Box("s3-pwobat", "Starts at", p.wobble.at || 0, { min: 0, max: 600, step: 0.5, unit: "s", tip: "When it starts to wobble, in seconds from the start of the scene" }) + `<label class="s3-f" data-tip="It starts when this word is said in the scene (instead of at a time)">Or on the word <input type="text" class="s3-pwobword" maxlength="60" value="${esc(p.wobble.word || "")}"></label>` : ""}
       <button type="button" class="ghost small s3-pcopy" ${props.length < ST3_MAX.props ? "" : "disabled"}>Duplicate</button><button type="button" class="ghost small s3-pout">Take out</button></div>
       <div class="muted s3-say">${users.length ? `Used by ${esc(users.join(", "))}. This is where it lies before they pick it up.` : "Drag it in the picture to move it. To have somebody use it, give them the step “Pick up a thing” in Characters."}</div>${sc3MoverHtml(D, p)}</div>`;
   return `<div class="s3-castdesk"><div>${sc3PlanHtml(D)}<div class="muted s3-say">The land from above; the front is at the bottom. Drag a yellow square to move that thing.</div></div><div class="s3-castside">${props.length ? `<div class="s3-whos">${mine}</div>` : ""}${add}${write}</div></div>${one}`;
@@ -38,6 +39,11 @@ function sc3ThingsWire(D, root) {
   };
   if (!p) return;
   for (const [cls, key, lo, hi] of [["s3-pscale", "scale", 0.1, 8], ["s3-pup", "up", 0, 20], ["s3-pturn", "turn", -360, 360], ["s3-ptilt", "tilt", -90, 90], ["s3-proll", "roll", -180, 180]]) $(`.${cls}`, root).onchange = (e) => { p[key] = st3Round(st3Num(e.target.value, lo, hi, p[key] || 0)); put(p); };
+  $(".s3-pmade", root).onchange = (e) => { if (e.target.value === "none") delete p.made; else p.made = e.target.value; done(); };
+  $(".s3-pwobble", root).onchange = (e) => { if (e.target.value === "none") delete p.wobble; else p.wobble = { ...(p.wobble || {}), how: e.target.value }; done(); };   // (built again: the wobble is part of how it is drawn)
+  const wob = $(".s3-pwobat", root), word = $(".s3-pwobword", root);
+  if (wob) wob.onchange = (e) => { p.wobble.at = st3Round(st3Num(e.target.value, 0, 600, 0)); delete p.wobble.word; word.value = ""; done(); };
+  if (word) word.onchange = (e) => { const w = e.target.value.trim(); if (w) { p.wobble.word = w; delete p.wobble.at; } else delete p.wobble.word; done(); };
   sc3MoverWire(D, root, p, done);
   $(".s3-pcopy", root).onclick = () => add({ id: p.image, name: p.name }, JSON.parse(JSON.stringify(p)));
   $(".s3-pout", root).onclick = () => { sc3Gone(D, p.id); D.scene.props = props.filter((x) => x !== p); D.scene.cast.forEach((c) => c.steps.forEach((s) => { if (s.prop === p.id) s.prop = ""; })); D.thing = D.scene.props[0]?.id || ""; if (!D.scene.props.length) delete D.scene.props; done(); };

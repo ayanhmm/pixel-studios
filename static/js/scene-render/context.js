@@ -36,7 +36,26 @@ function sceneAddOnLayers(ctx) {
 const sceneAddOnsAsk = (fn) => (typeof ADDONS === "object" && ADDONS ? Object.entries(ADDONS) : []).map(([id, a]) => { try { return fn(a); } catch (e) { console.warn(`Add-on ${id}:`, e); return null; } });
 // (2026-12-27, video styles) sceneFrames(settings) → pictures a second the scene's movements jump in (10 or 15; 0 or
 // nothing = smooth), the first add-on that asks wins; sceneLook(ctx) → a look (SCENE_NO_LOOK's parts), all joined.
-function sceneAddOnFrames(settings) { const f = sceneAddOnsAsk((a) => a.sceneFrames?.(settings)).find((x) => FRAME_RATES.includes(x)); return f || 0; }
+// (2026-12-28) content goes with it, so a look made for 3D scenes can stay smooth on a scene without one.
+function sceneAddOnFrames(settings, content = {}) { const f = sceneAddOnsAsk((a) => a.sceneFrames?.(settings, content)).find((x) => FRAME_RATES.includes(x)); return f || 0; }
+// (2026-12-28, 3D video styles) scene3dLook(settings, content) → a look's plain settings for whatever draws a 3D scene behind
+// the scene (small names; numbers, words of up to 40 letters, on/off); the first add-on that answers wins. The add-on
+// that answers and the one that draws never use each other's code: this plain object is all that passes between them.
+// No add-on, no 3D scene, or nothing plain: null, and the 3D scene is drawn as before.
+function sceneAddOn3dLook(settings, content = {}) {
+  if (!content?.stage3d) return null;
+  for (const x of sceneAddOnsAsk((a) => a.scene3dLook?.(settings, content))) { const p = scenePlainLook(x); if (p) return p; }
+  return null;
+}
+function scenePlainLook(x) {
+  if (!x || typeof x !== "object" || Array.isArray(x)) return null;
+  const out = {};
+  for (const [k, v] of Object.entries(x).slice(0, 30)) {
+    if (!/^[a-z][a-z0-9_]{0,23}$/.test(k)) continue;
+    if (typeof v === "boolean" || (typeof v === "number" && Number.isFinite(v)) || (typeof v === "string" && v.length <= 40)) out[k] = v;
+  }
+  return Object.keys(out).length ? out : null;
+}
 function sceneAddOnLook(ctx) {
   const all = sceneAddOnsAsk((a) => a.sceneLook?.(ctx)).filter((x) => x && typeof x === "object");
   if (!all.length) return SCENE_NO_LOOK;
@@ -65,7 +84,7 @@ function sceneCtx(slots, settings, content, opts) {
   const kf = [];   // @keyframes, named after this scene so two scenes on one page never mix
   // (2026-12-27, video styles) a look may ask for movement in whole frames (sceneAddOnFrames: 10 or 15 a second); the
   // captions are drawn with it off (frame.off), so words stay smooth. No frame rate: every animation as before.
-  const frame = { fps: sceneAddOnFrames(settings), off: false };
+  const frame = { fps: sceneAddOnFrames(settings, content), off: false };
   const A = (name, frames, dur, delay = 0, o = {}) => {
     const nm = `${id}-${name}`;
     if (frame.fps && !frame.off && !o.smooth) {

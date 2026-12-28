@@ -52,6 +52,62 @@
    "snow": "Snowfall",
    "fog": "Fog"
   },
+  "wind": {
+   "none": "None",
+   "gentle": "A gentle breeze",
+   "strong": "Strong wind"
+  },
+  "waves": {
+   "still": "Still",
+   "gentle": "Gentle waves",
+   "stormy": "Stormy"
+  },
+  "ground": {
+   "smooth": "Smooth",
+   "bumpy": "Bumpy",
+   "rocky": "Rocky"
+  },
+  "plants": {
+   "simple": "As they are",
+   "branching": "Branching trees, grass and flowers"
+  },
+  "water_look": {
+   "plain": "As it is",
+   "clear": "Clear (slower to render)"
+  },
+  "underwater": {
+   "none": "None",
+   "soft": "Soft light patterns",
+   "bright": "Bright light patterns"
+  },
+  "surface": {
+   "made": {
+    "none": "As it is",
+    "paper": "Paper",
+    "card": "Card",
+    "felt": "Felt",
+    "steel": "Steel",
+    "silver": "Silver",
+    "gold": "Gold",
+    "bronze": "Bronze",
+    "iron": "Iron",
+    "copper": "Copper",
+    "wood": "Wood",
+    "dark wood": "Dark wood",
+    "pale wood": "Pale wood",
+    "stone": "Stone",
+    "marble": "Marble",
+    "leather": "Leather",
+    "red cloth": "Red cloth",
+    "blue cloth": "Blue cloth",
+    "green cloth": "Green cloth",
+    "white cloth": "White cloth",
+    "black": "Black",
+    "glass": "Glass"
+   },
+   "worn": "0-1",
+   "dirty": "0-1"
+  },
   "view": {
    "front": "Front",
    "side": "Side",

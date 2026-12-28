@@ -134,7 +134,12 @@ final class StartTests {
     static void migration(TestContext ctx) {
         JsonValue s = state();
         JsonValue igs = s.get("accounts").get("instagram");
-        check(igs.size() == 1 && igs.get(0).truthy("connected") && igs.get(0).str("username").equals("old_user"), igs);
+        // (2026-12-27) the publishing add-on checks each account 20 s after start and then keeps the name Instagram gives
+        // (the stand-in's test_account); a slow run (the traced map run) can get here after that check, so the old name
+        // is only expected before it. The id and the token can only have come from the old file.
+        JsonValue ig0 = igs.get(0);
+        check(igs.size() == 1 && ig0.truthy("connected") && ig0.str("ig_user_id").equals("999")
+                && ig0.str("username").equals(ig0.truthy("checked") ? "test_account" : "old_user"), igs);
         String ig = igs.get(0).str("id");
         check(s.get("youtube_client").truthy("has_client") && s.get("youtube_client").str("client_id").startsWith("123-"));
         JsonValue yts = s.get("accounts").get("youtube");

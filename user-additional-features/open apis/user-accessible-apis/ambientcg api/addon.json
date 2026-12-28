@@ -1,0 +1,6 @@
+{
+  "id": "ambientcg-api",
+  "name": "ambientCG API",
+  "what": "ambientCG's free surface materials (CC0, no account or key). Its functionality is in user-accessible-api-functionalities/.",
+  "holds": "user-accessible-api-functionalities"
+}
