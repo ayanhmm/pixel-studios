@@ -163,3 +163,23 @@ async function sendSfxTimes(r) {
   if (missed.length) Object.keys(WARN_CACHE).forEach((k) => delete WARN_CACHE[k]);   // (its note shows in the video's ⚠)
 }
 
+/**
+ * (2026-12-28) Plays timed sounds on the page (a preview, the 3D scene maker's ▶), from `from` seconds in: [{audio, at, volume?, secs?, loop?, skip?}],
+ * as the video will have them: one with secs stops after that long (softly), a looping one goes round for that long with soft ends, skip is where in its
+ * sound a loop already was. → stop(): stops them all at once.
+ */
+function sfxPlay(list = [], from = 0) {
+  const on = [];
+  for (const x of list) {
+    const a0 = audioOf(x.audio), secs = Number(x.secs) || 0, gone = from - x.at; if (!a0 || (secs && gone >= secs)) continue;
+    const one = { x }; on.push(one);
+    one.t = setTimeout(() => {
+      const a = new Audio(audUrl(a0)), loud = Math.min(1, (x.volume ?? 100) / 100), began = performance.now() - Math.max(0, gone) * 1000, ins = x.loop ? 0.15 : 0, outs = x.loop ? 0.3 : 0.15;
+      a.loop = !!x.loop; a.volume = ins ? 0 : loud; one.a = a;
+      const at = (Number(x.skip) || 0) + Math.max(0, gone); if (at) a.addEventListener("loadedmetadata", () => { a.currentTime = a.loop && a.duration ? at % a.duration : Math.min(at, a.duration || at); }, { once: true });
+      a.play().catch(() => {});
+      if (secs) one.fade = setInterval(() => { const s = (performance.now() - began) / 1000; if (s >= secs) { a.pause(); clearInterval(one.fade); return; } a.volume = loud * Math.max(0, Math.min(1, ins ? s / ins : 1, (secs - s) / outs)); }, 40);
+    }, Math.max(0, -gone) * 1000);
+  }
+  return () => on.splice(0).forEach((o) => { clearTimeout(o.t); clearInterval(o.fade); o.a?.pause(); });
+}

@@ -190,3 +190,13 @@ These start off too, so what you made before looks the same.
 - **Corner shading**: in the 3D scene maker, **Camera → film style**, soft or deep shading where things meet, in corners and under edges, worked out from the picture itself as each shot is drawn.
 
 **Ask an AI agent:** make_3d_world takes `plants`, `water_look`, `underwater` and `surface.glow`, make_3d_prop and make_3d_words take `glow`, and make_3d_scene takes `shade` on a shot.
+
+## Sounds in 3D scenes (2026-12-28)
+
+A 3D scene plays the sounds of what happens in it, in the scene maker's preview, in a video's preview and in the finished video.
+
+- **Its movement's sound:** a step that plays a movement (**Do a movement**, **Walk**, **Wave**, **Nod**) plays the sounds you gave that movement on the picture (Library → Images → a character → **Movements**). You still set them in one place: the movement.
+- **Another sound, or none:** every step, every step of a thing that moves, and every effect (fire, smoke, sparks…) has a **Sound** box. Keep **Its movement's sound**, pick **None**, pick one of the suggested sounds, or **Choose from Catalog → Audio…**. A step or effect that has no movement of its own is quiet until you choose a sound.
+- **Long sounds:** a walk, a ride, a thing that moves and a fire play one sound that goes round for as long as they last, fading in and out softly. A jump, a burst or a pop plays its sound once. This going round is only in 3D scenes.
+- **Sounds switch:** by the Play button. A new 3D scene starts with it on. A 3D scene made before sounds existed keeps it off, so it sounds exactly as it did; turn it on when you want its sounds.
+- Sounds follow the video: a scene that is trimmed, sped up or moved plays them at the right moments, a sound stops when its step stops, and each scene keeps to its limit of timed sounds. Closing the preview or the window stops every sound.

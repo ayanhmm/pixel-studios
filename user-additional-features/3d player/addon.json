@@ -44,7 +44,8 @@
     "page/stages/stage-effects.js",
     "page/stages/stage-lens.js",
     "page/stages/stage-style.js",
-    "page/stages/stage-play.js"
+    "page/stages/stage-play.js",
+    "page/stages/stage-sounds.js"
   ],
   "styles": [
     "page/3d-player.css",

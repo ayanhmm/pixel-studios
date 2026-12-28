@@ -45,7 +45,7 @@ final class Addons3dTests {
                 p + "key-moments.js", p + "preview-picture.js", p + "3d-player.js", p + "overview.js", p + "prop-preview.js", p + "prop-form.js",
                 p + "prop-draw.js", p + "worlds/world-looks.js", p + "worlds/world-motion.js", p + "worlds/surface-materials.js", p + "worlds/world-surface.js", p + "worlds/world-models.js", p + "worlds/world-3d.js", p + "worlds/world-pictures.js", p + "worlds/world-builder.js",
                 p + "worlds/world-viewer.js", p + "worlds/world-light.js", p + "stages/stage-data.js", p + "stages/stage-ground.js", p + "stages/stage-movers.js", p + "stages/stage-rides.js", p + "stages/stage-props.js",
-                p + "stages/stage-gestures.js", p + "stages/stage-actors.js", p + "stages/stage-effects.js", p + "stages/stage-lens.js", p + "stages/stage-style.js", p + "stages/stage-play.js")), by.get("3d-player").get("scripts"));
+                p + "stages/stage-gestures.js", p + "stages/stage-actors.js", p + "stages/stage-effects.js", p + "stages/stage-lens.js", p + "stages/stage-style.js", p + "stages/stage-play.js", p + "stages/stage-sounds.js")), by.get("3d-player").get("scripts"));
         List<String> served = new ArrayList<>(by.get("3d-player").get("scripts").strs());
         served.addAll(by.get("3d-characters").get("scripts").strs());
         served.addAll(List.of(p + "vendor/three.module.js", p + "vendor/GLTFLoader.js", p + "vendor/BufferGeometryUtils.js"));
@@ -106,6 +106,8 @@ final class Addons3dTests {
                 Files.writeString(f, state().get("movements").toString(), StandardCharsets.UTF_8);
                 Programs.Out r = Programs.run(Programs.builder(node, TestEnvironment.ROOT.resolve("user-additional-features/3d player/test/frontend/p3_plan.js"), f), 60);
                 check(r.code() == 0, Support.tail(r.stderr(), 1500));
+                Programs.Out heard = Programs.run(Programs.builder(node, TestEnvironment.ROOT.resolve("user-additional-features/3d player/test/frontend/st3_sounds.js")), 60);   // (2026-12-28) a 3D scene's sounds
+                check(heard.code() == 0, Support.tail(heard.stderr(), 1500));
             } finally {
                 Files.deleteIfExists(f);
             }

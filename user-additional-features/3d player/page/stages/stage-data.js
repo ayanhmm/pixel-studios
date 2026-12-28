@@ -52,7 +52,7 @@ function st3StepOf(s = {}) {
   if (what === "sit" && s.up != null && s.up !== "") o.up = st3Round(st3Num(s.up, 0, 10, 0));   // (left out: as high as their knees)
   if (what === "ride") { Object.assign(o, { on: /^[cp]\d+$/.test(s.on || "") ? s.on : "", how: ST3_RIDES[s.how] ? s.how : /^c/.test(s.on || "") ? "astride" : "sit" }); if (s.up != null && s.up !== "") o.up = st3Round(st3Num(s.up, 0, 20, 0));   // (left out: on top of it)
     for (const k of ["fwd", "side"]) { const v = st3Round(st3Num(s[k], -6, 6, 0)); if (v) o[k] = v; } }
-  return o;
+  return { ...o, ...st3Sounded(s) };
 }
 /** A step of a thing that moves by itself. */
 function st3ThingStep(s = {}) {
@@ -63,10 +63,10 @@ function st3ThingStep(s = {}) {
   if (what === "go") Object.assign(o, { x: st3Round(st3Num(s.x, 0, 200, 0)), z: st3Round(st3Num(s.z, 0, 200, 0)), up: st3Round(st3Num(s.up, 0, 20, 0)), pace: ST3_PACES[s.pace] ? s.pace : "walk", ...(s.ahead ? { ahead: true } : {}) });
   if (what === "spin") o.turns = st3Round(st3Num(s.turns, -20, 20, 1));
   if (what === "grow") o.size = st3Round(st3Num(s.size, 0.1, 8, 1.5));
-  return o;
+  return { ...o, ...st3Sounded(s) };
 }
 /** An effect in the land. whose: the ids of the cast and the things. */
-const st3EffectOf = (e, id, whose) => { const word = String(e.word || "").trim().slice(0, 60); return { id, kind: e.kind, ...(whose.includes(e.on) ? { on: e.on } : { x: st3Round(st3Num(e.x, 0, 200, 20)), z: st3Round(st3Num(e.z, 0, 200, 24)) }), up: st3Round(st3Num(e.up, 0, 20, 0)), size: st3Num(e.size, 0.2, 6, 1), start: st3Round(st3Num(e.start, 0, ST3_MAX.secs, 0)), secs: st3Round(st3Num(e.secs, 0, ST3_MAX.secs, 0)), ...(word ? { word } : {}) }; };
+const st3EffectOf = (e, id, whose) => { const word = String(e.word || "").trim().slice(0, 60); return { id, kind: e.kind, ...(whose.includes(e.on) ? { on: e.on } : { x: st3Round(st3Num(e.x, 0, 200, 20)), z: st3Round(st3Num(e.z, 0, 200, 24)) }), up: st3Round(st3Num(e.up, 0, 20, 0)), size: st3Num(e.size, 0.2, 6, 1), start: st3Round(st3Num(e.start, 0, ST3_MAX.secs, 0)), secs: st3Round(st3Num(e.secs, 0, ST3_MAX.secs, 0)), ...(word ? { word } : {}), ...st3Sounded(e) }; };
 function st3ShotOf(s = {}, cast = []) {
   const from = st3CamOf(s.from), to = st3CamOf(s.to), word = String(s.word || "").trim().slice(0, 60), o = { secs: st3Round(st3Num(s.secs, 0.3, ST3_MAX.secs, 3)), ease: s.ease === "even" ? "even" : "smooth" };
   if (WD_FLIGHTS[s.flight]) o.flight = s.flight; else if (from) o.from = from; else return null;
@@ -99,7 +99,7 @@ function st3Clean(scene = {}) {
   const cast = st3Ids(listed(scene.cast, ST3_MAX.cast), "c", (c, id) => ({ ...whole(c, id), ...size(c), ...(c.looks === "speaker" ? { looks: "speaker" } : {}), ...st3MadeOf(c), steps: (Array.isArray(c.steps) ? c.steps : []).slice(0, ST3_MAX.steps).map(st3StepOf) }));
   const props = st3Ids(listed(scene.props, ST3_MAX.props), "p", (p, id) => ({ ...whole(p, id), up: st3Round(st3Num(p.up, 0, 20, 0)), ...size(p), ...st3WobbleOf(p.wobble), ...st3MadeOf(p), ...(Array.isArray(p.steps) && p.steps.length ? { steps: p.steps.slice(0, ST3_MAX.steps).map(st3ThingStep) } : {}) }));
   const everyone = [...cast, ...props], effects = st3Ids((Array.isArray(scene.effects) ? scene.effects : []).filter((e) => ST3_EFFECTS[e?.kind]).slice(0, ST3_MAX.effects), "e", (e, id) => st3EffectOf(e, id, everyone.map((x) => x.id)));
-  return { world: wdModern(scene.world || {}), light: scene.light === "flat" ? "flat" : "soft", cast, ...(props.length ? { props } : {}), ...(effects.length ? { effects } : {}), shots: (Array.isArray(scene.shots) ? scene.shots : []).slice(0, ST3_MAX.shots).map((s) => st3ShotOf(s, everyone)).filter(Boolean), seconds: st3Round(st3Num(scene.seconds, 0, 600, 0)) };
+  return { world: wdModern(scene.world || {}), light: scene.light === "flat" ? "flat" : "soft", cast, ...(props.length ? { props } : {}), ...(effects.length ? { effects } : {}), shots: (Array.isArray(scene.shots) ? scene.shots : []).slice(0, ST3_MAX.shots).map((s) => st3ShotOf(s, everyone)).filter(Boolean), seconds: st3Round(st3Num(scene.seconds, 0, 600, 0)), ...(scene.sounds === true ? { sounds: true } : {}) };
 }
 
 // ---- when a word is said -------------------------------------------------------------------------------------------------------

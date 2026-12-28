@@ -13,6 +13,7 @@ Tests scenes and what is drawn in them.
 - `FacesTests`, `MovingFacesTests`, `TurnAxisTests`: groups `faces`, `moving_faces`, `turn_axis`.
 - `OwnOnlyTests`: groups `own_only`, `off_screen`, `cast_hide`.
 - `SceneSfxTests`: group `scene_sfx`.
+- `LastingSfxTests`: group `lasting_sfx` (2026-12-28): timed sounds that last (`secs`), loop and start partway (`skip`), refused when wrong, heard at the right moments in a built video.
 - `RestartTests`: groups `damaged_scene`, `faces_migrate` (they restart their own studio).
 
 ## Depends on

@@ -24,6 +24,7 @@ public final class SfxTimesValidator {
                 Map<String, Object> x = Util.map(o);
                 if (!Store.AUDIO.containsKey(Util.str(x, Keys.AUDIO)) || !(x.get(Keys.AT) instanceof Number) || Util.num(x, Keys.AT) < 0 || Util.num(x, Keys.AT) > 120 || Util.num(x, Keys.VOLUME) < 0 || Util.num(x, Keys.VOLUME) > 300)
                     return "each sound is {audio: a Catalog → Audios id, at: 0–120 s, volume?: 0–300}";
+                if (soundError(x) != null) return soundError(x);
             }
         }
         String badV = VoiceMore.timesError(reel, body.get(Keys.VOICES));   // (2026-12-08) {clip id: [{audio, at}]}: when each voice piece after the first starts
@@ -33,6 +34,17 @@ public final class SfxTimesValidator {
             if (Records.findClip(reel, e.getKey()) == null) return "no scene " + e.getKey();
             if (!(e.getValue() instanceof String) || Util.str(notes, e.getKey()).length() > 300) return "a camera note is text (at most 300)";
         }
+        return null;
+    }
+
+    /** (2026-12-28) a 3D scene's sound may also say how long it plays (secs: 0.1–120), that it loops for those seconds (loop: true) and how much
+     *  of a looping one was already gone when the scene began (skip: 0–600). The message, or null. */
+    static String soundError(Map<String, Object> x) {
+        Object secs = x.get(VideoKeys.SFX_SECS), loop = x.get(Keys.LOOP), skip = x.get(VideoKeys.SFX_SKIP);
+        if (secs != null && (!(secs instanceof Number) || Util.num(x, VideoKeys.SFX_SECS) < 0.1 || Util.num(x, VideoKeys.SFX_SECS) > 120)) return "a sound's secs is 0.1–120 (how long it plays)";
+        if (loop != null && !(loop instanceof Boolean)) return "a sound's loop is true or false";
+        if (Boolean.TRUE.equals(loop) && secs == null) return "a looping sound says how long it plays (secs)";
+        if (skip != null && (!(skip instanceof Number) || Util.num(x, VideoKeys.SFX_SKIP) < 0 || Util.num(x, VideoKeys.SFX_SKIP) > 600)) return "a sound's skip is 0–600 s";
         return null;
     }
 }

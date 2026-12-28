@@ -1,5 +1,9 @@
 # Status
 
+## 2026-12-28: sounds in 3D scenes
+- Built, as the owner asked: a 3D scene's steps, things that move and effects play sounds, through the scene's timed sounds (the clip's `sfx_times`, mixed by `AudioMix.withSfx`), so trims, speed, order and each scene's limit hold. A step that plays a movement plays that movement's own sounds; each step and effect has a **Sound** box (its movement's, another from Catalog → Audio with suggestions, or none). Walks, rides, things that move and fire loop one sound with soft ends; only 3D scenes loop. A **Sounds** switch by ▶: new scenes start with it on; every 3D scene saved before keeps it off and sounds as it did. Desk and video previews play them and stop when closed.
+- Checked on Linux: `lasting_sfx` (a 6-second video with a loop and a cut sound, measured at the right moments), `scene_sfx`, `addons_3d` (timing checks in node, and the server keeping and refusing sounds), `unit`; page checks `scenes-3d-sounds.js` in a stand-in browser (the desk one needs Chrome). Not heard on speakers.
+
 ## 2026-12-28: the Catalog's Audio cards play
 - Built: a card with a track is heard under its scenes at Compile (`SceneMusic`), with suggestions that fit its mood. No saved video, template or card named a track that day, so none changed. The last Chrome page checks had 3 failures of 391 (pinned tabs, and the Workshop voice studio tabs), not looked into yet: the owner put further testing off. **Open, for the owner:** should a scene's "No music" also silence the video's Background music there? Today it doesn't. Needs a restart. The full tests wait for the next push.
 

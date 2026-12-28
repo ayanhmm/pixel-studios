@@ -58,6 +58,7 @@ import motion3d from "./motion-3d.js";
 import surface3d from "./surface-3d.js";
 import nature3d from "./nature-3d.js";
 import styles3d from "./styles-3d.js";
+import scenes3dSounds from "./scenes-3d-sounds.js";
 import { wait } from "./helpers.js";
 import { addressRoom, wait } from "./helpers.js";
 const PART_AT = location.search;   // read now: a check moves to another page
@@ -71,7 +72,7 @@ export async function run() {
     catch (e) { results.push({ name, ok: false, got: String(e && e.stack || e) }); }
   };
   for (let i = 0; i < 100 && !(S.templates && document.querySelector("[data-nav]")); i++) await wait(100);   // the studio's state is in
-  for (const area of [page_basics, scene_drawing, film_editor, page_fixes, review_fixes, autopilot, threeD, rigNames, svgMovements, smooth, catalogCards, warnings, lipSync, drawingMouths, batchFixes, platformFixes, platformFixes2, platformFixes3, platformFixes4, platformFixes5, platformFixes6, platformFixes7, memberMoments, movementSuits, studioPacks, helpAndStaging, developerTools, editorsInDepth, tabSymbols, workshop, blockyMakers, detailsAndWorlds, catalogButtons, settingsSections, makerLooks, editAndSettings, scenes3d, scenes3dThings, scenes3dMore, picturesOn, words3d, previews3d, lookingOver, settledPage, toyCharacters, windowsAbove, usageNotes, catalogColumn, sceneTextCameraLayers, devTestStudio, motion3d, surface3d, nature3d, styles3d, backAndFolders, overlayLook, cardMusic]) await area(check);
+  for (const area of [page_basics, scene_drawing, film_editor, page_fixes, review_fixes, autopilot, threeD, rigNames, svgMovements, smooth, catalogCards, warnings, lipSync, drawingMouths, batchFixes, platformFixes, platformFixes2, platformFixes3, platformFixes4, platformFixes5, platformFixes6, platformFixes7, memberMoments, movementSuits, studioPacks, helpAndStaging, developerTools, editorsInDepth, tabSymbols, workshop, blockyMakers, detailsAndWorlds, catalogButtons, settingsSections, makerLooks, editAndSettings, scenes3d, scenes3dThings, scenes3dMore, picturesOn, words3d, previews3d, lookingOver, settledPage, toyCharacters, windowsAbove, usageNotes, catalogColumn, sceneTextCameraLayers, devTestStudio, motion3d, surface3d, nature3d, styles3d, backAndFolders, overlayLook, cardMusic, scenes3dSounds]) await area(check);
 
   const out = document.createElement("pre");
   out.id = "selftest-out";

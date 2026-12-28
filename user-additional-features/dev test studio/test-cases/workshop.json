@@ -444,6 +444,30 @@
       ]
     },
     {
+      "id": "scene-desk-sounds",
+      "name": "A 3D scene plays its steps' and effects' sounds",
+      "description": "Sounds in 3D scenes, added 2026-12-28: a step keeps its movement's sound, takes another from Catalog, Audio, or is silent; fire and walks loop with soft ends.\n\nFrom status.md 2026-12-28.",
+      "folders": [
+        "Workshop/3D scenes",
+        "Before a push"
+      ],
+      "start": "Workshop, 3D scenes, Scene desk",
+      "steps": [
+        "Pick the ready scene Town street and check that Sounds by the Play button is on",
+        "Add a person who waves, and leave its Sound as Its movement's sound",
+        "Add a fire effect and choose a suggested sound for it",
+        "Press Play and listen, then press Stop",
+        "Turn Sounds off and press Play again",
+        "Open an older 3D scene with Edit"
+      ],
+      "expect": "With Sounds on, the wave's own sound plays when it waves and the fire's sound goes round while it burns, fading in and out; Stop and closing the window stop every sound. With Sounds off nothing is heard. The older scene opens with Sounds off and sounds as it did before.",
+      "clean_up": "Close the desk without saving.",
+      "covers": [
+        "3D scenes",
+        "Sound"
+      ]
+    },
+    {
       "id": "scenes-in-video-library",
       "name": "3D scenes are in the Video library",
       "description": "They were listed among the pictures, though they play; they moved to the videos, kept as before.\n\nFrom history.md 2026-12-27.",

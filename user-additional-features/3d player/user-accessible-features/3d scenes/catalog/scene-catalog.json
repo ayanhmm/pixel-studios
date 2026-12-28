@@ -169,6 +169,10 @@
   "sit": "Sitting",
   "stand": "Standing"
  },
+ "sounds": {
+  "own": ["move", "walk", "wave", "nod"],
+  "looped": ["walk", "ride", "go"]
+ },
  "ready": {
   "meet": {
    "name": "Two friends meet",

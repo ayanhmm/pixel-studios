@@ -13,12 +13,12 @@ function tplPreview(stage, slots, settings = {}, play = true, content = null, du
   const music = stage._music; stage._music = null;   // (2026-12-28) the Audio card's track goes on when only the settings changed
   stage._stop?.();
   const sounds = [];   // its SFX, played at their moments each time it plays (a preview only)
-  const hush = () => { sounds.splice(0).forEach((x) => { clearTimeout(x.t); x.a?.pause(); }); };
+  const hush = () => { sounds.splice(0).forEach((stop) => stop()); };
   const draw = () => {
     if (!stage.isConnected) return stage._stop?.();   // its page was left
     const c0 = content || tplSample({ slots, cast: settings.cast });
     const { html, events, moveSfx } = sceneDoc(slots, settings, { ...c0, chars: (c0.chars || []).map(svgChar), things: (c0.things || []).map(svgChar) }, { duration, preview: true });
-    if ((sfx || []).length || moveSfx.length) { hush(); [...sfxTimes(events, sfx), ...moveSfx].forEach((x) => { const a = audioOf(x.audio); if (!a) return; const s0 = { t: setTimeout(() => { s0.a = new Audio(audUrl(a)); s0.a.volume = Math.min(1, (x.volume ?? 100) / 100); s0.a.play().catch(() => {}); }, x.at * 1000) }; sounds.push(s0); }); }
+    if ((sfx || []).length || moveSfx.length) { hush(); sounds.push(sfxPlay([...sfxTimes(events, sfx), ...moveSfx])); }   // (2026-12-28) a 3D scene's loops and sounds that stop with their step too
     stage._lt?.(); stage._lt = null;
     stage.innerHTML = html;
     addOn("3d-player")?.mount(stage);

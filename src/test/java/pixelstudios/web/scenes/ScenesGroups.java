@@ -29,5 +29,6 @@ public final class ScenesGroups {
         groups.put("faces_migrate", RestartTests::facesMigrate);
         groups.put("turn_axis", TurnAxisTests::turnAxis);
         groups.put("scene_sfx", SceneSfxTests::sceneSfx);
+        groups.put("lasting_sfx", LastingSfxTests::lastingSfx);
     }
 }

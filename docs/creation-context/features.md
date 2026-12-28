@@ -279,6 +279,7 @@ Note: rows above that say "BG tab", "Images tab" or "Clip panel tabs" now mean s
 - **Wind, waves, ground** for 3D worlds: World maker → Scenery → Wind, waves and ground. Code: `3d player/page/worlds/world-motion.js` (shared), `basic world/page/shapes.js`, `basic-world.js`, `land.js`, `blocky world/page/world-mesh.js`, `world-render.js`. Off at first.
 - **Light rays**: 3D scene maker → Camera → film style (`stage-lens.js`, `stage-data.js` `ST3_RAYS`).
 - **Wobble**: 3D scene maker → Things (`stage-props.js` `st3Wobbles`, `stage-data.js` `st3WobbleOf`).
+- **Sounds in 3D scenes** (2026-12-28): a step's, thing step's and effect's `sound`, the scene's `sounds` switch. Timing: `3d player/page/stages/stage-sounds.js` (`st3Sounds`), drawn into `ctx.moveSfx` by `static/js/scene-render/background.js`; desk boxes and switch: `3d scenes/page/desk-sounds.js`; previews: `sfxPlay` (`template-editor/sound-effects.js`); the mix: `AudioMix.withSfx` (`secs`, `loop`, `skip`).
 - **Rough**: prop maker sliders and 3D words (`wdRough`; `prop-engine.js` `p3pRoughen`, `word-models.js` `w3Roughen`).
 
 ## Added 2026-12-27 (3D effects, Stage 2)

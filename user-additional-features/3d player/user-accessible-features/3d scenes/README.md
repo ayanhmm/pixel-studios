@@ -10,6 +10,7 @@ Workshop → 3D scenes: a town, your 3D characters in it with steps (walk, talk,
 | `page/desk-ready.js` | the Ready scenes tab: whole little scenes to start from, each a plan in words |
 | `page/desk-movers.js` | a thing's own steps, inside the Things tab |
 | `page/desk-effects.js` | the Effects tab |
+| `page/desk-sounds.js` | (2026-12-28) the Sound box on each step and effect, the Sounds switch by ▶, and the desk's preview playing them with the voice |
 | `page/voice-fit.js` | steps and shots stretched to a voice's own word times |
 | `page/shot-checks.js` | shots that may look wrong, and the button that films them again |
 | `page/desk-parts.js` | the ready towns, the plan from above, moving the camera by hand, small form pieces |

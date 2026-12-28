@@ -25,6 +25,8 @@ public final class VideoKeys {
     public static final String THUMB_WAS = "thumb_was", VERSIONS = "versions", VERSIONS_MISSING = "versions_missing", VERTICAL = "vertical";
     public static final String VOICE_MISSING = "voice_missing", VOICE_STALE = "voice_stale", WATERMARKS_DRAWN = "watermarks_drawn";
     public static final String WHY_NOT = "why_not";
+    /** (2026-12-28) a 3D scene's timed sound: how long it plays (seconds of the scene), and the seconds of a looping one already gone when the scene began. */
+    public static final String SFX_SECS = "secs", SFX_SKIP = "skip";
     // (2026-12-28) the music of a scene's Audio card: in the mix (its own track, whether it goes down under a voice, and when), and what the finished video was compiled with
     public static final String CARD = "card", CARD_DUCK = "card_duck", QUIET_AT = "quiet_at", FINAL_MUSIC = "final_music", MUSIC_FROM = "music_from";
 }
