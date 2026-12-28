@@ -193,10 +193,56 @@
         "Add overlays until there are three",
         "Take one out, narrow the window and look again"
       ],
-      "expect": "The quiz opens with What it shows, When, and Place and look as separate groups; each option and its Right answer mark share one line. The sliders say their value, changes say Saved, and the scene plays on the editor's own screen with the quiz. At three, a line says to take one out. Nothing overlaps or runs out of the box.",
+      "expect": "The quiz opens with What it shows, When, Place, and Look as separate groups; each option and its Right answer mark share one line. The sliders say their value, changes say Saved, and the scene plays on the editor's own screen with the quiz. At three, a line says to take one out. Nothing overlaps or runs out of the box.",
       "clean_up": "Take the overlays off.",
       "covers": [
         "Smart overlays"
+      ]
+    },
+    {
+      "id": "overlay-colours-sizes",
+      "name": "Every part of a smart overlay has its own colour and size",
+      "description": "The owner asked for the colours of all elements, and sizes wherever possible.\n\nFrom history.md 2026-12-28.",
+      "folders": [
+        "Videos/Templates"
+      ],
+      "start": "Catalog, Smart overlays",
+      "steps": [
+        "Open the chart's three dots and press Change and try",
+        "Pick a green Main colour",
+        "Open Colour of each part and give one bar red",
+        "Open Size of each part and move Height of the chart to about 150",
+        "Press the round arrow beside the red bar",
+        "Do the same with a colour and a size in the quiz, timeline, comic panels and map"
+      ],
+      "expect": "All bars turn green with the main colour, then one is red, and the chart grows; the lists say how many parts are changed. The arrow turns the bar green again. In every overlay each change shows in the preview, and no words run out of the panel.",
+      "clean_up": "Close without adding it to a scene.",
+      "covers": [
+        "Smart overlays",
+        "Catalog"
+      ]
+    },
+    {
+      "id": "map-pins-by-click",
+      "name": "Pins are dropped by clicking the map, and the map goes to a scene",
+      "description": "Pins had to be typed as latitude and longitude, on an empty grid. ＋ Add to a scene… also never found a scene.\n\nFrom history.md 2026-12-28.",
+      "folders": [
+        "Videos/Templates"
+      ],
+      "start": "Catalog, Smart overlays",
+      "steps": [
+        "Open the map's three dots and press Change and try",
+        "Take every pin off with ✕, then click on Egypt and on Japan and type a name each time",
+        "Drag one pin to India, drag the sea, and press ＋ and −",
+        "Turn Borders on and off",
+        "Press ＋ Add to a scene…, pick a video that has a scene made from a template, and open it",
+        "Press Cancel"
+      ],
+      "expect": "The map shows the world's land. Each click drops a numbered pin where it was clicked, ready for its name; dragging a pin moves it and dragging the map drops nothing. The preview shows the pins on the right countries, with lines between countries only when Borders is on. The scene's box opens with this map in it.",
+      "clean_up": "Nothing was saved.",
+      "covers": [
+        "Smart overlays",
+        "Catalog"
       ]
     },
     {

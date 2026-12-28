@@ -291,6 +291,25 @@
         "NASA",
         "Online libraries"
       ]
+    },
+    {
+      "id": "audio-page-says-instructions",
+      "name": "The Catalog's Audio page says it holds instructions",
+      "description": "The page looks like a list of sounds, and isn't one.\n\nFrom history.md 2026-12-28.",
+      "folders": [
+        "Catalog and Library"
+      ],
+      "start": "Catalog, Audio",
+      "steps": [
+        "Press the ? beside the page's name",
+        "Press Go to the Audio library"
+      ],
+      "expect": "The words begin by saying that these are instructions, not sounds. The link opens the Library's Audio page.",
+      "clean_up": "Nothing to clean up.",
+      "covers": [
+        "Catalog",
+        "Library"
+      ]
     }
   ]
 }

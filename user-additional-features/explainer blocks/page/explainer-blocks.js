@@ -65,6 +65,7 @@ function xbWireItems(root, items) {
     $$(".xb-slide input", el).forEach((x) => x.addEventListener("input", () => { x.nextElementSibling.textContent = `${x.value} %`; }));
     $$("summary button", el).forEach((b) => b.addEventListener("click", (e) => e.preventDefault()));   // ↑ and ✕ don't fold it
     const b = xbBlock(it.block); b?.wire?.($(".xb-form", el), it.data ||= {});
+    xbWireLook($(".xb-look", el), $(".xb-form", el), b, () => b.read($(".xb-form", el), it.data || {}), it.look || {});
     el.addEventListener("change", () => { $(".xb-sum .muted", el).textContent = xbLine(b ? b.read($(".xb-form", el), it.data || {}) : it.data, $(".xb-when", el).selectedOptions[0]?.textContent || ""); }); });   // its line says what it says now
 }
 const xbNewItem = (b) => { const it = { block: b.id, place: { ...XB_PLACE }, look: { theme: "dark" }, data: JSON.parse(JSON.stringify(b.sample || {})) }; XB_OPEN.add(it); return it; };
@@ -75,15 +76,15 @@ function xbItemHtml(r, c, items, k) {
   const slide = (cls, label, v, lo) => `<label>${label}</label><span class="xb-slide"><input class="${cls}" type="range" min="${lo}" max="100" value="${v}" aria-label="${label}"><output>${v} %</output></span>`;
   const part = (name, body, cls = "") => `<section class="xb-part"><h4>${name}</h4><div class="ss-grid ${cls}">${body}</div></section>`;
   // (2026-12-24, owner) each block folds: its line says what it is, what it says and when it comes; one you add opens
-  // (2026-12-27, owner: "improve the ui of this section") inside, what it says first, then when it shows beside where and how
+  // (2026-12-27, owner: "improve the ui of this section") inside, what it says first, then when it shows beside where, then its look (look-fields.js)
   return `<details class="cc-sec xb-item" data-k="${k}" ${XB_OPEN.has(it) ? "open" : ""}><summary><span class="xb-tile" aria-hidden="true">${xbE(b?.icon || "")}</span><span class="xb-sum"><b>${xbE(b?.name || it.block)}</b><span class="muted">${xbE(xbLine(it.data, comes))}</span></span><span class="row" style="gap:4px">
       ${k ? `<button type="button" class="mini-btn xb-up" aria-label="Move up" data-tip="Earlier in the list (drawn below the ones after it)">↑</button>` : ""}<button type="button" class="mini-btn xb-del" aria-label="Remove this overlay" data-tip="Take this overlay out of the scene">✕</button></span></summary><div class="cc-sec-b">
     ${part("What it shows", b ? b.form(it.data || {}, r) : `<div class="muted">This overlay's folder isn't on this Mac: it is kept as it is. ${ADDON_ASK}</div>`, "xb-form")}
     <div class="xb-pair">${part("When", `<label>Comes in</label><select class="xb-when">${groups.map(([g, xs]) => `<optgroup label="${xbE(g)}">${xs.map(([w, l]) => `<option value="${xbE(w)}" ${w === when ? "selected" : ""}>${xbE(l)}</option>`).join("")}</optgroup>`).join("")}${known ? "" : `<option value="${xbE(when)}" selected>${xbE(when)}</option>`}</select>
       <label>Wait ${help("Seconds after that moment. A number below 0 brings it in earlier.")}</label><span class="xb-secs"><input class="xb-off" type="number" step="0.1" min="-60" max="600" value="${xbE(it.offset ?? 0)}" aria-label="Wait, in seconds"> s</span>
       <label>Stays ${help("Seconds it stays on the screen. Empty: to the end of the scene.")}</label><span class="xb-secs"><input class="xb-len" type="number" step="0.5" min="0.5" max="600" value="${xbE(it.length ?? "")}" placeholder="to the end" aria-label="Stays, in seconds"> s</span>`)}
-    ${part("Place and look", `${slide("xb-x", "Across", pl.x, 0)}${slide("xb-y", "Down", pl.y, 0)}${slide("xb-w", "Width", pl.w, 10)}
-      <label>Panel</label><span class="row" style="gap:6px"><select class="xb-theme" style="flex:1" aria-label="Panel">${optionList([["dark", "Dark panel"], ["light", "Light panel"], ["none", "No panel"]], look.theme || "dark")}</select><input type="color" class="xb-accent" value="${xbE(xbColour(look.accent, "#ffc83d"))}" aria-label="Its colour" data-tip="Its colour"></span>`)}</div></div></details>`;
+    ${part("Place", `${slide("xb-x", "Across", pl.x, 0)}${slide("xb-y", "Down", pl.y, 0)}${slide("xb-w", "Width", pl.w, 10)}`)}</div>
+    <section class="xb-part"><h4>Look</h4><div class="xb-look">${xbLookHtml(b, it.data || {}, look)}</div></section></div></details>`;
 }
 // the overlays a scene can still be given, in one menu (2026-12-27, owner: "make the buttons … a add new dropdown"); at the most, a line saying so
 const xbAddMenu = (items) => items.length < XB_MAX ? `<div class="xb-adds"><select class="add-menu xb-add" aria-label="Add an overlay"><option value="">＋ Add an overlay…</option>${xbList().map((b) => `<option value="${xbE(b.id)}">${xbE(b.icon)} ${xbE(b.name)}</option>`).join("")}</select> ${fromCatalog("explainers", { name: "Smart overlays", what: "Each one plays a sample there." })}</div>`
@@ -120,6 +121,7 @@ function xbSceneDialog(r, c, i, add = null) {
     $$(".xb-del").forEach((x) => x.addEventListener("click", () => { readAll(); ui.items.splice(Number(x.closest(".xb-item").dataset.k), 1); MODAL.dirty = true; draw(); }));
     $$(".xb-up").forEach((x) => x.addEventListener("click", () => { readAll(); const k = Number(x.closest(".xb-item").dataset.k); [ui.items[k - 1], ui.items[k]] = [ui.items[k], ui.items[k - 1]]; MODAL.dirty = true; draw(); }));
     $(".xb-play")?.addEventListener("click", () => { readAll(); play(); });
+    $(".xb-items")?.addEventListener("change", (e) => { if (!e.target.closest(".xb-item")) return; clearTimeout(draw.t); draw.t = setTimeout(() => { if ($("#xb-stage")) { readAll(); play(); } }, 400); });   // (2026-12-28) a change plays by itself, as in Change and try
     play();
   };
   draw();
@@ -134,7 +136,7 @@ function xbReadItems(root, items) {
     const len = q(".xb-len").value;
     it.when = q(".xb-when").value; it.offset = Number(q(".xb-off").value) || 0; if (len) it.length = Number(len); else delete it.length;
     it.place = { x: Number(q(".xb-x").value), y: Number(q(".xb-y").value), w: Number(q(".xb-w").value) };
-    it.look = { theme: q(".xb-theme").value, accent: q(".xb-accent").value };
+    it.look = xbReadLook($(".xb-look", el), it.look || {});
     if (b) it.data = b.read($(".xb-form", el), it.data || {});
     if (!it.offset) delete it.offset; if (it.when === "start") delete it.when;
   });

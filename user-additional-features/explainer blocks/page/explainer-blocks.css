@@ -2,7 +2,7 @@
    Template blocks' own cards and play area (.tp-card, .tp-play) since 2026-12-17. */
 .xb-modal { width: min(1100px, 96vw); }
 .xb-dialog { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 14px; align-items: start; }
-.xb-items { display: grid; gap: 10px; max-height: 68vh; overflow: auto; }
+.xb-items { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; max-height: 68vh; overflow: auto; }
 .xb-side { position: sticky; top: 0; }
 .xb-stage { aspect-ratio: 9 / 16; width: 100%; }
 @media (max-width: 800px) { .xb-dialog { grid-template-columns: 1fr; } }
@@ -20,10 +20,10 @@
 .xb-tile { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: var(--round-box); background: var(--panel2); font-size: var(--size-title); }
 .xb-panel .xb-stage { max-width: 220px; margin-top: 8px; }
 .xb-item[open] { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
-.xb-item > .cc-sec-b { display: grid; gap: 10px; padding: 4px 12px 12px; }
+.xb-item > .cc-sec-b { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 4px 12px 12px; }
 .xb-part { padding: 10px 12px 12px; border-radius: var(--round-box); background: var(--panel2); min-width: 0; }
 .xb-part h4 { margin: 0 0 8px; font-size: var(--size-small); font-weight: 600; color: var(--muted); }
-.xb-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 10px; }
+.xb-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr)); gap: 10px; }
 .xb-pair .ss-grid { grid-template-columns: 82px minmax(0, 1fr); }
 .xb-slide { display: flex; align-items: center; gap: 8px; }
 .xb-slide input { flex: 1; min-width: 0; }
@@ -34,3 +34,33 @@
 .xb-adds { margin-top: 12px; display: flex; align-items: center; gap: 8px; }
 .xb-none { padding: 18px 12px; border: 1px dashed var(--line); border-radius: var(--round-box); text-align: center; font-size: var(--size-note); }
 .xb-full { margin-top: 10px; font-size: var(--size-small); }
+/* (2026-12-28, owner) Look: every part's colour and size (look-fields.js) */
+.xb-look { display: grid; gap: 8px; }
+.xb-more > summary { cursor: pointer; padding: 6px 0; font-size: var(--size-note); }
+.xb-more > summary .muted { font-size: var(--size-small); margin-left: 6px; }
+.xb-parts { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 6px 14px; padding: 4px 0 6px; }
+.xb-one { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 32px; }
+.xb-one input[type="color"] { width: 36px; height: 28px; padding: 2px; flex: none; }
+.xb-one:not(.is-size) .xb-name { flex: 1; }
+.xb-name { min-width: 0; font-size: var(--size-small); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[data-more="sizes"] .xb-parts { grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr)); }
+.xb-one.is-size .xb-name { flex: 0 0 38%; }
+.xb-one.is-size .xb-slide { flex: 1; min-width: 0; }
+.xb-one .xb-back { flex: none; }
+/* (2026-12-28, owner) Map: pins dropped on a map (user-accessible-functionalities/map/page/map-pins.js) */
+.xbf-map { grid-column: 1 / -1; display: grid; gap: 8px; min-width: 0; }
+.xbf-world { position: relative; }
+.xbf-world svg { display: block; width: 100%; aspect-ratio: 16 / 10; border-radius: var(--round-box); cursor: crosshair; touch-action: none; user-select: none; }
+.xbf-world [data-pin] { cursor: grab; }
+.xbf-zooms { position: absolute; top: 8px; right: 8px; display: grid; gap: 4px; }
+.xbf-zooms .mini-btn { width: 30px; height: 30px; background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: var(--round-box); }
+.xbf-say { font-size: var(--size-small); }
+.xbf-pins { display: grid; gap: 6px; }
+.xbf-pin { gap: 6px; flex-wrap: nowrap; }
+.xbf-no { flex: none; width: 18px; text-align: center; font-size: var(--size-small); }
+.xbf-pin .xbf-pl { flex: 1; min-width: 0; }
+.xbf-pin .xbf-lat, .xbf-pin .xbf-lon { width: 92px; flex: none; }
+.xbf-pin .mini-btn { flex: none; }
+.xbf-more { justify-self: start; }
+@media (max-width: 520px) { .xbf-pin .xbf-lat, .xbf-pin .xbf-lon { width: 66px; } }
+.xb-tryform .xb-look { margin-top: 12px; }

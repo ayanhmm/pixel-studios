@@ -7,7 +7,9 @@
   "scripts": [
     "core/timing.js",
     "core/svg.js",
+    "core/look.js",
     "core/registry.js",
+    "page/look-fields.js",
     "page/explainer-blocks.js",
     "page/catalog-tab.js"
   ],

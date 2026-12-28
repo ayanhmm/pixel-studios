@@ -5,11 +5,12 @@
 // A block: {id, name, icon, aspect? (width / height of its box, or null to fit what it holds), sample (data for the
 // Catalog's card), moments(data) → [[key, label]] (moments it adds), form(data, r) → HTML, read(root) → data,
 // draw(b, data) → HTML}. b: {ctx, i, t0, t1, D, th (its look), name(part) → a unique name, keys/shown/tween (timing.js
-// bound to the scene), ev(key, t) (a moment of its own, "<block>:<i>:<key>"), font}.
+// bound to the scene), ev(key, t) (a moment of its own, "<block>:<i>:<key>"), font, col/colIf/sz/cq/raw (its parts' colours and
+// sizes: look.js)}. aspect(data, look) may use the look's sizes.
 //
 // A scene's blocks (the video's "explainers" field, one list per scene, up to XB_MAX): [{block, when?, offset?,
 // length? (s; empty: to the scene's end), place: {x, y, w} (% of the frame: its middle, its width), look: {theme,
-// accent}, layer: {z (its order in Staging → Layers), hide}, data}].
+// accent, colours, sizes}, layer: {z (its order in Staging → Layers), hide}, data}].
 
 const XB_BLOCKS = [];
 const XB_MAX = 3;
@@ -34,14 +35,15 @@ function xbDrawItem(ctx, it, i) {
   const D = ctx.D, t0 = xbClamp(xbWhen(ctx, it, 0), 0, Math.max(0, D - 0.2));
   const len = Number(it.length), t1 = Number.isFinite(len) && len > 0 ? Math.min(D, t0 + len) : D;
   const name = (part) => `${blk.id}${i}-${part}`;
-  const b = { ctx, i, t0, t1, D, th: xbTheme(it.look), name,
+  const lk = xbLook(blk, it.data || {}, it.look);
+  const b = { ctx, i, t0, t1, D, th: lk.th, col: lk.col, sz: lk.sz, cq: lk.cq, raw: lk.raw, colIf: (k) => (lk.changed(k) ? `;color:${lk.col(k)}` : ""), name,
     keys: (part, ks) => xbKeys(ctx, name(part), ks), shown: (part, a, z) => xbShown(ctx, name(part), a, z), tween: (part, f, to, a, d, e) => xbTween(ctx, name(part), f, to, a, d, e),
     ev: (key, t) => { if (Number.isFinite(t)) ctx.EV[`${blk.id}:${i}:${key}`] = Math.round(t * 1000) / 1000; },
     font: typeof ctx.fontCss === "function" ? ctx.fontCss("big_text") : "" };
   b.ev("in", t0);
   const inner = blk.draw(b, it.data || {});
   if (!inner) return "";
-  const pl = xbPlace(it.place), aspect = typeof blk.aspect === "function" ? blk.aspect(it.data || {}) : blk.aspect;
+  const pl = xbPlace(it.place), aspect = typeof blk.aspect === "function" ? blk.aspect(it.data || {}, lk) : blk.aspect;
   const anims = [xbTween(ctx, name("in"), "opacity:0;scale:.92", "opacity:1;scale:1", t0, 0.35)];
   if (t1 < D - 0.05) { anims.push(xbTween(ctx, name("out"), "opacity:1", "opacity:0", Math.max(t0 + 0.3, t1 - 0.3), 0.3, "ease-in")); b.ev("out", t1); }
   return `<div class="xb xb-${blk.id}" data-ly-key="${key}" style="position:absolute;${zi}left:${xbNum(pl.x, 2)}%;top:${xbNum(pl.y, 2)}%;width:${xbNum(pl.w, 2)}%;translate:-50% -50%;${aspect ? `aspect-ratio:${xbNum(aspect, 4)};` : ""}container-type:inline-size;box-sizing:border-box;color:${b.th.text};${b.font};animation:${anims.join(",")}">${inner}</div>`;

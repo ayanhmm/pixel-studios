@@ -2,20 +2,20 @@
 // cards), each with a speech bubble and a caption, appearing in turn; the camera can move in to each panel as it comes
 // and back out at the end. The box is cut to its edge, so a panel zoomed in fills it.
 // The panels' places in a 100 × 100 box, by how many there are: [x, y, w, h].
-const XB_COMIC_LAYOUT = {
-  2: [[0, 0, 49, 100], [51, 0, 49, 100]],
-  3: [[0, 0, 100, 49], [0, 51, 49, 49], [51, 51, 49, 49]],
-  4: [[0, 0, 49, 49], [51, 0, 49, 49], [0, 51, 49, 49], [51, 51, 49, 49]],
-};
+const xbComicLayout = (n, gap = 2) => { const h = (100 - gap) / 2, z = h + gap;   // (gap: the space between them)
+  return { 2: [[0, 0, h, 100], [z, 0, h, 100]], 3: [[0, 0, 100, h], [0, z, h, h], [z, z, h, h]], 4: [[0, 0, h, h], [z, 0, h, h], [0, z, h, h], [z, z, h, h]] }[n]; };
 xbRegister({
   id: "comic-panels", name: "Comic panels", icon: "💬", order: 40,
-  aspect: (d) => ((d.panels || []).length === 2 ? 1.5 : 1),
+  aspect: (d, lk) => ((d.panels || []).length === 2 ? 1.5 : 1) / (lk?.sz("height") || 1),
+  panel: false,   // (its panels are the pictures')
+  colours: (d, th) => [["gap", "Between the panels", th.panel === "transparent" ? "transparent" : "#111111"], ["edges", "Panels' edges", "#ffffff"], ["empty", "A panel with no picture", th.accent], ["bubble", "Speech bubbles", "#ffffff"], ["bubble_text", "Bubbles' words", "#111111"], ["caption", "Captions", "#ffe14d"], ["caption_text", "Captions' words", "#111111"]],
+  sizes: () => [["height", "Height", 50, 200], ["corners", "Round corners", 0, 400], ["gap", "Space between panels", 0, 500], ["edges", "Panels' edges", 0, 400], ["bubble", "Speech bubbles", 50, 200], ["caption", "Captions", 50, 200]],
   sample: { camera: true, panels: [{ bubble: "Where does the rain go?", caption: "Monday" }, { bubble: "Into the river!", caption: "Then" }, { bubble: "And then the sea.", caption: "At last" }] },
   moments: (d) => (d.panels || []).map((_, k) => [`panel:${k}`, `When panel ${k + 1} shows`]),
   draw(b, d) {
     const ps = (Array.isArray(d.panels) ? d.panels : []).slice(0, 4);
     if (ps.length < 2) return "";
-    const th = b.th, L = XB_COMIC_LAYOUT[ps.length], camera = d.camera !== false;
+    const L = xbComicLayout(ps.length, 2 * b.sz("gap")), camera = d.camera !== false;
     const spread = xbSpread(ps.length, b.t0 + 0.2, Math.max(b.t0 + 1, b.t1 - 2), 3);
     const ts = ps.map((p, k) => Math.max(b.t0, xbWhen(b.ctx, p, spread[k])));
     for (let k = 1; k < ts.length; k++) ts[k] = Math.max(ts[k], ts[k - 1] + 0.4);
@@ -30,13 +30,13 @@ xbRegister({
       if (back > ts.at(-1) + 1.2) ks.push({ t: back - 0.7, css: was, ease: "ease-in-out" }, { t: back, css: whole });
       return b.keys("cam", ks);
     })() : "";
-    return `<div style="position:absolute;inset:0;overflow:hidden;border-radius:2.5cqw;background:${th.panel === "transparent" ? "transparent" : "#111"}">
+    return `<div style="position:absolute;inset:0;overflow:hidden;border-radius:${b.cq(2.5, "corners")};background:${b.col("gap")}">
   <div style="position:absolute;inset:0;transform-origin:0 0;${cam ? `animation:${cam}` : ""}">${ps.map((p, k) => {
     const [x, y, w, h] = L[k], right = p.bubble_at === "right";
-    return `<div style="position:absolute;left:${x}%;top:${y}%;width:${w}%;height:${h}%;overflow:hidden;border-radius:1.6cqw;border:.7cqw solid #fff;box-sizing:border-box;background:${th.accent};animation:${b.tween(`p${k}`, "opacity:0;scale:.85", "opacity:1;scale:1", ts[k], 0.4, "cubic-bezier(.34,1.56,.64,1)")}">
+    return `<div style="position:absolute;left:${x}%;top:${y}%;width:${w}%;height:${h}%;overflow:hidden;border-radius:${b.cq(1.6, "corners")};border:${b.cq(0.7, "edges")} solid ${b.col("edges")};box-sizing:border-box;background:${b.col("empty")};animation:${b.tween(`p${k}`, "opacity:0;scale:.85", "opacity:1;scale:1", ts[k], 0.4, "cubic-bezier(.34,1.56,.64,1)")}">
       ${p.url ? `<img src="${xbE(p.url)}" alt="" style="width:100%;height:100%;object-fit:cover;display:block">` : `<div style="width:100%;height:100%;background:repeating-linear-gradient(45deg,rgba(0,0,0,.08) 0 2cqw,transparent 2cqw 4cqw)"></div>`}
-      ${p.bubble ? `<div style="position:absolute;top:5%;${right ? "right" : "left"}:5%;max-width:72%;background:#fff;color:#111;font-size:4.2cqw;font-weight:700;line-height:1.2;padding:2cqw 3cqw;border-radius:3cqw;box-shadow:0 .6cqw 0 rgba(0,0,0,.25);transform-origin:${right ? "100%" : "0"} 100%;animation:${b.tween(`bb${k}`, "opacity:0;scale:0", "opacity:1;scale:1", ts[k] + 0.35, 0.35, "cubic-bezier(.34,1.56,.64,1)")}">${xbE(p.bubble)}<span style="position:absolute;bottom:-1.6cqw;${right ? "right" : "left"}:4cqw;border:1.6cqw solid transparent;border-top-color:#fff;border-bottom:0"></span></div>` : ""}
-      ${p.caption ? `<div style="position:absolute;left:0;right:0;bottom:0;background:#ffe14d;color:#111;font-size:3.4cqw;font-weight:800;text-transform:uppercase;letter-spacing:.04em;padding:1cqw 2.4cqw">${xbE(p.caption)}</div>` : ""}</div>`;
+      ${p.bubble ? `<div style="position:absolute;top:5%;${right ? "right" : "left"}:5%;max-width:72%;background:${b.col("bubble")};color:${b.col("bubble_text")};font-size:${b.cq(4.2, "bubble")};font-weight:700;line-height:1.2;padding:2cqw 3cqw;border-radius:3cqw;box-shadow:0 .6cqw 0 rgba(0,0,0,.25);transform-origin:${right ? "100%" : "0"} 100%;animation:${b.tween(`bb${k}`, "opacity:0;scale:0", "opacity:1;scale:1", ts[k] + 0.35, 0.35, "cubic-bezier(.34,1.56,.64,1)")}">${xbE(p.bubble)}<span style="position:absolute;bottom:-1.6cqw;${right ? "right" : "left"}:4cqw;border:1.6cqw solid transparent;border-top-color:${b.col("bubble")};border-bottom:0"></span></div>` : ""}
+      ${p.caption ? `<div style="position:absolute;left:0;right:0;bottom:0;background:${b.col("caption")};color:${b.col("caption_text")};font-size:${b.cq(3.4, "caption")};font-weight:800;text-transform:uppercase;letter-spacing:.04em;padding:1cqw 2.4cqw">${xbE(p.caption)}</div>` : ""}</div>`;
   }).join("")}</div></div>`;
   },
   // the panels' pictures: the video's or its project's cards, as the scene's things are picked

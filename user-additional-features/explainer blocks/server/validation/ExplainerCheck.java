@@ -48,12 +48,8 @@ public final class ExplainerCheck {
             for (String k : List.of("x", "y")) if (p.get(k) != null && !in(p.get(k), 0, 100)) return "place." + k + " is 0 to 100 (%)";
             if (p.get("w") != null && !in(p.get("w"), 10, 100)) return "place.w is 10 to 100 (% of the frame's width)";
         }
-        if (it.get("look") != null) {
-            if (!(it.get("look") instanceof Map<?, ?> lk)) return "look is {theme, accent}";
-            for (Object k : lk.keySet()) if (!Set.of("theme", "accent").contains(String.valueOf(k))) return "look is {theme, accent}";
-            if (lk.get("theme") != null && !Set.of("dark", "light", "none").contains(String.valueOf(lk.get("theme")))) return "look.theme is dark, light or none";
-            if (lk.get("accent") != null && !COLOUR.matcher(String.valueOf(lk.get("accent"))).matches()) return "look.accent is a colour like #ffc83d";
-        }
+        bad = OverlayLook.error(block, it.get("look"));
+        if (bad != null) return bad;
         if (it.get("layer") != null) {   // (2026-12-27) its order among the scene's layers (Staging → Layers), or hidden
             if (!(it.get("layer") instanceof Map<?, ?> ly)) return "layer is {z, hide}";
             for (Object k : ly.keySet()) if (!Set.of("z", "hide").contains(String.valueOf(k))) return "layer is {z, hide}";
@@ -74,7 +70,7 @@ public final class ExplainerCheck {
             "timeline", "{title?, points: [2 to 8 {date, label, when?}]}",
             "chart", "{kind: bar | line | number, title?, values: [{label, value, when?}], prefix?, suffix?, decimals?, grouping?: indian}",
             "comic-panels", "{panels: [2 to 4 {picture (a card), bubble, caption, bubble_at?: right, when?}], camera}",
-            "map", "{outline? (a file in user-data/explainer-blocks/maps), pins: [1 to 8 {label, lat, lon, when?}], route, zoom?}",
+            "map", "{outline? (World, or a file in user-data/explainer-blocks/maps), borders?, pins: [1 to 8 {label, lat, lon, when?}], route, zoom?}",
             "manim-clips", "{clip (a Catalog video), recipe?, params?, shape?}");
 
     static String dataError(String block, Map<String, Object> d) {
@@ -116,6 +112,7 @@ public final class ExplainerCheck {
                 if (d.get("outline") != null && !(d.get("outline") instanceof String s && FILE_NAME.matcher(s).matches() && !s.contains(".."))) return "outline is the name of a file in user-data/explainer-blocks/maps (letters, numbers, spaces, - _ .)";
                 if (d.get("route") != null && !(d.get("route") instanceof Boolean)) return "route is true or false";
                 if (d.get("zoom") != null && !in(d.get("zoom"), 0.2, 5)) return "zoom is 0.2 to 5";
+                if (d.get("borders") != null && !(d.get("borders") instanceof Boolean)) return "borders is true or false";
                 for (String k : List.of("sea", "land")) if (d.get(k) != null && !COLOUR.matcher(String.valueOf(d.get(k))).matches()) return k + " is a colour like #9fc7e6";
                 String bad = parts(d.get("pins"), 1, 8, "pins", p -> !in(p.get("lat"), -85, 85) ? "a pin's lat is -85 to 85" : !in(p.get("lon"), -180, 180) ? "a pin's lon is -180 to 180"
                         : !text(p.get("label") == null ? "" : p.get("label"), 0, 40) ? "a pin's label is up to 40 characters" : null);

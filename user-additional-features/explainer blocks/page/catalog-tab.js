@@ -32,15 +32,16 @@ const xbSample = (b) => b.sample || (typeof b.sampleNow === "function" ? b.sampl
 function xbTry(b) {
   const data0 = JSON.parse(JSON.stringify(xbSample(b) || {}));
   modal(`<h2>${xbE(b.icon)} ${xbE(b.name)}</h2><div class="muted" style="font-size:var(--size-note)">Change it and see it play. Nothing is kept unless you add it to a scene.</div>
-    <div class="xb-dialog"><div class="card"><div class="ss-grid xb-form">${b.form(data0, null)}</div>
-      <div class="ss-grid" style="margin-top:8px"><label>Look</label><span class="row" style="gap:6px"><select class="xb-theme" style="width:auto">${optionList([["dark", "Dark panel"], ["light", "Light panel"], ["none", "No panel"]])}</select><input type="color" class="xb-accent" value="#ffc83d" style="width:52px;height:30px;padding:2px" data-tip="Its colour"></span></div></div>
+    <div class="xb-dialog"><div class="card xb-tryform"><div class="ss-grid xb-form">${b.form(data0, null)}</div>
+      <div class="xb-look">${xbLookHtml(b, data0)}</div></div>
       <div class="xb-side">${previewBox("xb-stage")}</div></div>
     <div class="row window-buttons"><button value="cancel" class="ghost" formnovalidate>Close</button><button value="scene">＋ Add to a scene…</button></div>`,
   () => { setTimeout(() => xbToScene(b, cur()), 0); }, { cls: "xb-modal", nodirty: true, onClose: () => $("#modal-body .tp-stage")?._stop?.() });
   const root = $("#modal-body"), form = $(".xb-form", root);
   let data = data0;
   b.wire?.(form, data);
-  const look = () => ({ theme: $(".xb-theme", root).value, accent: $(".xb-accent", root).value });
+  xbWireLook($(".xb-look", root), form, b, () => b.read(form, data));
+  const look = () => xbReadLook($(".xb-look", root));
   const cur = () => { data = b.read(form, data); return { data, look: look() }; };
   const pv = wirePreviewBox($(".tp-pv", root), () => { const c = cur(); Promise.resolve(b.ready?.(c.data)).catch(() => {}); return xbSampleScene(b, c.data, c.look); });
   const again = () => { clearTimeout(again.t); again.t = setTimeout(pv.refresh, 300); };
@@ -50,23 +51,36 @@ function xbTry(b) {
 }
 // ＋ Add to a scene…: pick a video and one of its scenes made from a template, then its 📊 Smart overlays… opens
 // with the block added (saved, with undo, only when that pop-up is saved).
-function xbToScene(b0 = null, given = null) {
-  const reels = (S.reels || []).filter((r) => (r.clips || []).some((c) => tplOf(c.template_effective)));
-  if (!reels.length) return toast("No video has a scene made from a template yet");
-  const sceneOpts = (r) => (r.clips || []).map((c, i) => [c, i]).filter(([c]) => tplOf(c.template_effective)).map(([c, i]) => `<option value="${xbE(c.id)}">${xbE(clipLabel(c, i))}${xbOf(r, c).length ? ` (${xbOf(r, c).length} overlay${xbOf(r, c).length === 1 ? "" : "s"})` : ""}</option>`).join("");
+// (2026-12-28) the page's list of videos holds no scenes (state/outline.js), so it always said that no video had one: any video
+// with scenes is offered, and its scenes are read when it is picked.
+async function xbToScene(b0 = null, given = null) {
+  const reels = (S.reels || []).filter((r) => (r.clips || []).length);
+  if (!reels.length) return toast("No video has a scene yet");
+  const whole = (id) => call("GET", `reels/${id}`).catch(() => null);
+  const sceneOpts = (r) => (r?.clips || []).map((c, i) => [c, i]).filter(([c]) => tplOf(c.template_effective)).map(([c, i]) => `<option value="${xbE(c.id)}">${xbE(clipLabel(c, i))}${xbOf(r, c).length ? ` (${xbOf(r, c).length} overlay${xbOf(r, c).length === 1 ? "" : "s"})` : ""}</option>`).join("");
+  let at = null, asked = 0;   // the picked video, whole
   modal(`<h2>Add a smart overlay to a scene</h2><div class="muted" style="font-size:var(--size-note)">Pick the scene. Its 📊 Smart overlays… opens with the overlay added, to place and time before you save.</div>
     <div class="ss-grid" style="margin-top:10px">${b0 ? "" : `<label>Block</label><select class="xbt-block">${XB_BLOCKS.map((b) => `<option value="${xbE(b.id)}">${xbE(b.icon)} ${xbE(b.name)}</option>`).join("")}</select>`}
       <label>Video</label><select class="xbt-video">${reels.map((r) => `<option value="${xbE(r.id)}">${xbE(short(r.title || r.id))}</option>`).join("")}</select>
-      <label>Scene</label><select class="xbt-scene" name="scene" required>${sceneOpts(reels[0])}</select></div>
+      <label>Scene</label><select class="xbt-scene" name="scene"></select></div><div class="muted xbt-none" style="font-size:var(--size-small);margin-top:6px"></div>
     <div class="row window-buttons"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="open">Open its 📊 Smart overlays…</button></div>`, () => {
-    const root = $("#modal-body"), b = b0 || xbBlock($(".xbt-block", root).value), r = reelOf($(".xbt-video", root).value);
+    const root = $("#modal-body"), b = b0 || xbBlock($(".xbt-block", root).value), r = at;
     const i = (r?.clips || []).findIndex((c) => c.id === $(".xbt-scene", root).value);
     if (!b || i < 0) return false;
     const item = { block: b.id, place: { ...XB_PLACE }, look: given?.look || { theme: "dark" }, data: JSON.parse(JSON.stringify(given?.data || xbSample(b) || {})) };
     xbSceneDialog(r, r.clips[i], i, item);
     return false;   // (the scene's pop-up is drawn in this one's place)
   }, { nodirty: true });
-  $(".xbt-video", $("#modal-body")).onchange = (e) => { $(".xbt-scene", $("#modal-body")).innerHTML = sceneOpts(reelOf(e.target.value)); };
+  const root = $("#modal-body"), scene = $(".xbt-scene", root), say = $(".xbt-none", root), go = $('button[value="open"]', root), video = $(".xbt-video", root);
+  const read = async () => {
+    const n = ++asked; at = null; go.disabled = true; scene.innerHTML = ""; say.textContent = "Reading its scenes…";
+    const r = await whole(video.value);
+    if (n !== asked || !scene.isConnected) return;
+    at = r; scene.innerHTML = sceneOpts(r); go.disabled = !scene.options.length;
+    say.textContent = !r ? "Its scenes couldn't be read: pick it again." : go.disabled ? "None of its scenes are made from a template: smart overlays go on those." : "";
+  };
+  video.onchange = read;
+  read();
 }
 function xbCatalog(main) {
   const groups = xbGroups();

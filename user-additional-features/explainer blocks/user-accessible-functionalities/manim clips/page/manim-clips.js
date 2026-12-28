@@ -17,7 +17,10 @@ async function xbManimStatus(again = false) {
 }
 xbRegister({
   id: "manim-clips", name: "Manim clip", icon: "∑", order: 60,
-  aspect: (d) => (Number(d.width) > 0 && Number(d.height) > 0 ? Number(d.width) / Number(d.height) : 16 / 9),
+  aspect: (d, lk) => (Number(d.width) > 0 && Number(d.height) > 0 ? Number(d.width) / Number(d.height) : 16 / 9) / (lk?.sz("height") || 1),
+  panel: false,   // (what is drawn in the clip was coloured when Manim made it)
+  colours: () => [["back", "Behind the clip", "#000000"], ["edges", "Edge", "#ffffff"]],
+  sizes: (d, chosen = {}) => [["height", "Height", 50, 200], ["corners", "Round corners", 0, 400], ["edges", "Edge", 0, 100, chosen.edges ? 20 : 0]],   // (an edge given a colour shows)
   sample: null,   // (a clip is made on this Mac: the Catalog shows how to set it up)
   // (2026-12-18) the Catalog's card plays the newest clip made here, so it can be tried (✎ Change and try makes one too)
   sampleNow: () => { const v = (typeof S === "object" ? S.videos || [] : []).filter((x) => (x.tags || []).includes("manim")).sort((a, b) => String(b.created || "").localeCompare(String(a.created || "")))[0]; return v ? { clip: v.id } : null; },
@@ -27,7 +30,7 @@ xbRegister({
     const len = Math.max(0.2, Math.min(Number(d.duration) || b.t1 - b.t0, b.t1 - b.t0)), at = b.t0 + 0.2;
     b.ev("end", at + len);
     const preview = !!b.ctx.opts?.preview;
-    return `<div style="position:absolute;inset:0;border-radius:2.5cqw;overflow:hidden;background:#000"><video class="xbv" src="${xbE(d.url)}#t=0" data-start="${xbNum(at, 3)}" data-duration="${xbNum(len, 3)}" muted playsinline ${preview ? "autoplay loop" : ""} style="width:100%;height:100%;object-fit:contain;display:block"></video></div>`;
+    return `<div style="position:absolute;inset:0;border-radius:${b.cq(2.5, "corners")};overflow:hidden;background:${b.col("back")}${b.raw("edges") ? `;border:${xbNum(b.raw("edges") * 0.03, 2)}cqw solid ${b.col("edges")};box-sizing:border-box` : ""}"><video class="xbv" src="${xbE(d.url)}#t=0" data-start="${xbNum(at, 3)}" data-duration="${xbNum(len, 3)}" muted playsinline ${preview ? "autoplay loop" : ""} style="width:100%;height:100%;object-fit:contain;display:block"></video></div>`;
   },
   form(d) {
     const vids = (typeof S === "object" ? S.videos || [] : []).filter((v) => (v.tags || []).includes("manim"));

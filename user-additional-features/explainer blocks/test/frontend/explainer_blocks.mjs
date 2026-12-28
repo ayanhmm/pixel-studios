@@ -89,4 +89,38 @@ assert.deepStrictEqual(JSON.parse(JSON.stringify(onlyQuiz.XB_BLOCKS.map((b) => b
 const oc = ctxOf([{ block: "map", data: { pins: [{ lat: 1, lon: 1 }] } }, { block: "quiz", data: { question: "Q", options: ["a", "b"] } }]);
 const oh = onlyQuiz.sceneAddOnLayers(oc);
 assert(oh.includes("xb-quiz") && !oh.includes("xb-map"), "a block whose folder isn't there is left out");
+// ---- (2026-12-28) Look: every part's colour and size. Each part a block lists changes what is drawn, the server knows the
+// same names, and only what was changed counts
+{
+  const java = fs.readFileSync(path.join(addon, "server/validation/OverlayLook.java"), "utf8"), named = (map, id) => { const at = java.indexOf(`Map<String, List<String>> ${map}`), line = java.slice(at).split("\n").find((l) => l.includes(`"${id}", List.of(`)); return [...line.slice(line.indexOf("List.of(")).matchAll(/"([\w]+)"/g)].map((m) => m[1]); };
+  P.XB_GEO.rings.World = P.xbGeoRingsOf(JSON.parse(fs.readFileSync(path.join(blocksDir, "map/resources/outlines/World.geojson"), "utf8")));
+  const samples = { chart: [{}, { kind: "line" }, { kind: "number" }], quiz: [{}], timeline: [{}], "comic-panels": [{}], map: [{}], "manim-clips": [{ url: "/x.mp4", duration: 3 }] };
+  for (const b of P.XB_BLOCKS) {
+    const seen = { COLOURS: new Set(), SIZES: new Set() };
+    for (const more of samples[b.id]) {
+      const data = { ...(b.sample || {}), ...more }, lk = P.xbLook(b, data, {}), at = (look) => { const o = draw([{ block: b.id, data, look }]); return o.html + o.kf; }, plain = at({ theme: "dark" });
+      assert.strictEqual(plain, at({ theme: "dark", colours: {}, sizes: {} }), b.id + ": nothing changed, nothing different");
+      for (const [k, name] of lk.colours) { seen.COLOURS.add(k.replace(/_\d$/, "_")); assert(name && at({ theme: "dark", colours: { [k]: "#12ab9f" } }).replace(/18,171,159/g, "#12ab9f").includes("#12ab9f"), `${b.id}: the colour “${k}” is drawn`); }
+      for (const [k, name, lo, hi] of lk.sizes) { seen.SIZES.add(k); for (const v of [lo, hi]) { const o = at({ theme: "dark", sizes: { [k]: v } }); assert(!/NaN|undefined|Infinity/.test(o), `${b.id}: ${k} at ${v}: no broken numbers`); }
+        assert(name && at({ theme: "dark", sizes: { [k]: lo } }) !== at({ theme: "dark", sizes: { [k]: hi } }), `${b.id}: the size “${k}” changes it`); }
+      assert(!at({ theme: "dark", colours: { nothing: "red" }, sizes: { nothing: 3, height: "x" } }).includes("NaN"), b.id + ": a part it doesn't have is passed over");
+    }
+    const own = b.panel === false ? [] : ["panel"], ownS = b.panel === false ? [] : ["solid", "corners", "padding"];
+    assert.deepStrictEqual([...seen.COLOURS].sort(), [...own, ...named("COLOURS", b.id)].sort(), b.id + ": the server knows its colours");
+    assert.deepStrictEqual([...seen.SIZES].sort(), [...ownS, ...named("SIZES", b.id)].sort(), b.id + ": the server knows its sizes");
+  }
+  assert.strictEqual(P.xbHex("rgba(255,255,255,.5)", "#000000"), "#808080", "a see-through colour as it looks on the panel");
+}
+// (2026-12-28) a map: the built-in world has its land where it is, and can be drawn without borders
+{
+  const world = P.xbGeoRingsOf(JSON.parse(fs.readFileSync(path.join(blocksDir, "map/resources/outlines/World.geojson"), "utf8")));
+  const on = (lon, lat) => world.filter((r) => r.reduce((c, [x, y], k) => { const [u, v] = r[(k + r.length - 1) % r.length]; return (y > lat) !== (v > lat) && lon < ((u - x) * (lat - y)) / (v - y) + x ? !c : c; }, false)).length;
+  for (const [n, lon, lat] of [["Delhi", 77.21, 28.61], ["Paris", 2.35, 48.85], ["Nairobi", 36.82, -1.29], ["Brasilia", -47.9, -15.8], ["Denver", -105, 39.7], ["Alice Springs", 133.9, -23.7]]) assert(on(lon, lat) > 0, n + " is on land");
+  for (const [n, lon, lat] of [["mid Atlantic", -35, 30], ["Bay of Bengal", 88, 14], ["Pacific", -140, 0]]) assert.strictEqual(on(lon, lat), 0, n + " is sea");
+  P.XB_GEO.rings.World = world;
+  const d = P.xbBlock("map").sample, one = draw([{ block: "map", data: d }]).html, two = draw([{ block: "map", data: { ...d, borders: true } }]).html;
+  assert(one.split("<path").length === two.split("<path").length + 1 && one !== two, "without borders the coast is a line of its own under the land");
+  assert(draw([{ block: "map", data: d, look: { sizes: { coast: 300 } } }]).html !== one, "the coast's thickness");
+}
+
 console.log("smart overlays: ok");

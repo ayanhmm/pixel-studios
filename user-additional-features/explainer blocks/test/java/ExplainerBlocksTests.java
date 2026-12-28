@@ -58,7 +58,7 @@ final class ExplainerBlocksTests {
         JsonValue p = ok("/api/projects", JsonValue.obj("name", "Explainer Test", "site", "kling"));
         JsonValue r = Api.newReel(p.str("id"), "Explainers", List.of("one", "two"));
         String rid = r.str("id"), c1 = r.get("clips").get(0).str("id"), c2 = r.get("clips").get(1).str("id");
-        JsonValue quiz = JsonValue.obj("block", "quiz", "when", "word:2", "offset", 0.5, "place", JsonValue.obj("x", 50, "y", 40, "w", 70), "look", JsonValue.obj("theme", "light", "accent", "#ff8800"), "layer", JsonValue.obj("z", 3, "hide", true),
+        JsonValue quiz = JsonValue.obj("block", "quiz", "when", "word:2", "offset", 0.5, "place", JsonValue.obj("x", 50, "y", 40, "w", 70), "look", JsonValue.obj("theme", "light", "accent", "#ff8800", "colours", JsonValue.obj("question", "#102030", "panel", "#ffeedd"), "sizes", JsonValue.obj("question", 120, "solid", 50)), "layer", JsonValue.obj("z", 3, "hide", true),
                 "data", JsonValue.obj("question", "Which planet is the largest?", "options", JsonValue.arr("Earth", "Jupiter"), "answer", 1, "think", 3));
         JsonValue chart = JsonValue.obj("block", "chart", "length", 4, "data", JsonValue.obj("kind", "number", "values", JsonValue.arr(JsonValue.obj("label", "people", "value", 1400000000)), "grouping", "indian"));
         JsonValue saved = ok("/api/reels/" + rid, JsonValue.obj("explainers", JsonValue.obj(c2, JsonValue.arr(quiz, chart))));
@@ -69,6 +69,9 @@ final class ExplainerBlocksTests {
                 JsonValue.obj(c1, JsonValue.arr(quiz.copy().put("wings", 2))),
                 JsonValue.obj(c1, JsonValue.arr(quiz.copy().put("when", "word 2!"))),
                 JsonValue.obj(c1, JsonValue.arr(quiz.copy().put("look", JsonValue.obj("accent", "orange")))),
+                JsonValue.obj(c1, JsonValue.arr(quiz.copy().put("look", JsonValue.obj("colours", JsonValue.obj("question", "red"))))),
+                JsonValue.obj(c1, JsonValue.arr(quiz.copy().put("look", JsonValue.obj("colours", JsonValue.obj("sea", "#112233"))))),
+                JsonValue.obj(c1, JsonValue.arr(quiz.copy().put("look", JsonValue.obj("sizes", JsonValue.obj("question", 900))))),
                 JsonValue.obj(c1, JsonValue.arr(quiz.copy().put("place", JsonValue.obj("x", 50, "y", 40, "w", 5)))),
                 JsonValue.obj(c1, JsonValue.arr(quiz.copy().put("layer", JsonValue.obj("z", 100)))),
                 JsonValue.obj(c1, JsonValue.arr(quiz.copy().put("layer", JsonValue.obj("depth", 1)))),
@@ -115,6 +118,7 @@ final class ExplainerBlocksTests {
             check(one.str("url").equals("user-data/explainer-blocks/maps/India states.geojson") && Support.status("/user-data/explainer-blocks/maps/India%20states.geojson") == 200, one);
             check(Support.status("/user-data/explainer-blocks/maps/notes.txt") != 200);
             check(Support.status("/user-data/settings.geojson") != 200, "only from the maps folder");
+            check(Support.status("/addons/explainer-map/resources/outlines/World.geojson") == 200, "the built-in world");
         } finally {
             for (String f : List.of("India states.geojson", "notes.txt", "bad$name.geojson")) Support.delete(dir.resolve(f));
         }

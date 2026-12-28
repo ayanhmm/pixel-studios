@@ -1,5 +1,8 @@
 # Status
 
+## 2026-12-28: smart overlays' colours and sizes, pins by clicking
+- Built, as the owner asked: every smart overlay's **Look** has a colour and a size for each of its parts; a Map's pins are dropped by clicking a map of the world, which is now built in; the Catalog's Audio page says its cards are instructions, not sounds. Fixed on the way: the Catalog's ＋ Add to a scene… never found a scene. Needs a restart (the server checks the look). The full tests wait for the next push.
+
 ## 2026-12-27 (night, latest): NASA's library
 - Built, as the owner asked: **NASA** under ＋ Add → Online libraries, for pictures and videos, in Generate, and for Auto-pilot and MCP (`search_nasa`, `save_nasa`). Each video's card says how much is downloaded before you save. Tried on the real library; tests use a stand-in. A new add-on: it shows after a restart. The full tests wait for the next push.
 - Asked for with it and not started: sounds in 3D scenes ([pending.md](pending.md)).

@@ -146,12 +146,14 @@ pictures (Movements, variants, scenes).
 - **Timeline:** 2 to 8 dated points along a line that grows to each in turn; with more than 4 the line slides along.
 - **Chart:** bars that grow, a line that draws itself, or one number counted up (Indian grouping if you like: 1,40,00,00,000), each value at its own moment if you want it timed to a word.
 - **Comic panels:** 2 to 4 panels from the video's pictures, each with a speech bubble and a caption; the camera can move from panel to panel and back out.
-- **Map:** up to 8 pins that pop in with their labels, a route drawn from pin to pin, fitted to the pins. Its land comes from outline files you put on this Mac once (below); without them it draws lines of latitude and longitude.
+- **Map:** up to 8 pins that pop in with their labels, a route drawn from pin to pin, fitted to the pins. **Click the map to drop a pin** (2026-12-28), type its name, drag a pin to move it; drag the map to look elsewhere, **＋ −** (or a pinch) to come closer. The dashed frame is what the scene shows. **＋ Pin by numbers** is for a latitude and longitude you know. The land is the built-in **World**; **Borders** draws the lines between countries (off in a new map: they are only roughly right and some are disputed). More detail, like a country's states, comes from outline files you add once (below).
 - **Manim clip:** a short maths clip made on this Mac by Manim (an equation step by step, a graph on its axes, shapes turning into one another, a number line), kept in Catalog → Videos (tagged manim) and played in a box. Made once, when you press Make the clip, not at every render.
+
+**Look: every part's colour and size** (2026-12-28). Under an overlay's fields, **Look** has the panel (dark, light, none), the **Main colour**, and two lists that fold: **Colour of each part** (a quiz's question, options, circles, right answer; each bar of a chart; a map's sea, land, route and each pin…) and **Size of each part** (words, lines, points, corners, the overlay's height, how solid the panel is…). A part you haven't changed follows the panel and the main colour; **↺** beside one you have takes it back. The overlay's width is under **Place**. What is drawn inside a Manim clip was coloured when Manim made it: only its background, edge, corners and height change here.
 
 Each block's moments (`quiz:0:reveal`, `chart:0:value:2`, `map:0:pin:1`…) are moments of the scene like its words, so a later block can come at one. All of it is HTML and SVG timed from the scene's start, so every render of a scene is the same.
 
-**Map outlines, once.** The studio downloads nothing: put GeoJSON files in `user-data/explainer-blocks/maps/` and they appear in the Map block's **Outlines** menu by their file name. Natural Earth's are free (public domain). From the Pixel Studios folder in Terminal:
+**More map outlines, once.** World is built in. For more detail the studio downloads nothing: put GeoJSON files in `user-data/explainer-blocks/maps/` and they appear in the Map block's **Outlines** menu by their file name. Natural Earth's are free (public domain). From the Pixel Studios folder in Terminal:
 
 ```
 mkdir -p user-data/explainer-blocks/maps

@@ -54,6 +54,7 @@ Run by opening the page with `?selftest=1` (test group `page_checks`). `index.js
 - `blocky-makers.js`: the Blocky world maker's catalog file (read by Auto-pilot) and the blocky studio packs match the recipes and choices the page has (2026-12-25)
 - `usage-notes.js`: the Usage notes box of the connections' pop-ups: built in or yours, Save, the built-in ones back, the voices with no line yet (2026-12-27)
 - `catalog-column.js`: the Catalog's side column: its pages, named as in the template editor, one for each kind, motion effect and group of smart overlays (2026-12-27)
+- `overlay-look.js`: a smart overlay's Look (a colour and a size for every part) and a map's pins dropped by clicking (2026-12-28)
 - `scene-text-camera-layers.js`: Text → Title text → Wording, the one Camera setting of a scene, Instruction in every part, and smart overlays in Staging → Layers (2026-12-27)
 - `dev-test-studio.js`: the Dev test studio: its row in Site Settings, folders and how they stand, a case's page, and that no menu lists it (2026-12-27)
 
