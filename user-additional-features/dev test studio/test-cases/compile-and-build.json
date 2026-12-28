@@ -178,6 +178,29 @@
         "3D scenes",
         "Renderer"
       ]
+    },
+    {
+      "id": "3d-saved-material-renders",
+      "name": "A world made of a saved ambientCG material keeps it in the rendered video",
+      "description": "A rendered video has no list of your pictures, so a saved material used to fall back to none in a render.\n\nFrom history.md 2026-12-28.",
+      "folders": [
+        "Videos/Compile and build",
+        "Workshop/3D scenes",
+        "Before a push"
+      ],
+      "start": "A material saved from ambientCG, a smooth world whose Scenery → Surface → Made of is that material, a scene whose background is a 3D scene in that world, and a local renderer",
+      "steps": [
+        "Press Build this scene",
+        "Take the picture at 1 s of the made video",
+        "Compare it with the preview at the same time"
+      ],
+      "expect": "The ground shows the material's pattern in the video as in the preview, not a plain colour.",
+      "clean_up": "",
+      "covers": [
+        "3D scenes",
+        "Renderer",
+        "Surface"
+      ]
     }
   ]
 }
