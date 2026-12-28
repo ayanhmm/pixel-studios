@@ -38,7 +38,7 @@ public final class AutopilotDocumentFixes {
         if (voices.isEmpty()) return "";
         List<Map<String, Object>> vm = new ArrayList<>();
         try {
-            for (Map<String, Object> m : Util.maps(Util.map(api("GET", null, "state").body()).get(Keys.LOCAL_MODELS))) if (Util.str(m, Keys.ROLE).equals("voice")) vm.add(m);
+            for (Map<String, Object> m : Util.maps(Util.map(api("GET", null, Map.of(Keys.LIGHT, "1"), "state").body()).get(Keys.LOCAL_MODELS))) if (Util.str(m, Keys.ROLE).equals("voice")) vm.add(m);
         } catch (IOException e) { return ""; }
         if (vm.isEmpty()) return "";
         List<String> fixed = new ArrayList<>();
@@ -138,7 +138,7 @@ public final class AutopilotDocumentFixes {
         String text = Json.write(doc);
         List<String> out = new ArrayList<>();
         try {
-            for (Map<String, Object> x : Util.maps(Util.map(api("GET", null, "state").body()).get(Keys.IMAGES)))
+            for (Map<String, Object> x : Util.maps(Util.map(api("GET", null, Map.of(Keys.LIGHT, "1"), "state").body()).get(Keys.IMAGES)))
                 if (broken(x) && out.size() < 8 && (text.contains("\"" + Util.str(x, Keys.ID) + "\"") || text.contains("\"" + Util.str(x, Keys.NAME).replace("\"", "\\\"") + "\""))) out.add("“" + Util.str(x, Keys.NAME) + "” (" + Util.str(x, Keys.ID) + ")");
         } catch (IOException e) { return out; }
         return out;
@@ -237,7 +237,7 @@ public final class AutopilotDocumentFixes {
         String text = Json.write(doc);
         List<String> out = new ArrayList<>();
         try {
-            for (Map<String, Object> x : Util.maps(Util.map(api("GET", null, "state").body()).get(Keys.IMAGES)))
+            for (Map<String, Object> x : Util.maps(Util.map(api("GET", null, Map.of(Keys.LIGHT, "1"), "state").body()).get(Keys.IMAGES)))
                 if (icon(x) && out.size() < 12 && (text.contains("\"" + Util.str(x, Keys.ID) + "\"") || text.contains("\"" + Util.str(x, Keys.NAME).replace("\"", "\\\"") + "\""))) out.add(Util.str(x, Keys.NAME));
         } catch (IOException e) { return out; }
         for (Map<String, Object> i : Util.maps(doc.get(Keys.IMAGES)))   // ones the document brings itself, named like the icon set

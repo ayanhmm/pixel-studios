@@ -102,6 +102,17 @@ final class SavingOutlineTests {
             for (JsonValue rec : fa.get("publish").get(pl).values())
                 check(rec.has("details") && (!pl.equals("youtube") || rec.get("details").has("title")), rec);
         eq(Http.call("GET", "/api/reels/nope").status(), 404);
+        // (2026-12-28) GET /api/state stays whole by default; ?light=1 has each video as the outline has it, and only
+        // the parts a list doesn't show are left out: everything else is the same as in full
+        JsonValue whole = testsupport.helpers.Api.get("/api/state"), light = testsupport.helpers.Api.get("/api/state?light=1"), lr = light.get("reels").byId(aid), wr = whole.get("reels").byId(aid);
+        check(!whole.has("light") && wr.get("clips").get(0).has("full_prompt") && wr.str("script").startsWith("A long script"), wr);
+        check(light.get("light").isTrue() && lr.get("light").isTrue() && !lr.has("script") && lr.get("clips").all(c -> c.keys().equals(Set.of("id", "status"))), lr);
+        check(light.keys().containsAll(whole.keys()) && light.get("images").is(whole.get("images")) && light.get("audio").is(whole.get("audio")) && light.get("movements").is(whole.get("movements")), "the other lists are whole");
+        eq(light.get("reels").strs("id"), whole.get("reels").strs("id"));
+        for (String k : wr.keys())
+            if (!List.of("clips", "script", "publish").contains(k)) check(lr.get(k).is(wr.get(k)), k, lr.get(k), wr.get(k));
+        check(lr.get("clips").strs("id").equals(wr.get("clips").strs("id")) && lr.get("clips").strs("status").equals(wr.get("clips").strs("status")), lr.get("clips"));
+        check(outline().get("reels").byId(aid).is(lr), "the same as the outline's");
         // ideas: short plain preview in the list, full notes per idea, search over the full notes
         String longText = "Start of the note. " + "filler words ".repeat(40) + "the hidden-word at the end";
         JsonValue i = ok("/api/ideas", JsonValue.obj("title", "Long note", "text", longText));

@@ -48,7 +48,7 @@ public final class StudioRoutes {
     // ------------------------------------------------------------ routes that need no network
     public static Response locked(Request q) throws IOException {
         Map<String, Object> body = q.body();
-        if (q.is("GET", "state")) return Response.ok(ApiState.publicState());
+        if (q.is("GET", "state")) return Response.ok(ApiState.publicState(List.of("1", "true").contains(String.valueOf(q.query().get(Keys.LIGHT)))));   // (2026-12-28) ?light=1: each video as a list shows it
         if (q.is("GET", "outline")) return Response.ok(ApiState.outline(q.query().get(Keys.SINCE)));
         if (q.method().equals("GET") && q.parts().size() == 2 && q.parts().get(0).equals("reels") && Store.REELS.containsKey(q.parts().get(1)))
             Media.ensureProbed(Store.REELS.get(q.parts().get(1)));   // whenever it's fetched, missing lengths are read and saved

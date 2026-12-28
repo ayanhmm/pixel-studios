@@ -100,7 +100,7 @@ final class AutopilotWriteDocument {
         user.append("# The studio's resources\n\n").append(Util.cut(resources, 60_000)).append("\n\n");
         String briefText = "Write one Pixel Studios video document (JSON) for this brief.\n\nBrief: " + Util.str(a, AutopilotKeys.BRIEF) + "\n";
         if (!pid.isBlank()) {
-            Response st = AutopilotTools.api("GET", null, "state");
+            Response st = AutopilotTools.api("GET", null, Map.of(Keys.LIGHT, "1"), "state");
             for (Map<String, Object> p : Util.maps(Util.map(st.body()).get(Keys.PROJECTS))) if (Util.str(p, Keys.ID).equals(pid)) {
                 List<Object> voices = new ArrayList<>(), images = new ArrayList<>();
                 for (Map<String, Object> v : Util.maps(p.get(Keys.VOICES))) voices.add(Util.str(v, Keys.NAME));

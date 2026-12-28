@@ -9,6 +9,7 @@ cd ~/Desktop/"Dream of Power/Pixel Studios" && ./run.sh      # builds if the Jav
 ```
 
 Run it in the background, and check it's up with `curl -s http://127.0.0.1:8765/api/state`. The owner opens it at `http://pixelstudios.localhost:8765/` (same server; it answers only to `pixelstudios.localhost`, `localhost` and `127.0.0.1`, set by `host` in `src/main/resources/configs/server/server.json`).
+**2026-12-28:** `GET /api/state` is whole, as always. `GET /api/state?light=1` is the same with each video and idea as a list shows it (clips as `{id, status}`, no `script` but `has_script`, short publish details, `light: true` on each and on the answer): about a third of the size with 90 videos. `GET /api/reels/<id>` has a video in full.
 For tests, point it at a throwaway data folder and port so you never touch the owner's data:
 `PIXEL_STUDIOS_DATA=/tmp/rs-test PIXEL_STUDIOS_PORT=8781 ./run.sh` (any free port but 8799, which the test suite uses).
 

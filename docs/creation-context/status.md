@@ -1,5 +1,9 @@
 # Status
 
+## 2026-12-28: a lighter state for the page
+- Built, as the owner asked: `GET /api/state?light=1`, each video as a list shows it; the full answer stays the default for agents. A video's list form is no longer made by working out every scene in full first, so the page's outline is built about 2.5 times faster (90 videos with 30 scenes each: 127-155 ms → 46-62 ms on Linux). The page itself already asks for the light outline (`GET /api/outline`); the 3D look page now asks for the light state.
+- Measured on generated data like the owner's (90 videos, 750 sounds, 481 pictures): full state 3.6 MB, about 75 % of its time building and 25 % writing and sending; light 1.05 MB.
+
 ## 2026-12-28: sounds in 3D scenes
 - Built, as the owner asked: a 3D scene's steps, things that move and effects play sounds, through the scene's timed sounds (the clip's `sfx_times`, mixed by `AudioMix.withSfx`), so trims, speed, order and each scene's limit hold. A step that plays a movement plays that movement's own sounds; each step and effect has a **Sound** box (its movement's, another from Catalog → Audio with suggestions, or none). Walks, rides, things that move and fire loop one sound with soft ends; only 3D scenes loop. A **Sounds** switch by ▶: new scenes start with it on; every 3D scene saved before keeps it off and sounds as it did. Desk and video previews play them and stop when closed.
 - Checked on Linux: `lasting_sfx` (a 6-second video with a loop and a cut sound, measured at the right moments), `scene_sfx`, `addons_3d` (timing checks in node, and the server keeping and refusing sounds), `unit`; page checks `scenes-3d-sounds.js` in a stand-in browser (the desk one needs Chrome). Not heard on speakers.
