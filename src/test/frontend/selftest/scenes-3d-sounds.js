@@ -4,8 +4,13 @@ import { wait, draw, base } from "./helpers.js";
 export default async function (check) {
   if (typeof st3Sounds === "undefined" || !WD_KITS["blocky-world"]) return;   // (the 3D player or the blocky lands aren't here)
   const cam = { pos: [20, 12, 34], look: [20, 8, 16], fov: 50 }, world = wdModern({ kit: "blocky-world", seed: 7, size: 32, biome: "meadow", centre: "village" });
-  const audio = (S.audio || []).find((a) => a.kind !== "voice"), model = (S.images || []).find((x) => x.model) || (S.images || [])[0];
-  if (!audio || !model) return;
+  // a sound and a picture of the studio's own, or stand-ins while these checks run (a studio with none must still give every result)
+  const was = { audio: S.audio, images: S.images };
+  const audio = (S.audio || []).find((a) => a.kind !== "voice") || { id: "selftest-sound", name: "Test sound", kind: "effect", duration: 1, file: "selftest.wav", url: "selftest.wav" };
+  const model = (S.images || []).find((x) => x.model) || (S.images || [])[0] || { id: "selftest-picture", name: "Test picture", file: "selftest.png", url: "selftest.png", tags: [] };
+  if (!(S.audio || []).includes(audio)) S.audio = [...(S.audio || []), audio];
+  if (!(S.images || []).includes(model)) S.images = [...(S.images || []), model];
+  try {
   const scene = (more) => ({ world, cast: [{ image: model.id, x: 10, z: 10, steps: [{ do: "wait", secs: 1 }, { do: "jump", sound: { audio: audio.id } }] }], effects: [{ kind: "fire", x: 5, z: 5, start: 0.5, secs: 2, sound: { audio: audio.id } }], shots: [{ secs: 4, from: cam }], ...more });
   const heard = (stage3d) => draw(base().slots, base().settings, { stage3d }).moveSfx || [];
   await check("a 3D scene made before sounds existed is drawn and heard exactly as before: no sounds, and nothing added to it", () => {
@@ -24,4 +29,5 @@ export default async function (check) {
       return (sw?.matches('[role="switch"]') && sw.checked && box && box.value === "" && [...box.options].some((o) => o.value === "none") && [...box.options].some((o) => o.value === "pick")) || JSON.stringify({ sw: !!sw, on: sw?.checked, box: box?.value });
     } finally { MODAL.dirty = false; document.querySelector("#modal").close(); await wait(50); }
   });
+  } finally { S.audio = was.audio; S.images = was.images; }
 }
