@@ -111,19 +111,25 @@ final class VideoStylesTests {
         Path real = TestEnvironment.ROOT.resolve("user-additional-features").resolve("video styles"), mine = addons.resolve("video styles");
         Support.copyTree(real, mine, x -> x.getFileName().toString().equals("user-accessible-functionalities"));
         Support.copyTree(real.resolve("user-accessible-functionalities/silent film"), mine.resolve("user-accessible-functionalities/silent film"), x -> false);
+        // (2026-12-28) and one 3D style, in a studio without the 3D player: it is still served (marked for 3D scenes, so the page leaves it out), and a saved one is kept
+        Support.copyTree(real.resolve("user-accessible-functionalities/low poly neon 3d"), mine.resolve("user-accessible-functionalities/low poly neon 3d"), x -> false);
         Support.mkdirs(data);
         int port = SideStudio.quietPort();
         Map<String, String> env = SideStudio.env(ctx, data, port, addons);
         SideStudio.build(app, env);
-        String rid;
+        String rid, neon;
         try (SideStudio s = SideStudio.start(app.resolve("build/classes").toString(), env, base.resolve("server.log"), port, "video styles (silent film only) server start")) {
             Set<String> ids = Support.set(s.state().get("addons"), "id");
-            check(ids.containsAll(List.of("video-styles", "silent-film")) && !ids.contains("paper-cutout-puppet"), ids);
+            check(ids.containsAll(List.of("video-styles", "silent-film", "low-poly-neon-3d")) && !ids.contains("paper-cutout-puppet") && !ids.contains("3d-player"), ids);
+            check("3d".equals(Support.by(s.state().get("addons"), "id").get("low-poly-neon-3d").get("video_style").str("works")), "a 3D style says it is for 3D scenes");
             Api.Other p = s.call("POST", "/api/projects", JsonValue.obj("name", "Side", "topic", "t", "site", "kling", "format", "vertical", "video_style", "paper-cutout-puppet"));
             check(p.status() == 200, p.text());
             Api.Other r = s.call("POST", "/api/reels", JsonValue.obj("project_id", p.json().str("id"), "title", "Side", "prompts", JsonValue.arr("a cat")));
             check(r.status() == 200 && r.json().get("setup").str("video_style").equals("paper-cutout-puppet"), r.text());
             rid = r.json().str("id");
+            Api.Other n = s.call("POST", "/api/reels", JsonValue.obj("project_id", p.json().str("id"), "title", "Neon", "prompts", JsonValue.arr("a cat"), "video_style", "low-poly-neon-3d", "video_style_settings", JsonValue.obj("glow", 40)));
+            check(n.status() == 200 && n.json().get("setup").str("video_style").equals("low-poly-neon-3d") && n.json().get("setup").get("video_style_settings").num("glow") == 40, n.text());
+            neon = n.json().str("id");
         }
         // the whole add-on gone: the saved style stays, and the studio still starts
         TempDirs.remove(mine);
@@ -132,6 +138,8 @@ final class VideoStylesTests {
             check(!Support.set(st.get("addons"), "id").contains("video-styles"), st.get("addons"));
             JsonValue v = st.get("reels").byId(rid);
             check(v.get("setup").str("video_style").equals("paper-cutout-puppet"), v);
+            JsonValue w = st.get("reels").byId(neon);
+            check(w.get("setup").str("video_style").equals("low-poly-neon-3d") && w.get("setup").get("video_style_settings").num("glow") == 40, w);   // kept, not applied
         }
         for (String log : List.of("server.log", "server2.log")) {
             String text = Support.lenient(base.resolve(log));
