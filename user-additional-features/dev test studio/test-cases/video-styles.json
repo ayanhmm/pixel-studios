@@ -86,19 +86,19 @@
     },
     {
       "id": "video-style-3d-looks",
-      "name": "Low Poly Neon 3D and Papercraft on 3D scenes",
+      "name": "The five styles for 3D scenes on 3D scenes",
       "description": "New on 2026-12-28 (owner: \"Test on smooth and blocky worlds, with smooth, blocky and toy characters\"; \"None brings the original look back\"). Never seen on a screen when written.",
       "folders": [
         "Videos/Video styles"
       ],
       "start": "A video called TEST 3D styles with three scenes whose picture behind is a 3D scene: one on a smooth world, one on a blocky world, and one with a toy character",
       "steps": [
-        "Open Catalog, Templates, Video styles: Low Poly Neon 3D and Papercraft say For 3D scenes; press each card to play its sample",
-        "In each scene's template editor, Camera, Video style, pick Low Poly Neon 3D, then Papercraft with Card, then None",
+        "Open Catalog, Templates, Video styles: Low Poly Neon 3D, Papercraft, Cardboard Diorama, HD Pixel Sprite 3D and Hand Puppet Theater say For 3D scenes; press each card to play its sample",
+        "In each scene's template editor, Camera, Video style, pick each of the five in turn (Papercraft also with Card), then None",
         "Move Variation and Glow (or Softness) and watch the preview",
         "Make one scene with each style and compare it with its preview"
       ],
-      "expect": "Neon: flat faces, dark colours, glowing edges, lines on the floor and a dark sky. Papercraft: soft paper or card colours, darker edges, a paper sky, moving in steps. The characters can still be made out. None looks exactly as before. Made scenes match their previews; note how much longer they take than None.",
+      "expect": "Neon: flat faces, dark colours, glowing edges, lines on the floor and a dark sky. Papercraft: soft paper or card colours, darker edges, a paper sky, moving in steps. Cardboard Diorama: brown card, cut edges, darker round the edges. HD Pixel Sprite 3D: big square pixels in few shades, captions still smooth and sharp above them. Hand Puppet Theater: felt, curtains round the picture, characters bobbing each to its own beat. The characters can still be made out. None looks exactly as before. Made scenes match their previews; note how much longer they take than None.",
       "clean_up": "Delete the video TEST 3D styles.",
       "covers": [
         "Video styles",

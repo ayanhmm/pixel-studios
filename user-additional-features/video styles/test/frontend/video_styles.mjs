@@ -179,7 +179,7 @@ for (const s of list) {
 // ---- (2026-12-28) styles made for 3D scenes: listed only with the 3D player; plain values to what draws the 3D scene; nothing else changes
 {
   const P3 = page(true, null, true), ids3d = styleDirs().map(manifest).filter((m) => m.video_style.works === "3d").map((m) => m.id);
-  assert.ok(ids3d.includes("low-poly-neon-3d") && ids3d.includes("papercraft"), "Low Poly Neon 3D and Papercraft are there");
+  assert.ok(ids3d.includes("low-poly-neon-3d") && ids3d.includes("papercraft"), "Low Poly Neon 3D and Papercraft are there");   // (and the three after them: below)
   const all3 = P3.vstList();
   assert.strictEqual(all3.length, list.length + ids3d.length, "with the 3D player, the styles for 3D scenes are listed too");
   const plain3 = P3.sceneDoc(story, {}, CONTENT, { duration: 4 }).html.replace(/ps[a-z0-9]{7}/g, "psX");
@@ -213,6 +213,14 @@ for (const s of list) {
   assert.ok(!("grid" in JSON.parse(at3(st3("low-poly-neon-3d", { grid: false }), land).match(/data-look='([^']*)'/)[1])), "Low Poly Neon 3D: no floor lines when off");
   assert.ok(paper.made === "paper" && paper.fps === 15 && paper.ink > 0 && paper.pastel > 0 && paper.sky === "#efe6d4", "Papercraft: paper, 15 a second, cut edges, soft colours: " + JSON.stringify(paper));
   assert.strictEqual(JSON.parse(at3(st3("papercraft", { paper: "Card" }), land).match(/data-look='([^']*)'/)[1]).made, "card", "Papercraft: card");
+  const lookOf = (id, set) => JSON.parse(at3(st3(id, set), land).match(/data-look='([^']*)'/)[1]);
+  assert.ok(ids3d.length === 5 && ["cardboard-diorama", "hd-pixel-sprite-3d", "hand-puppet-theater"].every((id) => ids3d.includes(id)), "all five styles for 3D scenes are there");
+  const box = lookOf("cardboard-diorama"), sprite = lookOf("hd-pixel-sprite-3d"), puppet = lookOf("hand-puppet-theater");
+  assert.ok(box.made === "card" && box.tint === "#b98a5a" && box.tint_mix > 0 && box.ink > 0 && box.spot > 0 && box.fps === 15, "Cardboard Diorama: card, pulled to brown, cut edges, a lamp: " + JSON.stringify(box));
+  assert.ok(sprite.pixels === 240 && sprite.shades === 8 && sprite.ink > 0 && !sprite.made && !sprite.facets && sprite.fps === 15, "HD Pixel Sprite 3D: big pixels and few shades, made once by the 3D player: " + JSON.stringify(sprite));
+  assert.ok(puppet.made === "felt" && puppet.curtain === "#8e1b24" && puppet.bob > 0 && puppet.spot > 0 && puppet.fps === 15, "Hand Puppet Theater: felt, curtains, bobbing, a stage lamp: " + JSON.stringify(puppet));
+  const bare = lookOf("hand-puppet-theater", { curtains: false, felt: false });
+  assert.ok(!("curtain" in bare) && !("made" in bare), "Hand Puppet Theater: no curtains and no felt when off");
   // only plain values pass: anything else is dropped by the studio
   assert.deepStrictEqual(JSON.parse(JSON.stringify(P3.scenePlainLook({ a: 1, B: 2, c: { d: 1 }, e: "x".repeat(41), f: true, g: NaN }))), { a: 1, f: true }, "the studio passes only small names and plain values");
   // the 3D player gone: they aren't listed, and a scene with one is drawn as before (its saved choice is kept, not applied)

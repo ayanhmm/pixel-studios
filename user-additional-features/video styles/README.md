@@ -1,7 +1,7 @@
 # Video styles (an add-on)
 
 Whole looks for scenes (Silent Film, Paper Cutout Puppet, Limited Animation, Pixel Art, Minimal Counter Story, Stick
-Figure Story, Sketch Note, Whiteboard Explainer, Colored Shadow Puppetry, Stop Motion Play, Woodcut Print, Dark Pixel Grunge, and for 3D scenes Low Poly Neon 3D and Papercraft): a style changes how a scene looks (colour, grain, paper edges, shadows) and how it moves (in
+Figure Story, Sketch Note, Whiteboard Explainer, Colored Shadow Puppetry, Stop Motion Play, Woodcut Print, Dark Pixel Grunge, and for 3D scenes Low Poly Neon 3D, Papercraft, Cardboard Diorama, HD Pixel Sprite 3D and Hand Puppet Theater): a style changes how a scene looks (colour, grain, paper edges, shadows) and how it moves (in
 steps of 10 or 15 pictures a second, with small fixed jitters), on top of any template. Added 2026-12-27 at the owner's
 ask, laid out like the motion effects add-on: one folder per style in `user-accessible-functionalities/`, so more styles
 can be added later. All of it is our own code and artwork; no library.
@@ -65,7 +65,7 @@ is kept and shows "kept, not applied" with the contact-admin box; a style whose 
 4. Add its checks to `test/frontend/video_styles.mjs`.
 5. A style for 3D scenes (`works: "3d"`): in `page/<name>.js` give `look3d(settings, seed)` and return only the plain
    values the 3D player knows (`facets`, `tint`, `tint_mix`, `pastel`, `rim`, `rim_glow`, `ink`, `grid`, `grid_glow`,
-   `light`, `sky`, `made`, `fps`, `seed`: see the 3D player's `page/stages/README.md`); a new kind of value needs the
+   `light`, `sky`, `made`, `fps`, `pixels`, `shades`, `spot`, `curtain`, `bob`, `seed`: see the 3D player's `page/stages/README.md`); a new kind of value needs the
    3D player to learn it too. Add its page checks to `src/test/frontend/selftest/styles-3d.js` (smooth and blocky lands,
    smooth, blocky and toy characters).
 
@@ -87,6 +87,9 @@ is kept and shows "kept, not applied" with the contact-admin box; a style whose 
 | `dark pixel grunge` | A scene as a dark, dirty pixel game: big square pixels and few colours pushed dark and cold, grime and dust that change on every frame, a heavy shadow round the edges and hard blocky title text. Best with artwork made for it. | Pixels down the picture, Shades of each colour, Darkness, Tint, Grime, Edge shadow, Movement, Variation |
 | `low poly neon 3d` | For 3D scenes (2026-12-28): the 3D scene with flat faces, dark colours, glowing neon edges, neon lines on the floor and a dark sky. | Neon colour, Glow, Floor lines, Floor line colour, Darkness, Sky, Flat faces, Movement, Variation |
 | `papercraft` | For 3D scenes (2026-12-28): the 3D scene folded from paper or card: flat folded faces, soft colours, darker cut edges, a paper sky and the paper's own texture (a land or thing with its own Surface keeps it). Moves at 15 pictures a second. | Paper, Softness, Cut edges, Folded faces, Light, Sky, Movement, Variation |
+| `cardboard diorama` | For 3D scenes (2026-12-28): a cardboard world in a box: everything of card, colours pulled towards brown card, flat cut faces, dark cut edges, one lamp over it and a card sky. | Card colour, How brown, Cut edges, Flat faces, Lamp, Back of the box, Movement, Variation |
+| `hd pixel sprite 3d` | For 3D scenes (2026-12-28): a modern pixel game: the 3D picture in big square pixels with a few shades of each colour and a dark outline (the 3D player makes the pixels; no second pixel filter). | Pixels down the picture, Shades of each colour, Outline, Light, Sky, Movement, Variation |
+| `hand puppet theater` | For 3D scenes (2026-12-28): a hand-puppet show: the cast bob like puppets, everything of felt, one stage lamp, warm colours, stage curtains and a dark back cloth. The characters keep their own bodies. | Curtain colour, Curtains, Bobbing, Made of felt, Stage lamp, Warmth, Back of the stage, Movement, Variation |
 
 ## Files
 

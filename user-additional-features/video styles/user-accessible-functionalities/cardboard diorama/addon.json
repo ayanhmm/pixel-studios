@@ -1,0 +1,96 @@
+{
+  "id": "cardboard-diorama",
+  "name": "Cardboard Diorama",
+  "what": "A 3D scene as a little world built from cardboard in a box: everything made of card with its ribbed edges, the colours pulled towards brown card, flat cut faces, a dark cut edge, one warm lamp over it and a card-coloured sky. For 3D scenes: on a scene without a 3D scene behind it, nothing changes. Part of the video styles add-on.",
+  "order": 150,
+  "scripts": [
+    "page/cardboard-diorama.js"
+  ],
+  "video_style": {
+    "works": "3d",
+    "sample": "Shoebox town",
+    "settings": [
+      {
+        "key": "card",
+        "label": "Card colour",
+        "type": "colour",
+        "default": "#b98a5a",
+        "help": "The brown of the card everything is pulled towards."
+      },
+      {
+        "key": "brown",
+        "label": "How brown",
+        "type": "number",
+        "default": 45,
+        "min": 0,
+        "max": 100,
+        "step": 5,
+        "unit": "%",
+        "help": "How far every colour goes towards the card colour. 0 keeps the colours and only makes everything of card."
+      },
+      {
+        "key": "edges",
+        "label": "Cut edges",
+        "type": "number",
+        "default": 45,
+        "min": 0,
+        "max": 100,
+        "step": 5,
+        "unit": "%",
+        "help": "How dark the cut edge round every shape is."
+      },
+      {
+        "key": "facets",
+        "label": "Flat faces",
+        "type": "toggle",
+        "default": true,
+        "help": "Every surface shown as flat cut faces, like card folded and glued."
+      },
+      {
+        "key": "lamp",
+        "label": "Lamp",
+        "type": "number",
+        "default": 35,
+        "min": 0,
+        "max": 100,
+        "step": 5,
+        "unit": "%",
+        "help": "Darker round the edges, as if one lamp hangs over the box."
+      },
+      {
+        "key": "sky",
+        "label": "Back of the box",
+        "type": "colour",
+        "default": "#d8c3a0",
+        "help": "The sky, as the card at the back of the box."
+      },
+      {
+        "key": "movement",
+        "label": "Movement",
+        "type": "select",
+        "default": "15 a second",
+        "options": [
+          "Smooth",
+          "15 a second",
+          "10 a second"
+        ],
+        "help": "How often the pictures move on: 15 or 10 a second jumps in whole frames, like a model moved by hand; Smooth moves as usual. Captions and mouths stay smooth."
+      },
+      {
+        "key": "variation",
+        "label": "Variation",
+        "type": "number",
+        "default": 1,
+        "min": 1,
+        "max": 99,
+        "step": 1,
+        "help": "Another number moves where the card's ribs and folds fall. The same number always looks the same."
+      }
+    ],
+    "creation_style": {
+      "header": "Visual style",
+      "title": "Cardboard Diorama",
+      "text": "Scenes are 3D scenes that look built from cardboard in a box: pick small lands (a town, a garden, a room) and keep the camera close and slow, like looking into a shoebox. Characters are cut from card too. Warm, homely words. Pick Cardboard Diorama in the template editor under Camera → Video style, for a template or a scene whose picture behind is a 3D scene."
+    }
+  }
+}

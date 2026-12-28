@@ -176,7 +176,9 @@ grain and wobble every time for the same number, so the preview and the made vid
 
 **Styles for 3D scenes** (2026-12-28, shown only when the 3D player add-on is installed): **Low Poly Neon 3D** (flat
 faces, dark colours, glowing neon edges and floor lines, a dark sky) and **Papercraft** (folded paper or card, soft
-colours, darker cut edges, a paper sky, 15 pictures a second). Their card says **For 3D scenes**: they change only a
+colours, darker cut edges, a paper sky, 15 pictures a second), **Cardboard Diorama** (a cardboard world in a box,
+one lamp over it), **HD Pixel Sprite 3D** (big square pixels with a few shades, outlines) and **Hand Puppet Theater**
+(felt, the characters bob like puppets, a stage lamp and curtains). Their card says **For 3D scenes**: they change only a
 scene whose picture behind is a 3D scene made in the 3D scene maker, and leave any other scene exactly as it is (the
-settings say so when you pick one there). A land or thing that has its own **Surface** keeps it under Papercraft.
+settings say so when you pick one there). A land or thing that has its own **Surface** keeps it under Papercraft, Cardboard Diorama and Hand Puppet Theater.
 Without the 3D player a saved one is kept, not applied. **None** brings the 3D scene's own look back.

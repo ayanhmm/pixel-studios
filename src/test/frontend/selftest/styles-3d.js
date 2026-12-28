@@ -1,6 +1,6 @@
 // Page checks: video styles made for 3D scenes (2026-12-28). The studio hands the 3D player plain values (stage-style.js turns them into flat faces, tints,
 // glowing or inked edges, floor lines, a sky, paper or card, and steps in time). On smooth and blocky lands, and on stand-ins for smooth, blocky and toy
-// characters, each draws without a shader error, the same moment twice the same, unlike the plain land; no look leaves everything as it was.
+// characters, each draws without a shader error (2026-12-28: and the last three, with their pixels, lamp, curtains and bobbing), the same moment twice the same, unlike the plain land; no look leaves everything as it was.
 export default async function (check) {
   if (typeof st3StyleOf === "undefined" || typeof st3Stage === "undefined" || typeof WD_KITS === "undefined") return;   // (the 3D player isn't here)
   const show = (o) => JSON.stringify(o), cam = { pos: [20, 9, 38], look: [20, 5, 18], fov: 55 };
@@ -58,5 +58,36 @@ export default async function (check) {
       try { stage.show(0.5); const twice = []; stage.S.scene.traverse((o) => { if (!o.isMesh) return; for (const m of [].concat(o.material)) if ((m?.userData?.wdKeys || []).filter((k) => k.startsWith("wd-surface")).length > 1) twice.push(o.name || o.type); }); return twice; } finally { stage.dispose(); }
     });
     return (!r.got.length && !r.wrong.length) || show([r.got, r.wrong]);
+  });
+
+  // (2026-12-28) the last three: over the drawn picture (big pixels in few shades, a lamp, curtains) and the cast bobbing
+  const BOX = { made: "card", facets: true, tint: "#b98a5a", tint_mix: 0.27, ink: 0.45, spot: 0.35, light: 1.05, sky: "#d8c3a0", fps: 15, seed: 5 };
+  const SPRITE = { pixels: 60, shades: 4, ink: 0.5, light: 1.1, sky: "#6fb7ff", fps: 15, seed: 5 };
+  const PUPPET = { made: "felt", curtain: "#8e1b24", bob: 0.5, spot: 0.6, tint: "#ffb070", tint_mix: 0.12, light: 0.9, sky: "#1a1010", fps: 15, seed: 5 };
+  /** The picture as a viewer sees it: the 3D canvas and the canvas above it together. */
+  const seen = (world, look, times) => watch(async () => {
+    const cv = document.createElement("canvas"), stage = await st3Stage(cv, st3Play({ world: wdModern(world), cast: [], shots: [{ secs: 9, from: cam }] }, { look }), 90, 160);
+    try { return times.map((t) => { stage.show(t); const out = document.createElement("canvas"); out.width = 90; out.height = 160; const g = out.getContext("2d"); g.drawImage(cv, 0, 0); g.drawImage(stage.sky, 0, 0); return out; }); } finally { stage.dispose(); }
+  });
+
+  await check("Cardboard Diorama, HD Pixel Sprite 3D and Hand Puppet Theater on smooth and blocky lands: no shader error, the same twice, unlike the land as it is; the pixel style is in big squares of few shades", async () => {
+    const bad = [], url = (c) => c.toDataURL();
+    for (const [name, world] of lands) {
+      const plain = await seen(world, null, [0.5]);
+      for (const [nm, look] of [["box", BOX], ["sprite", SPRITE], ["puppet", PUPPET]]) {
+        const r = await seen(world, look, [0.51, 0.52]);
+        if (r.wrong.length || url(r.got[0]) !== url(r.got[1]) || url(r.got[0]) === url(plain.got[0])) bad.push(`${name} ${nm}: ${r.wrong.join(" ") || "same as plain or not steady"}`);
+        if (nm === "sprite") { const d = r.got[0].getContext("2d").getImageData(0, 0, 90, 160).data, col = (x) => Math.floor((x + 0.5) * Math.round(60 * 90 / 160) / 90), levels = new Set(); let blocks = true;
+          for (let y = 0; y < 160; y++) for (let x = 0; x < 90; x++) { const i = (y * 90 + x) * 4; levels.add(d[i]); if (x > 0 && col(x) === col(x - 1) && Math.abs(d[i] - d[i - 4]) > 2) blocks = false; }
+          if (!blocks || levels.size > 6) bad.push(`${name} sprite: ${blocks ? "" : "not in squares "}${levels.size} shades of red`); }
+      }
+    }
+    return lands.length === 0 || !bad.length || bad.join("; ");
+  });
+
+  await check("bobbing: each of the cast goes up a little, to its own beat, worked out from the time alone; no bob leaves them where they stand", () => {
+    const cast = () => [0, 1].map(() => ({ root: { position: { y: 2 } }, tall: 1.6 })), at = (look, t) => { const c = cast(); st3StyleBob(look, c, t); return c.map((a) => a.root.position.y); };
+    const a = at(PUPPET, 0.3), b = at(PUPPET, 0.3), none = at({ ...PUPPET, bob: 0 }, 0.3);
+    return (a[0] === b[0] && a[1] === b[1] && a.every((y) => y >= 2 && y < 2.2) && a[0] !== a[1] && none.every((y) => y === 2) && st3StyleOf({ bob: 3, pixels: 9000, shades: 1, curtain: "#ABC123" }).pixels === 480) || show([a, b, none]);
   });
 }

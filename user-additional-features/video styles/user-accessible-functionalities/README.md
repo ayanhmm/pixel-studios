@@ -17,3 +17,4 @@ One folder per video style, each an add-on of its own with an `addon.json` (its 
 - `dark pixel grunge/`
 - `low poly neon 3d/` (2026-12-28, for 3D scenes: listed only when the 3D player is installed)
 - `papercraft/` (2026-12-28, for 3D scenes, the same)
+- `cardboard diorama/`, `hd pixel sprite 3d/`, `hand puppet theater/` (2026-12-28, for 3D scenes, the same)

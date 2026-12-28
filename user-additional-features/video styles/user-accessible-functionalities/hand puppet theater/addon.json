@@ -1,0 +1,103 @@
+{
+  "id": "hand-puppet-theater",
+  "name": "Hand Puppet Theater",
+  "what": "A 3D scene as a hand-puppet show: the characters bob up and down like puppets on a hand, everything made of felt, warm stage light from one lamp, stage curtains round the picture and a dark sky. For 3D scenes: on a scene without a 3D scene behind it, nothing changes. Part of the video styles add-on.",
+  "order": 170,
+  "scripts": [
+    "page/hand-puppet-theater.js"
+  ],
+  "video_style": {
+    "works": "3d",
+    "sample": "Curtain up",
+    "settings": [
+      {
+        "key": "curtain",
+        "label": "Curtain colour",
+        "type": "colour",
+        "default": "#8e1b24",
+        "help": "The colour of the curtains at the sides and the top."
+      },
+      {
+        "key": "curtains",
+        "label": "Curtains",
+        "type": "toggle",
+        "default": true,
+        "help": "Stage curtains round the picture. Off: only the puppets and the light."
+      },
+      {
+        "key": "bob",
+        "label": "Bobbing",
+        "type": "number",
+        "default": 50,
+        "min": 0,
+        "max": 100,
+        "step": 5,
+        "unit": "%",
+        "help": "How much the characters bob up and down, each to its own beat."
+      },
+      {
+        "key": "felt",
+        "label": "Made of felt",
+        "type": "toggle",
+        "default": true,
+        "help": "Everything made of felt, like puppets and a stage set (a land or thing with its own surface keeps it)."
+      },
+      {
+        "key": "spot",
+        "label": "Stage lamp",
+        "type": "number",
+        "default": 60,
+        "min": 0,
+        "max": 100,
+        "step": 5,
+        "unit": "%",
+        "help": "Darker round the edges, as if one lamp lights the middle of the stage."
+      },
+      {
+        "key": "warmth",
+        "label": "Warmth",
+        "type": "number",
+        "default": 35,
+        "min": 0,
+        "max": 100,
+        "step": 5,
+        "unit": "%",
+        "help": "How far every colour goes towards a warm lamp colour."
+      },
+      {
+        "key": "sky",
+        "label": "Back of the stage",
+        "type": "colour",
+        "default": "#1a1010",
+        "help": "The sky, as the dark cloth at the back of the stage."
+      },
+      {
+        "key": "movement",
+        "label": "Movement",
+        "type": "select",
+        "default": "15 a second",
+        "options": [
+          "Smooth",
+          "15 a second",
+          "10 a second"
+        ],
+        "help": "How often the pictures move on: 15 or 10 a second jumps in whole frames; Smooth moves as usual. Captions and mouths stay smooth."
+      },
+      {
+        "key": "variation",
+        "label": "Variation",
+        "type": "number",
+        "default": 1,
+        "min": 1,
+        "max": 99,
+        "step": 1,
+        "help": "Another number changes the puppets' beat and where the felt and the curtain folds fall. The same number always looks the same."
+      }
+    ],
+    "creation_style": {
+      "header": "Visual style",
+      "title": "Hand Puppet Theater",
+      "text": "Scenes are 3D scenes played as a hand-puppet show: few characters, close to the camera, talking a lot, on small lands that look like a stage set; keep the camera still or slow. Lively, spoken words, like a puppet show for a crowd. Pick Hand Puppet Theater in the template editor under Camera → Video style, for a template or a scene whose picture behind is a 3D scene."
+    }
+  }
+}

@@ -118,7 +118,7 @@ creation-context/   this handover
   (`TemplateSaving`, checked in `TemplateBodyValidator`; a copy keeps it), its video's, then its project's.
 - An add-on's `addon.json` may have `video_style` (`works`, `sample`, `settings`, `creation_style`), passed in `/state` →
   `addons[]` with its `order`.
-- **2026-12-28:** `works` may be `"3d"` (for 3D scenes: `low-poly-neon-3d`, `papercraft`). Nothing new is saved: the
+- **2026-12-28:** `works` may be `"3d"` (for 3D scenes: `low-poly-neon-3d`, `papercraft`, `cardboard-diorama`, `hd-pixel-sprite-3d`, `hand-puppet-theater`). Nothing new is saved: the
   style's plain 3D values (`facets`, `tint`, `tint_mix`, `pastel`, `rim`, `rim_glow`, `ink`, `grid`, `grid_glow`,
-  `light`, `sky`, `made`, `fps`, `seed`) are worked out from the saved settings each time and handed to the 3D player
+  `light`, `sky`, `made`, `fps`, `pixels`, `shades`, `spot`, `curtain`, `bob`, `seed`) are worked out from the saved settings each time and handed to the 3D player
   as the backdrop's `look`; the 3D scene's `scene3d` is never changed.
