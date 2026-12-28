@@ -297,3 +297,4 @@ Note: rows above that say "BG tab", "Images tab" or "Clip panel tabs" now mean s
 
 ## Added 2026-12-28 (paged search)
 - **One paged search of pictures and sounds** (`/api/images/find`, `/api/audio/find`; `MediaFindRoutes` → `MediaFindService` → `MediaFindServiceImpl` → `MediaListDao`; `MediaFindText`, `MediaFindValidator`; page `by-words.js`): words, tags, kind, only these ids, sort and page, 40 at a time with the total. Words are matched as the page's `wordsMatch` (`-word`, Hindi, other names); `search-cases.json` is checked on both sides.
+- **Fast pickers** (`pickDialog` `per`, `find`; `PICK_PER`, `PICK_WAIT` in `dialogs/pickers.js`): the picture and sound pickers draw 40 cards at a time from `/api/images/find` and `/api/audio/find`, more as the list scrolls (Show more for the keyboard), one drawing after a short pause in typing.

@@ -354,6 +354,28 @@
       "covers": [
         "Catalog"
       ]
+    },
+    {
+      "id": "fast-pickers",
+      "name": "The picture and sound pickers open quickly with many pictures",
+      "description": "The owner asked for pickers that draw 40 cards at a time, more on scrolling, and wait a moment after typing.\n\nFrom history.md 2026-12-28.",
+      "folders": [
+        "Catalog and Library"
+      ],
+      "start": "A TEST video, a scene's Images tab",
+      "steps": [
+        "Press the button that picks a picture, then scroll to the end of the list",
+        "Press Tab until Show more has focus, and press Enter",
+        "Type a few letters quickly, then a -word",
+        "Tick Without its background off and press a picture",
+        "Open the sound picker of the scene's audio, press Effects, then ▶ on one sound and Use on another"
+      ],
+      "expect": "The picker opens at once with up to 40 pictures, and the next ones come as you scroll or press Show more, with the focus on the first new picture. Typing draws the list once you stop. The pressed picture is used. The sound plays, and the used sound is kept.",
+      "clean_up": "Delete the TEST video.",
+      "covers": [
+        "Catalog",
+        "Scenes"
+      ]
     }
   ]
 }

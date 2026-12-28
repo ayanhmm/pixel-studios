@@ -715,3 +715,6 @@ The owner: "Fix 1–6" (layout-review-2026-12-10.md). Behaviour unchanged.
 
 ## 2026-12-28: one paged search of pictures and sounds
 - Built: `/api/images/find` and `/api/audio/find` (web → `MediaFindRoutes`, api → `MediaFindService`, service → `MediaFindServiceImpl`, dao → `MediaListDao`), 40 at a time with the total. Words are matched as the page matches them, checked on both sides with one list of cases. The Library's Images and Audio pages use it for the word match.
+
+## 2026-12-28: fast pickers
+- Built: the picture and sound pickers draw 40 cards at a time from the studio's paged search (the next 40 as the list scrolls), wait a moment after typing, drop late answers, and use the page's own match with a calm line when the studio can't be reached. Other pickers (videos, variants, templates) are as before.

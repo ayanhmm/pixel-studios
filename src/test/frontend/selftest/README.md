@@ -45,6 +45,7 @@ Run by opening the page with `?selftest=1` (test group `page_checks`). `index.js
 - `scenes-3d-more.js`: 3D scenes: poses, looks and pointing, things that move by themselves, riding, effects, film style, ready scenes, undo (2026-12-26).
 - `scenes-3d-sounds.js`: 3D scenes: sounds of steps, things and effects, old scenes quiet, the desk's Sound boxes and switch (2026-12-28).
 - `media-find.js`: the paged search of pictures and sounds (2026-12-28): the page and the studio answer every case in `search-cases.json` the same way, a page of 40 with its total, a late answer dropped, and the Library's calm line when the studio can't be reached. `search-cases.json`: the cases, also read by the unit test `MediaFindTest`
+- `fast-pickers.js`: the fast pickers (2026-12-28): 40 cards at a time and the next 40 on scrolling or Show more, typing drawn once after a short wait, the studio's page used and a late one dropped, the page's own match with a calm line when the studio can't be reached, ticked things kept when off screen
 - `pictures-on.js`: 2D pictures on 3D things and lands: placed, written into the model, taken off (2026-12-26).
 - `toy-characters.js`: the toy style of the blocky character maker: its two tabs, every choice builds, the skeleton and the face, clothes pictures, what is kept for ✎ Edit (2026-12-26).
 - `settled-page.js`: a drawn page stays still (no request that draws it again), and the Backgrounds part's side tabs (2026-12-26).
