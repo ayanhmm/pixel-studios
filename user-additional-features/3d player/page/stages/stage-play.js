@@ -64,10 +64,17 @@ async function st3Stage(canvas, play, width, height) {
 }
 /** Draw one inside its box (a .ps3d-land of a scene), at the box's own size. → the stage, with seek(t). */
 async function st3Fill(box) {
-  const play = JSON.parse(box.dataset.ps3dLand), cv = document.createElement("canvas"), k = Math.min(1, 1920 / Math.max(box.offsetWidth, box.offsetHeight, 1));
+  const play = JSON.parse(box.dataset.ps3dLand); st3KeepSurfaces(play);
+  const cv = document.createElement("canvas"), k = Math.min(1, 1920 / Math.max(box.offsetWidth, box.offsetHeight, 1));
   cv.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block"; cv.width = Math.max(2, Math.round(box.offsetWidth * k)); cv.height = Math.max(2, Math.round(box.offsetHeight * k)); box.append(cv);
   const stage = await st3Stage(cv, play, cv.width, cv.height); stage.seek = (t) => stage.show(t + (play.from || 0)); stage.seek(0);
   return stage;
+}
+
+/** (2026-12-28) The saved materials a play brought along, added to the list of pictures where it hasn't them (a rendered video has none). */
+function st3KeepSurfaces(play) {
+  if (!Array.isArray(play?.surfaces) || typeof S === "undefined" || !Array.isArray(S.images)) return;
+  for (const x of play.surfaces) if (x && typeof x.id === "string" && typeof x.file === "string" && x.material && typeof x.material === "object" && !S.images.some((y) => y.id === x.id)) S.images.push(x);
 }
 
 // ---- in the studio's page: a scene's preview -----------------------------------------------------------------------------------

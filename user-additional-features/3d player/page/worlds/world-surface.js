@@ -150,7 +150,7 @@ const WD_SURFACE_MAPS = new Map();
 const WD_UD = ["", "user-data", ""].join("/");
 function wdSurfaceMaps(THREE, def) {
   const key = JSON.stringify(def.maps); if (WD_SURFACE_MAPS.has(key)) return WD_SURFACE_MAPS.get(key);
-  const load = (p) => new Promise((ok) => { if (!p) return ok(null); const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = WD_UD + p; });
+  const load = (p) => new Promise((ok) => { if (!p) return ok(null); const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); const packed = typeof WD_GLB !== "undefined" && WD_GLB.get(WD_UD + p); im.src = packed ? URL.createObjectURL(new Blob([packed])) : WD_UD + p; });   // (2026-12-28) in a render: the bytes it brought
   const made = Promise.all(["color", "height", "rough", "ao", "metal"].map((k) => load(def.maps[k]))).then(([c, h, r, a, m]) => {
     const colour = c ? new THREE.Texture(c) : null; if (colour) { colour.colorSpace = THREE.SRGBColorSpace; colour.wrapS = colour.wrapT = THREE.RepeatWrapping; colour.needsUpdate = true; }
     const n = 256, cv = document.createElement("canvas"); cv.width = cv.height = n; const g = cv.getContext("2d", { willReadFrequently: true }), grey = (im, fill) => { g.fillStyle = fill; g.fillRect(0, 0, n, n); if (im) g.drawImage(im, 0, 0, n, n); return g.getImageData(0, 0, n, n).data; };

@@ -81,4 +81,18 @@ export default async function (check) {
     const s = st3Clean({ world: { kit: "blocky-world" }, cast: [{ image: "x", made: "felt", steps: [] }, { image: "y", made: "gold", steps: [] }], props: [{ image: "a", made: "card" }, { image: "b" }], shots: [] });
     return (s.cast[0].made === "felt" && !("made" in s.cast[1]) && s.props[0].made === "card" && !("made" in s.props[1]) && wdModelOf({ image: "a", made: "paper" }).made === "paper" && !("made" in wdModelOf({ image: "a", made: "lava" }))) || show([s.cast, s.props]);
   });
+  await check("Surface: a saved material goes with the 3D scene, so a rendered video (which has no list of your pictures) still has it", () => {
+    if (typeof st3Backdrop === "undefined" || typeof st3KeepSurfaces === "undefined" || typeof S === "undefined" || !Array.isArray(S.images)) return true;
+    const mine = { id: "check-saved-surface", name: "Check stone", tags: ["surface material"], file: "media/images/library/check-stone.jpg", material: { metal: 0, rough: 0.8, size: 2, maps: { height: "media/images/library/check-stone-height.jpg" } } };
+    const kept = S.images.slice(), scene = (made) => ({ world: wdModern({ kit: "basic-world", seed: 5, size: 40, ...(made ? { surface: { made } } : {}) }), cast: [], shots: [{ secs: 1, from: cam }] });
+    const read = (html) => { const box = document.createElement("div"); box.innerHTML = html; const d = box.firstElementChild.dataset; return { play: JSON.parse(d.ps3dLand), pictures: JSON.parse(d.ps3dPictures || "[]") }; };
+    try {
+      S.images.push(mine);
+      const named = read(st3Backdrop(scene("saved:" + mine.id))), plain = read(st3Backdrop(scene("felt")));
+      S.images.splice(0, S.images.length);   // (as in a render: no pictures)
+      const before = wdMadeOf("saved:" + mine.id, S.images); st3KeepSurfaces(named.play); const after = wdMadeOf("saved:" + mine.id, S.images);
+      const ok = named.play.surfaces?.length === 1 && named.pictures.includes("user-data/" + mine.file) && named.pictures.includes("user-data/" + mine.material.maps.height) && !("surfaces" in plain.play) && !plain.pictures.length && before === null && after?.maps?.color === mine.file;
+      return ok || show([named.play.surfaces, named.pictures, plain.play.surfaces, before, after]);
+    } finally { S.images.splice(0, S.images.length, ...kept); }
+  });
 }

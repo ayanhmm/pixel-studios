@@ -133,13 +133,23 @@ function st3Play(scene3d, { said = [], from = 0, look = null } = {}) {
   const { models = [], pictures = [], ...world } = s.world, shown = pictures.map((p) => (p.words ? p : { ...p, url: poImageUrl(p.image) })).filter((p) => p.words || p.url); if (shown.length) world.pictures = shown;
   const things = models.map((m) => ({ ...wdModelOf(m), glb: modelOf(m.image)?.model })).filter((m) => m.glb), props = (s.props || []).map(({ image, steps: own, wobble, ...p }) => ({ ...p, glb: modelOf(image)?.model, ...(wobble ? { wobble: { how: wobble.how, at: wobble.word ? cue({ word: wobble.word }).at ?? 0 : wobble.at || 0 } } : {}), ...(own ? { steps: own.map(({ word, ...x }) => ({ ...x, ...cue({ word }), ...(x.pace ? { pace: ST3_PACES[x.pace][1] } : {}) })) } : {}) })).filter((p) => p.glb), effects = (s.effects || []).map(({ word, ...e }) => ({ ...e, ...cue({ word }) }));
   const styled = typeof st3StyleOf === "function" ? st3StyleOf(look) : null;   // (2026-12-28) a video style's plain settings (stage-style.js)
-  return { world: { ...world, light: s.light }, walk: p3Action("walk"), ...(from ? { from: st3Round(from) } : {}), ...(styled ? { look: styled } : {}), ...(things.length ? { things } : {}), ...(props.length ? { props } : {}), ...(effects.length ? { effects } : {}),
+  const play = { world: { ...world, light: s.light }, walk: p3Action("walk"), ...(from ? { from: st3Round(from) } : {}), ...(styled ? { look: styled } : {}), ...(things.length ? { things } : {}), ...(props.length ? { props } : {}), ...(effects.length ? { effects } : {}),
     cast: s.cast.map((c) => { const im = modelOf(c.image); return im && { id: c.id, name: im.name, glb: im.model, x: c.x, z: c.z, scale: c.scale, turn: c.turn, ...st3Tip(c), ...(c.looks ? { looks: c.looks } : {}), ...st3MadeOf(c), steps: steps(c.steps, im.tags || []) }; }).filter(Boolean),
     shots: s.shots.map(({ word, ...x }) => ({ ...x, ...cue({ word }) })),
     ...(said.length && s.cast.some((c) => c.steps.some((x) => x.do === "talk")) ? { said: said.map((w) => ({ start: st3Round(w.start), end: st3Round(w.end), ...(w.mouth?.length ? { mouth: w.mouth } : {}) })) } : {}) };
+  const saved = st3SavedSurfaces(play);   // (2026-12-28) a rendered video has no list of your pictures, so the saved materials it names go with it
+  return saved.length ? { ...play, surfaces: saved } : play;
 }
+/** Your saved materials (Catalog → Images) that a play names as "saved:<id>": [{id, name, tags, file, material}], or none. */
+function st3SavedSurfaces(play) {
+  if (typeof wdSavedSurfaces !== "function") return [];
+  const text = JSON.stringify(play);
+  return wdSavedSurfaces(typeof S !== "undefined" ? S.images : []).filter((x) => text.includes(`"saved:${x.id}"`)).map((x) => ({ id: x.id, name: x.name, tags: ["surface material"], file: x.file, material: x.material }));
+}
+/** The files of those materials (the colour and its other maps), so a render packs them as it packs a land's pictures. */
+const st3SurfaceFiles = (play) => (play.surfaces || []).flatMap((x) => [x.file, ...Object.values(x.material?.maps || {})]).filter((p) => typeof p === "string" && p).map((p) => "user-data/" + p);
 /** A 3D scene behind a scene: the box the player draws it in (scene-render/background.js puts it over the picture). */
 function st3Backdrop(scene3d, { said = [], from = 0, look = null } = {}) {
-  const play = st3Play(scene3d, { said, from, look }), glbs = [...new Set([...play.cast, ...(play.things || []), ...(play.props || [])].map((c) => c.glb))], pictures = (play.world.pictures || []).map((p) => p.url).filter(Boolean);
+  const play = st3Play(scene3d, { said, from, look }), glbs = [...new Set([...play.cast, ...(play.things || []), ...(play.props || [])].map((c) => c.glb))], pictures = [...(play.world.pictures || []).map((p) => p.url).filter(Boolean), ...st3SurfaceFiles(play)];
   return `<div class="ps3d-land" style="position:absolute;inset:0;overflow:hidden" data-ps3d-kit="${esc(play.world.kit)}" data-ps3d-glbs="${esc(JSON.stringify(glbs))}" ${pictures.length ? ` data-ps3d-pictures="${esc(JSON.stringify(pictures))}"` : ""} data-ps3d-land="${esc(JSON.stringify(play))}"></div>`;
 }
