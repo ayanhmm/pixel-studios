@@ -48,6 +48,7 @@ async function st3Stage(canvas, play, width, height) {
       t = st3StyleTime(look, t);   // (in whole pictures when the look asks for it)
       S.time(t);   // (the wind, the waves: world-motion.js)
       for (const a of cast) a.stand(t);
+      st3StyleBob(look, cast, t);   // (hand puppets, when the look asks for it)
       if (props) props.show(t);
       const g = sky.getContext("2d"), film = (s, own) => { const c = own || filmed(s, t); st3Aim(S, ground, c); effects?.show(t, S.camera); if (own) S.draw(); else lens.draw(s, c); };
       if (drawn || falls) { g.clearRect(0, 0, sky.width, sky.height); drawn = false; }
@@ -56,6 +57,7 @@ async function st3Stage(canvas, play, width, height) {
       film(shots[i], cam);
       if (over?.cover) { g.globalAlpha = over.dark; g.fillStyle = over.cover; g.fillRect(0, 0, sky.width, sky.height); g.globalAlpha = 1; drawn = true; }
       if (falls) wdFalling(sky, play.world.weather, t);
+      if (st3StyleOver(look, canvas, sky, t)) drawn = true;   // (big pixels, a lamp, curtains: when the look asks for them)
     },
     resize(w, h) { S.resize(w, h); sky.width = w; sky.height = h; },
     dispose() { sky.remove(); lens.dispose(); S.scene.traverse((o) => { if (o.isSkinnedMesh) { o.geometry.dispose(); o.material.map?.dispose(); o.material.dispose(); } }); S.dispose(); } };

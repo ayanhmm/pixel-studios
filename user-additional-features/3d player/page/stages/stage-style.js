@@ -8,7 +8,9 @@
 //   rim_glow 0..1 (a glowing edge round everything), ink 0..1 (a dark edge round everything, like a cut edge), grid (a colour), grid_glow 0..1
 //   (glowing lines one block apart on what faces up), sky (a colour: the sky and the haze), light 0.2..2 (how bright the lamps and the sun are),
 //   made (paper, card or felt: what everything is made of, unless it already has a surface), fps (0, 10 or 15: the scene moves on in whole
-//   pictures), seed (a whole number)}
+//   pictures), seed (a whole number); over the drawn picture (2026-12-28): pixels 60..480 (that many big square pixels down it), shades 2..32
+//   (that many steps of each colour), spot 0..1 (dark round the edges, like one lamp on a stage), curtain (a colour: stage curtains at the
+//   sides and the top), bob 0..1 (the cast bob up and down a little, like hand puppets)}
 
 const ST3_STYLE_MADE = ["paper", "card", "felt"];
 const st3Hex = (v) => (typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v) ? v.toLowerCase() : null);
@@ -18,12 +20,14 @@ function st3StyleOf(raw) {
   if (!raw || typeof raw !== "object") return null;
   const o = {};
   if (raw.facets === true) o.facets = true;
-  for (const k of ["tint", "rim", "grid", "sky"]) { const c = st3Hex(raw[k]); if (c) o[k] = c; }
-  for (const k of ["tint_mix", "pastel", "rim_glow", "ink", "grid_glow"]) { const v = st3Part(raw[k]); if (v > 0) o[k] = Math.round(v * 1000) / 1000; }
+  for (const k of ["tint", "rim", "grid", "sky", "curtain"]) { const c = st3Hex(raw[k]); if (c) o[k] = c; }
+  for (const k of ["tint_mix", "pastel", "rim_glow", "ink", "grid_glow", "spot", "bob"]) { const v = st3Part(raw[k]); if (v > 0) o[k] = Math.round(v * 1000) / 1000; }
   if (!o.tint) delete o.tint_mix; if (!o.rim) delete o.rim_glow; if (!o.grid) delete o.grid_glow;
   if (typeof raw.light === "number" && Number.isFinite(raw.light) && raw.light !== 1) o.light = Math.round(Math.min(2, Math.max(0.2, raw.light)) * 100) / 100;
   if (ST3_STYLE_MADE.includes(raw.made)) o.made = raw.made;
   if (raw.fps === 10 || raw.fps === 15) o.fps = raw.fps;
+  if (Number.isInteger(raw.pixels) && raw.pixels >= 60) o.pixels = Math.min(480, raw.pixels);
+  if (Number.isInteger(raw.shades) && raw.shades >= 2 && raw.shades <= 32) o.shades = raw.shades;
   if (!Object.keys(o).length) return null;
   o.seed = Number.isInteger(raw.seed) ? Math.abs(raw.seed) % 100000 : 1;
   return o;
@@ -70,3 +74,37 @@ async function st3Styled(S, look) {
   });
   if (look.sky) { const c = new THREE.Color(look.sky); S.scene.background = c; S.scene.fog?.color.copy(c); }
 }
+
+/** The cast bob a little, each to its own beat, like hand puppets (after they stand: stand(t) puts them back each picture). */
+function st3StyleBob(look, cast, t) {
+  if (!look?.bob) return;
+  cast.forEach((a, i) => { const k = (look.seed % 89) * 0.11 + i * 1.7; a.root.position.y += look.bob * 0.09 * (a.tall || 1.6) * Math.abs(Math.sin(t * 5.2 + k)); });
+}
+/** Over the drawn picture (on the canvas above it, sky, which the scene clears next time): big pixels in few shades, a lamp's light,
+ *  curtains. canvas: the 3D picture, just drawn. → true when it drew. */
+function st3StyleOver(look, canvas, sky, t) {
+  if (!look || !(look.pixels || look.shades || look.spot || look.curtain)) return false;
+  const W = sky.width, H = sky.height, g = sky.getContext("2d");
+  if (look.pixels || look.shades) {
+    const h = Math.min(H, look.pixels || H), w = Math.max(1, Math.round(h * W / H)), small = st3Small(w, h), q = small.getContext("2d", { willReadFrequently: true });
+    const f = (look.seed % 7) / 7;   // (the grid moved by part of a pixel: Variation)
+    q.imageSmoothingEnabled = true; q.clearRect(0, 0, w, h); q.drawImage(canvas, -f, -f, w + 1, h + 1); q.drawImage(sky, -f, -f, w + 1, h + 1);   // (what is already above: rain, a shot leaving)
+    if (look.shades) { const d = q.getImageData(0, 0, w, h), n = look.shades - 1; for (let i = 0; i < d.data.length; i += 4) for (let c = 0; c < 3; c++) d.data[i + c] = Math.round(Math.round(d.data[i + c] / 255 * n) / n * 255); q.putImageData(d, 0, 0); }
+    g.save(); g.clearRect(0, 0, W, H); g.imageSmoothingEnabled = false; g.drawImage(small, 0, 0, W, H); g.restore();
+  }
+  if (look.spot) { const r = g.createRadialGradient(W / 2, H * 0.45, Math.min(W, H) * 0.2, W / 2, H * 0.45, Math.hypot(W, H) * 0.6); r.addColorStop(0, "rgba(0,0,0,0)"); r.addColorStop(1, `rgba(0,0,0,${0.85 * look.spot})`); g.fillStyle = r; g.fillRect(0, 0, W, H); }
+  if (look.curtain) st3Curtains(g, W, H, look.curtain, look.seed);
+  return true;
+}
+const ST3_SMALL = {};
+const st3Small = (w, h) => { const c = (ST3_SMALL.c ||= document.createElement("canvas")); if (c.width !== w) c.width = w; if (c.height !== h) c.height = h; return c; };
+/** Stage curtains: two drapes with folds at the sides, a scalloped top and the stage's front edge below (still: they don't move). */
+function st3Curtains(g, W, H, colour, seed) {
+  const side = W * 0.11, top = H * 0.08, fold = Math.max(6, W / 48), folds = g.createPattern(st3Fold(fold * 2), "repeat-x"), scallop = W / 20;
+  const drape = (x0, x1) => { g.fillStyle = colour; g.fillRect(x0, 0, x1 - x0, H); g.save(); g.translate((seed % 13) * fold / 13, 0); g.fillStyle = folds; g.fillRect(x0 - fold * 2, 0, x1 - x0 + fold * 2, H); g.restore(); };
+  g.save(); g.beginPath(); g.rect(0, 0, side, H); g.rect(W - side, 0, side, H); g.clip(); drape(0, side); drape(W - side, W); g.restore();
+  for (const [shade, dy] of [["rgba(0,0,0,.35)", 0.04], [colour, 0]]) { g.fillStyle = shade; g.fillRect(0, 0, W, top); for (let x = 0; x < W; x += scallop * 2) { g.beginPath(); g.arc(x + scallop, top * (1 + dy), scallop, 0, Math.PI); g.fill(); } }
+  g.fillStyle = "rgba(20,10,5,.85)"; g.fillRect(0, H * 0.94, W, H * 0.06);
+}
+const st3Fold = (w) => { const c = document.createElement("canvas"); c.width = Math.max(2, Math.round(w)); c.height = 1; const q = c.getContext("2d"), lg = q.createLinearGradient(0, 0, c.width, 0);
+  lg.addColorStop(0, "rgba(0,0,0,0)"); lg.addColorStop(0.5, "rgba(0,0,0,.45)"); lg.addColorStop(1, "rgba(0,0,0,0)"); q.fillStyle = lg; q.fillRect(0, 0, c.width, 1); return c; };
