@@ -1,6 +1,7 @@
 package pixelstudios.templates;
 
 import pixelstudios.templates.api.TemplateKeys;
+import pixelstudios.store.Records;
 import pixelstudios.util.Keys;
 import pixelstudios.util.Util;
 import java.util.ArrayList;
@@ -46,13 +47,13 @@ public final class TemplateScene {
     }
 
     /** (2026-12-28) A scene's Audio card with the values that apply: {block, values}, or null (no template and none picked). The
-     *  scene's own changes win over the card the video picked, which wins over the template's. video: the video's settings as they apply. */
+     *  scene's own changes win over the card the video picked, which wins over its project's, which wins over the template's. video: the video's settings as they apply. */
     public static Map<String, Object> sound(Map<String, Object> reel, Map<String, Object> clip, Map<String, Object> video) {
         String t = Util.truthy(clip, Keys.TEMPLATE) ? Util.str(clip, Keys.TEMPLATE) : Util.str(video, Keys.TEMPLATE);
         Map<String, Object> raw = t.isEmpty() ? null : Templates.rawTemplate(t), tweaks = Util.map(Util.map(clip.get(Keys.TEMPLATE_SETTINGS)).get(Keys.SOUND));
         String own = Util.str(Util.map(clip.get(Keys.OVERRIDES)), Keys.SOUND), id = own;
         boolean ofScene = !own.isEmpty() || !tweaks.isEmpty();
-        if (!ofScene) id = Util.str(reel, Keys.SOUND);
+        if (!ofScene) { id = Util.str(reel, Keys.SOUND); if (id.isEmpty()) id = Util.str(Records.project(reel), Keys.SOUND); }   // (2026-12-29) the video's, else its project's
         boolean ofTemplate = id.isEmpty();
         if (ofTemplate) id = raw == null ? "" : Util.str(Util.map(raw.get(Keys.SLOTS)), Keys.SOUND);
         Map<String, Object> b = id.isEmpty() ? null : Templates.block(id);

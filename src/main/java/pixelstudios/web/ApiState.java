@@ -17,6 +17,7 @@ import pixelstudios.catalog.Library;
 import pixelstudios.catalog.MediaDetails;
 import pixelstudios.catalog.MediaStore;
 import pixelstudios.catalog.Movements;
+import pixelstudios.catalog.Deliveries;
 import pixelstudios.catalog.Poses;
 import pixelstudios.store.Accounts;
 import pixelstudios.connections.Sites;
@@ -29,7 +30,6 @@ import pixelstudios.templates.Templates;
 import pixelstudios.videos.Extras;
 import pixelstudios.videos.Model;
 import pixelstudios.catalog.Videos;
-import pixelstudios.voices.Voice;
 import pixelstudios.config.Config;
 import pixelstudios.instructions.Guides;
 import pixelstudios.instructions.Instructions;
@@ -176,7 +176,7 @@ public final class ApiState {
         st.put(Keys.ADDONS, AddOnData.out());   // (2026-12-03) the add-ons installed (user-additional-features/)
         st.put("addons_off_by_you", FeatureFlagRoutes.offByYou());
         st.put("tag_ids", pixelstudios.catalog.TagIds.all());   // (2026-12-21) tag words → id: addresses filter by tag ids   // (2026-12-21) left out by the person's own switch in Site Settings → Feature flags
-        st.put(Keys.VOICE_EMOTIONS, Voice.DEFAULT_EMOTIONS);   // the emotion table every project starts with
+        st.put(Keys.VOICE_EMOTIONS, Deliveries.byName());   // the dialogue deliveries, by name (Catalog → Audio → Dialogue delivery)
         st.put(Keys.TEMPLATES, Templates.out());
         st.put(Keys.LOCAL_MODELS, Models.list());   // none without the locally hosted models add-on
         st.put(Keys.INSTRUCTIONS, Instructions.list());   // Concepts → User's instructions

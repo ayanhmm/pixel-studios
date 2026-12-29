@@ -1,13 +1,13 @@
 // ---- Voice & style: how a video is made by the studio (and the defaults for its scenes). Set on the project (every
 // video's default), on a video (its own, else the project's) and partly on a scene (maker and camera). Any text is
-// allowed for voice, template, music mood and camera; the lists are only suggestions (src/main/resources/configs/options/render-options.json).
+// allowed for voice, template and camera; the lists are only suggestions (src/main/resources/configs/options/render-options.json).
 // voice_volume and loudness (2026-12-02): how loud the voices are mixed (50–300 %), and the finished sound levelled or not
 // video_checks (2026-12-14): the compiled video checked after each Compile (sound, picture, words), shown in ⚠ Alerts
 // equaliser (2026-12-18): the finished sound through one of the voice studio add-on's equalisers (off, or its id). The
 // equaliser itself is the add-on's; without it the row stays and opens the contact-admin box (needAddOn)
 // auto_ducking (2026-12-18): the music drops under the voice by itself in the sound mix (off or on), through the same add-on
-const SS_KEYS = ["language", "voice", "subtitles", "template", "music_mood", "maker", "camera", "voice_style", "voice_model", "voice_volume", "loudness", "video_checks", "equaliser", "auto_ducking"];
-const SS_DEFAULTS = { language: "", voice: "", subtitles: null, template: "", music_mood: "", maker: "site", camera: "", voice_style: "plain", voice_model: "", voice_volume: 100, loudness: "off", video_checks: "off", equaliser: "off", auto_ducking: "off" };
+const SS_KEYS = ["language", "voice", "subtitles", "template", "maker", "camera", "voice_style", "voice_model", "voice_volume", "loudness", "video_checks", "equaliser", "auto_ducking"];
+const SS_DEFAULTS = { language: "", voice: "", subtitles: null, template: "", maker: "site", camera: "", voice_style: "plain", voice_model: "", voice_volume: 100, loudness: "off", video_checks: "off", equaliser: "off", auto_ducking: "off" };
 const RO = () => S.render_options || {};
 const langName = (v) => (RO().languages || []).find(([k]) => k === v)?.[1] || v || "";
 const makerName = (v) => v === "site" ? "on the project's site" : v === "render" ? "from a template" : v === "custom" ? "custom (Claude)" : String(v || "").startsWith("site:") ? `on ${siteOf(v.slice(5))?.name || v.slice(5)}` : v || "";
@@ -144,7 +144,6 @@ function styleFields(own = {}, above = SS_DEFAULTS, aboveName = "the project", p
     voice: `<label>Voice</label>${txt("voice", [...(RO().voices || []), ...localVoices()], "Pick or type a voice")}`,
     subtitles: `<label>Subtitles</label><select data-ss="subtitles"><option value="">${esc(same("subtitles"))}</option><option value="on" ${own.subtitles === true ? "selected" : ""}>On: the narration is shown as it's spoken</option><option value="off" ${own.subtitles === false ? "selected" : ""}>Off</option></select>`,
     template: `<label>Template ${fromCatalog("")}</label>${tplSelect('data-ss="template"', own.template, aboveName === null ? "None: decided when it's made" : `Same as ${aboveName} (${ssShow("template", above.template)})`, preferred)}`,
-    music_mood: `<label>Music mood</label>${txt("music_mood", RO().music_moods, "Pick or type a mood")}`,
     maker: `<label>Scenes are made</label>${makerPick('data-ss="maker"', own.maker, same("maker"))}`,
     camera: `<label>Camera ${cameraDefaultHelp()} ${fromCatalog("camera")}</label>${cameraDefaultPick(own.camera, aboveName === null || !above.camera ? "As each scene's template has it" : same("camera"))}`,
     voice_style: `<label>Voice made</label><select data-ss="voice_style"><option value="">${aboveName === null ? "Plain (default): the narration read in one go" : esc(same("voice_style"))}</option>
@@ -166,6 +165,9 @@ function styleFields(own = {}, above = SS_DEFAULTS, aboveName = "the project", p
   return `<div class="ss-grid">${SS_KEYS.map((k) => rows[k]).join("")}</div>`;
 }
 // What the fields say: {key: value}; an empty one is null (= the level above's).
+// Baseline audio (2026-12-29, owner: "rename … to baseline audio and add the 'from the catalog' label"): the Audio card a video's scenes
+// play when they have none of their own. first: what applies when none is picked here. (Music mood went: no sound followed it.)
+const baselineAudioPick = (cur, first) => `<label>Baseline audio ${fromCatalog("sound")}</label><select data-vsound><option value="">${esc(first)}</option>${TPL().blocks.filter((b) => b.kind === "sound").map((b) => `<option value="${esc(b.id)}" ${cur === b.id ? "selected" : ""}>${esc(b.name)}${b.builtin ? "" : " (yours)"}</option>`).join("")}</select>`;
 function readStyle(root) {
   return Object.fromEntries($$("[data-ss]", root).map((f) => {
     const v = f.value.trim();

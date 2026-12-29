@@ -92,7 +92,7 @@ public final class AutopilotResources {
                     + (Util.truthy(i, Keys.IMAGE) ? "" : i.get(Keys.GEN) instanceof Map ? ", generated at Compile" : ", no picture yet") + ")");
             b.append(cards.isEmpty() ? "none" : String.join("; ", cards)).append("\n");
         }
-        b.append("\n## Voice emotions (a scene's emotion)\n").append(String.join(", ", Util.map(st.get(Keys.VOICE_EMOTIONS)).keySet())).append("\n");
+        b.append(deliveries(st, pid));
         // (2026-12-09, found testing: a writer put "talk", "nod" and "idle" in a cast's moves; those are actions, not movements
         // made of steps, so every scene's cast was left out) only movements made of steps go in moves, by type
         Map<String, List<String>> byType = new LinkedHashMap<>();
@@ -269,5 +269,19 @@ public final class AutopilotResources {
         String c = Util.str(a, AutopilotKeys.CHOICES_JSON);
         if (c.isBlank()) return new LinkedHashMap<>();
         try { return Util.map(Json.parse(c)); } catch (RuntimeException e) { return new LinkedHashMap<>(); }
+    }
+
+    /** The dialogue deliveries a scene's or line's emotion can name: the project's own versions first, each with how it is said. */
+    private static String deliveries(Map<String, Object> st, String pid) {
+        Map<String, Object> all = new LinkedHashMap<>(Util.map(st.get(Keys.VOICE_EMOTIONS))), own = new LinkedHashMap<>();
+        for (Map<String, Object> p : Util.maps(st.get(Keys.PROJECTS))) if (Util.str(p, Keys.ID).equals(pid)) own = Util.map(p.get(Keys.EMOTIONS));
+        StringBuilder b = new StringBuilder("\n## Dialogue deliveries (a scene's or a line's emotion: how it is said)\n");
+        List<String> names = new ArrayList<>(own.keySet());
+        for (String n : all.keySet()) if (!names.contains(n)) names.add(n);
+        for (String n : names) {
+            String here = Util.str(Util.map(own.get(n)), Keys.DESCRIPTION), words = here.isEmpty() ? Util.str(Util.map(all.get(n)), Keys.DESCRIPTION) : here;
+            b.append("- ").append(n).append(own.containsKey(n) ? " (this project's own version)" : "").append(words.isEmpty() ? "" : ": " + Util.cut(words, 110)).append("\n");
+        }
+        return b.toString();
     }
 }

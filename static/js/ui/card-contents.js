@@ -64,7 +64,7 @@ function contentsMenu() {
   menu.addEventListener("change", (e) => { if (e.target.matches("[data-ctf]")) save(); });
   menu.querySelector(".ct-all").onclick = () => { menu.querySelectorAll("[data-ctf]").forEach((c) => { c.checked = true; }); save(); };
   // beside Sort, else beside Filters, else after the search box: the search box of the list's own part of the page (2026-12-19:
-  // a project's Videos tab sits beside its other tabs, each drawn at once and shown in turn)
+  // a project's videos sit in one of its tabs, each drawn at once and shown in turn)
   let box = list.parentElement;
   while (box && box !== main && !box.querySelector(".f-q")) box = box.parentElement;
   const q = [...(box || main).querySelectorAll(".f-q")].find((e) => !e.closest("dialog, details, .fx-menu"));

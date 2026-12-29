@@ -25,6 +25,7 @@ public final class AutopilotDeleteTools extends AutopilotTools.RoutePart {
         del("delete_picture", "the picture", "Move a Catalog picture to Recently deleted (refused while something uses it).", "images/{image_id}", "image", "image_id", "The picture's id"),
         del("delete_variant", "a variant of", "Delete one variant of a Catalog picture.", "images/{image_id}/variants/{variant_id}", "image", "image_id", "The picture's id", "variant_id", "The variant's id"),
         del("delete_audio", "the audio", "Move a Catalog audio to Recently deleted (refused while something uses it).", "audio/{audio_id}", "audio", "audio_id", "The audio's id"),
+        del("delete_delivery", "the dialogue delivery", "Move one of your dialogue deliveries to Recently deleted (refused while a project, video or scene uses it).", "deliveries/{delivery_id}", null, "delivery_id", "The delivery's id"),
         del("delete_template", "the template", "Move one of your templates to Recently deleted.", "templates/{template_id}", "template", "template_id", "The template's id"),
         del("delete_block", "the block", "Move one of your blocks to Recently deleted.", "templates/blocks/{block_id}", "block", "block_id", "The block's id"),
         del("delete_movement", "the movement", "Move one of your movements to Recently deleted.", "movements/{movement_id}", "movement", "movement_id", "The movement's id"),

@@ -1,6 +1,7 @@
 # js/catalog
 
 - `audios.js`: Catalog → Audios
+- `deliveries.js`: Catalog → Audio → Dialogue delivery: the cards, the window and the picker
 - `picture-trim.js`: auto-trim
 - `tags-and-pages.js`: tag filters, your own tags, lists in pages
 - `library-lists.js`: what the Image and the Video library list: a 3D scene is stored as a picture and shown with the videos (2026-12-27)

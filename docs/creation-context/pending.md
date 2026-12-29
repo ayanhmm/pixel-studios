@@ -3,6 +3,8 @@
 The general list for all of the owner's apps is `app creation via claude/pending-ideas.md`; Pixel Studios' older list is `app creation via claude/projects/pixel-studios/later-and-suggestions.md`. Pixel Studios items as of 2026-11-29:
 
 ## Next / open
+- **(2026-12-29) Dialogue delivery and the acting voice models:** when the draft branch for expressive voices lands, `VoiceActing.directionFor` should use, in this order: the line's own direction, the delivery's `description` (with the intensity in words), then its plain wording. Its config names frightened, fear and confused; only frightened is a built-in delivery.
+- **(2026-12-29) Components on a project and on its videos:** being discussed with the owner (the project holds what comes back, the video its extras and changes; one list on the video). Nothing built.
 - **(2026-12-29) Running local models from the locally hosted models add-on:** discussed with the owner, waiting for the owner's go. Not built.
 - **(2026-12-26) 3D scenes, not tried:** a chat where a real model makes a scene itself.
 - **(2026-12-24) From the Karna and Shravan videos, not built:** a ground line on place cards, so feet stand on it; the seconds a script will take, said at import; a movement previewed in its scene's framing before it is rendered; ready-made lying and sitting pictures of a character; a worn part that comes off as a movement; mirrored versions of the one-sided movements those sessions made.

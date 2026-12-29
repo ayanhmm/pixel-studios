@@ -89,7 +89,7 @@
         },
         "sound": {
           "type": "string",
-          "description": "Setup \u2192 Visuals \u2192 Music (sound): an Audio card's (Sound block's) name or id; empty = the template's. A card with a track (its own, or a scene's template_settings.sound.track: an audio's id) plays it under its scenes at Compile, unless the video has music of its own (background_music, a music track in audio, or its project's)."
+          "description": "Setup \u2192 Visuals \u2192 Baseline audio: an Audio card's (Sound block's) name or id; empty = the project's, else the template's. A card with a track (its own, or a scene's template_settings.sound.track: an audio's id) plays it under its scenes at Compile, unless the video has music of its own (background_music, a music track in audio, or its project's)."
         }
       },
       "additionalProperties": false
@@ -418,6 +418,10 @@
           }
         ]
       }
+    },
+    "emotions": {
+      "type": "object",
+      "description": "Its own versions of dialogue deliveries: {name: {what differs from the Catalog's: description (how it is said), speed 0.5\u20132, pitch -6\u20136, volume -12\u201312, reverb 0\u20131, pause 0\u20133}}. Not needed to use one: scenes and lines name any delivery of the Catalog in emotion."
     },
     "elements": {
       "type": "array",
@@ -1159,7 +1163,7 @@
           },
           "emotion": {
             "type": "string",
-            "description": "\ud83c\udf99 Voice (expressive voices): the scene's emotion."
+            "description": "\ud83c\udf99 Voice (expressive voices): the scene's dialogue delivery, by name (Catalog \u2192 Audio \u2192 Dialogue delivery)."
           },
           "intensity": {
             "type": "number",

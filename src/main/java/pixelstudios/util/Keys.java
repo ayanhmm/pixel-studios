@@ -117,4 +117,6 @@ public final class Keys {
     // (2026-12-29) voice models that act: their abilities, a line's direction, and a voice card's description and sample
     public static final String ACTING = "acting", DIRECTION = "direction", DIRECTIONS = "directions", SAMPLE = "sample", SAMPLE_OK = "sample_ok";
     public static final String SEED = "seed", TAKES_SPEED = "takes_speed", VOICE_DESCRIPTION = "voice_description", VOICE_SAMPLE = "voice_sample";
+    // (2026-12-29) ways of saying a line: Catalog → Audio → Dialogue delivery
+    public static final String DELIVERY = "delivery", DELIVERIES = "deliveries";
 }

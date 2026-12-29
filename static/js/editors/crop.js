@@ -216,4 +216,4 @@ function wireCrop(ed, onChange = () => {}) {
   draw();
 }
 
-let PJ_TAB = "videos";   // the project page's tab: videos, defaults, crop, images
+let PJ_TAB = "about";   // the project page's tab: about (Description, with its videos), defaults, crop, images, instructions

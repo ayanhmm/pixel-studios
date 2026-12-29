@@ -1,33 +1,5 @@
-// ---- Expressive voices (Voice made → Expressive: new projects start with it; older ones only if chosen). The project's emotion table: each emotion's
-// speed (× normal; sent to the voice model), pitch (semitones), volume (dB), reverb (0–1) and pause after a line (s),
-// applied by the studio after the model speaks. Starts as the studio's table (S.voice_emotions); changes are the project's.
-const EMO_COLS = [["speed", "Speed ×", 0.5, 2, 0.01], ["pitch", "Pitch (semitones)", -6, 6, 0.5], ["volume", "Volume (dB)", -12, 12, 0.5], ["reverb", "Reverb", 0, 1, 0.05], ["pause", "Pause after (s)", 0, 3, 0.05]];
-const EMO_EDITED = new Set();
-const emotionsOf = (p) => ({ ...(S.voice_emotions || {}), ...(p?.emotions || {}) });
-function emotionTable(p) {
-  const t = emotionsOf(p), own = Object.keys(p?.emotions || {}).length;
-  return `<details class="clip-prompt emo-box"><summary>Emotion table <span class="ep-hint">for expressive voices${own ? " · changed for this project" : ""}</span> ${help("Used only when the voice is made Expressive. Each line of a scene's narration is spoken with an emotion: its speed goes to the voice model, then the studio sets its pitch, volume and reverb and the pause after it. Scenes and lines pick an emotion and an intensity (0 to 1, how strongly). Change any number, add your own emotions, or go back to the studio's table.")}</summary>
-    <div class="emo-wrap"><table class="emo"><thead><tr><th>Emotion</th>${EMO_COLS.map(([, l]) => `<th>${l}</th>`).join("")}<th></th></tr></thead><tbody>
-    ${Object.entries(t).map(([name, r]) => emoRow(name, r)).join("")}</tbody></table></div>
-    <div class="row" style="gap:6px;margin-top:6px"><button type="button" class="ghost small emo-add">＋ Emotion</button>${own ? `<button type="button" class="ghost small emo-reset">↺ The studio's table</button>` : ""}</div></details>`;
-}
-const emoRow = (name, r = {}) => `<tr><td><input class="emo-name" value="${esc(name)}" maxlength="30" placeholder="e.g. hopeful"></td>${EMO_COLS.map(([k, , lo, hi, st]) => `<td><input type="number" class="emo-v" data-k="${k}" min="${lo}" max="${hi}" step="${st}" value="${r[k] ?? (k === "speed" ? 1 : 0)}"></td>`).join("")}<td><button type="button" class="mini-btn emo-del" aria-label="Remove this emotion">${ICON.cross}</button></td></tr>`;
-function readEmotions(root) {
-  const out = {};
-  $$(".emo tbody tr", root).forEach((tr) => { const n = $(".emo-name", tr).value.trim().toLowerCase(); if (!n) return; out[n] = Object.fromEntries($$(".emo-v", tr).map((f) => [f.dataset.k, Number(f.value)])); });
-  return out;
-}
-function wireEmotionTable(root, p, dirty) {
-  const box = $(".emo-box", root);
-  if (!box) return;
-  const edited = () => { EMO_EDITED.add(p.id); dirty(); };
-  box.addEventListener("input", edited);
-  box.addEventListener("click", (e) => {
-    if (e.target.closest(".emo-del")) { e.target.closest("tr").remove(); edited(); }
-    if (e.target.closest(".emo-add")) { $(".emo tbody", box).insertAdjacentHTML("beforeend", emoRow("", {})); edited(); }
-    if (e.target.closest(".emo-reset")) { $(".emo tbody", box).innerHTML = Object.entries(S.voice_emotions || {}).map(([n, r]) => emoRow(n, r)).join(""); EMO_EDITED.add(p.id); $$(".emo tbody tr", box).forEach(() => {}); dirty(); }
-  });
-}
+// ---- Expressive voices (Voice made → Expressive: new projects start with it; older ones only if chosen). How a line is said is a
+// dialogue delivery: catalog/deliveries.js (emotionsOf: the ones that apply here; the emotion table was here until 2026-12-29).
 // A scene's voice: made on this Mac by a voice model (POST …/voice), plain or expressive. Expressive scenes have an
 // emotion, intensity, speed and pause after, and may be written as lines: "(excited 0.8) Text [pause 0.6] more text".
 // (2026-12-29) "(sad 0.6; Say it close to tears) …": after a semicolon, how to say it, for voice models that take written directions
@@ -80,7 +52,7 @@ const studioHost = (piece) => ADDONS["voice-studio"] ? `<div class="vs-host" dat
 const voiceSource = (v) => v?.source === "upload" ? "upload" : v?.source === "recording" ? "voiceover" : "generate";
 function voiceBox(r, c) {
   const style = (c.voice_style_effective || r.setup?.voice_style || "plain"), exp = style === "expressive";
-  const v = c.voice, models = (S.local_models || []).filter((x) => x.role === "voice"), emos = Object.keys(emotionsOf(projectOf(r.project_id)));
+  const v = c.voice, models = (S.local_models || []).filter((x) => x.role === "voice"), emos = emotionsOf(projectOf(r.project_id), r);
   const directed = models.some((x) => x.acting?.directions);   // (2026-12-29) a voice model on this Mac takes written directions
   const kind = VO_KIND[c.id] || voiceSource(v);
   const own = r.voices || [], fromP = reelProject(r)?.voices || [], pvs = [...own, ...fromP], prev = sceneAt(r, c, -1), speaks = sceneVoiceOf(r, c);
@@ -108,13 +80,13 @@ function voiceBox(r, c) {
       <span class="grow"></span><span class="muted" style="font-size:var(--size-small)">${exp ? "Expressive" : "Plain"} (Setup → Voice)</span>
       <button type="button" class="small vo-make" ${models.length ? "" : "disabled data-tip=\"Add a voice model in Connections → Audio → Locally hosted\""}>${v ? "🎙 Make it again" : "🎙 Make the voice"}</button></div>
     ${exp ? `<div class="ss-grid" style="margin-top:8px">
-      <label>Emotion</label><select data-sc="emotion"><option value="">neutral</option>${emos.filter((e) => e !== "neutral").map((e) => `<option ${c.emotion === e ? "selected" : ""}>${esc(e)}</option>`).join("")}</select>
+      <label>Dialogue delivery ${help("How this scene's words are said: whisper, angry, mysterious… Each is made in Catalog → Audio → Dialogue delivery, with a description and its sound. A line can have its own (below).")} ${fromCatalog("deliveries")}</label><span><input type="hidden" data-sc="emotion" value="${esc(c.emotion || "")}"><button type="button" class="ghost dl-pick vo-dlv"><b>${esc(c.emotion || "neutral")}</b><span class="muted">${esc(emos[c.emotion || "neutral"] ? dlvSays(emos[c.emotion || "neutral"]) : "not one of the deliveries: spoken as neutral")}</span></button></span>
       <label>Intensity</label><span class="row" style="gap:6px"><input type="range" data-sc="intensity" min="0" max="1" step="0.1" value="${c.intensity ?? 1}"><span class="muted vo-int">${c.intensity ?? 1}</span></span>
       ${directed ? `<label>How to say it ${help("For voice models that take written directions (like Qwen3-TTS): a few words on how to say this scene, like “Whisper it, scared”. It wins over the emotion for those models; other models leave it out. A line can have its own: (sad 0.6; Say it close to tears) its words.")}</label><span><input data-sc="direction" maxlength="300" list="vo-dir-list" value="${esc(c.direction || "")}" placeholder="Empty = from the emotion"><datalist id="vo-dir-list">${DIRECTION_CHOICES.map((d) => `<option value="${esc(d)}"></option>`).join("")}</datalist></span>` : ""}
       <label>Speed</label><span class="row" style="gap:6px"><input type="number" data-sc="speed" min="0.5" max="2" step="0.05" value="${c.speed ?? ""}" placeholder="1" style="width:80px"><span class="muted" style="font-size:var(--size-small)">× (empty = normal)</span></span>
       <label>Pause after</label><span class="row" style="gap:6px"><input type="number" data-sc="pause_after" min="0" max="5" step="0.1" value="${c.pause_after ?? ""}" placeholder="0" style="width:80px"><span class="muted" style="font-size:var(--size-small)">seconds after the scene's last line</span></span>
       <label>Lines</label><div><textarea class="vo-lines" rows="4" placeholder="Empty = the narration, one line per sentence. Or one line each, like:\n(excited 0.8) Banana थोड़ा सा radioactive होता है! [pause 0.6]\n(calm) लेकिन डरने की कोई बात नहीं।">${esc(linesText(c.lines))}</textarea>
-        <div class="muted" style="font-size:var(--size-small)">Each line: optional <code>(emotion intensity${directed ? "; how to say it" : ""})</code>, the words, and <code>[pause 0.6]</code> anywhere for a pause. Emotions: ${emos.map(esc).join(", ")}.</div></div>
+        <div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="ghost small vo-line-dlv" data-tip="Click in a line first, then choose how that line is said">Choose how a line is said</button><span class="muted" style="font-size:var(--size-small)">Each line: optional <code>(delivery intensity${directed ? "; how to say it" : ""})</code>, the words, and <code>[pause 0.6]</code> anywhere for a pause.</span></div></div>
     </div>` : ""}</div>`}` : "") + "</div>" })}</details>`;
 }
 // Pictures in this scene: its place, characters and things, picked from your images (Catalog → Images), for this scene

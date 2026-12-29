@@ -1,5 +1,6 @@
 package pixelstudios.imports;
 
+import pixelstudios.catalog.Deliveries;
 import pixelstudios.videos.validation.VideoTextValidator;
 import pixelstudios.util.Keys;
 import pixelstudios.scenes.validation.SceneListsValidator;
@@ -32,6 +33,7 @@ final class ImportVideoSteps {
         videoTemplates(imp, b, changed);
         videoCardsList(imp, b, changed);
         videoElements(imp, b, changed);
+        videoDeliveries(imp, b, changed);
         videoVoices(imp, b, changed);
         videoLooks(imp, b, changed);
         backgroundMusic(imp, b, changed);
@@ -89,6 +91,15 @@ final class ImportVideoSteps {
         if (imp.doc.get(Keys.TEMPLATES) != null && !(imp.doc.get(Keys.TEMPLATES) instanceof List)) { imp.note("templates", "templates", "templates must be a list of template names: left out."); return; }
         b.put(Keys.TEMPLATES, imp.templateIds(imp.doc.get(Keys.TEMPLATES), "templates", "templates → "));
         changed.add("templates");
+    }
+
+    /** The video's own versions of dialogue deliveries, {name: {…}} ({} = the Catalog's as it is). */
+    static void videoDeliveries(ImportRun.Run imp, Map<String, Object> b, List<String> changed) {
+        if (!imp.doc.containsKey(Keys.EMOTIONS)) return;
+        String bad = Deliveries.chosenError(imp.doc.get(Keys.EMOTIONS));
+        if (bad != null) { imp.note("emotions", "emotions", bad + ": left out."); return; }
+        b.put(Keys.EMOTIONS, imp.doc.get(Keys.EMOTIONS));
+        changed.add("emotions");
     }
 
     /** Components → Elements: the video's own ready background elements, each with a name (its scenes pick from them). */

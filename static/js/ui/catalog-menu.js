@@ -28,7 +28,7 @@ function catalogGroups() {
     group("Text", "motion-effects", "Motion effects", "effects", "Letters, lines, shapes and paths that make words move.", effects ? [{ id: "motion-effects", name: "All effects", pic: "effects" }, ...catalogTabPages("motion-effects", effects)] : []),
     group("Text", "typography", "Typography", "letter", "How the big words and the captions look.", ["big_text", "captions"].map(catalogKind)),
     group("Camera and sound", "camera", "Camera", "clip", "Camera moves, the cut to the next scene, and whole video looks.", [...["camera", "transition"].map(catalogKind), tab(CATALOG_IN_CAMERA)]),
-    group("Camera and sound", "audio", "Audio", "music", "How a scene uses music and sound.", [catalogKind("sound"), tab(CATALOG_IN_AUDIO)]),
+    group("Camera and sound", "audio", "Audio", "music", "How a scene uses music and sound, and how its lines are said.", [catalogKind("sound"), { id: "deliveries", name: "Dialogue delivery", pic: "mic" }, tab(CATALOG_IN_AUDIO)]),
     // another add-on's tab: a group of its own
     ...Object.entries(TPL_ADDON_TABS).filter(([k]) => ![CATALOG_IN_CAMERA, CATALOG_IN_AUDIO, "motion-effects"].includes(k)).map(([k, x]) => group("More", k, x.label, x.line || "effects", x.say || "", x.pages ? catalogTabPages(k, x) : [tab(k)])),
   ].filter((g) => g.pages.length);

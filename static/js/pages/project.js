@@ -1,16 +1,17 @@
-// (2026-12-25, owner) each tab of a project has its own address: /<project>/videos, /description, /default-settings, /branding, /components, /prompts
-const PJ_SLUGS = { videos: "videos", about: "description", defaults: "default-settings", crop: "branding", images: "components", instructions: "prompts" };
+// (2026-12-25, owner) each tab of a project has its own address: /<project>/description, /default-settings, /branding, /components, /prompts
+// (2026-12-29, owner) Videos is no tab any more: the project opens on Description, with its videos under it; /<project>/videos still opens there
+const PJ_SLUGS = { about: "description", defaults: "default-settings", crop: "branding", images: "components", instructions: "prompts" };
 function renderProject(p) {
   const reels = reelsOf(p.id);
-  PJ_TAB = Object.keys(PJ_SLUGS).find((k) => PJ_SLUGS[k] === view.reelId) || "videos";
-  if (PJ_TAB === "images" && isClipping(p)) PJ_TAB = "videos";
+  PJ_TAB = Object.keys(PJ_SLUGS).find((k) => PJ_SLUGS[k] === view.reelId) || "about";
+  if (PJ_TAB === "images" && isClipping(p)) PJ_TAB = "about";
   const site = siteOf(p.site);
   const fmt = p.format === "landscape" ? "landscape" : "vertical";
   // (2026-12-18, owner) the project's tabs are the page's first row, pinned under the top bar like the Connections pages' (one
   // menu, not a heading card above a row of tabs); its name goes up into the top bar, and its picture, topic, Export and
   // Edit project are in the Description tab. ＋ New video stays (it becomes the page's Create button, beside the search).
   $("#main").innerHTML = `
-    ${tabBar([["videos", "Videos"], ["about", "Description"], ["defaults", "Default settings"], ["crop", "Branding"], ...(isClipping(p) ? [] : [["images", "Components"]]),
+    ${tabBar([["about", "Description"], ["defaults", "Default settings"], ["crop", "Branding"], ...(isClipping(p) ? [] : [["images", "Components"]]),
       ["instructions", "Prompts"]], PJ_TAB, { attr: "pj-tab", cls: "pj-tabs sub-nav", label: "The project" })}
     <div class="proj-head pj-title"><div class="row" style="gap:8px"><h2>${esc(p.name)}</h2>
       <button class="icon-only" id="new-video" data-tip="New video" aria-label="New video">＋</button></div></div>
@@ -30,6 +31,15 @@ function renderProject(p) {
         <dt>Credit · length</dt><dd>${esc(p.credit || "no credit line")} · about ${esc(p.clip_length || 30)} s</dd>`
           : `<dt>Every prompt</dt><dd><span class="pj-prompt"><b>${esc(p.prompt_prefix)}</b>, <i>your idea</i>, <b>${esc(p.prompt_suffix)}</b></span></dd>`}
       </dl>
+    </div>
+    <div class="card nofold pj-pane" id="proj-videos" data-pj="about" ${PJ_TAB === "about" ? "" : "hidden"}>
+      <div class="row between"><h3>Videos in this project</h3></div>
+      ${reels.length ? (() => {
+        const c = cardControls("proj" + p.id, PROJ_SORTS, FILTERS, reels, (r) => r.title + " " + (r.script || "").slice(0, 400), "", { filterLabel: "Status" });
+        const key = "proj" + p.id, pg = pageOf(key, c.list), bar = pageBar(key, pg, c.list.length);
+        projCtl = c;
+        return c.html + `<div class="tp-layout"><div class="tp-list" data-pg-anchor="${esc(key)}">${pg.items.length ? `${bar}<div class="card-grid vcard-grid" data-ct-page="generations">${pg.items.map((r) => videoCard(r)).join("")}</div>${bar}` : emptyBox()}</div>${videoPlayer()}</div>`;
+      })() : `<div class="empty">No videos yet: press <b>Create</b> at the top to make one.</div>`}
     </div>
     <div class="card nofold pj-pane" id="proj-ui" data-pj="instructions" ${PJ_TAB === "instructions" ? "" : "hidden"}>${projectInstructions(p)}</div>
     <div class="card nofold pj-pane" id="proj-crop" data-pj="crop" ${PJ_TAB === "crop" ? "" : "hidden"}>
@@ -57,16 +67,7 @@ function renderProject(p) {
       ${cardsPanel("images", p.images || [], { project: true, projectId: p.id })}</div></details>
       <details class="pd-sec" id="pj-vids"><summary>Videos</summary>${cardsPanel("videos", Cards_videos(p), { project: true, id: "proj-vcards" })}</details>
       <details class="pd-sec" id="pj-auds"><summary>Audio</summary>${projectAudios(p)}</details>
-      ${compElements(p, "projects")}</div>`}
-    <div class="card nofold pj-pane" data-pj="videos" ${PJ_TAB === "videos" ? "" : "hidden"}>
-      <div class="row between"><h3>Videos in this project</h3></div>
-      ${reels.length ? (() => {
-        const c = cardControls("proj" + p.id, PROJ_SORTS, FILTERS, reels, (r) => r.title + " " + (r.script || "").slice(0, 400), "", { filterLabel: "Status" });
-        const key = "proj" + p.id, pg = pageOf(key, c.list), bar = pageBar(key, pg, c.list.length);
-        projCtl = c;
-        return c.html + `<div class="tp-layout"><div class="tp-list" data-pg-anchor="${esc(key)}">${pg.items.length ? `${bar}<div class="card-grid vcard-grid" data-ct-page="generations">${pg.items.map((r) => videoCard(r)).join("")}</div>${bar}` : emptyBox()}</div>${videoPlayer()}</div>`;
-      })() : `<div class="empty">No videos yet: press <b>Create</b> at the top to make one.</div>`}
-    </div>`;
+      ${compElements(p, "projects")}</div>`}`;
   wireTabBar($(".pj-tabs"), "pj-tab", (k) => {   // shown at once: nothing is drawn again, so changes not saved stay
     PJ_TAB = k;
     const to = `/${encodeURIComponent(p.id)}/${PJ_SLUGS[k]}`;

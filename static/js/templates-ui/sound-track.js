@@ -39,9 +39,9 @@ const MUSIC_OWN = { background: "has Background music", tracks: "has a music tra
 function trackHeard(ed, b, values) {
   if (b?.motion !== "music") return "";
   const [r] = ed.mode === "scene" ? ed.scene?.() || [] : [], a = cardTrack(b, values), own = MUSIC_OWN[r?.music_from];
-  const picked = r?.sound && !settingsOwn(ed, "sound") ? blockOf(r.sound) : null;
+  const fromProject = r && !r.sound ? projectOf(r.project_id)?.sound : "", picked = r && !settingsOwn(ed, "sound") ? blockOf(r.sound || fromProject || "") : null;
   return `<div class="trk-heard muted" role="status">${own ? `Silent here: this video ${own}, and only one music plays at a time.`
-    : picked ? `This video uses the card “${esc(picked.name)}” instead (Setup → Visuals). Change something here to give this scene its own.`
+    : picked ? `This video uses the card “${esc(picked.name)}” instead (${fromProject ? "its project's Default settings → Style" : "Setup → Visuals"} → Baseline audio). Change something here to give this scene its own.`
     : a ? `Heard under ${r ? "this scene" : "scenes made with this template"} once the video is compiled${r ? "" : ", in videos with no music of their own"}.` : "Pick a track to hear music here."}</div>`;
 }
 // The card's music in a preview, from ▶ to ⏹. One that is playing goes on when the preview is drawn again with other settings.

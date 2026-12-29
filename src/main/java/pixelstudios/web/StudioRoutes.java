@@ -41,6 +41,7 @@ public final class StudioRoutes {
             InstructionRoutes::styles,   // User's instructions → Creation style
             InstructionRoutes::guides,   // User's instructions → Guides
             MovementRoutes::route,   // Catalog → Templates → Movements
+            DeliveryRoutes::route,   // Catalog → Audio → Dialogue delivery
             PoseRoutes::route,   // Catalog → Templates → Poses
             AspectRoutes::route,   // Catalog → Templates → Movable aspects
             BinRoutes::route,   // Settings → Recently deleted

@@ -619,13 +619,13 @@
 [
 400,
 {
-"error": "emotions must be {name: {speed, pitch, volume, reverb, pause}}"
+"error": "emotions must be {name: {description, speed, pitch, volume, reverb, pause}}"
 }
 ],
 [
 400,
 {
-"error": "emotions must be {name: {speed, pitch, volume, reverb, pause}}"
+"error": "emotions must be {name: {description, speed, pitch, volume, reverb, pause}}"
 }
 ],
 [

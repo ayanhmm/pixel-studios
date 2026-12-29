@@ -83,6 +83,12 @@ final class CardMusicTests {
             for (String c : clips) ok(c, JsonValue.obj("overrides", JsonValue.obj(), "template_settings", JsonValue.obj()));
             ok(video, JsonValue.obj("sound", "No music"));
             check(reel(rid).get("clips").all(c -> c.str("sound_effective").equals("no-music")), "the video's card");
+            // (2026-12-29) its project's, when it picks none; the video's wins
+            ok("/api/projects", JsonValue.obj("id", reel(rid).get("project_id"), "sound", "Epic"));
+            check(reel(rid).get("clips").all(c -> c.str("sound_effective").equals("no-music")), "the video's wins over the project's");
+            ok(video, JsonValue.obj("sound", null));
+            check(reel(rid).get("clips").all(c -> c.str("sound_effective").equals("epic")), "the project's card");
+            ok("/api/projects", JsonValue.obj("id", reel(rid).get("project_id"), "sound", null));
         } finally {
             Steps.drop(r, p);
             for (String a : new String[]{low, high}) if (a != null) Http.call("DELETE", "/api/audio/" + a);

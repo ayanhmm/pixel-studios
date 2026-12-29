@@ -120,7 +120,7 @@ async function reelAlerts(r, { force = false } = {}) {
   const whole = await fetch(`/api/reels/${encodeURIComponent(r.id)}/warnings?only=video,pictures`).then((x) => x.json()).catch(() => null);
   const said = (w, list) => {
     const i = w.scene_id ? (r.clips || []).findIndex((c) => c.id === w.scene_id) : -1;
-    if (!w.scene_id || (i >= 0 && (w.own || ["Picture warnings", "Movement can't play"].includes(w.kind)))) list.push({ scene: i >= 0 ? clipLabel(r.clips[i], i) : w.scene, kind: w.kind, text: w.text, clip: w.scene_id || "", ...(w.own ? { own: w.id } : {}) });
+    if (!w.scene_id || (i >= 0 && (w.own || ["Picture warnings", "Movement can't play", "Dialogue delivery"].includes(w.kind)))) list.push({ scene: i >= 0 ? clipLabel(r.clips[i], i) : w.scene, kind: w.kind, text: w.text, clip: w.scene_id || "", ...(w.own ? { own: w.id } : {}) });
   };
   const own = [], muted = [], al = r.alerts || {}, isOff = (w) => al.all_off || (al.off || []).includes(videoAlertKey(w));
   (whole?.warnings || []).forEach((w) => said(w, w.own ? own : out));

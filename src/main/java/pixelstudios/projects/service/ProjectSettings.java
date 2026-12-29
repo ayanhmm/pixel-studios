@@ -9,7 +9,6 @@ import pixelstudios.store.SiteData;
 import pixelstudios.store.Store;
 import pixelstudios.util.Util;
 import pixelstudios.videos.Extras;
-import pixelstudios.voices.Voice;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -39,7 +38,6 @@ final class ProjectSettings {
     static void apply(Map<String, Object> p, Map<String, Object> body) {
         for (String k : ProjectValidator.projectFields()) if (body.containsKey(k)) p.put(k, body.get(k));
         Scenes.applyVideo(p, body);   // what its videos get by default: language, voice, subtitles, template, music mood, maker, camera, voice style and model
-        if (body.containsKey(Keys.EMOTIONS)) { if (body.get(Keys.EMOTIONS) == null || Util.map(body.get(Keys.EMOTIONS)).isEmpty()) p.remove(Keys.EMOTIONS); else p.put(Keys.EMOTIONS, Voice.cleanEmotions(body.get(Keys.EMOTIONS))); }
         SceneElementFields.applyLists(p, body, false);   // the templates it uses (its default among them)
         if (Util.truthy(p, Keys.TEMPLATE) && !Util.list(p.get(Keys.TEMPLATES)).contains(Util.str(p, Keys.TEMPLATE))) {
             List<Object> ts = new ArrayList<>(Util.list(p.get(Keys.TEMPLATES))); ts.add(0, Util.str(p, Keys.TEMPLATE)); p.put(Keys.TEMPLATES, ts);

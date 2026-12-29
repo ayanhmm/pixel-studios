@@ -40,3 +40,22 @@
 :root[data-theme="light"] { --head-bg: color-mix(in srgb, var(--accent) 10%, var(--panel)); --head-line: color-mix(in srgb, var(--accent) 35%, var(--line)); }
 @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { --head-bg: color-mix(in srgb, var(--accent) 10%, var(--panel)); --head-line: color-mix(in srgb, var(--accent) 35%, var(--line)); } }
 .card.proj-head, .card.dash-head { background: linear-gradient(135deg, var(--head-bg), color-mix(in srgb, var(--head-bg) 70%, var(--panel))); border-color: var(--head-line); }
+/* Dialogue deliveries (2026-12-29): a way of saying a line, as cards in the Catalog and in the picker */
+.dl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; margin-top: 10px; }
+.dl-card { display: flex; flex-direction: column; gap: 6px; padding: 12px; border: 1px solid var(--line); border-radius: var(--round-box); background: var(--panel); min-width: 0; }
+.dl-card[role=button] { cursor: pointer; }
+.dl-card[role=button]:hover, .dl-card.on { border-color: var(--accent); }
+.dl-top { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.dl-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.dl-name::first-letter { text-transform: uppercase; }
+.dl-acts { display: flex; gap: 4px; flex: none; }
+.dl-words { margin: 0; font-size: var(--size-note); line-height: 1.45; }
+.dl-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; }
+.dl-foot .badge { flex: none; }
+.dl-sound { font-size: var(--size-small); }
+.dl-say { font-size: var(--size-small); margin: 4px 0 10px; }
+.dl-row { display: grid; grid-template-columns: 100px minmax(0, 1fr) 60px; gap: 10px; align-items: center; margin: 6px 0; }
+.dl-row output { font-size: var(--size-small); text-align: right; }
+.dl-pick { display: inline-flex; align-items: baseline; gap: 8px; text-align: left; }
+.dl-pick b::first-letter { text-transform: uppercase; }
+.dl-pick .muted { font-size: var(--size-small); }

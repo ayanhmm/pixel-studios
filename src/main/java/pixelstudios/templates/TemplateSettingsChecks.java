@@ -84,7 +84,7 @@ public final class TemplateSettingsChecks {
     public static List<String> usesOfBlock(String id) {
         List<String> out = new ArrayList<>();
         for (String tid : TemplateData.MY_TEMPLATES.keySet()) if (Util.map(TemplateData.MY_TEMPLATES.get(tid).get(Keys.SLOTS)).containsValue(id) || usesElement(TemplateData.MY_TEMPLATES.get(tid), id) || castBlock(TemplateData.MY_TEMPLATES.get(tid), id)) out.add("template “" + Util.str(TemplateData.MY_TEMPLATES.get(tid), Keys.NAME) + "”");
-        for (Map<String, Object> p : Store.PROJECTS.values()) if (usesElement(p, id)) out.add("project “" + Util.str(p, Keys.NAME) + "” (Components → Elements)");
+        for (Map<String, Object> p : Store.PROJECTS.values()) if (Util.str(p, Keys.SOUND).equals(id)) out.add("project “" + Util.str(p, Keys.NAME) + "”"); else if (usesElement(p, id)) out.add("project “" + Util.str(p, Keys.NAME) + "” (Components → Elements)");
         for (Map<String, Object> r : Store.REELS.values()) {
             if (Util.str(r, Keys.SOUND).equals(id) || usesElement(r, id)) out.add("video “" + Util.str(r, Keys.TITLE) + "”");
             else for (Map<String, Object> c : Util.maps(r.get(Keys.CLIPS))) if (Util.map(c.get(Keys.OVERRIDES)).containsValue(id) || usesElement(c, id) || castBlock(c, id)) { out.add("a scene of “" + Util.str(r, Keys.TITLE) + "”"); break; }

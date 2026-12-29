@@ -104,6 +104,9 @@ final class LocalVoiceTests {
         check(vo2.str("style").equals("expressive") && vo2.num("lines") == 4 && 4.8 < vo2.dbl("duration") && vo2.dbl("duration") < 5.3, vo2);   // 4 pieces of 1 s, pauses 0.25 + 0.25 + 0.5
         check(!state().get("audio").strs("id").contains(firstAudio) && testsupport.helpers.Api.get("/api/bin").get("items").any(x -> x.get("meta").opt("id").is(firstAudio)));
         ok(clip, JsonValue.obj("lines", JsonValue.arr(JsonValue.obj("text", "Hi", "emotion", "sad", "pause_after", 1), JsonValue.obj("text", "there", "emotion", "excited", "intensity", 0.5)), "pause_after", 0.5));
+        // a delivery heard before it's used (2026-12-29): spoken by the voice model, nothing kept
+        int kept = state().get("audio").strs("id").size();
+        check(ok("/api/deliveries/sample", JsonValue.obj("name", "sad", "values", JsonValue.obj("pitch", -2))).str("audio").startsWith("data:audio/wav;base64,UklGR") && state().get("audio").strs("id").size() == kept);
         JsonValue vo3 = makeVoice(run);
         check(vo3.num("lines") == 2 && 3.3 < vo3.dbl("duration") && vo3.dbl("duration") < 3.8, vo3);   // sad is slower, so a little longer; 1 s pause between, 0.5 s after
         // the scene lasts as long as its voice (+0.8 s) until its length is set by hand

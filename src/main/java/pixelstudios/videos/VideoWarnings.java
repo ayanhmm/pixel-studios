@@ -2,6 +2,7 @@ package pixelstudios.videos;
 
 import pixelstudios.addons.AddOnData;
 import pixelstudios.catalog.Cards;
+import pixelstudios.catalog.Deliveries;
 import pixelstudios.catalog.ImageWarnings;
 import pixelstudios.catalog.Story;
 import pixelstudios.config.Config;
@@ -28,7 +29,7 @@ public final class VideoWarnings {
     private VideoWarnings() {}
 
     public static final String LEFT_OUT = "Left out", MISSING = "Missing pictures", NOT_OWN = "Not this video's or project's", VOICE = "Voice", CAMERA = "Camera", COVER = "Cover",
-            PICTURE = "Picture warnings", MOVEMENT = "Movement can't play";
+            PICTURE = "Picture warnings", MOVEMENT = "Movement can't play", DELIVERY = "Dialogue delivery";
     /** The label of the warnings about the whole video. */
     public static final String WHOLE = "Whole video";
 
@@ -71,10 +72,19 @@ public final class VideoWarnings {
         return !file.isBlank() && Files.isRegularFile(Config.ud().resolve(file));
     }
 
+    /** (2026-12-29) An expressive scene that names a dialogue delivery that isn't there: its words would be spoken as neutral. */
+    private static void delivery(Map<String, Object> reel, Map<String, Object> clip, String label, String id, List<Map<String, Object>> out) {
+        Map<String, Object> project = Records.project(reel);
+        if (!Util.str(Records.effective(project, reel), Keys.VOICE_STYLE).equals("expressive")) return;
+        for (String n : Deliveries.pickedBy(clip)) if (!Deliveries.resolved(project, reel).containsKey(n))
+            out.add(warn(label, id, DELIVERY, "“" + n + "” isn't one of the dialogue deliveries, so its words are spoken as neutral. Pick another in its Voice tab, or add it in Catalog → Audio → Dialogue delivery."));
+    }
+
     static void scene(Map<String, Object> reel, Map<String, Object> clip, int i, List<Map<String, Object>> out) {
         if (Util.truthy(Util.map(clip.get(Keys.EDIT)), Keys.SKIP)) return;
         String label = Util.truthy(clip, Keys.NAME) ? Util.str(clip, Keys.NAME) : "Clip " + (i + 1), id = Util.str(clip, Keys.ID);
         Map<String, Object> c = Model.clipOut(reel, clip);
+        delivery(reel, clip, label, id, out);
         if (!madeHere(reel, c)) {
             if (!Util.truthy(clip, Keys.ORIGINAL)) {
                 Map<String, Object> s = SiteData.allSites().get(Util.str(Records.project(reel), Keys.SITE));

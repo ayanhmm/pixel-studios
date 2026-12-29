@@ -157,6 +157,7 @@ user-data/
       local-models/<id>.json       locally hosted entries, with logs/ and tests/ (their last Test results)
   catalog/                         Catalog → Templates and the block pages
       blocks/, templates/          your own blocks and templates
+      deliveries/                  your own dialogue deliveries
       tags.json                    your tags on templates and blocks
   models/<name>/                   local models, one folder each (see Local models)
   downloads/                       inbox: set your browser to download here (see below)

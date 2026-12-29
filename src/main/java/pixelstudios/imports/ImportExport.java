@@ -39,6 +39,7 @@ public final class ImportExport {
         if (!vids.isEmpty()) d.put(Keys.VIDEOS, vids);
         if (!Util.list(reel.get(Keys.ELEMENTS)).isEmpty()) d.put(Keys.ELEMENTS, elementsOut(reel.get(Keys.ELEMENTS)));   // Components → Elements
         if (!Util.list(reel.get(Keys.VOICES)).isEmpty()) d.put(Keys.VOICES, reel.get(Keys.VOICES));   // (2026-12-02) Setup → Voice: its own voice cards, with their effects
+        if (!Util.map(reel.get(Keys.EMOTIONS)).isEmpty()) d.put(Keys.EMOTIONS, reel.get(Keys.EMOTIONS));   // its own versions of dialogue deliveries
         for (String k : List.of("captions", "crop", "brand")) if (reel.get(k) != null) d.put(k, reel.get(k));
         for (String f : AddOnData.videoFields()) if (reel.get(f) != null) { Object o = AddOnData.videoFieldOut(f, reel.get(f), reel); if (o != null) d.put(f, o); }   // (2026-12-09) an add-on's own field (the cover maker's cover)
         Map<String, Object> bg = Util.map(reel.get(Keys.BACKGROUND_MUSIC));

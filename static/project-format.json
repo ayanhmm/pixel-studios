@@ -163,9 +163,13 @@
           "type": "object",
           "description": "The video style's own settings, {key: value} (numbers, true/false or short text; see /state addons[].video_style.settings). Optional."
         },
+        "sound": {
+          "type": "string",
+          "description": "Default settings → Style → Baseline audio: an Audio card's (Sound block's) name or id, played by its videos' scenes that have none of their own; empty = each template's."
+        },
         "emotions": {
           "type": "object",
-          "description": "Its own emotion table for expressive voices."
+          "description": "Its own versions of dialogue deliveries: {name: {what differs from the Catalog's: description (how it is said), speed 0.5–2, pitch -6–6, volume -12–12, reverb 0–1, pause 0–3}}. Not needed to use one: scenes and lines name any delivery of the Catalog in emotion."
         },
         "caption_site": {
           "type": "string",

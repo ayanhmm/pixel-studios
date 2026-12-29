@@ -4,6 +4,7 @@ import pixelstudios.util.Keys;
 import pixelstudios.templates.TemplateElements;
 import pixelstudios.voices.ProjectVoices;
 import pixelstudios.templates.TemplateNeeds;
+import pixelstudios.catalog.Deliveries;
 import pixelstudios.catalog.Videos;
 import pixelstudios.instructions.Instructions;
 import pixelstudios.instructions.Styles;
@@ -16,6 +17,7 @@ import java.util.Map;
 public final class SceneElementFields {
     // ------------------------------------------------------------ project, video and scene fields
     public static void applyLists(Map<String, Object> target, Map<String, Object> body, boolean video) {
+        Deliveries.applyChosen(target, body);   // its own versions of dialogue deliveries
         Videos.applyList(target, body);
         if (body.containsKey(Keys.VOICES)) {
             Object before = target.get(Keys.VOICES);
@@ -34,7 +36,7 @@ public final class SceneElementFields {
             for (Object o : Util.list(body.get(Keys.TEMPLATES))) { String id = TemplateNeeds.resolve(o); if (id != null && !ids.contains(id)) ids.add(id); }
             if (ids.isEmpty()) target.remove(Keys.TEMPLATES); else target.put(Keys.TEMPLATES, ids);
         }
-        if (video && body.containsKey(Keys.SOUND)) {
+        if (body.containsKey(Keys.SOUND)) {
             String id = TemplateNeeds.resolveBlock("sound", body.get(Keys.SOUND));
             if (id == null) target.remove(Keys.SOUND); else target.put(Keys.SOUND, id);
         }

@@ -7,6 +7,7 @@ What can be asked of the Catalog, and the records of what is sent to change it.
 - Pictures: `ImageService` (add, delete), `ImageDetailsService` (what is kept about one), `ImageDrawingService` (change its drawing), `CropBox` (the part to keep).
 - Variants: `VariantService`, `VariantAddService`, `VariantEditService`.
 - Sounds and videos: `AudioService`, `CatalogVideoService`.
+- Ways of saying a line: `DeliveryService`.
 - Search: `MediaFindService`, `MediaFind` (one paged search of pictures or sounds by words, tags, kind, ids and sort; 40 at a time) (2026-12-28).
 - Moving drawings: `MovementService`, `PoseService`, `AspectService`.
 - Cards: `CardLibraryService` (one library of cards in folders), `StoryService` (a story's characters, places and things), `VideoCardService` (video cards).

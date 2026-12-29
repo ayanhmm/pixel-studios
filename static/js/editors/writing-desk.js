@@ -17,7 +17,6 @@ function writingDesk(r, inline = null) {
   const live = inline && WD_LIVE[r.id] != null && WD_LIVE[r.id] !== saved ? WD_LIVE[r.id] : null, start = live ?? saved;
   const hasDraft = live == null && draft != null && draft !== saved;
   const size = Number(prefs.deskSize) || 17, spell = prefs.deskSpell !== false;
-  const emos = Object.keys({ ...(S.voice_emotions || {}), ...(reelProject(r)?.emotions || {}) });
   const body = `${hasDraft ? `<div class="alert warn wd-draft" style="margin-top:8px;font-size:var(--size-small)">You have unsaved writing from before. <button type="button" class="small wd-restore">Bring it back</button> <button type="button" class="ghost small wd-discard">Throw it away</button></div>` : ""}
     <div class="wd-bar">
       <button type="button" class="ghost small icon-only wd-undo" data-tip="Undo (⌘Z)" aria-label="Undo">↶</button>
@@ -28,7 +27,7 @@ function writingDesk(r, inline = null) {
       <button type="button" class="ghost small" data-ins="text" data-tip="Words shown big on the video">On-screen:</button>
       <button type="button" class="ghost small" data-ins="visual" data-tip="What's shown in the scene (not spoken)">Visual:</button>
       <button type="button" class="ghost small" data-ins="pause" data-tip="A short pause in the voice (expressive voices)">Pause</button>
-      <select class="wd-emo" data-tip="Put an emotion at the start of the line (expressive voices)" aria-label="Emotion"><option value="">Emotion…</option>${emos.map((e) => `<option>${esc(e)}</option>`).join("")}</select>
+      <button type="button" class="ghost small wd-emo" data-tip="How the line is said: put a dialogue delivery at its start (expressive voices)">Delivery</button>
       <button type="button" class="ghost small" data-ins="split" data-tip="A split marker: ⑂ Split into clips cuts the script here">--- Split</button>
       <span class="wd-emoji-wrap"><button type="button" class="ghost small wd-emoji-btn" data-tip="Put in an emoji (or press ⌃⌘Space for all of them)" aria-label="Emoji">😀</button>
         <div class="wd-emoji" hidden>${WD_EMOJIS.map(([g, xs]) => `<div class="wd-eg"><span class="muted">${g}</span>${xs.split(" ").map((e) => `<button type="button" data-emoji="${e}">${e}</button>`).join("")}</div>`).join("")}
@@ -171,7 +170,13 @@ function writingDesk(r, inline = null) {
     if (k === "pause") insert(" [pause 0.6] ");
     if (k === "split") newLine("---\n");
   });
-  $(".wd-emo", root).onchange = (e) => { if (e.target.value) insert(`(${e.target.value}) `, true); e.target.value = ""; };
+  $(".wd-emo", root).onclick = async () => {   // the line's delivery goes after its "VO:", in place of the one it has
+    const t = getText(), at = t.lastIndexOf("\n", getSel()[0] - 1) + 1, end = (t.indexOf("\n", at) + 1 || t.length + 1) - 1, m = /^(\s*(?:VO\s*:\s*)?)(?:\(\s*([^)\d]*?)\s*([\d.]+)?\s*\)\s*)?(.*)$/i.exec(t.slice(at, end));
+    const n = await pickDelivery({ owners: [reelProject(r), r].filter(Boolean), cur: m[2]?.toLowerCase() || "-" });
+    if (!n || getText() !== t) return;
+    const head = `${m[1]}(${n}${m[3] ? " " + m[3] : ""}) `;
+    edit(t.slice(0, at) + head + m[4] + t.slice(end), at + head.length);
+  };
   const pal = $(".wd-emoji", root);
   $(".wd-emoji-btn", root).onclick = (e) => { e.stopPropagation(); pal.hidden = !pal.hidden; };
   $$("[data-emoji]", pal).forEach((b) => b.onclick = () => { insert(b.dataset.emoji); pal.hidden = true; });

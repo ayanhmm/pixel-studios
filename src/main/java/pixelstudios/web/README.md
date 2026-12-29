@@ -31,6 +31,7 @@ Takes each request, finds the route for it, and replies. A request goes `HttpDoo
 | `QueueRoutes` | The waiting lines: list, Pause and Resume, Move to front, Skip, Try again; a card's picture queued, used or got again; a video's missing pictures queued (2026-12-29). |
 | `CatalogSearchRoutes` | One search of the Catalog, by meaning or by words (`GET /catalog/search`, outside the lock). |
 | `MediaFindRoutes` | One paged search of pictures or sounds (`GET`/`POST /api/images/find`, `/api/audio/find`). |
+| `DeliveryRoutes` | Dialogue deliveries: list, save, delete, hear a sample. |
 | `FeatureFlagRoutes` | Site Settings → Feature flags: every add-on's switch, now and at the next start (`GET`/`POST /feature-flags`, outside the lock). |
 | `SceneRoutes`, `LocalModelRoutes` | Making a scene and its voice; locally hosted models. |
 | `RateLimit` | How often one caller may ask, per minute (limits in `server.json`). |

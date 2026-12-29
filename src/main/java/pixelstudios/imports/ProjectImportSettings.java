@@ -2,6 +2,7 @@ package pixelstudios.imports;
 
 import pixelstudios.util.Keys;
 import pixelstudios.videos.Model;
+import pixelstudios.scenes.validation.SceneListsValidator;
 import pixelstudios.store.SiteData;
 import pixelstudios.store.Records;
 import pixelstudios.addons.AddOns;
@@ -14,7 +15,7 @@ import pixelstudios.scenes.SceneElementFields;
 import pixelstudios.scenes.Scenes;
 import pixelstudios.store.Store;
 import pixelstudios.videos.AudioMix;
-import pixelstudios.voices.Voice;
+import pixelstudios.catalog.Deliveries;
 import pixelstudios.config.Config;
 import pixelstudios.instructions.Instructions;
 import pixelstudios.instructions.Styles;
@@ -35,7 +36,7 @@ final class ProjectImportSettings {
         Map<String, Object> b = new LinkedHashMap<>();
         List<String> known = new ArrayList<>(ProjectValidator.projectFields());
         known.addAll(Records.VIDEO_KEYS);
-        known.addAll(List.of("templates", "videos", "emotions", "id", "audios", "instructions", "styles", "voices", "elements"));
+        known.addAll(List.of("templates", "videos", "sound", "emotions", "id", "audios", "instructions", "styles", "voices", "elements"));
         String maybe = AddOns.platforms().size() < Store.PLATFORMS.size() ? " (If it's a publishing setting: " + AddOns.NO_PUBLISH + ")" : "";
         for (String k : in.keySet()) if (!known.contains(k)) imp.note("project." + k, "project → " + k, "Not a setting of a project, so it's left out." + maybe);
         if (!projectName(imp, in, b) || !projectSite(imp, in, b)) return null;
@@ -44,6 +45,10 @@ final class ProjectImportSettings {
         projectPublishing(imp, in, b);
         projectVideoDefaults(imp, in, b);
         if (in.containsKey(Keys.TEMPLATES)) b.put(Keys.TEMPLATES, imp.templateIds(in.get(Keys.TEMPLATES), "project.templates", "project → templates → "));
+        if (in.containsKey(Keys.SOUND)) {   // its baseline audio (Default settings → Style)
+            String bad = SceneListsValidator.error(Util.obj(Keys.SOUND, in.get(Keys.SOUND)), false);
+            if (bad == null) b.put(Keys.SOUND, in.get(Keys.SOUND)); else imp.note("project.sound", "project → sound", bad + ": left out.");
+        }
         projectComponents(imp, in, b);
         projectInstructions(imp, in);
         if (in.containsKey(Keys.VOICES)) {   // its named voices (Default settings → Voice → Voices of this project)
@@ -52,7 +57,7 @@ final class ProjectImportSettings {
             else b.put(Keys.VOICES, ProjectVoices.cleanVoices(in.get(Keys.VOICES)));
         }
         projectStyles(imp, in);
-        if (in.containsKey(Keys.EMOTIONS)) { String bad = Voice.emotionsError(in.get(Keys.EMOTIONS)); if (bad == null) b.put(Keys.EMOTIONS, in.get(Keys.EMOTIONS)); else imp.note("project.emotions", "project → emotions", bad + ": left out."); }
+        if (in.containsKey(Keys.EMOTIONS)) { String bad = Deliveries.chosenError(in.get(Keys.EMOTIONS)); if (bad == null) b.put(Keys.EMOTIONS, in.get(Keys.EMOTIONS)); else imp.note("project.emotions", "project → emotions", bad + ": left out."); }
         return b;
     }
 

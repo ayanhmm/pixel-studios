@@ -68,12 +68,11 @@ function defaultsCard(p) {
       ${timingPick(p)}</details>
     <details class="pd-sec" id="pd-voice"><summary>Voice<span class="ep-hint">${esc([langName(p.language), p.voice, p.voice_style === "expressive" ? "expressive" : ""].filter(Boolean).join(" · ") || "the studio's")}</span></summary>
       <div class="row" style="gap:6px;margin-top:6px"><span class="muted" style="font-size:var(--size-small)">Every video starts with these; each video (and each scene's maker and camera) can change its own.</span>
-        ${help("For videos the studio makes itself: the language and voice of the narration, words on the video, the template, the music's mood, and how scenes are made (on the video site, from a template, or a custom scene by Claude) with their camera move. The camera also goes into prompts copied to video sites.")}</div>
+        ${help("For videos the studio makes itself: the language and voice of the narration, words on the video, the template, the baseline audio (the music card its scenes play), and how scenes are made (on the video site, from a template, or a custom scene by Claude) with their camera move. The camera also goes into prompts copied to video sites.")}</div>
       <div class="ss-grid">${pdf.language}${pdf.voice}${pdf.voice_style}${pdf.voice_model}${pdf.voice_volume}${pdf.loudness}${pdf.equaliser}${pdf.auto_ducking}</div>
-      ${projectVoices(p)}
-      ${emotionTable(p)}</details>
-    <details class="pd-sec" id="pd-style"><summary>Style<span class="ep-hint">${esc([tplOf(p.template)?.name, p.music_mood].filter(Boolean).join(" · ") || "how its scenes look")}</span></summary>
-      <div class="ss-grid">${pdf.subtitles}${pdf.template}${pdf.camera}${pdf.maker}${pdf.music_mood}${pdf.video_checks}</div>
+      ${projectVoices(p)}</details>
+    <details class="pd-sec" id="pd-style"><summary>Style<span class="ep-hint">${esc([tplOf(p.template)?.name, blockOf(p.sound)?.name].filter(Boolean).join(" · ") || "how its scenes look")}</span></summary>
+      <div class="ss-grid">${pdf.subtitles}${pdf.template}${pdf.camera}${pdf.maker}${baselineAudioPick(p.sound, "Each template's")}${pdf.video_checks}</div>
       <div class="row" style="gap:6px;margin-top:10px"><b style="font-size:var(--size-note)">Templates this project uses</b>${help("They're offered first in its videos and scenes, so the project keeps one look; the default (above) is always one of them. All templates are in Resources → Templates.")}</div>
       ${tplChosen("data-ptpl", p.templates || [])}</details>
     <!-- (2026-12-21, owner) Thumbnails moved to the Branding tab: pages/project-thumbs.js -->
@@ -101,18 +100,16 @@ function wireDefaults(p) {
     audio: { mode: $("input[name=pd-mode]:checked", card).value, pool: $$(".pd-aud:checked", card).map((x) => x.value), ...readMusic(card, "pd"), site: $(".pd-asite", card)?.value || "" },
     caption_site: $(".pd-capsite", card).value,
     ...($(".pd-timing", card) && !$(".pd-timing", card).disabled ? { timing_model: $(".pd-timing", card).value } : {}),
-    ...readStyle(card),
-    ...(EMO_EDITED.has(p.id) ? { emotions: readEmotions($("#pd-voice", card)) } : {}),
+    ...readStyle(card), sound: $("[data-vsound]", card).value || null,
     templates: $$("[data-ptpl]:checked", card).map((x) => x.value),
   });
-  wireEmotionTable($("#pd-voice", card), p, dirty);
   wireTplChosen(card);
   $("#pd-save").onclick = () => {
     card.classList.remove("dirty");
     const was = { audio: p.audio ?? null, caption_site: p.caption_site ?? "", ...(timingModels().length ? { timing_model: p.timing_model ?? "" } : {}),
-      ...Object.fromEntries(SS_KEYS.map((k) => [k, p[k] ?? null])), ...(EMO_EDITED.has(p.id) ? { emotions: p.emotions || null } : {}), templates: p.templates || [] };
+      ...Object.fromEntries(SS_KEYS.map((k) => [k, p[k] ?? null])), sound: p.sound ?? null, templates: p.templates || [] };
     const body = { id: p.id, ...read() };
-    editStep(`Changed the defaults of “${p.name}”`, "projects", body, { id: p.id, ...was }, pagePath(), false).then(() => { EMO_EDITED.delete(p.id); dirty.start(); toast("Defaults saved"); }).catch(() => dirty());   // (code review 2026-12-08 #46) a failed save keeps the emotion table's changes
+    editStep(`Changed the defaults of “${p.name}”`, "projects", body, { id: p.id, ...was }, pagePath(), false).then(() => { dirty.start(); toast("Defaults saved"); }).catch(() => dirty());   // (code review 2026-12-08 #46) a failed save keeps the changes
   };
   dirty.start();
 }

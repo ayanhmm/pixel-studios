@@ -139,6 +139,20 @@ function wireClipVoice(k) {
   });
   // (2026-12-24, owner) the voice it has, generated or not, in the studio: the Studio way of the section, started again from this voice
   $(".vo-edit", el)?.addEventListener("click", () => { VO_KIND[c.id] = "voiceover"; VO_OPEN.add(c.id); VO_FRESH.add(c.id); KEEP_OPEN.add("cs-voice"); render(); });
+  const owners = [projectOf(r.project_id), r].filter(Boolean), picked = $(".vo-dlv", el), lineBtn = $(".vo-line-dlv", el), box = $(".vo-lines", el);
+  picked?.addEventListener("click", async () => {   // how the scene is said (Catalog → Audio → Dialogue delivery)
+    const f = $(".vo-box [data-sc=emotion]", el), n = await pickDelivery({ owners, cur: f.value });
+    if (n != null) { f.value = n === "neutral" ? "" : n; f.dispatchEvent(new Event("change", { bubbles: true })); }
+  });
+  lineBtn?.addEventListener("click", async () => {   // … and one line: the one the cursor is in (the narration's lines, when none are written yet)
+    if (!box.value.trim()) box.value = (c.narration || "").match(/[^.!?।॥\n]+[.!?।॥]*/g)?.map((x) => x.trim()).filter(Boolean).join("\n") || "";
+    const ls = box.value.split("\n"), at = box.value.slice(0, box.selectionStart).split("\n").length - 1, m = LINE_RE.exec((ls[at] || "").trim());
+    if (!(ls[at] || "").trim()) return toast("Click in a line first");
+    const n = await pickDelivery({ title: `How is “${short(m ? m[3] : ls[at].trim())}” said?`, owners, cur: m?.[1].toLowerCase() || c.emotion || "" });
+    if (n == null) return;
+    ls[at] = `(${n}${m?.[2] ? " " + m[2] : ""}) ${m ? m[3] : ls[at].trim()}`;
+    box.value = ls.join("\n"); box.dispatchEvent(new Event("change", { bubbles: true }));
+  });
   $(".vo-lines", el)?.addEventListener("change", (e) => {
     const lines = readLines(e.target.value);
     editStep(`Changed the voice lines of ${clipLabel(c, i)}`, base, { lines: lines.length ? lines : null }, { lines: c.lines || null }, pagePath(), false).catch(() => {});

@@ -10,6 +10,7 @@ What each request to change the Catalog does.
 - `VariantServiceImpl`: finding variants, choosing the default, deleting one.
 - `VariantAddServiceImpl`, `VariantEditServiceImpl`: adding and changing a variant.
 - `AudioServiceImpl`, `CatalogVideoServiceImpl`: uploading, changing and deleting sounds and videos.
+- `DeliveryServiceImpl`: listing, saving and deleting dialogue deliveries.
 - `MediaFindServiceImpl`: one paged search of pictures or sounds, its words read as the page reads them (2026-12-28).
 - `MovementServiceImpl`, `PoseServiceImpl`, `AspectServiceImpl`: listing, saving and deleting movements, poses and movable aspects.
 - `StoryServiceImpl`: a story's characters, places and things, and their pictures.

@@ -15,7 +15,6 @@ import pixelstudios.store.Store;
 import pixelstudios.util.Util;
 import pixelstudios.videos.AudioMix;
 import pixelstudios.videos.Model;
-import pixelstudios.voices.Voice;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -64,7 +63,6 @@ public final class ProjectBodyValidator {
             if (Util.num(t, Keys.START) < 0 || Util.num(t, Keys.START) > 15 || Util.num(t, Keys.END) < 0 || Util.num(t, Keys.END) > 15) return "Trims are 0 to 15 seconds.";
         }
         String badScenes = Scenes.videoError(body);
-        if (badScenes == null) badScenes = Voice.emotionsError(body.get(Keys.EMOTIONS));   // its own emotion table (expressive voices)
         if (badScenes == null) badScenes = SceneListsValidator.error(body, false);
         if (badScenes != null) return badScenes;
         if (Util.truthy(body, Keys.CAPTION_SITE) && !Util.str(body, Keys.CAPTION_SITE).equals("none") && !"captions".equals(Config.siteKind(SiteData.allSites().get(Util.str(body, Keys.CAPTION_SITE)))))

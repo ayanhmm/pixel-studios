@@ -14,6 +14,7 @@ import pixelstudios.catalog.Aspects;
 import pixelstudios.catalog.Cards;
 import pixelstudios.catalog.MediaStore;
 import pixelstudios.catalog.Movements;
+import pixelstudios.catalog.Deliveries;
 import pixelstudios.catalog.Poses;
 import pixelstudios.catalog.Variants;
 import pixelstudios.instructions.Guides;
@@ -59,6 +60,7 @@ final class Reread {
             case "guide" -> Guides.load();
             case "movement" -> Movements.load();
             case "pose" -> Poses.load();
+            case "delivery" -> Deliveries.load();
             case "aspect" -> Aspects.load();
             case "template", "block" -> Templates.reload();
             case "video" -> {

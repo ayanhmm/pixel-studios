@@ -41,7 +41,7 @@ A project's page has tabs along its top: **Videos** (its videos, with the player
 
 **A project's voices** (Default settings → Voice, 2026-11-30): besides the project's language, voice and voice model, **Voices of this project** keeps named voices as cards (**＋ A voice**): each has a name (Narrator, Kid, Guruji…), its **model** (any voice model in Connections, or the project's), its **voice** (a menu of that model's own voices: the card's model, else the project's, else the first voice model; changing the model clears a voice it doesn't have), how it's **made** (plain or expressive), its **speed**, its **language** and a note on who it is (agents read it). **★** marks the default: scenes without a pick speak with it. **Save voices** keeps them. In a scene's **Voice** tab, **Speaks with** picks one, or **Same as the scene before** (follows back, so a run of scenes keeps one voice and changes together); the **?** explains it. After changing it, make the voice again.
 
-**Default settings** sets what each new video starts with; every video (and clip) can still change its own on its page. Its sections: **Cuts**, **Sound**, **Captions**, **Voice** (language, voice, voice made, voice model, and the emotion table), **Style** (subtitles, template, camera, how scenes are made, music mood, and **Templates this project uses**: the chosen ones, each with ✕ to take it off, and **＋ Add templates**, a pop-up with a tick for each template and a search) and **Thumbnails**.
+**Default settings** sets what each new video starts with; every video (and clip) can still change its own on its page. Its sections: **Cuts**, **Sound**, **Captions**, **Voice** (language, voice, voice made and voice model), **Style** (subtitles, template, camera, how scenes are made, **Baseline audio**: the music card its videos' scenes play when they have none of their own, and **Templates this project uses**: the chosen ones, each with ✕ to take it off, and **＋ Add templates**, a pop-up with a tick for each template and a search) and **Thumbnails**.
 
 **Changing a project changes its new videos only.** The videos it already has keep the settings they were made with (shape, crop, watermark, formats, cuts, sound, captions, voice & style, templates, prompt words, the thumbnail template and the posting texts), and the studio says how many kept theirs. To change one of them, change it on that video's page. (What isn't kept: the project's name, folder, picture, common images and the accounts its videos may post to.)
 
@@ -62,7 +62,7 @@ Explanations sit behind **?** buttons: point at one to read it, click it to keep
 
 ### Lists as cards, and ＋ for new things
 
-**Videos in this project** shows each video as a card (a frame of it, its clips and where it's posted), with the same filters as All generations, a search box and a sort menu.
+**Videos in this project** (under **Description**, the tab a project opens on; it had its own tab until 2026-12-29) shows each video as a card (a frame of it, its clips and where it's posted), with the same filters as All generations, a search box and a sort menu.
 
 ![A project's videos as cards, with filters, search and sort](../../static/guide/project-videos.jpg)
 
@@ -124,17 +124,20 @@ A scene the studio makes can have its **voice made on this Mac** by any voice mo
 How it's spoken is set in the project's **Voice & style** (or a video's **Setup → 🎙 Voice**):
 - **Voice made → Expressive** (**new projects start with it**, since 2026-11-28; projects made before keep what they had). Then:
   - **Line by line:** the narration is spoken one line at a time (each line break and each sentence), or the scene's own **Lines**.
-  - **Emotions:** each line has an emotion (neutral, happy, excited, curious, calm, sad, serious, dramatic, whisper, angry, or your own) and an **intensity** (0 to 1, how strongly). An emotion's **speed** is sent to the voice model; its **pitch**, **volume** and **reverb** are put on afterwards by the studio.
-  - **Pauses:** each emotion has a pause after its line, a line or scene can set its own **pause after**, and you can write `[pause 0.6]` anywhere in the words for a 0.6 s pause.
+  - **Dialogue delivery:** each line is said in one of the ways in the Catalog (happy, whisper, mysterious, or your own), with an **intensity** (0 to 1, how strongly). Its **speed** is sent to the voice model; its **pitch**, **volume** and **reverb** are put on afterwards by the studio.
+  - **Pauses:** each delivery has a pause after its line, a line or scene can set its own **pause after**, and you can write `[pause 0.6]` anywhere in the words for a 0.6 s pause.
   - **Joining:** the lines are joined into one voice, and the words are timed as above.
 - **Voice made → Plain** (what older projects use, and what an empty setting means): the narration is read in one go.
 - **Voice model:** which model speaks (empty = the first voice model in Connections).
 
-On each scene (🎙 Voice, when the voice is Expressive): **Emotion**, **Intensity**, **Speed** (× normal), **Pause after**, and **Lines**: one line each, like `(excited 0.8) Banana थोड़ा सा radioactive होता है! [pause 0.6]` then `(calm) लेकिन डरने की कोई बात नहीं।`. Empty Lines = the narration, a line per sentence.
+On each scene (🎙 Voice, when the voice is Expressive): **Dialogue delivery** (press it to pick from cards), **Intensity**, **Speed** (× normal), **Pause after**, and **Lines**: one line each, like `(excited 0.8) Banana थोड़ा सा radioactive होता है! [pause 0.6]` then `(calm) लेकिन डरने की कोई बात नहीं।`. Empty Lines = the narration, a line per sentence. To pick for one line, click in it and press **Choose how a line is said**.
+
+**Dialogue delivery** (2026-12-29; it replaces the emotion table): **Catalog → Audio → Dialogue delivery** has a card for each way of saying a line: its name, a description of how it is said, and its sound in plain words. ▶ speaks a sample on your voice model. **＋** makes your own, and ⧉ makes one from a built-in card.
+- **The description** (mood, pace, where the voice rises, how it ends) is for voice models that take written directions. **Sound** (speed, pitch, volume, echo) is what the studio does to the voice of the other models. The pause after a line is used for all of them.
+- **Picking** takes any of them straight from the Catalog, as template cards are picked. A project or video that has its own version of one (set by Auto-pilot or an import, or kept from the old emotion table) has it marked in the picker; **↺** there goes back to the Catalog's. For another version of your own, press ⧉ on a card in the Catalog.
+- One that a scene, video or project uses can't be renamed or deleted. If a scene names one that isn't there, its words are spoken as neutral, and the scene's Alerts say so.
 
 **Voices that act** (since 2026-12-30): with a voice model that acts (Qwen3-TTS for English, Indic-Mio for Indian languages; set up in Connections → Audio, see guide 08 of the locally hosted models add-on), the scene and each line get a **How to say it** box (up to 300 characters, like `a frightened whisper` or `an old woman, tired`). The model acts the emotions it can, so the studio adds no speed, pitch or reverb of its own for them. The voice card gets **Description** (the voice in words) or **Voice sample** (a recording in your Library that is your own voice or used with permission), and a **Seed** so every line sounds like the same voice. Changing these marks the scenes that use the card for remake; older projects are not marked. Other voice models sound exactly as before.
-
-**The emotion table** (Edit project → Voice & style → **Emotion table**): every emotion's speed (× normal), pitch (semitones), volume (dB), reverb (0 to 1) and pause after (seconds). Change any number, add your own emotions, or go back to **↺ The studio's table**. It's the project's own, used only by expressive voices.
 
 ## Sound: music and voiceovers
 

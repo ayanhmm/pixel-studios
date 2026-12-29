@@ -38,13 +38,6 @@
 .sp-thing .sp-size { width: auto; flex: none; padding: 3px 4px; font-size: var(--size-small); }
 .th { overflow: visible; }
 
-/* Expressive voices: the project's emotion table */
-.emo-wrap { overflow-x: auto; margin-top: 6px; }
-.emo { border-collapse: collapse; font-size: var(--size-small); }
-.emo th { text-align: left; font-weight: 600; color: var(--muted); padding: 2px 4px; white-space: nowrap; }
-.emo td { padding: 2px 4px; }
-.emo input { width: 72px; padding: 2px 4px; font-size: var(--size-small); }
-.emo .emo-name { width: 100px; }
 .vo-lines { width: 100%; font-family: inherit; }
 
 

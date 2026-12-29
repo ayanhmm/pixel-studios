@@ -287,6 +287,48 @@
       "covers": [
         "Voices"
       ]
+    },
+    {
+      "id": "dialogue-delivery-picked",
+      "name": "A line said in a way of your own",
+      "description": "Dialogue delivery replaced the emotion table: cards in the Catalog, picked straight from there.\n\nFrom history.md 2026-12-29.",
+      "folders": [
+        "Videos/Voices and captions"
+      ],
+      "start": "A video whose voice is Expressive, and a voice model on this Mac",
+      "steps": [
+        "Open Catalog → Audio → Dialogue delivery, press ⧉ on Whisper, name it TEST hush, make it slower and save",
+        "In a scene's Voice studio, press Dialogue delivery and choose TEST hush",
+        "Click in a line, press Choose how a line is said and choose Angry",
+        "Make the voice",
+        "Try to delete TEST hush in the Catalog"
+      ],
+      "expect": "TEST hush is in the picker at once. The line starts with (angry), and the two are heard differently. Deleting is refused, naming the video that uses it.",
+      "clean_up": "Take TEST hush off the scene, then delete it.",
+      "covers": [
+        "Voices"
+      ]
+    },
+    {
+      "id": "baseline-audio-follows",
+      "name": "Baseline audio: scene, video, project, template",
+      "description": "A project's Default settings and a video's Setup each have a Baseline audio; the nearest one wins.\n\nFrom history.md 2026-12-29.",
+      "folders": [
+        "Videos/Voices and captions"
+      ],
+      "start": "A project with a video whose scenes use a template",
+      "steps": [
+        "In the project's Default settings → Style, choose Epic as Baseline audio and save",
+        "Open the video's Setup → Visuals",
+        "Choose Calm as its Baseline audio and save",
+        "Set it back to the first choice"
+      ],
+      "expect": "The video first says Same as the project (Epic). With Calm its scenes use Calm; set back, they use Epic. The button beside Baseline audio opens the card in the Catalog.",
+      "clean_up": "Set the project's Baseline audio back.",
+      "covers": [
+        "Sound",
+        "Projects"
+      ]
     }
   ]
 }

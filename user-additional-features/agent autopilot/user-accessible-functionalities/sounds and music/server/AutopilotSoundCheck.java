@@ -68,7 +68,6 @@ final class AutopilotSoundCheck {
                 : Util.str(bg, Keys.ID).isBlank() ? "none" : "its audio " + Util.str(bg, Keys.ID) + " is gone")
                 .append(tracks > 0 ? (fromProject ? "; the project gives it music (" + tracks + " track)" : "; " + tracks + " sound track(s) under the video") : "")
                 .append(cards ? "; its scenes' Audio cards play their tracks (they lower the music under the voice themselves)" : "").append('\n');
-        out.append("- Music mood: ").append(Util.str(eff, Keys.MUSIC_MOOD).isBlank() ? "none" : Util.str(eff, Keys.MUSIC_MOOD)).append('\n');
         out.append("- Voice volume: ").append(Util.str(eff, Keys.VOICE_VOLUME)).append("%; levelling (loudness): ").append(loud.isBlank() ? "off" : loud).append('\n');
         out.append("- Equaliser: ").append(eq.isBlank() || eq.equals("off") ? "off" : eq).append("; auto-ducking: ").append(duck.equals("on") ? "on" : "off")
                 .append(studio ? "" : " (the voice studio add-on isn't there, so neither works: tell the owner to contact the app administrator if they want them)").append('\n');
