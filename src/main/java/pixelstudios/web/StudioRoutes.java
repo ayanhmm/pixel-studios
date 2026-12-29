@@ -33,6 +33,7 @@ public final class StudioRoutes {
             CaptionLibraryRoutes::route,
             CardRoutes::route,   // a project's and a video's video cards
             VariantRoutes::route,   // (2026-12-03) an image's variants
+            MediaFindRoutes::route,   // (2026-12-28) one page of the pictures or sounds that match
             MediaRoutes::route,
             CatalogVideoRoutes::route,   // Catalog → Videos: rename, tags, delete
             TemplateRoutes::route,

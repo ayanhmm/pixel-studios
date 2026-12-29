@@ -172,6 +172,7 @@ function wireImageLibrary() {
   wireAccFilter("img", again);
   wireSearch("img", again);
   wireMeaning("img", again);
+  wireWords("img", again);
   wirePageBars($("#img-lib"), () => {   // another page: the shown pictures are let go first
     $$("#img-lib .img-item img").forEach((im) => { im.removeAttribute("src"); im.removeAttribute("data-src"); });
     renderPage();

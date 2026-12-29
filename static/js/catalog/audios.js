@@ -11,11 +11,13 @@ const sceneVoiceVideo = (a) => (a.reel && reelOf(a.reel)?.title) || String(a.nam
 const AUD_AUTO = ["music", "sound effect", "voiceover", "scene voice", "openverse", "needs credit"];
 const audTagsOf = (a) => [audKind(a)[1].toLowerCase(), ...(isSceneVoice(a) ? ["scene voice"] : []), ...srcTagsOf(a),
   ...(a.license && !["cc0", "pdm"].includes(a.license) ? ["needs credit"] : []), ...(a.tags || [])];
+// What a word search reads of a sound (the studio reads the same: catalog/MediaFindText.java).
+const audSearchText = (a) => [mediaText(a), a.note, a.license, ...audTagsOf(a), isSceneVoice(a) ? sceneVoiceVideo(a) : ""].join(" ");
 let SHOW_HIDDEN_AUD = false, SHOW_HIDDEN_VID = false;   // Catalog → Audios / Videos: also the hidden ones
 function audioLibrary() {
   const atab = mTab("audio"), every = (S.audio || []).filter((x) => inMTab("audio", atab, x)), hiddenN = every.filter((a) => a.hidden).length, everything = SHOW_HIDDEN_AUD ? every : every.filter((a) => !a.hidden), tf = tagFilter("aud", everything, audTagsOf), af = accFilter("aud", tf.list);
   const sort = AUD_SORTS[prefs.audsort] ? prefs.audsort : "newest";
-  const list = byMeaning("aud", af.list) || af.list.filter((a) => matches("aud", [mediaText(a), a.note, a.license, ...audTagsOf(a), isSceneVoice(a) ? sceneVoiceVideo(a) : ""].join(" "))).sort(AUD_SORTS[sort][1]);   // by meaning: closest first
+  const list = byMeaning("aud", af.list) || byWords("aud", af.list, audSearchText).sort(AUD_SORTS[sort][1]);   // by meaning: closest first
   const card = (a) => { const [ic, kn] = audKind(a); return `<div class="au-card" data-aud="${esc(a.id)}">
       <div class="au-top"><button type="button" class="au-play" data-tip="Play" aria-label="Play">▶</button>
         <div class="grow" style="min-width:0"><div class="au-title" data-tip="${esc(a.name)}">${esc(a.name)}${a.hidden ? ` <span class="badge im-hid">hidden</span>` : ""}${meaningBadge("aud", a.id)}</div><div class="muted au-sub"><span data-ct="kind">${ic} ${kn} · </span><span data-ct="length">${secs(a.duration)} s</span> <span class="ct-wrap" data-ct="accuracy">${accBadge(af.valOf(a))}</span></div></div></div>
@@ -31,7 +33,7 @@ function audioLibrary() {
         <button type="button" class="small" id="au-add" data-tip="Upload audio files, or find free music and sounds in Online libraries">＋ Add audio</button></span></div>
     <div class="row" style="gap:8px;margin-top:6px;flex-wrap:wrap"><span class="grow"></span><label class="check" style="margin:0" data-tip="Also show the hidden sounds"><input type="checkbox" role="switch" id="au-hidden" ${SHOW_HIDDEN_AUD ? "checked" : ""}> Show hidden${hiddenN ? ` (${hiddenN})` : ""}</label>${searchBox("aud", "Search names, descriptions, aliases, tags…")}${meaningToggle("aud")}
       <select class="au-sort" aria-label="Sort" style="width:auto">${Object.entries(AUD_SORTS).map(([k, [l]]) => `<option value="${k}" ${k === sort ? "selected" : ""}>${l}</option>`).join("")}</select></div>
-    <span class="muted" id="au-note" style="font-size:var(--size-small)"></span>${meaningNote("aud")}
+    <span class="muted" id="au-note" style="font-size:var(--size-small)"></span>${meaningNote("aud")}${wordsNote("aud")}
     ${tf.html}${af.html}
     ${everything.length ? `<div data-pg-anchor="aud"></div>${bar}<div class="card-grid au-grid" data-ct-page="audio">${pg.items.map(card).join("") || emptyBox()}</div>${bar}`
       : `<div class="empty">No audio yet. Press ＋ to add music you may use or a voiceover, or find free ones in Online libraries.</div>`}</div>`;
@@ -70,6 +72,7 @@ function wireAudioLibrary() {
   wireAccFilter("aud", again);
   wireSearch("aud", again);
   wireMeaning("aud", again);
+  wireWords("aud", again);
   $("#au-hidden")?.addEventListener("change", (e) => { SHOW_HIDDEN_AUD = e.target.checked; again(); });
   $(".au-sort")?.addEventListener("change", (e) => { prefs.audsort = e.target.value; savePrefs(); again(); });
   wirePageBars($("#aud-lib"), () => { listenStop(); render(); });

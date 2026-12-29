@@ -10,6 +10,7 @@ Whether what a request sends can be kept. Each check gives the problem in the wo
 - `MovementValidator`, `PoseJointsValidator`, `AspectPositionsValidator`: a movement, a pose's joints, a movable aspect's positions.
 - `CardValidator`: a story's character, place or thing.
 - `SoundSuggestValidator`: a scene's spoken words, sent for Suggested sounds (2026-12-11).
+- `MediaFindValidator`: a search of pictures or sounds: words, tags, kind, ids, sort, page and page size, each capped (2026-12-28).
 
 ## Depends on
 

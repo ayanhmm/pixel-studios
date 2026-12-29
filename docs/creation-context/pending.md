@@ -51,3 +51,4 @@ The general list for all of the owner's apps is `app creation via claude/pending
 
 
 - **(2026-12-16) Provider memory `server`:** Gemini Interactions API with `previous_interaction_id` (the provider keeps the chat itself): not built. Google's docs say explicit caches don't exist on Gemini 4 or on the Interactions API, so the two modes are alternatives. Also: delete a chat's saved copies when the chat is deleted (they end by themselves after the ttl); count `cachedContentTokenCount` against free-tier limits if Google starts to.
+- **(2026-12-28) Paged search, to try on the Mac:** Library → Images and Audio, type a few words and a `-word`: the same items as before, and the studio's line only when it is stopped. Measured here: a page of 40 in about 5 ms with 482 pictures.

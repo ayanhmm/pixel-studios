@@ -18,6 +18,7 @@ import pixelstudios.catalog.CatalogNeeds;
 import pixelstudios.catalog.MediaStore;
 import pixelstudios.catalog.api.AspectService;
 import pixelstudios.catalog.api.AudioService;
+import pixelstudios.catalog.api.MediaFindService;
 import pixelstudios.catalog.api.CardLibraryService;
 import pixelstudios.catalog.api.CatalogVideoService;
 import pixelstudios.catalog.api.ImageDetailsService;
@@ -33,6 +34,7 @@ import pixelstudios.catalog.api.VariantService;
 import pixelstudios.catalog.api.VideoCardService;
 import pixelstudios.catalog.service.AspectServiceImpl;
 import pixelstudios.catalog.service.AudioServiceImpl;
+import pixelstudios.catalog.service.MediaFindServiceImpl;
 import pixelstudios.catalog.service.CardLibraryServiceImpl;
 import pixelstudios.catalog.service.CatalogVideoServiceImpl;
 import pixelstudios.catalog.service.ImageDetailsServiceImpl;
@@ -113,6 +115,7 @@ import pixelstudios.web.GenerateRoutes;
 import pixelstudios.web.IdeaRoutes;
 import pixelstudios.web.ImportRoutes;
 import pixelstudios.web.InstructionRoutes;
+import pixelstudios.web.MediaFindRoutes;
 import pixelstudios.web.MediaRoutes;
 import pixelstudios.web.MovementRoutes;
 import pixelstudios.web.PoseRoutes;
@@ -147,6 +150,7 @@ final class RouteWiring {
                 lazy(ImageService.class, ImageServiceImpl::new),
                 lazy(ImageDetailsService.class, ImageDetailsServiceImpl::new),
                 lazy(ImageDrawingService.class, ImageDrawingServiceImpl::new));
+        MediaFindRoutes.use(lazy(MediaFindService.class, MediaFindServiceImpl::new));
         VariantRoutes.use(lazy(VariantService.class, VariantServiceImpl::new),
                 lazy(VariantAddService.class, VariantAddServiceImpl::new),
                 lazy(VariantEditService.class, VariantEditServiceImpl::new));
