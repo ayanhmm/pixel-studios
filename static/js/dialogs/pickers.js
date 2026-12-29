@@ -7,7 +7,11 @@
 // data-<key> picks it: pick(id, event, ctx), else it's the answer; a button marked data-pk-none answers "".
 // multi: the ticked ids to start with (each item a checkbox with its id as value, drawn ticked when ctx.chosen has it);
 // Done answers with the ticked ids. Resolves with the answer, or null when closed.
-function pickDialog({ title, body, foot, items = [], text = () => "", draw = null, empty = "", filter = null, key = "", pick = null, multi = null, onChange = null, onDone = null }) {
+// (2026-12-28, owner) per: draw that many at a time, the next ones as the list scrolls (or on Show more); typing waits a
+// moment before the list is drawn again. find(q, f, page): the studio's page of matches ({items, total}; undefined when a
+// newer ask came first, null when the studio can't be reached: then the page's own match is used, and a calm line says so).
+const PICK_WAIT = 200;
+function pickDialog({ title, body, foot, items = [], text = () => "", draw = null, empty = "", filter = null, key = "", pick = null, multi = null, onChange = null, onDone = null, per = 0, find = null }) {
   return new Promise((resolve) => {
     let done = false, q = "", f = "", result = null;
     let m = $("#modal"); const chosen = multi ? new Set(multi) : null;
@@ -16,15 +20,49 @@ function pickDialog({ title, body, foot, items = [], text = () => "", draw = nul
     const later = (got) => { done = true; m.addEventListener("close", () => got().then(resolve), { once: true }); m.close(); };
     const ctx = { finish, later, chosen };
     const shown = () => items.filter((x) => (!f || filter.match(x, f)) && wordsMatch(q, text(x)));
-    const list = () => { if (!draw) return ""; if (!items.length) return empty; const xs = shown(), html = draw(xs, ctx); return xs.length || html.includes(NOTHING) ? html : html + nothingLine(); };
-    modal(`<h2>${esc(title)}</h2>${body(list())}${foot}`,
+    const paged = { rows: [], total: 0, page: 0, away: false, ask: 0, busy: false };
+    const list = () => {
+      if (!draw) return ""; if (!items.length) return empty;
+      const xs = per ? paged.rows : shown(), html = draw(xs, ctx), more = per && xs.length < paged.total;
+      return (paged.away ? `<p class="muted pk-away">${esc(FIND_AWAY)}</p>` : "") + (xs.length || html.includes(NOTHING) ? html : html + nothingLine())
+        + (more ? `<div class="row pk-more-row"><button type="button" class="ghost small" data-pk-more>Show more</button></div>` : "");
+    };
+    modal(`<h2>${esc(title)}</h2>${body(per ? "" : list())}${foot}`,
       multi ? () => { result = items.map((x) => x.id).filter((id) => chosen.has(id)); return true; } : () => {},
       { cls: "wide", nodirty: true, onClose: () => finish(result) });
     m = $("#modal");   // (its own frame, when it opened above another window)
-    const root = $("#modal-body"), box = $("[data-pk-list]", root), redraw = () => { box.innerHTML = list(); };
+    const root = $("#modal-body"), box = $("[data-pk-list]", root);
+    let seen = null, typing = 0;   // seen: Show more, drawn into view as the list scrolls
+    const redraw = () => {
+      if (!box) return;
+      const at = document.activeElement, was = key && box.contains(at) ? at.closest(`[data-${key}]`)?.getAttribute(`data-${key}`) : null, wasMore = !!at?.matches?.("[data-pk-more]");
+      box.innerHTML = list();
+      if (was) $(`[data-${key}="${CSS.escape(was)}"]`, box)?.focus();
+      else if (wasMore) ($$(`[data-${key}]`, box)[Math.max(0, paged.rows.length - per)] || $("[data-pk-more]", box))?.focus();   // the first of the ones just drawn
+      if (!per) return;
+      seen?.disconnect(); seen = null;
+      const b = $("[data-pk-more]", box);
+      if (b && "IntersectionObserver" in window) { seen = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) load(paged.page + 1); }); seen.observe(b); }
+    };
+    const load = async (page) => {
+      if (page > 1 && (paged.busy || paged.rows.length >= paged.total)) return;
+      const ask = ++paged.ask; paged.busy = true;
+      let d = find ? await find(q, f, page) : null;
+      if (done) { seen?.disconnect(); return; }   // the pop-up has closed
+      if (ask !== paged.ask) return;   // a newer ask came first
+      paged.busy = false;
+      if (d === undefined) return;
+      paged.away = !!find && !d;
+      if (!d) { const xs = shown(); d = { items: xs.slice((page - 1) * per, page * per), total: xs.length }; }
+      paged.rows = page === 1 ? d.items : [...paged.rows, ...d.items]; paged.total = d.total; paged.page = page;
+      redraw();
+    };
+    const again = () => { clearTimeout(typing); if (per) load(1); else redraw(); };
     const qIn = $("[data-pk-q]", root);
-    if (qIn) { qIn.oninput = (e) => { q = e.target.value.trim().toLowerCase(); redraw(); }; setTimeout(() => qIn.focus(), 0); }
-    if (filter) $$(`[data-${filter.attr}]`, root).forEach((b) => b.onclick = () => { f = b.getAttribute(`data-${filter.attr}`); $$(`[data-${filter.attr}]`, root).forEach((x) => x.setAttribute("aria-pressed", String(x === b))); redraw(); });
+    if (qIn) { qIn.oninput = (e) => { q = e.target.value.trim().toLowerCase(); clearTimeout(typing); typing = setTimeout(() => done || again(), PICK_WAIT); }; setTimeout(() => qIn.focus(), 0); }
+    if (filter) $$(`[data-${filter.attr}]`, root).forEach((b) => b.onclick = () => { f = b.getAttribute(`data-${filter.attr}`); $$(`[data-${filter.attr}]`, root).forEach((x) => x.setAttribute("aria-pressed", String(x === b))); again(); });
+    if (per) { const xs = shown(); paged.rows = xs.slice(0, per); paged.total = xs.length; paged.page = 1; redraw(); if (find) load(1); }   // the page's own first cards at once, then the studio's
+    box?.addEventListener("click", (e) => { if (e.target.closest("[data-pk-more]")) load(paged.page + 1); });
     $("[data-pk-none]", root)?.addEventListener("click", () => finish(""));
     if (chosen) { (box || root).addEventListener("change", (e) => { const c = e.target.closest("input[type=checkbox][value]"); if (c) { if (c.checked) chosen.add(c.value); else chosen.delete(c.value); } onChange?.(ctx); }); onChange?.(ctx); }
     if (key) (box || root).addEventListener("click", (e) => {
@@ -33,16 +71,21 @@ function pickDialog({ title, body, foot, items = [], text = () => "", draw = nul
     });
   });
 }
+// (2026-12-28, owner) The pickers draw 40 cards at a time (more as the list scrolls), from the studio's paged search
+// (by-words.js), so a long Catalog opens and searches at once; the page's own match is used when the studio can't be reached.
+const PICK_PER = 40;
 // pickImage: your images as cards in a pop-up (search, tag filter; ones tagged with `kind` first). Resolves with the
 // chosen image id, "" for the none option, or null when closed.
 // only: the ids of the only images to offer (a scene's Images tab: the project's and video's); onlyEmpty: what to say when there are none.
 function pickImage({ title = "Choose one of your images", kind = "", noneLabel = "", only = null, onlyEmpty = "" } = {}) {
   const all = (S.images || []).filter((x) => !x.hidden && (!only || only.includes(x.id))), tags = [...new Set(all.flatMap((x) => x.tags || []))].sort();
   const prop = kind === "thing" || kind === "character";   // a prop: a picture with a background is marked
+  const tagged = (x) => !!kind && (x.tags || []).includes(kind), items = kind ? [...all.filter(tagged), ...all.filter((x) => !tagged(x))] : all;   // (in the order the studio answers: ones tagged `kind` first)
   const card = (x) => `<button type="button" class="ip-card ${x.kind === "svg" ? "is-svg" : ""}" data-ip="${esc(x.id)}" data-tip="${esc(x.name)}${prop && x.transparent === false ? ": it has a background, so it shows as a box (a picture without one fits a thing or character better)" : ""}"><img src="/${esc(x.url)}" alt="" loading="lazy"><span class="ip-name">${x.rig ? "🦴 " : x.kind === "lottie" ? (x.fit?.blank >= 0.25 ? "⚠ ▶ " : "▶ ") : ""}${esc(x.name)}</span>${prop && x.transparent === false ? `<span class="ip-bg">has background</span>` : ""}</button>`;
-  return pickDialog({ title, items: all, text: mediaText, filter: { attr: "ipt", match: (x, t) => (x.tags || []).includes(t) }, key: "ip",
+  return pickDialog({ title, items, text: imgSearchText, filter: { attr: "ipt", match: (x, t) => (x.tags || []).includes(t) }, key: "ip", per: PICK_PER,
+    find: (q, t, page) => mediaFind("images", { q, tags: t ? [t] : [], first: kind, ...(only ? { ids: all.map((x) => x.id) } : {}), page, per: PICK_PER }, "pick"),
     draw: (ok) => {
-      const first = kind ? ok.filter((x) => (x.tags || []).includes(kind)) : [], rest = ok.filter((x) => !first.includes(x));
+      const first = ok.filter(tagged), rest = ok.filter((x) => !tagged(x));
       return (first.length ? `<div class="im-sec">Tagged ${esc(kind)}</div><div class="ip-grid">${first.map(card).join("")}</div>` : "")
         + (rest.length ? `${first.length ? `<div class="im-sec">Others</div>` : ""}<div class="ip-grid">${rest.map(card).join("")}</div>` : "")
         + (ok.length ? "" : emptyBox());
@@ -61,7 +104,8 @@ function pickImage({ title = "Choose one of your images", kind = "", noneLabel =
 // pickAudio: your audio as cards (▶ to listen first), filter by kind. Resolves with the id, or null.
 function pickAudio({ title = "Choose a sound" } = {}) {
   const all = (S.audio || []).filter((a) => !a.hidden);
-  return pickDialog({ title, items: all, text: (a) => `${a.name} ${a.note || ""} ${a.creator || ""}`, filter: { attr: "apk", match: (a, k) => (a.kind || "music") === k }, key: "ap",
+  return pickDialog({ title, items: all, text: audSearchText, filter: { attr: "apk", match: (a, k) => (a.kind || "music") === k }, key: "ap", per: PICK_PER,
+    find: (q, kind, page) => mediaFind("audio", { q, kind, page, per: PICK_PER }, "pick"),
     draw: (ok) => ok.length ? `<div class="card-grid au-grid">${ok.map((a) => { const [ic, kn] = audKind(a); return `<div class="au-card ap-card" data-ap="${esc(a.id)}">
           <div class="au-top"><button type="button" class="au-play ap-play" aria-label="Listen">▶</button>
             <div class="grow" style="min-width:0"><div class="au-title">${esc(a.name)}</div><div class="muted au-sub">${ic} ${kn} · ${secs(a.duration)} s${a.license ? ` · ${esc(a.license.toUpperCase())}` : ""}</div></div>
