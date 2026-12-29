@@ -65,7 +65,7 @@ public final class AutopilotResources {
      * list stops at 300, and it used to be the first 300 in the Catalog's own order, so a big Catalog hid what fit.
      */
     public static String studioResources(String pid, String brief) throws IOException {
-        Map<String, Object> st = Util.map(api("GET", null, "state").body());
+        Map<String, Object> st = Util.map(api("GET", null, Map.of(Keys.LIGHT, "1"), "state").body());
         // (2026-12-16, owner: "ask him to search the index rather than sending the entire index in the prompts") a list
         // the semantic index reads is cut short: the rest is found by searching (search_studio, the writer's need_search)
         List<String> idx = indexedSources();

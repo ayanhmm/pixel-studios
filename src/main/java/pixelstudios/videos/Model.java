@@ -211,7 +211,10 @@ public final class Model {
         return st.equals("error") ? "failed" : "ready";
     }
 
-    public static Map<String, Object> reelOut(Map<String, Object> reel) {
+    public static Map<String, Object> reelOut(Map<String, Object> reel) { return reelOut(reel, true); }
+
+    /** (2026-12-28) clipsInFull false: each clip as {id, status} only, without working out the rest (a list's form: reelLight). */
+    private static Map<String, Object> reelOut(Map<String, Object> reel, boolean clipsInFull) {
         Map<String, Object> out = new LinkedHashMap<>();
         reel.forEach((k, v) -> { if (!k.equals("clips") && !k.equals("publish")) out.put(k, v); });
         out.put(Keys.PHASE, phase(reel));
@@ -221,7 +224,7 @@ public final class Model {
         Cards.decorate(reel).forEach((k, v) -> { if (k.equals("images") || k.equals("videos")) out.put(k, v); });
         out.put(Keys.FORMAT, Records.projectFormat(Records.project(reel)));
         List<Object> clips = new ArrayList<>();
-        for (Map<String, Object> c : Util.maps(reel.get(Keys.CLIPS))) clips.add(clipOut(reel, c));
+        for (Map<String, Object> c : Util.maps(reel.get(Keys.CLIPS))) clips.add(clipsInFull ? clipOut(reel, c) : Util.obj(Keys.ID, c.get(Keys.ID), Keys.STATUS, c.get(Keys.STATUS)));
         out.put(Keys.CLIPS, clips);
         out.put(VideoKeys.FINAL_FILE, Util.truthy(reel, Keys.FINAL) ? "user-data/" + Util.str(reel, Keys.FINAL) : "");
         if (Brand.stale(reel) || SceneMusic.outOfDate(reel)) out.put(Keys.FINAL_STALE, true);
@@ -273,10 +276,7 @@ public final class Model {
      * records without their editable details (but what the platform shows in lists). GET /api/reels/<id> has the rest.
      */
     public static Map<String, Object> reelLight(Map<String, Object> reel) {
-        Map<String, Object> out = reelOut(reel);
-        List<Object> clips = new ArrayList<>();
-        for (Map<String, Object> c : Util.maps(out.get(Keys.CLIPS))) clips.add(Util.obj(Keys.ID, c.get(Keys.ID), Keys.STATUS, c.get(Keys.STATUS)));
-        out.put(Keys.CLIPS, clips);
+        Map<String, Object> out = reelOut(reel, false);   // (2026-12-28) its clips are never worked out in full only to be cut down
         out.put(VideoKeys.HAS_SCRIPT, !Util.str(reel, Keys.SCRIPT).isBlank());
         out.remove(Keys.SCRIPT);
         for (var byPlatform : Util.map(out.get(Keys.PUBLISH)).entrySet()) {

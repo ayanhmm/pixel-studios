@@ -6,7 +6,7 @@ _ready	AddOns.java	48,50,61,63,114,116,120,158,162,169,175,177,189,278,286,296,2
 _ready	AgentAutopilotAddOn.java	54
 _ready	AmbientCgMaterialsAddOn.java	16,22
 _ready	Api.java	38,50
-_ready	ApiState.java	53,62,63,72,81,85,89,118,127,154,156,157,203
+_ready	ApiState.java	60,70,71,80,89,93,97,126,135,162,164,165,211
 _ready	Aspects.java	90,94,95,99,107
 _ready	AudioMix.java	63,81
 _ready	Brand.java	38,107,117
@@ -47,7 +47,7 @@ _ready	LocalModelsAddOn.java	45,66,68
 _ready	LottieAddOn.java	16,29,32
 _ready	LottieSettings.java	13
 _ready	MediaDetails.java	18,19
-_ready	Model.java	35,55,101,111,126,168,174,184,189,195,203,215,216,221
+_ready	Model.java	35,55,101,111,126,168,174,184,189,195,203,214,218,219,224
 _ready	Models.java	38,58,141,144
 _ready	Movement3d.java	13
 _ready	MovementMakerAddOn.java	27
@@ -560,7 +560,7 @@ accounts	AgentAutopilotAddOn.java	35,54
 accounts	AgentScriptRoutes.java	19
 accounts	AmbientCgMaterialsAddOn.java	16,22
 accounts	Api.java	38,50,120
-accounts	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+accounts	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 accounts	AspectRoutes.java	20
 accounts	Aspects.java	90,94,95,99,107
 accounts	AudioMix.java	51,68,81,94,120,161,210,219,230
@@ -649,7 +649,7 @@ accounts	McpSettingsRoutes.java	30
 accounts	Media.java	37,43,64,73,124,147,173,178,206
 accounts	MediaDetails.java	18,19
 accounts	MediaRoutes.java	33
-accounts	Model.java	55,67,81,101,111,126,168,174,184,189,195,203,215,216,221
+accounts	Model.java	55,67,81,101,111,126,168,174,184,189,195,203,214,218,219,224
 accounts	ModelRunner.java	165
 accounts	Models.java	38,58,141,144
 accounts	Movement3d.java	13
@@ -778,15 +778,19 @@ accuracy_filter	AddOnData.java	95
 accuracy_filter	AddOns.java	44,158,189,216,278,286,296,306,391
 accuracy_filter	AmbientCgMaterialsAddOn.java	16
 accuracy_filter	Api.java	38,50
-accuracy_filter	AutopilotChat.java	64
+accuracy_filter	AutopilotChat.java	64,129,154,180,186,225
 accuracy_filter	AutopilotData.java	39,47,176
+accuracy_filter	AutopilotPageJobs.java	70
 accuracy_filter	BuildPlan.java	107
 accuracy_filter	BuildRoutes.java	19
+accuracy_filter	Builder.java	116
+accuracy_filter	Builds.java	43,44
 accuracy_filter	CaptionLibraryRoutes.java	19
 accuracy_filter	CardRoutes.java	21
 accuracy_filter	CatalogDao.java	34,39,42,44,53
 accuracy_filter	CatalogSearch.java	38,42,44,49,67,72,83,98,109,126,156,213,225,230
 accuracy_filter	CatalogSearchRoutes.java	27,57
+accuracy_filter	ChatDao.java	15,27
 accuracy_filter	CommonsPicturesAddOn.java	20
 accuracy_filter	CommonsVideosAddOn.java	23
 accuracy_filter	Config.java	36,40
@@ -805,7 +809,6 @@ accuracy_filter	ImageServiceImpl.java	41
 accuracy_filter	ImageWarnings.java	33,55
 accuracy_filter	Images.java	127,137,162,168
 accuracy_filter	ImportRoutes.java	30,36
-accuracy_filter	Indexer.java	68,88
 accuracy_filter	Json.java	21,30,39,41,50,66,71,93,109,138,163,175,184,217,223,258,263
 accuracy_filter	Layout.java	61,64,89,211
 accuracy_filter	Lazy.java	27,44
@@ -855,13 +858,14 @@ accuracy_filter	TagIdRoutes.java	20
 accuracy_filter	TestStudioRoutes.java	26
 accuracy_filter	Transparency.java	47,91
 accuracy_filter	UserData.java	16
-accuracy_filter	Util.java	29,32,36,41,45,49,58,61,68,69,74,82,90,113,124,325
+accuracy_filter	Util.java	29,32,36,41,45,49,58,61,68,69,74,82,90,113,120,124,325
 accuracy_filter	VariantAddServiceImpl.java	24
 accuracy_filter	VariantEditServiceImpl.java	26
 accuracy_filter	VariantEditValidator.java	16
 accuracy_filter	VariantRoutes.java	27
 accuracy_filter	VariantServiceImpl.java	24,31,38
 accuracy_filter	Variants.java	47,51,56,85,92,106,113,118,132,143,155
+accuracy_filter	VideoDao.java	39
 accuracy_filter	VoiceStudioAddOn.java	34
 accuracy_filter	Watcher.java	177,178
 accuracy_filter	WebServer.java	24,25
@@ -879,7 +883,7 @@ addon_start_scripts	AgentGuideServiceImpl.java	15
 addon_start_scripts	AgentScriptRoutes.java	15
 addon_start_scripts	AmbientCgMaterialsAddOn.java	14,16,22
 addon_start_scripts	Api.java	29,31,38,50
-addon_start_scripts	ApiState.java	53,62,72,81,85,89,118,127,154,203
+addon_start_scripts	ApiState.java	60,70,80,89,93,97,126,135,162,211
 addon_start_scripts	AspectRoutes.java	16
 addon_start_scripts	Aspects.java	31,42,45,49,84,90,94,95,99,107
 addon_start_scripts	AutopilotBlockyTools.java	27,30
@@ -1185,7 +1189,7 @@ addons	AgentGuideServiceImpl.java	15
 addons	AgentScriptRoutes.java	15,19
 addons	AmbientCgMaterialsAddOn.java	14,16,22
 addons	Api.java	29,31,38,50,120,126
-addons	ApiState.java	53,62,63,72,81,85,89,118,127,154,156,157,203
+addons	ApiState.java	60,70,71,80,89,93,97,126,135,162,164,165,211
 addons	AspectRoutes.java	16,20
 addons	Aspects.java	31,42,45,49,84,90,94,95,99,107
 addons	AudioMix.java	63,68,81,94
@@ -1355,7 +1359,7 @@ addons	Media.java	275
 addons	MediaDetails.java	18,19,65,68,103,115
 addons	MediaRoutes.java	24,33,54
 addons	MediaStore.java	30,34,61,71,75,83,98,115,150
-addons	Model.java	35,55,67,81,101,111,126,147,168,174,184,189,195,203,215,216,221
+addons	Model.java	35,55,67,81,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 addons	ModelDao.java	10
 addons	ModelRole.java	13,15,41,55
 addons	ModelRunner.java	162,165
@@ -1556,11 +1560,11 @@ addons_3d	Accuracy.java	35,55,60,66,73,84,91,101,104,110,119,128,133,189,208
 addons_3d	AddOnDao.java	10
 addons_3d	AddOnData.java	20,53,59,65,90,95,107,110,118,132,136,166,184
 addons_3d	AddOnFolders.java	21,50
-addons_3d	AddOns.java	44,46,48,50,61,63,114,116,120,158,162,169,175,177,189,216,278,286,296,297,306,318,384,387,391,396
+addons_3d	AddOns.java	44,46,48,50,61,63,112,114,116,120,158,162,169,175,177,189,216,278,286,296,297,306,318,384,387,391,396
 addons_3d	AgentAutopilotAddOn.java	54
 addons_3d	AmbientCgMaterialsAddOn.java	16,22
 addons_3d	Api.java	38,50,120
-addons_3d	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+addons_3d	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 addons_3d	AspectRoutes.java	20
 addons_3d	Aspects.java	90,94,95,99,107
 addons_3d	AudioMix.java	81
@@ -1615,7 +1619,7 @@ addons_3d	GenerateRoutes.java	18
 addons_3d	Guides.java	35,36
 addons_3d	HttpDoor.java	34,51,143,192,194,203,209,230,234,244,257,270
 addons_3d	IdeaRoutes.java	19
-addons_3d	Ideas.java	71
+addons_3d	Ideas.java	41,71
 addons_3d	ImageServiceImpl.java	29,53
 addons_3d	ImageTool.java	33,49,69,87,102,121,139
 addons_3d	ImageWarnings.java	33,55
@@ -1640,7 +1644,7 @@ addons_3d	MapOutlinesAddOn.java	20
 addons_3d	MediaDetails.java	18,19,103,115
 addons_3d	MediaRoutes.java	33,54
 addons_3d	MediaStore.java	30,34,61,71,75,83,98,115
-addons_3d	Model.java	55,101,111,126,147,168,174,184,189,195,203,215,216,221
+addons_3d	Model.java	55,101,111,126,147,168,174,184,189,195,203,214,218,219,224,279
 addons_3d	ModelDao.java	10
 addons_3d	ModelFiles.java	14,18
 addons_3d	ModelRunner.java	165
@@ -1744,7 +1748,7 @@ addons_3d	WatermarksAddOn.java	36
 addons_3d	WebServer.java	24,25
 addons_3d	WordSearch.java	17,21,35,41,43,48
 addons_3d	YouTube.java	162,185
-addons_3d	YouTubeAddOn.java	33,40,65,87,90,96
+addons_3d	YouTubeAddOn.java	33,40,60,65,87,90,96
 addons_3d	YouTubeSignIn.java	29,32
 ambientcg	Accounts.java	33,35,37,49,53,59,66,79,90
 ambientcg	Accuracy.java	55,84,91,101,104,110,119,128,133,189,208
@@ -1756,7 +1760,7 @@ ambientcg	AgentAutopilotAddOn.java	54
 ambientcg	AmbientCgMaterials.java	47,49,50,51,54,64,74,82,86,96,115,147,159,196
 ambientcg	AmbientCgMaterialsAddOn.java	16,22
 ambientcg	Api.java	38,50
-ambientcg	ApiState.java	53,62,63,72,118,127,154,156,157,203,241
+ambientcg	ApiState.java	60,70,71,80,126,135,162,164,165,211,249
 ambientcg	Aspects.java	90,94,95,99,107
 ambientcg	AudioMix.java	81
 ambientcg	AutopilotChat.java	64
@@ -1803,7 +1807,7 @@ ambientcg	ImageTool.java	33,49,69,87,102,121,139
 ambientcg	ImageWarnings.java	33,55
 ambientcg	Images.java	35,40,176,195,197,202,208
 ambientcg	ImportRoutes.java	30,36
-ambientcg	Indexer.java	68,88
+ambientcg	Indexer.java	88
 ambientcg	InstagramAddOn.java	39,46,53,68,71,84
 ambientcg	Instructions.java	48,49
 ambientcg	Json.java	21,30,39,41,50,66,71,93,109,138,163,175,184,217,223,258,263
@@ -1818,7 +1822,8 @@ ambientcg	LottieSettings.java	13
 ambientcg	MediaDetails.java	18,19,103,115
 ambientcg	MediaRoutes.java	33,54
 ambientcg	MediaStore.java	30,34,61,71,75,83,115
-ambientcg	Model.java	55,101,111,126,147,168,174,184,189,195,203,215,216,221
+ambientcg	Model.java	55,101,111,126,147,168,174,184,189,195,203,214,218,219,224
+ambientcg	ModelRunner.java	165
 ambientcg	Models.java	38,58,141,144
 ambientcg	Movement3d.java	13
 ambientcg	MovementMakerAddOn.java	27
@@ -1908,13 +1913,13 @@ autopilot	Accuracy.java	35,55,60,66,73,84,91,98,101,104,110,119,128,133,189,208
 autopilot	AddOnDao.java	10
 autopilot	AddOnData.java	25,53,59,65,71,77,81,84,86,90,95,107,110,118,132,136,166
 autopilot	AddOnFolders.java	21,50
-autopilot	AddOns.java	40,44,48,50,53,61,63,65,114,116,120,158,162,169,175,177,189,216,227,278,286,296,297,306,318,382,384,387,391,396
+autopilot	AddOns.java	40,44,48,50,53,61,63,65,112,114,116,120,158,162,169,175,177,189,216,227,278,286,296,297,306,318,382,384,387,391,396
 autopilot	AgentAutopilotAddOn.java	35,54
 autopilot	AgentGuideServiceImpl.java	37,40
 autopilot	AgentScriptRoutes.java	19
 autopilot	AmbientCgMaterialsAddOn.java	16,22
 autopilot	Api.java	38,50,120
-autopilot	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+autopilot	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 autopilot	AspectRoutes.java	20
 autopilot	Aspects.java	90,94,95,99,107
 autopilot	AudioMix.java	23,40,81,94
@@ -2075,7 +2080,7 @@ autopilot	HttpDoor.java	34,51,143,192,194,203,209,230,234,244,257,270
 autopilot	IdeaDao.java	13
 autopilot	IdeaRoutes.java	19
 autopilot	IdeaServiceImpl.java	35,72,80,101
-autopilot	Ideas.java	34,36,71,72,73
+autopilot	Ideas.java	34,36,41,71,72,73
 autopilot	ImageDetailsServiceImpl.java	27
 autopilot	ImageDrawingServiceImpl.java	25
 autopilot	ImageServiceImpl.java	41,53
@@ -2128,7 +2133,7 @@ autopilot	MediaDetails.java	18,19,25,38,46,83,94,103,115
 autopilot	MediaRoutes.java	33,43,54
 autopilot	MediaStore.java	30,34,61,71,75,83,98,115,121,137
 autopilot	MemberMoments.java	28
-autopilot	Model.java	55,101,111,126,147,168,174,184,189,195,203,215,216,221
+autopilot	Model.java	55,101,111,126,147,168,174,184,189,195,203,214,218,219,224,279
 autopilot	ModelDao.java	10
 autopilot	ModelRole.java	13,49,60
 autopilot	ModelRunner.java	28,32,40,45,49,60,77,80,101,149,165
@@ -2308,7 +2313,7 @@ autopilot	WordSearch.java	17,21,35,41,43,48
 autopilot	WorkflowRoutes.java	22
 autopilot	WorldChoices.java	15,19,25,32,49,59,102
 autopilot	YouTube.java	162,185
-autopilot	YouTubeAddOn.java	33,40,65,87,90,96,138
+autopilot	YouTubeAddOn.java	33,40,60,65,87,90,96,138
 autopilot	YouTubeRoutes.java	19
 autopilot	YouTubeSignIn.java	29,32
 autopilot_mcp	Accounts.java	33,35,37,49,53,59,66,79,90
@@ -2321,7 +2326,7 @@ autopilot_mcp	AgentAutopilotAddOn.java	35,54
 autopilot_mcp	AgentScriptRoutes.java	19
 autopilot_mcp	AmbientCgMaterialsAddOn.java	16,22
 autopilot_mcp	Api.java	38,50,120
-autopilot_mcp	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+autopilot_mcp	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 autopilot_mcp	AspectRoutes.java	20
 autopilot_mcp	Aspects.java	90,94,95,99,107
 autopilot_mcp	AudioMix.java	81
@@ -2441,7 +2446,7 @@ autopilot_mcp	McpSettingsRoutes.java	30,43
 autopilot_mcp	McpToolbox.java	61,78,89,94,98,111,125,137
 autopilot_mcp	MediaDetails.java	18,19
 autopilot_mcp	MediaRoutes.java	33
-autopilot_mcp	Model.java	55,101,111,126,147,168,174,184,189,195,203,215,216,221
+autopilot_mcp	Model.java	55,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 autopilot_mcp	Models.java	38,58,141,144
 autopilot_mcp	Movement3d.java	13
 autopilot_mcp	MovementMakerAddOn.java	27
@@ -2557,7 +2562,7 @@ autopilot_missing_group	AgentGuideServiceImpl.java	15
 autopilot_missing_group	AgentScriptRoutes.java	15,19
 autopilot_missing_group	AmbientCgMaterialsAddOn.java	16,22
 autopilot_missing_group	Api.java	29,31,38,50,120,126
-autopilot_missing_group	ApiState.java	53,62,63,72,81,85,89,118,127,154,156,157,203
+autopilot_missing_group	ApiState.java	60,70,71,80,89,93,97,126,135,162,164,165,211
 autopilot_missing_group	AspectRoutes.java	16,20
 autopilot_missing_group	Aspects.java	31,42,45,49,84,90,94,95,99,107
 autopilot_missing_group	AudioMix.java	81
@@ -2707,7 +2712,7 @@ autopilot_missing_group	Media.java	275
 autopilot_missing_group	MediaDetails.java	18,19,65,68
 autopilot_missing_group	MediaRoutes.java	24,33
 autopilot_missing_group	MediaStore.java	30,34,150
-autopilot_missing_group	Model.java	55,101,111,126,147,168,174,184,189,195,203,215,216,221
+autopilot_missing_group	Model.java	55,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 autopilot_missing_group	ModelRole.java	13,15,41
 autopilot_missing_group	ModelRunner.java	165
 autopilot_missing_group	Models.java	38,58,141,144
@@ -2840,7 +2845,7 @@ autopilot_review	AddOns.java	40,44,48,50,53,61,63,65,114,116,120,125,127,158,162
 autopilot_review	AgentAutopilotAddOn.java	35,54
 autopilot_review	AmbientCgMaterialsAddOn.java	16,22
 autopilot_review	Api.java	38,50,120
-autopilot_review	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+autopilot_review	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 autopilot_review	AspectRoutes.java	20
 autopilot_review	Aspects.java	90,94,95,99,107
 autopilot_review	AudioMix.java	51,68,81,94,120,161,210,219,230
@@ -2994,7 +2999,8 @@ autopilot_review	Media.java	37,43,64,73,124,147,173,178,197,206
 autopilot_review	MediaDetails.java	18,19,103,115
 autopilot_review	MediaRoutes.java	33,54
 autopilot_review	MediaStore.java	30,34,61,71,75,83,98,115
-autopilot_review	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,215,216,221
+autopilot_review	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,214,218,219,224
+autopilot_review	ModelRunner.java	165
 autopilot_review	Models.java	38,58,141,144
 autopilot_review	Movement3d.java	13
 autopilot_review	MovementMakerAddOn.java	27
@@ -3136,7 +3142,7 @@ autopilot_workflows	AddOns.java	40,44,48,50,61,63,114,116,120,158,162,169,175,17
 autopilot_workflows	AgentAutopilotAddOn.java	35,54
 autopilot_workflows	AmbientCgMaterialsAddOn.java	16,22
 autopilot_workflows	Api.java	38,50,120
-autopilot_workflows	ApiState.java	53,62,63,72,118,127,154,156,157,203
+autopilot_workflows	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 autopilot_workflows	AspectRoutes.java	20
 autopilot_workflows	Aspects.java	90,94,95,99,107
 autopilot_workflows	AudioMix.java	81
@@ -3266,7 +3272,7 @@ autopilot_workflows	LottieAddOn.java	16,29,32
 autopilot_workflows	LottieSettings.java	13
 autopilot_workflows	MediaDetails.java	18,19
 autopilot_workflows	MediaRoutes.java	33
-autopilot_workflows	Model.java	55,101,111,126,147,168,174,184,189,195,203,215,216,221
+autopilot_workflows	Model.java	55,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 autopilot_workflows	ModelRunner.java	165
 autopilot_workflows	Models.java	38,58,141,144
 autopilot_workflows	Movement3d.java	13
@@ -3382,7 +3388,7 @@ backup	AddOns.java	44,46,48,50,61,63,65,68,114,116,120,125,127,158,162,169,175,1
 backup	AgentAutopilotAddOn.java	54
 backup	AmbientCgMaterialsAddOn.java	16,22
 backup	Api.java	38,50,120
-backup	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+backup	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 backup	AspectRoutes.java	20
 backup	Aspects.java	90,94,95,99,107
 backup	AudioMix.java	68,81,94
@@ -3467,8 +3473,9 @@ backup	Media.java	124,147,173,178,206
 backup	MediaDetails.java	18,19,103,115
 backup	MediaRoutes.java	33,43
 backup	MediaStore.java	83,115,121,126,137
-backup	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,215,216,221
+backup	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 backup	ModelFiles.java	14
+backup	ModelRunner.java	165
 backup	Models.java	38,46,52,58,66,72,141,144
 backup	MouthCache.java	31
 backup	Movement3d.java	13
@@ -3596,7 +3603,7 @@ basics	AddOns.java	48,50,61,63,114,116,120,158,162,169,175,177,189,278,286,296,2
 basics	AgentAutopilotAddOn.java	54
 basics	AmbientCgMaterialsAddOn.java	16,22
 basics	Api.java	38,50
-basics	ApiState.java	53,62,63,72,118,127,154,156,157,203
+basics	ApiState.java	60,70,71,80,126,135,162,164,165,211
 basics	Aspects.java	90,94,95,99,107
 basics	AudioMix.java	81
 basics	AutopilotChat.java	64
@@ -3644,7 +3651,7 @@ basics	LocalModelsAddOn.java	45,66,68
 basics	LottieAddOn.java	16,29,32
 basics	LottieSettings.java	13
 basics	MediaDetails.java	18,19
-basics	Model.java	55,101,111,126,168,174,184,189,195,203,215,216,221
+basics	Model.java	55,101,111,126,168,174,184,189,195,203,214,218,219,224
 basics	ModelRunner.java	165
 basics	Models.java	38,58,141,144
 basics	Movement3d.java	13
@@ -3728,7 +3735,7 @@ bin	AddOns.java	44,48,50,61,63,65,114,116,120,125,127,158,162,169,175,177,189,27
 bin	AgentAutopilotAddOn.java	54
 bin	AmbientCgMaterialsAddOn.java	16,22
 bin	Api.java	38,50
-bin	ApiState.java	53,62,63,72,118,127,154,156,203
+bin	ApiState.java	60,70,71,80,126,135,162,164,211
 bin	AspectRoutes.java	20
 bin	Aspects.java	90,94,95,99,107
 bin	AudioMix.java	68,81,94
@@ -3804,8 +3811,7 @@ bin	LottieSettings.java	13
 bin	MediaDetails.java	18,19,103,115
 bin	MediaRoutes.java	33,54
 bin	MediaStore.java	30,34,61,71,75,83,115
-bin	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,215,216,221
-bin	ModelRunner.java	165
+bin	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 bin	Models.java	38,58,141,144
 bin	Movement3d.java	13
 bin	MovementMakerAddOn.java	27
@@ -3875,7 +3881,7 @@ bin	SoundTriggers.java	40,42,66,77,114,118,123
 bin	Sources.java	37,45
 bin	Store.java	105,106,107,118,120,123,124,130,136,140,144,146,147,149,167,171
 bin	StoreChanges.java	26,32,45,57,64,65,69,93
-bin	StoreFiles.java	24,34,41,56,67,85,99,103,120,133,136,152,154,160,163
+bin	StoreFiles.java	24,34,41,42,56,67,85,99,103,120,133,136,152,154,160,163
 bin	StoreLoader.java	21,34,98,103,116
 bin	StoreSaves.java	18,20,23,25,34
 bin	Story.java	45,51,57,70,100,137
@@ -3929,7 +3935,7 @@ bin_replaced_files	AgentAutopilotAddOn.java	35,54
 bin_replaced_files	AgentScriptRoutes.java	19
 bin_replaced_files	AmbientCgMaterialsAddOn.java	16,22
 bin_replaced_files	Api.java	38,50,120
-bin_replaced_files	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+bin_replaced_files	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 bin_replaced_files	AspectRoutes.java	20
 bin_replaced_files	Aspects.java	90,94,95,99,107
 bin_replaced_files	AudioMix.java	51,68,81,94,161,210,219,230
@@ -4038,9 +4044,8 @@ bin_replaced_files	Media.java	37,43,64,73,124,147,173,178,206
 bin_replaced_files	MediaDetails.java	18,19,103
 bin_replaced_files	MediaRoutes.java	33,54
 bin_replaced_files	MediaStore.java	30,34,61,71,75,83,98,115
-bin_replaced_files	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,215,216,221
+bin_replaced_files	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 bin_replaced_files	ModelFiles.java	14,18
-bin_replaced_files	ModelRunner.java	165
 bin_replaced_files	ModelServiceImpl.java	49,69,142,157
 bin_replaced_files	ModelValidator.java	19,35,41,48
 bin_replaced_files	Models.java	38,58,141,144
@@ -4183,7 +4188,7 @@ bin_sites_and_voices	AgentAutopilotAddOn.java	35,54
 bin_sites_and_voices	AgentScriptRoutes.java	19
 bin_sites_and_voices	AmbientCgMaterialsAddOn.java	16,22
 bin_sites_and_voices	Api.java	38,50,120
-bin_sites_and_voices	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+bin_sites_and_voices	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 bin_sites_and_voices	AspectRoutes.java	20
 bin_sites_and_voices	Aspects.java	90,94,95,99,107
 bin_sites_and_voices	AudioMix.java	81
@@ -4242,7 +4247,7 @@ bin_sites_and_voices	Ideas.java	71
 bin_sites_and_voices	ImageWarnings.java	33,55
 bin_sites_and_voices	ImportRoutes.java	30,36
 bin_sites_and_voices	IndexRoutes.java	24
-bin_sites_and_voices	Indexer.java	88
+bin_sites_and_voices	Indexer.java	68,88
 bin_sites_and_voices	InstagramAddOn.java	39,46,53,68,71,84,110
 bin_sites_and_voices	InstagramRoutes.java	24
 bin_sites_and_voices	InstructionRoutes.java	27,35,42
@@ -4264,7 +4269,7 @@ bin_sites_and_voices	McpServerAddOn.java	16
 bin_sites_and_voices	McpSettingsRoutes.java	30
 bin_sites_and_voices	MediaDetails.java	18,19
 bin_sites_and_voices	MediaRoutes.java	33
-bin_sites_and_voices	Model.java	55,101,111,126,147,168,174,184,189,195,203,215,216,221
+bin_sites_and_voices	Model.java	55,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 bin_sites_and_voices	ModelRunner.java	165
 bin_sites_and_voices	Models.java	38,58,141,144
 bin_sites_and_voices	Movement3d.java	13
@@ -4384,7 +4389,7 @@ bin_thumbnail	AddOns.java	44,48,50,61,63,65,114,116,120,125,127,158,162,169,175,
 bin_thumbnail	AgentAutopilotAddOn.java	54
 bin_thumbnail	AmbientCgMaterialsAddOn.java	16,22
 bin_thumbnail	Api.java	38,50
-bin_thumbnail	ApiState.java	53,62,63,72,118,127,154,156,157,203
+bin_thumbnail	ApiState.java	60,70,71,80,126,135,162,164,165,211
 bin_thumbnail	AspectRoutes.java	20
 bin_thumbnail	Aspects.java	90,94,95,99,107
 bin_thumbnail	AudioMix.java	68,81,94
@@ -4454,7 +4459,7 @@ bin_thumbnail	LottieAddOn.java	16,29,32
 bin_thumbnail	LottieSettings.java	13
 bin_thumbnail	MediaDetails.java	18,19
 bin_thumbnail	MediaRoutes.java	33
-bin_thumbnail	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,215,216,221
+bin_thumbnail	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 bin_thumbnail	Models.java	38,58,141,144
 bin_thumbnail	Movement3d.java	13
 bin_thumbnail	MovementMakerAddOn.java	27
@@ -4552,7 +4557,7 @@ bin_thumbnail	Voice.java	53
 bin_thumbnail	VoiceRetime.java	148
 bin_thumbnail	VoiceStudioAddOn.java	34
 bin_thumbnail	WarningRoutes.java	20
-bin_thumbnail	Watcher.java	177,178,190,226
+bin_thumbnail	Watcher.java	177,178,226
 bin_thumbnail	WatermarkFolderServiceImpl.java	18
 bin_thumbnail	WatermarksAddOn.java	36
 bin_thumbnail	WebServer.java	24,25
@@ -4569,7 +4574,7 @@ bin_video_card	AddOns.java	44,48,50,61,63,65,114,116,120,125,127,158,162,169,175
 bin_video_card	AgentAutopilotAddOn.java	54
 bin_video_card	AmbientCgMaterialsAddOn.java	16,22
 bin_video_card	Api.java	38,50
-bin_video_card	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+bin_video_card	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 bin_video_card	AspectRoutes.java	20
 bin_video_card	Aspects.java	90,94,95,99,107
 bin_video_card	AudioMix.java	68,81,94
@@ -4639,7 +4644,7 @@ bin_video_card	LottieAddOn.java	16,29,32
 bin_video_card	LottieSettings.java	13
 bin_video_card	MediaDetails.java	18,19
 bin_video_card	MediaRoutes.java	33
-bin_video_card	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,215,216,221
+bin_video_card	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 bin_video_card	Models.java	38,58,141,144
 bin_video_card	Movement3d.java	13
 bin_video_card	MovementMakerAddOn.java	27
@@ -4759,7 +4764,7 @@ brand	AgentAutopilotAddOn.java	35,54
 brand	AgentScriptRoutes.java	19
 brand	AmbientCgMaterialsAddOn.java	16,22
 brand	Api.java	38,50,120
-brand	ApiState.java	53,62,63,72,85,89,118,127,154,156,203
+brand	ApiState.java	60,70,71,80,93,97,126,135,162,164,211
 brand	AspectRoutes.java	20
 brand	Aspects.java	90,94,95,99,107
 brand	AudioMix.java	23,40,51,68,81,94,120,161,210,219,230
@@ -4855,7 +4860,7 @@ brand	McpSettingsRoutes.java	30
 brand	Media.java	37,43,49,56,59,64,73,96,124,147,173,178,206
 brand	MediaDetails.java	18,19
 brand	MediaRoutes.java	33
-brand	Model.java	55,67,81,101,111,126,168,174,184,189,195,203,215,216,221,296
+brand	Model.java	55,67,81,101,111,126,168,174,184,189,195,203,214,218,219,224,296
 brand	ModelDao.java	10
 brand	ModelFiles.java	14
 brand	ModelRunner.java	165
@@ -5002,7 +5007,7 @@ builder_preview_cleanup	AgentGuideServiceImpl.java	15
 builder_preview_cleanup	AgentScriptRoutes.java	15
 builder_preview_cleanup	AmbientCgMaterialsAddOn.java	14,16,22
 builder_preview_cleanup	Api.java	29,31,38,50
-builder_preview_cleanup	ApiState.java	53,62,63,72,81,85,89,118,127,154,156,157,203
+builder_preview_cleanup	ApiState.java	60,70,71,80,89,93,97,126,135,162,164,165,211
 builder_preview_cleanup	AspectRoutes.java	16
 builder_preview_cleanup	Aspects.java	31,42,45,49,84,90,94,95,99,107
 builder_preview_cleanup	AudioMix.java	81
@@ -5155,7 +5160,7 @@ builder_preview_cleanup	Media.java	275
 builder_preview_cleanup	MediaDetails.java	18,19,65,68
 builder_preview_cleanup	MediaRoutes.java	24
 builder_preview_cleanup	MediaStore.java	30,34,150
-builder_preview_cleanup	Model.java	55,101,111,126,147,168,174,184,189,195,203,215,216,221
+builder_preview_cleanup	Model.java	55,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 builder_preview_cleanup	ModelDao.java	10
 builder_preview_cleanup	ModelRole.java	13,15,41,55
 builder_preview_cleanup	ModelRunner.java	162,165
@@ -5327,7 +5332,7 @@ camera_when	AddOns.java	44,48,50,61,63,65,114,116,120,125,127,158,162,169,175,17
 camera_when	AgentAutopilotAddOn.java	54
 camera_when	AmbientCgMaterialsAddOn.java	16,22
 camera_when	Api.java	38,50
-camera_when	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+camera_when	ApiState.java	60,70,71,80,126,135,162,164,165,211
 camera_when	Aspects.java	90,94,95,99,107
 camera_when	AudioMix.java	68,81,94
 camera_when	AutopilotChat.java	64
@@ -5388,7 +5393,8 @@ camera_when	LocalModelsAddOn.java	45,66,68
 camera_when	LottieAddOn.java	16,29,32
 camera_when	LottieSettings.java	13
 camera_when	MediaDetails.java	18,19
-camera_when	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,215,216,221
+camera_when	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,214,218,219,224
+camera_when	ModelRunner.java	165
 camera_when	Models.java	38,58,141,144
 camera_when	Movement3d.java	13
 camera_when	MovementMakerAddOn.java	27
@@ -5504,7 +5510,7 @@ cancel_requeued_build	AddOns.java	44,48,50,53,61,63,65,114,116,120,125,127,129,1
 cancel_requeued_build	AgentAutopilotAddOn.java	54
 cancel_requeued_build	AmbientCgMaterialsAddOn.java	16,22
 cancel_requeued_build	Api.java	38,50,120
-cancel_requeued_build	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+cancel_requeued_build	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 cancel_requeued_build	AspectRoutes.java	20
 cancel_requeued_build	Aspects.java	90,94,95,99,107
 cancel_requeued_build	AudioMix.java	51,68,81,94,120,161,210,219,230
@@ -5598,7 +5604,7 @@ cancel_requeued_build	Media.java	37,43,64,73,124,147,173,178,206
 cancel_requeued_build	MediaDetails.java	18,19,103
 cancel_requeued_build	MediaRoutes.java	33,54
 cancel_requeued_build	MediaStore.java	30,34,61,71,75,83,98,115
-cancel_requeued_build	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,215,216,221
+cancel_requeued_build	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 cancel_requeued_build	ModelFiles.java	14,18
 cancel_requeued_build	ModelRunner.java	165
 cancel_requeued_build	ModelServiceImpl.java	49,69,151,157
@@ -5732,7 +5738,7 @@ caption_words	AddOns.java	44,48,50,61,63,65,114,116,120,125,127,158,162,169,175,
 caption_words	AgentAutopilotAddOn.java	54
 caption_words	AmbientCgMaterialsAddOn.java	16,22
 caption_words	Api.java	38,50
-caption_words	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+caption_words	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 caption_words	Aspects.java	90,94,95,99,107
 caption_words	AudioMix.java	68,81,94
 caption_words	AutopilotChat.java	64
@@ -5780,7 +5786,7 @@ caption_words	Ideas.java	71
 caption_words	ImageWarnings.java	33,55
 caption_words	Images.java	195,208
 caption_words	ImportRoutes.java	21,30,36
-caption_words	Indexer.java	88
+caption_words	Indexer.java	68,88
 caption_words	InstagramAddOn.java	39,46,53,63,64,65,68,71,84
 caption_words	Instructions.java	48,49
 caption_words	Json.java	21,30,39,41,50,66,71,93,109,138,159,163,175,184,217,223,258,263
@@ -5792,8 +5798,7 @@ caption_words	LocalModelsAddOn.java	45,66,68
 caption_words	LottieAddOn.java	16,29,32
 caption_words	LottieSettings.java	13
 caption_words	MediaDetails.java	18,19
-caption_words	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,215,216,221
-caption_words	ModelRunner.java	165
+caption_words	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 caption_words	Models.java	38,58,141,144
 caption_words	Movement3d.java	13
 caption_words	MovementMakerAddOn.java	27
@@ -5984,7 +5989,7 @@ card_music	AddOns.java	44,48,50,53,61,63,65,114,116,120,125,127,158,162,169,175,
 card_music	AgentAutopilotAddOn.java	54
 card_music	AmbientCgMaterialsAddOn.java	16,22
 card_music	Api.java	38,50,120
-card_music	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+card_music	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 card_music	AspectRoutes.java	20
 card_music	Aspects.java	90,94,95,99,107
 card_music	AudioMix.java	23,40,51,68,81,94,120,161,210,219,230
@@ -6067,7 +6072,7 @@ card_music	Media.java	37,43,64,73,124,147,173,178,206
 card_music	MediaDetails.java	18,19,103,115
 card_music	MediaRoutes.java	33,43
 card_music	MediaStore.java	83,98,115,121,126,137
-card_music	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,215,216,221
+card_music	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 card_music	ModelRunner.java	165
 card_music	Models.java	38,46,52,58,66,72,141,144
 card_music	MouthCache.java	31
@@ -6199,7 +6204,7 @@ carry	AddOns.java	44,48,50,61,63,65,114,116,120,125,127,158,162,169,175,177,189,
 carry	AgentAutopilotAddOn.java	54
 carry	AmbientCgMaterialsAddOn.java	16,22
 carry	Api.java	38,50
-carry	ApiState.java	53,62,63,72,118,127,154,156,157,203
+carry	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 carry	Aspects.java	90,94,95,99,107
 carry	AudioMix.java	68,81,94
 carry	AutopilotChat.java	64
@@ -6249,7 +6254,7 @@ carry	Ideas.java	71
 carry	ImageWarnings.java	33,55
 carry	Images.java	195,208
 carry	ImportRoutes.java	21,30,36
-carry	Indexer.java	88
+carry	Indexer.java	68,88
 carry	InstagramAddOn.java	39,46,53,63,64,65,68,71,84
 carry	Instructions.java	48,49
 carry	Json.java	21,30,39,41,50,66,71,93,109,138,159,163,175,184,217,223,258,263
@@ -6261,7 +6266,7 @@ carry	LocalModelsAddOn.java	45,66,68
 carry	LottieAddOn.java	16,29,32
 carry	LottieSettings.java	13
 carry	MediaDetails.java	18,19
-carry	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,215,216,221
+carry	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 carry	Models.java	38,58,141,144
 carry	Movement3d.java	13
 carry	MovementMakerAddOn.java	27
@@ -6357,7 +6362,6 @@ carry	Voice.java	53,89,97
 carry	VoiceRetime.java	148
 carry	VoiceStudioAddOn.java	34
 carry	WarningRoutes.java	20
-carry	Watcher.java	177,178,190,226
 carry	WatermarkFolderServiceImpl.java	18
 carry	WatermarksAddOn.java	36
 carry	WebServer.java	24,25
@@ -6374,7 +6378,7 @@ cast_and_aspects	AddOns.java	44,48,50,61,63,114,116,120,158,162,169,175,177,189,
 cast_and_aspects	AgentAutopilotAddOn.java	54
 cast_and_aspects	AmbientCgMaterialsAddOn.java	16,22
 cast_and_aspects	Api.java	38,50
-cast_and_aspects	ApiState.java	53,62,63,72,118,127,154,156,157,203
+cast_and_aspects	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 cast_and_aspects	AspectPositionsValidator.java	14
 cast_and_aspects	AspectRoutes.java	20
 cast_and_aspects	AspectServiceImpl.java	21,25,38,62
@@ -6446,7 +6450,7 @@ cast_and_aspects	MediaDetails.java	18,19,38,46,83,94,103,115
 cast_and_aspects	MediaRoutes.java	33,54
 cast_and_aspects	MediaStore.java	30,34,61,71,75,83,98,115
 cast_and_aspects	MemberMoments.java	28,59
-cast_and_aspects	Model.java	55,101,111,126,147,168,174,184,189,195,203,215,216,221
+cast_and_aspects	Model.java	55,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 cast_and_aspects	Models.java	38,58,141,144
 cast_and_aspects	Movement3d.java	13
 cast_and_aspects	MovementMakerAddOn.java	27
@@ -6552,7 +6556,7 @@ cast_hide	AddOns.java	44,48,50,53,61,63,65,114,116,120,125,127,158,162,169,175,1
 cast_hide	AgentAutopilotAddOn.java	54
 cast_hide	AmbientCgMaterialsAddOn.java	16,22
 cast_hide	Api.java	38,50
-cast_hide	ApiState.java	53,62,63,72,118,127,154,156,157,203
+cast_hide	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 cast_hide	Aspects.java	90,94,95,99,107
 cast_hide	AudioMix.java	68,81,94
 cast_hide	AutopilotChat.java	64
@@ -6618,7 +6622,7 @@ cast_hide	ImportSceneSteps.java	25,82,87,95,100,108,126,163,185
 cast_hide	ImportServiceImpl.java	29
 cast_hide	ImportSoundSteps.java	23,91,116
 cast_hide	ImportVideoSteps.java	28,46,60,88,96,109,123,179,196,214
-cast_hide	Indexer.java	88
+cast_hide	Indexer.java	68,88
 cast_hide	InstagramAddOn.java	39,46,53,63,64,65,68,71,84
 cast_hide	Instructions.java	48,49
 cast_hide	Internal.java	22
@@ -6633,7 +6637,7 @@ cast_hide	LottieSettings.java	13
 cast_hide	MediaDetails.java	18,19
 cast_hide	MediaRoutes.java	33
 cast_hide	MemberMoments.java	28,59
-cast_hide	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,215,216,221
+cast_hide	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 cast_hide	Models.java	38,58,141,144
 cast_hide	Movement3d.java	13
 cast_hide	MovementMakerAddOn.java	27
@@ -6840,7 +6844,7 @@ cast_settings	AgentAutopilotAddOn.java	35,54
 cast_settings	AgentScriptRoutes.java	19
 cast_settings	AmbientCgMaterialsAddOn.java	16,22
 cast_settings	Api.java	38,50,120
-cast_settings	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+cast_settings	ApiState.java	60,70,71,80,126,135,162,164,165,211
 cast_settings	AspectRoutes.java	20
 cast_settings	AspectServiceImpl.java	25,38,62
 cast_settings	Aspects.java	37,40,42,90,94,95,99,107
@@ -6931,7 +6935,7 @@ cast_settings	McpSettingsRoutes.java	30
 cast_settings	MediaDetails.java	18,19,115
 cast_settings	MediaRoutes.java	33
 cast_settings	MemberMoments.java	28,59
-cast_settings	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,215,216,221
+cast_settings	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 cast_settings	ModelDao.java	10
 cast_settings	ModelRole.java	13,49,60
 cast_settings	ModelRunner.java	45,149
@@ -7000,7 +7004,7 @@ cast_settings	SoundTriggers.java	40,42,66,77,114,118,123
 cast_settings	Sources.java	37,45
 cast_settings	Store.java	105,106,107,118,120,130,136,140,144,146
 cast_settings	StoreChanges.java	26,32,57,64,65,69,93
-cast_settings	StoreFiles.java	24,34,41,42,56,67,85,99,133,136,152,154
+cast_settings	StoreFiles.java	24,34,41,56,67,85,99,133,136,152,154
 cast_settings	StoreLoader.java	21
 cast_settings	StoreSaves.java	18
 cast_settings	Story.java	45,51,57,100,137
@@ -7054,7 +7058,7 @@ catalog_cards	AddOns.java	44,48,50,61,63,114,116,120,125,127,158,162,169,175,177
 catalog_cards	AgentAutopilotAddOn.java	54
 catalog_cards	AmbientCgMaterialsAddOn.java	16,22
 catalog_cards	Api.java	38,50
-catalog_cards	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+catalog_cards	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 catalog_cards	Aspects.java	90,94,95,99,107
 catalog_cards	AudioMix.java	68,81,94
 catalog_cards	AutopilotChat.java	64
@@ -7126,7 +7130,7 @@ catalog_cards	LottieSettings.java	13
 catalog_cards	MediaDetails.java	18,19,38,46,83,94,115
 catalog_cards	MediaRoutes.java	33,54
 catalog_cards	MediaStore.java	30,34,61,71,75,137
-catalog_cards	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,215,216,221
+catalog_cards	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 catalog_cards	Models.java	38,58,141,144
 catalog_cards	Movement3d.java	13
 catalog_cards	MovementMakerAddOn.java	27
@@ -7223,7 +7227,7 @@ catalog_cards	Voice.java	53
 catalog_cards	VoiceRetime.java	148
 catalog_cards	VoiceStudioAddOn.java	34
 catalog_cards	WarningRoutes.java	20
-catalog_cards	Watcher.java	177,178,190,226
+catalog_cards	Watcher.java	177,178
 catalog_cards	WatermarkFolderServiceImpl.java	18
 catalog_cards	WatermarksAddOn.java	36
 catalog_cards	WebServer.java	24,25
@@ -7240,7 +7244,7 @@ cleanup	AddOns.java	44,48,50,61,63,65,114,116,120,125,127,158,162,169,175,177,18
 cleanup	AgentAutopilotAddOn.java	54
 cleanup	AmbientCgMaterialsAddOn.java	16,22
 cleanup	Api.java	38,50
-cleanup	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+cleanup	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 cleanup	AspectRoutes.java	20
 cleanup	Aspects.java	90,94,95,99,107
 cleanup	AudioMix.java	68,81,94
@@ -7313,7 +7317,7 @@ cleanup	LottieSettings.java	13
 cleanup	MediaDetails.java	18,19
 cleanup	MediaRoutes.java	33
 cleanup	MemberMoments.java	28,59
-cleanup	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,215,216,221
+cleanup	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 cleanup	Models.java	38,58,141,144
 cleanup	Movement3d.java	13
 cleanup	MovementMakerAddOn.java	27
@@ -7417,7 +7421,7 @@ cleanup	Voice.java	53
 cleanup	VoiceRetime.java	148
 cleanup	VoiceStudioAddOn.java	34
 cleanup	WarningRoutes.java	20
-cleanup	Watcher.java	177,178,190,226
+cleanup	Watcher.java	177,178
 cleanup	WatermarkFolderServiceImpl.java	18
 cleanup	WatermarksAddOn.java	36
 cleanup	WebServer.java	24,25
@@ -7435,7 +7439,7 @@ clip_names_and_duplicate	AgentAutopilotAddOn.java	35,54
 clip_names_and_duplicate	AgentScriptRoutes.java	19
 clip_names_and_duplicate	AmbientCgMaterialsAddOn.java	16,22
 clip_names_and_duplicate	Api.java	38,50,120,126
-clip_names_and_duplicate	ApiState.java	53,62,63,72,118,127,154,156,157,203
+clip_names_and_duplicate	ApiState.java	60,70,71,80,126,135,162,164,165,211
 clip_names_and_duplicate	AspectRoutes.java	20
 clip_names_and_duplicate	Aspects.java	90,94,95,99,107
 clip_names_and_duplicate	AudioMix.java	23,40,81,94
@@ -7545,7 +7549,7 @@ clip_names_and_duplicate	MediaDetails.java	18,19,103,115
 clip_names_and_duplicate	MediaRoutes.java	33,54
 clip_names_and_duplicate	MediaStore.java	30,34,61,71,75,83,115
 clip_names_and_duplicate	MemberMoments.java	24,28
-clip_names_and_duplicate	Model.java	55,101,111,126,168,174,184,189,195,203,215,216,221
+clip_names_and_duplicate	Model.java	55,101,111,126,168,174,184,189,195,203,214,218,219,224
 clip_names_and_duplicate	Models.java	38,58,141,144
 clip_names_and_duplicate	Movement3d.java	13
 clip_names_and_duplicate	MovementMakerAddOn.java	27
@@ -7675,7 +7679,7 @@ clipping	AddOns.java	44,48,50,53,61,63,65,114,116,120,125,127,158,162,169,175,17
 clipping	AgentAutopilotAddOn.java	54
 clipping	AmbientCgMaterialsAddOn.java	16,22
 clipping	Api.java	38,50
-clipping	ApiState.java	53,62,63,72,118,127,154,156,157,203
+clipping	ApiState.java	60,70,71,80,126,135,162,164,165,211
 clipping	Aspects.java	90,94,95,99,107
 clipping	AudioMix.java	23,40,68,81,94
 clipping	AutopilotChat.java	64
@@ -7730,7 +7734,7 @@ clipping	LocalModelsAddOn.java	45,66,68
 clipping	LottieAddOn.java	16,29,32
 clipping	LottieSettings.java	13
 clipping	MediaDetails.java	18,19
-clipping	Model.java	55,67,81,101,111,117,126,168,174,184,189,195,203,215,216,221
+clipping	Model.java	55,67,81,101,111,117,126,168,174,184,189,195,203,214,218,219,224
 clipping	Models.java	38,58,141,144
 clipping	Movement3d.java	13
 clipping	MovementMakerAddOn.java	27
@@ -7835,7 +7839,7 @@ commons	AddOnData.java	95
 commons	AddOns.java	44,158,189,278,286,296,306,391
 commons	AmbientCgMaterialsAddOn.java	16
 commons	Api.java	38,50
-commons	ApiState.java	241
+commons	ApiState.java	249
 commons	AutopilotChat.java	64
 commons	AutopilotData.java	39,47,176
 commons	Bin.java	29,34,72
@@ -7873,6 +7877,7 @@ commons	ImageTool.java	33,49,69,87,102,121,139
 commons	ImageWarnings.java	33,55
 commons	Images.java	35,40,127,137,162,168,176,195,197,202,208
 commons	ImportRoutes.java	30,36
+commons	Indexer.java	68,88
 commons	Json.java	21,30,39,41,50,66,71,93,109,138,163,175,184,217,223,258,263
 commons	Layout.java	61,64,89,211
 commons	Lazy.java	27,44
@@ -7926,7 +7931,7 @@ commons	VideoFilesImpl.java	11
 commons	VideoFolders.java	11
 commons	Videos.java	49
 commons	VoiceStudioAddOn.java	34
-commons	Watcher.java	177,178,190,226
+commons	Watcher.java	177,178
 commons	WebServer.java	24,25
 compile_stall	Accounts.java	33,35,37,49,53,59,66,79,90
 compile_stall	Accuracy.java	35,55,84,91,101,104,110,119,128,133,189,208
@@ -7937,7 +7942,7 @@ compile_stall	AddOns.java	44,48,50,61,63,65,114,116,120,125,127,158,162,169,175,
 compile_stall	AgentAutopilotAddOn.java	54
 compile_stall	AmbientCgMaterialsAddOn.java	16,22
 compile_stall	Api.java	38,50
-compile_stall	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+compile_stall	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 compile_stall	Aspects.java	90,94,95,99,107
 compile_stall	AudioMix.java	68,81,94
 compile_stall	AutopilotChat.java	64
@@ -7997,8 +8002,7 @@ compile_stall	LocalModelsAddOn.java	45,66,68
 compile_stall	LottieAddOn.java	16,29,32
 compile_stall	LottieSettings.java	13
 compile_stall	MediaDetails.java	18,19
-compile_stall	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,215,216,221
-compile_stall	ModelRunner.java	165
+compile_stall	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 compile_stall	Models.java	38,58,141,144
 compile_stall	Movement3d.java	13
 compile_stall	MovementMakerAddOn.java	27
@@ -8143,7 +8147,7 @@ compile_stuck	Lazy.java	27,44
 compile_stuck	LocalModels.java	228
 compile_stuck	LocalModelsAddOn.java	66
 compile_stuck	LottieAddOn.java	16
-compile_stuck	Model.java	55,67,81,101,111,126,168,195,215,216,221
+compile_stuck	Model.java	55,67,81,101,111,126,168,195,214,218,219,224
 compile_stuck	ModelRunner.java	165
 compile_stuck	Models.java	38,141
 compile_stuck	NasaPicturesAddOn.java	20
@@ -8226,7 +8230,7 @@ cover_field	AgentAutopilotAddOn.java	35,54
 cover_field	AgentScriptRoutes.java	19
 cover_field	AmbientCgMaterialsAddOn.java	16,22
 cover_field	Api.java	38,50,120
-cover_field	ApiState.java	53,62,63,72,118,127,154,156,157,203
+cover_field	ApiState.java	60,70,71,80,126,135,162,164,165,211
 cover_field	AspectRoutes.java	20
 cover_field	Aspects.java	90,94,95,99,107
 cover_field	AudioMix.java	23,40,68,81,94
@@ -8322,7 +8326,7 @@ cover_field	McpServerAddOn.java	16
 cover_field	McpSettingsRoutes.java	30
 cover_field	MediaDetails.java	18,19
 cover_field	MediaRoutes.java	33
-cover_field	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,215,216,221
+cover_field	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 cover_field	Models.java	38,58,141,144
 cover_field	Movement3d.java	13
 cover_field	MovementMakerAddOn.java	27
@@ -8452,7 +8456,7 @@ cover_maker	AgentAutopilotAddOn.java	35,54
 cover_maker	AgentScriptRoutes.java	19
 cover_maker	AmbientCgMaterialsAddOn.java	16,22
 cover_maker	Api.java	38,50,120
-cover_maker	ApiState.java	53,62,63,72,118,127,154,156,157,203
+cover_maker	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 cover_maker	AspectRoutes.java	20
 cover_maker	Aspects.java	90,94,95,99,107
 cover_maker	AudioMix.java	68,81,94
@@ -8535,7 +8539,7 @@ cover_maker	McpServerAddOn.java	16
 cover_maker	McpSettingsRoutes.java	30
 cover_maker	MediaDetails.java	18,19
 cover_maker	MediaRoutes.java	33
-cover_maker	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,215,216,221
+cover_maker	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 cover_maker	Models.java	38,58,141,144
 cover_maker	Movement3d.java	13
 cover_maker	MovementMakerAddOn.java	27
@@ -8657,7 +8661,7 @@ cuts	AddOns.java	44,48,50,61,63,65,114,116,120,125,127,158,162,169,175,177,189,2
 cuts	AgentAutopilotAddOn.java	54
 cuts	AmbientCgMaterialsAddOn.java	16,22
 cuts	Api.java	38,50
-cuts	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+cuts	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 cuts	Aspects.java	90,94,95,99,107
 cuts	AudioMix.java	51,68,81,94,120,161,210,219,230
 cuts	AutopilotChat.java	64
@@ -8719,7 +8723,7 @@ cuts	LottieAddOn.java	16,29,32
 cuts	LottieSettings.java	13
 cuts	Media.java	37,43,64,73,124,147,173,178,206
 cuts	MediaDetails.java	18,19
-cuts	Model.java	55,67,81,101,111,126,168,174,184,189,195,203,215,216,221
+cuts	Model.java	55,67,81,101,111,126,168,174,184,189,195,203,214,218,219,224
 cuts	ModelRunner.java	165
 cuts	Models.java	38,58,141,144
 cuts	Movement3d.java	13
@@ -8841,7 +8845,7 @@ damaged_scene	AgentGuideServiceImpl.java	15
 damaged_scene	AgentScriptRoutes.java	15
 damaged_scene	AmbientCgMaterialsAddOn.java	14,16,22
 damaged_scene	Api.java	29,31,38,50
-damaged_scene	ApiState.java	53,62,72,81,85,89,118,127,154,156,157,203
+damaged_scene	ApiState.java	60,70,80,89,93,97,126,135,162,164,165,211
 damaged_scene	AspectRoutes.java	16
 damaged_scene	Aspects.java	31,42,45,49,84,90,94,95,99,107
 damaged_scene	AudioMix.java	23,40,63,81,94
@@ -8993,7 +8997,7 @@ damaged_scene	Media.java	197,275
 damaged_scene	MediaDetails.java	18,19,65,68
 damaged_scene	MediaRoutes.java	24
 damaged_scene	MediaStore.java	30,34,150
-damaged_scene	Model.java	35,55,101,111,126,168,195,215,216,221
+damaged_scene	Model.java	35,55,101,111,126,168,195,214,218,219,224
 damaged_scene	ModelDao.java	10
 damaged_scene	ModelRole.java	13,15,41,55
 damaged_scene	ModelRunner.java	162,165
@@ -9166,7 +9170,7 @@ damaged_scene	YouTubeAddOn.java	30,33,65,96
 damaged_scene	YouTubeRoutes.java	16
 damaged_scene	YouTubeSignIn.java	28,29,32
 deep_json	AddOnData.java	95
-deep_json	AddOns.java	44,189,278,296
+deep_json	AddOns.java	44,158,189,278,286,296,306,391
 deep_json	AmbientCgMaterialsAddOn.java	16
 deep_json	Api.java	38,50,120
 deep_json	AspectRoutes.java	20
@@ -9224,16 +9228,17 @@ deep_json	SearchRoutes.java	22
 deep_json	SiteExtraRoutes.java	22,31
 deep_json	SiteRoutes.java	20
 deep_json	SlowToolRoutes.java	17
-deep_json	StoreChanges.java	57
+deep_json	StoreChanges.java	57,93
 deep_json	StoryRoutes.java	27
 deep_json	StudioRoutes.java	50
 deep_json	TagIdRoutes.java	20
 deep_json	TemplateRoutes.java	23
 deep_json	TestStudioRoutes.java	26
-deep_json	Util.java	29,41,45,61,113,325
+deep_json	Util.java	29,36,41,45,61,113,325
 deep_json	VariantRoutes.java	27
 deep_json	VideoDao.java	39
 deep_json	VoiceStudioAddOn.java	34
+deep_json	Watcher.java	177,178
 deep_json	WebServer.java	24,25
 defaults	Accounts.java	33,35,37,49,53,59,66,79,90
 defaults	Accuracy.java	55,84,91,101,104,110,119,128,133,189,208
@@ -9244,7 +9249,7 @@ defaults	AddOns.java	44,48,50,53,61,63,65,114,116,120,125,127,158,162,169,175,17
 defaults	AgentAutopilotAddOn.java	54
 defaults	AmbientCgMaterialsAddOn.java	16,22
 defaults	Api.java	38,50
-defaults	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+defaults	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 defaults	Aspects.java	90,94,95,99,107
 defaults	AudioMix.java	23,40,51,68,81,94,120,161,210,219,230
 defaults	AudioServiceImpl.java	30,42,71
@@ -9317,7 +9322,8 @@ defaults	Media.java	37,43,64,73,124,147,173,178,206
 defaults	MediaDetails.java	18,19,103,115
 defaults	MediaRoutes.java	33,43,54
 defaults	MediaStore.java	30,34,61,71,75,83,115,121,137
-defaults	Model.java	55,67,81,101,111,126,168,174,184,189,195,203,215,216,221
+defaults	Model.java	55,67,81,101,111,126,168,174,184,189,195,203,214,218,219,224
+defaults	ModelRunner.java	165
 defaults	Models.java	38,58,141,144
 defaults	MouthCache.java	31
 defaults	Movement3d.java	13
@@ -9432,7 +9438,7 @@ delete_in_use	AddOns.java	44,48,50,53,61,63,65,114,116,120,125,127,158,162,169,1
 delete_in_use	AgentAutopilotAddOn.java	54
 delete_in_use	AmbientCgMaterialsAddOn.java	16,22
 delete_in_use	Api.java	38,50
-delete_in_use	ApiState.java	53,62,63,72,118,127,154,156,157,203
+delete_in_use	ApiState.java	60,70,71,80,126,135,162,164,165,211
 delete_in_use	Aspects.java	90,94,95,99,107
 delete_in_use	AudioMix.java	23,40,68,81,94
 delete_in_use	AudioServiceImpl.java	30,42,71,86
@@ -9502,7 +9508,7 @@ delete_in_use	LottieSettings.java	13
 delete_in_use	MediaDetails.java	18,19,103,115
 delete_in_use	MediaRoutes.java	33,43,54
 delete_in_use	MediaStore.java	30,34,61,71,75,83,98,105,110,115,121,137
-delete_in_use	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,215,216,221
+delete_in_use	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 delete_in_use	Models.java	38,58,141,144
 delete_in_use	MouthCache.java	31
 delete_in_use	Movement3d.java	13
@@ -9622,7 +9628,7 @@ delete_while_processing	AgentAutopilotAddOn.java	35,54
 delete_while_processing	AgentScriptRoutes.java	19
 delete_while_processing	AmbientCgMaterialsAddOn.java	16,22
 delete_while_processing	Api.java	38,50,120
-delete_while_processing	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+delete_while_processing	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 delete_while_processing	AspectRoutes.java	20
 delete_while_processing	Aspects.java	90,94,95,99,107
 delete_while_processing	AudioMix.java	81
@@ -9714,7 +9720,7 @@ delete_while_processing	McpSettingsRoutes.java	30
 delete_while_processing	MediaDetails.java	18,19,103,115
 delete_while_processing	MediaRoutes.java	33,54
 delete_while_processing	MediaStore.java	30,34,61,71,75,83,98,115
-delete_while_processing	Model.java	55,101,111,126,147,168,174,184,189,195,203,215,216,221
+delete_while_processing	Model.java	55,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 delete_while_processing	ModelDao.java	10
 delete_while_processing	ModelRole.java	13,49,60
 delete_while_processing	ModelRunner.java	28,32,40,45,49,60,77,80,101,149,165
@@ -9826,7 +9832,7 @@ delete_while_uploading	AgentAutopilotAddOn.java	35,54
 delete_while_uploading	AgentScriptRoutes.java	19
 delete_while_uploading	AmbientCgMaterialsAddOn.java	16,22
 delete_while_uploading	Api.java	38,50,120
-delete_while_uploading	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+delete_while_uploading	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 delete_while_uploading	AspectRoutes.java	20
 delete_while_uploading	Aspects.java	90,94,95,99,107
 delete_while_uploading	AudioMix.java	51,68,81,94,120,161,210,219,230
@@ -9918,7 +9924,8 @@ delete_while_uploading	McpSettingsRoutes.java	30
 delete_while_uploading	Media.java	37,43,64,73,124,147,173,178,206
 delete_while_uploading	MediaDetails.java	18,19
 delete_while_uploading	MediaRoutes.java	33
-delete_while_uploading	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,215,216,221
+delete_while_uploading	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,214,218,219,224
+delete_while_uploading	ModelRunner.java	165
 delete_while_uploading	Models.java	38,58,141,144
 delete_while_uploading	Movement3d.java	13
 delete_while_uploading	MovementMakerAddOn.java	27
@@ -10048,7 +10055,7 @@ deleted_instagram_post	AgentAutopilotAddOn.java	35,54
 deleted_instagram_post	AgentScriptRoutes.java	19
 deleted_instagram_post	AmbientCgMaterialsAddOn.java	16,22
 deleted_instagram_post	Api.java	38,50,120
-deleted_instagram_post	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+deleted_instagram_post	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 deleted_instagram_post	AspectRoutes.java	20
 deleted_instagram_post	Aspects.java	90,94,95,99,107
 deleted_instagram_post	AudioMix.java	51,68,81,94,120,161,210,219,230
@@ -10138,7 +10145,7 @@ deleted_instagram_post	McpSettingsRoutes.java	30
 deleted_instagram_post	Media.java	37,43,64,73,124,147,173,178,206
 deleted_instagram_post	MediaDetails.java	18,19
 deleted_instagram_post	MediaRoutes.java	33
-deleted_instagram_post	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,215,216,221
+deleted_instagram_post	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 deleted_instagram_post	ModelRunner.java	165
 deleted_instagram_post	Models.java	38,58,141,144
 deleted_instagram_post	Movement3d.java	13
@@ -10261,7 +10268,7 @@ deleted_instagram_post	YouTubeSettingsValidator.java	22
 deleted_instagram_post	YouTubeSignIn.java	29,32
 desk_edit	Accuracy.java	35,55,84,91,101,104,110,119,128,133,189,208
 desk_edit	AddOnData.java	95
-desk_edit	AddOns.java	44,189,278,296
+desk_edit	AddOns.java	44,158,189,278,286,296,306,391
 desk_edit	AmbientCgMaterialsAddOn.java	16
 desk_edit	Api.java	38,50
 desk_edit	AutopilotChat.java	64
@@ -10299,7 +10306,6 @@ desk_edit	ImageTool.java	33,49,69,87,102,121,139
 desk_edit	ImageWarnings.java	29,33,55,67,68,72
 desk_edit	Images.java	35,40,67,127,137,162,168,176,195,197,202,208
 desk_edit	ImportRoutes.java	30,36
-desk_edit	Indexer.java	68,88
 desk_edit	Json.java	21,30,39,41,50,66,71,109,138,163,175,184,217,223,258,263
 desk_edit	Layout.java	61,64,89,211
 desk_edit	Lazy.java	27,44
@@ -10354,6 +10360,7 @@ desk_edit	VideoFilesImpl.java	11
 desk_edit	VideoFolders.java	11
 desk_edit	Videos.java	49
 desk_edit	VoiceStudioAddOn.java	34
+desk_edit	Watcher.java	177,178,190,226
 desk_edit	WebServer.java	24,25
 disk_reads	AccountServiceImpl.java	21
 disk_reads	Accounts.java	33,37,59,90,100,106,131
@@ -10368,7 +10375,7 @@ disk_reads	AgentGuideServiceImpl.java	15
 disk_reads	AgentScriptRoutes.java	15
 disk_reads	AmbientCgMaterialsAddOn.java	14,16,22
 disk_reads	Api.java	29,31,38,50
-disk_reads	ApiState.java	53,62,63,72,81,85,89,118,127,154,156,157,203,218
+disk_reads	ApiState.java	60,70,71,80,89,93,97,126,135,162,164,165,211,226
 disk_reads	AspectRoutes.java	16,20
 disk_reads	Aspects.java	31,42,45,49,84,90,94,95,99,107
 disk_reads	AudioMix.java	63,81,94
@@ -10521,7 +10528,7 @@ disk_reads	Media.java	197,275
 disk_reads	MediaDetails.java	18,19,65,68
 disk_reads	MediaRoutes.java	24,33
 disk_reads	MediaStore.java	30,34,150
-disk_reads	Model.java	35,55,111,168,195,215,216,221,276
+disk_reads	Model.java	35,55,111,168,195,214,218,219,224,279
 disk_reads	ModelDao.java	10
 disk_reads	ModelRole.java	13,15,41,55
 disk_reads	ModelRunner.java	162,165
@@ -10694,7 +10701,7 @@ editing	AddOns.java	44,48,50,61,63,65,114,116,120,125,127,158,162,169,175,177,18
 editing	AgentAutopilotAddOn.java	54
 editing	AmbientCgMaterialsAddOn.java	16,22
 editing	Api.java	38,50
-editing	ApiState.java	53,62,63,72,85,89,118,127,154,156,203
+editing	ApiState.java	60,70,71,80,93,97,126,135,162,164,211
 editing	Aspects.java	90,94,95,99,107
 editing	AudioMix.java	51,68,81,94,120,161,210,219,230
 editing	AutopilotChat.java	64
@@ -10756,8 +10763,7 @@ editing	LottieAddOn.java	16,29,32
 editing	LottieSettings.java	13
 editing	Media.java	37,43,64,73,124,147,173,178,206
 editing	MediaDetails.java	18,19
-editing	Model.java	55,67,81,101,111,117,126,168,174,184,189,195,203,215,216,221
-editing	ModelRunner.java	165
+editing	Model.java	55,67,81,101,111,117,126,168,174,184,189,195,203,214,218,219,224
 editing	Models.java	38,58,141,144
 editing	Movement3d.java	13
 editing	MovementMakerAddOn.java	27
@@ -10874,7 +10880,7 @@ element_carry	AddOns.java	44,48,50,53,61,63,65,114,116,120,125,127,158,162,169,1
 element_carry	AgentAutopilotAddOn.java	54
 element_carry	AmbientCgMaterialsAddOn.java	16,22
 element_carry	Api.java	38,50
-element_carry	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+element_carry	ApiState.java	60,70,71,80,126,135,162,164,165,211
 element_carry	Aspects.java	90,94,95,99,107
 element_carry	AudioMix.java	23,40,68,81,94
 element_carry	AutopilotChat.java	64
@@ -10936,7 +10942,7 @@ element_carry	LocalModelsAddOn.java	45,66,68
 element_carry	LottieAddOn.java	16,29,32
 element_carry	LottieSettings.java	13
 element_carry	MediaDetails.java	18,19
-element_carry	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,215,216,221
+element_carry	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 element_carry	Models.java	38,58,141,144
 element_carry	Movement3d.java	13
 element_carry	MovementMakerAddOn.java	27
@@ -11033,6 +11039,7 @@ element_carry	Voice.java	53,89,97
 element_carry	VoiceRetime.java	148
 element_carry	VoiceStudioAddOn.java	34
 element_carry	WarningRoutes.java	20
+element_carry	Watcher.java	177,178,190,226
 element_carry	WatermarkFolderServiceImpl.java	18
 element_carry	WatermarksAddOn.java	36
 element_carry	WebServer.java	24,25
@@ -11049,7 +11056,7 @@ elements_components	AddOns.java	44,48,50,53,61,63,65,114,116,120,125,127,129,158
 elements_components	AgentAutopilotAddOn.java	54
 elements_components	AmbientCgMaterialsAddOn.java	16,22
 elements_components	Api.java	38,50
-elements_components	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+elements_components	ApiState.java	60,70,71,80,126,135,162,164,165,211
 elements_components	Aspects.java	90,94,95,99,107
 elements_components	AudioMix.java	23,40,68,81,94
 elements_components	AutopilotChat.java	64
@@ -11137,7 +11144,8 @@ elements_components	LottieSettings.java	13
 elements_components	MediaDetails.java	18,19,103,115
 elements_components	MediaRoutes.java	33,54
 elements_components	MediaStore.java	30,34,61,71,75,83,98,115
-elements_components	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,215,216,221
+elements_components	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,214,218,219,224
+elements_components	ModelRunner.java	165
 elements_components	Models.java	38,58,141,144
 elements_components	Movement3d.java	13
 elements_components	MovementMakerAddOn.java	27
@@ -11266,7 +11274,7 @@ equaliser	AgentAutopilotAddOn.java	35,54
 equaliser	AgentScriptRoutes.java	19
 equaliser	AmbientCgMaterialsAddOn.java	16,22
 equaliser	Api.java	38,50,120
-equaliser	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+equaliser	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 equaliser	AspectRoutes.java	20
 equaliser	Aspects.java	90,94,95,99,107
 equaliser	AudioMix.java	23,40,68,81,94
@@ -11367,7 +11375,7 @@ equaliser	McpSettingsRoutes.java	30
 equaliser	MediaDetails.java	18,19,103,115
 equaliser	MediaRoutes.java	33,43
 equaliser	MediaStore.java	83,98,115,121,126,137
-equaliser	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,215,216,221
+equaliser	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 equaliser	ModelDao.java	10
 equaliser	ModelFiles.java	14
 equaliser	Models.java	33,36,38,58,141,144
@@ -11440,7 +11448,7 @@ equaliser	Sources.java	37,45
 equaliser	SpeechBalance.java	19,28,52,77,81,100
 equaliser	Store.java	105,106,107,118,120,123,124,130,136,140,144,146,147,149,162,166
 equaliser	StoreChanges.java	26,32,45,57,64,65,69,93
-equaliser	StoreFiles.java	24,34,41,42,56,67,85,99,103,120,136,152,154
+equaliser	StoreFiles.java	24,34,41,56,67,85,99,103,120,136,152,154
 equaliser	StoreLoader.java	21
 equaliser	StoreSaves.java	18,20,23,25,34
 equaliser	Story.java	45,51,57,70,100,137
@@ -11507,7 +11515,7 @@ examples_kept	AgentGuideServiceImpl.java	15
 examples_kept	AgentScriptRoutes.java	15
 examples_kept	AmbientCgMaterialsAddOn.java	14,16,22
 examples_kept	Api.java	29,31,38,50
-examples_kept	ApiState.java	53,62,72,81,85,89,118,127,154,156,157,203
+examples_kept	ApiState.java	60,70,80,89,93,97,126,135,162,164,165,211
 examples_kept	AspectRoutes.java	16
 examples_kept	Aspects.java	31,42,45,49,84,90,94,95,99,107
 examples_kept	AudioMix.java	63,68
@@ -11829,7 +11837,7 @@ expiry	AgentAutopilotAddOn.java	35,54
 expiry	AgentScriptRoutes.java	19
 expiry	AmbientCgMaterialsAddOn.java	16,22
 expiry	Api.java	38,50,120
-expiry	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+expiry	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 expiry	AspectRoutes.java	20
 expiry	Aspects.java	90,94,95,99,107
 expiry	AudioMix.java	68,81
@@ -11908,7 +11916,7 @@ expiry	McpServerAddOn.java	16
 expiry	McpSettingsRoutes.java	30
 expiry	MediaDetails.java	18,19
 expiry	MediaRoutes.java	33
-expiry	Model.java	55,67,81,101,111,126,168,174,184,189,195,203,215,216,221
+expiry	Model.java	55,67,81,101,111,126,168,174,184,189,195,203,214,218,219,224
 expiry	ModelRunner.java	165
 expiry	Models.java	38,58,141,144
 expiry	Movement3d.java	13
@@ -12036,7 +12044,7 @@ explainer_blocks	AgentAutopilotAddOn.java	35,54
 explainer_blocks	AgentScriptRoutes.java	19
 explainer_blocks	AmbientCgMaterialsAddOn.java	16,22
 explainer_blocks	Api.java	29,31,38,50,120,126
-explainer_blocks	ApiState.java	53,62,63,72,81,85,89,118,127,154,156,157,203
+explainer_blocks	ApiState.java	60,70,71,80,89,93,97,126,135,162,164,165,211
 explainer_blocks	AspectRoutes.java	16,20
 explainer_blocks	Aspects.java	31,42,45,49,84,90,94,95,99,107
 explainer_blocks	AudioMix.java	23,40,68,81,94
@@ -12153,9 +12161,10 @@ explainer_blocks	Media.java	275
 explainer_blocks	MediaDetails.java	18,19,65,68
 explainer_blocks	MediaRoutes.java	24,33
 explainer_blocks	MediaStore.java	30,34,150
-explainer_blocks	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,215,216,221
+explainer_blocks	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 explainer_blocks	ModelFiles.java	14
 explainer_blocks	ModelRole.java	13,15,41
+explainer_blocks	ModelRunner.java	165
 explainer_blocks	Models.java	38,58,141,144
 explainer_blocks	Movement3d.java	13
 explainer_blocks	MovementMakerAddOn.java	27
@@ -12296,7 +12305,7 @@ faces	AddOns.java	44,48,50,53,61,63,65,114,116,120,125,127,158,162,169,175,177,1
 faces	AgentAutopilotAddOn.java	54
 faces	AmbientCgMaterialsAddOn.java	16,22
 faces	Api.java	38,50
-faces	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+faces	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 faces	Aspects.java	90,94,95,99,107
 faces	AudioMix.java	68,81,94
 faces	AutopilotChat.java	64
@@ -12369,7 +12378,7 @@ faces	ImportSceneSteps.java	25,82,87,95,100,108,126,163,185
 faces	ImportServiceImpl.java	29
 faces	ImportSoundSteps.java	23,91,116
 faces	ImportVideoSteps.java	28,46,60,88,96,109,123,179,196,214
-faces	Indexer.java	68,88
+faces	Indexer.java	88
 faces	InstagramAddOn.java	39,46,53,63,64,65,68,71,84
 faces	Instructions.java	48,49
 faces	Internal.java	22
@@ -12386,7 +12395,7 @@ faces	MediaDetails.java	18,19,38,46,83,94,103,115
 faces	MediaRoutes.java	33,54
 faces	MediaStore.java	30,34,61,71,75,83,98,115
 faces	MemberMoments.java	28,59
-faces	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,215,216,221
+faces	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 faces	Models.java	38,58,141,144
 faces	Movement3d.java	13
 faces	MovementMakerAddOn.java	27
@@ -12517,7 +12526,7 @@ faces_migrate	AgentGuideServiceImpl.java	15
 faces_migrate	AgentScriptRoutes.java	15
 faces_migrate	AmbientCgMaterialsAddOn.java	14,16,22
 faces_migrate	Api.java	29,31,38,50
-faces_migrate	ApiState.java	53,62,72,81,85,89,118,127,154,156,157,203
+faces_migrate	ApiState.java	60,70,80,89,93,97,126,135,162,164,165,211
 faces_migrate	AspectRoutes.java	16
 faces_migrate	Aspects.java	31,42,45,49,84,90,94,95,99,107
 faces_migrate	AudioMix.java	63,68,81,94
@@ -12672,7 +12681,7 @@ faces_migrate	MediaDetails.java	18,19,65,68
 faces_migrate	MediaRoutes.java	24,33
 faces_migrate	MediaStore.java	30,34,150
 faces_migrate	MemberMoments.java	24,28,59
-faces_migrate	Model.java	35,55,67,81,101,111,126,168,195,215,216,221
+faces_migrate	Model.java	35,55,67,81,101,111,126,168,195,214,218,219,224
 faces_migrate	ModelDao.java	10
 faces_migrate	ModelRole.java	13,15,41,55
 faces_migrate	ModelRunner.java	162,165
@@ -12886,6 +12895,7 @@ failed_builds	Generate.java	168
 failed_builds	GenerateRoutes.java	18
 failed_builds	HttpDoor.java	34,51,143,192,194,203,209,230,234,244,257,270
 failed_builds	ImportRoutes.java	30,36
+failed_builds	Indexer.java	68,88
 failed_builds	InstagramAddOn.java	39,63,64,65
 failed_builds	Json.java	21,30,39,41,50,66,71,93,109,138,159,163,175,184,217,223,258,263
 failed_builds	Layout.java	61,64,89,202,211
@@ -12893,7 +12903,7 @@ failed_builds	Lazy.java	27,44
 failed_builds	LocalModels.java	228
 failed_builds	LocalModelsAddOn.java	66
 failed_builds	LottieAddOn.java	16
-failed_builds	Model.java	55,67,81,101,111,126,168,195,215,216,221
+failed_builds	Model.java	55,67,81,101,111,126,168,195,214,218,219,224
 failed_builds	Models.java	38,141
 failed_builds	NasaPicturesAddOn.java	20
 failed_builds	NasaVideosAddOn.java	24
@@ -12969,7 +12979,7 @@ failed_youtube_schedule	AgentAutopilotAddOn.java	35,54
 failed_youtube_schedule	AgentScriptRoutes.java	19
 failed_youtube_schedule	AmbientCgMaterialsAddOn.java	16,22
 failed_youtube_schedule	Api.java	38,50,120
-failed_youtube_schedule	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+failed_youtube_schedule	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 failed_youtube_schedule	AspectRoutes.java	20
 failed_youtube_schedule	Aspects.java	90,94,95,99,107
 failed_youtube_schedule	AudioMix.java	51,68,81,94,120,161,210,219,230
@@ -13057,7 +13067,7 @@ failed_youtube_schedule	McpSettingsRoutes.java	30
 failed_youtube_schedule	Media.java	37,43,64,73,124,147,173,178,206
 failed_youtube_schedule	MediaDetails.java	18,19
 failed_youtube_schedule	MediaRoutes.java	33
-failed_youtube_schedule	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,215,216,221
+failed_youtube_schedule	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 failed_youtube_schedule	ModelRunner.java	165
 failed_youtube_schedule	Models.java	38,58,141,144
 failed_youtube_schedule	Movement3d.java	13
@@ -13190,7 +13200,7 @@ film_editor	AgentAutopilotAddOn.java	35,54
 film_editor	AgentScriptRoutes.java	19
 film_editor	AmbientCgMaterialsAddOn.java	16,22
 film_editor	Api.java	38,50,120
-film_editor	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+film_editor	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 film_editor	AspectRoutes.java	20
 film_editor	Aspects.java	90,94,95,99,107
 film_editor	AudioMix.java	23,40,51,68,81,94,120,161,210,219,230
@@ -13310,7 +13320,7 @@ film_editor	Media.java	37,43,64,73,124,147,173,178,206
 film_editor	MediaDetails.java	18,19,115
 film_editor	MediaRoutes.java	33,43
 film_editor	MediaStore.java	121,137
-film_editor	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,215,216,221
+film_editor	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 film_editor	ModelFiles.java	14
 film_editor	ModelRunner.java	165
 film_editor	Models.java	38,58,141,144
@@ -13444,7 +13454,7 @@ film_editor_review	AgentAutopilotAddOn.java	35,54
 film_editor_review	AgentScriptRoutes.java	19
 film_editor_review	AmbientCgMaterialsAddOn.java	16,22
 film_editor_review	Api.java	38,50,120
-film_editor_review	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+film_editor_review	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 film_editor_review	AspectRoutes.java	20
 film_editor_review	Aspects.java	90,94,95,99,107
 film_editor_review	AudioMix.java	51,68,81,94,161,210,219,230
@@ -13552,7 +13562,7 @@ film_editor_review	Media.java	37,43,64,73,124,133,147,173,178,206
 film_editor_review	MediaDetails.java	18,19,115
 film_editor_review	MediaRoutes.java	33,43,54
 film_editor_review	MediaStore.java	30,34,61,71,75,121,126,137
-film_editor_review	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,215,216,221
+film_editor_review	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 film_editor_review	ModelRunner.java	165
 film_editor_review	Models.java	38,46,52,58,66,72,141,144
 film_editor_review	Movement3d.java	13
@@ -13690,7 +13700,7 @@ film_editor_tracks	AgentAutopilotAddOn.java	35,54
 film_editor_tracks	AgentScriptRoutes.java	19
 film_editor_tracks	AmbientCgMaterialsAddOn.java	16,22
 film_editor_tracks	Api.java	38,50,120
-film_editor_tracks	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+film_editor_tracks	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 film_editor_tracks	AspectRoutes.java	20
 film_editor_tracks	Aspects.java	90,94,95,99,107
 film_editor_tracks	AudioMix.java	51,68,81,94,161,210,219,230
@@ -13795,7 +13805,7 @@ film_editor_tracks	Media.java	37,43,64,73,124,147,173,178,206
 film_editor_tracks	MediaDetails.java	18,19,103,115
 film_editor_tracks	MediaRoutes.java	33,43,54
 film_editor_tracks	MediaStore.java	30,34,61,71,75,83,98,115,121,137
-film_editor_tracks	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,215,216,221
+film_editor_tracks	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 film_editor_tracks	ModelRunner.java	165
 film_editor_tracks	Models.java	38,58,141,144
 film_editor_tracks	MouthCache.java	31
@@ -13930,7 +13940,7 @@ film_freeze_frame	AgentAutopilotAddOn.java	35,54
 film_freeze_frame	AgentScriptRoutes.java	19
 film_freeze_frame	AmbientCgMaterialsAddOn.java	16,22
 film_freeze_frame	Api.java	38,50,120
-film_freeze_frame	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+film_freeze_frame	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 film_freeze_frame	AspectRoutes.java	20
 film_freeze_frame	Aspects.java	90,94,95,99,107
 film_freeze_frame	AudioMix.java	51,68,81,94,161,219,230
@@ -14025,8 +14035,7 @@ film_freeze_frame	McpSettingsRoutes.java	30
 film_freeze_frame	Media.java	37,43,64,73,124,147,173,178,206
 film_freeze_frame	MediaDetails.java	18,19
 film_freeze_frame	MediaRoutes.java	33
-film_freeze_frame	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,215,216,221
-film_freeze_frame	ModelRunner.java	165
+film_freeze_frame	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 film_freeze_frame	Models.java	38,58,141,144
 film_freeze_frame	Movement3d.java	13
 film_freeze_frame	MovementMakerAddOn.java	27
@@ -14151,7 +14160,7 @@ film_remade_scene	AgentAutopilotAddOn.java	35,54
 film_remade_scene	AgentScriptRoutes.java	19
 film_remade_scene	AmbientCgMaterialsAddOn.java	16,22
 film_remade_scene	Api.java	38,50,120
-film_remade_scene	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+film_remade_scene	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 film_remade_scene	AspectRoutes.java	20
 film_remade_scene	Aspects.java	90,94,95,99,107
 film_remade_scene	AudioMix.java	51,68,81,94,161,210,219,230
@@ -14248,7 +14257,8 @@ film_remade_scene	McpSettingsRoutes.java	30
 film_remade_scene	Media.java	37,43,64,73,124,147,173,178,206
 film_remade_scene	MediaDetails.java	18,19
 film_remade_scene	MediaRoutes.java	33
-film_remade_scene	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,215,216,221
+film_remade_scene	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,214,218,219,224
+film_remade_scene	ModelRunner.java	165
 film_remade_scene	Models.java	38,58,141,144
 film_remade_scene	Movement3d.java	13
 film_remade_scene	MovementMakerAddOn.java	27
@@ -14374,7 +14384,7 @@ film_square_corners	AgentAutopilotAddOn.java	35,54
 film_square_corners	AgentScriptRoutes.java	19
 film_square_corners	AmbientCgMaterialsAddOn.java	16,22
 film_square_corners	Api.java	38,50,120
-film_square_corners	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+film_square_corners	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 film_square_corners	AspectRoutes.java	20
 film_square_corners	Aspects.java	90,94,95,99,107
 film_square_corners	AudioMix.java	51,68,81,94,161,210,219,230
@@ -14472,7 +14482,8 @@ film_square_corners	McpSettingsRoutes.java	30
 film_square_corners	Media.java	37,43,64,73,124,133,147,173,178,206
 film_square_corners	MediaDetails.java	18,19
 film_square_corners	MediaRoutes.java	33
-film_square_corners	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,215,216,221
+film_square_corners	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,214,218,219,224
+film_square_corners	ModelRunner.java	165
 film_square_corners	Models.java	38,58,141,144
 film_square_corners	Movement3d.java	13
 film_square_corners	MovementMakerAddOn.java	27
@@ -14599,7 +14610,7 @@ film_stills	AgentAutopilotAddOn.java	35,54
 film_stills	AgentScriptRoutes.java	19
 film_stills	AmbientCgMaterialsAddOn.java	16,22
 film_stills	Api.java	38,50,120
-film_stills	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+film_stills	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 film_stills	AspectRoutes.java	20
 film_stills	Aspects.java	90,94,95,99,107
 film_stills	AudioMix.java	51,68,81,94,161,210,219,230
@@ -14697,7 +14708,8 @@ film_stills	McpSettingsRoutes.java	30
 film_stills	Media.java	37,43,64,73,124,147,173,178,206
 film_stills	MediaDetails.java	18,19
 film_stills	MediaRoutes.java	33
-film_stills	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,215,216,221
+film_stills	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,214,218,219,224
+film_stills	ModelRunner.java	165
 film_stills	Models.java	38,58,141,144
 film_stills	Movement3d.java	13
 film_stills	MovementMakerAddOn.java	27
@@ -14823,7 +14835,7 @@ finished_checks	AddOns.java	44,48,50,53,61,63,65,114,116,120,125,127,158,162,169
 finished_checks	AgentAutopilotAddOn.java	54
 finished_checks	AmbientCgMaterialsAddOn.java	16,22
 finished_checks	Api.java	38,50,120
-finished_checks	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+finished_checks	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 finished_checks	AspectRoutes.java	20
 finished_checks	Aspects.java	90,94,95,99,107
 finished_checks	AudioMix.java	23,40,51,68,81,94,120,161,210,219,230
@@ -14906,7 +14918,7 @@ finished_checks	Media.java	37,43,64,73,124,147,173,178,206
 finished_checks	MediaDetails.java	18,19,103,115
 finished_checks	MediaRoutes.java	33,43
 finished_checks	MediaStore.java	83,98,115,121,126,137
-finished_checks	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,215,216,221
+finished_checks	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 finished_checks	ModelRunner.java	165
 finished_checks	Models.java	38,46,52,58,66,72,141,144
 finished_checks	MouthCache.java	31
@@ -15026,7 +15038,7 @@ finished_checks	YouTubeSettingsValidator.java	22
 finished_checks	YouTubeSignIn.java	29,32
 fit_fields	Accuracy.java	35,55,84,91,101,104,110,119,128,133,189,208
 fit_fields	AddOnData.java	95
-fit_fields	AddOns.java	44,189,278,296
+fit_fields	AddOns.java	44,158,189,278,286,296,306,391
 fit_fields	AmbientCgMaterialsAddOn.java	16
 fit_fields	Api.java	38,50
 fit_fields	AutopilotChat.java	64
@@ -15114,6 +15126,7 @@ fit_fields	VideoFilesImpl.java	11
 fit_fields	VideoFolders.java	11
 fit_fields	Videos.java	49
 fit_fields	VoiceStudioAddOn.java	34
+fit_fields	Watcher.java	177,178,190,226
 fit_fields	WebServer.java	24,25
 generate	Accounts.java	33,35,37,49,53,59,66,79,90
 generate	Accuracy.java	35,55,84,91,101,104,110,119,128,133,189,208
@@ -15125,7 +15138,7 @@ generate	AgentAutopilotAddOn.java	35,54
 generate	AgentScriptRoutes.java	19
 generate	AmbientCgMaterialsAddOn.java	16,22
 generate	Api.java	38,50,120
-generate	ApiState.java	53,62,63,72,85,89,118,127,154,156,203
+generate	ApiState.java	60,70,71,80,93,97,126,135,162,164,211
 generate	AspectRoutes.java	20
 generate	Aspects.java	90,94,95,99,107
 generate	AudioMix.java	68,81,94
@@ -15223,10 +15236,10 @@ generate	McpSettingsRoutes.java	30
 generate	MediaDetails.java	18,19,54,57,115
 generate	MediaRoutes.java	33
 generate	MediaStore.java	30,34,61,71,75,137
-generate	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,215,216,221
+generate	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 generate	ModelDao.java	10
 generate	ModelRole.java	13,49,60
-generate	ModelRunner.java	28,32,40,45,49,60,77,80,101,149
+generate	ModelRunner.java	28,32,40,45,49,60,77,80,101,149,165
 generate	ModelTests.java	62
 generate	Models.java	33,38,41,46,52,58,85,90,93,96,100,115,141,144
 generate	Movement3d.java	13
@@ -15361,7 +15374,7 @@ golden_f2	AgentAutopilotAddOn.java	35,54
 golden_f2	AgentScriptRoutes.java	19
 golden_f2	AmbientCgMaterialsAddOn.java	16,22
 golden_f2	Api.java	38,50,120
-golden_f2	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+golden_f2	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 golden_f2	AspectRoutes.java	20
 golden_f2	Aspects.java	90,94,95,99,107
 golden_f2	AudioMix.java	23,40,68,81,94
@@ -15475,7 +15488,7 @@ golden_f2	McpSettingsRoutes.java	30
 golden_f2	MediaDetails.java	18,19,103,115
 golden_f2	MediaRoutes.java	33,43,54
 golden_f2	MediaStore.java	30,34,61,71,75,83,98,115,121,137
-golden_f2	Model.java	47,55,67,81,101,111,126,147,168,174,184,189,195,203,215,216,221,296
+golden_f2	Model.java	47,55,67,81,101,111,126,147,168,174,184,189,195,203,214,218,219,224,296
 golden_f2	ModelRunner.java	165
 golden_f2	Models.java	38,41,58,141,144
 golden_f2	MouthCache.java	31
@@ -15625,7 +15638,7 @@ guides	AddOns.java	44,48,50,61,63,114,116,120,158,162,169,175,177,189,278,286,29
 guides	AgentAutopilotAddOn.java	54
 guides	AmbientCgMaterialsAddOn.java	16,22
 guides	Api.java	38,50
-guides	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+guides	ApiState.java	60,70,71,80,126,135,162,164,165,211
 guides	Aspects.java	90,94,95,99,107
 guides	AudioMix.java	81
 guides	AutopilotChat.java	64
@@ -15686,7 +15699,7 @@ guides	LottieAddOn.java	16,29,32
 guides	LottieSettings.java	13
 guides	MediaDetails.java	18,19
 guides	MediaRoutes.java	33
-guides	Model.java	55,101,111,126,147,168,174,184,189,195,203,215,216,221
+guides	Model.java	55,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 guides	Models.java	38,58,141,144
 guides	Movement3d.java	13
 guides	MovementMakerAddOn.java	27
@@ -15770,7 +15783,7 @@ guides	YouTube.java	162,185
 guides	YouTubeAddOn.java	33,40,65,87,90,96
 guides	YouTubeSignIn.java	29,32
 idea_bin_name	AddOnData.java	95
-idea_bin_name	AddOns.java	44,189,278,296
+idea_bin_name	AddOns.java	44,158,189,278,286,296,306,391
 idea_bin_name	AmbientCgMaterialsAddOn.java	16
 idea_bin_name	Api.java	38,50
 idea_bin_name	AspectRoutes.java	20
@@ -15818,7 +15831,6 @@ idea_bin_name	Player3dAddOn.java	42
 idea_bin_name	PoseRoutes.java	20
 idea_bin_name	Posts.java	79,86
 idea_bin_name	PrivateFile.java	54
-idea_bin_name	Progress.java	130
 idea_bin_name	ProjectRoutes.java	18
 idea_bin_name	RateLimit.java	38,46,50
 idea_bin_name	ReadCounter.java	13,16
@@ -15847,6 +15859,7 @@ idea_bin_name	Util.java	29,36,41,45,49,58,61,68,69,74,82,90,107,113,325
 idea_bin_name	VariantRoutes.java	27
 idea_bin_name	VideoDao.java	39
 idea_bin_name	VoiceStudioAddOn.java	34
+idea_bin_name	Watcher.java	177,178,190,226
 idea_bin_name	WebServer.java	24,25
 ideas	Accounts.java	33,35,37,49,53,59,79,90
 ideas	Accuracy.java	55,84,91,101,104,110,119,128,133,189,208
@@ -15857,7 +15870,7 @@ ideas	AddOns.java	44,46,48,50,61,63,65,114,116,120,158,162,169,175,177,189,278,2
 ideas	AgentAutopilotAddOn.java	54
 ideas	AmbientCgMaterialsAddOn.java	16,22
 ideas	Api.java	38,50
-ideas	ApiState.java	53,62,63,72,118,127,154,156,157,203
+ideas	ApiState.java	60,70,71,80,126,135,162,164,165,211
 ideas	AspectRoutes.java	20
 ideas	Aspects.java	90,94,95,99,107
 ideas	AudioMix.java	81,94
@@ -15931,7 +15944,7 @@ ideas	MapOutlines.java	24
 ideas	MapOutlinesAddOn.java	20
 ideas	MediaDetails.java	18,19,115
 ideas	MediaRoutes.java	33
-ideas	Model.java	55,101,111,126,168,174,184,189,195,203,215,216,221
+ideas	Model.java	55,101,111,126,168,174,184,189,195,203,214,218,219,224
 ideas	ModelDao.java	10
 ideas	ModelFiles.java	14
 ideas	ModelRunner.java	165
@@ -16038,7 +16051,7 @@ import	AddOns.java	44,48,50,53,61,63,65,114,116,120,158,162,169,175,177,189,278,
 import	AgentAutopilotAddOn.java	54
 import	AmbientCgMaterialsAddOn.java	16,22
 import	Api.java	38,50
-import	ApiState.java	53,62,63,72,85,89,118,127,154,156,203
+import	ApiState.java	60,70,71,80,126,135,162,164,211
 import	Aspects.java	90,94,95,99,107
 import	AudioMix.java	23,40,81,94
 import	AutopilotChat.java	64
@@ -16123,7 +16136,7 @@ import	LottieSettings.java	13
 import	MediaDetails.java	18,19,103,115
 import	MediaRoutes.java	33,54
 import	MediaStore.java	30,34,61,71,75,83,115
-import	Model.java	55,101,111,126,147,168,174,184,189,195,203,215,216,221
+import	Model.java	55,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 import	Models.java	38,58,141,144
 import	Movement3d.java	13
 import	MovementMakerAddOn.java	27
@@ -16239,7 +16252,7 @@ import_cast_and_style	AddOns.java	44,48,50,53,61,63,65,114,116,120,125,127,129,1
 import_cast_and_style	AgentAutopilotAddOn.java	54
 import_cast_and_style	AmbientCgMaterialsAddOn.java	16,22
 import_cast_and_style	Api.java	38,50
-import_cast_and_style	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+import_cast_and_style	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 import_cast_and_style	Aspects.java	90,94,95,99,107
 import_cast_and_style	AudioMix.java	23,40,68,81,94
 import_cast_and_style	AutopilotChat.java	64
@@ -16330,7 +16343,7 @@ import_cast_and_style	LottieSettings.java	13
 import_cast_and_style	MediaDetails.java	18,19,103,115
 import_cast_and_style	MediaRoutes.java	33,54
 import_cast_and_style	MediaStore.java	30,34,61,71,75,83,98,115
-import_cast_and_style	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,215,216,221
+import_cast_and_style	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 import_cast_and_style	Models.java	38,58,141,144
 import_cast_and_style	Movement3d.java	13
 import_cast_and_style	MovementMakerAddOn.java	27
@@ -16495,7 +16508,7 @@ import_fixes	ImportSceneSteps.java	25,82,95,108,126,163,185
 import_fixes	ImportServiceImpl.java	41
 import_fixes	ImportSoundSteps.java	23,91,116
 import_fixes	ImportVideoSteps.java	28,46,60,88,96,109,123,149,179,196,214
-import_fixes	Indexer.java	68,88
+import_fixes	Indexer.java	88
 import_fixes	InstagramAddOn.java	39
 import_fixes	Internal.java	22
 import_fixes	Json.java	21,30,39,41,50,66,71,93,109,138,159,163,175,184,217,223,258,263
@@ -16505,7 +16518,7 @@ import_fixes	LocalModels.java	228
 import_fixes	LocalModelsAddOn.java	66
 import_fixes	LottieAddOn.java	16
 import_fixes	Media.java	197
-import_fixes	Model.java	55,101,111,126,168,174,184,189,195,203,215,216,221
+import_fixes	Model.java	55,101,111,126,168,174,184,189,195,203,214,218,219,224
 import_fixes	Models.java	38,141
 import_fixes	NasaPicturesAddOn.java	20
 import_fixes	NasaVideosAddOn.java	24
@@ -16544,7 +16557,7 @@ import_fixes	SiteExtraRoutes.java	22,31
 import_fixes	SiteRoutes.java	20
 import_fixes	SlowToolRoutes.java	17
 import_fixes	Store.java	105,123,124,130,136,140,147,149
-import_fixes	StoreChanges.java	26,32,57,69,93
+import_fixes	StoreChanges.java	26,32,57,69
 import_fixes	StoreFiles.java	24,41,42,56,67,85,99,103,120,136,152,154
 import_fixes	StoreSaves.java	20,23,25,34
 import_fixes	Story.java	57,70,100
@@ -16571,7 +16584,7 @@ import_fixes	Voice.java	89,97
 import_fixes	VoiceRetime.java	148
 import_fixes	VoiceStudioAddOn.java	34
 import_fixes	WarningRoutes.java	20
-import_fixes	Watcher.java	177,178
+import_fixes	Watcher.java	177,178,226
 import_fixes	WebServer.java	24,25
 import_fixes	YouTube.java	162,185
 import_fixes	YouTubeAddOn.java	33,40,65
@@ -16584,7 +16597,7 @@ import_gen	AddOns.java	44,48,50,53,61,63,65,114,116,120,125,127,129,158,162,169,
 import_gen	AgentAutopilotAddOn.java	54
 import_gen	AmbientCgMaterialsAddOn.java	16,22
 import_gen	Api.java	38,50
-import_gen	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+import_gen	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 import_gen	Aspects.java	90,94,95,99,107
 import_gen	AudioMix.java	23,40,68,81,94
 import_gen	AutopilotChat.java	64
@@ -16648,7 +16661,7 @@ import_gen	ImportSceneSteps.java	25,82,87,95,100,108,126,163,185
 import_gen	ImportServiceImpl.java	25,29,41,72
 import_gen	ImportSoundSteps.java	23,91,102,107,116
 import_gen	ImportVideoSteps.java	28,46,60,88,96,109,123,149,179,196,214
-import_gen	Indexer.java	88
+import_gen	Indexer.java	68,88
 import_gen	InstagramAddOn.java	39,46,53,63,64,65,68,71,84
 import_gen	Instructions.java	48,49
 import_gen	Internal.java	22
@@ -16661,8 +16674,7 @@ import_gen	LocalModelsAddOn.java	45,66,68
 import_gen	LottieAddOn.java	16,29,32
 import_gen	LottieSettings.java	13
 import_gen	MediaDetails.java	18,19
-import_gen	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,215,216,221
-import_gen	ModelRunner.java	165
+import_gen	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 import_gen	Models.java	38,41,58,141,144
 import_gen	Movement3d.java	13
 import_gen	MovementMakerAddOn.java	27
@@ -16823,7 +16835,6 @@ import_hindi_names	ImportRun.java	60,68,108,114,124,125,141,152
 import_hindi_names	ImportSceneSteps.java	25
 import_hindi_names	ImportServiceImpl.java	29
 import_hindi_names	ImportVideoSteps.java	28,46,60,88,96,109,123,179,196,214
-import_hindi_names	Indexer.java	68,88
 import_hindi_names	InstagramAddOn.java	39,63,64,65
 import_hindi_names	Json.java	21,30,39,41,50,66,71,93,109,138,159,163,175,184,217,223,258,263
 import_hindi_names	Layout.java	61,64,89,202,211
@@ -16835,7 +16846,7 @@ import_hindi_names	LottieAddOn.java	16
 import_hindi_names	MediaDetails.java	103,115
 import_hindi_names	MediaRoutes.java	33,43
 import_hindi_names	MediaStore.java	83,98,115,121,137
-import_hindi_names	Model.java	55,67,81,101,111,126,168,195,215,216,221
+import_hindi_names	Model.java	55,67,81,101,111,126,168,195,214,218,219,224
 import_hindi_names	Models.java	38,141
 import_hindi_names	MouthCache.java	31
 import_hindi_names	NasaPicturesAddOn.java	20
@@ -16905,6 +16916,7 @@ import_hindi_names	Videos.java	140,158
 import_hindi_names	Voice.java	53
 import_hindi_names	VoiceStudioAddOn.java	34
 import_hindi_names	WarningRoutes.java	20
+import_hindi_names	Watcher.java	177,178,190,226
 import_hindi_names	WebServer.java	24,25
 import_hindi_names	YouTube.java	185
 import_hindi_names	YouTubeAddOn.java	33,65,75,76,79
@@ -16918,7 +16930,7 @@ import_many_video_cards	AddOns.java	44,48,50,53,61,63,65,114,116,120,125,127,158
 import_many_video_cards	AgentAutopilotAddOn.java	54
 import_many_video_cards	AmbientCgMaterialsAddOn.java	16,22
 import_many_video_cards	Api.java	38,50
-import_many_video_cards	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+import_many_video_cards	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 import_many_video_cards	Aspects.java	90,94,95,99,107
 import_many_video_cards	AudioMix.java	23,40,68,81,94
 import_many_video_cards	AutopilotChat.java	64
@@ -16972,7 +16984,7 @@ import_many_video_cards	ImportRun.java	60,68,94,108,114,124,125,141,152
 import_many_video_cards	ImportSceneSteps.java	25
 import_many_video_cards	ImportServiceImpl.java	29
 import_many_video_cards	ImportVideoSteps.java	28,46,60,88,96,109,123,149,179,196,214
-import_many_video_cards	Indexer.java	88
+import_many_video_cards	Indexer.java	68,88
 import_many_video_cards	InstagramAddOn.java	39,46,53,63,64,65,68,71,84
 import_many_video_cards	Instructions.java	48,49
 import_many_video_cards	Internal.java	22
@@ -16985,7 +16997,7 @@ import_many_video_cards	LocalModelsAddOn.java	45,66,68
 import_many_video_cards	LottieAddOn.java	16,29,32
 import_many_video_cards	LottieSettings.java	13
 import_many_video_cards	MediaDetails.java	18,19
-import_many_video_cards	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,215,216,221
+import_many_video_cards	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 import_many_video_cards	Models.java	38,58,141,144
 import_many_video_cards	Movement3d.java	13
 import_many_video_cards	MovementMakerAddOn.java	27
@@ -17092,7 +17104,7 @@ import_own_settings	AddOns.java	44,48,50,53,61,63,65,114,116,120,125,127,158,162
 import_own_settings	AgentAutopilotAddOn.java	54
 import_own_settings	AmbientCgMaterialsAddOn.java	16,22
 import_own_settings	Api.java	38,50
-import_own_settings	ApiState.java	53,62,63,72,118,127,154,156,157,203
+import_own_settings	ApiState.java	60,70,71,80,126,135,162,164,165,211
 import_own_settings	Aspects.java	90,94,95,99,107
 import_own_settings	AudioMix.java	23,40,68,81,94
 import_own_settings	AutopilotChat.java	64
@@ -17177,7 +17189,7 @@ import_own_settings	LottieSettings.java	13
 import_own_settings	MediaDetails.java	18,19,103,115
 import_own_settings	MediaRoutes.java	33,54
 import_own_settings	MediaStore.java	30,34,61,71,75,83,98,115
-import_own_settings	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,215,216,221
+import_own_settings	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 import_own_settings	Models.java	38,58,141,144
 import_own_settings	Movement3d.java	13
 import_own_settings	MovementMakerAddOn.java	27
@@ -17279,7 +17291,7 @@ import_own_settings	Voice.java	53,89,97
 import_own_settings	VoiceRetime.java	148
 import_own_settings	VoiceStudioAddOn.java	34
 import_own_settings	WarningRoutes.java	20
-import_own_settings	Watcher.java	177,178
+import_own_settings	Watcher.java	177,178,190,226
 import_own_settings	WatermarkFolderServiceImpl.java	18
 import_own_settings	WatermarksAddOn.java	36
 import_own_settings	WebServer.java	24,25
@@ -17296,7 +17308,7 @@ import_rules	AddOns.java	44,48,50,53,61,63,65,114,116,120,125,127,158,162,169,17
 import_rules	AgentAutopilotAddOn.java	54
 import_rules	AmbientCgMaterialsAddOn.java	16,22
 import_rules	Api.java	38,50
-import_rules	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+import_rules	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 import_rules	Aspects.java	90,94,95,99,107
 import_rules	AudioMix.java	23,40,68,81,94
 import_rules	AudioServiceImpl.java	30,42,71
@@ -17388,7 +17400,7 @@ import_rules	MediaDetails.java	18,19,115
 import_rules	MediaRoutes.java	33,43,54
 import_rules	MediaStore.java	30,34,61,71,75,83,98,110,115,121,137
 import_rules	MemberMoments.java	28,59
-import_rules	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,215,216,221
+import_rules	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 import_rules	Models.java	38,58,141,144
 import_rules	Movement3d.java	13
 import_rules	MovementMakerAddOn.java	27
@@ -17539,8 +17551,8 @@ import_same_name	CatalogSearchRoutes.java	27
 import_same_name	ClipNames.java	25
 import_same_name	CommonsPicturesAddOn.java	20
 import_same_name	CommonsVideosAddOn.java	23
-import_same_name	Config.java	36,40,64,149,150,161,188
-import_same_name	ConfigRegistry.java	67
+import_same_name	Config.java	36,40,61,64,149,150,161,188
+import_same_name	ConfigRegistry.java	66,67
 import_same_name	CoverMakerAddOn.java	42
 import_same_name	CutoutRoutes.java	21
 import_same_name	DevTestStudioAddOn.java	29
@@ -17572,6 +17584,7 @@ import_same_name	ImportSceneSteps.java	25,82,87,108,126,163,185
 import_same_name	ImportServiceImpl.java	29
 import_same_name	ImportSoundSteps.java	23,91,102,107,116
 import_same_name	ImportVideoSteps.java	28,46,60,88,96,109,123,179,196,214
+import_same_name	Indexer.java	68,88
 import_same_name	InstagramAddOn.java	39,63,64,65
 import_same_name	Json.java	21,30,39,41,50,66,71,93,109,138,159,163,175,184,217,223,258,263
 import_same_name	Layout.java	61,64,89,202,211
@@ -17584,7 +17597,7 @@ import_same_name	LottieAddOn.java	16
 import_same_name	MediaDetails.java	103,115
 import_same_name	MediaRoutes.java	33,54
 import_same_name	MediaStore.java	30,34,61,71,75,83,98,115
-import_same_name	Model.java	55,67,81,101,111,126,168,195,215,216,221
+import_same_name	Model.java	55,67,81,101,111,126,168,195,214,218,219,224
 import_same_name	Models.java	38,141
 import_same_name	NasaPicturesAddOn.java	20
 import_same_name	NasaVideosAddOn.java	24
@@ -17622,6 +17635,8 @@ import_same_name	SearchRoutes.java	22
 import_same_name	SiteData.java	23,26,30,35,48,57,62
 import_same_name	SiteExtraRoutes.java	22,31
 import_same_name	SiteRoutes.java	20
+import_same_name	SiteSettings.java	14,17
+import_same_name	Sites.java	42,50,61
 import_same_name	SlowToolRoutes.java	17
 import_same_name	Sources.java	37,45
 import_same_name	Store.java	105,107,118,120,123,124,130,136,140,144,146,147,149,167,171
@@ -17672,7 +17687,7 @@ inbox	AgentAutopilotAddOn.java	35,54
 inbox	AgentScriptRoutes.java	19,24
 inbox	AmbientCgMaterialsAddOn.java	16,22
 inbox	Api.java	38,50,120
-inbox	ApiState.java	62,63,72,85,89,118,127,154,156,157,203,218
+inbox	ApiState.java	70,71,80,93,97,126,135,162,164,165,211,226
 inbox	AspectRoutes.java	20
 inbox	Aspects.java	90,94,95,99,107
 inbox	AudioMix.java	81,94
@@ -17738,7 +17753,7 @@ inbox	LottieSettings.java	13
 inbox	Media.java	197
 inbox	MediaDetails.java	18,19
 inbox	MediaRoutes.java	33
-inbox	Model.java	55,101,111,126,168,174,184,189,195,203,215,216,221,276
+inbox	Model.java	55,101,111,126,168,174,184,189,195,203,214,218,219,224,279
 inbox	Models.java	38,58,141,144
 inbox	Movement3d.java	13
 inbox	MovementMakerAddOn.java	27
@@ -17801,7 +17816,7 @@ inbox	StoreChanges.java	23,26,32,57,64,65,69,93
 inbox	StoreFiles.java	24,34,56,67,85,99,103,120,136,152,154
 inbox	StoreLoader.java	21
 inbox	StoreSaves.java	20,23,25,34,39
-inbox	Story.java	45,51,57,70,100,137
+inbox	Story.java	57,70,100,137
 inbox	StoryRoutes.java	22,27,35
 inbox	StudioRoutes.java	50
 inbox	Styles.java	56,57
@@ -17848,7 +17863,7 @@ instagram	AgentAutopilotAddOn.java	35,54
 instagram	AgentScriptRoutes.java	19
 instagram	AmbientCgMaterialsAddOn.java	16,22
 instagram	Api.java	38,50,120
-instagram	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+instagram	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 instagram	AspectRoutes.java	20
 instagram	Aspects.java	90,94,95,99,107
 instagram	AudioMix.java	68,81
@@ -17924,7 +17939,7 @@ instagram	McpServerAddOn.java	16
 instagram	McpSettingsRoutes.java	30
 instagram	MediaDetails.java	18,19
 instagram	MediaRoutes.java	33
-instagram	Model.java	55,67,81,101,111,126,168,174,184,189,195,203,215,216,221
+instagram	Model.java	55,67,81,101,111,126,168,174,184,189,195,203,214,218,219,224
 instagram	ModelRunner.java	165
 instagram	Models.java	38,58,141,144
 instagram	Movement3d.java	13
@@ -18045,7 +18060,7 @@ instructions	AddOns.java	44,48,50,61,63,114,116,120,125,127,158,162,169,175,177,
 instructions	AgentAutopilotAddOn.java	54
 instructions	AmbientCgMaterialsAddOn.java	16,22
 instructions	Api.java	38,50
-instructions	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+instructions	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 instructions	Aspects.java	90,94,95,99,107
 instructions	AudioMix.java	68,81
 instructions	AutopilotChat.java	64
@@ -18091,7 +18106,7 @@ instructions	Ideas.java	71
 instructions	ImageWarnings.java	33,55
 instructions	Images.java	195,208
 instructions	ImportRoutes.java	30,36
-instructions	Indexer.java	88
+instructions	Indexer.java	68,88
 instructions	InstagramAddOn.java	39,46,53,63,64,65,68,71,84
 instructions	InstructionRoutes.java	27
 instructions	InstructionServiceImpl.java	17,19
@@ -18106,7 +18121,7 @@ instructions	LottieAddOn.java	16,29,32
 instructions	LottieSettings.java	13
 instructions	MediaDetails.java	18,19
 instructions	MediaRoutes.java	33
-instructions	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,215,216,221
+instructions	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 instructions	Models.java	38,58,141,144
 instructions	Movement3d.java	13
 instructions	MovementMakerAddOn.java	27
@@ -18213,7 +18228,6 @@ intro_reduced_motion	FileTypes.java	17
 intro_reduced_motion	HttpDoor.java	34,209,230,234,240,270
 intro_reduced_motion	Indexer.java	68,88
 intro_reduced_motion	Layout.java	61,64
-intro_reduced_motion	ModelRunner.java	165
 intro_reduced_motion	Posts.java	79,86
 intro_reduced_motion	Progress.java	130
 intro_reduced_motion	StoreChanges.java	93
@@ -18351,7 +18365,7 @@ lasting_sfx	AddOns.java	44,48,50,61,63,65,114,116,120,125,127,158,162,169,175,17
 lasting_sfx	AgentAutopilotAddOn.java	54
 lasting_sfx	AmbientCgMaterialsAddOn.java	16,22
 lasting_sfx	Api.java	38,50
-lasting_sfx	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+lasting_sfx	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 lasting_sfx	Aspects.java	90,94,95,99,107
 lasting_sfx	AudioMix.java	51,68,81,94,120,161,196,210,219,230
 lasting_sfx	AudioServiceImpl.java	30,42
@@ -18422,7 +18436,7 @@ lasting_sfx	Media.java	37,43,64,73,124,147,173,178,206
 lasting_sfx	MediaDetails.java	18,19,115
 lasting_sfx	MediaRoutes.java	33,43
 lasting_sfx	MediaStore.java	121,137
-lasting_sfx	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,215,216,221
+lasting_sfx	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 lasting_sfx	ModelRunner.java	165
 lasting_sfx	Models.java	38,58,141,144
 lasting_sfx	Movement3d.java	13
@@ -18441,7 +18455,7 @@ lasting_sfx	Poses.java	45,47,54,60,86,103
 lasting_sfx	Posts.java	79,86
 lasting_sfx	PrivateFile.java	54
 lasting_sfx	Probe.java	12,18
-lasting_sfx	Progress.java	26,37,46,61,130,150,153,160,234
+lasting_sfx	Progress.java	26,37,46,61,130,150,153,234
 lasting_sfx	ProjectBodyValidator.java	31,43,87
 lasting_sfx	ProjectDao.java	13
 lasting_sfx	ProjectFolders.java	16
@@ -18537,7 +18551,7 @@ layout	AddOns.java	44,48,50,61,63,114,116,120,125,127,158,162,169,175,177,189,27
 layout	AgentAutopilotAddOn.java	54
 layout	AmbientCgMaterialsAddOn.java	16,22
 layout	Api.java	38,50
-layout	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+layout	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 layout	Aspects.java	90,94,95,99,107
 layout	AudioMix.java	68,81
 layout	AutopilotChat.java	64
@@ -18587,7 +18601,8 @@ layout	LocalModelsAddOn.java	45,66,68
 layout	LottieAddOn.java	16,29,32
 layout	LottieSettings.java	13
 layout	MediaDetails.java	18,19
-layout	Model.java	55,67,81,101,111,126,168,174,184,189,195,203,215,216,221
+layout	Model.java	55,67,81,101,111,126,168,174,184,189,195,203,214,218,219,224
+layout	ModelRunner.java	165
 layout	Models.java	38,58,141,144
 layout	Movement3d.java	13
 layout	MovementMakerAddOn.java	27
@@ -18676,23 +18691,27 @@ layout	YouTubeAddOn.java	33,40,65,75,76,79,87,90,96
 layout	YouTubeSettingsValidator.java	22
 layout	YouTubeSignIn.java	29,32
 layout_guard	AddOns.java	158,278,286,306,391
-layout_guard	AutopilotChat.java	64,129,154,180,186,225
+layout_guard	AutopilotChat.java	64
 layout_guard	AutopilotData.java	39,47,176
-layout_guard	AutopilotPageJobs.java	70
-layout_guard	AutopilotPageRunner.java	50,89
 layout_guard	BuildPlan.java	107
 layout_guard	Builder.java	116
 layout_guard	Builds.java	43,44
-layout_guard	ChatDao.java	15,27
-layout_guard	Config.java	36,40
+layout_guard	Config.java	36,40,61
+layout_guard	ConfigRegistry.java	66
 layout_guard	Indexer.java	68,88
 layout_guard	Json.java	21,39,41,50,66,71,93,109,138
 layout_guard	Layout.java	61,64
+layout_guard	LocalModels.java	228
+layout_guard	LocalModelsAddOn.java	66
 layout_guard	ModelRunner.java	165
+layout_guard	Models.java	38,141
 layout_guard	Posts.java	79,86
 layout_guard	Progress.java	130
+layout_guard	SiteData.java	57
+layout_guard	SiteSettings.java	14,17
+layout_guard	Sites.java	42,50,61
 layout_guard	StoreChanges.java	93
-layout_guard	Util.java	29,36,41,45,49,58,61,113,120,325
+layout_guard	Util.java	29,32,36,41,45,61,113,325
 layout_guard	VideoDao.java	39
 layout_guard	Watcher.java	177,178,190,226
 library_tags	Accounts.java	33,35,37,49,53,59,66,79,90
@@ -18704,7 +18723,7 @@ library_tags	AddOns.java	44,48,50,61,63,114,116,120,158,162,169,175,177,189,278,
 library_tags	AgentAutopilotAddOn.java	54
 library_tags	AmbientCgMaterialsAddOn.java	16,22
 library_tags	Api.java	38,50
-library_tags	ApiState.java	53,62,63,72,118,127,154,156,157,203
+library_tags	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 library_tags	Aspects.java	90,94,95,99,107
 library_tags	AudioMix.java	81
 library_tags	AutopilotChat.java	64
@@ -18761,7 +18780,7 @@ library_tags	LocalModelsAddOn.java	45,66,68
 library_tags	LottieAddOn.java	16,29,32
 library_tags	LottieSettings.java	13
 library_tags	MediaDetails.java	18,19,115
-library_tags	Model.java	55,101,111,126,147,168,174,184,189,195,203,215,216,221
+library_tags	Model.java	55,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 library_tags	Models.java	38,58,141,144
 library_tags	Movement3d.java	13
 library_tags	MovementMakerAddOn.java	27
@@ -18850,7 +18869,7 @@ limits	AddOns.java	44,46,48,50,61,63,65,114,116,120,125,127,158,162,169,175,177,
 limits	AgentAutopilotAddOn.java	54
 limits	AmbientCgMaterialsAddOn.java	16,22
 limits	Api.java	38,50
-limits	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+limits	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 limits	Aspects.java	90,94,95,99,107
 limits	AudioMix.java	68,81,94
 limits	AutopilotChat.java	64
@@ -18914,10 +18933,9 @@ limits	MapOutlines.java	24
 limits	MapOutlinesAddOn.java	20
 limits	Media.java	124,147,173,178,206
 limits	MediaDetails.java	18,19
-limits	Model.java	55,67,81,101,111,126,168,174,184,189,195,203,215,216,221
+limits	Model.java	55,67,81,101,111,126,168,174,184,189,195,203,214,218,219,224
 limits	ModelDao.java	10
 limits	ModelFiles.java	14
-limits	ModelRunner.java	165
 limits	Models.java	33,36,38,58,141,144
 limits	Movement3d.java	13
 limits	MovementMakerAddOn.java	27
@@ -19030,7 +19048,7 @@ local_models	AgentAutopilotAddOn.java	35,54
 local_models	AgentScriptRoutes.java	19
 local_models	AmbientCgMaterialsAddOn.java	16,22
 local_models	Api.java	38,50,120
-local_models	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+local_models	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 local_models	AspectRoutes.java	20
 local_models	Aspects.java	90,94,95,99,107
 local_models	AudioMix.java	23,40,51,68,81,94,120,161,210,219,230
@@ -19139,7 +19157,7 @@ local_models	Media.java	37,43,49,56,59,64,73,124,147,173,178,206
 local_models	MediaDetails.java	18,19,38,46,83,94,103,115
 local_models	MediaRoutes.java	33,43,54
 local_models	MediaStore.java	30,34,61,71,75,83,115,121,126,137
-local_models	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,215,216,221
+local_models	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 local_models	ModelDao.java	10
 local_models	ModelFiles.java	14,18
 local_models	ModelRole.java	13,49,60
@@ -19318,7 +19336,7 @@ lost_post_answer	AgentAutopilotAddOn.java	35,54
 lost_post_answer	AgentScriptRoutes.java	19
 lost_post_answer	AmbientCgMaterialsAddOn.java	16,22
 lost_post_answer	Api.java	38,50,120
-lost_post_answer	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203,241
+lost_post_answer	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211,249
 lost_post_answer	AspectRoutes.java	20
 lost_post_answer	Aspects.java	90,94,95,99,107
 lost_post_answer	AudioMix.java	51,68,81,94,120,161,210,219,230
@@ -19413,7 +19431,7 @@ lost_post_answer	Media.java	37,43,64,73,124,147,173,178,206
 lost_post_answer	MediaDetails.java	18,19,103,115
 lost_post_answer	MediaRoutes.java	33,54
 lost_post_answer	MediaStore.java	30,34,61,71,75,83,98,115
-lost_post_answer	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,215,216,221
+lost_post_answer	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 lost_post_answer	ModelRunner.java	165
 lost_post_answer	Models.java	38,58,141,144
 lost_post_answer	Movement3d.java	13
@@ -19548,7 +19566,7 @@ lottie	AddOns.java	44,46,48,50,61,63,114,116,120,158,162,169,175,177,189,278,286
 lottie	AgentAutopilotAddOn.java	54
 lottie	AmbientCgMaterialsAddOn.java	16,22
 lottie	Api.java	38,50
-lottie	ApiState.java	53,62,63,72,118,127,154,156,157,203,241
+lottie	ApiState.java	60,70,71,80,126,135,162,164,165,211,249
 lottie	AspectRoutes.java	20
 lottie	Aspects.java	90,94,95,99,107
 lottie	AudioMix.java	81
@@ -19623,7 +19641,7 @@ lottie	MapOutlinesAddOn.java	20
 lottie	MediaDetails.java	18,19,103,115
 lottie	MediaRoutes.java	33,54
 lottie	MediaStore.java	30,34,61,71,75,83,115,137
-lottie	Model.java	55,101,111,126,147,168,174,184,189,195,203,215,216,221
+lottie	Model.java	55,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 lottie	ModelFiles.java	14
 lottie	Models.java	38,58,141,144
 lottie	Movement3d.java	13
@@ -19722,7 +19740,7 @@ media	AddOns.java	44,46,48,50,53,61,63,65,114,116,120,125,127,158,162,169,175,17
 media	AgentAutopilotAddOn.java	54
 media	AmbientCgMaterialsAddOn.java	16,22
 media	Api.java	38,50
-media	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+media	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 media	Aspects.java	90,94,95,99,107
 media	AudioMix.java	23,40,51,68,81,94,120,161,210,219,230
 media	AudioServiceImpl.java	30,42,71
@@ -19803,7 +19821,7 @@ media	Media.java	37,43,64,73,124,147,173,178,206
 media	MediaDetails.java	18,19,103,115
 media	MediaRoutes.java	33,43,54
 media	MediaStore.java	30,34,61,71,75,83,110,115,121,137,154
-media	Model.java	55,67,74,81,101,111,126,168,174,184,189,195,203,215,216,221
+media	Model.java	55,67,74,81,101,111,126,168,174,184,189,195,203,214,218,219,224
 media	ModelDao.java	10
 media	ModelFiles.java	14
 media	ModelRunner.java	165
@@ -19915,7 +19933,7 @@ media	Voice.java	53,89,97
 media	VoiceRetime.java	148
 media	VoiceStudioAddOn.java	34
 media	WarningRoutes.java	20
-media	Watcher.java	177,178,190,226
+media	Watcher.java	48,177,178,190,226
 media	WatermarkFolderServiceImpl.java	18
 media	WatermarksAddOn.java	36
 media	WebServer.java	24,25
@@ -19934,7 +19952,7 @@ media_details	AgentGuideServiceImpl.java	18
 media_details	AgentScriptRoutes.java	19
 media_details	AmbientCgMaterialsAddOn.java	16,22
 media_details	Api.java	38,50,120
-media_details	ApiState.java	53,62,63,72,85,89,118,127,154,156,203,241
+media_details	ApiState.java	60,70,71,80,93,97,126,135,162,164,211,249
 media_details	AspectRoutes.java	20
 media_details	Aspects.java	90,94,95,99,107
 media_details	AudioMix.java	81
@@ -20029,7 +20047,7 @@ media_details	McpSettingsRoutes.java	30
 media_details	MediaDetails.java	18,19,25,29,38,46,54,83,94,115
 media_details	MediaRoutes.java	33,43,54
 media_details	MediaStore.java	30,34,61,71,75,121,137
-media_details	Model.java	55,101,111,126,147,168,174,184,189,195,203,215,216,221
+media_details	Model.java	55,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 media_details	ModelDao.java	10
 media_details	ModelRole.java	13,49,60
 media_details	ModelRunner.java	28,32,40,45,49,60,77,80,101,149
@@ -20144,7 +20162,7 @@ member_delete	AddOns.java	44,48,50,61,63,65,114,116,120,125,127,158,162,169,175,
 member_delete	AgentAutopilotAddOn.java	54
 member_delete	AmbientCgMaterialsAddOn.java	16,22
 member_delete	Api.java	38,50
-member_delete	ApiState.java	53,62,63,72,118,127,154,156,157,203
+member_delete	ApiState.java	60,70,71,80,126,135,162,164,165,211
 member_delete	Aspects.java	90,94,95,99,107
 member_delete	AudioMix.java	68,81,94
 member_delete	AudioServiceImpl.java	28,30,42,71
@@ -20197,7 +20215,7 @@ member_delete	IdeaRoutes.java	19
 member_delete	Ideas.java	71
 member_delete	Images.java	195,208
 member_delete	ImportRoutes.java	21,30,36
-member_delete	Indexer.java	68,88
+member_delete	Indexer.java	88
 member_delete	InstagramAddOn.java	39,46,53,63,64,65,68,71,84
 member_delete	Instructions.java	48,49
 member_delete	Json.java	21,30,39,41,50,66,71,93,109,138,159,163,175,184,217,223,258,263
@@ -20212,7 +20230,7 @@ member_delete	MediaDetails.java	18,19,103,115
 member_delete	MediaRoutes.java	33,43
 member_delete	MediaStore.java	83,115,121,137
 member_delete	MemberMoments.java	28,59
-member_delete	Model.java	55,67,81,101,111,126,168,174,184,189,195,203,215,216,221
+member_delete	Model.java	55,67,81,101,111,126,168,174,184,189,195,203,214,218,219,224
 member_delete	Models.java	38,58,141,144
 member_delete	MouthCache.java	31,45
 member_delete	Movement3d.java	13
@@ -20337,7 +20355,7 @@ migration	AddOns.java	48,50,61,63,114,116,120,158,162,169,175,177,189,278,286,29
 migration	AgentAutopilotAddOn.java	54
 migration	AmbientCgMaterialsAddOn.java	16,22
 migration	Api.java	38,50
-migration	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+migration	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 migration	Aspects.java	90,94,95,99,107
 migration	AudioMix.java	81
 migration	AutopilotChat.java	64
@@ -20381,7 +20399,7 @@ migration	LocalModelsAddOn.java	45,66,68
 migration	LottieAddOn.java	16,29,32
 migration	LottieSettings.java	13
 migration	MediaDetails.java	18,19
-migration	Model.java	55,101,111,126,168,174,184,189,195,203,215,216,221
+migration	Model.java	55,101,111,126,168,174,184,189,195,203,214,218,219,224
 migration	Models.java	38,58,141,144
 migration	Movement3d.java	13
 migration	MovementMakerAddOn.java	27
@@ -20594,7 +20612,7 @@ morphs	AddOns.java	44,48,50,53,61,63,65,114,116,120,158,162,169,175,177,189,278,
 morphs	AgentAutopilotAddOn.java	54
 morphs	AmbientCgMaterialsAddOn.java	16,22
 morphs	Api.java	38,50
-morphs	ApiState.java	53,62,63,72,85,89,118,127,154,156,203
+morphs	ApiState.java	60,70,71,80,93,97,126,135,162,164,211
 morphs	Aspects.java	90,94,95,99,107
 morphs	AudioMix.java	81,94
 morphs	AutopilotChat.java	64
@@ -20678,7 +20696,7 @@ morphs	LottieSettings.java	13
 morphs	MediaDetails.java	18,19,103,115
 morphs	MediaRoutes.java	33,54
 morphs	MediaStore.java	30,34,61,71,75,83,115
-morphs	Model.java	55,101,111,126,147,168,174,184,189,195,203,215,216,221
+morphs	Model.java	55,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 morphs	Models.java	38,58,141,144
 morphs	Movement3d.java	13
 morphs	MovementMakerAddOn.java	27
@@ -20796,7 +20814,7 @@ motion_effects	AddressConfigReader.java	19,48,55
 motion_effects	AgentAutopilotAddOn.java	54
 motion_effects	AmbientCgMaterialsAddOn.java	16,22
 motion_effects	Api.java	29,31,38,50
-motion_effects	ApiState.java	53,62,63,72,81,85,89,118,127,154,156,157,203
+motion_effects	ApiState.java	60,70,71,80,89,93,97,126,135,162,164,165,211
 motion_effects	AspectRoutes.java	16
 motion_effects	Aspects.java	31,42,45,49,84,90,94,95,99,107
 motion_effects	AudioMix.java	81
@@ -20886,7 +20904,7 @@ motion_effects	MediaDetails.java	18,19,65,68
 motion_effects	MediaRoutes.java	24,33
 motion_effects	MediaStore.java	30,34,150
 motion_effects	MemberMoments.java	28,59
-motion_effects	Model.java	55,101,111,126,147,168,174,184,189,195,203,215,216,221
+motion_effects	Model.java	55,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 motion_effects	ModelRole.java	13,15,41
 motion_effects	ModelRunner.java	165
 motion_effects	Models.java	38,58,141,144
@@ -21014,7 +21032,7 @@ move_sfx_elements	AddOns.java	44,48,50,53,61,63,65,114,116,120,125,127,158,162,1
 move_sfx_elements	AgentAutopilotAddOn.java	54
 move_sfx_elements	AmbientCgMaterialsAddOn.java	16,22
 move_sfx_elements	Api.java	38,50
-move_sfx_elements	ApiState.java	53,62,63,72,118,127,154,156,157,203
+move_sfx_elements	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 move_sfx_elements	Aspects.java	90,94,95,99,107
 move_sfx_elements	AudioMix.java	23,40,68,81,94
 move_sfx_elements	AudioServiceImpl.java	30,42
@@ -21090,7 +21108,7 @@ move_sfx_elements	LottieSettings.java	13
 move_sfx_elements	MediaDetails.java	18,19,38,46,83,94,103,115
 move_sfx_elements	MediaRoutes.java	33,43,54
 move_sfx_elements	MediaStore.java	30,34,61,71,75,83,98,115,121,137
-move_sfx_elements	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,215,216,221
+move_sfx_elements	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 move_sfx_elements	Models.java	38,58,141,144
 move_sfx_elements	Movement3d.java	13
 move_sfx_elements	MovementMakerAddOn.java	27
@@ -21220,7 +21238,7 @@ movement_maker	AddressConfigReader.java	19,48,55
 movement_maker	AgentAutopilotAddOn.java	54
 movement_maker	AmbientCgMaterialsAddOn.java	16,22
 movement_maker	Api.java	29,31,38,50
-movement_maker	ApiState.java	53,62,63,72,81,85,89,118,127,154,156,157,203
+movement_maker	ApiState.java	60,70,71,80,89,93,97,126,135,162,164,165,211
 movement_maker	AspectRoutes.java	16
 movement_maker	Aspects.java	31,42,45,49,84,90,94,95,99,107
 movement_maker	AudioMix.java	81
@@ -21307,8 +21325,9 @@ movement_maker	Media.java	275
 movement_maker	MediaDetails.java	18,19,65,68
 movement_maker	MediaRoutes.java	24,33
 movement_maker	MediaStore.java	30,34,150
-movement_maker	Model.java	55,101,111,126,147,168,174,184,189,195,203,215,216,221
+movement_maker	Model.java	55,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 movement_maker	ModelRole.java	13,15,41
+movement_maker	ModelRunner.java	165
 movement_maker	ModelServiceImpl.java	31,34
 movement_maker	Models.java	38,58,141,144
 movement_maker	Movement3d.java	13
@@ -21439,7 +21458,7 @@ movement_types	AgentGuideServiceImpl.java	15
 movement_types	AgentScriptRoutes.java	15
 movement_types	AmbientCgMaterialsAddOn.java	14,16,22
 movement_types	Api.java	29,31,38,50,120
-movement_types	ApiState.java	53,62,63,72,81,85,89,118,127,154,156,157,203
+movement_types	ApiState.java	60,70,71,80,89,93,97,126,135,162,164,165,211
 movement_types	AspectRoutes.java	16,20
 movement_types	AspectServiceImpl.java	22,25,38
 movement_types	Aspects.java	31,42,45,49,84,90,94,95,99,107
@@ -21599,7 +21618,7 @@ movement_types	Media.java	275
 movement_types	MediaDetails.java	18,19,38,46,65,68,83,94,103,115
 movement_types	MediaRoutes.java	24,33,54
 movement_types	MediaStore.java	30,34,61,71,75,83,98,115,150
-movement_types	Model.java	55,101,111,126,147,168,174,184,189,195,203,215,216,221
+movement_types	Model.java	55,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 movement_types	ModelDao.java	10
 movement_types	ModelFiles.java	14,18
 movement_types	ModelRole.java	13,15,41,55
@@ -21778,7 +21797,7 @@ movements_catalog	AddOns.java	44,48,50,61,63,65,114,116,120,125,127,158,162,169,
 movements_catalog	AgentAutopilotAddOn.java	54
 movements_catalog	AmbientCgMaterialsAddOn.java	16,22
 movements_catalog	Api.java	38,50
-movements_catalog	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+movements_catalog	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 movements_catalog	Aspects.java	90,94,95,99,107
 movements_catalog	AudioMix.java	68,81,94
 movements_catalog	AutopilotChat.java	64
@@ -21854,7 +21873,8 @@ movements_catalog	LottieSettings.java	13
 movements_catalog	MediaDetails.java	18,19,38,46,83,94,103,115
 movements_catalog	MediaRoutes.java	33,54
 movements_catalog	MediaStore.java	30,34,61,71,75,83,98,115
-movements_catalog	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,215,216,221
+movements_catalog	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,214,218,219,224
+movements_catalog	ModelRunner.java	165
 movements_catalog	Models.java	38,58,141,144
 movements_catalog	Movement3d.java	13
 movements_catalog	MovementMakerAddOn.java	27
@@ -22002,6 +22022,7 @@ moving_faces	GenerateRoutes.java	18
 moving_faces	HttpDoor.java	34,51,143,192,194,203,209,230,234,244,257,270
 moving_faces	IdeaRoutes.java	19
 moving_faces	ImportRoutes.java	30,36
+moving_faces	Indexer.java	68,88
 moving_faces	InstructionRoutes.java	27,35,42
 moving_faces	Json.java	21,30,39,41,50,66,71,93,109,138,163,175,184,217,223,258,263
 moving_faces	Layout.java	61,64,89,211
@@ -22024,7 +22045,7 @@ moving_faces	Player3dAddOn.java	42,47,50
 moving_faces	Player3dMovements.java	25,30,32,35,41,48,55,69,79,81,86,96,104,116,117,118,122,124,125,126,127,130,131,133,136,137,138,139,140,141,147,200
 moving_faces	Player3dPoses.java	15,22
 moving_faces	PoseRoutes.java	20
-moving_faces	Posts.java	79,86
+moving_faces	Posts.java	79
 moving_faces	PrivateFile.java	54
 moving_faces	Progress.java	130
 moving_faces	ProjectRoutes.java	18
@@ -22062,7 +22083,7 @@ moving_faces	TemplateSettingsChecks.java	20,60,74
 moving_faces	TemplateSpec.java	21,38,52
 moving_faces	Templates.java	53,71,99,102,103,105,106,109,115,176,181,185,198
 moving_faces	TestStudioRoutes.java	26
-moving_faces	Util.java	29,32,36,41,45,49,58,61,68,69,74,82,90,113,325
+moving_faces	Util.java	29,32,36,41,45,49,58,61,68,69,74,82,90,325
 moving_faces	VariantRoutes.java	27
 moving_faces	Variants.java	47
 moving_faces	VideoDao.java	39
@@ -22079,7 +22100,7 @@ music_beds	AgentAutopilotAddOn.java	35,54
 music_beds	AgentScriptRoutes.java	19
 music_beds	AmbientCgMaterialsAddOn.java	16,22
 music_beds	Api.java	38,50,120
-music_beds	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+music_beds	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 music_beds	AspectRoutes.java	20
 music_beds	Aspects.java	90,94,95,99,107
 music_beds	AudioMix.java	81
@@ -22171,10 +22192,9 @@ music_beds	McpSettingsRoutes.java	30
 music_beds	MediaDetails.java	18,19,103,115
 music_beds	MediaRoutes.java	33,43
 music_beds	MediaStore.java	83,98,115,121,126,137
-music_beds	Model.java	55,101,111,126,147,168,174,184,189,195,203,215,216,221
+music_beds	Model.java	55,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 music_beds	ModelDao.java	10
 music_beds	ModelFiles.java	14
-music_beds	ModelRunner.java	165
 music_beds	Models.java	33,36,38,58,141,144
 music_beds	Mood.java	7
 music_beds	MouthCache.java	31
@@ -22292,7 +22312,7 @@ named_voices	AddOns.java	44,48,50,61,63,65,114,116,120,125,127,158,162,169,175,1
 named_voices	AgentAutopilotAddOn.java	54
 named_voices	AmbientCgMaterialsAddOn.java	16,22
 named_voices	Api.java	38,50
-named_voices	ApiState.java	53,62,63,72,118,127,154,156,157,203
+named_voices	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 named_voices	Aspects.java	90,94,95,99,107
 named_voices	AudioMix.java	68,81,94
 named_voices	AutopilotChat.java	64
@@ -22359,8 +22379,8 @@ named_voices	LottieSettings.java	13
 named_voices	MediaDetails.java	18,19
 named_voices	MediaRoutes.java	33
 named_voices	MemberMoments.java	28,59
-named_voices	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,215,216,221
-named_voices	ModelRunner.java	28,165
+named_voices	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,214,218,219,224
+named_voices	ModelRunner.java	28
 named_voices	Models.java	38,41,46,52,58,141,144
 named_voices	Movement3d.java	13
 named_voices	MovementMakerAddOn.java	27
@@ -22484,7 +22504,7 @@ nasa	AddOns.java	44,48,50,61,63,114,116,120,158,162,169,175,177,189,278,286,296,
 nasa	AgentAutopilotAddOn.java	54
 nasa	AmbientCgMaterialsAddOn.java	16,22
 nasa	Api.java	38,50
-nasa	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203,241
+nasa	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211,249
 nasa	Aspects.java	90,94,95,99,107
 nasa	AudioMix.java	81
 nasa	AutopilotChat.java	64
@@ -22538,7 +22558,7 @@ nasa	LottieAddOn.java	16,29,32
 nasa	LottieSettings.java	13
 nasa	MediaDetails.java	18,19,115
 nasa	MediaStore.java	30,34,61,71,75,137
-nasa	Model.java	55,101,111,126,147,168,174,184,189,195,203,215,216,221
+nasa	Model.java	55,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 nasa	Models.java	38,58,141,144
 nasa	Movement3d.java	13
 nasa	MovementMakerAddOn.java	27
@@ -22706,7 +22726,7 @@ no_outside_markup	PackLibrary.java	25,48
 no_outside_markup	Player3dAddOn.java	42,54
 no_outside_markup	Player3dRoutes.java	28
 no_outside_markup	PoseRoutes.java	20
-no_outside_markup	Posts.java	79,86
+no_outside_markup	Posts.java	79
 no_outside_markup	PrivateFile.java	54
 no_outside_markup	Progress.java	130
 no_outside_markup	ProjectRoutes.java	18
@@ -22750,7 +22770,7 @@ no_outside_markup	VideoFilesImpl.java	11
 no_outside_markup	VideoFolders.java	11
 no_outside_markup	Videos.java	49
 no_outside_markup	VoiceStudioAddOn.java	34
-no_outside_markup	Watcher.java	177,178,190,226
+no_outside_markup	Watcher.java	177,178,226
 no_outside_markup	WebServer.java	24,25
 no_outside_markup	WorkflowRoutes.java	22
 off_screen	Accounts.java	33,35,37,49,53,59,66,79,90
@@ -22762,7 +22782,7 @@ off_screen	AddOns.java	44,48,50,61,63,65,114,116,120,125,127,158,162,169,175,177
 off_screen	AgentAutopilotAddOn.java	54
 off_screen	AmbientCgMaterialsAddOn.java	16,22
 off_screen	Api.java	38,50
-off_screen	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+off_screen	ApiState.java	60,70,71,80,126,135,162,164,165,211
 off_screen	Aspects.java	90,94,95,99,107
 off_screen	AudioMix.java	68,81,94
 off_screen	AutopilotChat.java	64
@@ -22825,7 +22845,8 @@ off_screen	LottieAddOn.java	16,29,32
 off_screen	LottieSettings.java	13
 off_screen	MediaDetails.java	18,19
 off_screen	MemberMoments.java	28,59
-off_screen	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,215,216,221
+off_screen	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,214,218,219,224
+off_screen	ModelRunner.java	165
 off_screen	Models.java	38,58,141,144
 off_screen	Movement3d.java	13
 off_screen	MovementMakerAddOn.java	27
@@ -22886,7 +22907,7 @@ off_screen	SoundTriggers.java	40,42,66,77,114,118,123
 off_screen	Sources.java	37,45
 off_screen	Store.java	105,106,107,118,120,123,124,130,136,140,144,146,147,149
 off_screen	StoreChanges.java	26,32,45,57,64,65,69,93
-off_screen	StoreFiles.java	24,34,41,42,56,67,85,99,103,120,136,152,154
+off_screen	StoreFiles.java	24,34,41,56,67,85,99,103,120,136,152,154
 off_screen	StoreLoader.java	21
 off_screen	StoreSaves.java	18,20,23,25,34
 off_screen	Story.java	45,51,57,70,100,137
@@ -22938,7 +22959,7 @@ one_file	AddOns.java	44,46,48,50,61,63,65,68,114,116,120,125,127,158,162,169,175
 one_file	AgentAutopilotAddOn.java	54
 one_file	AmbientCgMaterialsAddOn.java	16,22
 one_file	Api.java	38,50
-one_file	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+one_file	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 one_file	AspectRoutes.java	20
 one_file	Aspects.java	90,94,95,99,107
 one_file	AudioMix.java	68,81,94
@@ -23017,7 +23038,7 @@ one_file	MapOutlines.java	24
 one_file	MapOutlinesAddOn.java	20
 one_file	MediaDetails.java	18,19
 one_file	MediaRoutes.java	33
-one_file	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,215,216,221
+one_file	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 one_file	ModelFiles.java	14
 one_file	Models.java	38,58,141,144
 one_file	Movement3d.java	13
@@ -23130,7 +23151,7 @@ openverse	AddOns.java	44,46,48,50,61,63,114,116,120,158,162,169,175,177,189,278,
 openverse	AgentAutopilotAddOn.java	54
 openverse	AmbientCgMaterialsAddOn.java	16,22
 openverse	Api.java	38,50
-openverse	ApiState.java	53,62,63,72,85,89,118,127,154,156,203,241
+openverse	ApiState.java	60,70,71,80,93,97,126,135,162,164,211,249
 openverse	Aspects.java	90,94,95,99,107
 openverse	AudioMix.java	81
 openverse	AudioServiceImpl.java	71
@@ -23199,7 +23220,7 @@ openverse	MapOutlinesAddOn.java	20
 openverse	MediaDetails.java	18,19,103,115
 openverse	MediaRoutes.java	33,43,54
 openverse	MediaStore.java	30,34,61,71,75,83,115,121,137
-openverse	Model.java	55,101,111,126,147,168,174,184,189,195,203,215,216,221
+openverse	Model.java	55,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 openverse	ModelDao.java	10
 openverse	ModelFiles.java	14
 openverse	ModelRunner.java	165
@@ -23341,7 +23362,7 @@ ornaments	ImageServiceImpl.java	53
 ornaments	ImageWarnings.java	33
 ornaments	Images.java	195,197,202,208
 ornaments	ImportRoutes.java	30,36
-ornaments	Indexer.java	88
+ornaments	Indexer.java	68,88
 ornaments	InstructionRoutes.java	27,35,42
 ornaments	Json.java	21,30,39,41,50,71,93,109,138,163,175,184,217,223,258,263
 ornaments	Layout.java	61,64,89,211
@@ -23353,7 +23374,6 @@ ornaments	MediaDetails.java	103
 ornaments	MediaRoutes.java	33,54
 ornaments	MediaStore.java	30,34,61,71,75,83,98,115
 ornaments	ModelFiles.java	14,18
-ornaments	ModelRunner.java	165
 ornaments	ModelServiceImpl.java	49,69
 ornaments	ModelValidator.java	19,35,41,48
 ornaments	MovementRoutes.java	20
@@ -23418,7 +23438,7 @@ outline	AddOns.java	44,48,50,53,61,63,65,112,114,116,120,125,127,158,162,169,175
 outline	AgentAutopilotAddOn.java	54
 outline	AmbientCgMaterialsAddOn.java	16,22
 outline	Api.java	38,50
-outline	ApiState.java	62,63,72,102,118,127,154,156,157,203,218
+outline	ApiState.java	60,70,71,80,110,126,135,162,164,165,211,226
 outline	Aspects.java	90,94,95,99,107
 outline	AudioMix.java	23,40,68,81,94
 outline	AutopilotChat.java	64
@@ -23477,8 +23497,7 @@ outline	LottieAddOn.java	16,29,32
 outline	LottieSettings.java	13
 outline	Media.java	197
 outline	MediaDetails.java	18,19
-outline	Model.java	55,67,81,101,111,126,168,174,184,189,195,203,215,216,221,276
-outline	ModelRunner.java	165
+outline	Model.java	55,67,81,101,111,126,168,174,184,189,195,203,214,218,219,224,279
 outline	Models.java	38,58,141,144
 outline	Movement3d.java	13
 outline	MovementMakerAddOn.java	27
@@ -23564,7 +23583,7 @@ outline	Videos.java	61,140,158
 outline	Voice.java	53
 outline	VoiceStudioAddOn.java	34
 outline	WarningRoutes.java	20
-outline	Watcher.java	177,178
+outline	Watcher.java	177,178,190,226
 outline	WatermarkFolderServiceImpl.java	18
 outline	WatermarksAddOn.java	36
 outline	WebServer.java	24,25
@@ -23581,7 +23600,7 @@ overlaps_crop	AddOns.java	44,48,50,53,61,63,65,114,116,120,125,127,158,162,169,1
 overlaps_crop	AgentAutopilotAddOn.java	54
 overlaps_crop	AmbientCgMaterialsAddOn.java	16,22
 overlaps_crop	Api.java	38,50
-overlaps_crop	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+overlaps_crop	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 overlaps_crop	Aspects.java	90,94,95,99,107
 overlaps_crop	AudioMix.java	68,81,94
 overlaps_crop	AutopilotChat.java	64
@@ -23676,7 +23695,7 @@ overlaps_crop	MediaDetails.java	18,19,38,46,83,94,103,115
 overlaps_crop	MediaRoutes.java	33,54
 overlaps_crop	MediaStore.java	30,34,61,71,75,83,98,115
 overlaps_crop	MemberMoments.java	28,59
-overlaps_crop	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,215,216,221
+overlaps_crop	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 overlaps_crop	Models.java	38,58,141,144
 overlaps_crop	Movement3d.java	13
 overlaps_crop	MovementMakerAddOn.java	27
@@ -23804,7 +23823,7 @@ own_only	AddOns.java	44,48,50,53,61,63,65,114,116,120,125,127,158,162,169,175,17
 own_only	AgentAutopilotAddOn.java	54
 own_only	AmbientCgMaterialsAddOn.java	16,22
 own_only	Api.java	38,50
-own_only	ApiState.java	53,62,63,72,118,127,154,156,157,203
+own_only	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 own_only	Aspects.java	90,94,95,99,107
 own_only	AudioMix.java	23,40,68,81,94
 own_only	AutopilotChat.java	64
@@ -23889,8 +23908,7 @@ own_only	LottieSettings.java	13
 own_only	MediaDetails.java	18,19,103,115
 own_only	MediaRoutes.java	33,54
 own_only	MediaStore.java	30,34,61,71,75,83,98,115
-own_only	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,215,216,221
-own_only	ModelRunner.java	165
+own_only	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 own_only	Models.java	38,58,141,144
 own_only	Movement3d.java	13
 own_only	MovementMakerAddOn.java	27
@@ -24016,7 +24034,7 @@ page_checks	AgentGuideServiceImpl.java	18
 page_checks	AgentScriptRoutes.java	19,24
 page_checks	AmbientCgMaterialsAddOn.java	16,22
 page_checks	Api.java	38,50,120
-page_checks	ApiState.java	53,62,63,72,85,89,102,118,127,154,156,157,203,218
+page_checks	ApiState.java	60,70,71,80,93,97,110,126,135,162,164,165,211,226
 page_checks	AspectRoutes.java	20
 page_checks	Aspects.java	90,94,95,99,107
 page_checks	AudioMix.java	81
@@ -24177,7 +24195,7 @@ page_checks	Media.java	197
 page_checks	MediaDetails.java	18,19,38,46,83,94
 page_checks	MediaRoutes.java	33,43,54
 page_checks	MediaStore.java	30,34,71,75
-page_checks	Model.java	55,101,111,126,147,168,174,184,189,195,203,215,216,221,276
+page_checks	Model.java	55,101,111,126,147,168,174,184,189,195,203,214,218,219,224,279
 page_checks	ModelDao.java	10
 page_checks	ModelFiles.java	14,18
 page_checks	ModelRunner.java	165
@@ -24331,7 +24349,7 @@ pictures	AddOns.java	44,46,48,50,61,63,114,116,120,125,127,158,162,169,175,177,1
 pictures	AgentAutopilotAddOn.java	54
 pictures	AmbientCgMaterialsAddOn.java	16,22
 pictures	Api.java	38,50
-pictures	ApiState.java	53,62,63,72,118,127,154,156,157,203
+pictures	ApiState.java	60,70,71,80,126,135,162,164,165,211
 pictures	Aspects.java	90,94,95,99,107
 pictures	AudioMix.java	68,81
 pictures	AutopilotChat.java	64
@@ -24390,7 +24408,7 @@ pictures	LottieSettings.java	13
 pictures	MapOutlines.java	24
 pictures	MapOutlinesAddOn.java	20
 pictures	MediaDetails.java	18,19
-pictures	Model.java	55,67,81,101,111,126,168,174,184,189,195,203,215,216,221
+pictures	Model.java	55,67,81,101,111,126,168,174,184,189,195,203,214,218,219,224
 pictures	ModelFiles.java	14
 pictures	Models.java	38,58,141,144
 pictures	Movement3d.java	13
@@ -24490,7 +24508,7 @@ poses	AddOns.java	44,48,50,61,63,114,116,120,158,162,169,175,177,189,278,286,296
 poses	AgentAutopilotAddOn.java	54
 poses	AmbientCgMaterialsAddOn.java	16,22
 poses	Api.java	38,50
-poses	ApiState.java	53,62,63,72,118,127,154,156,157,203
+poses	ApiState.java	60,70,71,80,126,135,162,164,165,211
 poses	AspectRoutes.java	20
 poses	Aspects.java	90,94,95,99,107
 poses	AudioMix.java	81
@@ -24563,8 +24581,7 @@ poses	MediaDetails.java	18,19,38,46,83,94,103,115
 poses	MediaRoutes.java	33,54
 poses	MediaStore.java	30,34,61,71,75,83,98,115
 poses	MemberMoments.java	28,59
-poses	Model.java	55,101,111,126,147,168,174,184,189,195,203,215,216,221
-poses	ModelRunner.java	165
+poses	Model.java	55,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 poses	Models.java	38,58,141,144
 poses	Movement3d.java	13
 poses	MovementMakerAddOn.java	27
@@ -24671,7 +24688,7 @@ project_import	AddOns.java	44,48,50,53,61,63,65,114,116,120,125,127,129,158,162,
 project_import	AgentAutopilotAddOn.java	54
 project_import	AmbientCgMaterialsAddOn.java	16,22
 project_import	Api.java	38,50
-project_import	ApiState.java	53,62,63,72,118,127,154,156,157,203
+project_import	ApiState.java	60,70,71,80,126,135,162,164,165,211
 project_import	Aspects.java	90,94,95,99,107
 project_import	AudioMix.java	23,40,68,81,94
 project_import	AutopilotChat.java	64
@@ -24738,7 +24755,7 @@ project_import	ImportSceneSteps.java	25,82,95,108,126,163,185
 project_import	ImportServiceImpl.java	72
 project_import	ImportSoundSteps.java	23,91,102,107,116
 project_import	ImportVideoSteps.java	28,46,60,88,96,109,123,179,196,214
-project_import	Indexer.java	68,88
+project_import	Indexer.java	88
 project_import	InstagramAddOn.java	39,46,53,63,64,65,68,71,84
 project_import	Instructions.java	48,49
 project_import	Internal.java	22
@@ -24754,7 +24771,7 @@ project_import	LottieSettings.java	13
 project_import	MediaDetails.java	18,19,103,115
 project_import	MediaRoutes.java	33,54
 project_import	MediaStore.java	30,34,61,71,75,83,115
-project_import	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,215,216,221
+project_import	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 project_import	Models.java	38,58,141,144
 project_import	Movement3d.java	13
 project_import	MovementMakerAddOn.java	27
@@ -24878,7 +24895,7 @@ projects	AddOns.java	44,48,50,61,63,65,114,116,120,125,127,158,162,169,175,177,1
 projects	AgentAutopilotAddOn.java	54
 projects	AmbientCgMaterialsAddOn.java	16,22
 projects	Api.java	38,50
-projects	ApiState.java	53,62,63,72,118,127,154,156,157,203
+projects	ApiState.java	60,70,71,80,126,135,162,164,165,211
 projects	Aspects.java	90,94,95,99,107
 projects	AudioMix.java	68,81,94
 projects	AutopilotChat.java	64
@@ -24931,7 +24948,7 @@ projects	LocalModelsAddOn.java	45,66,68
 projects	LottieAddOn.java	16,29,32
 projects	LottieSettings.java	13
 projects	MediaDetails.java	18,19
-projects	Model.java	55,67,81,101,111,126,168,174,184,189,195,203,215,216,221
+projects	Model.java	55,67,81,101,111,126,168,174,184,189,195,203,214,218,219,224
 projects	Models.java	38,58,141,144
 projects	Movement3d.java	13
 projects	MovementMakerAddOn.java	27
@@ -25036,7 +25053,7 @@ prop_maker	AddressConfigReader.java	19,48,55
 prop_maker	AgentAutopilotAddOn.java	54
 prop_maker	AmbientCgMaterialsAddOn.java	16,22
 prop_maker	Api.java	29,31,38,50,120,126
-prop_maker	ApiState.java	53,62,63,72,81,85,89,118,127,154,156,157,203
+prop_maker	ApiState.java	60,70,71,80,89,93,97,126,135,162,164,165,211
 prop_maker	AspectRoutes.java	16,20
 prop_maker	Aspects.java	31,42,45,49,84,90,94,95,99,107
 prop_maker	AudioMix.java	81
@@ -25126,7 +25143,7 @@ prop_maker	Media.java	275
 prop_maker	MediaDetails.java	18,19,65,68
 prop_maker	MediaRoutes.java	24,33
 prop_maker	MediaStore.java	30,34,150
-prop_maker	Model.java	55,101,111,126,147,168,174,184,189,195,203,215,216,221
+prop_maker	Model.java	55,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 prop_maker	ModelRole.java	13,15,41
 prop_maker	ModelRunner.java	165
 prop_maker	ModelServiceImpl.java	31,34
@@ -25262,7 +25279,7 @@ publishing_addon	AgentGuideServiceImpl.java	15
 publishing_addon	AgentScriptRoutes.java	15,19,24
 publishing_addon	AmbientCgMaterialsAddOn.java	16,22
 publishing_addon	Api.java	29,31,38,50,120,126
-publishing_addon	ApiState.java	53,62,63,72,81,85,89,118,127,154,156,157,203,218
+publishing_addon	ApiState.java	60,70,71,80,89,93,97,126,135,162,164,165,211,226
 publishing_addon	AspectRoutes.java	16,20
 publishing_addon	Aspects.java	31,42,45,49,84,90,94,95,99,107
 publishing_addon	AudioMix.java	23,40,51,63,68,81,94,120,161,210,219,230
@@ -25428,7 +25445,7 @@ publishing_addon	Media.java	37,43,64,73,124,147,173,178,197,206,275
 publishing_addon	MediaDetails.java	18,19,38,46,65,68,83,94
 publishing_addon	MediaRoutes.java	24,33,54
 publishing_addon	MediaStore.java	30,34,71,75,150
-publishing_addon	Model.java	35,55,67,81,101,111,126,147,168,174,179,184,189,195,203,215,216,221,276
+publishing_addon	Model.java	35,55,67,81,101,111,126,147,168,174,179,184,189,195,203,214,218,219,224,279
 publishing_addon	ModelDao.java	10
 publishing_addon	ModelRole.java	13,15,41
 publishing_addon	ModelRunner.java	165
@@ -25599,7 +25616,7 @@ queue	AddOns.java	44,48,50,61,63,65,114,116,120,158,162,169,175,177,189,278,286,
 queue	AgentAutopilotAddOn.java	54
 queue	AmbientCgMaterialsAddOn.java	16,22
 queue	Api.java	38,50
-queue	ApiState.java	53,62,63,72,85,89,118,127,154,156,203
+queue	ApiState.java	60,70,71,80,93,97,126,135,162,164,211
 queue	Aspects.java	90,94,95,99,107
 queue	AudioMix.java	51,81,94,120,161,210,219,230
 queue	AutopilotChat.java	64
@@ -25663,7 +25680,7 @@ queue	LottieAddOn.java	16,29,32
 queue	LottieSettings.java	13
 queue	Media.java	37,43,64,73,124,147,173,178,206
 queue	MediaDetails.java	18,19
-queue	Model.java	55,101,111,126,147,168,174,184,189,195,203,215,216,221
+queue	Model.java	55,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 queue	ModelRunner.java	165
 queue	Models.java	38,58,141,144
 queue	Movement3d.java	13
@@ -25776,7 +25793,7 @@ rate_limit	AgentGuideServiceImpl.java	15
 rate_limit	AgentScriptRoutes.java	15
 rate_limit	AmbientCgMaterialsAddOn.java	14,16,22
 rate_limit	Api.java	29,31,38,50
-rate_limit	ApiState.java	53,62,72,81,85,89,118,127,154,156,157,203
+rate_limit	ApiState.java	60,70,80,89,93,97,126,135,162,164,165,211
 rate_limit	AspectRoutes.java	16
 rate_limit	Aspects.java	31,42,45,49,84,90,94,95,99,107
 rate_limit	AutopilotBlockyTools.java	27,30
@@ -26085,7 +26102,7 @@ reels	AddOns.java	44,46,48,50,53,61,63,65,114,116,120,125,127,158,162,169,175,17
 reels	AgentAutopilotAddOn.java	54
 reels	AmbientCgMaterialsAddOn.java	16,22
 reels	Api.java	38,50
-reels	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+reels	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 reels	Aspects.java	90,94,95,99,107
 reels	AudioMix.java	23,40,51,68,81,94,120,161,210,219,230
 reels	AutopilotChat.java	64
@@ -26154,7 +26171,7 @@ reels	MapOutlines.java	24
 reels	MapOutlinesAddOn.java	20
 reels	Media.java	37,43,64,73,124,147,173,178,206
 reels	MediaDetails.java	18,19
-reels	Model.java	55,67,81,101,111,126,168,174,184,189,195,203,215,216,221,296
+reels	Model.java	55,67,81,101,111,126,168,174,184,189,195,203,214,218,219,224,296
 reels	ModelDao.java	10
 reels	ModelFiles.java	14
 reels	ModelRunner.java	165
@@ -26273,7 +26290,7 @@ refused_saves	AgentAutopilotAddOn.java	35,54
 refused_saves	AgentScriptRoutes.java	19
 refused_saves	AmbientCgMaterialsAddOn.java	16,22
 refused_saves	Api.java	38,50,120
-refused_saves	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+refused_saves	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 refused_saves	AspectRoutes.java	20
 refused_saves	Aspects.java	90,94,95,99,107
 refused_saves	AudioMix.java	68,81,94
@@ -26369,7 +26386,7 @@ refused_saves	Media.java	124,147,173,178,206
 refused_saves	MediaDetails.java	18,19
 refused_saves	MediaRoutes.java	33
 refused_saves	MemberMoments.java	28,59
-refused_saves	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,215,216,221
+refused_saves	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 refused_saves	ModelDao.java	10
 refused_saves	ModelRole.java	13,49,60
 refused_saves	ModelRunner.java	45,149
@@ -26504,7 +26521,7 @@ refused_video_edit	AddOns.java	44,48,50,53,61,63,65,114,116,120,125,127,158,162,
 refused_video_edit	AgentAutopilotAddOn.java	54
 refused_video_edit	AmbientCgMaterialsAddOn.java	16,22
 refused_video_edit	Api.java	38,50
-refused_video_edit	ApiState.java	53,62,63,72,118,127,154,156,157,203
+refused_video_edit	ApiState.java	60,70,71,80,126,135,162,164,165,211
 refused_video_edit	Aspects.java	90,94,95,99,107
 refused_video_edit	AudioMix.java	23,40,68,81,94
 refused_video_edit	AutopilotChat.java	64
@@ -26513,8 +26530,6 @@ refused_video_edit	Bin.java	29,34
 refused_video_edit	Brand.java	38,67,107,117
 refused_video_edit	BuildPlan.java	107
 refused_video_edit	BuildRoutes.java	19
-refused_video_edit	Builder.java	116
-refused_video_edit	Builds.java	43,44
 refused_video_edit	CameraMoves.java	19,26,36,46,61
 refused_video_edit	CaptionRoutes.java	21
 refused_video_edit	Captions.java	47,53
@@ -26551,7 +26566,7 @@ refused_video_edit	Ideas.java	71
 refused_video_edit	ImageWarnings.java	33,55
 refused_video_edit	Images.java	195,208
 refused_video_edit	ImportRoutes.java	21,30,36
-refused_video_edit	Indexer.java	88
+refused_video_edit	Indexer.java	68,88
 refused_video_edit	InstagramAddOn.java	39,46,53,63,64,65,68,71,84
 refused_video_edit	Instructions.java	48,49
 refused_video_edit	Json.java	21,30,39,41,50,66,71,93,109,138,159,163,175,184,217,223,258,263
@@ -26563,7 +26578,8 @@ refused_video_edit	LocalModelsAddOn.java	45,66,68
 refused_video_edit	LottieAddOn.java	16,29,32
 refused_video_edit	LottieSettings.java	13
 refused_video_edit	MediaDetails.java	18,19
-refused_video_edit	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,215,216,221
+refused_video_edit	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,214,218,219,224
+refused_video_edit	ModelRunner.java	165
 refused_video_edit	Models.java	38,58,141,144
 refused_video_edit	Movement3d.java	13
 refused_video_edit	MovementMakerAddOn.java	27
@@ -26578,7 +26594,7 @@ refused_video_edit	Player3dAddOn.java	42,47,48,50
 refused_video_edit	Player3dMovements.java	25,30,32,35,41,48,55,69,79,81,86,96,104,116,117,118,122,124,125,126,127,130,131,133,136,137,138,139,140,141,147,200
 refused_video_edit	Player3dPoses.java	15,22,46,53,58,62
 refused_video_edit	Poses.java	45,47,54,60,86,103
-refused_video_edit	Posts.java	79,86
+refused_video_edit	Posts.java	79
 refused_video_edit	PrivateFile.java	54
 refused_video_edit	Progress.java	130,234
 refused_video_edit	ProjectBodyValidator.java	31,43,87
@@ -26644,7 +26660,7 @@ refused_video_edit	UserData.java	16
 refused_video_edit	Util.java	29,32,36,41,45,49,58,61,68,69,74,82,90,113,124,131,325
 refused_video_edit	Variants.java	47,85,92
 refused_video_edit	VideoBodyValidator.java	21,34
-refused_video_edit	VideoDao.java	22,31,36,39
+refused_video_edit	VideoDao.java	22,31,36
 refused_video_edit	VideoFiles.java	8
 refused_video_edit	VideoFilesImpl.java	21
 refused_video_edit	VideoServiceImpl.java	30,33,63,98,100
@@ -26672,7 +26688,7 @@ reprocess_and_thumbnail	AgentAutopilotAddOn.java	35,54
 reprocess_and_thumbnail	AgentScriptRoutes.java	19
 reprocess_and_thumbnail	AmbientCgMaterialsAddOn.java	16,22
 reprocess_and_thumbnail	Api.java	38,50,120
-reprocess_and_thumbnail	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+reprocess_and_thumbnail	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 reprocess_and_thumbnail	AspectRoutes.java	20
 reprocess_and_thumbnail	Aspects.java	90,94,95,99,107
 reprocess_and_thumbnail	AudioMix.java	51,68,81,94,161,210,219,230
@@ -26769,7 +26785,7 @@ reprocess_and_thumbnail	McpSettingsRoutes.java	30
 reprocess_and_thumbnail	Media.java	37,43,64,73,124,147,173,178,189,192,206
 reprocess_and_thumbnail	MediaDetails.java	18,19
 reprocess_and_thumbnail	MediaRoutes.java	33
-reprocess_and_thumbnail	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,215,216,221
+reprocess_and_thumbnail	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 reprocess_and_thumbnail	ModelRunner.java	165
 reprocess_and_thumbnail	Models.java	38,58,141,144
 reprocess_and_thumbnail	Movement3d.java	13
@@ -26900,7 +26916,7 @@ rigged_pictures	AgentAutopilotAddOn.java	35,54
 rigged_pictures	AgentScriptRoutes.java	19
 rigged_pictures	AmbientCgMaterialsAddOn.java	16,22
 rigged_pictures	Api.java	38,50,120
-rigged_pictures	ApiState.java	53,62,63,72,118,127,154,156,157,203
+rigged_pictures	ApiState.java	60,70,71,80,126,135,162,164,165,211
 rigged_pictures	AspectRoutes.java	20
 rigged_pictures	Aspects.java	90,94,95,99,107
 rigged_pictures	AudioMix.java	23,40,68,81,94
@@ -27003,7 +27019,7 @@ rigged_pictures	McpSettingsRoutes.java	30
 rigged_pictures	MediaDetails.java	18,19,38,46,83,94,103,115
 rigged_pictures	MediaRoutes.java	33,54
 rigged_pictures	MediaStore.java	30,34,61,71,75,83,98,115
-rigged_pictures	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,215,216,221
+rigged_pictures	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 rigged_pictures	Models.java	38,58,141,144
 rigged_pictures	Movement3d.java	13
 rigged_pictures	MovementMakerAddOn.java	27
@@ -27134,7 +27150,7 @@ rotated_video_crop	AgentAutopilotAddOn.java	35,54
 rotated_video_crop	AgentScriptRoutes.java	19
 rotated_video_crop	AmbientCgMaterialsAddOn.java	16,22
 rotated_video_crop	Api.java	38,50,120
-rotated_video_crop	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+rotated_video_crop	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 rotated_video_crop	AspectRoutes.java	20
 rotated_video_crop	Aspects.java	90,94,95,99,107
 rotated_video_crop	AudioMix.java	51,68,81,94,161,210,219,230
@@ -27232,7 +27248,7 @@ rotated_video_crop	McpSettingsRoutes.java	30
 rotated_video_crop	Media.java	37,43,64,73,124,133,147,173,178,206
 rotated_video_crop	MediaDetails.java	18,19
 rotated_video_crop	MediaRoutes.java	33
-rotated_video_crop	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,215,216,221
+rotated_video_crop	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 rotated_video_crop	Models.java	38,58,141,144
 rotated_video_crop	Movement3d.java	13
 rotated_video_crop	MovementMakerAddOn.java	27
@@ -27358,7 +27374,7 @@ route_limits	AddOns.java	44,48,50,53,61,63,114,116,120,125,127,158,162,169,175,1
 route_limits	AgentAutopilotAddOn.java	54
 route_limits	AmbientCgMaterialsAddOn.java	16,22
 route_limits	Api.java	38,50
-route_limits	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+route_limits	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 route_limits	AspectRoutes.java	20
 route_limits	Aspects.java	90,94,95,99,107
 route_limits	AudioMix.java	23,40,68,81,94
@@ -27437,7 +27453,7 @@ route_limits	LottieSettings.java	13
 route_limits	MediaDetails.java	18,19,38,46,83,94,103,115
 route_limits	MediaRoutes.java	33,43,54
 route_limits	MediaStore.java	30,34,61,71,75,83,98,115,121,137
-route_limits	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,215,216,221
+route_limits	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 route_limits	Models.java	38,58,141,144
 route_limits	MouthCache.java	31
 route_limits	Movement3d.java	13
@@ -27562,7 +27578,7 @@ saving	AddOns.java	44,48,50,53,61,63,65,112,114,116,120,158,162,169,175,177,189,
 saving	AgentAutopilotAddOn.java	54
 saving	AmbientCgMaterialsAddOn.java	16,22
 saving	Api.java	38,50
-saving	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203,218
+saving	ApiState.java	52,60,70,71,80,93,97,126,135,162,164,165,211,226
 saving	Aspects.java	90,94,95,99,107
 saving	AudioMix.java	23,40,81,94
 saving	AutopilotChat.java	64
@@ -27620,7 +27636,8 @@ saving	LocalModelsAddOn.java	45,66,68
 saving	LottieAddOn.java	16,29,32
 saving	LottieSettings.java	13
 saving	MediaDetails.java	18,19
-saving	Model.java	55,101,111,126,168,174,184,189,195,203,215,216,221,276
+saving	Model.java	55,101,111,126,168,174,184,189,195,203,214,218,219,224,279
+saving	ModelRunner.java	165
 saving	Models.java	38,58,141,144
 saving	Movement3d.java	13
 saving	MovementMakerAddOn.java	27
@@ -27832,7 +27849,7 @@ scene_sfx	AddOns.java	44,48,50,53,61,63,65,114,116,120,125,127,158,162,169,175,1
 scene_sfx	AgentAutopilotAddOn.java	54
 scene_sfx	AmbientCgMaterialsAddOn.java	16,22
 scene_sfx	Api.java	38,50
-scene_sfx	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+scene_sfx	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 scene_sfx	Aspects.java	90,94,95,99,107
 scene_sfx	AudioMix.java	51,68,81,94,120,161,210,219,230
 scene_sfx	AudioServiceImpl.java	30,42
@@ -27923,7 +27940,7 @@ scene_sfx	MediaDetails.java	18,19,115
 scene_sfx	MediaRoutes.java	33,43
 scene_sfx	MediaStore.java	121,137
 scene_sfx	MemberMoments.java	28,59
-scene_sfx	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,215,216,221
+scene_sfx	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 scene_sfx	ModelRunner.java	165
 scene_sfx	Models.java	38,58,141,144
 scene_sfx	Movement3d.java	13
@@ -28053,7 +28070,7 @@ scenes	AgentAutopilotAddOn.java	35,54
 scenes	AgentScriptRoutes.java	19,24
 scenes	AmbientCgMaterialsAddOn.java	16,22
 scenes	Api.java	38,50,120
-scenes	ApiState.java	53,62,63,72,118,127,154,156,157,203
+scenes	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 scenes	AspectRoutes.java	20
 scenes	Aspects.java	90,94,95,99,107
 scenes	AudioMix.java	23,40,68,81,94
@@ -28125,7 +28142,7 @@ scenes	LottieAddOn.java	16,29,32
 scenes	LottieSettings.java	13
 scenes	MediaDetails.java	18,19
 scenes	MediaRoutes.java	33
-scenes	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,215,216,221
+scenes	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 scenes	Models.java	38,58,141,144
 scenes	Movement3d.java	13
 scenes	MovementMakerAddOn.java	27
@@ -28252,7 +28269,7 @@ schedule	AgentAutopilotAddOn.java	35,54
 schedule	AgentScriptRoutes.java	19
 schedule	AmbientCgMaterialsAddOn.java	16,22
 schedule	Api.java	38,50,120
-schedule	ApiState.java	53,62,63,72,85,89,118,127,154,156,203
+schedule	ApiState.java	60,70,71,80,93,97,126,135,162,164,211
 schedule	AspectRoutes.java	20
 schedule	Aspects.java	90,94,95,99,107
 schedule	AudioMix.java	51,68,81,94,120,161,210,219,230
@@ -28339,7 +28356,7 @@ schedule	McpSettingsRoutes.java	30
 schedule	Media.java	37,43,49,56,59,64,73,124,147,173,178,206
 schedule	MediaDetails.java	18,19
 schedule	MediaRoutes.java	33
-schedule	Model.java	55,67,74,81,101,111,126,168,174,184,189,195,203,215,216,221
+schedule	Model.java	55,67,74,81,101,111,126,168,174,184,189,195,203,214,218,219,224
 schedule	ModelRunner.java	165
 schedule	Models.java	38,58,141,144
 schedule	Movement3d.java	13
@@ -28468,7 +28485,7 @@ script_follows	AddOns.java	44,48,50,53,61,63,65,114,116,120,125,127,158,162,169,
 script_follows	AgentAutopilotAddOn.java	54
 script_follows	AmbientCgMaterialsAddOn.java	16,22
 script_follows	Api.java	38,50
-script_follows	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+script_follows	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 script_follows	Aspects.java	90,94,95,99,107
 script_follows	AudioMix.java	23,40,68,81,94
 script_follows	AutopilotChat.java	64
@@ -28543,7 +28560,8 @@ script_follows	LocalModelsAddOn.java	45,66,68
 script_follows	LottieAddOn.java	16,29,32
 script_follows	LottieSettings.java	13
 script_follows	MediaDetails.java	18,19
-script_follows	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,215,216,221
+script_follows	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,214,218,219,224
+script_follows	ModelRunner.java	165
 script_follows	Models.java	38,58,141,144
 script_follows	Movement3d.java	13
 script_follows	MovementMakerAddOn.java	27
@@ -28660,7 +28678,7 @@ sculta_prop_maker	AddressConfigReader.java	19,48,55
 sculta_prop_maker	AgentAutopilotAddOn.java	54
 sculta_prop_maker	AmbientCgMaterialsAddOn.java	16,22
 sculta_prop_maker	Api.java	29,31,38,50,120,126
-sculta_prop_maker	ApiState.java	53,62,63,72,81,85,89,118,127,154,156,157,203
+sculta_prop_maker	ApiState.java	60,70,71,80,89,93,97,126,135,162,164,165,211
 sculta_prop_maker	AspectRoutes.java	16,20
 sculta_prop_maker	Aspects.java	31,42,45,49,84,90,94,95,99,107
 sculta_prop_maker	AudioMix.java	81
@@ -28750,9 +28768,8 @@ sculta_prop_maker	Media.java	275
 sculta_prop_maker	MediaDetails.java	18,19,65,68
 sculta_prop_maker	MediaRoutes.java	24,33
 sculta_prop_maker	MediaStore.java	30,34,150
-sculta_prop_maker	Model.java	55,101,111,126,147,168,174,184,189,195,203,215,216,221
+sculta_prop_maker	Model.java	55,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 sculta_prop_maker	ModelRole.java	13,15,41
-sculta_prop_maker	ModelRunner.java	165
 sculta_prop_maker	ModelServiceImpl.java	31,34
 sculta_prop_maker	Models.java	38,58,141,144
 sculta_prop_maker	Movement3d.java	13
@@ -28878,8 +28895,10 @@ search_sources	AddOns.java	44,48,50,61,158,189,216,227,278,286,296,297,306,387,3
 search_sources	AmbientCgMaterialsAddOn.java	16
 search_sources	Api.java	38,50
 search_sources	Aspects.java	90,94,95,99,107
-search_sources	AutopilotChat.java	64
+search_sources	AutopilotChat.java	64,129,154,180,186,225
 search_sources	AutopilotData.java	39,47,176
+search_sources	AutopilotPageJobs.java	70
+search_sources	AutopilotPageRunner.java	50
 search_sources	BuildPlan.java	107
 search_sources	BuildRoutes.java	19
 search_sources	Builder.java	116
@@ -28893,6 +28912,7 @@ search_sources	CatalogDao.java	25
 search_sources	CatalogSearch.java	67,72,98,109
 search_sources	CatalogSearchRoutes.java	27
 search_sources	CatalogVideoRoutes.java	27
+search_sources	ChatDao.java	15,27
 search_sources	CommonsPicturesAddOn.java	20
 search_sources	CommonsVideosAddOn.java	23
 search_sources	Config.java	36,40
@@ -28953,7 +28973,7 @@ search_sources	SiteExtraRoutes.java	22,31
 search_sources	SiteRoutes.java	20
 search_sources	SlowToolRoutes.java	17
 search_sources	Store.java	105,140
-search_sources	StoreChanges.java	26,32,57,69,93
+search_sources	StoreChanges.java	26,32,57,69
 search_sources	StoreFiles.java	67,85,99,133,136
 search_sources	StoryRoutes.java	27
 search_sources	StudioRoutes.java	50
@@ -28965,7 +28985,7 @@ search_sources	TemplateRoutes.java	23
 search_sources	TemplateSpec.java	21,38,52
 search_sources	Templates.java	71,99,102,103,105,106,109,115,168,176,181,185,198,207
 search_sources	TestStudioRoutes.java	26
-search_sources	Util.java	29,32,36,41,45,49,58,61,68,69,74,82,90,103,107,113,325
+search_sources	Util.java	29,32,36,41,45,49,58,61,68,69,74,82,90,103,107,113,120,325
 search_sources	VariantRoutes.java	27
 search_sources	Variants.java	47
 search_sources	VideoDao.java	39
@@ -28983,7 +29003,7 @@ security	AgentAutopilotAddOn.java	35,54
 security	AgentScriptRoutes.java	19
 security	AmbientCgMaterialsAddOn.java	16,22
 security	Api.java	38,50,120,126
-security	ApiState.java	53,62,63,72,118,127,154,156,157,203
+security	ApiState.java	60,70,71,80,126,135,162,164,165,211
 security	AspectRoutes.java	20
 security	Aspects.java	90,94,95,99,107
 security	AudioMix.java	81
@@ -29063,7 +29083,7 @@ security	McpServerAddOn.java	16
 security	McpSettingsRoutes.java	30
 security	MediaDetails.java	18,19
 security	MediaRoutes.java	33
-security	Model.java	55,101,111,126,168,174,184,189,195,203,215,216,221
+security	Model.java	55,101,111,126,168,174,184,189,195,203,214,218,219,224
 security	ModelFiles.java	14
 security	Models.java	38,58,141,144
 security	Movement3d.java	13
@@ -29351,7 +29371,7 @@ settings	AgentGuideServiceImpl.java	18
 settings	AgentScriptRoutes.java	19
 settings	AmbientCgMaterialsAddOn.java	16,22
 settings	Api.java	38,50,120,126
-settings	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+settings	ApiState.java	52,60,70,71,80,93,97,126,135,162,164,165,211
 settings	AspectRoutes.java	20
 settings	Aspects.java	90,94,95,99,107
 settings	AudioMix.java	81
@@ -29426,7 +29446,7 @@ settings	McpServerAddOn.java	16
 settings	McpSettingsRoutes.java	30
 settings	MediaDetails.java	18,19
 settings	MediaRoutes.java	33
-settings	Model.java	55,101,111,126,168,174,184,189,195,203,215,216,221
+settings	Model.java	55,101,111,126,168,174,184,189,195,203,214,218,219,224
 settings	Models.java	38,58,141,144
 settings	Movement3d.java	13
 settings	MovementMakerAddOn.java	27
@@ -29675,7 +29695,7 @@ site_usage	AddOns.java	44,48,50,61,63,114,116,120,158,162,169,175,177,189,278,28
 site_usage	AgentAutopilotAddOn.java	54
 site_usage	AmbientCgMaterialsAddOn.java	16,22
 site_usage	Api.java	38,50
-site_usage	ApiState.java	53,62,63,72,118,127,154,156,203
+site_usage	ApiState.java	60,70,71,80,93,97,126,135,162,164,211
 site_usage	Aspects.java	90,94,95,99,107
 site_usage	AudioMix.java	81
 site_usage	AutopilotChat.java	64
@@ -29725,8 +29745,7 @@ site_usage	LocalModelsAddOn.java	45,66,68
 site_usage	LottieAddOn.java	16,29,32
 site_usage	LottieSettings.java	13
 site_usage	MediaDetails.java	18,19
-site_usage	Model.java	55,101,111,126,147,168,174,184,189,195,203,215,216,221
-site_usage	ModelRunner.java	165
+site_usage	Model.java	55,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 site_usage	Models.java	38,58,141,144
 site_usage	Movement3d.java	13
 site_usage	MovementMakerAddOn.java	27
@@ -29796,7 +29815,7 @@ site_usage	VideoFilesImpl.java	21
 site_usage	Videos.java	61
 site_usage	VoiceRetime.java	148
 site_usage	VoiceStudioAddOn.java	34
-site_usage	Watcher.java	177,178,190,226
+site_usage	Watcher.java	177,178,226
 site_usage	WatermarkFolderServiceImpl.java	18
 site_usage	WatermarksAddOn.java	36
 site_usage	WebServer.java	24,25
@@ -29812,7 +29831,7 @@ sites	AddOns.java	44,48,50,61,63,114,116,120,125,127,158,162,169,175,177,189,278
 sites	AgentAutopilotAddOn.java	54
 sites	AmbientCgMaterialsAddOn.java	16,22
 sites	Api.java	38,50
-sites	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+sites	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 sites	Aspects.java	90,94,95,99,107
 sites	AudioMix.java	68,81
 sites	AutopilotChat.java	64
@@ -29863,7 +29882,7 @@ sites	LocalModelsAddOn.java	45,66,68
 sites	LottieAddOn.java	16,29,32
 sites	LottieSettings.java	13
 sites	MediaDetails.java	18,19
-sites	Model.java	55,67,81,101,111,126,168,174,184,189,195,203,215,216,221
+sites	Model.java	55,67,81,101,111,126,168,174,184,189,195,203,214,218,219,224
 sites	Models.java	38,58,141,144
 sites	Movement3d.java	13
 sites	MovementMakerAddOn.java	27
@@ -29966,7 +29985,7 @@ sound_recipes	AgentAutopilotAddOn.java	35,54
 sound_recipes	AgentScriptRoutes.java	19
 sound_recipes	AmbientCgMaterialsAddOn.java	16,22
 sound_recipes	Api.java	38,50,120
-sound_recipes	ApiState.java	53,62,63,72,118,127,154,156,157,203
+sound_recipes	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 sound_recipes	AspectRoutes.java	20
 sound_recipes	Aspects.java	90,94,95,99,107
 sound_recipes	AudioMix.java	81
@@ -30056,9 +30075,10 @@ sound_recipes	McpSettingsRoutes.java	30
 sound_recipes	MediaDetails.java	18,19,103,115
 sound_recipes	MediaRoutes.java	33,43
 sound_recipes	MediaStore.java	83,98,115,121,126,137
-sound_recipes	Model.java	55,101,111,126,147,168,174,184,189,195,203,215,216,221
+sound_recipes	Model.java	55,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 sound_recipes	ModelDao.java	10
 sound_recipes	ModelFiles.java	14
+sound_recipes	ModelRunner.java	165
 sound_recipes	Models.java	33,36,38,58,141,144
 sound_recipes	MouthCache.java	31
 sound_recipes	Movement3d.java	13
@@ -30179,8 +30199,6 @@ sound_suggestions	AutopilotChat.java	64
 sound_suggestions	AutopilotData.java	39,47,176
 sound_suggestions	BuildPlan.java	107
 sound_suggestions	BuildRoutes.java	19
-sound_suggestions	Builder.java	116
-sound_suggestions	Builds.java	43,44
 sound_suggestions	CaptionLibraryRoutes.java	19
 sound_suggestions	CardRoutes.java	21
 sound_suggestions	CatalogDao.java	27
@@ -30199,6 +30217,7 @@ sound_suggestions	GenerateRoutes.java	18
 sound_suggestions	HttpDoor.java	34,51,143,192,194,203,209,230,234,244,257,270
 sound_suggestions	IdeaRoutes.java	19
 sound_suggestions	ImportRoutes.java	30,36
+sound_suggestions	Indexer.java	68,88
 sound_suggestions	Json.java	21,30,39,41,50,66,71,93,109,138,163,175,184,217,223,258,263
 sound_suggestions	Layout.java	61,64,89,211
 sound_suggestions	Lazy.java	27,44
@@ -30212,7 +30231,7 @@ sound_suggestions	NasaVideosAddOn.java	24
 sound_suggestions	OpenversePicturesAddOn.java	21
 sound_suggestions	OpenverseSoundsAddOn.java	20
 sound_suggestions	Player3dAddOn.java	42
-sound_suggestions	Posts.java	79,86
+sound_suggestions	Posts.java	79
 sound_suggestions	PrivateFile.java	54
 sound_suggestions	Probe.java	12,18
 sound_suggestions	Progress.java	130
@@ -30245,7 +30264,6 @@ sound_suggestions	Uploads.java	15
 sound_suggestions	UserData.java	16
 sound_suggestions	Util.java	29,32,36,41,45,49,58,61,68,69,74,82,90,113,117,153,154,185,207,214,218,219,307,325
 sound_suggestions	VariantRoutes.java	27
-sound_suggestions	VideoDao.java	39
 sound_suggestions	VoiceStudioAddOn.java	34
 sound_suggestions	Watcher.java	177,178,190,226
 sound_suggestions	WebServer.java	24,25
@@ -30258,8 +30276,6 @@ step_names	AutopilotData.java	39,47,176
 step_names	Bin.java	29,34
 step_names	BuildPlan.java	107
 step_names	BuildRoutes.java	19
-step_names	Builder.java	116
-step_names	Builds.java	43,44
 step_names	CaptionLibraryRoutes.java	19
 step_names	CardRoutes.java	21
 step_names	CatalogSearchRoutes.java	27
@@ -30276,6 +30292,7 @@ step_names	GenerateRoutes.java	18
 step_names	HttpDoor.java	34,51,143,192,194,203,209,230,234,244,257,270
 step_names	IdeaRoutes.java	19
 step_names	ImportRoutes.java	30,36
+step_names	Indexer.java	68,88
 step_names	InstructionRoutes.java	27,35,42
 step_names	Json.java	21,30,39,41,50,66,71,93,109,138,163,175,184,217,223,258,263
 step_names	Layout.java	61,64,89,211
@@ -30297,6 +30314,7 @@ step_names	Player3dAddOn.java	42,47
 step_names	Player3dMovements.java	25,30,32,35,41,48,55,69,79,81,86,96,104,116,117,118,122,124,125,126,127,130,131,133,136,137,138,139,140,141,147,200
 step_names	Posts.java	79,86
 step_names	PrivateFile.java	54
+step_names	Progress.java	130
 step_names	ProjectRoutes.java	18
 step_names	Ranges.java	8
 step_names	RateLimit.java	38,46,50
@@ -30323,7 +30341,6 @@ step_names	TemplateRoutes.java	23
 step_names	TestStudioRoutes.java	26
 step_names	Util.java	29,32,36,41,45,49,58,61,68,69,74,82,90,113,325
 step_names	VariantRoutes.java	27
-step_names	VideoDao.java	39
 step_names	VoiceStudioAddOn.java	34
 step_names	Watcher.java	177,178
 step_names	WebServer.java	24,25
@@ -30337,7 +30354,7 @@ story	AgentAutopilotAddOn.java	35,54
 story	AgentScriptRoutes.java	19
 story	AmbientCgMaterialsAddOn.java	16,22
 story	Api.java	38,50,120
-story	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+story	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 story	AspectRoutes.java	20
 story	Aspects.java	90,94,95,99,107
 story	AudioMix.java	68,81,94
@@ -30427,7 +30444,7 @@ story	McpServerAddOn.java	16
 story	McpSettingsRoutes.java	30
 story	MediaDetails.java	18,19
 story	MediaRoutes.java	33
-story	Model.java	55,67,81,101,111,126,168,174,184,189,195,203,215,216,221
+story	Model.java	55,67,81,101,111,126,168,174,184,189,195,203,214,218,219,224
 story	ModelDao.java	10
 story	ModelFiles.java	14
 story	ModelRunner.java	165
@@ -30566,7 +30583,7 @@ styles_and_layers	AddOns.java	44,48,50,61,63,65,114,116,120,125,127,158,162,169,
 styles_and_layers	AgentAutopilotAddOn.java	54
 styles_and_layers	AmbientCgMaterialsAddOn.java	16,22
 styles_and_layers	Api.java	38,50
-styles_and_layers	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+styles_and_layers	ApiState.java	60,70,71,80,126,135,162,164,165,211
 styles_and_layers	Aspects.java	90,94,95,99,107
 styles_and_layers	AudioMix.java	68,81,94
 styles_and_layers	AutopilotChat.java	64
@@ -30638,7 +30655,8 @@ styles_and_layers	LottieSettings.java	13
 styles_and_layers	MediaDetails.java	18,19
 styles_and_layers	MediaRoutes.java	33
 styles_and_layers	MemberMoments.java	28,59
-styles_and_layers	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,215,216,221
+styles_and_layers	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,214,218,219,224
+styles_and_layers	ModelRunner.java	165
 styles_and_layers	Models.java	38,58,141,144
 styles_and_layers	Movement3d.java	13
 styles_and_layers	MovementMakerAddOn.java	27
@@ -30760,7 +30778,7 @@ svg_images	AddOns.java	44,46,48,50,61,63,65,114,116,120,125,127,158,162,169,175,
 svg_images	AgentAutopilotAddOn.java	54
 svg_images	AmbientCgMaterialsAddOn.java	16,22
 svg_images	Api.java	38,50
-svg_images	ApiState.java	53,62,63,72,118,127,154,156,157,203
+svg_images	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 svg_images	Aspects.java	90,94,95,99,107
 svg_images	AudioMix.java	68,81,94
 svg_images	AutopilotChat.java	64
@@ -30837,7 +30855,7 @@ svg_images	MapOutlinesAddOn.java	20
 svg_images	MediaDetails.java	18,19,38,46,83,94,103,115
 svg_images	MediaRoutes.java	33,54
 svg_images	MediaStore.java	30,34,61,71,75,83,115
-svg_images	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,215,216,221
+svg_images	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 svg_images	ModelFiles.java	14
 svg_images	Models.java	38,58,141,144
 svg_images	Movement3d.java	13
@@ -30982,7 +31000,6 @@ template_copy	Layout.java	61,64,89,211
 template_copy	Lazy.java	27,44
 template_copy	LottieAddOn.java	16
 template_copy	MediaRoutes.java	33
-template_copy	ModelRunner.java	165
 template_copy	NasaPicturesAddOn.java	20
 template_copy	NasaVideosAddOn.java	24
 template_copy	OpenversePicturesAddOn.java	21
@@ -31029,7 +31046,7 @@ template_copy	VariantRoutes.java	27
 template_copy	VideoDao.java	39
 template_copy	Videos.java	186
 template_copy	VoiceStudioAddOn.java	34
-template_copy	Watcher.java	177,178,190,226
+template_copy	Watcher.java	177,178
 template_copy	WebServer.java	24,25
 template_spec	Accounts.java	33,35,37,49,53,59,66,79,90
 template_spec	Accuracy.java	55,84,91,101,104,110,119,128,133,189,208
@@ -31040,7 +31057,7 @@ template_spec	AddOns.java	44,48,50,61,63,65,114,116,120,125,127,158,162,169,175,
 template_spec	AgentAutopilotAddOn.java	54
 template_spec	AmbientCgMaterialsAddOn.java	16,22
 template_spec	Api.java	38,50
-template_spec	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+template_spec	ApiState.java	60,70,71,80,126,135,162,164,165,211
 template_spec	Aspects.java	90,94,95,99,107
 template_spec	AudioMix.java	68,81,94
 template_spec	AutopilotChat.java	64
@@ -31097,7 +31114,7 @@ template_spec	LocalModelsAddOn.java	45,66,68
 template_spec	LottieAddOn.java	16,29,32
 template_spec	LottieSettings.java	13
 template_spec	MediaDetails.java	18,19
-template_spec	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,215,216,221
+template_spec	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 template_spec	Models.java	38,58,141,144
 template_spec	Movement3d.java	13
 template_spec	MovementMakerAddOn.java	27
@@ -31112,7 +31129,7 @@ template_spec	Player3dAddOn.java	42,47,48,50
 template_spec	Player3dMovements.java	25,30,32,35,41,48,55,69,79,81,86,96,104,116,117,118,122,124,125,126,127,130,131,133,136,137,138,139,140,141,147,200
 template_spec	Player3dPoses.java	15,22,46,53,58,62
 template_spec	Poses.java	45,47,54,60,86,103
-template_spec	Posts.java	79,86
+template_spec	Posts.java	79
 template_spec	PrivateFile.java	54
 template_spec	Progress.java	130,234
 template_spec	ProjectBodyValidator.java	31,43,87
@@ -31158,7 +31175,7 @@ template_spec	SoundTriggers.java	40,42,66,77,114,118,123
 template_spec	Sources.java	37,45
 template_spec	Store.java	105,106,107,118,120,123,124,130,136,140,144,146,147,149
 template_spec	StoreChanges.java	26,32,45,57,64,65,69,93
-template_spec	StoreFiles.java	24,34,41,42,56,67,85,99,103,120,136,152,154
+template_spec	StoreFiles.java	24,34,41,56,67,85,99,103,120,136,152,154
 template_spec	StoreLoader.java	21
 template_spec	StoreSaves.java	18,20,23,25,34
 template_spec	Story.java	45,51,57,70,100,137
@@ -31212,7 +31229,7 @@ templates	AgentAutopilotAddOn.java	35,54
 templates	AgentScriptRoutes.java	19,24
 templates	AmbientCgMaterialsAddOn.java	16,22
 templates	Api.java	38,50,120
-templates	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+templates	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 templates	AspectRoutes.java	20
 templates	Aspects.java	90,94,95,99,107
 templates	AudioMix.java	23,40,68,81,94
@@ -31297,7 +31314,7 @@ templates	MapOutlines.java	24
 templates	MapOutlinesAddOn.java	20
 templates	MediaDetails.java	18,19,115
 templates	MediaRoutes.java	33
-templates	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,215,216,221
+templates	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 templates	ModelFiles.java	14
 templates	Models.java	38,58,141,144
 templates	Movement3d.java	13
@@ -31430,7 +31447,7 @@ to_project	AddOns.java	44,48,50,53,61,63,65,114,116,120,125,127,158,162,169,175,
 to_project	AgentAutopilotAddOn.java	54
 to_project	AmbientCgMaterialsAddOn.java	16,22
 to_project	Api.java	38,50
-to_project	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+to_project	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 to_project	Aspects.java	90,94,95,99,107
 to_project	AudioMix.java	23,40,68,81,94
 to_project	AutopilotChat.java	64
@@ -31495,7 +31512,7 @@ to_project	LocalModelsAddOn.java	45,66,68
 to_project	LottieAddOn.java	16,29,32
 to_project	LottieSettings.java	13
 to_project	MediaDetails.java	18,19
-to_project	Model.java	55,67,81,101,111,126,168,174,184,189,195,203,215,216,221
+to_project	Model.java	55,67,81,101,111,126,168,174,184,189,195,203,214,218,219,224
 to_project	Models.java	38,58,141,144
 to_project	Movement3d.java	13
 to_project	MovementMakerAddOn.java	27
@@ -31617,7 +31634,7 @@ tool_only	AgentGuideServiceImpl.java	15
 tool_only	AgentScriptRoutes.java	15,19
 tool_only	AmbientCgMaterialsAddOn.java	14,16,22
 tool_only	Api.java	29,31,38,50,120
-tool_only	ApiState.java	53,62,72,81,85,89,118,127,154,203
+tool_only	ApiState.java	60,70,80,89,93,97,126,135,162,211
 tool_only	AspectRoutes.java	16,20
 tool_only	Aspects.java	31,42,45,49,84,90,94,95,99,107
 tool_only	AutopilotBlockyTools.java	27,30
@@ -31928,7 +31945,7 @@ transparency	AddOns.java	48,50,61,63,114,116,120,158,162,169,175,177,189,278,286
 transparency	AgentAutopilotAddOn.java	54
 transparency	AmbientCgMaterialsAddOn.java	16,22
 transparency	Api.java	38,50
-transparency	ApiState.java	53,62,63,72,118,127,154,156,203
+transparency	ApiState.java	60,70,71,80,126,135,162,164,211
 transparency	Aspects.java	90,94,95,99,107
 transparency	AudioMix.java	81
 transparency	AutopilotChat.java	64
@@ -31974,7 +31991,7 @@ transparency	ImageTool.java	33,49,69,87,102,121,139
 transparency	ImageWarnings.java	33,55
 transparency	Images.java	35,40,176,195,197,202,208
 transparency	ImportRoutes.java	30,36
-transparency	Indexer.java	68,88
+transparency	Indexer.java	88
 transparency	InstagramAddOn.java	39,46,53,68,71,84
 transparency	Instructions.java	48,49
 transparency	Json.java	21,39,41,50,66,71,93,109,138,163,175,184,217,223,258,263
@@ -31989,7 +32006,8 @@ transparency	LottieSettings.java	13
 transparency	MediaDetails.java	18,19,103,115
 transparency	MediaRoutes.java	33,54
 transparency	MediaStore.java	30,34,61,71,75,83,115
-transparency	Model.java	55,101,111,126,147,168,174,184,189,195,203,215,216,221
+transparency	Model.java	55,101,111,126,147,168,174,184,189,195,203,214,218,219,224
+transparency	ModelRunner.java	165
 transparency	Models.java	38,58,141,144
 transparency	Movement3d.java	13
 transparency	MovementMakerAddOn.java	27
@@ -32087,8 +32105,6 @@ turn_axis	Bin.java	29,34,72
 turn_axis	Brand.java	30,32
 turn_axis	BuildPlan.java	107
 turn_axis	BuildRoutes.java	19
-turn_axis	Builder.java	116
-turn_axis	Builds.java	43,44
 turn_axis	CaptionLibraryRoutes.java	19
 turn_axis	CardRoutes.java	21
 turn_axis	CatalogDao.java	18,22,34,39,42,44,53,55
@@ -32137,8 +32153,9 @@ turn_axis	OpenverseSoundsAddOn.java	20
 turn_axis	PastedPictureValidator.java	9
 turn_axis	Player3dAddOn.java	42,47
 turn_axis	Player3dMovements.java	25,30,32,35,41,48,55,69,79,81,86,96,104,116,117,118,122,124,125,126,127,130,131,133,136,137,138,139,140,141,147,200
-turn_axis	Posts.java	79,86
+turn_axis	Posts.java	79
 turn_axis	PrivateFile.java	54
+turn_axis	Progress.java	130
 turn_axis	ProjectRoutes.java	18
 turn_axis	Ranges.java	8
 turn_axis	RateLimit.java	38,46,50
@@ -32171,7 +32188,7 @@ turn_axis	UserData.java	16
 turn_axis	Util.java	29,32,36,41,45,49,58,61,68,69,74,82,90,113,124,325
 turn_axis	VariantRoutes.java	27
 turn_axis	Variants.java	47
-turn_axis	VideoDao.java	17,39
+turn_axis	VideoDao.java	17
 turn_axis	VideoFilesImpl.java	11
 turn_axis	VideoFolders.java	11
 turn_axis	Videos.java	49
@@ -32182,27 +32199,20 @@ unit	AddOns.java	158,278,286,306,391
 unit	AutopilotChat.java	64,129,154,180,186,225
 unit	AutopilotData.java	39,47,176
 unit	AutopilotPageJobs.java	70
-unit	AutopilotPageRunner.java	50
+unit	AutopilotPageRunner.java	50,89
 unit	BuildPlan.java	107
 unit	Builder.java	116
 unit	Builds.java	43,44
 unit	ChatDao.java	15,27
-unit	Config.java	36,40,61
-unit	ConfigRegistry.java	66
+unit	Config.java	36,40
 unit	Indexer.java	68,88
 unit	Json.java	21,39,41,50,66,71,93,109,138
 unit	Layout.java	61,64
-unit	LocalModels.java	228
-unit	LocalModelsAddOn.java	66
 unit	ModelRunner.java	165
-unit	Models.java	38,141
 unit	Posts.java	79,86
 unit	Progress.java	130
-unit	SiteData.java	57
-unit	SiteSettings.java	14,17
-unit	Sites.java	42,50,61
 unit	StoreChanges.java	93
-unit	Util.java	29,32,36,41,45,49,58,61,113,120,325
+unit	Util.java	29,36,41,45,49,58,61,113,120,325
 unit	VideoDao.java	39
 unit	Watcher.java	177,178,190,226
 upload_while_scheduled	Accounts.java	33,35,37,39,43,49,53,59,66,79,90
@@ -32215,7 +32225,7 @@ upload_while_scheduled	AgentAutopilotAddOn.java	35,54
 upload_while_scheduled	AgentScriptRoutes.java	19
 upload_while_scheduled	AmbientCgMaterialsAddOn.java	16,22
 upload_while_scheduled	Api.java	38,50,120
-upload_while_scheduled	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+upload_while_scheduled	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 upload_while_scheduled	AspectRoutes.java	20
 upload_while_scheduled	Aspects.java	90,94,95,99,107
 upload_while_scheduled	AudioMix.java	51,68,81,94,120,161,210,219,230
@@ -32305,7 +32315,7 @@ upload_while_scheduled	McpSettingsRoutes.java	30
 upload_while_scheduled	Media.java	37,43,64,73,124,147,173,178,206
 upload_while_scheduled	MediaDetails.java	18,19
 upload_while_scheduled	MediaRoutes.java	33
-upload_while_scheduled	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,215,216,221
+upload_while_scheduled	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 upload_while_scheduled	ModelRunner.java	165
 upload_while_scheduled	Models.java	38,58,141,144
 upload_while_scheduled	Movement3d.java	13
@@ -32437,7 +32447,7 @@ usage_notes	AgentAutopilotAddOn.java	35,54
 usage_notes	AgentScriptRoutes.java	19
 usage_notes	AmbientCgMaterialsAddOn.java	16,22
 usage_notes	Api.java	38,50,120
-usage_notes	ApiState.java	53,62,63,72,85,89,118,127,154,156,203
+usage_notes	ApiState.java	60,70,71,80,126,135,162,164,211
 usage_notes	AspectRoutes.java	20
 usage_notes	Aspects.java	90,94,95,99,107
 usage_notes	AudioMix.java	81
@@ -32513,10 +32523,10 @@ usage_notes	McpServerAddOn.java	16
 usage_notes	McpSettingsRoutes.java	30
 usage_notes	MediaDetails.java	18,19
 usage_notes	MediaRoutes.java	33
-usage_notes	Model.java	55,101,111,126,147,168,174,184,189,195,203,215,216,221
+usage_notes	Model.java	55,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 usage_notes	ModelDao.java	10
 usage_notes	ModelRole.java	13,49,60
-usage_notes	ModelRunner.java	45,149
+usage_notes	ModelRunner.java	45,149,165
 usage_notes	Models.java	33,38,58,141,144
 usage_notes	Movement3d.java	13
 usage_notes	MovementMakerAddOn.java	27
@@ -32616,7 +32626,7 @@ variants	AddOns.java	44,46,48,50,53,61,63,65,114,116,120,125,127,158,162,169,175
 variants	AgentAutopilotAddOn.java	54
 variants	AmbientCgMaterialsAddOn.java	16,22
 variants	Api.java	38,50
-variants	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+variants	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 variants	AspectRoutes.java	20
 variants	Aspects.java	90,94,95,99,107
 variants	AudioMix.java	68,81,94
@@ -32716,7 +32726,7 @@ variants	MapOutlinesAddOn.java	20
 variants	MediaDetails.java	18,19,103,115
 variants	MediaRoutes.java	33,54
 variants	MediaStore.java	30,34,61,71,75,83,98,105,115
-variants	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,215,216,221
+variants	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 variants	ModelFiles.java	14
 variants	ModelRunner.java	165
 variants	Models.java	38,58,141,144
@@ -32851,7 +32861,7 @@ variants_migrate	AgentGuideServiceImpl.java	15
 variants_migrate	AgentScriptRoutes.java	15
 variants_migrate	AmbientCgMaterialsAddOn.java	14,16,22
 variants_migrate	Api.java	29,31,38,50
-variants_migrate	ApiState.java	53,62,72,81,85,89,118,127,154,156,157,203
+variants_migrate	ApiState.java	60,70,80,89,93,97,126,135,162,164,165,211
 variants_migrate	AspectRoutes.java	16
 variants_migrate	Aspects.java	31,42,45,49,84,90,94,95,99,107
 variants_migrate	AudioMix.java	63,68
@@ -33180,7 +33190,7 @@ versions	AddOns.java	44,46,48,50,61,63,65,114,116,120,125,127,158,162,169,175,17
 versions	AgentAutopilotAddOn.java	54
 versions	AmbientCgMaterialsAddOn.java	16,22
 versions	Api.java	38,50
-versions	ApiState.java	53,62,63,72,85,89,118,127,154,156,203
+versions	ApiState.java	52,60,70,71,80,93,97,126,135,162,164,211
 versions	Aspects.java	90,94,95,99,107
 versions	AudioMix.java	51,68,81,94,120,161,210,219,230
 versions	AutopilotChat.java	64
@@ -33247,7 +33257,7 @@ versions	MapOutlines.java	24
 versions	MapOutlinesAddOn.java	20
 versions	Media.java	37,43,64,73,96,100,124,147,173,178,206
 versions	MediaDetails.java	18,19
-versions	Model.java	42,47,55,67,81,101,111,126,168,174,184,189,195,203,215,216,221,296
+versions	Model.java	42,47,55,67,81,101,111,126,168,174,184,189,195,203,214,218,219,224,296
 versions	ModelDao.java	10
 versions	ModelFiles.java	14
 versions	ModelRunner.java	165
@@ -33364,7 +33374,7 @@ video_doc_voices	AddOns.java	44,48,50,53,61,63,65,114,116,120,125,127,158,162,16
 video_doc_voices	AgentAutopilotAddOn.java	54
 video_doc_voices	AmbientCgMaterialsAddOn.java	16,22
 video_doc_voices	Api.java	38,50
-video_doc_voices	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+video_doc_voices	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 video_doc_voices	Aspects.java	90,94,95,99,107
 video_doc_voices	AudioMix.java	23,40,68,81,94
 video_doc_voices	AutopilotChat.java	64
@@ -33426,7 +33436,7 @@ video_doc_voices	ImportSceneSteps.java	25,82,87,95,100,108,126,163,185
 video_doc_voices	ImportServiceImpl.java	25,29
 video_doc_voices	ImportSoundSteps.java	23,91,96,116
 video_doc_voices	ImportVideoSteps.java	28,46,60,88,96,109,117,123,179,196,214
-video_doc_voices	Indexer.java	68,88
+video_doc_voices	Indexer.java	88
 video_doc_voices	InstagramAddOn.java	39,46,53,63,64,65,68,71,84
 video_doc_voices	Instructions.java	48,49
 video_doc_voices	Internal.java	22
@@ -33439,7 +33449,7 @@ video_doc_voices	LocalModelsAddOn.java	45,66,68
 video_doc_voices	LottieAddOn.java	16,29,32
 video_doc_voices	LottieSettings.java	13
 video_doc_voices	MediaDetails.java	18,19
-video_doc_voices	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,215,216,221
+video_doc_voices	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 video_doc_voices	Models.java	38,58,141,144
 video_doc_voices	Movement3d.java	13
 video_doc_voices	MovementMakerAddOn.java	27
@@ -33555,7 +33565,7 @@ video_import	AddOns.java	44,48,50,53,61,63,65,114,116,120,158,162,169,175,177,18
 video_import	AgentAutopilotAddOn.java	54
 video_import	AmbientCgMaterialsAddOn.java	16,22
 video_import	Api.java	38,50
-video_import	ApiState.java	53,62,63,72,118,127,154,156,203
+video_import	ApiState.java	60,70,71,80,126,135,162,164,211
 video_import	Aspects.java	90,94,95,99,107
 video_import	AudioMix.java	23,40,81,94
 video_import	AutopilotChat.java	64
@@ -33615,7 +33625,7 @@ video_import	ImportSceneSteps.java	25,82,95,108,126,163,185
 video_import	ImportServiceImpl.java	41
 video_import	ImportSoundSteps.java	23,91,116
 video_import	ImportVideoSteps.java	28,46,60,88,96,109,123,179,196,214
-video_import	Indexer.java	88
+video_import	Indexer.java	68,88
 video_import	InstagramAddOn.java	39,46,53,68,71,84
 video_import	Instructions.java	48,49
 video_import	Internal.java	22
@@ -33628,7 +33638,7 @@ video_import	LocalModelsAddOn.java	45,66,68
 video_import	LottieAddOn.java	16,29,32
 video_import	LottieSettings.java	13
 video_import	MediaDetails.java	18,19
-video_import	Model.java	55,101,111,126,147,168,174,184,189,195,203,215,216,221
+video_import	Model.java	55,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 video_import	Models.java	38,58,141,144
 video_import	Movement3d.java	13
 video_import	MovementMakerAddOn.java	27
@@ -33738,7 +33748,7 @@ video_options	AddOns.java	44,46,48,50,53,61,63,65,114,116,120,125,127,158,162,16
 video_options	AgentAutopilotAddOn.java	54
 video_options	AmbientCgMaterialsAddOn.java	16,22
 video_options	Api.java	38,50
-video_options	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+video_options	ApiState.java	60,70,71,80,126,135,162,164,165,211
 video_options	Aspects.java	90,94,95,99,107
 video_options	AudioMix.java	23,40,68,81,94
 video_options	AutopilotChat.java	64
@@ -33791,7 +33801,7 @@ video_options	Ideas.java	71
 video_options	ImageTool.java	33,49,69,87,102,121,139
 video_options	Images.java	40,176,183,195,197,202,205,208
 video_options	ImportRoutes.java	21,30,36
-video_options	Indexer.java	88
+video_options	Indexer.java	68,88
 video_options	InstagramAddOn.java	39,46,53,63,64,65,68,71,84
 video_options	Instructions.java	48,49
 video_options	Json.java	21,30,39,41,50,66,71,93,109,138,159,163,175,184,217,223,258,263
@@ -33805,7 +33815,7 @@ video_options	LottieSettings.java	13
 video_options	MapOutlines.java	24
 video_options	MapOutlinesAddOn.java	20
 video_options	MediaDetails.java	18,19
-video_options	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,215,216,221
+video_options	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 video_options	ModelDao.java	10
 video_options	ModelFiles.java	14
 video_options	Models.java	33,36,38,58,141,144
@@ -33925,7 +33935,7 @@ video_reviews	AddOns.java	44,48,50,61,63,65,114,116,120,158,162,169,175,177,189,
 video_reviews	AgentAutopilotAddOn.java	54
 video_reviews	AmbientCgMaterialsAddOn.java	16,22
 video_reviews	Api.java	38,50
-video_reviews	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+video_reviews	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 video_reviews	Aspects.java	90,94,95,99,107
 video_reviews	AudioMix.java	81,94
 video_reviews	AutopilotChat.java	64
@@ -33981,7 +33991,7 @@ video_reviews	LocalModelsAddOn.java	45,66,68
 video_reviews	LottieAddOn.java	16,29,32
 video_reviews	LottieSettings.java	13
 video_reviews	MediaDetails.java	18,19
-video_reviews	Model.java	55,101,111,126,147,168,174,184,189,195,203,215,216,221
+video_reviews	Model.java	55,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 video_reviews	Models.java	38,58,141,144
 video_reviews	Movement3d.java	13
 video_reviews	MovementMakerAddOn.java	27
@@ -34086,7 +34096,7 @@ video_styles	AddressConfigReader.java	19,48,55
 video_styles	AgentAutopilotAddOn.java	54
 video_styles	AmbientCgMaterialsAddOn.java	16,22
 video_styles	Api.java	29,31,38,50
-video_styles	ApiState.java	53,62,63,72,81,85,89,118,127,154,156,157,203
+video_styles	ApiState.java	60,70,71,80,89,93,97,126,135,162,164,165,211
 video_styles	AspectRoutes.java	16
 video_styles	Aspects.java	31,42,45,49,84,90,94,95,99,107
 video_styles	AudioMix.java	23,40,63,68,81,94
@@ -34181,7 +34191,7 @@ video_styles	Media.java	197,275
 video_styles	MediaDetails.java	18,19,65,68
 video_styles	MediaRoutes.java	24,33
 video_styles	MediaStore.java	30,34,150
-video_styles	Model.java	35,55,67,81,101,111,126,147,168,174,184,189,195,203,215,216,221
+video_styles	Model.java	35,55,67,81,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 video_styles	ModelRole.java	13,15,41
 video_styles	ModelRunner.java	165
 video_styles	Models.java	38,58,141,144
@@ -34326,7 +34336,7 @@ video_voice_and_layout	AddOns.java	44,48,50,53,61,63,65,114,116,120,125,127,158,
 video_voice_and_layout	AgentAutopilotAddOn.java	54
 video_voice_and_layout	AmbientCgMaterialsAddOn.java	16,22
 video_voice_and_layout	Api.java	38,50
-video_voice_and_layout	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+video_voice_and_layout	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 video_voice_and_layout	Aspects.java	90,94,95,99,107
 video_voice_and_layout	AudioMix.java	23,40,68,81,94
 video_voice_and_layout	AutopilotChat.java	64
@@ -34396,8 +34406,8 @@ video_voice_and_layout	LottieSettings.java	13
 video_voice_and_layout	MediaDetails.java	18,19
 video_voice_and_layout	MediaRoutes.java	33
 video_voice_and_layout	MemberMoments.java	28,59
-video_voice_and_layout	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,215,216,221
-video_voice_and_layout	ModelRunner.java	28
+video_voice_and_layout	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,214,218,219,224
+video_voice_and_layout	ModelRunner.java	28,165
 video_voice_and_layout	Models.java	38,41,46,52,58,141,144
 video_voice_and_layout	Movement3d.java	13
 video_voice_and_layout	MovementMakerAddOn.java	27
@@ -34502,7 +34512,7 @@ video_voice_and_layout	VoiceEffects.java	48
 video_voice_and_layout	VoiceRetime.java	148
 video_voice_and_layout	VoiceStudioAddOn.java	34
 video_voice_and_layout	WarningRoutes.java	20
-video_voice_and_layout	Watcher.java	177,178,190,226
+video_voice_and_layout	Watcher.java	177,178
 video_voice_and_layout	WatermarkFolderServiceImpl.java	18
 video_voice_and_layout	WatermarksAddOn.java	36
 video_voice_and_layout	WebServer.java	24,25
@@ -34563,7 +34573,8 @@ video_warnings	Lazy.java	27,44
 video_warnings	LocalModels.java	228
 video_warnings	LocalModelsAddOn.java	66
 video_warnings	LottieAddOn.java	16
-video_warnings	Model.java	55,67,81,101,111,126,168,195,215,216,221
+video_warnings	Model.java	55,67,81,101,111,126,168,195,214,218,219,224
+video_warnings	ModelRunner.java	165
 video_warnings	Models.java	38,141
 video_warnings	NasaPicturesAddOn.java	20
 video_warnings	NasaVideosAddOn.java	24
@@ -34654,7 +34665,7 @@ videos	AddOns.java	44,46,48,50,53,61,63,114,116,120,125,127,158,162,169,175,177,
 videos	AgentAutopilotAddOn.java	54
 videos	AmbientCgMaterialsAddOn.java	16,22
 videos	Api.java	38,50
-videos	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203,241
+videos	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211,249
 videos	AspectRoutes.java	20
 videos	Aspects.java	90,94,95,99,107
 videos	AudioMix.java	23,40,68,81,94
@@ -34749,10 +34760,9 @@ videos	MapOutlinesAddOn.java	20
 videos	MediaDetails.java	18,19,38,46,83,94,103,115
 videos	MediaRoutes.java	33
 videos	MediaStore.java	137
-videos	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,215,216,221
+videos	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 videos	ModelDao.java	10
 videos	ModelFiles.java	14
-videos	ModelRunner.java	165
 videos	Models.java	33,36,38,58,141,144
 videos	Movement3d.java	13
 videos	MovementMakerAddOn.java	27
@@ -34875,7 +34885,7 @@ voice_followers	AgentAutopilotAddOn.java	35,54
 voice_followers	AgentScriptRoutes.java	19
 voice_followers	AmbientCgMaterialsAddOn.java	16,22
 voice_followers	Api.java	38,50,120
-voice_followers	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+voice_followers	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 voice_followers	AspectRoutes.java	20
 voice_followers	Aspects.java	90,94,95,99,107
 voice_followers	AudioMix.java	68,81,94
@@ -34964,10 +34974,10 @@ voice_followers	McpSettingsRoutes.java	30
 voice_followers	MediaDetails.java	18,19
 voice_followers	MediaRoutes.java	33
 voice_followers	MediaStore.java	121,137
-voice_followers	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,215,216,221
+voice_followers	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 voice_followers	ModelDao.java	10
 voice_followers	ModelRole.java	13,49,60
-voice_followers	ModelRunner.java	28,32,40,45,49,60,77,80,101,149,165
+voice_followers	ModelRunner.java	28,32,40,45,49,60,77,80,101,149
 voice_followers	ModelTests.java	62
 voice_followers	Models.java	33,38,46,52,58,66,72,85,90,100,141,144
 voice_followers	Movement3d.java	13
@@ -35100,7 +35110,7 @@ voice_more	AddOns.java	44,48,50,53,61,63,65,114,116,120,158,162,169,175,177,189,
 voice_more	AgentAutopilotAddOn.java	54
 voice_more	AmbientCgMaterialsAddOn.java	16,22
 voice_more	Api.java	38,50,120
-voice_more	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+voice_more	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 voice_more	AspectRoutes.java	20
 voice_more	Aspects.java	90,94,95,99,107
 voice_more	AudioMix.java	23,40,81,94
@@ -35188,7 +35198,7 @@ voice_more	LottieSettings.java	13
 voice_more	MediaDetails.java	18,19,103,115
 voice_more	MediaRoutes.java	33,43
 voice_more	MediaStore.java	83,115,121,126,137
-voice_more	Model.java	55,101,111,126,147,168,174,184,189,195,203,215,216,221
+voice_more	Model.java	55,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 voice_more	Models.java	38,46,52,58,66,72,141,144
 voice_more	MouthCache.java	31,37,46,52,82,96,107
 voice_more	MouthShapes.java	25,34,54,90,104
@@ -35316,7 +35326,7 @@ voice_piece_removed	AddOns.java	44,48,50,61,63,65,114,116,120,125,127,158,162,16
 voice_piece_removed	AgentAutopilotAddOn.java	54
 voice_piece_removed	AmbientCgMaterialsAddOn.java	16,22
 voice_piece_removed	Api.java	38,50,120
-voice_piece_removed	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+voice_piece_removed	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 voice_piece_removed	AspectRoutes.java	20
 voice_piece_removed	Aspects.java	90,94,95,99,107
 voice_piece_removed	AudioMix.java	68,81,94
@@ -35396,7 +35406,8 @@ voice_piece_removed	Media.java	124,147,173,178,206
 voice_piece_removed	MediaDetails.java	18,19,103,115
 voice_piece_removed	MediaRoutes.java	33,43
 voice_piece_removed	MediaStore.java	83,98,115,121,126,137
-voice_piece_removed	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,215,216,221
+voice_piece_removed	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,214,218,219,224
+voice_piece_removed	ModelRunner.java	165
 voice_piece_removed	Models.java	38,46,52,58,66,72,141,144
 voice_piece_removed	MouthCache.java	31
 voice_piece_removed	Movement3d.java	13
@@ -35528,7 +35539,7 @@ voice_studio	AgentAutopilotAddOn.java	35,54
 voice_studio	AgentScriptRoutes.java	19
 voice_studio	AmbientCgMaterialsAddOn.java	16,22
 voice_studio	Api.java	38,50,120
-voice_studio	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+voice_studio	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 voice_studio	AspectRoutes.java	20
 voice_studio	Aspects.java	90,94,95,99,107
 voice_studio	AudioMix.java	68,81,94
@@ -35627,10 +35638,9 @@ voice_studio	Media.java	49,56,59
 voice_studio	MediaDetails.java	18,19,103,115
 voice_studio	MediaRoutes.java	33,43
 voice_studio	MediaStore.java	83,98,115,121,126,137
-voice_studio	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,215,216,221
+voice_studio	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 voice_studio	ModelDao.java	10
 voice_studio	ModelFiles.java	14
-voice_studio	ModelRunner.java	165
 voice_studio	Models.java	33,36,38,46,52,58,66,72,141,144
 voice_studio	MouthCache.java	31
 voice_studio	Movement3d.java	13
@@ -35776,7 +35786,7 @@ voice_studio_own_voices	AgentAutopilotAddOn.java	35,54
 voice_studio_own_voices	AgentScriptRoutes.java	19
 voice_studio_own_voices	AmbientCgMaterialsAddOn.java	16,22
 voice_studio_own_voices	Api.java	38,50,120
-voice_studio_own_voices	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+voice_studio_own_voices	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 voice_studio_own_voices	AspectRoutes.java	20
 voice_studio_own_voices	Aspects.java	90,94,95,99,107
 voice_studio_own_voices	AudioMix.java	81
@@ -35862,7 +35872,8 @@ voice_studio_own_voices	McpSettingsRoutes.java	30
 voice_studio_own_voices	MediaDetails.java	18,19,103,115
 voice_studio_own_voices	MediaRoutes.java	33,43
 voice_studio_own_voices	MediaStore.java	83,98,115,121,126,137
-voice_studio_own_voices	Model.java	55,101,111,126,147,168,174,184,189,195,203,215,216,221
+voice_studio_own_voices	Model.java	55,101,111,126,147,168,174,184,189,195,203,214,218,219,224
+voice_studio_own_voices	ModelRunner.java	165
 voice_studio_own_voices	Models.java	38,46,52,58,66,72,141,144
 voice_studio_own_voices	MouthCache.java	31
 voice_studio_own_voices	Movement3d.java	13
@@ -35985,7 +35996,7 @@ watcher	AddOns.java	44,48,50,53,61,63,114,116,120,125,127,158,162,169,175,177,18
 watcher	AgentAutopilotAddOn.java	54
 watcher	AmbientCgMaterialsAddOn.java	16,22
 watcher	Api.java	38,50,120
-watcher	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+watcher	ApiState.java	52,60,70,71,80,93,97,126,135,162,164,165,211
 watcher	AspectRoutes.java	20
 watcher	Aspects.java	90,94,95,99,107
 watcher	AudioMix.java	23,40,68,81,94
@@ -36055,7 +36066,7 @@ watcher	LottieSettings.java	13
 watcher	Media.java	124,147,173,178,206
 watcher	MediaDetails.java	18,19
 watcher	MediaRoutes.java	33
-watcher	Model.java	55,67,81,101,111,126,168,174,184,189,195,203,215,216,221
+watcher	Model.java	55,67,81,101,111,126,168,174,184,189,195,203,214,218,219,224
 watcher	ModelRunner.java	165
 watcher	Models.java	38,58,141,144
 watcher	Movement3d.java	13
@@ -36180,7 +36191,7 @@ watermarks_addon	AgentGuideServiceImpl.java	15
 watermarks_addon	AgentScriptRoutes.java	15,19
 watermarks_addon	AmbientCgMaterialsAddOn.java	16,22
 watermarks_addon	Api.java	29,31,38,50,120,126
-watermarks_addon	ApiState.java	53,62,63,72,81,85,89,118,127,154,156,157,203,218
+watermarks_addon	ApiState.java	60,70,71,80,89,93,97,126,135,162,164,165,211,226
 watermarks_addon	AspectRoutes.java	16,20
 watermarks_addon	Aspects.java	31,42,45,49,84,90,94,95,99,107
 watermarks_addon	AudioMix.java	23,40,51,63,68,81,94,120,161,210,219,230
@@ -36363,7 +36374,7 @@ watermarks_addon	Media.java	37,43,49,56,59,64,73,96,124,147,173,178,197,206,275
 watermarks_addon	MediaDetails.java	18,19,38,46,65,68,83,94
 watermarks_addon	MediaRoutes.java	24,33,54
 watermarks_addon	MediaStore.java	30,34,71,75,150
-watermarks_addon	Model.java	35,55,67,81,101,111,126,147,168,174,184,189,195,203,215,216,221,276
+watermarks_addon	Model.java	35,55,67,81,101,111,126,147,168,174,184,189,195,203,214,218,219,224,279
 watermarks_addon	ModelDao.java	10
 watermarks_addon	ModelRole.java	13,15,41
 watermarks_addon	ModelRunner.java	165
@@ -36539,7 +36550,7 @@ web_safety	AddOns.java	44,48,50,61,63,65,114,116,120,125,127,158,162,169,175,177
 web_safety	AgentAutopilotAddOn.java	54
 web_safety	AmbientCgMaterialsAddOn.java	16,22
 web_safety	Api.java	38,50
-web_safety	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+web_safety	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 web_safety	Aspects.java	90,94,95,99,107
 web_safety	AudioMix.java	68,81,94
 web_safety	AutopilotChat.java	64
@@ -36592,7 +36603,7 @@ web_safety	Ideas.java	71
 web_safety	ImageWarnings.java	33,55
 web_safety	Images.java	195,208
 web_safety	ImportRoutes.java	21,30,36
-web_safety	Indexer.java	88
+web_safety	Indexer.java	68,88
 web_safety	InstagramAddOn.java	39,46,53,63,64,65,68,71,84
 web_safety	Instructions.java	48,49
 web_safety	Json.java	21,30,39,41,50,66,71,93,109,138,159,163,175,184,217,223,258,263
@@ -36605,7 +36616,7 @@ web_safety	LottieAddOn.java	16,29,32
 web_safety	LottieSettings.java	13
 web_safety	Media.java	124,147,173,178,206
 web_safety	MediaDetails.java	18,19
-web_safety	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,215,216,221
+web_safety	Model.java	55,67,81,101,111,126,147,168,174,184,189,195,203,214,218,219,224
 web_safety	Models.java	38,58,141,144
 web_safety	Movement3d.java	13
 web_safety	MovementMakerAddOn.java	27
@@ -36722,7 +36733,7 @@ youtube	AgentAutopilotAddOn.java	35,54
 youtube	AgentScriptRoutes.java	19
 youtube	AmbientCgMaterialsAddOn.java	16,22
 youtube	Api.java	38,50,120
-youtube	ApiState.java	53,62,63,72,85,89,118,127,154,156,157,203
+youtube	ApiState.java	60,70,71,80,93,97,126,135,162,164,165,211
 youtube	AspectRoutes.java	20
 youtube	Aspects.java	90,94,95,99,107
 youtube	AudioMix.java	68,81
@@ -36797,7 +36808,7 @@ youtube	McpServerAddOn.java	16
 youtube	McpSettingsRoutes.java	30
 youtube	MediaDetails.java	18,19
 youtube	MediaRoutes.java	33
-youtube	Model.java	55,67,81,101,111,126,168,174,184,189,195,203,215,216,221
+youtube	Model.java	55,67,81,101,111,126,168,174,184,189,195,203,214,218,219,224
 youtube	Models.java	38,58,141,144
 youtube	Movement3d.java	13
 youtube	MovementMakerAddOn.java	27
@@ -36923,7 +36934,7 @@ youtube-add	AgentAutopilotAddOn.java	35,54
 youtube-add	AgentScriptRoutes.java	19
 youtube-add	AmbientCgMaterialsAddOn.java	16,22
 youtube-add	Api.java	38,50,120
-youtube-add	ApiState.java	53,62,63,72,118,127,154,156,157,203
+youtube-add	ApiState.java	60,70,71,80,126,135,162,164,165,211
 youtube-add	AspectRoutes.java	20
 youtube-add	Aspects.java	90,94,95,99,107
 youtube-add	AudioMix.java	81
@@ -36995,7 +37006,7 @@ youtube-add	McpServerAddOn.java	16
 youtube-add	McpSettingsRoutes.java	30
 youtube-add	MediaDetails.java	18,19
 youtube-add	MediaRoutes.java	33
-youtube-add	Model.java	55,101,111,126,168,174,184,189,195,203,215,216,221
+youtube-add	Model.java	55,101,111,126,168,174,184,189,195,203,214,218,219,224
 youtube-add	Models.java	38,58,141,144
 youtube-add	Movement3d.java	13
 youtube-add	MovementMakerAddOn.java	27

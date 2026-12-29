@@ -10,7 +10,7 @@
       if (!at) throw new Error(`“${v}” isn't a view: use ${Object.keys(NAMES).join(", ")}, or H:V like 45:30, or with a lean 45:30:15`);
       return { label: NAMES[v] ? v : "", turn: Math.max(-180, Math.min(180, at[0])), tilt: Math.max(-90, Math.min(90, at[1])), roll: Math.max(-180, Math.min(180, at[2] || 0)) };
     });
-    const want = String(q.get("model") || ""), state = await fetch("/api/state").then((r) => r.json());
+    const want = String(q.get("model") || ""), state = await fetch("/api/state?light=1").then((r) => r.json());
     const all = (state.images || []).filter((x) => x.model);
     const pic = all.find((x) => x.id === want) || all.find((x) => String(x.name).toLowerCase() === want.toLowerCase());
     if (!pic) throw new Error(`no 3D picture “${want}”. There are: ${all.map((x) => `${x.name} (${x.id})`).join(", ") || "none"}`);

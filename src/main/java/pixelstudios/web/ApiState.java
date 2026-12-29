@@ -49,12 +49,20 @@ import java.util.Map;
 public final class ApiState {
     // ------------------------------------------------------------ state
     /** Everything, in full (agents and tests use this; the page polls the lighter GET /api/outline). */
-    public static Map<String, Object> publicState() {
+    public static Map<String, Object> publicState() { return publicState(false); }
+
+    /**
+     * (2026-12-28) light (GET /api/state?light=1): the same, but each video and idea as a list shows it (GET /api/outline's
+     * form: clips as {id, status}, no script, short publish details, light: true); GET /api/reels/<id> has the rest.
+     * The full answer stays the default: outside agents read it.
+     */
+    public static Map<String, Object> publicState(boolean light) {
         Map<String, Object> st = baseState();
         List<Object> reelsOut = new ArrayList<>();
-        for (Map<String, Object> r : reelsNewestFirst()) reelsOut.add(Model.reelOut(r));
+        for (Map<String, Object> r : reelsNewestFirst()) reelsOut.add(light ? Model.reelLight(r) : Model.reelOut(r));
         st.put(Keys.REELS, reelsOut);
-        st.put(Keys.IDEAS, Ideas.list());
+        st.put(Keys.IDEAS, light ? Ideas.light() : Ideas.list());
+        if (light) st.put(Keys.LIGHT, true);
         return st;
     }
 
