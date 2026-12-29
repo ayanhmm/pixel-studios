@@ -132,6 +132,8 @@ How it's spoken is set in the project's **Voice & style** (or a video's **Setup 
 
 On each scene (🎙 Voice, when the voice is Expressive): **Emotion**, **Intensity**, **Speed** (× normal), **Pause after**, and **Lines**: one line each, like `(excited 0.8) Banana थोड़ा सा radioactive होता है! [pause 0.6]` then `(calm) लेकिन डरने की कोई बात नहीं।`. Empty Lines = the narration, a line per sentence.
 
+**Voices that act** (since 2026-12-30): with a voice model that acts (Qwen3-TTS for English, Indic-Mio for Indian languages; set up in Connections → Audio, see guide 08 of the locally hosted models add-on), the scene and each line get a **How to say it** box (up to 300 characters, like `a frightened whisper` or `an old woman, tired`). The model acts the emotions it can, so the studio adds no speed, pitch or reverb of its own for them. The voice card gets **Description** (the voice in words) or **Voice sample** (a recording in your Library that is your own voice or used with permission), and a **Seed** so every line sounds like the same voice. Changing these marks the scenes that use the card for remake; older projects are not marked. Other voice models sound exactly as before.
+
 **The emotion table** (Edit project → Voice & style → **Emotion table**): every emotion's speed (× normal), pitch (semitones), volume (dB), reverb (0 to 1) and pause after (seconds). Change any number, add your own emotions, or go back to **↺ The studio's table**. It's the project's own, used only by expressive voices.
 
 ## Sound: music and voiceovers
