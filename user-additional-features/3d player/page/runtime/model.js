@@ -197,7 +197,7 @@
       things.hideCigarette();
       let burning = null;
       const wear = {};
-      let scarfed = null;
+      let scarfed = null, leafy = null;
       let up = 0, across = 0, scale = 1, spin = 0;
       const Z = new THREE.Vector3(0, 0, 1), X = new THREE.Vector3(1, 0, 0);
       const turn = turnBone;
@@ -240,6 +240,7 @@
         const { v, p } = now;
         if (part === "belt" || part === "collar") { if ((at(p).deg || 0) >= 0.5) wear[part] = true; continue; }   // (on or off: not blended)
         if (part === "scarf") { if (keyed) scarfed = { st, p }; continue; }
+        if (part === "worn-leaves") { if (keyed) leafy = { st, p }; continue; }   // (2026-12-29)
         if (part === "cigarette") { if (keyed) burning = { st, p, dur, begin: start + (Number(st.delay) || 0) }; continue; }
         if (face_) { raiseMorph(face.units[part], Math.abs(v.deg || 0) / 100); continue; }   // a face shape: how much
         if ((part === "body" || part === "whole") && st.axis && (keyed || st.kind === "spin")) {   // (2026-12-09) a turn about an axis: round, forward (tips forward or back), sideways (over to a side)
@@ -274,6 +275,7 @@
       mover.rotation.y = spin * Math.PI / 180;
       things.dress(wear);
       things.wrap(scarfed);
+      things.blow(leafy, t);
       if (burning) things.smoke(t, burning);
     };
     // How much smaller it must be drawn so that, turned or looked at from higher by hand, it still fits its frame.

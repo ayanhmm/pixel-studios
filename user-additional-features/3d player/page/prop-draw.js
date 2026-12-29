@@ -12,7 +12,7 @@ const P3D_FINISH = { matte: "Matte", shiny: "Shiny", metal: "Metal", glow: "Glow
 const P3D_COLORS = ["#b8862f", "#8a8f99", "#7a4a2b", "#b03a2e", "#2e5aa8", "#3d7a46", "#e8e2d0", "#2b2b30"];
 const P3D_MAX = 30;
 const P3D_PIVOTS = [["", "Its middle"], ["top", "Its top edge"], ["bottom", "Its bottom edge"], ["left", "Its left edge"], ["right", "Its right edge"]];
-const P3D_RESERVED = /^(body|whole|belt|collar|scarf|cigarette|mouth|mouth-open|f-.*)$/;   // words movements already use for something else
+const P3D_RESERVED = /^(body|whole|belt|collar|scarf|worn-leaves|cigarette|mouth|mouth-open|f-.*)$/;   // words movements already use for something else
 /** A typed part name as movements write it: lower-case words joined by - ("Left Door" → "left-door"); "" when there's nothing usable. */
 function p3dPartName(text) {
   const s = String(text || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^[-0-9]+|-+$/g, "").slice(0, 31);

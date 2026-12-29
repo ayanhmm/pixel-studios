@@ -91,14 +91,23 @@ const heldFields = (o = {}) => Object.entries(HELD_KEYS).map(([, H]) => `<div cl
     <label class="cb-col">Turned <input type="range" name="${H.k}_turn" min="-180" max="180" step="5" value="${o[`${H.k}_turn`] ?? 0}"></label></div>`).join("");
 const CB_HAIR = [["short", "Short"], ["long", "Long"], ["braid", "Braid"], ["bun", "Bun"], ["curly", "Curly"], ["bald", "Bald on top"], ["none", "None"]];
 const CB_OUTFIT = [["plain", "T-shirt or top"], ["kurta", "Kurta (long top)"], ["coat", "Lab coat"], ["vest", "Top with a vest"], ["sash", "Saree drape"], ["space", "Space suit"]];
+// (2026-12-29, owner: "add some movable parts like leaves or something in characters") What it wears that the wind moves: a layer of its own,
+// ps-leaves (stands on the head) or ps-cloth (hangs). Its long hair or braid is ps-hair. They stir by themselves; Movements → Wind blows them.
+const CB_LOOSE = [["", "Nothing"], ["leaves", "Leaves on the head"], ["scarf", "Scarf"], ["cape", "Cape"]];
+const CB_LOOSE_SVG = {
+  leaves: () => `<g id="ps-leaves" data-pivot="100 48">${[[-62, 34, "#4f9340"], [62, 34, "#4f9340"], [-34, 42, "#62aa4c"], [34, 42, "#62aa4c"], [0, 48, "#78c05c"]].map(([deg, len, c]) => `<g transform="translate(100 50) rotate(${deg})"><path d="M0 2 Q${-len * 0.34} ${-len * 0.5} 0 ${-len} Q${len * 0.34} ${-len * 0.5} 0 2Z" fill="${c}" stroke="#2f6b2a" stroke-width="1.4" stroke-linejoin="round"/><path d="M0 0 L0 ${-len * 0.8}" stroke="#2f6b2a" stroke-width="1.2"/></g>`).join("")}</g>`,
+  cape: (c) => `<g id="ps-cloth" data-pivot="100 156"><path d="M70 152 Q100 146 130 152 L156 318 Q136 330 118 320 Q100 332 82 320 Q64 330 44 318Z" fill="${c}"/><path d="M84 176 L72 316 M116 176 L128 316" stroke="${cbShade(c, 0.78)}" stroke-width="3" stroke-linecap="round" fill="none"/></g>`,
+  scarf: (c) => `<g id="ps-cloth" data-pivot="116 162"><path d="M106 156 L126 156 L134 238 L112 240Z" fill="${cbShade(c, 0.86)}"/><path d="M113 228 L133 226 M112 218 L132 216" stroke="${cbShade(c, 0.6)}" stroke-width="2.5"/></g><rect x="74" y="142" width="52" height="20" rx="10" fill="${c}"/>`,
+};
 const cbShade = (hex, f) => "#" + [1, 3, 5].map((i) => Math.max(0, Math.min(255, Math.round(parseInt(hex.slice(i, i + 2), 16) * f))).toString(16).padStart(2, "0")).join("");
 function characterSvg(o) {
   const s = CB_SKIN[o.skin] || o.skin || CB_SKIN.wheat, sd = cbShade(s, 0.86), hair = o.hair || "#1d1410", hs = o.hair_style || "short", INK = "#2b1d14";
   const long = o.outfit === "kurta" || o.outfit === "coat" || o.outfit === "sash", coat = o.outfit === "coat", helmet = o.outfit === "space";
   const top = o.top || "#3f7fd9", bottom = o.bottom || "#4a4f63", shoes = o.shoes || "#2e2a2a";
   const out = [`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 400" width="200" height="400"><title>${esc(o.name || "Character")}</title>`];
-  if (hs === "long") out.push(`<path d="M50 96 Q46 30 100 34 Q154 30 150 96 L156 210 Q100 232 44 210 Z" fill="${hair}"/>`);
-  if (hs === "braid") out.push(`<path d="M52 96 Q48 32 100 36 Q152 32 148 96 L150 150 Q100 160 50 150 Z" fill="${hair}"/><g fill="${hair}">${[0, 2, 3, 3, 2].map((k, i) => `<ellipse cx="${146 - k}" cy="${150 + i * 20}" rx="11" ry="12"/>`).join("")}</g><rect x="136" y="246" width="16" height="7" rx="3" fill="#d8443c"/>`);
+  if (o.loose === "cape") out.push(CB_LOOSE_SVG.cape(o.extra || "#d8443c"));
+  if (hs === "long") out.push(`<path id="ps-hair" data-pivot="100 60" d="M50 96 Q46 30 100 34 Q154 30 150 96 L156 210 Q100 232 44 210 Z" fill="${hair}"/>`);
+  if (hs === "braid") out.push(`<g id="ps-hair" data-pivot="100 60"><path d="M52 96 Q48 32 100 36 Q152 32 148 96 L150 150 Q100 160 50 150 Z" fill="${hair}"/><g fill="${hair}">${[0, 2, 3, 3, 2].map((k, i) => `<ellipse cx="${146 - k}" cy="${150 + i * 20}" rx="11" ry="12"/>`).join("")}</g><rect x="136" y="246" width="16" height="7" rx="3" fill="#d8443c"/></g>`);
   if (helmet) out.push(`<rect x="66" y="150" width="68" height="90" rx="12" fill="#c9d1db"/>`);
   const knee = Number(o.knee ?? 8) || 0, elbow = Number(o.elbow ?? 10) || 0;   // a jointed character's rest bend (degrees)
   for (const [side, x] of [["l", 79], ["r", 101]]) {
@@ -124,6 +133,7 @@ function characterSvg(o) {
         + `<g id="ps-forearm-${side}" data-pivot="${ax} 210"><g transform="rotate(${el} ${ax} 210)"><rect x="${x}" y="204" width="17" height="52" rx="8.5" fill="${cuff}"/>${helmet ? `<rect x="${x - 1}" y="202" width="19" height="40" rx="9" fill="${sleeve}"/>` : ""}${hand}${held}<circle cx="${ax}" cy="210" r="8" fill="${helmet ? sleeve : s}"/></g></g></g>`);
     } else out.push(`<g id="ps-arm-${side}" data-pivot="${ax} 162"><rect x="${x}" y="156" width="17" height="98" rx="8.5" fill="${s}"/><rect x="${x - 1}" y="154" width="19" height="${helmet ? 92 : 58}" rx="9" fill="${sleeve}"/>${hand}${held}</g>`);
   }
+  if (o.loose === "scarf") out.push(CB_LOOSE_SVG.scarf(o.extra || "#d8443c"));
   out.push(`<g id="ps-head" data-pivot="100 146">`);
   if (helmet) out.push(`<circle cx="100" cy="92" r="60" fill="#e9eef3" stroke="#b9c3cf" stroke-width="4"/>`);
   out.push(`<rect x="92" y="124" width="16" height="30" rx="6" fill="${sd}"/><circle cx="55" cy="97" r="9" fill="${sd}"/><circle cx="145" cy="97" r="9" fill="${sd}"/><circle cx="100" cy="92" r="46" fill="${s}"/>`);
@@ -136,6 +146,7 @@ function characterSvg(o) {
     curly: `<g fill="${hair}">${[[-1, .1], [-.9, .5], [-.6, .85], [-.2, 1], [.2, 1], [.6, .85], [.9, .5], [1, .1]].map(([c, sn]) => `<circle cx="${100 + 44 * c}" cy="${86 - 40 * sn}" r="15"/>`).join("")}</g>`,
     none: "",
   }[hs] || "");
+  if (o.loose === "leaves") out.push(CB_LOOSE_SVG.leaves());
   out.push(`<circle cx="74" cy="110" r="7" fill="#e88" opacity=".28"/><circle cx="126" cy="110" r="7" fill="#e88" opacity=".28"/>`);
   const fo = { ink: INK, brow: hs === "bald" || hs === "none" ? "#9a9a9a" : cbShade(hair, 1.2), thick: !!o.thick_brows };   // its face's expressions (2026-12-01)
   out.push(faceLayers(fo, "brows"));

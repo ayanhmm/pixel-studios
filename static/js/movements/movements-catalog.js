@@ -21,21 +21,22 @@ const keyRow = (k, ro) => `<div class="mf-key"><label>at <input type="number" cl
     <label>x <input type="number" class="mk-x" min="-100" max="100" step="1" value="${k.x ?? 0}" ${ro ? "disabled" : ""}>%</label><label>y <input type="number" class="mk-y" min="-100" max="100" step="1" value="${k.y ?? 0}" ${ro ? "disabled" : ""}>%</label>
     <select class="mk-ease" ${ro ? "disabled" : ""} title="How it goes on to the next key">${optionList(KEY_EASE_NAMES, k.ease || "in-out")}</select>${ro ? "" : `<button type="button" class="mini-btn mk-del" aria-label="Take this key off">✕</button>`}</div>`;
 const MOVE_WHEN = [["always", "Always"], ["talking", "While talking"], ["still", "When not talking"]];
-const COMMON_PARTS = ["head", "eyes", "brows", "mouth", "eye-l", "eye-r", "mouth-open", "mouth-closed", "arm-l", "arm-r", "forearm-l", "forearm-r", "leg-l", "leg-r", "shin-l", "shin-r", "hand-l", "hand-r", "foot-l", "foot-r", "body", "fingers-l", "fingers-r", "index-l", "index-r", "thumb-l", "thumb-r", "toes-l", "toes-r", "held", "held-l", "whole", "tail", "wing-l", "wing-r", "ear-l", "ear-r", "fin", "petals", "leaves", "spin", "glow", "flame"];
+const COMMON_PARTS = ["head", "eyes", "brows", "mouth", "eye-l", "eye-r", "mouth-open", "mouth-closed", "arm-l", "arm-r", "forearm-l", "forearm-r", "leg-l", "leg-r", "shin-l", "shin-r", "hand-l", "hand-r", "foot-l", "foot-r", "body", "fingers-l", "fingers-r", "index-l", "index-r", "thumb-l", "thumb-r", "toes-l", "toes-r", "held", "held-l", "whole", "tail", "wing-l", "wing-r", "ear-l", "ear-r", "fin", "petals", "leaves", "hair", "cloth", "spin", "glow", "flame"];
 // What a built-in action needs, and which picture setting it is.
 const MOVE_ACTS = { talk: [["mouth-open"], "Talk"], blink: [["eyes", "eye-l", "eye-r"], "Blink"], nod: [["head"], "Nod while talking"], wave: [["arm-l", "arm-r"], "Wave hello"],
-  walk: [["leg-l", "leg-r"], "Walk in"], idle: [["tail", "wing-l", "wing-r", "ear-l", "ear-r", "fin", "petals", "leaves", "spin", "glow", "flame"], "Idle loops"] };
+  walk: [["leg-l", "leg-r"], "Walk in"], idle: [["tail", "wing-l", "wing-r", "ear-l", "ear-r", "fin", "petals", "leaves", "hair", "cloth", "spin", "glow", "flame"], "Idle loops"] };
 const moveParts = (m) => m.action ? MOVE_ACTS[m.action][0] : [...new Set((m.steps || []).map((x) => x.part))];
 // (a movement of the chest, seat or hips fits only a character that has those parts: one built grown up; see the 3D player)
 // (2026-12-24) a drawing has a step's part under its name, or, for a face (show), as the layer of that position: mouth-smile
 const stepIn = (x, parts) => x.part === "whole" || parts.includes(x.part) || (x.kind === "show" && !!posLayers(parts, x.part).of(x.position));
 const partIn = (m, parts, p) => p === "whole" || parts.includes(p) || (!m.action && (m.steps || []).some((x) => x.part === p) && (m.steps || []).filter((x) => x.part === p).every((x) => stepIn(x, parts)));
-const moveFits = (m, parts) => m.action ? MOVE_ACTS[m.action][0].some((p) => parts.includes(p)) : (m.steps || []).some((x) => x.part !== "whole" && stepIn(x, parts)) && (m.steps || []).every((x) => !/^(breast-[lr]|seat-[lr]|pelvis|cigarette)$/.test(x.part) || parts.includes(x.part));
+// (2026-12-29) loose (the wind and the waves): suits every picture that moves at all; of its parts, those the picture has take part
+const moveFits = (m, parts) => m.loose ? parts.length > 0 : m.action ? MOVE_ACTS[m.action][0].some((p) => parts.includes(p)) : (m.steps || []).some((x) => x.part !== "whole" && stepIn(x, parts)) && (m.steps || []).every((x) => !/^(breast-[lr]|seat-[lr]|pelvis|cigarette)$/.test(x.part) || parts.includes(x.part));
 // (2026-12-01) every part it moves is in the picture (the steps it would use for a picture with these tags; "whole" is
 // always there): what Assign movement offers
 // (A 3D movement's small face shapes, f-…, are extras on top of what it moves otherwise: a face without them still takes it.
 // So are a face movement's fists.)
-const moveFitsAll = (m, parts, tags = []) => { const steps = wayFor(m, tags)?.steps || m.steps || [], all = [...new Set(steps.map((x) => x.part))];
+const moveFitsAll = (m, parts, tags = []) => { if (m.loose) return moveFits(m, parts); const steps = wayFor(m, tags)?.steps || m.steps || [], all = [...new Set(steps.map((x) => x.part))];
   const face = steps.some((x) => x.kind === "show"), main = all.filter((p) => !p.startsWith("f-") && !(face && p.startsWith("fingers-"))), has = (p) => partIn({ steps }, parts, p), ps = main.some((p) => p !== "whole" && has(p)) ? main : all;
   return ps.length > 0 && ps.every(has); };
 function movementForm(m = {}, ro = false) {

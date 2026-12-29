@@ -187,7 +187,7 @@ const OWN_MOVES = {
   shake: (a) => [`0%,100%{translate:0 0}25%{translate:${(2 * a).toFixed(1)}% 0}75%{translate:${(-2 * a).toFixed(1)}% 0}`, 0.3],
 };
 // Where a part turns from when its drawing gives no data-pivot="x y" (in the SVG's own units, which is best).
-const PART_ORIGIN = { head: "50% 100%", tail: "0% 50%", "wing-l": "100% 60%", "wing-r": "0% 60%", "ear-l": "50% 100%", "ear-r": "50% 100%", fin: "0% 50%", petals: "50% 100%", leaves: "50% 100%" };
+const PART_ORIGIN = { head: "50% 100%", tail: "0% 50%", "wing-l": "100% 60%", "wing-r": "0% 60%", "ear-l": "50% 100%", "ear-r": "50% 100%", fin: "0% 50%", petals: "50% 100%", leaves: "50% 100%", hair: "50% 0%", cloth: "50% 0%" };
 // The parts a drawn thing can name (id="ps-<part>"), and their loop: keyframes, seconds, easing. Pairs (-l, -r) are
 // mirrored: wings flap together, legs take turns, eyes blink together.
 const THING_PARTS = {
@@ -205,6 +205,8 @@ const THING_PARTS = {
   fin: ["0%,100%{transform:rotate(-10deg)}50%{transform:rotate(10deg)}", 1.1],
   petals: ["0%,100%{transform:scale(1)}50%{transform:scale(1.06)}", 2.8],
   leaves: ["0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}", 2.4],
+  hair: ["0%,100%{transform:rotate(0)}50%{transform:rotate(-1.2deg)}", 3.6],
+  cloth: ["0%,100%{transform:rotate(0)}50%{transform:rotate(-3deg)}", 3],
   spin: ["from{transform:rotate(0)}to{transform:rotate(360deg)}", 3, "linear"],
   glow: ["0%,100%{opacity:.55}50%{opacity:1}", 1.6],
   flame: ["0%,100%{transform:scale(1,1)}25%{transform:scale(.94,1.08)}50%{transform:scale(1.05,.95)}75%{transform:scale(.97,1.05)}", 0.7],

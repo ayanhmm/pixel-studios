@@ -19,7 +19,7 @@ function newSvgDialog(group = "") {
 // Build a character: choices on the left, the character talking on the right (the same as in a scene). jointed: its arms
 // bend at the elbow and its legs at the knee (ps-forearm-*, ps-shin-*), with how bent they stand.
 function characterBuilder(jointed = false) {
-  const st = { tags: jointed ? "character, person, rigged, jointed" : "character, person, rigged", skin: "wheat", hair_style: "short", hair: "#1d1410", outfit: "plain", top: "#3f7fd9", extra: "#d8443c", bottom: "#4a4f63", shorts: false, shoes: "#2e2a2a", glasses: false, bindi: false, mustache: false, beard: false,
+  const st = { tags: jointed ? "character, person, rigged, jointed" : "character, person, rigged", skin: "wheat", hair_style: "short", hair: "#1d1410", outfit: "plain", top: "#3f7fd9", extra: "#d8443c", bottom: "#4a4f63", shorts: false, shoes: "#2e2a2a", glasses: false, bindi: false, mustache: false, beard: false, loose: "",
     jointed, elbow: 10, knee: 8, held: "", held_size: 100, held_turn: "", held_data: "", held_l: "", held_l_size: 100, held_l_turn: "", held_l_data: "" };
   const col = (k, label) => `<label class="cb-col">${label}<input type="color" name="${k}" value="${st[k]}"></label>`;
   const chk = (k, label) => `<label class="check" style="margin:0"><input type="checkbox" name="${k}"> ${label}</label>`;
@@ -30,7 +30,8 @@ function characterBuilder(jointed = false) {
         <div><label>Hair</label><select name="hair_style">${optionList(CB_HAIR, st.hair_style)}</select></div>${col("hair", "Hair colour")}</div>
       <div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end">
         <div><label>Clothes</label><select name="outfit">${optionList(CB_OUTFIT, st.outfit)}</select></div>
-        ${col("top", "Top")}${col("extra", "Trim, vest or drape")}${col("bottom", "Trousers")}${col("shoes", "Shoes")}</div>
+        <div><label>Moves in the wind ${help("Leaves, a scarf or a cape as a part of its own: it stirs by itself, and Edit → Movements → Wind blows it. Long hair and a braid move too. A scarf or cape takes the trim colour.")}</label><select name="loose">${optionList(CB_LOOSE, st.loose)}</select></div>
+        ${col("top", "Top")}${col("extra", "Trim, vest, drape or scarf")}${col("bottom", "Trousers")}${col("shoes", "Shoes")}</div>
       <div class="row" style="gap:12px;flex-wrap:wrap;margin-top:8px">${chk("shorts", "Shorts")}${chk("glasses", "Glasses")}${chk("bindi", "Bindi")}${chk("mustache", "Moustache")}${chk("beard", "Beard")}${chk("thick_brows", "Thick eyebrows")}</div>
       ${jointed ? `<div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:8px"><label class="cb-col">Elbows bent <input type="range" name="elbow" min="0" max="60" step="1" value="${st.elbow}"></label><label class="cb-col">Knees bent <input type="range" name="knee" min="0" max="40" step="1" value="${st.knee}"></label>
         ${help("How bent its elbows and knees are when it stands still. Movements turn them from there: keys steps on forearm-l/-r and shin-l/-r (a knee a quarter behind its thigh: phase 0.25).")}</div>` : ""}

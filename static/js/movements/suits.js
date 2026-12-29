@@ -15,6 +15,7 @@ function moveKind(m, tags = []) {
 /** Why this movement doesn't suit this picture, in plain words, or "" when it does. */
 function moveMisfit(m, x, parts = null) {
   if (!m) return "";
+  if (m.loose && (moveType(m) === "3d") === !!x.model) return "";   // the wind, the waves: any of its own type
   const have = parts || (!x.model ? x.rig || [] : addOn("3d-player")?.parts(x) || ((x.model_meta?.joints || []).length ? null : ["whole"])), kind = pictureKind(x, have || []), want = moveKind(m, x.tags || []);
   if (!m.action && want !== kind && !(want === "any" && kind !== "3d")) return `It's made for ${SUIT_NAMES[want]}, and “${x.name}” is ${{ "3d": "a 3D one", jointed: "a jointed one", simple: "a simple rigged one" }[kind]}, so it may look wrong or not move.`;
   if (!have) return "";   // (a 3D one while the 3D player is off: its parts aren't known)

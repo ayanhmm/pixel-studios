@@ -145,7 +145,7 @@ const p3Parts = (x) => {
   const j = x.character_spec ? [...new Set([...had, "hand-l", "hand-r", "foot-l", "foot-r", ...P3_DIGITS])] : had;   // (characters saved before these were found: a built body always has them)
   const f = (x.model_meta?.shapes || []).length ? ["eyes", "mouth", "mouth-open", "brows", "eyebrows"] : [];
   const g = p3GrownSpec(x.character_spec) ? ["breast-l", "breast-r", "seat-l", "seat-r", "pelvis", "cigarette"] : [];
-  return [...new Set([...(j.includes("head") ? ["head"] : []), ...j, ...f, ...(x.model_meta?.units || []), ...g, ...(j.length ? ["body", "belt", "collar", "scarf"] : []), "whole"])];
+  return [...new Set([...(j.includes("head") ? ["head"] : []), ...j, ...f, ...(x.model_meta?.units || []), ...g, ...(j.length ? ["body", "belt", "collar", "scarf", "worn-leaves"] : []), "whole"])];
 };
 
 /** The Movements panel's preview for a 3D picture: pic {model, tags, aspect}, played as a scene of this motion would, over and over. */

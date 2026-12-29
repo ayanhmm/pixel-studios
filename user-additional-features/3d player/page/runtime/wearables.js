@@ -189,15 +189,60 @@
       else { scarf.lay(scarf.bands[0], [p("sideL"), l, drop(l)]); scarf.lay(scarf.bands[1], [p("sideR"), r, drop(r)]); }
     };
 
+    // (2026-12-29, owner: "add some movable parts like leaves or something in characters") leaves (part "worn-leaves"): a crown round the
+    // head and a few on each shoulder. A keys step whose deg says how they move: 1 stirring, 2 blown to the screen's right.
+    let leaves = null;
+    const makeLeaves = () => {
+      const head = joints.head; if (!head) return null;
+      const h = ext.y, H0 = head.getWorldPosition(new THREE.Vector3()), out = [], v = new THREE.Vector3(), top = box0.max.y;
+      let rx = 0, rz = 0;   // how wide the head is, hair and all (a round head and a square one)
+      root.traverse((o) => { if (!o.isMesh || !o.visible) return; const n = o.geometry.attributes.position?.count || 0;
+        for (let i = 0; i < n; i++) { o.getVertexPosition(i, v); v.applyMatrix4(o.matrixWorld); if (v.y > H0.y && Math.abs(v.x - H0.x) < 0.2 * h) { rx = Math.max(rx, Math.abs(v.x - H0.x)); rz = Math.max(rz, Math.abs(v.z - H0.z)); } } });
+      rx ||= 0.06 * h; rz ||= 0.06 * h;
+      const long = Math.max(0.05 * h, rx * 0.75), wide = long * 0.3, shape = new THREE.Shape();
+      shape.moveTo(0, 0); shape.quadraticCurveTo(-wide, long * 0.45, 0, long); shape.quadraticCurveTo(wide, long * 0.45, 0, 0);
+      const geo = new THREE.ShapeGeometry(shape, 6), at = geo.attributes.position; for (let i = 0; i < at.count; i++) at.setZ(i, -0.35 * at.getY(i) ** 2 / long + Math.abs(at.getX(i)) * 0.35); geo.computeVertexNormals();   // bent over, folded along its middle
+      const green = [0x4f9340, 0x62aa4c, 0x78c05c].map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.75, side: THREE.DoubleSide }));
+      const add = (bone, p, outward, lean, i) => {   // a leaf standing at p, leaning outward by lean (0 up, 1 flat)
+        const up = new THREE.Vector3(0, 1 - lean, 0).addScaledVector(outward, lean).normalize(), side = new THREE.Vector3().crossVectors(up, outward).normalize(), m = new THREE.Mesh(geo, green[i % 3]);
+        m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(side, up, new THREE.Vector3().crossVectors(side, up))); m.position.copy(p); m.visible = false;
+        scene.add(m); m.updateMatrixWorld(true); bone.attach(m); out.push({ m, bone, q: m.quaternion.clone(), i });
+      };
+      // where the model's skin is, coming from far off (a square head, a round one, a hat): the leaf grows there, not inside it
+      const meshes = []; root.traverse((o) => { if (o.isMesh && o.visible) meshes.push(o); });
+      const ray = new THREE.Raycaster(), skin = (from, to, or) => { ray.set(from, to.clone().sub(from).normalize()); return ray.intersectObjects(meshes, false)[0]?.point || or; };
+      const y = H0.y + (top - H0.y) * 0.7;
+      for (let i = 0; i < 11; i++) { const a = i / 11 * 2 * Math.PI, d = new THREE.Vector3(Math.sin(a), 0, Math.cos(a)); const mid = new THREE.Vector3(H0.x, y, H0.z); add(head, skin(mid.clone().addScaledVector(d, h), mid, new THREE.Vector3(H0.x + d.x * rx, y, H0.z + d.z * rz)), d, 0.5, i); }
+      for (const [side, sx] of [["l", -1], ["r", 1]]) {
+        const arm = joints[`arm-${side}`]; if (!arm) continue;
+        const p = arm.getWorldPosition(new THREE.Vector3());
+        [-1, 0, 1].forEach((z, i) => { const on = new THREE.Vector3(p.x + sx * 0.012 * h, p.y, p.z + z * 0.025 * h); add(arm, skin(on.clone().setY(p.y + 0.12 * h), on, on), new THREE.Vector3(sx, 0, z * 0.8).normalize(), 0.65, i); });
+      }
+      return out;
+    };
+    const blow = (s, t) => {
+      if (!leaves) return;
+      const keys = s ? [...s.st.keys].sort((a, b) => a.at - b.at) : [], how = s ? Math.round(Number(keys.filter((k) => k.at <= s.p + 1e-9).at(-1)?.deg) || 0) : 0, Z = new THREE.Vector3(0, 0, 1);
+      if (how > 0) scene.updateMatrixWorld(true);
+      for (const l of leaves) {
+        l.m.visible = how > 0; if (!l.m.visible) continue;
+        const w = 2 * Math.PI * t, k = l.i * 1.7, deg = how === 1 ? 4 + 5 * Math.sin(w / 2.2 + k) : 24 + 9 * Math.sin(w / 0.9 + k) + 5 * Math.sin(w / 0.37 + 2 * k);
+        // leans to the screen's right, whichever way the bone has turned
+        const turned = l.bone.getWorldQuaternion(new THREE.Quaternion());
+        l.m.quaternion.copy(turned.clone().invert()).multiply(new THREE.Quaternion().setFromAxisAngle(Z, -deg * Math.PI / 180)).multiply(turned).multiply(l.q);
+      }
+    };
+
     return {
       /** Make, from the model at rest, whatever these moves need that isn't made yet. */
       prepare(moves) {
         for (const mv of moves) if (mv.part === "scarf" && scarf === null) { backToRest(); scarf = makeScarf() || false; }
+        for (const mv of moves) if (mv.part === "worn-leaves" && leaves === null) { backToRest(); leaves = makeLeaves() || false; }
         for (const mv of moves) if (mv.part === "belt" || mv.part === "collar") ready(mv.part);
       },
       hideCigarette() { if (cig) cig.visible = false; },
       forget() { thrown.clear(); },
-      dress, wrap, smoke,
+      dress, wrap, blow, smoke,
     };
   };
 })();

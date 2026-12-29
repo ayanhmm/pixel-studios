@@ -74,8 +74,11 @@ public final class Aspects {
         a("ear-l", "Ear, left", "Twitches now and then; turns at its bottom.", List.of("character"), "bottom", null),
         a("ear-r", "Ear, right", "Twitches now and then; turns at its bottom.", List.of("character"), "bottom", null),
         a("fin", "Fin", "Sways like a fish's fin.", List.of("character", "thing"), "left", null),
-        a("petals", "Petals", "Breathe open and closed a little.", List.of("thing", "place"), "bottom", null),
-        a("leaves", "Leaves", "Sway in a breeze.", List.of("thing", "place"), "bottom", null),
+        a("petals", "Petals", "Breathe open and closed a little.", List.of("thing", "place", "character"), "bottom", null),
+        a("leaves", "Leaves", "Sway in a breeze: a plant's leaves, or leaves a character wears. The Wind movements blow them.", List.of("thing", "place", "character"), "bottom", null),
+        // (2026-12-29, owner: "add some movable parts like leaves or something in characters")
+        a("hair", "Hair", "Long hair hanging behind: stirs a little by itself, and the Wind movements blow it. Turns at its top.", List.of("character"), "top", null),
+        a("cloth", "Loose cloth", "A cape, a scarf's end, a flag, a skirt's hem: stirs a little by itself, and the Wind movements blow it. Turns at its top.", List.of("character", "thing", "place"), "top", null),
         a("spin", "Spinning part", "Turns round and round: a wheel, a fan, a windmill's sails.", List.of("thing", "place"), "centre", null),
         a("glow", "Glow", "Fades softly in and out: a lamp, a halo, a magic light.", List.of("thing", "place"), "centre", null),
         a("flame", "Flame", "Flickers: a candle, a fire, a torch.", List.of("thing", "place"), "bottom", null));

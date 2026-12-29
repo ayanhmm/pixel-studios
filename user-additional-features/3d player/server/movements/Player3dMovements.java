@@ -1,5 +1,6 @@
 package pixelstudios.addons.player3d.movements;
 
+import pixelstudios.catalog.api.CatalogKeys;
 import pixelstudios.util.Keys;
 import pixelstudios.util.Util;
 import java.util.function.DoubleUnaryOperator;
@@ -196,6 +197,29 @@ public final class Player3dMovements {
 
 
 
+    private static Map<String, Object> loose(Map<String, Object> m) { m.put(CatalogKeys.LOOSE, true); return m; }
+    /** The whole model rocking to its sides (deg), rising (y, minus) and drifting (x). */
+    private static Map<String, Object> rock(double duration, DoubleUnaryOperator deg, DoubleUnaryOperator y) {
+        Map<String, Object> s = cycle("whole", duration, "deg", deg, "y", y);
+        s.put(CatalogKeys.AXIS, "sideways");
+        return s;
+    }
+    /** (2026-12-29, owner: "Wind and Waves … as a option in movement in rigging as well") The wind blows to the screen's right. The leaves are
+     *  drawn by the player (part worn-leaves: deg 1 stirring, 2 blown); a prop's own part called leaves sways too. */
+    private static List<Map<String, Object>> weather() {
+        return List.of(
+            loose(m("m3d-wind-gentle", "Wind, gentle breeze (3D)", "3D: a light wind: it sways a little, a character's arms and head drift with it. For characters and things.", "always", false,
+                List.of(rock(4, u -> 0.8 - 0.8 * cos(u), u -> 0), cycle("spine", 4, "deg", w(u -> 1.2 - 1.2 * cos(u))), cycle("head", 4, "deg", w(u -> 1.5 * sin(u))),
+                    cycle("arm-l", 3.2, "deg", w(u -> 2 - 2 * cos(u))), cycle("arm-r", 3.2, "deg", w(u -> -4 - 2 * cos(u))), cycle("leaves", 2.2, "deg", w(u -> 4 - 5 * cos(u)))))),
+            loose(m("m3d-wind-strong", "Wind, strong (3D)", "3D: a strong wind: it leans and trembles, a character's body bends and its arms are blown out. For characters and things.", "always", false,
+                List.of(rock(2.6, u -> 4 - 1.5 * cos(u) - 0.8 * cos(2 * u), u -> 0), cycle("spine", 2.6, "deg", w(u -> 5 - 2 * cos(u))), cycle("head", 1.3, "deg", w(u -> 4 + 2 * sin(u))),
+                    cycle("arm-l", 1.3, "deg", w(u -> 8 - 4 * cos(u))), cycle("arm-r", 1.3, "deg", w(u -> -22 - 6 * cos(u))), cycle("leaves", 0.9, "deg", w(u -> 18 - 7 * cos(u)))))),
+            m("m3d-wind-leaves", "Leaves in the wind (3D)", "3D characters: a crown and shoulders of green leaves the player draws on it, blown by a strong wind.", "always", false,
+                List.of(hold("worn-leaves", "deg", 2), cycle("spine", 3, "deg", w(u -> 2.5 - 1.5 * cos(u))), cycle("arm-r", 1.6, "deg", w(u -> -10 - 4 * cos(u))))),
+            loose(m("m3d-waves-gentle", "Waves, floating gently (3D)", "3D: floats on calm water: rises, falls and rocks slowly. For characters, boats and things.", "always", false, List.of(rock(4, u -> 3 * cos(u), u -> -2.2 * sin(u))))),
+            loose(m("m3d-waves-stormy", "Waves, stormy (3D)", "3D: tossed by big waves: rises and drops far and rocks hard.", "always", false, List.of(rock(2.4, u -> 9 * cos(u), u -> -6 * sin(u) - 1.2 * sin(2 * u))))));
+    }
+
     public static List<Map<String, Object>> all() {
         List<Object> point = new ArrayList<>(fingers("r", 35, 0, 82));
         point.add(k("arm-r", 2, "deg", 0, -62, 1, -62));
@@ -234,6 +258,7 @@ public final class Player3dMovements {
             m("m3d-obj-shake", "Shake (3D)", "3D: the whole model trembles side to side.", "always", false, List.of(Util.obj(Keys.PART, "whole", Keys.KIND, "shake"))),
             m("m3d-pout", "Pout", "3D face: lips pushed out.", "always", false, List.of(hold("f-mouth-pursing", "deg", 75)))));
         out.addAll(more());
+        out.addAll(weather());
         return out;
     }
 }
