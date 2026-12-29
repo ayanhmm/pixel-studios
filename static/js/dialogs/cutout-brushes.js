@@ -24,7 +24,7 @@ function ccBrushes(root, { full, original, changed = () => {} }) {
     cv.setAttribute("aria-label", "The cleaned cut-out: draw on it to erase or bring back");
     g = cv.getContext("2d", { willReadFrequently: true }); g.drawImage(after, 0, 0); orig = o;
     img.hidden = true; view.append(cv); zoom();
-    cv.addEventListener("pointerdown", (e) => { if (!tool()) return; e.preventDefault(); cv.setPointerCapture?.(e.pointerId); remember(); down = true; last = at(e); dab(last, last); });
+    cv.addEventListener("pointerdown", (e) => { if (!tool()) return; e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch { /* a pointer the page didn't start (a test, a pen gone) can't be captured */ } remember(); down = true; last = at(e); dab(last, last); });
     cv.addEventListener("pointermove", (e) => { if (!down) return; const p = at(e); dab(last, p); last = p; });
     const up = () => { if (down) { down = false; changed(steps.length + dropped); } };
     cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);

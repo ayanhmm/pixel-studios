@@ -106,7 +106,7 @@ export default async function (check) {
           const cv = root.querySelector(".cc-canvas");
           if (!cv) return "no canvas after picking Erase";
           cv.getBoundingClientRect = () => ({ left: 0, top: 0, width: 20, height: 20 });
-          cv.dispatchEvent(new MouseEvent("pointerdown", { clientX: 10, clientY: 10, bubbles: true })); cv.dispatchEvent(new MouseEvent("pointerup", { bubbles: true }));
+          const Ptr = window.PointerEvent || MouseEvent; cv.dispatchEvent(new Ptr("pointerdown", { pointerId: 1, clientX: 10, clientY: 10, bubbles: true })); cv.dispatchEvent(new Ptr("pointerup", { pointerId: 1, bubbles: true }));
           const kept = root.querySelector(".cc-strength").disabled && !root.querySelector(".cc-brush-undo").disabled && cv.getContext("2d").getImageData(10, 10, 1, 1).data[3] === 0;
           asked.length = 0; root.querySelector(".cc-save").click();
           for (let i = 0; i < 40 && !asked.length; i++) await new Promise((r) => setTimeout(r, 25));
