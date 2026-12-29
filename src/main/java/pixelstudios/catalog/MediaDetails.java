@@ -84,6 +84,8 @@ public final class MediaDetails {
         if (bad != null) return bad;
         if (body.containsKey(Keys.NAME) && Util.str(body, Keys.NAME).strip().length() > MAX_NAME) return "Give it a name of at most " + MAX_NAME + " characters.";
         if (body.containsKey(Keys.TAGS) && tags(body.get(Keys.TAGS)) == null) return TAGS_ERROR;
+        String badAlerts = Alerts.error(body.get(Alerts.FIELD));
+        if (badAlerts != null) return badAlerts;
         if (body.get(Keys.DRAWN_FACING) != null && !List.of("left", "right", "").contains(Util.str(body, Keys.DRAWN_FACING))) return "drawn_facing is left or right (which way the picture is drawn looking; \"\" = not said: right)";
         return null;
     }
@@ -92,6 +94,7 @@ public final class MediaDetails {
      *  one is sent and isn't blank, and (withTags) its tags. Nothing is written. */
     public static void applyEdit(Map<String, Object> e, Map<String, Object> body, boolean withTags) {
         applyDetails(e, body);
+        Alerts.apply(e, body);   // (2026-12-29) which alerts are off, and the owner's own
         if (body.containsKey(Keys.HIDDEN)) { if (Util.truthy(body, Keys.HIDDEN)) e.put(Keys.HIDDEN, true); else e.remove(Keys.HIDDEN); }   // left out of lists and pickers
         if (body.containsKey(Keys.DRAWN_FACING)) { if (Util.truthy(body, Keys.DRAWN_FACING)) e.put(Keys.DRAWN_FACING, Util.str(body, Keys.DRAWN_FACING)); else e.remove(Keys.DRAWN_FACING); }   // (2026-12-03) which way it's drawn looking
         if (body.containsKey(Keys.NAME) && !Util.str(body, Keys.NAME).isBlank()) e.put(Keys.NAME, Util.str(body, Keys.NAME).strip());

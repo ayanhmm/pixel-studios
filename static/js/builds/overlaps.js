@@ -83,12 +83,14 @@ async function stopPreparing(state, error = "") {
 const WARN_CACHE = {};
 // (2026-12-14) with the video's "Check the video" on (or force, for Auto-pilot), also words cut off, too small or over a
 // face (video-checks.js), and what the studio measured in the compiled video
-async function reelWarnings(r, { force = false } = {}) {
+// (2026-12-29) sorted by what the owner turned off (builds/video-alerts.js): reelAlerts gives {on, off}, reelWarnings what is on.
+const reelWarnings = async (r, opts) => (await reelAlerts(r, opts)).on;
+async function reelAlerts(r, { force = false } = {}) {
   const site = siteOf(reelProject(r)?.site), out = [], checks = force || videoChecksOn(r);
   for (const [i, c] of (r.clips || []).entries()) {
     if (c.edit?.skip) continue;
     const label = clipLabel(c, i);
-    const W = (kind, text) => ({ scene: label, kind, text });
+    const W = (kind, text) => ({ scene: label, kind, text, clip: c.id });
     if (!clipMaker(c, site).here) { if (!c.file) out.push(W("Left out", `It's made on ${site?.name || "a video site"} and isn't downloaded yet, so Compile leaves it out.`)); continue; }
     const parts = sceneParts(r, c);
     if (!parts) { out.push(W("Left out", `It has no template, so it can't be made${c.file ? ": Compile uses its last video" : ", so Compile leaves it out"}.`)); continue; }
@@ -116,42 +118,14 @@ async function reelWarnings(r, { force = false } = {}) {
   // about scenes are measured above, so only the video's own are taken, never the same warning twice
   // (2026-12-18) and the warnings of the pictures its scenes show (a rigged character with no eyes…), from the same place
   const whole = await fetch(`/api/reels/${encodeURIComponent(r.id)}/warnings?only=video,pictures`).then((x) => x.json()).catch(() => null);
-  for (const w of whole?.warnings || []) {
+  const said = (w, list) => {
     const i = w.scene_id ? (r.clips || []).findIndex((c) => c.id === w.scene_id) : -1;
-    if (!w.scene_id || (i >= 0 && w.kind === "Picture warnings")) out.push({ scene: i >= 0 ? clipLabel(r.clips[i], i) : w.scene, kind: w.kind, text: w.text, clip: w.scene_id || "" });
-  }
-  return out;
-}
-// The ⚠ beside Import and Export: how many warnings, and a click lists them
-async function refreshWarnBtn(r) {
-  const b = $("#re-warn");
-  if (!b) return;
-  const run = (refreshWarnBtn.run = (refreshWarnBtn.run || 0) + 1), list = await reelWarnings(r).catch(() => []);
-  if (run !== refreshWarnBtn.run || !b.isConnected) return;
-  b.hidden = false;   // (2026-12-25, owner) always there: the Check-the-video switch lives in its pop-up
-  $(".rw-n", b).textContent = list.length;
-  b.dataset.tip = list.length ? `${list.length} warning${list.length === 1 ? "" : "s"} about this video: click to see them` : "No warnings about this video: click to choose whether it is checked after each Compile";
-  // (2026-12-25, owner: improve this pop-up) the count and the kinds up top, the switch in its own card, then a card per scene
-  // with each warning on a line under its kind, and a button that takes you to the scene
-  const scenes = [...new Set(list.map((x) => x.scene))], open = list.length <= 8, kindCount = {};
-  list.forEach((x) => { kindCount[x.kind] = (kindCount[x.kind] || 0) + 1; });
-  b.onclick = () => { modal(`<h2>⚠ Warnings about this video</h2>
-    <div class="muted">${list.length ? `${list.length} thing${list.length === 1 ? "" : "s"} to look at, in ${scenes.length} place${scenes.length === 1 ? "" : "s"}. Compile still makes the video as it is.` : "Nothing to look at. Compile makes the video as it is."}</div>
-    <label class="rw-on" data-tip="After each Compile the studio measures the finished video with no model: how loud it is, the voice against the music, silence, black or still picture, and words cut off, too small or over a face. What it finds is listed here."><input type="checkbox" role="switch" id="rw-checks" ${videoChecksOn(r) ? "checked" : ""}>
-      <span><b>Check this video after each Compile</b><span class="muted">Loudness, voice against music, silence, black or still picture, words cut off, too small or over a face.</span></span></label>
-    ${list.length ? `<div class="rw-kinds">${Object.entries(kindCount).map(([k, n]) => `<span class="rw-chip">${esc(k)} <b>${n}</b></span>`).join("")}</div>` : `<div class="empty rw-none">${videoChecksOn(r) ? "No warnings. 🎉" : "No warnings yet. The sound, picture and words of the compiled video are only checked while the switch above is on."}</div>`}
-    <div class="rw-tree">${scenes.map((sc) => { const mine = list.filter((x) => x.scene === sc), clip = mine.find((x) => x.clip)?.clip;
-      return `<details class="rw-scene" ${open || scenes.length <= 3 ? "open" : ""}><summary><b>${esc(sc)}</b>${clip ? `<button type="button" class="ghost small rw-go" data-clip="${esc(clip)}" data-tip="Go to this scene">Go to scene</button>` : ""}</summary>
-        <ul class="rw-items">${mine.map((x) => `<li><span class="rw-tag">${esc(x.kind)}</span><span>${esc(x.text)}</span></li>`).join("")}</ul></details>`; }).join("")}</div>
-    <div class="row rw-foot">${r.final ? `<button type="button" class="ghost rw-check" data-tip="Measure the compiled video now: how loud it is, the voice against the music, silence, black or still picture">Check the compiled video</button>` : ""}<button value="cancel" class="ghost" formnovalidate>Close</button></div>`, () => {});
-    $$("#modal-body .rw-go").forEach((g) => g.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); closeModal(); RE.sel = g.dataset.clip; RE.btab = "scenes"; render(); }));
-    $("#modal-body .rw-check")?.addEventListener("click", (e) => checkFinishedNow(r, e.currentTarget));
-    $("#modal-body #rw-checks")?.addEventListener("change", (e) => {   // was Setup → Checks, then a timeline button
-      const to = e.target.checked ? "on" : "off";
-      editStep(`${to === "on" ? "Turned on" : "Turned off"} checking “${short(r.title)}” after each Compile`, `reels/${r.id}`, { video_checks: to }, { video_checks: r.video_checks ?? null }, pagePath(), false)
-        .then(() => { toast(to === "on" ? "Checked after each Compile; what it finds is listed here" : "Not checked after each Compile"); refreshWarnBtn(reelOf(r.id) || r); }).catch(() => { e.target.checked = !e.target.checked; });
-    });
+    if (!w.scene_id || (i >= 0 && (w.own || w.kind === "Picture warnings"))) list.push({ scene: i >= 0 ? clipLabel(r.clips[i], i) : w.scene, kind: w.kind, text: w.text, clip: w.scene_id || "", ...(w.own ? { own: w.id } : {}) });
   };
+  const own = [], muted = [], al = r.alerts || {}, isOff = (w) => al.all_off || (al.off || []).includes(videoAlertKey(w));
+  (whole?.warnings || []).forEach((w) => said(w, w.own ? own : out));
+  (whole?.off || []).forEach((w) => said(w, muted));
+  return { on: [...out.filter((w) => !isOff(w)), ...own], off: [...out.filter(isOff), ...muted] };
 }
 const ordinal = (n) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? "th" : ({ 1: "st", 2: "nd", 3: "rd" })[n % 10] || "th"}`;
 // Follows a video's build until it's done, failed or cancelled, drawing its progress on the final video.

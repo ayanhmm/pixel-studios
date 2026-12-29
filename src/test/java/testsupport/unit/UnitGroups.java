@@ -25,6 +25,7 @@ import addontests.watermarks.unit.WatermarkServicesTest;
 import addontests.watermarks.unit.WatermarkValidatorTest;
 import pixelstudios.ai.CutoutCleanTest;
 import pixelstudios.catalog.AccuracyTest;
+import pixelstudios.catalog.AlertsTest;
 import pixelstudios.catalog.ImageWarningsTest;
 import pixelstudios.catalog.MediaFindTest;
 import pixelstudios.catalog.SoundTriggersTest;
@@ -88,6 +89,7 @@ public final class UnitGroups {
             SoundTriggersTest.run();
             AccuracyTest.run();
             ImageWarningsTest.run();
+            AlertsTest.run();
             ProjectValidatorsTest.run();
             ProgressReportValidatorTest.run();
             AudioMixTest.run();

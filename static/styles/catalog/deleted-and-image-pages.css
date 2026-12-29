@@ -217,8 +217,6 @@ body:has(#main > nav.sub-nav:first-child) #topbar { border-bottom-color: transpa
 #main .tb-toolbar .ct-menu { order: 1; }
 /* (2026-12-18) a picture's warnings: ⚠ on its card, and a box in its ✎ Edit */
 .im-warn { background: color-mix(in srgb, var(--warn) 18%, transparent); color: var(--warn); }
-.im-warn-box { border: 1px solid color-mix(in srgb, var(--warn) 45%, transparent); border-radius: var(--round-box); padding: 8px 10px; margin: 4px 0 8px; font-size: var(--size-note); }
-.im-warn-box .cp-problems { margin: 4px 0 0; }
 /* (2026-12-18) the section tab row reaches the right edge like the top bar (the page itself stops at 1100px) */
 .main-col { container-type: inline-size; }
 #main > nav.sub-nav:first-child { margin-right: calc(-22px - max(0px, 100cqw - 1100px)); padding-right: calc(22px + max(0px, 100cqw - 1100px)); }
@@ -273,3 +271,22 @@ body:has(#main > nav.sub-nav:first-child) #topbar { border-bottom-color: transpa
 .spa-say, .spa-fit { font-size: var(--size-small); }
 .spa-new { margin: 0; }
 @media (min-width: 901px) { .tp-play:has(.tp-play-more:not([hidden])) { max-height: calc(100vh - var(--topbar-h) - 24px); overflow-y: auto; overscroll-behavior: contain; } }
+/* (2026-12-29) alerts: ✎ Edit's Alerts tab and the clips editor's Alerts window */
+.al-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.al-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: start; padding: 10px 12px; border: 1px solid color-mix(in srgb, var(--warn) 45%, var(--line)); border-radius: var(--round-box); background: color-mix(in srgb, var(--warn) 7%, var(--panel)); font-size: var(--size-note); }
+.al-row.is-off { border-color: var(--line); background: var(--panel2); }
+.al-row.is-off .al-t { opacity: .6; }
+.al-t { display: grid; gap: 3px; overflow-wrap: anywhere; }
+.al-sw { margin-top: 2px; }
+.al-none { padding: 22px 10px; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: var(--round-box); }
+#modal .al-all { margin: 0 0 12px; }
+.al-all small { display: block; font-weight: 400; }
+.al-add { margin-top: 14px; }
+.al-add > label { font-size: var(--size-small); font-weight: 600; margin: 0 0 5px; }
+.al-add-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.al-add-row .al-new { flex: 1 1 220px; min-width: 0; }
+.al-add-row .al-scene { width: auto; max-width: 220px; }
+.al-say { font-size: var(--size-small); margin-top: 10px; }
+.al-dot { display: inline-block; width: 7px; height: 7px; border-radius: var(--round-full); background: var(--warn); margin-left: 6px; flex: none; }
+.rw-scene > .al-list { padding: 0 12px 12px; }
+.rw-say { margin-bottom: 10px; }

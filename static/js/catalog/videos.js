@@ -16,7 +16,7 @@ function videoLibrary() {
   const vtab = mTab("videos"), every = libraryVideos().filter((x) => inMTab("videos", vtab, x)), hiddenN = every.filter((x) => x.hidden).length, all = SHOW_HIDDEN_VID ? every : every.filter((x) => !x.hidden), tf = tagFilter("vid", all, vidTagsOf), af = accFilter("vid", tf.list);
   const shown = sortList("vid", byMeaning("vid", af.list) || af.list.filter((x) => matches("vid", [mediaText(x), ...vidTagsOf(x)].join(" "))));
   const item = (x) => `<figure class="img-item vid-item ${x.hidden ? "is-hidden" : ""}" data-vid="${esc(x.id)}"><div class="vid-pic" data-ct="preview">${x.scene3d ? `<img data-src="/${esc(x.preview_url || x.url)}" alt="">` : vidPoster(x) ? `<img data-src="${esc(vidPoster(x))}" alt="">` : ""}<span class="vid-len" data-ct="length">${secs(x.duration)} s</span></div>
-      <figcaption><span class="im-nm" data-tip="${esc(x.name)}">${esc(x.name)}</span>${meaningBadge("vid", x.id)}<span class="ct-wrap" data-ct="accuracy">${accBadge(af.valOf(x))}</span>
+      <figcaption><span class="im-nm" data-tip="${esc(x.name)}">${esc(x.name)}</span>${meaningBadge("vid", x.id)}<span class="ct-wrap" data-ct="accuracy">${accBadge(af.valOf(x))}</span>${alertBadge(x)}
         <button type="button" class="ghost small im-edit" data-tip="${x.scene3d ? "Change it in the 3D scene maker" : "Edit: details, accuracy score"}" aria-label="Edit ${esc(x.name)}">✎ Edit</button>
         ${x.scene3d ? `<button type="button" class="ghost small vid-details" data-tip="Its name, description, tags, accuracy score, hide, delete" aria-label="Details of ${esc(x.name)}">Details</button><span class="badge">3D scene</span>` : ""}
         ${x.hidden ? `<span class="badge im-hid">hidden</span>` : ""}

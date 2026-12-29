@@ -173,7 +173,8 @@ Note: rows above that say "BG tab", "Images tab" or "Clip panel tabs" now mean s
 
 | Feature | Where | Why / how |
 |---|---|---|
-| **Picture warnings** | `catalog/ImageWarnings`, `Library.imageOut` (`warnings`), `videos/VideoWarnings` ("Picture warnings"), `WarningRoutes` (`?only=video,pictures`), `static/js/catalog/images.js` (`imgWarnBadge`, `imgWarnBox`), `builds/overlaps.js` | the owner: warnings for pictures too, e.g. a rigged picture with no eyes, also shown with the video's warnings in the clips editor. |
+| **Picture warnings** | `catalog/ImageWarnings`, `Library.imageOut` (`warnings`), `videos/VideoWarnings` ("Picture warnings"), `WarningRoutes` (`?only=video,pictures`), `static/js/catalog/item-alerts.js` (`alertBadge`, the Alerts tab), `builds/overlaps.js` | the owner: warnings for pictures too, e.g. a rigged picture with no eyes, also shown with the video's warnings in the clips editor. |
+| **Alerts** (2026-12-29) | `catalog/Alerts` (the field `alerts`; on, off, own), used by `Library`, `Videos`, `MediaDetails`, `VideoServiceImpl`, `VideoWarningServiceImpl` (`off`); page `static/js/catalog/item-alerts.js` (rows, ✎ Edit's Alerts tab, the card's ⚠), `static/js/builds/video-alerts.js` (the clips editor's window), `builds/overlaps.js` (`reelAlerts`) | the owner: "extract this into its own tab … enable/disable alerts or add alerts of his own … sounds/videos/clips editor". |
 | **Contents menu** | `static/js/ui/card-contents.js` (`CARD_FIELDS`, `prefs.cardFields`) | the owner: choose what cards show (name always). |
 | **Sort everywhere** | `ui/filters-menu.js` (`sortList`, `sortSelect`), `catalog/CatalogSearch.sortResults`, `web/CatalogSearchRoutes` (`sort`) | the owner: a Sort button wherever there is a Filters button. |
 | **Remove all filters, glow** | `ui/filters-menu.js` (`fxActive`, `fxClearAll`) | the owner: one button to clear, and every active filter glows like Semantic search. |

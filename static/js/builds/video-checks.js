@@ -1,5 +1,5 @@
 // ---- Checks of the finished video that need no model (2026-12-14, the owner: "we can have the issues raised in the
-// 'warnings about this video' tab only on the clips editor"). Shown only in the video editor's ⚠ Warnings about this video
+// 'warnings about this video' tab only on the clips editor"). Shown only in the video editor's ⚠ Alerts about this video
 // (overlaps.js reelWarnings), when the video's Setup → Checks → Check the video is on (off by default), and always for
 // Auto-pilot's review. Two parts:
 // - here, in each scene drawn off screen at its hold (the drawing the overlap check makes): words running off the frame,
@@ -68,7 +68,7 @@ async function finishedWarnings(r, { force = false } = {}) {
   });
 }
 
-// The Warnings box's Check the compiled video: measures it now, whatever the video's setting, and lists it again.
+// The Alerts window's Check the compiled video: measures it now, whatever the video's setting, and lists it again.
 async function checkFinishedNow(r, btn) {
   btn.disabled = true; btn.textContent = "Checking…";
   const d = await call("POST", `reels/${encodeURIComponent(r.id)}/final-checks?wait=1`).catch(() => null);

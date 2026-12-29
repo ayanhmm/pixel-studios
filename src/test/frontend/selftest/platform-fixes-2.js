@@ -94,11 +94,11 @@ export default async function (check) {
     } finally { Object.assign(WMED, { id: "", st: null, file: null, dirty: false, way: "creator", seg: "what" }); box.remove(); }
   });
 
-  // ---- a picture's warnings: ⚠ on its card and in its ✎ Edit
-  await check("a picture's warnings show as ⚠ on its card (a Contents part) and in its ✎ Edit; none, nothing", () => {
-    const x = { warnings: [{ kind: "Missing eyes", text: "It's rigged but has no eyes, so it never blinks." }] };
-    const badge = imgWarnBadge(x), box = imgWarnBox(x);
-    return (/⚠ 1/.test(badge) && /data-ct="warnings"/.test(badge) && /Missing eyes/.test(box) && imgWarnBadge({}) === "" && imgWarnBox({ warnings: [] }) === "") || badge + " | " + box;
+  // ---- a picture's alerts: ⚠ on its card and in its ✎ Edit (2026-12-29: a tab, each with a switch, the owner's own)
+  await check("a picture's alerts show as ⚠ on its card (a Contents part) and in its Alerts tab, those turned off too; none says so", () => {
+    const x = { warnings: [{ kind: "Missing eyes", text: "It's rigged but has no eyes, so it never blinks." }], warnings_off: [{ kind: "Missing mouth", text: "No mouth." }] };
+    const badge = alertBadge(x), box = itemAlertsHtml(x, alertsCopy({ off: ["Missing mouth"], own: [{ id: "a-1", text: "Mine" }] }), "picture"), none = itemAlertsHtml({}, alertsCopy(null), "picture");
+    return (/⚠ 1/.test(badge) && /data-ct="warnings"/.test(badge) && /Missing eyes/.test(box) && /al-row is-off"[^]*Missing mouth/.test(box) && /Mine/.test(box) && alertBadge({}) === "" && /has no alerts/.test(none) && alertsSaved(alertsCopy(null)) === null) || badge + " | " + box;
   });
 
   // ---- moving a clip: the video's copy stays on screen while the new one is fetched (it flashed "Loading…" and lost its order)

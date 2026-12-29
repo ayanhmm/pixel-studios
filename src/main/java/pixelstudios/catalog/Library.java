@@ -41,6 +41,7 @@ public final class Library {
         o.put(Keys.URL, "user-data/" + Util.str(a, Keys.FILE));
         SoundTriggers.Triggers t = SoundTriggers.dictionary().triggersOf(a);
         if (!t.own() && !t.words().isEmpty()) o.put(CatalogKeys.BUILT_IN_TRIGGERS, t.words());   // (2026-12-11) what suggests it when it has no own trigger words
+        Alerts.out(o, a, Alerts.ofFile(a, "nothing is heard in its place"));   // (2026-12-29)
         withScoreAndSources(o, a);
         return o;
     }
@@ -53,8 +54,7 @@ public final class Library {
         if (!Util.str(a, Keys.PREVIEW).isEmpty()) o.put(CatalogKeys.PREVIEW_URL, "user-data/" + Util.str(a, Keys.PREVIEW));   // (2026-12-26) a 3D model's card shows this picture instead of its poster
         if (!o.containsKey(Keys.TAGS)) o.put(Keys.TAGS, List.of());
         if (!Variants.list(a).isEmpty()) o.put(Keys.VARIANTS, Variants.out(a));   // (2026-12-03) its other versions, each with its url
-        var warnings = ImageWarnings.of(a);   // (2026-12-18) e.g. a rigged picture with no eyes: shown on its card, its ✎ Edit and the videos that use it
-        if (!warnings.isEmpty()) o.put(CatalogKeys.WARNINGS, warnings);
+        Alerts.out(o, a, ImageWarnings.of(a));   // (2026-12-18) e.g. a rigged picture with no eyes: shown on its card, its ✎ Edit and the videos that use it
         withScoreAndSources(o, a);
         return o;
     }

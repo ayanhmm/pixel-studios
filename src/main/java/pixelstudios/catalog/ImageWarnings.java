@@ -83,6 +83,7 @@ public final class ImageWarnings {
     public static List<Map<String, Object>> ofScenePicture(Map<String, Object> reel, String id) {
         Map<String, Object> card = Story.item(reel, id);
         String lib = card != null ? Util.str(card, Keys.LIBRARY) : Cards.ownPicture(reel, id) ? id : "";
-        return lib.isEmpty() ? List.of() : of(pixelstudios.store.Store.IMAGES.get(lib));
+        Map<String, Object> img = lib.isEmpty() ? null : pixelstudios.store.Store.IMAGES.get(lib);
+        return img == null ? List.of() : Alerts.ofItem(img, of(img)).on();   // (2026-12-29) without those turned off, with the owner's own
     }
 }

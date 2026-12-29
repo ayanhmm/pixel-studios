@@ -80,6 +80,7 @@ public final class VideoServiceImpl implements VideoService {
                 reel.put(VideoKeys.POSTED, Util.obj(Keys.AT, Util.truthy(was, Keys.AT) ? Util.str(was, Keys.AT) : Util.stamp(), Keys.WHERE, where, Keys.URL, url));
             }
         }
+        pixelstudios.catalog.Alerts.apply(reel, body);   // (2026-12-29) which of its alerts are off, and the owner's own
         for (String k : List.of("title", "stage", "source_url", "credit")) if (body.containsKey(k)) reel.put(k, body.get(k));
         for (String f : AddOnData.videoFields()) if (body.containsKey(f)) { if (body.get(f) == null) reel.remove(f); else reel.put(f, body.get(f) instanceof List<?> l ? new ArrayList<Object>(l.stream().map(x -> (Object) Util.clean(Util.map(x))).toList()) : Util.clean(Util.map(body.get(f)))); }   // (a design: not a reason to build again)
         for (String k : List.of("crop", "brand", "audio", "background_music")) if (body.containsKey(k)) {

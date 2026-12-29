@@ -3,6 +3,7 @@ package pixelstudios.videos.validation;
 import pixelstudios.util.Keys;
 import pixelstudios.videos.api.VideoKeys;
 import pixelstudios.addons.AddOnData;
+import pixelstudios.catalog.Alerts;
 import pixelstudios.catalog.Brand;
 import pixelstudios.scenes.Scenes;
 import pixelstudios.scenes.validation.SceneListsValidator;
@@ -39,6 +40,8 @@ public final class VideoBodyValidator {
             String bad = Model.cropError(Util.map(body.get(Keys.CROP)));
             if (bad != null) return "Crop: " + bad;
         }
+        String badAlerts = Alerts.error(body.get(Alerts.FIELD));   // (2026-12-29)
+        if (badAlerts != null) return badAlerts;
         String badMark = Brand.error(body.get(Keys.BRAND));
         if (badMark != null) return "Watermark: " + badMark;
         String badAudio = AudioMix.audioError(body.get(Keys.AUDIO));

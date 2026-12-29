@@ -144,7 +144,7 @@ function imageLibrary() {
   const shown = sortList("img", byMeaning("img", af.list) || byWords("img", af.list, imgSearchText));   // (2026-12-28) words: asked of the studio
   const item = (x) => `<figure class="img-item ${x.kind === "svg" ? "is-svg" : ""} ${x.hidden ? "is-hidden" : ""} ${x.transparent && x.kind === "picture" ? "is-bare" : ""}" data-img="${esc(x.id)}" ${x.lottie_url ? `data-anim="/${esc(x.lottie_url)}"` : ""}><img data-src="/${esc(x.preview_url || x.url)}" alt="" data-ct="preview">
       <figcaption><span class="im-nm" data-tip="${esc(x.name)}">${esc(x.name)}</span>${meaningBadge("img", x.id)}<span class="ct-wrap" data-ct="accuracy">${accBadge(af.valOf(x))}</span>
-        <button type="button" class="ghost small im-edit" data-tip="Edit: details, remove background, accuracy score" aria-label="Edit ${esc(x.name)}">✎ Edit</button>${imgWarnBadge(x)}
+        <button type="button" class="ghost small im-edit" data-tip="Edit: details, remove background, accuracy score" aria-label="Edit ${esc(x.name)}">✎ Edit</button>${alertBadge(x)}
         ${(x.variants || []).length ? `<span class="badge" data-ct="variants" data-tip="Its variants: ${esc([x.variant_name || "Default", ...x.variants.map((v) => v.name)].join(", "))} (✎ → Variants)">🎭 ${x.variants.length + 1} variants</span>` : ""}
         ${x.hidden ? (x.parent ? `<span class="badge im-hid" data-tip="Hidden: a copy without its background, made from “${esc(mediaOf("images", x.parent)?.name || "another picture")}”. Lists show only the main picture.">hidden · no background</span>` : `<span class="badge im-hid">hidden</span>`) : ""}
         <span class="im-tagline" data-ct="tags">${(x.tags || []).map((t) => `<span class="tag-chip small">${esc(t)}</span>`).join("") || `<span class="muted">no tags of yours</span>`}</span>
@@ -159,8 +159,4 @@ function imageLibrary() {
 }
 // (2026-12-19, owner) Filters → Hide faulty: leaves out the pictures that have a warning (⚠ on their card); kept in prefs.imgHideFaulty
 const imgFaulty = (x) => (x.warnings || []).length > 0;
-const IMG_FAULTY_HELP = "Hides the images that have warnings (⚠ on their card): a rigged character with no eyes or mouth, a variant missing parts, a picture whose file is gone. Turn it off to see them again.";
-// (2026-12-18) a picture's warnings (the studio works them out: a rigged picture with no eyes, no mouth…), as ⚠ on its card
-const imgWarnBadge = (x) => (x.warnings || []).length ? `<span class="badge im-warn" data-ct="warnings" data-tip="${esc(x.warnings.map((w) => `${w.kind}: ${w.text}`).join("\n"))}" aria-label="${x.warnings.length} warning${x.warnings.length === 1 ? "" : "s"}">⚠ ${x.warnings.length}</span>` : "";
-// The same in its ✎ Edit, above its details
-const imgWarnBox = (x) => (x.warnings || []).length ? `<div class="im-warn-box"><b>⚠ ${x.warnings.length === 1 ? "A warning" : `${x.warnings.length} warnings`} about this picture</b><ul class="cp-problems">${x.warnings.map((w) => `<li><b>${esc(w.kind)}:</b> ${esc(w.text)}</li>`).join("")}</ul></div>` : "";
+const IMG_FAULTY_HELP = "Hides the images that have alerts (⚠ on their card): a rigged character with no eyes or mouth, a variant missing parts, a picture whose file is gone, an alert of your own. One you turned off in Edit → Alerts does not count. Turn it off to see them again.";

@@ -128,12 +128,34 @@
       "start": "A drawn character with a head and no mouth part",
       "steps": [
         "Look at its card",
-        "Press Edit and read the list"
+        "Press Edit, then the Alerts tab, and read the list"
       ],
       "expect": "A warning sign is on the card, and the list says which part is missing.",
       "clean_up": "",
       "covers": [
         "Picture warnings"
+      ]
+    },
+    {
+      "id": "item-alerts-tab",
+      "name": "Alerts can be turned off, added and deleted",
+      "description": "The alerts of a picture were a box on its About tab that could not be changed. The owner asked for a tab of its own, with switches and alerts of one's own, for sounds and videos too.\n\nFrom history.md 2026-12-29.",
+      "folders": [
+        "Catalog and Library"
+      ],
+      "start": "Library, Images: a character with a ⚠ on its card, and a picture without one",
+      "steps": [
+        "Press Edit on the picture without a ⚠ and open Alerts",
+        "Press Edit on the character, open Alerts, turn one alert off, add TEST my alert and press Save",
+        "Look at its card, then open Alerts again",
+        "Turn off Alerts for this picture and press Save",
+        "Do the same with a sound and a video"
+      ],
+      "expect": "The first says it has no alerts. The second's ⚠ counts only what is on, the one turned off is still listed with its switch off, and TEST my alert is there with Delete. With all off, the card has no ⚠.",
+      "clean_up": "Turn the switches on again and delete TEST my alert.",
+      "covers": [
+        "Picture warnings",
+        "Alerts"
       ]
     },
     {

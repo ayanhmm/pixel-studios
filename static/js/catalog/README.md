@@ -6,6 +6,7 @@
 - `library-lists.js`: what the Image and the Video library list: a 3D scene is stored as a picture and shown with the videos (2026-12-27)
 - `media-tabs.js`: your own tabs on Images, Audios, Videos
 - `images.js`: ＋ Add and Catalog → Images
+- `item-alerts.js`: alerts of a picture, sound or video: ✎ Edit's Alerts tab, the ⚠ on a card, and the rows the clips editor's window shares
 - `by-words.js`: the Library's word search asked of the studio, the page's own match shown meanwhile and kept when the studio can't be reached (2026-12-28)
 - `videos.js`: Catalog → Videos, cards
 - `accuracy.js`: accuracy from scores (average or formula), the 🎯 Accuracy filter and badge, source tags (2026-12-17)

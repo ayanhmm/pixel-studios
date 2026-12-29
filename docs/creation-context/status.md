@@ -1,5 +1,8 @@
 # Status
 
+## 2026-12-29: an Alerts tab for pictures, sounds, videos and the clips editor
+- Built, as the owner asked, and looked at on a scratch copy: the three Library pages, their ✎ Edit, and the clips editor's window (turn off, add, delete, all off, Go to scene). `unit` passes. The Alerts tab of ✎ Edit also at a phone's width. Not run: the full Java suite and the page checks; not tried: Safari.
+
 ## 2026-12-29: kinds of image, Audio's play area, Equaliser page, wind and waves as movements
 - Built, as the owner asked, and looked at on a scratch copy (Library → Images, the picture picker, Catalog → Audio, Equaliser, the 2D and 3D wind and waves; a phone's width and the light theme for two of them). In-depth tests skipped on the owner's word: only a few small test groups ran; no page checks in Chrome or Safari.
 

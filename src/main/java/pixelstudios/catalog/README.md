@@ -31,3 +31,4 @@ Unit tests: `src/test/java/pixelstudios/catalog/` and its `validation/`. API tes
 Sub-packages: `api` (interfaces), `service` (the work behind the routes), `validation` (checks of what is sent).
 - `DrawingCheck` (2026-12-24): reads an SVG and says when it would show as black shapes (its colours are in attributes no browser knows, or it has none); kept per file until the file changes
 - `ImageWarnings`: what is wrong with a picture (missing file; drawn black; a rigged picture missing eyes, a mouth, a head, or a variant missing parts), shown on its card and with a video's warnings; `CatalogSearch.sortResults` sorts search results like the pages' Sort (2026-12-18)
+- `Alerts`: which alerts of an item the owner turned off, and the owner's own (the field `alerts`); sorts what was found into on and off (2026-12-29)

@@ -70,14 +70,35 @@
       ],
       "start": "A project with a video that has at least two scenes; the video's Clips editor is open",
       "steps": [
-        "Press Warnings about this video with no warnings there",
+        "Press the ⚠ (Alerts about this video) with no alerts there",
         "Give a scene two characters at the same place and open it again",
-        "Press Go to scene on a warning"
+        "Press Go to scene on an alert"
       ],
       "expect": "The window opens in both cases with the switch at its top; the overlap is under its scene, and the button picks that scene.",
       "clean_up": "Undo the change.",
       "covers": [
         "Warnings"
+      ]
+    },
+    {
+      "id": "video-alerts-off-and-own",
+      "name": "A video's alerts can be turned off, and one's own added",
+      "description": "After a change in this window the ⚠ also said \"It has no template\" for every scene, because it measured a cut-down copy of the video.\n\nFrom history.md 2026-12-29.",
+      "folders": [
+        "Videos/Clips editor"
+      ],
+      "start": "A video with an alert in one scene; its Clips editor is open",
+      "steps": [
+        "Press the ⚠ and turn that alert off",
+        "Add TEST look here about the second scene",
+        "Close the window and open it again",
+        "Reload the page and look at the ⚠"
+      ],
+      "expect": "The ⚠ goes down by one, then up by one, and never lists a scene that has a template as having none. Closing asks nothing, because each change is saved at once. After the reload both choices are kept.",
+      "clean_up": "Turn the alert on again and delete TEST look here.",
+      "covers": [
+        "Warnings",
+        "Alerts"
       ]
     },
     {
@@ -91,7 +112,7 @@
       "start": "A scene with two characters side by side",
       "steps": [
         "Move both to the middle",
-        "Open Warnings about this video",
+        "Open the ⚠ (Alerts about this video)",
         "Move them apart again"
       ],
       "expect": "An overlap warning names both while they overlap, and goes when they are apart. A sword passing over the other isn't one.",

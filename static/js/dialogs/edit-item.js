@@ -1,7 +1,7 @@
 // ------------------------------------------------------------ ✎ Edit: one pop-up for a picture, a sound or a video
 // Library → Images, Audios and Videos: each card has one ✎ Edit button. (2026-12-26, owner: "improve the ui of library > edit item pop up
 // for all 3 types") One layout for the three: the thing itself on the left, big enough to judge (a sound and a video play there), with its
-// facts; a side menu beside it (About, and what this kind can have: Variants, Movements, Background, Accuracy); and the Details
+// facts; a side menu beside it (About, and what this kind can have: Variants, Movements, Background, Alerts, Accuracy); and the Details
 // section at the bottom, always there with Save, whichever part is open. Where something came from is in its source tags (several, picked or
 // added), not its own tags; aliases are other names to find it by (a search it was saved from adds one by itself).
 const MEDIA_KINDS = { images: ["picture", () => S.images || []], audio: ["sound", () => S.audio || []], videos: ["video", () => S.videos || []] };
@@ -22,14 +22,15 @@ function mediaEdit(kind, id, tab) {
   const canMove = img && ((x.rig || []).length || x.model), score = accValue({ accuracy: x.accuracy || [] }, "");
   const extra = addonEditTabs(kind, x), wide = (k) => k === "moves" || !!extra.find((t) => t.key === k)?.wide;
   const tabs = [["about", what === "sound" ? "sound" : what === "video" ? "clip" : "photo", "About"], ...(canVar ? [["variants", "duplicate", "Variants"]] : []),
-    ...(canMove ? [["moves", "movement", "Movements"]] : []), ...(canCut ? [["cutout", "scissors", "Background"]] : []), ...extra.map((t) => [t.key, t.icon, t.label]), ["score", "target", "Accuracy", score == null ? 0 : score]];
+    ...(canMove ? [["moves", "movement", "Movements"]] : []), ...(canCut ? [["cutout", "scissors", "Background"]] : []), ...extra.map((t) => [t.key, t.icon, t.label]), ["alerts", "warn", "Alerts"], ["score", "target", "Accuracy", score == null ? 0 : score]];
   let on = tab || ME_TAB[kind] || "about";
   if (!tabs.some(([k]) => k === on)) on = "about";
   const pane = (k, html, cls = "") => `<div class="me-pane ${cls}" data-mp="${k}" ${on === k ? "" : "hidden"}>${html}</div>`;
   const field = (label, html, hint = "") => `<div class="me-f"><label>${label}${hint ? ` <span class="muted me-hint">${hint}</span>` : ""}</label>${html}</div>`;
   const maker = makerOf(x), makers = [maker ? `<button type="button" class="small me-maker" data-tip="${esc(maker.tip)}">${maker.label}</button>` : "",
     x.model && addOn("3d-player") ? `<button type="button" class="ghost small me-view3d" data-id="${esc(x.id)}" data-tip="The side this 3D model is seen from, and whether it turns">View angle</button>` : ""].join("");
-  const about = `${img ? imgWarnBox(x) : ""}<div class="me-fields">
+  const al = alertsCopy(x.alerts), alWas = JSON.stringify(alertsSaved(al));   // (2026-12-29) its alerts have a tab of their own
+  const about = `<div class="me-fields">
       ${kind === "audio" ? field("Kind", `<select name="kind">${optionList([["music", "Music"], ["effect", "Sound effect"], ["voice", "Voiceover"]], x.kind || "music")}</select>`) + field("Note", `<input name="note" maxlength="200" value="${esc(x.note || "")}" placeholder="e.g. licence: Pixabay, no credit needed">`) : ""}
       ${img ? field(`Drawn looking ${help("Which way the picture itself looks (its face, its front). A scene's faces left or right then means what it says: one drawn looking left is mirrored to look right. Not said: right.")}`, `<select name="drawn_facing"><option value="" ${!x.drawn_facing ? "selected" : ""}>Not said (right)</option><option value="right" ${x.drawn_facing === "right" ? "selected" : ""}>Right</option><option value="left" ${x.drawn_facing === "left" ? "selected" : ""}>Left</option></select>`) : ""}
       ${x.model && addOn("3d-player")?.previewField ? `<div class="me-f me-wide">${addOn("3d-player").previewField(x)}</div>` : ""}
@@ -41,8 +42,8 @@ function mediaEdit(kind, id, tab) {
   const all = x.description || "", from = all.search(/\n?\[3D recipe\] \{/), words = from < 0 ? all : all.slice(0, from), recipe = from < 0 ? "" : all.slice(from);
   modal(`<h2>${esc(x.name)}</h2><div class="me-grid ${wide(on) ? "solo" : ""}">
       <div class="me-side">${mediaStage(kind, x)}${makers ? `<div class="row me-makers">${makers}</div>` : ""}${mediaFacts(kind, x)}</div>
-      <div class="mk-sided me-sided">${tabBar(tabs.map(([k, ic, l]) => [k, sideTab(ic, l)]), on, { attr: "me", cls: "mk-side", label: "Edit", navAttrs: `data-head="${{ picture: "Picture", sound: "Sound", video: "Video" }[what]}"` })}
-        <div class="me-panes">${pane("about", about)}${canVar ? pane("variants", variantsPanel(x)) : ""}${canMove ? pane("moves", movesForPanel(x)) : ""}${canCut ? pane("cutout", cutoutPanel(x)) : ""}${extra.map((t) => pane(t.key, `<div class="me-addon" data-nodirty></div>`)).join("")}${pane("score", scorePanel(kind, x))}</div></div></div>
+      <div class="mk-sided me-sided">${tabBar(tabs.map(([k, ic, l]) => [k, sideTab(ic, l) + (k === "alerts" && (x.warnings || []).length ? `<i class="al-dot" aria-label="it has some"></i>` : "")]), on, { attr: "me", cls: "mk-side", label: "Edit", navAttrs: `data-head="${{ picture: "Picture", sound: "Sound", video: "Video" }[what]}"` })}
+        <div class="me-panes">${pane("about", about)}${canVar ? pane("variants", variantsPanel(x)) : ""}${canMove ? pane("moves", movesForPanel(x)) : ""}${canCut ? pane("cutout", cutoutPanel(x)) : ""}${extra.map((t) => pane(t.key, `<div class="me-addon" data-nodirty></div>`)).join("")}${pane("alerts", "")}${pane("score", scorePanel(kind, x))}</div></div></div>
     ${detailsBoard({ name: x.name, tags: (x.tags || []).join(", "), about: words, aboutHint: "what it shows; an accuracy score reads it too",
       note: `<button type="button" class="ghost danger me-del">Delete</button>`, buttons: `<button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save" data-save>Save</button>` })}`,
   async (fd) => {
@@ -50,6 +51,10 @@ function mediaEdit(kind, id, tab) {
       aliases: String(fd.get("aliases") || "").split("\n").map((t) => t.trim()).filter(Boolean), tags: String(fd.get("tags") || ""), hidden: fd.get("hidden") === "on",
       ...(kind === "audio" ? { kind: String(fd.get("kind")), note: String(fd.get("note") || ""), triggers: String(fd.get("triggers") || "").split(/[\n,]/).map((t) => t.trim()).filter(Boolean) } : {}), ...(img ? { drawn_facing: String(fd.get("drawn_facing") || "") } : {}) };
     const was = { ...(img ? { drawn_facing: x.drawn_facing || "" } : {}), name: x.name, description: x.description || "", sources: srcTagsOf(x), aliases: x.aliases || [], tags: x.tags || [], hidden: !!x.hidden, ...(kind === "audio" ? { kind: x.kind || "music", note: x.note || "", triggers: x.triggers || [] } : {}) };
+    const typed = $(".al-new", root)?.value.trim();   // written but Add not pressed: kept too
+    if (typed && al.own.length < 20) al.own.push({ id: `a-${Date.now().toString(36)}`, text: typed });
+    const alNow = alertsSaved(al);
+    if (JSON.stringify(alNow) !== alWas) { body.alerts = alNow; was.alerts = x.alerts || null; }
     return editStep(`Changed the ${what} “${x.name}”`, `${kind}/${id}`, body, was, location.pathname, false).then(() => preview?.save(x.id)).then(() => true).catch(() => false);
   }, { cls: "wide xwide", onClose: () => extra.forEach((t) => t.close?.()) });
   const root = $("#modal-body"), m = $("#modal");
@@ -59,6 +64,7 @@ function mediaEdit(kind, id, tab) {
   wireTabBar(root, "me", (k) => { on = k; if (!extra.some((t) => t.key === k)) ME_TAB[kind] = k; $(".me-grid", root).classList.toggle("solo", wide(k)); openExtra(k); }, { panes: [".me-pane", "data-mp"] });
   if ($(".mv-box, .p3mv", root)) wireMovesFor($(".me-pane[data-mp=moves]", root), x);
   openExtra(on);
+  wireItemAlerts($(".me-pane[data-mp=alerts]", root), x, al, what);
   if (canVar) wireVariantsPanel($(".me-pane[data-mp=variants]", root), x, root);
   $(".me-credit", root)?.addEventListener("click", () => copyToast(x.credit, "Credit copied"));
   // (2026-12-12, owner) 3D characters get an Edit like drawings: both open their maker from here. The maker

@@ -32,6 +32,7 @@ creation-context/   this handover
 - One small JSON file per thing, stamped `_v`/`_at`; earlier copies in `versions/`.
 - Files are named once and never renamed; a move updates the paths in the JSON.
 - Old names keep working in requests (`Layout.aliasBody`) and old records are renamed on start (`Layout.renameKeys`).
+- 2026-12-29: pictures, sounds, videos and made videos (reels) may have `alerts {all_off, off: [kind; a reel: "scene id|kind"], own: [{id, text, off, scene_id}]}`; without it every alert is on. What the studio finds is never saved.
 - 2026-11-29: pictures, sounds and videos may have `description`, `source` (a field, not a tag), `aliases`, `accuracy`; a cut-out picture has `hidden`, `parent`, `cutout_by`; a picture waiting for a website's cut-out has `cutout_wait {site, since}`. A clip's `bg.motion` is a list. The agents guide is the app's `agents/` folder (AGENTS.md is gone).
 - 2026-11-29 (evening): scoring and background-removal connections have `media` (["image" | "video" | "audio"]); settings.txt keys `<image|video|audio>scoring<site|api>` and `<image|video>removal<site|api>`. Audio and videos can be `hidden` too. Connections addresses are `/connections/<video|image|audio>/<section>`.
 - 2026-11-29 (night): a clip's `gen` (`{place | bg_video | characters.N | things.N: {prompt, via, tries, on_fail, score?, cutout?, result?}}`) and, in its output, `gen_due`; `/state` → `generators`. Generated files carry the tag "auto generated".
