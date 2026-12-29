@@ -140,7 +140,7 @@ function addDialog(kind, tab) {
 // What a word search reads of a picture (the studio reads the same: catalog/MediaFindText.java).
 const imgSearchText = (x) => [mediaText(x), ...imgTagsOf(x)].join(" ");
 function imageLibrary() {
-  const tab = imgTab(), every = libraryImages().filter((x) => inImgTab(tab, x)), hiddenN = every.filter((x) => x.hidden).length, shownHid = SHOW_HIDDEN ? every : every.filter((x) => !x.hidden), faultyN = shownHid.filter(imgFaulty).length, all = prefs.imgHideFaulty ? shownHid.filter((x) => !imgFaulty(x)) : shownHid, tf = tagFilter("img", all, imgTagsOf), af = accFilter("img", tf.list);
+  const tab = imgTab(), shelf = imgShelfNow(), every = libraryImages().filter((x) => inImgTab(tab, x) && (!shelf || imgShelf(x) === shelf[0])), hiddenN = every.filter((x) => x.hidden).length, shownHid = SHOW_HIDDEN ? every : every.filter((x) => !x.hidden), faultyN = shownHid.filter(imgFaulty).length, all = prefs.imgHideFaulty ? shownHid.filter((x) => !imgFaulty(x)) : shownHid, tf = tagFilter("img", all, imgTagsOf), af = accFilter("img", tf.list);
   const shown = sortList("img", byMeaning("img", af.list) || byWords("img", af.list, imgSearchText));   // (2026-12-28) words: asked of the studio
   const item = (x) => `<figure class="img-item ${x.kind === "svg" ? "is-svg" : ""} ${x.hidden ? "is-hidden" : ""} ${x.transparent && x.kind === "picture" ? "is-bare" : ""}" data-img="${esc(x.id)}" ${x.lottie_url ? `data-anim="/${esc(x.lottie_url)}"` : ""}><img data-src="/${esc(x.preview_url || x.url)}" alt="" data-ct="preview">
       <figcaption><span class="im-nm" data-tip="${esc(x.name)}">${esc(x.name)}</span>${meaningBadge("img", x.id)}<span class="ct-wrap" data-ct="accuracy">${accBadge(af.valOf(x))}</span>
@@ -155,7 +155,7 @@ function imageLibrary() {
       <span class="grow"></span><label class="check" style="margin:0" data-tip="Also show the hidden pictures: copies without their background, made from another picture"><input type="checkbox" role="switch" id="im-hidden" ${SHOW_HIDDEN ? "checked" : ""}> Show hidden${hiddenN ? ` (${hiddenN})` : ""}</label><label class="check im-faulty" style="margin:0" data-fx-icon="warn"><input type="checkbox" role="switch" id="im-faulty" ${prefs.imgHideFaulty ? "checked" : ""}> Hide faulty${faultyN && !prefs.imgHideFaulty ? ` (${faultyN})` : ""}${help(IMG_FAULTY_HELP)}</label>${searchBox("img", "Search names, descriptions, aliases, tags…")}${meaningToggle("img")}${sortSelect("img", all)}</div>
     <span class="muted" id="im-note" style="font-size:var(--size-small)"></span>${meaningNote("img")}${wordsNote("img")}
     ${tf.html}${af.html}
-    <div data-pg-anchor="img"></div>${bar}<div class="img-grid" data-ct-page="images">${pg.items.map(item).join("") || emptyBox(all.length ? NOTHING : "No images yet: press ＋ to add some, make an SVG, or find free ones in Online libraries.")}</div>${bar}</div>`;
+    <div data-pg-anchor="img"></div>${bar}<div class="img-grid" data-ct-page="images">${pg.items.map(item).join("") || emptyBox(all.length ? NOTHING : shelf?.[0] === "surface" ? "No surfaces yet: press ＋ Create → Online libraries → ambientCG to save one. You then find it under Made of on 3D things." : shelf ? `Nothing here yet. ${shelf[2]}.` : "No images yet: press ＋ to add some, make an SVG, or find free ones in Online libraries.")}</div>${bar}</div>`;
 }
 // (2026-12-19, owner) Filters → Hide faulty: leaves out the pictures that have a warning (⚠ on their card); kept in prefs.imgHideFaulty
 const imgFaulty = (x) => (x.warnings || []).length > 0;

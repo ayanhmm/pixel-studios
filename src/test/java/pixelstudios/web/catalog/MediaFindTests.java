@@ -62,6 +62,10 @@ final class MediaFindTests {
         check(ids.get("items").get(0).isString(), "each is its id");
         eq(find("images", "q=TEST%20mf&kind=svg").num("total"), 0L, "kind: no drawings among them");
         eq(find("images", "q=TEST%20mf&kind=picture").num("total"), 45L, "all pictures");
+        // (2026-12-29) the Library's kinds: a plain picture is flat, not 3D, a surface or a scene; several with commas
+        eq(find("images", "q=TEST%20mf&kind=flat").num("total"), 45L, "kind flat: the plain pictures");
+        eq(find("images", "q=TEST%20mf&kind=3d,surface,scene3d").num("total"), 0L, "none is 3D, a surface or a scene");
+        eq(find("images", "q=TEST%20mf&kind=3d,flat").num("total"), 45L, "several kinds");
         // ---- other names
         check(Steps.post("/api/images/" + pics.get(5), JsonValue.obj("aliases", JsonValue.arr("मोर पंख", "peacock feather"))) == 200, "aliases kept");
         eq(find("images", "q=" + java.net.URLEncoder.encode("मोर", java.nio.charset.StandardCharsets.UTF_8)).get("items").strs("id"), List.of(pics.get(5)), "found by another name, in Hindi");

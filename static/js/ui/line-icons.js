@@ -2,6 +2,8 @@
 // One style for the left rail, the Save and Settings buttons and the Settings menu: thin rounded lines in the text's own colour
 // (currentColor), so an open page turns accent-coloured and the rest stay calm. A picture is a few SVG shapes on a 24 × 24 grid.
 const LINE = {
+  layers: `<path d="M12 3.500l8.500 4.500-8.500 4.500L3.500 8z"/><path d="M3.500 12l8.500 4.500 8.500-4.500M3.500 16l8.500 4.500 8.500-4.500"/>`,
+  sliders: `<path d="M6 4v16M12 4v16M18 4v16"/><circle cx="6" cy="14" r="2.200"/><circle cx="12" cy="8" r="2.200"/><circle cx="18" cy="12" r="2.200"/>`,
   mic: `<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M8.5 21h7"/>`,
   land: `<path d="M2.5 19.5l6-10 4.2 7 2.8-4.5 6 7.5z"/><path d="M6.8 12.4l1.7 1.3 1.6-1.3"/>`,
   tree: `<path d="M12 21v-7M12 17l-2.5-2"/><path d="M12 3a5 5 0 0 1 4.7 6.6A3.7 3.7 0 0 1 15.5 16.8h-7A3.7 3.7 0 0 1 7.3 9.6 5 5 0 0 1 12 3z"/>`,

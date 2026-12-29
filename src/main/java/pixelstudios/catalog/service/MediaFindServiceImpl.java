@@ -28,11 +28,12 @@ public final class MediaFindServiceImpl implements MediaFindService {
     public Map<String, Object> find(MediaFind q) {
         WordSearch words = WordSearch.of(q.words());
         Set<String> only = q.ids() == null ? null : new HashSet<>(q.ids());
+        List<String> kinds = q.kind().isEmpty() ? List.of() : List.of(q.kind().split(","));
         List<Map<String, Object>> hits = new ArrayList<>();
         for (Map<String, Object> x : MediaListDao.all(q.list())) {
             if (!q.hidden() && Util.truthy(x, Keys.HIDDEN)) continue;
             if (only != null && !only.contains(Util.str(x, Keys.ID))) continue;
-            if (!q.kind().isEmpty() && !kindOf(q.list(), x).equals(q.kind())) continue;
+            if (!kinds.isEmpty() && !kinds.contains(kindOf(q.list(), x)) && !(q.list().equals("images") && kinds.contains(MediaFindText.shelf(x)))) continue;
             if (!q.tags().isEmpty() && !tagsOf(x).containsAll(q.tags())) continue;
             if (!words.want().isEmpty() || !words.not().isEmpty()) if (!words.matches(MediaFindText.of(q.list(), x))) continue;
             hits.add(x);

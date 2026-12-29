@@ -1,5 +1,19 @@
 // Tabs of your own (Catalog → Images, Audios, Videos): "All …", then the owner's, each a filter on top of all of them:
 // tags (all of them, or any with "any"), words, a kind. Kept in user-data/media/<image|audio|video>-tabs.json.
+// (2026-12-29, owner: "top level tabs in images library - all, 3d, svg, surface, picture, we can add them as more options appear -
+// then wherever we have image pickers we can also have these options") The kinds of image there are: the one list the Library's Images
+// page and every picture picker make their tabs from. A new kind is a line here, one in imgShelf, and one in the studio's
+// MediaFindText.shelf and MediaFindValidator. [id, name, what it holds, more: {optional: a tab only once there is one; own: the page it
+// has of its own, so it's no tab on Images; asked: only offered by a picker that asks for it}]
+const IMG_SHELVES = [["3d", "3D", "3D characters, props and words"], ["svg", "SVG", "Drawings, with the characters whose parts move"], ["surface", "Surfaces", "Materials to put on 3D things: snow, wood, stone", { asked: true }],
+  ["flat", "Pictures", "Photos and paintings"], ["lottie", "Animations", "Moving pictures from LottieFiles", { optional: true }], ["scene3d", "3D scenes", "Made in Workshop → 3D scenes", { own: "videos" }]];
+const imgShelf = (x) => x.kind === "lottie" ? "lottie" : x.scene3d ? "scene3d" : (x.tags || []).includes("surface material") ? "surface" : x.model ? "3d" : x.kind === "svg" ? "svg" : "flat";
+const imgShelfList = () => IMG_SHELVES.filter(([k, , , o]) => !o?.own && (!o?.optional || libraryImages().some((x) => imgShelf(x) === k)));
+// The row of tabs at the top of Library → Images; a tab of the owner's own (Filters → Collection), tags and words look within the open one.
+const imgShelfNow = () => imgShelfList().find(([k]) => k === prefs.imgShelf) || null;
+const IMG_SHELF_PIC = { "": "all", "3d": "cube", svg: "pen", surface: "layers", flat: "photo", lottie: "effects" };
+const imgShelfBar = () => tabBar([["", "All", `data-tabpic="${IMG_SHELF_PIC[""]}"`], ...imgShelfList().map(([k, l, tip]) => [k, esc(l), `data-tip="${esc(tip)}" data-tabpic="${IMG_SHELF_PIC[k] || "photo"}"`])], imgShelfNow()?.[0] || "", { attr: "imgshelf", cls: "sub-nav ws-tabs cat-tabs", label: "Kinds of image" });
+function wireImgShelf(redraw) { wireTabBar($("#main > .cat-tabs"), "imgshelf", (k) => { prefs.imgShelf = k; savePrefs(); delete PG.img; TAGF.img = []; redraw(); }); }
 const MTAB = {
   images: { key: "image_tabs", pref: "imgTab", pg: "img", all: libraryImages, tagsOf: (x) => imgTagsOf(x), kindOf: (x) => x.kind, word: "images", kinds: [["picture", "Pictures"], ["svg", "SVG drawings"], ["lottie", "Animations"]] },
   audio: { key: "audio_tabs", pref: "audTab", pg: "aud", all: () => S.audio || [], tagsOf: (x) => audTagsOf(x), kindOf: (x) => x.kind || "music", word: "audio", kinds: [["music", "Music"], ["effect", "Sound effects"], ["voice", "Voiceovers"]] },

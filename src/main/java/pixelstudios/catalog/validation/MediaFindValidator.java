@@ -18,7 +18,7 @@ public final class MediaFindValidator {
 
     /** The longest search words, tag and id. */
     static final int MAX_WORDS = 300, MAX_TAG = 40, MAX_TAGS = 12, MAX_ID = 80;
-    private static final List<String> IMAGE_KINDS = List.of("picture", "svg", "lottie"), AUDIO_KINDS = List.of("music", "voice", "effect");
+    private static final List<String> IMAGE_KINDS = List.of("picture", "svg", "lottie", "3d", "surface", "scene3d", "flat"), AUDIO_KINDS = List.of("music", "voice", "effect");
     private static final List<String> SORTS = List.of("", "name", "newest", "oldest"), AUDIO_SORTS = List.of("short", "long");
 
     /** What was asked, checked, or {error}. */
@@ -38,7 +38,7 @@ public final class MediaFindValidator {
         tags.replaceAll(t -> t.toLowerCase(Locale.ROOT));
         String kind = text(in.get(Keys.KIND)).toLowerCase(Locale.ROOT);
         List<String> kinds = list.equals("audio") ? AUDIO_KINDS : IMAGE_KINDS;
-        if (!kind.isEmpty() && !kinds.contains(kind)) return Read.bad("kind is " + String.join(", ", kinds) + " (or left out: any).");
+        if (!kind.isEmpty() && !kinds.containsAll(List.of(kind.split(",", -1)))) return Read.bad("kind is " + String.join(", ", kinds) + ", or several with commas (or left out: any).");
         List<String> ids = in.containsKey(Keys.IDS) ? names(in.get(Keys.IDS)) : null;
         if (in.containsKey(Keys.IDS) && (ids == null || ids.size() > MediaFind.MOST_ONLY || ids.stream().anyMatch(i -> i.length() > MAX_ID)))
             return Read.bad("ids are at most " + MediaFind.MOST_ONLY + " ids.");

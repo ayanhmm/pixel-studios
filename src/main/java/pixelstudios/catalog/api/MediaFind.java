@@ -8,7 +8,9 @@ import java.util.List;
  * @param list   images or audio
  * @param words  what was typed, read as the page reads a search ({@link pixelstudios.util.WordSearch}); blank: everything
  * @param tags   every one of these of the item's own tags (lower case)
- * @param kind   picture, svg or lottie (images); music, voice or effect (audio); blank: any
+ * @param kind   music, voice or effect (audio); for images picture, svg or lottie, or (2026-12-29) a shelf of the Library:
+ *               3d (a 3D model), surface (a material to put on 3D things), scene3d, flat (a picture that is none of them);
+ *               several with commas: any of them; blank: any
  * @param ids    only these ids (null: any)
  * @param sort   blank (as the lists are kept: newest first), name, newest, oldest; for sounds also short and long
  * @param first  a tag whose items come first (a picker's "Tagged thing"), the rest after them

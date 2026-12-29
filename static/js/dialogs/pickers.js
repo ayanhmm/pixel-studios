@@ -10,16 +10,17 @@
 // (2026-12-28, owner) per: draw that many at a time, the next ones as the list scrolls (or on Show more); typing waits a
 // moment before the list is drawn again. find(q, f, page): the studio's page of matches ({items, total}; undefined when a
 // newer ask came first, null when the studio can't be reached: then the page's own match is used, and a calm line says so).
+// (2026-12-29) tabs: {attr, match(x, tab)}: a row of tabs in body (tabBar with that attr, the first one "": all); the open one is find's fourth value.
 const PICK_WAIT = 200;
-function pickDialog({ title, body, foot, items = [], text = () => "", draw = null, empty = "", filter = null, key = "", pick = null, multi = null, onChange = null, onDone = null, per = 0, find = null }) {
+function pickDialog({ title, body, foot, items = [], text = () => "", draw = null, empty = "", filter = null, tabs = null, key = "", pick = null, multi = null, onChange = null, onDone = null, per = 0, find = null }) {
   return new Promise((resolve) => {
-    let done = false, q = "", f = "", result = null;
+    let done = false, q = "", f = "", tab = "", result = null;
     let m = $("#modal"); const chosen = multi ? new Set(multi) : null;
     const finish = (v) => { if (done) return; done = true; onDone?.(); resolve(v); if (m.open) m.close(); };
     // answered once the pop-up has closed (e.g. its picture without its background, made first): got() resolves the answer
     const later = (got) => { done = true; m.addEventListener("close", () => got().then(resolve), { once: true }); m.close(); };
     const ctx = { finish, later, chosen };
-    const shown = () => items.filter((x) => (!f || filter.match(x, f)) && wordsMatch(q, text(x)));
+    const shown = () => items.filter((x) => (!tab || tabs.match(x, tab)) && (!f || filter.match(x, f)) && wordsMatch(q, text(x)));
     const paged = { rows: [], total: 0, page: 0, away: false, ask: 0, busy: false };
     const list = () => {
       if (!draw) return ""; if (!items.length) return empty;
@@ -47,7 +48,7 @@ function pickDialog({ title, body, foot, items = [], text = () => "", draw = nul
     const load = async (page) => {
       if (page > 1 && (paged.busy || paged.rows.length >= paged.total)) return;
       const ask = ++paged.ask; paged.busy = true;
-      let d = find ? await find(q, f, page) : null;
+      let d = find ? await find(q, f, page, tab) : null;
       if (done) { seen?.disconnect(); return; }   // the pop-up has closed
       if (ask !== paged.ask) return;   // a newer ask came first
       paged.busy = false;
@@ -61,6 +62,7 @@ function pickDialog({ title, body, foot, items = [], text = () => "", draw = nul
     const qIn = $("[data-pk-q]", root);
     if (qIn) { qIn.oninput = (e) => { q = e.target.value.trim().toLowerCase(); clearTimeout(typing); typing = setTimeout(() => done || again(), PICK_WAIT); }; setTimeout(() => qIn.focus(), 0); }
     if (filter) $$(`[data-${filter.attr}]`, root).forEach((b) => b.onclick = () => { f = b.getAttribute(`data-${filter.attr}`); $$(`[data-${filter.attr}]`, root).forEach((x) => x.setAttribute("aria-pressed", String(x === b))); again(); });
+    if (tabs) wireTabBar(root, tabs.attr, (k) => { tab = k; again(); });
     if (per) { const xs = shown(); paged.rows = xs.slice(0, per); paged.total = xs.length; paged.page = 1; redraw(); if (find) load(1); }   // the page's own first cards at once, then the studio's
     box?.addEventListener("click", (e) => { if (e.target.closest("[data-pk-more]")) load(paged.page + 1); });
     $("[data-pk-none]", root)?.addEventListener("click", () => finish(""));
@@ -77,13 +79,17 @@ const PICK_PER = 40;
 // pickImage: your images as cards in a pop-up (search, tag filter; ones tagged with `kind` first). Resolves with the
 // chosen image id, "" for the none option, or null when closed.
 // only: the ids of the only images to offer (a scene's Images tab: the project's and video's); onlyEmpty: what to say when there are none.
-function pickImage({ title = "Choose one of your images", kind = "", noneLabel = "", only = null, onlyEmpty = "" } = {}) {
-  const all = (S.images || []).filter((x) => !x.hidden && (!only || only.includes(x.id))), tags = [...new Set(all.flatMap((x) => x.tags || []))].sort();
+// (2026-12-29, owner) shelves: the kinds of image offered (IMG_SHELVES); left out, all but those a picker must ask for (surfaces are no
+// scene's picture). Two kinds or more are tabs along the top, the same as the Library's; one kind has none.
+function pickImage({ title = "Choose one of your images", kind = "", noneLabel = "", only = null, onlyEmpty = "", shelves = null } = {}) {
+  const may = IMG_SHELVES.filter(([k, , , o]) => shelves ? shelves.includes(k) : !o?.asked), mayBe = may.map(([k]) => k);
+  const all = (S.images || []).filter((x) => !x.hidden && (!only || only.includes(x.id)) && mayBe.includes(imgShelf(x))), tags = [...new Set(all.flatMap((x) => x.tags || []))].sort();
   const prop = kind === "thing" || kind === "character";   // a prop: a picture with a background is marked
   const tagged = (x) => !!kind && (x.tags || []).includes(kind), items = kind ? [...all.filter(tagged), ...all.filter((x) => !tagged(x))] : all;   // (in the order the studio answers: ones tagged `kind` first)
+  const kinds = may.filter(([k]) => all.some((x) => imgShelf(x) === k));
   const card = (x) => `<button type="button" class="ip-card ${x.kind === "svg" ? "is-svg" : ""}" data-ip="${esc(x.id)}" data-tip="${esc(x.name)}${prop && x.transparent === false ? ": it has a background, so it shows as a box (a picture without one fits a thing or character better)" : ""}"><img src="/${esc(x.url)}" alt="" loading="lazy"><span class="ip-name">${x.rig ? "🦴 " : x.kind === "lottie" ? (x.fit?.blank >= 0.25 ? "⚠ ▶ " : "▶ ") : ""}${esc(x.name)}</span>${prop && x.transparent === false ? `<span class="ip-bg">has background</span>` : ""}</button>`;
-  return pickDialog({ title, items, text: imgSearchText, filter: { attr: "ipt", match: (x, t) => (x.tags || []).includes(t) }, key: "ip", per: PICK_PER,
-    find: (q, t, page) => mediaFind("images", { q, tags: t ? [t] : [], first: kind, ...(only ? { ids: all.map((x) => x.id) } : {}), page, per: PICK_PER }, "pick"),
+  return pickDialog({ title, items, text: imgSearchText, filter: { attr: "ipt", match: (x, t) => (x.tags || []).includes(t) }, tabs: kinds.length > 1 ? { attr: "ipk", match: (x, k) => imgShelf(x) === k } : null, key: "ip", per: PICK_PER,
+    find: (q, t, page, tab) => mediaFind("images", { q, tags: t ? [t] : [], first: kind, kind: tab || mayBe.join(","), ...(only ? { ids: all.map((x) => x.id) } : {}), page, per: PICK_PER }, "pick"),
     draw: (ok) => {
       const first = ok.filter(tagged), rest = ok.filter((x) => !tagged(x));
       return (first.length ? `<div class="im-sec">Tagged ${esc(kind)}</div><div class="ip-grid">${first.map(card).join("")}</div>` : "")
@@ -91,7 +97,7 @@ function pickImage({ title = "Choose one of your images", kind = "", noneLabel =
         + (ok.length ? "" : emptyBox());
     },
     empty: `<div class="empty">${esc(only ? onlyEmpty || "None to choose from." : "No images yet: add some in Catalog → Images.")}</div>`,
-    body: (list) => `
+    body: (list) => `${kinds.length > 1 ? tabBar([["", "All"], ...kinds.map(([k, l, tip]) => [k, esc(l), `data-tip="${esc(tip)}"`])], "", { attr: "ipk", cls: "ip-kinds", label: "Kinds of image" }) : ""}
       <div class="row" style="gap:8px;margin-top:6px"><input id="ip-q" data-pk-q placeholder="Search names, descriptions, aliases, tags…" style="flex:1">
         <label class="check" style="margin:0" data-tip="Use it without its background (a prop). Its copy without one is used; with none yet, you're asked how to remove it."><input type="checkbox" role="switch" id="ip-nobg" ${prop ? "checked" : ""}> Without its background</label>
         ${noneLabel ? `<button type="button" class="ghost small" id="ip-none" data-pk-none>${esc(noneLabel)}</button>` : ""}<a href="/library/images" class="small">Add images ↗</a></div>

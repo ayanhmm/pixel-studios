@@ -166,6 +166,7 @@ function wireImageLibrary() {
     fig.addEventListener("mouseleave", () => { turn++; stop?.(); stop = null; $(".lt-hover", fig)?.remove(); });
   });
   $("#im-add").onclick = () => addDialog("images");
+  wireImgShelf(() => { renderPage(); lazyMedia(); });
   wireMTabs("images", () => { renderPage(); lazyMedia(); });
   const again = () => { delete PG.img; renderPage(); lazyMedia(); };
   wireTagFilter("img", again);

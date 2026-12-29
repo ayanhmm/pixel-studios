@@ -77,6 +77,17 @@ public final class MediaFindText {
         return Util.str(x, Keys.FILE).toLowerCase(Locale.ROOT).endsWith(".svg") ? "svg" : Util.str(x, Keys.FILE).isEmpty() && !Util.str(x, Keys.KIND).isEmpty() ? Util.str(x, Keys.KIND) : "picture";
     }
 
+    /** (2026-12-29) Which tab of the Library a picture stands under (the page's imgShelf): lottie, scene3d, surface, 3d, svg, or
+     *  flat for a picture that is none of them. */
+    public static String shelf(Map<String, Object> x) {
+        String k = imageKind(x);
+        if (k.equals("lottie")) return k;
+        if (CatalogSearch.isScene(x)) return "scene3d";
+        if (Util.list(x.get(Keys.TAGS)).contains("surface material")) return "surface";
+        if (Util.truthy(x, Keys.MODEL)) return "3d";
+        return k.equals("svg") ? k : "flat";
+    }
+
     /** music, voice or effect: a sound with no kind is music, as the page reads it. */
     public static String audioKind(Map<String, Object> x) {
         String k = Util.str(x, Keys.KIND);
