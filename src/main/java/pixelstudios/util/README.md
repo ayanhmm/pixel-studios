@@ -8,6 +8,7 @@ Small tools used everywhere. This package uses nothing else in the studio.
 - `Util`: maps, text, ids, times, files, running programs. A program it runs is never cut off on its own: past its usual time (30 minutes, or 6 hours for a render) `SlowTools` asks the person on the page whether to keep waiting or stop it, and with no answer it goes on. It is never left running when the call ends; `withToolAdvice` turns ffmpeg's "No such filter" into a line that says what to install.
 - `Log`: the studio's one logger (Java's `java.util.logging`): the terminal as before, and `user-data/logs/studio.0.log` with time and level once the data folder is known. Level from `log_level` in server.json or `PIXEL_STUDIOS_LOG_LEVEL`.
 - `Lazy`: a value made at its first use, once; `Lazy.proxy` hands over a service (an interface) that is made at its first call.
+- `MacTurn`: the one turn on this Mac that voices, scenes and video builds, background removal and painting share, in that order of need; a picture being painted is never cut off (2026-12-29).
 - `Json`: reads and writes JSON (Java has none built in).
 - `Net`: requests to outside sites, and downloads from them (each address checked, the whole download under one time limit).
 - `PinnedResolverProvider`: Java's name lookups, with a name `Net` checked for a download pinned to the addresses it checked (so a name server can't answer something else to the download). `run.sh` writes `META-INF/services/java.net.spi.InetAddressResolverProvider` into the build so Java uses it.
@@ -28,7 +29,7 @@ No other package of the studio.
 
 ## Used by
 
-`addons`, `ai`, `ai.service`, `ai.validation`, `app`, `bin.service`, `catalog`, `catalog.api`, `catalog.service`, `catalog.validation`, `config`, `connections`, `connections.api`, `connections.service`, `connections.validation`, `http`, `imports`, `imports.service`, `imports.validation`, `instructions`, `instructions.service`, `projects`, `projects.service`, `projects.validation`, `scenes`, `scenes.validation`, `store`, `store.backup`, `templates`, `templates.service`, `templates.validation`, `videos`, `videos.api`, `videos.service`, `videos.validation`, `voices`, `web`. Many of the add-ons (`pixelstudios.addons.<name>`, in `user-additional-features/`).
+`addons`, `ai`, `ai.service`, `ai.validation`, `app`, `bin.service`, `catalog`, `catalog.api`, `catalog.service`, `catalog.validation`, `config`, `connections`, `connections.api`, `connections.service`, `connections.validation`, `http`, `imports`, `imports.service`, `imports.validation`, `instructions`, `instructions.service`, `projects`, `projects.service`, `projects.validation`, `queues`, `queues.api`, `scenes`, `scenes.validation`, `store`, `store.backup`, `templates`, `templates.service`, `templates.validation`, `videos`, `videos.api`, `videos.service`, `videos.validation`, `voices`, `web`. Many of the add-ons (`pixelstudios.addons.<name>`, in `user-additional-features/`).
 
 ## Tests
 

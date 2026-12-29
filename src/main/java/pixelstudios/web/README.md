@@ -28,6 +28,7 @@ Takes each request, finds the route for it, and replies. A request goes `HttpDoo
 | `ImportRoutes`, `BackupRoutes`, `BinRoutes` | Import and export, backups, Recently deleted. |
 | `IdeaRoutes`, `ReviewRoutes` | The Idea Board, a video's reviews. |
 | `CutoutRoutes`, `ScoreRoutes`, `GenerateRoutes` | Remove background, accuracy score, a file from a prompt (outside the lock). |
+| `QueueRoutes` | The waiting lines: list, Pause and Resume, Move to front, Skip, Try again; a card's picture queued, used or got again; a video's missing pictures queued (2026-12-29). |
 | `CatalogSearchRoutes` | One search of the Catalog, by meaning or by words (`GET /catalog/search`, outside the lock). |
 | `MediaFindRoutes` | One paged search of pictures or sounds (`GET`/`POST /api/images/find`, `/api/audio/find`). |
 | `FeatureFlagRoutes` | Site Settings → Feature flags: every add-on's switch, now and at the next start (`GET`/`POST /feature-flags`, outside the lock). |

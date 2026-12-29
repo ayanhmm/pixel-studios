@@ -9,6 +9,7 @@ Starts the program, connects the parts to each other, and runs the folder watche
 - `RequiredTools`: stops the studio, saying how to install them, when ffmpeg or ffprobe is missing; and names the parts an ffmpeg was built without (`drawtext`, `rubberband`, `libwebp`) without stopping, since the rest of the studio works.
 - `OneTimeFixes`: puts old saved data right as the studio starts (each step changes data an older version wrote, once), so old projects keep working.
 - `BackgroundJobs`: loads the libraries and starts the clocks, the watcher and the build queue; a tool on its own loads only what it uses.
+  It also registers the card pictures' work with the waiting lines (`queues`) and starts their workers after the build queue (2026-12-29).
 - `WebServer`: the web server on 127.0.0.1 (a pool for reading, one for changes).
 - `FeatureWiring`: connects each feature's `api` to the feature, for what others ask about its files (first thing at start; the unit tests use it too).
 - `StartUp`: reads everything in `user-data/` when the studio starts.

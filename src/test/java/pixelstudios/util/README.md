@@ -10,6 +10,7 @@ Checks the small helpers in `pixelstudios.util` that can go wrong on their own.
 - `LazyTest`: `Lazy` values and `Lazy.proxy` services are made once, at the first call; a maker that fails is tried again; a service's own error reaches the caller unchanged.
 - `LogTest`: the built-in logger. The terminal shows the message alone, as before; `user-data/logs/studio.0.log` adds the time and level; the level words; a folder that can't be written leaves the terminal working.
 - `NetTest`: which addresses a downloaded file may come from (`Net.fileAddress`): https only, nothing on this Mac or a private network except the API's own server.
+- `MacTurnTest`: the one turn on this Mac (2026-12-29): a queue's step lets voices, scenes and builds, and background removal go first; a build waits for a queue's running step; work that isn't a queue's never waits for one.
 
 ## Depends on
 

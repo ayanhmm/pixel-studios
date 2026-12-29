@@ -141,13 +141,16 @@ public final class Generate {
         if (s.get(AiKeys.CUTOUT) != null) c.put(AiKeys.CUTOUT, Util.obj(Keys.VIA, Util.str(Util.map(s.get(AiKeys.CUTOUT)), Keys.VIA)));
         if (s.get(Keys.OPTIONS) instanceof Map<?, ?> o && !o.isEmpty()) c.put(Keys.OPTIONS, new LinkedHashMap<>(Util.map(o)));   // the search's own options
         if (was != null && was.get(Keys.RESULT) != null) c.put(Keys.RESULT, was.get(Keys.RESULT));   // what was made stays (made again when the settings changed)
+        // (2026-12-29) a picture a queue made, waiting for an OK, stays while the settings stay; other settings drop it
+        if (was != null && was.get(AiKeys.PENDING) != null && sig(c).equals(sig(was))) c.put(AiKeys.PENDING, was.get(AiKeys.PENDING));
         return c;
     }
 
     /** What settings ask for, as a short signature (their result left out). */
-    static String sig(Map<String, Object> spec) {
+    public static String sig(Map<String, Object> spec) {
         Map<String, Object> s = new LinkedHashMap<>(spec);
         s.remove(Keys.RESULT);
+        s.remove(AiKeys.PENDING);   // (2026-12-29) nor a picture waiting for an OK
         return Integer.toHexString(Json.write(s).hashCode());
     }
 

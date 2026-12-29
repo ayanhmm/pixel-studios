@@ -66,6 +66,7 @@ function reelPartsTab(v) {
     ${scriptOnly ? "" : reelSecOf(soundSection(r), "snd-ed") || `<details class="pd-sec" id="snd-ed"><summary>Audio<span class="ep-hint">once clips have videos</span></summary><div class="muted" style="font-size:var(--size-small)">Audio can be added once clips have videos.</div></details>`}
     <details class="pd-sec" id="cmp-story"><summary>Images</summary>
       <div class="row" style="gap:6px;margin-top:8px"><button type="button" class="ghost small cmp-from-img" data-tip="Add one of your images (Catalog → Images) to this video: a scene's pictures can then use it">＋ From your images</button>
+        ${(r.gen_due || []).some((g) => g.list === "images") ? `<button type="button" class="ghost small cmp-queue-missing" data-tip="Get the pictures its cards still need (a prompt was given, and the scenes name them), each in the line of the connection it uses, while you keep working. Each waits beside its card for your OK.">Get missing pictures</button>` : ""}
         <span class="muted" style="font-size:var(--size-small)">A scene's pictures (its template pop-up → Staging → Element-wise → Picture) offer only these and the project's.</span></div>
       ${cardsPanel("images", r.images || [], { id: "story-ed", common: p.images || [], projectId: p.id, reelId: r.id })}</details></div>`);
 }

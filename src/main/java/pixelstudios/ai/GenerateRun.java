@@ -35,7 +35,17 @@ public final class GenerateRun {
 
     static final String UA = "PixelStudios/1.0 (local video studio app)";
     record Cand(String name, Path file, Map<String, Object> ref) {}
+    /** What was got and kept in the Catalog, before its card is changed (2026-12-29: a queue's picture waits for an OK). */
+    public record Made(Map<String, Object> kept, boolean passed, List<Object> attempts, String sig) {}
+
     public static Response run(Map<String, Object> owner, boolean isReel, Map<String, Object> card, String key, Map<String, Object> spec, List<Path> temps) throws IOException, InterruptedException {
+        Object got = produce(card, key, spec, temps);
+        if (got instanceof Response r) return r;
+        return apply(owner, isReel, card, key, (Made) got);
+    }
+
+    /** The tries, the cut-out and the score, and the one chosen kept in the Catalog: a Made, or the Response saying why none. */
+    public static Object produce(Map<String, Object> card, String key, Map<String, Object> spec, List<Path> temps) throws IOException, InterruptedException {
         String usedSig = Generate.sig(spec);   // (code review 2026-12-02 #14) what it's made from: these settings, even if the card changes meanwhile
         String prompt = Util.str(spec, Keys.PROMPT), via = Util.str(spec, Keys.VIA), med = Generate.medium(key);
         Map<String, Object> gen = Generate.generator(via);
@@ -101,7 +111,15 @@ public final class GenerateRun {
             chosen = last; chosenCut = lastCut;
         }
         // keep it in the Catalog, then link the card to it
-        Map<String, Object> kept = keep(via, gen, chosen, chosenCut, prompt, key, Util.str(cut, Keys.VIA), opts);
+        return new Made(keep(via, gen, chosen, chosenCut, prompt, key, Util.str(cut, Keys.VIA), opts), passed, attempts, usedSig);
+    }
+
+    /** The card is linked to what was made (unless it, or its video or project, was deleted meanwhile). */
+    public static Response apply(Map<String, Object> owner, boolean isReel, Map<String, Object> card, String key, Made made) throws IOException {
+        Map<String, Object> kept = made.kept();
+        boolean passed = made.passed();
+        List<Object> attempts = made.attempts();
+        String usedSig = made.sig();
         synchronized (Store.LOCK) {
             String id = Util.str(kept, Keys.ID);
             // (code review 2026-12-02 #13) its video or project, or the card, deleted meanwhile: the file stays in the
@@ -114,6 +132,7 @@ public final class GenerateRun {
             owner = ownerNow;
             card = cardNow;
             Map<String, Object> s = Util.map(card.get(Keys.GEN));
+            s.remove(AiKeys.PENDING);   // (2026-12-29) one waiting for an OK gives way to this one
             s.put(Keys.RESULT, Util.obj(Keys.ID, id, Keys.SIG, usedSig, Keys.AT, Util.stamp(), AiKeys.PASSED, passed, AiKeys.ATTEMPTS, attempts));
             if (key.equals("bg_video")) {
                 card.put(Keys.VIDEO, id);

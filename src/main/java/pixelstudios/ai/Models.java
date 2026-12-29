@@ -4,6 +4,7 @@ import pixelstudios.addons.AddOns;
 import pixelstudios.store.dao.ModelDao;
 import pixelstudios.util.Keys;
 import pixelstudios.util.Util;
+import pixelstudios.util.MacTurn;
 import java.io.IOException;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
@@ -111,23 +112,46 @@ public final class Models {
 
     /** Calls a model of a role (started if needed; one heavy job at a time): its answer's bytes, or an IOException saying
      *  why not; an IllegalArgumentException when it isn't a model of that role. */
+    @SuppressWarnings("try")   // the turn is held for the whole call
     public static byte[] call(String id, ModelRole role, byte[] data, String type, int timeout) throws IOException, InterruptedException {
         if (!installed()) throw new IOException(NO_MODELS);
         Map<String, Object> e = entry(id, role);
         if (e == null) throw new IllegalArgumentException("That isn't a locally hosted " + role.id + " model.");
-        synchronized (job()) {
-            String bad = ensure(id);
-            if (bad != null) throw new IOException(bad);
-            status(id, "busy");
-            try {
-                HttpResponse<byte[]> r = ask(e, role, data, type, Map.of(), timeout);
-                used(id);
-                if (r.statusCode() != 200) throw new IOException(Util.str(e, Keys.NAME) + ": " + errorText(r));
-                return r.body();
-            } finally {
-                status(id, "running");
+        // (2026-12-29) one turn on this Mac: a queue's step lets more urgent work go first (voices, scenes and builds,
+        // background removal, then painting); other work is counted while it waits and works, so a queue knows to wait
+        boolean inside = Thread.holdsLock(job());
+        MacTurn.Hold step = null, mark = null;
+        try {
+            if (!inside) step = MacTurn.queueStep(level(role), () -> false);
+            if (!inside && !MacTurn.isQueue()) mark = MacTurn.waiting(level(role));
+            synchronized (job()) {
+                if (mark != null) { mark.close(); mark = MacTurn.working(level(role)); }
+                String bad = ensure(id);
+                if (bad != null) throw new IOException(bad);
+                status(id, "busy");
+                try {
+                    HttpResponse<byte[]> r = ask(e, role, data, type, Map.of(), timeout);
+                    used(id);
+                    if (r.statusCode() != 200) throw new IOException(Util.str(e, Keys.NAME) + ": " + errorText(r));
+                    return r.body();
+                } finally {
+                    status(id, "running");
+                }
             }
+        } finally {
+            if (mark != null) mark.close();
+            if (step != null) step.close();
         }
+    }
+
+    /** A role's place in the one turn on this Mac ({@link MacTurn}): voices first, painting last. */
+    public static int level(ModelRole role) {
+        return switch (role) {
+            case VOICE, TIMING -> MacTurn.VOICES;
+            case RENDER -> MacTurn.SCENES;
+            case IMAGE -> MacTurn.PAINTING;
+            default -> MacTurn.CUTOUT;   // background removal, scoring, music, the rest
+        };
     }
 
     /** "it answered 500: …" for a refused answer. */

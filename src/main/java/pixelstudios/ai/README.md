@@ -7,6 +7,7 @@ Talks to AI models and tools, and holds what is made with their help: pictures f
 - `Generate`, `GenerateRun`: get a card's picture or video from a prompt (settings, then search or ask, download, score, keep).
 - `CardGenerationImpl`: what the Catalog asks of `Generate`.
 - `Cutout`: remove a picture's background.
+- `CardPictures`: a card's picture got in its connection's waiting line (`queues`), kept beside the card until "Use it" (2026-12-29); "Paint again" or "Search again" puts it back in the line.
 - `Scores`: how well a picture, sound or video matches its description.
 - `Embedders`: the embedder role's question (texts in, numbers out: `POST /embed`), asked through `Models`, and its Test.
 - `ModelRole`: the kinds of model (voice, timing, render, image, score, cutout…) and what each is asked; add a role here.
@@ -17,7 +18,7 @@ Talks to AI models and tools, and holds what is made with their help: pictures f
 
 ## Depends on
 
-`addons`, `ai.api`, `catalog`, `catalog.api`, `config`, `http`, `store`, `store.dao`, `util`.
+`addons`, `ai.api`, `catalog`, `catalog.api`, `config`, `http`, `queues.api`, `store`, `store.dao`, `util`.
 
 ## Used by
 

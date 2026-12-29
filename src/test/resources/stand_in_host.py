@@ -49,6 +49,14 @@ class H(BaseHTTPRequestHandler):
             if not os.path.isfile(req.get("file", "")) or not req.get("text"): return self.send(400, {"error": "send a file and its words"})
             if os.path.exists("slow"): import time; time.sleep(5)   # (code review 2026-12-08 #11) a slow answer, to delete the picture meanwhile
             return self.send(200, {"score": 0.73, "scale": "0-1", "details": {"kind": req["kind"], "words": req["text"]}})
+        if self.path == "/generate":   # (2026-12-29) a painter: a picture for a prompt ("fail" in it: an error; "slow": 6 seconds)
+            req = json.loads(body)
+            if "fail" in req.get("prompt", ""): return self.send(500, {"error": "the painter ran out of memory"})
+            if "slow" in req.get("prompt", ""): import time; time.sleep(6)
+            out = tempfile.mktemp(suffix=".png")
+            subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "color=c=green:s=64x64", "-frames:v", "1", out], check=True)
+            data = open(out, "rb").read(); os.remove(out)
+            return self.send(200, data, "image/png")
         if self.path.startswith("/cutout"):   # a background remover: the subject on a see-through background
             if len(body) < 100: return self.send(400, {"error": "send a picture"})
             if os.path.exists("slow"): import time; time.sleep(5)

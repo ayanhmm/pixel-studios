@@ -50,3 +50,25 @@ dialog#modal .modal-x { top: 8px; right: 10px; }
 .cq-about { gap: 4px 8px; margin-top: 4px; }
 .cq-what { font-size: var(--size-small); color: var(--muted); }
 
+/* (2026-12-29) the waiting lines of work, one per connection, under the build queue on the Compiling page */
+.q-group { margin-top: 18px; }
+.q-group-h { margin: 0; font-size: var(--size-body); }
+.q-box { border: 1px solid var(--line); border-radius: var(--round-box); padding: 8px 12px; margin-top: 8px; background: var(--panel); }
+.q-box.paused { border-style: dashed; }
+.q-head { gap: 8px; padding: 4px 0; }
+.q-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.q-job { padding: 8px 0; }
+.q-menu { position: relative; flex: none; }
+.q-menu > summary { list-style: none; cursor: pointer; }
+.q-menu > summary::-webkit-details-marker { display: none; }
+.q-menu-list { position: absolute; right: 0; top: calc(100% + 4px); z-index: 5; display: flex; flex-direction: column; gap: 2px; padding: 6px; min-width: 150px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--round-box); box-shadow: 0 6px 18px rgba(0, 0, 0, .18); }
+.q-menu-list > * { justify-content: flex-start; text-align: left; }
+.q-ready-pic { display: block; max-width: 100%; max-height: 60vh; margin: 12px auto; border-radius: var(--round-box); background: repeating-conic-gradient(var(--panel2) 0 25%, transparent 0 50%) 50% / 16px 16px; }
+.sc-qb { position: absolute; right: 4px; bottom: 4px; }
+.sc-qb .badge { font-size: var(--size-tiny); }
+button.badge { border: 0; cursor: pointer; font: inherit; font-size: var(--size-tiny); }
+/* the Videos icon's small mark while a line works (no number) */
+.rail-icon-btn.q-working { position: relative; }
+.rail-icon-btn.q-working::after { content: ""; position: absolute; top: 4px; right: 4px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--panel); animation: q-pulse 1.6s ease-in-out infinite; }
+@keyframes q-pulse { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .rail-icon-btn.q-working::after { animation: none; } }

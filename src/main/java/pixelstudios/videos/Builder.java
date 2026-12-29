@@ -11,6 +11,7 @@ import pixelstudios.catalog.Brand;
 import pixelstudios.store.Store;
 import pixelstudios.store.StoreSaves;
 import pixelstudios.util.Util;
+import pixelstudios.util.MacTurn;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -70,6 +71,7 @@ public final class Builder {
         }
     }
 
+    @SuppressWarnings("try")   // the turn is held for the whole build
     private static void loop() {
         Util.onStart((pr) -> { Builds.process = pr; if (Builds.cancelled) pr.destroy(); });   // ffmpeg's process, so a running build can be stopped (at once, if Cancel came first)
         while (true) {
@@ -82,10 +84,12 @@ public final class Builder {
             }
             String rid = job.getFileName().toString().replaceFirst("\\.json$", "");
             Map<String, Object> jb = BuildPlan.readJob(job);
-            try {
+            // (2026-12-29) the one turn on this Mac: a picture a queue is painting is finished first, and waiting queue work lets this go first
+            try (MacTurn.Hold turn = MacTurn.take(MacTurn.SCENES)) {
                 if (jb != null && "scene".equals(jb.get(Keys.KIND))) giveTurn(job, rid, jb);
                 else build(rid);
             }
+            catch (InterruptedException e) { Thread.interrupted(); Progress.finish(rid, "Stopped while waiting for its turn."); }
             catch (RuntimeException e) { Progress.finish(rid, Builds.stuck != null ? Builds.stuck : String.valueOf(e.getMessage())); }
             catch (Error e) { Progress.finish(rid, "The builder hit an error: " + e); }   // keep the builder going for the next ones
             finally {

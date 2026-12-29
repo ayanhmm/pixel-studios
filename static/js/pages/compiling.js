@@ -2,17 +2,20 @@
 // bar and what it's doing), then each waiting one with its place in line; each with Cancel and a link to its editor.
 // Kept current while it's open (buildsPoll redraws it).
 function renderCompiling() {
-  $("#main").innerHTML = `<div class="card"><div class="row between"><div class="row" style="gap:6px"><h2>Compiling</h2>${help("Videos you pressed Compile on, and scenes made on this Mac (a scene's ▶, or Compile making its scenes): one at a time, while you keep working. Videos go in the order asked; a scene goes ahead of the waiting videos (never stopping the one building). Cancel takes a waiting one out of line, or stops the one building; either way its finished video stays as it was.")}</div></div>
+  $("#main").innerHTML = `<div class="card"><div class="row between"><div class="row" style="gap:6px"><h2>Compiling</h2>${help("Videos you pressed Compile on, and scenes made on this Mac (a scene's ▶, or Compile making its scenes): one at a time, while you keep working. Videos go in the order asked; a scene goes ahead of the waiting videos (never stopping the one building). Cancel takes a waiting one out of line, or stops the one building; either way its finished video stays as it was. Below them, the pictures waiting to be got, in a line for each connection (a video's Get missing pictures puts them there).")}</div></div>
     <div class="sub-tabs" role="tablist" style="margin-top:10px"><button type="button" class="tog small sub-tab" data-cqtab="ongoing" aria-pressed="${COMPILING_TAB === "ongoing"}">Ongoing</button><button type="button" class="tog small sub-tab" data-cqtab="failed" aria-pressed="${COMPILING_TAB === "failed"}">Failed</button></div>
-    <div class="cq-list">${COMPILING_TAB === "failed" ? failedList() : compilingList()}</div></div>`;
+    <div class="cq-list">${compilingPart()}</div></div>`;
   videosTabs();   // (2026-12-24) drawn here too: the Ongoing / Failed tabs and the poll redraw only this page, which took the All videos / Compiling tabs with it
   if (!renderCompiling.busy) { renderCompiling.busy = true; buildsPoll().finally(() => { renderCompiling.busy = false; }); }   // fresh as it opens
 }
 /** The list drawn again only when something in it changed, and the button that had the keyboard keeps it (the queue is asked every 1.5 s). */
 function queueRedraw(box, html) {
   if (box.was === html) return;
-  const at = box.contains(document.activeElement) ? document.activeElement : null, sel = at?.dataset.cq && `.${at.classList.contains("cq-resume") ? "cq-resume" : "cq-cancel"}[data-cq="${CSS.escape(at.dataset.cq)}"]`;
+  const at = box.contains(document.activeElement) ? document.activeElement : null, sel = at?.dataset.focusKey ? `[data-focus-key="${CSS.escape(at.dataset.focusKey)}"]`   // (2026-12-29) a line's Pause, a failed picture's Try again
+    : at?.dataset.cq && `.${at.classList.contains("cq-resume") ? "cq-resume" : "cq-cancel"}[data-cq="${CSS.escape(at.dataset.cq)}"]`;
+  const menu = box.querySelector("details.q-menu[open]")?.dataset.job;   // (2026-12-29) a picture's open menu stays open
   box.innerHTML = html; box.was = html;
+  if (menu) { const d = box.querySelector(`details.q-menu[data-job="${CSS.escape(menu)}"]`); if (d) d.open = true; }
   if (sel) box.querySelector(sel)?.focus();
 }
 function compilingList() {

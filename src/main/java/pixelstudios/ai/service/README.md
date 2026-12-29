@@ -7,6 +7,7 @@ The work behind each interface in `ai.api`.
 - `CutoutServiceImpl`: remove background.
 - `ScoreServiceImpl`: accuracy score.
 - `GenerateServiceImpl`: a card's file got from a prompt.
+- `CardQueueServiceImpl`: `ai.CardPictures` as `ai.api.CardQueueService`.
 - `ReviewServiceImpl`: a video's reviews and their comments.
 - `IdeaServiceImpl`: ideas and their pictures.
 

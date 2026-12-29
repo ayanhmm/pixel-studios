@@ -136,6 +136,7 @@ function wireReelBoardTabs(v) {
   wireCards("videos", $("#vcards-ed"), `reels/${r.id}/videos`, r.videos || [], `“${short(r.title)}”`);
   wireCompElements(r, "reels");
   $(".cmp-from-img")?.addEventListener("click", () => addFromImages(`reels/${r.id}/images`, `“${short(r.title)}”`));
+  $(".cmp-queue-missing")?.addEventListener("click", () => queueMissing(r.id));   // (2026-12-29) each missing picture in its connection's line
   publishing()?.wireVideo(r);
   $$("[data-mark]").forEach((b) => b.onclick = () => markPosted(r, b.dataset.pl, b.dataset.acc, b.dataset.mark === "1"));
   $(".pub-mark")?.addEventListener("click", () => markPosted(r, "", "", true));

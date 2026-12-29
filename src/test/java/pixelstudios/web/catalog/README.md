@@ -18,6 +18,7 @@ Tests the Catalog, Recently deleted, ideas and generating files.
 - `AccuracyFilterTests`: group `accuracy_filter`: your own scores, leaving a score out or removing it, and the Catalog search by accuracy, formula, source tags and variants (2026-12-17).
 - `SoundSuggestionsTests`: group `sound_suggestions` (sound effects' trigger words, and Suggested sounds at a scene's words; 2026-12-11).
 - `GenerateTests`, `IdeasTests`: groups `generate`, `ideas`.
+- `QueueTests`: group `queues` (card pictures in their connection's line, waiting for an OK; a restart mid-job; 2026-12-29).
 - `CommonsTests`, `OpenverseTests`, `LottieTests`: groups `commons` and `transparency`, `openverse`, `lottie`.
 - Helpers: `Calls` (short forms of common calls), `SecondStudio` (a separate studio for one test), `StandInModels` (pretend local models).
 

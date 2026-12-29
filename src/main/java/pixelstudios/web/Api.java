@@ -41,6 +41,7 @@ public final class Api {
             SearchRoutes::route,   // (2026-12-16) the one search across every source: by meaning waits on the embedder
             ScoreRoutes::route,   // Accuracy score
             GenerateRoutes::route,   // a card's file got from a prompt (searching, downloading, scoring)
+            QueueRoutes::route,   // (2026-12-29) the waiting lines of work: a picture card in its connection's line, and the lines themselves
             FeatureFlagRoutes::route,   // (2026-12-21) Site Settings → Feature flags: reads add-on folders and one small file
             TagIdRoutes::route);   // (2026-12-21) each tag's id, for addresses that filter by tags (one small file)
 

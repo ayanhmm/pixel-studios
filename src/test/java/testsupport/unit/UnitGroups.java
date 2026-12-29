@@ -35,6 +35,7 @@ import pixelstudios.scenes.script.SceneScriptTest;
 import pixelstudios.templates.MemberMomentsTest;
 import pixelstudios.voices.WordTimingTest;
 import pixelstudios.voices.SmallEchoTest;
+import pixelstudios.util.MacTurnTest;
 import pixelstudios.projects.validation.ProjectValidatorsTest;
 import pixelstudios.store.dao.DaoPathsTest;
 import pixelstudios.util.ImageToolTest;
@@ -105,6 +106,7 @@ public final class UnitGroups {
             LipSyncTest.run();
             WordTimingTest.run();
             SmallEchoTest.run();
+            MacTurnTest.run();   // (2026-12-29) the one turn on this Mac
             MemberMomentsTest.run();
         SceneScriptTest.run();
             AutopilotUnitTests.run();
