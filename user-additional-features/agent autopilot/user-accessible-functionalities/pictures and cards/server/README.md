@@ -7,6 +7,7 @@ A folder taken away takes its tools with it: Auto-pilot isn't offered them, and 
 ## Classes
 
 - `AutopilotImageTools`: its tools are all studio routes (`AutopilotTools.RoutePart`).
+  (2026-12-29) `remove_background` takes `clean`, and `clean_cutout` cleans an earlier cut-out up, or puts it back uncleaned.
 
 ## Depends on
 

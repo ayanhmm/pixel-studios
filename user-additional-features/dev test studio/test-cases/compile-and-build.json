@@ -201,6 +201,47 @@
         "Renderer",
         "Surface"
       ]
+    },
+    {
+      "id": "sheet-previews-unmade-scenes",
+      "name": "The overview sheet shows scenes that aren't made yet",
+      "description": "The overview sheet showed only made clips, so a video still being planned showed nothing. (2026-12-29)",
+      "folders": [
+        "Videos/Compile and build"
+      ],
+      "start": "A TEST video of three scenes: one made, one never made, one changed after it was made",
+      "steps": [
+        "Open the video's Overview sheet",
+        "Look at each row",
+        "Close the sheet while it is still drawing"
+      ],
+      "expect": "The made scene says Made with frames from its clip; the other two say Preview and show the layout and subtitles at four moments; nothing new is made or saved; closing stops the drawing.",
+      "clean_up": "Delete the TEST video.",
+      "covers": [
+        "Overview sheet"
+      ]
+    },
+    {
+      "id": "picture-queues",
+      "name": "Card pictures wait in their connection's line",
+      "description": "Getting card pictures blocked the page and fought the voices for this Mac. (2026-12-29)",
+      "folders": [
+        "Videos/Compile and build"
+      ],
+      "start": "A TEST video with three cards that have Generate settings but no picture, two with a model on this Mac and one with an online library",
+      "steps": [
+        "Press Get missing pictures on the video's page",
+        "Open Compiling, Ongoing",
+        "Pause the line on this Mac, then Resume it",
+        "Open a card that says ready for your OK and press Use it",
+        "Open another and press Paint again"
+      ],
+      "expect": "A box for each line, grouped On this Mac and Online, with no counts in the headings; a paused line starts nothing new; Use it puts the picture on the card; Paint again puts the card back in line; the page could be used all the time.",
+      "clean_up": "Delete the TEST video and its pictures.",
+      "covers": [
+        "Compiling page",
+        "Cards"
+      ]
     }
   ]
 }

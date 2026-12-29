@@ -376,6 +376,68 @@
         "Catalog",
         "Scenes"
       ]
+    },
+    {
+      "id": "cutout-clean-after-removal",
+      "name": "Clean after removal opens hair gaps and keeps the eyes",
+      "description": "Removers leave background between hair and a halo at the edge. (2026-12-29)",
+      "folders": [
+        "Catalog and Library"
+      ],
+      "start": "A TEST picture of a person with loose hair on a plain background, and Apple Vision in Connections",
+      "steps": [
+        "Open its Edit, Background",
+        "Turn on Clean after removal and press Remove background",
+        "Look at the cut-out on a dark and a light background",
+        "Close and open the Edit again"
+      ],
+      "expect": "The gaps between hair are see-through, the whites of the eyes are kept, there is no pale or dark outline, and the switch is still on.",
+      "clean_up": "Delete the TEST picture.",
+      "covers": [
+        "Remove background"
+      ]
+    },
+    {
+      "id": "cutout-clean-up-later",
+      "name": "Clean up an earlier cut-out, Save, and go back",
+      "description": "A cut-out made before the clean-up existed can be cleaned later without losing the original. (2026-12-29)",
+      "folders": [
+        "Catalog and Library"
+      ],
+      "start": "A TEST picture with a cut-out made with Clean after removal off",
+      "steps": [
+        "Open its Edit, Background, and press Clean up under the cut-out",
+        "Pick Show on Light, then Scene",
+        "Move Strength and watch After",
+        "Press Save",
+        "Press Clean up again and Back to the uncleaned version"
+      ],
+      "expect": "Before and After sit side by side on the same background; nothing changes until Save; Save keeps it as the same variant (no new one in Variants); Back puts the remover's own cut-out back.",
+      "clean_up": "Delete the TEST picture.",
+      "covers": [
+        "Remove background",
+        "Variants"
+      ]
+    },
+    {
+      "id": "cutout-erase-bring-back",
+      "name": "Erase and Bring back on a cut-out",
+      "description": "Finishing a clean-up by hand. (2026-12-29)",
+      "folders": [
+        "Catalog and Library"
+      ],
+      "start": "A TEST picture with a cut-out",
+      "steps": [
+        "Open its Edit, Background, Clean up",
+        "Pick Brush, Erase, and draw over a speck",
+        "Pick Bring back and draw over a missing part",
+        "Press Undo once, then Save"
+      ],
+      "expect": "Erase makes it see-through, Bring back paints from the original, Undo takes back the last stroke, Strength can't be moved while strokes are there, and Save keeps what is shown.",
+      "clean_up": "Delete the TEST picture.",
+      "covers": [
+        "Remove background"
+      ]
     }
   ]
 }

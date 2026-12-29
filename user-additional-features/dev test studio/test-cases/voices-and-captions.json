@@ -193,6 +193,44 @@
       "covers": [
         "Lip sync"
       ]
+    },
+    {
+      "id": "subtitles-break-at-pauses",
+      "name": "Subtitles break where the speaker pauses",
+      "description": "Subtitles were grouped one way to draw and another to measure, and could break in the middle of a phrase. (2026-12-29)",
+      "folders": [
+        "Videos/Voices and captions"
+      ],
+      "start": "A TEST video with a scene whose narration has two sentences and a comma, and a voice with word timings",
+      "steps": [
+        "Open the scene and play it",
+        "Watch each group of subtitle words",
+        "Pick the karaoke captions and play it again"
+      ],
+      "expect": "Each group ends at a sentence's end, a comma or a clear pause, never just before 'and'; no group has more than 6 words (5 for karaoke); no word stands alone unless it is a sentence; the scene isn't marked out of date.",
+      "clean_up": "Delete the TEST video.",
+      "covers": [
+        "Captions"
+      ]
+    },
+    {
+      "id": "small-echo-kept",
+      "name": "A small voice echo can be heard",
+      "description": "A voice echo with a short fade was rounded to nothing. (2026-12-29)",
+      "folders": [
+        "Videos/Voices and captions"
+      ],
+      "start": "A TEST video with one scene and a voice",
+      "steps": [
+        "Set the voice's echo to a small delay and a short fade",
+        "Make the scene's voice again",
+        "Play it, then set the echo back to off and play it again"
+      ],
+      "expect": "The echo is faint but heard; with it off the voice sounds as before.",
+      "clean_up": "Delete the TEST video.",
+      "covers": [
+        "Voices"
+      ]
     }
   ]
 }

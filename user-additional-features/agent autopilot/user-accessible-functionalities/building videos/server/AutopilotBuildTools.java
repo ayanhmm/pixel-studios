@@ -29,6 +29,7 @@ public final class AutopilotBuildTools extends AutopilotTools.RoutePart {
             "video_id", "string", "The video's id", true, "fields", "object", "{what, speed?, quiet?}", true),
         AutopilotTools.rt("render_scene", "building", "Rendered a scene of", "Render one scene on a local renderer (a scene whose maker is a local model).", "POST", "reels/{video_id}/clips/{scene_id}/render", "video",
             "video_id", "string", "The video's id", true, "scene_id", "string", "The scene's id", true, "fields", "object", "Options (optional)", false),
+        AutopilotTools.rt("picture_queues", "building", "Looked at the picture queues", "Card pictures waiting in each connection's line (on this Mac one at a time, online at once), and the failed ones with why.", "GET", "queues", null),   // (2026-12-29)
         AutopilotTools.rt("cancel_build", "building", "Cancelled the build of", "Cancel a video's build at any stage.", "DELETE", "builds/{video_id}", null, "video_id", "string", "The video's id", true));
     static final String ANYWAY = "anyway";
     static final String NO_MUSIC = "Not started: people speak in this video but nothing plays under them, so every pause between scenes is dead air. Give it background music that fits the story: "

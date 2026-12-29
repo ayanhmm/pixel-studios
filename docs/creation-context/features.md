@@ -298,3 +298,9 @@ Note: rows above that say "BG tab", "Images tab" or "Clip panel tabs" now mean s
 ## Added 2026-12-28 (paged search)
 - **One paged search of pictures and sounds** (`/api/images/find`, `/api/audio/find`; `MediaFindRoutes` → `MediaFindService` → `MediaFindServiceImpl` → `MediaListDao`; `MediaFindText`, `MediaFindValidator`; page `by-words.js`): words, tags, kind, only these ids, sort and page, 40 at a time with the total. Words are matched as the page's `wordsMatch` (`-word`, Hindi, other names); `search-cases.json` is checked on both sides.
 - **Fast pickers** (`pickDialog` `per`, `find`; `PICK_PER`, `PICK_WAIT` in `dialogs/pickers.js`): the picture and sound pickers draw 40 cards at a time from `/api/images/find` and `/api/audio/find`, more as the list scrolls (Show more for the keyboard), one drawing after a short pause in typing.
+
+## Added 2026-12-29 (subtitles, scene sheet, queues, cut-outs)
+- **Subtitle groups** (`captionGroups`, `scene-render/text-and-camera.js`): one grouping for drawing and measuring; punctuation first, then gaps in the timings; at most 6 words (5 for karaoke).
+- **Scene sheet previews** (`builds/overview-sheet.js`, `scene-render/still.js`): scenes not made yet drawn from their layout; the still drawing moved here from the cover maker.
+- **Picture queues** (`pixelstudios.queues`, `util.MacTurn`, `ai.service.CardQueueServiceImpl`, `web.QueueRoutes`; page `pages/queues.js`): Compiling → Ongoing's lines per connection, Get missing pictures, Use it / Paint again.
+- **Cleaner cut-outs** (`ai.CutoutClean`, `CutoutBackground`, `CutoutEdges`, `CutoutVersions`, `ai.service.CutoutCleanups`; page `dialogs/cutout-clean.js`, `dialogs/cutout-brushes.js`): Clean after removal, Clean up with Before and After, Strength, Erase and Bring back. A variant's `uncleaned`, `cut_from`, `cleaned`.

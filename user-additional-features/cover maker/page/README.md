@@ -2,7 +2,7 @@
 
 Loaded in the order `../addon.json` lists them (one shared global scope).
 
-- `layout.js`: state and drawing the cover
+- `layout.js`: state and drawing the cover (2026-12-29: a scene drawn as a still, `sceneStill` and `stageCanvas`, moved into the core, `static/js/scene-render/still.js`, so the overview sheet can use it too; the cover maker uses it from there and works as before)
 - `sizes.js`: cover sizes
 - `poses.js`: posed characters
 - `editor.js`: the editor
