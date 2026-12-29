@@ -16,6 +16,7 @@ Pixel Studios is a local HTTP app (Java 21 standard library only, in `src/main/j
 
 1. **Read the owner's own instructions first: [user-instructions.md](user-instructions.md).** It says what they are, where they are in `user-data/`, and how to follow them. They come before every default in this folder. **When this guide and the owner's instructions conflict, always follow the owner's instructions** (owner's ruling, 2026-11-30). That means their User's instructions, the project's own instructions and creation style, and what they tell you in the conversation, over anything in this folder. The guide's protective rules (posting, deleting, credentials, git) are the owner's own rules too ("Never post or delete without me", "Never handle my passwords"), so they hold until the owner allows that exact thing. For a project, that includes its **creation style** (the styles it picked: how its videos should look, sound and move).
 2. **Know the safety rules: [rules.md](rules.md)** (what you may and may not automate; posting, credentials, deleting). Short, and it applies to every task.
+3. **Whatever you add to the Catalog gets a name, description and tags that let another video find and reuse it**, written by looking at the item before you upload it, never from a file name or the video's title: [media.md](media.md) → *Names, descriptions and tags*. The studio refuses an upload without them, from scripts too, but only you can judge whether they are true and useful.
 
 ## Then, by task
 

@@ -98,6 +98,13 @@ public final class MediaDetails {
         if (withTags && body.containsKey(Keys.TAGS)) e.put(Keys.TAGS, tags(body.get(Keys.TAGS)));
     }
 
+    /** (2026-12-28) The details sent along with a new item (description, aliases, source), to check with editError and keep with applyEdit. */
+    public static Map<String, Object> sentWith(Map<String, ?> added) {
+        Map<String, Object> out = new java.util.LinkedHashMap<>();
+        for (String k : List.of(Keys.DESCRIPTION, Keys.ALIASES, Keys.SOURCE)) if (added.get(k) != null && !String.valueOf(added.get(k)).isBlank()) out.put(k, added.get(k));
+        return out;
+    }
+
     /** A Catalog image, audio or video into Recently deleted (to restore or delete for good): off its map, then its files and its .json into the bin. */
     public static void toBin(Consumer<String> remove, String kind, Map<String, Object> e, Path json, Path... files) {
         remove.accept(Util.str(e, Keys.ID));

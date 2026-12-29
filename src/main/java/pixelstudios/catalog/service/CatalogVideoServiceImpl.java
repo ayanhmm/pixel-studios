@@ -28,8 +28,15 @@ public final class CatalogVideoServiceImpl implements CatalogVideoService {
             if (title.length() > 80) title = Util.head(title, 80).strip();
             List<Object> tags = MediaDetails.tags(query.get(Keys.TAGS));
             if (tags == null) return Response.err(400, MediaDetails.TAGS_ERROR);
+            String bad = MediaDetails.editError(MediaDetails.sentWith(query));
+            if (bad != null) return Response.err(400, bad);
             Map<String, Object> made = Videos.convert(upload, title, quality, sp[0], sp[1]);
-            synchronized (Store.LOCK) { return Response.ok(Videos.out(Videos.add(title, made, "upload", tags))); }
+            synchronized (Store.LOCK) {
+                Map<String, Object> v = Videos.add(title, made, "upload", tags);
+                MediaDetails.applyEdit(v, MediaDetails.sentWith(query), false);
+                Videos.save(v);
+                return Response.ok(Videos.out(v));
+            }
         } catch (IllegalArgumentException e) {
             return Response.err(400, e.getMessage());
         } catch (IOException e) {

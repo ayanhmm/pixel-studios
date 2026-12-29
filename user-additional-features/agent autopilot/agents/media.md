@@ -30,6 +30,29 @@ Part of the Pixel Studios guide for AI agents. Start at [main.md](main.md); alwa
 
 **Images: always check what's already here first.** Before you need any picture (a character, a place, a thing, a background, a thumbnail), read **`user-data/media/image-index.json`**: one file listing every image in the studio (`id`, `name`, `kind`: `svg`, `picture` or `lottie`, `tags`, `rig` for rigged characters, `file`, `url`, `source`, `license`, `credit`), kept up to date by the studio after every change, readable even when the studio isn't running (or `GET /api/state` → `images`). Match by tags and names (`character`, `place`, `thing`, `kid`, `night`, `space`…). If one fits, **use it** (its `id` in a clip's `images`, `from_image`, a template's picture setting). **Don't go looking online, don't search Wikimedia Commons, Openverse or any site, and don't ask a model or an image site to make one** when the index has something that fits. Only when nothing fits: tell the owner what's missing and suggest what to add; search or make one only if the owner asks.
 
+## Names, descriptions and tags: written so it can be found and used again (2026-12-28, owner's rule)
+
+Tags and descriptions exist for **reuse**: a later video, by someone who never saw this one, must find the item by searching for what it is. This covers **everything** you add (pictures and each of their variants, sounds, videos, templates) and **every way of adding it**. **The studio refuses an item without them** (400, with what is missing and how to write it): Auto-pilot's tools, and since 2026-12-28 the API too, for anything that isn't the studio's own page.
+
+- **Send them with the upload:** `POST /images/upload`, `/audio/upload`, `/videos/upload` and `/images/<id>/variants/upload` take `?name=&description=&tags=a,b` (and `&aliases=c,d&source=` except on a variant); `/images/code` and `/images/<id>/variants` take the same in the JSON body.
+- **What it checks:** a name that isn't a file name; a description of 40 characters or more that doesn't just repeat the name; at least 4 tags that say what it is (source and file-kind tags don't count), a picture's first one `character`, `place` or `thing`; no other item with the same description; not the same tags as three others. A variant needs a name, a description (12 characters) and one tag. A change may not empty a description or the tags.
+- **It can't tell whether the words are true or useful: that part is yours.** Filler written to get past it is the same mistake again. Don't send an `Origin` header to pass as the page.
+
+**Write the details before you upload, one item at a time, while looking at the picture or hearing the sound.** A script that uploads many files reads them from a list you wrote, and stops on a file that isn't in the list. Never build them from file names.
+
+| Field | Good | Bad |
+|---|---|---|
+| Name | what it is, in general words: "Old steel lift in a dark corridor" | the video's name, a file name, a scene number: "Night Show: LSw dl" |
+| Description | what it shows, its look and light, see-through or a full frame, what its variants are, what kinds of scene it suits | "Used in Night Show", the name said again |
+| Tags | 5-12, the first one `character`, `place` or `thing`; then who or what, setting, time of day, mood, style, and your source tag | the video's name, the tool or model, `sfx` or `claude generated` alone |
+| Aliases | other words somebody would type, a character's own name, the Hindi word (payal, diya) | |
+| Variant | its name says what is different ("Lamp off"), with its own description and tags | "v2", a file name |
+| Sound | what is heard, best for, feel, length, suggested volume under a voice and in silence | "effect 3" |
+
+- One picture holds one subject. Variants are looks of the **same** thing (poses, day and night, lamp on and off), never a drawer for unrelated pictures. The plainest look is the default.
+- The film's own meaning ("Rhea waits here in scene 40") goes on the **video's card** (`notes`), not on the Catalog item.
+- **Read them back before you hand over:** list everything you added and ask of each one, "would somebody making a different video find this, and know when to use it?" Put right what fails, then report the count.
+
 **Tag where things came from.** Everything added to the studio is tagged with its source: files saved from Wikimedia Commons get `wikimedia commons`, from Openverse `openverse`, from NASA `nasa` and from LottieFiles `lottiefiles` (the studio adds these). **Anything you (an AI agent) make or add yourself** (an SVG, a picture, audio) gets a tag with your name, e.g. `claude generated`, plus the source's name when you took it from an outside site or API (`wikimedia commons`, `openverse`, the site's name).
 
 **Wikimedia Commons** (only when the owner asks for an image from it): `GET /api/commons/search?q=…&type=svg|png|photo|any&shape=any|tall|wide|square&sa=1&offset=` → `{results: [{title, name, mime, width, height, thumb, landing, license: cc0|pd|by|by-sa, license_name, creator, credit, safe, warning}], hidden, next}` (only free-to-use licences, never trademarked files; `license=free` (CC0, PD, CC BY; default) | `nocredit` | `cc0` | `pd` | `by` | `by-sa` | `all`, and `logos=1` for files that look like logos, which are `safe: false` like share-alike). `POST /api/commons/save {title, tags?, allow?: true}` saves it into the images (an SVG as its cleaned code, a picture as a picture) with its licence and credit line; `allow` is needed for share-alike. Saving the same file again returns `existing: true`. Mention credits for CC BY / BY-SA files to the owner.

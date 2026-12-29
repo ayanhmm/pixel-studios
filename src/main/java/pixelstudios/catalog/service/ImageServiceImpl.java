@@ -31,10 +31,12 @@ public final class ImageServiceImpl implements ImageService {
         if (title.isEmpty()) title = Util.stem(Path.of(filename).getFileName().toString());
         List<Object> tags = MediaDetails.tags(query.get(Keys.TAGS));
         if (tags == null) return Response.err(400, MediaDetails.TAGS_ERROR);
+        String badDetails = MediaDetails.editError(MediaDetails.sentWith(query));
+        if (badDetails != null) return Response.err(400, badDetails);
         String saved;
         try { saved = Images.save(upload, filename, "library", title, 2048); }
         catch (IllegalArgumentException x) { return Response.err(400, x.getMessage()); }
-        return Response.ok(Library.imageOut(MediaStore.addImage(title, saved, "upload", tags)));
+        return Response.ok(Library.imageOut(add(title, saved, "upload", tags, query)));
     }
 
     @Override public Response addCode(Map<String, Object> body) throws IOException {
@@ -43,10 +45,20 @@ public final class ImageServiceImpl implements ImageService {
         if (bad != null) return Response.err(400, bad);
         List<Object> tags = MediaDetails.tags(body.get(Keys.TAGS));
         if (tags == null) return Response.err(400, MediaDetails.TAGS_ERROR);
+        bad = MediaDetails.editError(MediaDetails.sentWith(body));
+        if (bad != null) return Response.err(400, bad);
         String saved;
         try { saved = Images.saveSvg(CatalogDao.libraryPictures(), Util.str(body, Keys.SVG), title); }
         catch (IllegalArgumentException x) { return Response.err(400, x.getMessage()); }
-        return Response.ok(Library.imageOut(MediaStore.addImage(title, saved, "code", tags)));
+        return Response.ok(Library.imageOut(add(title, saved, "code", tags, body)));
+    }
+
+    private static Map<String, Object> add(String title, String saved, String source, List<Object> tags, Map<String, ?> sent) throws IOException {
+        Map<String, Object> e = MediaStore.addImage(title, saved, source, tags), details = MediaDetails.sentWith(sent);
+        if (details.isEmpty()) return e;
+        MediaDetails.applyEdit(e, details, false);
+        MediaStore.saveImageAndIndex(e);
+        return e;
     }
 
     @Override public Response delete(String id, boolean force) throws IOException {

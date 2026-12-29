@@ -32,6 +32,8 @@ public final class AudioServiceImpl implements AudioService {
         if (upload == null || !FileTypes.AUDIO_EXT.contains(ext)) return Response.err(400, "Choose an audio file (MP3, M4A, WAV, AAC, OGG or FLAC).");
         String title = query.getOrDefault(Keys.NAME, "").strip();
         if (title.isEmpty()) title = Util.stem(name.toString());
+        String bad = MediaDetails.editError(MediaDetails.sentWith(query));
+        if (bad != null) return Response.err(400, bad);
         String kind = List.of("voice", "effect").contains(query.getOrDefault(Keys.KIND, "")) ? query.get(Keys.KIND) : "music";
         Path dst = MediaStore.freeFile(Library.audioDir().resolve("files"), title, ext);
         Files.move(upload, dst, StandardCopyOption.REPLACE_EXISTING);
@@ -41,6 +43,7 @@ public final class AudioServiceImpl implements AudioService {
                 Keys.CREATED, Util.stamp(), Keys.NOTE, "");
         List<Object> tg = MediaDetails.tags(List.of(query.getOrDefault(Keys.TAGS, "").split(",")).stream().map(String::strip).filter(x -> !x.isEmpty()).map(x -> (Object) x).toList());
         if (tg != null && !tg.isEmpty()) a.put(Keys.TAGS, tg);   // (2026-12-02) e.g. "uploaded voice"
+        MediaDetails.applyEdit(a, MediaDetails.sentWith(query), false);
         Store.putAudio(Util.str(a, Keys.ID), a);
         MediaStore.saveAudio(a);
         return Response.ok(Library.audioOut(a));

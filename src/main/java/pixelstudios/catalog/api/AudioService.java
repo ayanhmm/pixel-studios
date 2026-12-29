@@ -7,7 +7,7 @@ import java.util.Map;
 
 /** The Catalog's sounds. */
 public interface AudioService {
-    /** A raw file, with the name it came with; query: ?name=&kind=music|voice&tags= */
+    /** A raw file, with the name it came with; query: ?name=&kind=music|voice&tags=&description=&aliases=&source= */
     Response upload(Path upload, String filename, Map<String, String> query) throws IOException;
 
     /** Rename, kind, a note (for example its licence), details, trigger words (a sound effect's). */

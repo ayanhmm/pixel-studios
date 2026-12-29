@@ -1,5 +1,6 @@
 package pixelstudios.web;
 
+import pixelstudios.catalog.validation.ItemDetailsValidator;
 import pixelstudios.util.Keys;
 import pixelstudios.util.Log;
 import pixelstudios.util.Util;
@@ -89,6 +90,14 @@ public final class HttpDoor {
         if (cap > 0 && allowed) cap = Math.max(cap, Room.of(isUpload));
         if (cap > 0 && declared > cap) { tooBig(ex, cap, isUpload, declared, allowed); return; }   // 0 means no limit, as the per-minute ones do
         if (!isUpload && declared > 0 && !json) { sendJson(ex, 415, Util.obj(Keys.ERROR, "Send JSON as Content-Type: application/json.")); return; }
+        // (2026-12-28, owner) what a script or an agent adds to the Catalog has details; a browser always sends Origin with a POST, so the studio's page is known by it
+        boolean page = ex.getRequestHeaders().getFirst("Origin") != null;
+        String bare = isUpload && !page ? ItemDetailsValidator.problem(method, parts, query(ex.getRequestURI().getRawQuery())) : null;
+        if (bare != null) {   // the file is read and dropped first: a sender cut off while still sending never sees why
+            try (InputStream in = new Capped(ex.getRequestBody(), cap)) { in.transferTo(OutputStream.nullOutputStream()); } catch (TooBig e) { /* refused all the same */ }
+            sendJson(ex, 400, Util.obj(Keys.ERROR, bare));
+            return;
+        }
         if (isUpload) {   // stream files straight to disk instead of into memory
             Path dir = Uploads.dir();
             Files.createDirectories(dir);
@@ -111,6 +120,8 @@ public final class HttpDoor {
                 return;
             }
         }
+        if (!isUpload && !page) bare = ItemDetailsValidator.problem(method, parts, body);
+        if (bare != null) { sendJson(ex, 400, Util.obj(Keys.ERROR, bare)); return; }
         // (2026-12-17) The page's whole state is about 4 MB and builds 20 to 30 MB of working copies: only a few at a time, the rest
         // wait their turn (they took a second at most), or a few tabs and agents asking together ran the 256 MB heap out.
         boolean heavy = method.equals("GET") && parts.size() == 1 && parts.get(0).equals("state");

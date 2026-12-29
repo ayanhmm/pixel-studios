@@ -81,7 +81,9 @@ public final class Http {
     public static Res trySend(String url, String method, byte[] data, Map<String, String> headers, int seconds) throws IOException {
         HttpRequest.Builder r = HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofSeconds(seconds))
                 .method(method, data == null ? HttpRequest.BodyPublishers.noBody() : HttpRequest.BodyPublishers.ofByteArray(data));
-        headers.forEach(r::header);
+        headers.forEach((k, v) -> { if (!v.isEmpty()) r.header(k, v); });
+        // (2026-12-28) as the studio's page: a script that adds to the Catalog without details is refused. {"Origin": ""} acts as a script
+        if (!headers.containsKey("Origin") && url.matches("https?://[^/]+/api/(images|audio|videos)(/.*)?")) r.header("Origin", url.substring(0, url.indexOf("/api/")));
         try {
             HttpResponse<byte[]> a = CLIENT.send(r.build(), HttpResponse.BodyHandlers.ofByteArray());
             return new Res(a.statusCode(), a.body(), a.headers().map());

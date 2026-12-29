@@ -1,5 +1,8 @@
 # Status
 
+## 2026-12-28: an upload to the Catalog needs real details
+- A script or an agent that adds a picture, sound, video or variant without a real name, description and tags is refused, and told what is missing and how to write it. The studio's own page works as before. The guide and the owner's instruction say the same. Live since 2026-12-29.
+
 ## 2026-12-28: a lighter state for the page
 - Built, as the owner asked: `GET /api/state?light=1`, each video as a list shows it; the full answer stays the default for agents. A video's list form is no longer made by working out every scene in full first, so the page's outline is built about 2.5 times faster (90 videos with 30 scenes each: 127-155 ms → 46-62 ms on Linux). The page itself already asks for the light outline (`GET /api/outline`); the 3D look page now asks for the light state.
 - Measured on generated data like the owner's (90 videos, 750 sounds, 481 pictures): full state 3.6 MB, about 75 % of its time building and 25 % writing and sending; light 1.05 MB.
