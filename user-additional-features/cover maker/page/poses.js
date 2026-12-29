@@ -1,5 +1,5 @@
 // ---- A character held in a pose (2026-12-09, owner: "allow thumbnail maker to choose character's variant and pose"). A drawn
-// (2D) picture: drawn by the studio's own scene (a still character with the pose), frozen as sceneStill does, everything
+// (2D) picture: drawn by the studio's own scene (a still character with the pose), frozen as the core's sceneStill does, everything
 // but the character hidden, cut to it. A 3D character: the 3D player poses the model and takes its picture; without it,
 // its poster (the list says so). Answers an image (canvas) or null.
 const POSED = new Map();   // (url|model)+pose → a promise of the canvas (the last few kept)
@@ -23,7 +23,7 @@ async function posed2d(pic, pose) {
   stage.innerHTML = doc.html;
   document.body.appendChild(stage);
   try {
-    await freeze(stage, 2.5);
+    await freezeStage(stage, 2.5);
     const c0 = stage.querySelector(".c.c0");
     if (!c0) return null;
     stage.querySelectorAll("*").forEach((el) => { if (el.style) el.style.visibility = "hidden"; });

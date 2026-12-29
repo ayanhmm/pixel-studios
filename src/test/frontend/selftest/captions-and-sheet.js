@@ -1,5 +1,6 @@
-// Page checks (2026-12-29): subtitles that break where a speaker pauses (the same groups drawn and measured).
-import { base } from "./helpers.js";
+// Page checks (2026-12-29): subtitles that break where a speaker pauses (the same groups drawn and measured), and the
+// overview sheet that draws a scene from its layout before it is made.
+import { base, stand, wait } from "./helpers.js";
 export default async function (check) {
   const said = (text, gapsAfter = []) => { let t = 0.2; return text.split(/\s+/).filter(Boolean).map((w, i) => { const x = { word: w, start: t, end: t + 0.3 }; t += 0.4 + (gapsAfter.includes(i) ? 0.7 : 0); return x; }); };
   const groups = (text, motion = "subtitles", gaps) => captionGroups(said(text, gaps), motion).map((g) => g.map((w) => w.word).join(" "));
@@ -35,5 +36,29 @@ export default async function (check) {
       if (drawn.join("|") !== want.join("|")) bad.push(`${b.motion}: ${JSON.stringify([drawn, want])}`);
     }
     return (cap.length && !bad.length) || bad.join("; ") || "no caption blocks";
+  });
+
+  await check("the overview sheet shows made scenes as Made, unmade and out-of-date ones as a Preview, and one that fails says why without stopping the rest", async () => {
+    const r = { id: "r-osh", title: "Sheet", format: "vertical", clips: [{ id: "a", narration: "made", file: "a.mp4", duration: 4 }, { id: "b", narration: "not made" }, { id: "c", narration: "old", file: "c.mp4", duration: 4 }, { id: "d", narration: "breaks" }, { id: "e", narration: "site clip, not made" }] };
+    const frames = (n) => [0, 1, 2, 3].map((i) => { const cv = document.createElement("canvas"); cv.width = 220; cv.height = 390; cv.getContext("2d").fillStyle = `rgb(${n * 40},${i * 50},90)`; cv.getContext("2d").fillRect(0, 0, 220, 390); cv.at = i + 0.5; return cv; });
+    const asked = [], back = stand(["sceneParts", "sceneCurrent", "clipFrames", "layoutFrames"], [
+      (_, c) => c.id === "a" || c.id === "e" ? null : { slots: {}, settings: {}, content: {}, duration: 4 }, () => false,
+      async (c) => { asked.push(`clip:${c.id}`); return frames(1); },
+      async (_, c) => { asked.push(`layout:${c.id}`); if (c.id === "d") throw new Error("its picture is missing"); return frames(2); }]);
+    try {
+      const done = overviewSheet(r); await wait(30); await done;
+      const row = (id) => $(`.osh-row[data-clip="${id}"]`, $("#modal-body")), tag = (id) => row(id).querySelector(".osh-tag")?.textContent || "", pics = (id) => row(id).querySelectorAll("canvas").length;
+      const got = { tags: ["a", "b", "c", "d", "e"].map(tag), pics: ["a", "b", "c", "d"].map(pics), d: row("d").textContent.includes("its picture is missing"), e: row("e").textContent.includes("Make this scene"), asked: asked.sort().join(), save: !$(".osh-save", $("#modal-body")).disabled };
+      return (got.tags.join() === "Made,Preview,Preview,Preview," && got.pics.join() === "4,4,4,0" && got.d && got.e && got.asked === "clip:a,layout:b,layout:c,layout:d" && got.save) || JSON.stringify(got);
+    } finally { back(); if ($("#modal").open) $("#modal").close(); }
+  });
+  await check("a preview is drawn from the scene's layout, with its subtitles, at the same four moments as a made clip; the cover maker's still is the same drawing without them", async () => {
+    const c = { id: "c-osh", template_effective: (S.templates || [])[0]?.id || "story-card", narration: "Words that show as subtitles" }, r = { id: "r-osh2", title: "Self", format: "vertical", clips: [c] };
+    if (!sceneParts(r, c)) return "the sample scene has no layout";
+    const fs = await layoutFrames(r, c), doc = await stillDoc(r, c, { subtitles: true }), plain = await stillDoc(r, c);
+    const lit = (cv) => { const d = cv.getContext("2d").getImageData(0, 0, cv.width, cv.height).data; let k = 0; for (let i = 0; i < d.length; i += 4 * 53) if (d[i] + d[i + 1] + d[i + 2] > 30) k++; return k; };
+    const cm = ADDONS["cover-maker"], moments = ovMoments(Number(sceneSecs(c)) || doc.duration).map((x) => x.toFixed(2)).join();
+    const got = { n: fs?.length, w: fs?.[0]?.width, lit: fs?.map(lit).every((x) => x > 0), at: fs?.map((x) => x.at.toFixed(2)).join() === moments, subs: /class="cap /.test(doc.html) && !/class="cap /.test(plain.html), cover: !cm || cm.sceneStill === sceneStill };
+    return (got.n === 4 && got.w === 220 && got.lit && got.at && got.subs && got.cover) || JSON.stringify(got);
   });
 }

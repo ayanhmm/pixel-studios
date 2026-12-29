@@ -31,64 +31,9 @@ function frameAt(r, t) {
     v.onerror = () => ok(null);
   });
 }
-// (2026-12-09, owner: "allow both") A still of one of the video's scenes at t seconds, drawn by the studio's own sceneDoc
-// (its template, characters, things and place, as the video shows them), as a canvas the size of the scene's frame at
-// 720 px high (null when the scene isn't made from a template). Every animation is paused at t, what it shows is written
-// into the element (so the still needs no animation), pictures become data: addresses, a background video becomes its
-// frame, and the whole is drawn through an SVG foreignObject. Captions are left off: the cover has its own title.
-const dataUrl = async (u) => { try { const b = await (await fetch(u)).blob(); return await new Promise((ok) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.onerror = () => ok(u); fr.readAsDataURL(b); }); } catch { return u; } };
-const SKIP = new Set(["offset", "computedOffset", "easing", "composite"]);
-/** Every animation in stage paused at t s and written into its element, pictures as data: addresses, a background video
- *  as its frame at t, canvases as pictures: so it can be drawn without moving. */
-async function freeze(stage, t) {
-  await Promise.all([...stage.querySelectorAll("img")].map((i) => i.complete ? 0 : new Promise((ok) => { i.onload = i.onerror = ok; setTimeout(ok, 4000); })));
-  const at = Math.max(0, Number(t) || 0) * 1000;
-  const anims = stage.getAnimations({ subtree: true });
-  anims.forEach((a) => { a.pause(); a.currentTime = at; });
-  const keep = [];   // [element, property, value] of everything an animation shows now
-  anims.forEach((a) => { const el = a.effect?.target; if (!el) return; const cs = getComputedStyle(el);
-    (a.effect.getKeyframes?.() || []).forEach((k) => Object.keys(k).forEach((p) => { if (!SKIP.has(p)) { const css = p.replace(/[A-Z]/g, (m) => "-" + m.toLowerCase()); keep.push([el, css, cs.getPropertyValue(css)]); } })); });
-  anims.forEach((a) => a.cancel());
-  stage.querySelectorAll("*").forEach((el) => { if (el.style) el.style.animation = "none"; });
-  keep.forEach(([el, p, v]) => el.style.setProperty(p, v));
-  for (const v of stage.querySelectorAll("video")) {   // a background video: its frame at t
-    const f = await new Promise((ok) => { const x = document.createElement("video"); x.muted = true; x.src = v.currentSrc || v.src; x.onloadeddata = () => { x.currentTime = Math.min(t, (x.duration || 1) - 0.05); }; x.onseeked = () => { const cv = document.createElement("canvas"); cv.width = x.videoWidth; cv.height = x.videoHeight; cv.getContext("2d").drawImage(x, 0, 0); ok(cv.toDataURL("image/jpeg", 0.9)); }; x.onerror = () => ok(""); setTimeout(() => ok(""), 6000); });
-    const im = document.createElement("img"); im.src = f; im.setAttribute("style", v.getAttribute("style") || ""); im.className = v.className; v.replaceWith(im);
-  }
-  stage.querySelectorAll("canvas").forEach((cv) => { try { const im = document.createElement("img"); im.src = cv.toDataURL(); im.setAttribute("style", cv.getAttribute("style") || ""); im.className = cv.className; cv.replaceWith(im); } catch { cv.remove(); } });
-  for (const i of stage.querySelectorAll("img")) if (i.getAttribute("src") && !i.src.startsWith("data:")) i.src = await dataUrl(i.src);
-  for (const i of stage.querySelectorAll("image")) { const u = i.getAttribute("href") || i.getAttribute("xlink:href"); if (u && !u.startsWith("data:")) { const d = await dataUrl(new URL(u, location.href).href); i.setAttribute("href", d); i.removeAttribute("xlink:href"); } }
-  const inlineUrls = async (text) => { let out = text; for (const m of new Set([...text.matchAll(/url\((['"]?)([^'")]+)\1\)/g)].map((x) => x[2]).filter((u) => !u.startsWith("data:") && !u.startsWith("#")))) out = out.split(m).join(await dataUrl(new URL(m, location.href).href)); return out; };
-  for (const st of stage.querySelectorAll("style")) st.textContent = await inlineUrls(st.textContent);
-  for (const el of stage.querySelectorAll("[style*='url(']")) el.setAttribute("style", await inlineUrls(el.getAttribute("style")));
-}
-/** A frozen stage drawn through an SVG foreignObject onto a w × h canvas (null when it can't be). */
-async function stageCanvas(stage, w, h, bgc) {
-  const xml = new XMLSerializer().serializeToString(stage.firstElementChild);
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><foreignObject x="0" y="0" width="${w}" height="${h}"><div xmlns="http://www.w3.org/1999/xhtml" style="position:relative;width:${w}px;height:${h}px;overflow:hidden;container-type:size;background:${bgc}">${xml}</div></foreignObject></svg>`;
-  const img = await loadImg("data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg));
-  if (!img) return null;
-  const out = document.createElement("canvas"); out.width = w; out.height = h; out.getContext("2d").drawImage(img, 0, 0, w, h);
-  return out;
-}
-async function sceneStill(r, c, t) {
-  const parts = typeof sceneParts === "function" ? sceneParts(r, c) : null;
-  if (!parts) return null;
-  await fitsReady([...(parts.content.chars || []), ...(parts.content.things || [])]);
-  await svgChars([...elementSvgs(parts.settings), ...svgPlace(parts.content.place), ...(parts.content.switchUrls || []), ...(parts.content.viewChars || []).flatMap((v) => Object.values(v || {}))]);
-  const doc = sceneDoc(parts.slots, parts.settings, { ...parts.content, subtitles: false, chars: await svgChars(parts.content.chars || []), things: await svgChars(parts.content.things || []) }, { duration: parts.duration });
-  const wide = (r.format || r.final_format) === "landscape", h = 720, w = Math.round(wide ? h * 16 / 9 : h * 9 / 16);
-  const stage = Object.assign(document.createElement("div"), { className: "tp-stage cvm-still" });
-  stage.style.cssText = `position:fixed;left:-99999px;top:0;width:${w}px;height:${h}px;aspect-ratio:auto;border-radius:0;pointer-events:none`;
-  stage.innerHTML = doc.html;
-  document.body.appendChild(stage);
-  try {
-    const at = Math.min(Number(t) || 0, (doc.duration || parts.duration || 1) - 0.01);
-    await still3d(stage, at);   // (2026-12-26) a 3D scene or character stands as it is at that moment, not as its first picture
-    await freeze(stage, at);
-    return await stageCanvas(stage, w, h, getComputedStyle(stage).backgroundColor || "#000");
-  } finally { stage.remove(); }
-}
+// (2026-12-09, owner: "allow both") A still of one of the video's scenes: the studio's own sceneStill (moved to the
+// core on 2026-12-29, static/js/scene-render/still.js, so the overview sheet draws scenes the same way), with captions
+// left off: the cover has its own title.
 // The video's scenes a still can be drawn of (made from a template): [{c, i, label, dur, hold}]
 const stillScenes = (r) => (r?.clips || []).map((c, i) => { const p = typeof sceneParts === "function" ? sceneParts(r, c) : null; return p ? { c, i, label: typeof clipLabel === "function" ? clipLabel(c, i) : `Scene ${i + 1}`, dur: Number(p.duration) || 4 } : null; }).filter(Boolean);
 const cover = (g, img, x, y, w, h) => {   // img fills the box, cut to fit
