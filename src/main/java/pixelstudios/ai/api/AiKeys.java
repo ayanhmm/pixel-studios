@@ -17,6 +17,8 @@ public final class AiKeys {
     public static final String _ALLOW_EMPTY = "_allow_empty";
     /** (2026-12-29) A card picture a queue made, waiting for an OK (gen.pending); a queue job's video or project id. */
     public static final String PENDING = "pending", OF = "of";
+    /** A cut-out's clean-up (2026-12-29): how strong, how many gaps opened and specks removed. */
+    public static final String STRENGTH = "strength", OPENED = "opened", SPECKS = "specks", EDGES = "edges", UNDO = "undo";
     // (2026-12-13) the embedder role: POST /embed {texts} answers {vectors}
     public static final String TEXTS = "texts", VECTORS = "vectors";
 }

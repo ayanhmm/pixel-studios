@@ -9,6 +9,7 @@ import pixelstudios.store.StoreChanges;
 import pixelstudios.store.Store;
 import pixelstudios.http.Response;
 import pixelstudios.config.Config;
+import pixelstudios.util.Log;
 import pixelstudios.catalog.Videos;
 import pixelstudios.catalog.Transparency;
 import pixelstudios.catalog.Story;
@@ -111,7 +112,7 @@ public final class GenerateRun {
             chosen = last; chosenCut = lastCut;
         }
         // keep it in the Catalog, then link the card to it
-        return new Made(keep(via, gen, chosen, chosenCut, prompt, key, Util.str(cut, Keys.VIA), opts), passed, attempts, usedSig);
+        return new Made(keep(via, gen, chosen, chosenCut, prompt, key, Util.str(cut, Keys.VIA), Cutout.strengthOf(cut.get(Keys.CLEAN)), opts), passed, attempts, usedSig);
     }
 
     /** The card is linked to what was made (unless it, or its video or project, was deleted meanwhile). */
@@ -212,7 +213,11 @@ public final class GenerateRun {
         return new Cand(name, tmp, Util.obj());
     }
     /** Keeps what was chosen in the Catalog, the way a save from that connection does, and marks it. */
-    static Map<String, Object> keep(String via, Map<String, Object> gen, Cand c, Path cutFile, String prompt, String key, String cutVia, Map<String, Object> opts) throws IOException, InterruptedException {
+    static Map<String, Object> keep(String via, Map<String, Object> gen, Cand c, Path cutFile, String prompt, String key, String cutVia, int clean, Map<String, Object> opts) throws IOException, InterruptedException {
+        CutoutVersions.Cleaned cleaned = null;
+        if (cutFile != null && clean >= 0) {   // (2026-12-29) cutout {via, clean}: cleaned against the picture it was cut from, outside the lock
+            try { cleaned = CutoutVersions.run(c.file(), cutFile, clean, 0); } catch (IllegalArgumentException e) { Log.warn("generate: the cut-out wasn't cleaned up: " + e.getMessage()); }
+        }
         String base = key.equals("place") ? "place" : key.equals("bg_video") ? "background" : key.startsWith("things.") ? "thing" : "character";   // its card's kind
         Map<String, Object> rec;
         boolean video = Util.str(gen, Keys.MEDIUM).equals("video");
@@ -237,7 +242,7 @@ public final class GenerateRun {
             e.put(Keys.TAGS, tags);
             MediaDetails.addAlias(e, prompt);
             if (video) Videos.save(e); else MediaStore.saveImageAndIndex(e);
-            if (cutFile != null) return Cutout.keep(e, cutFile, "cutout.png", cutVia);   // the copy without its background is what the scene uses
+            if (cutFile != null) return Cutout.keep(e, cutFile, "cutout.png", cutVia, cleaned, Config.ud().resolve(Util.str(e, Keys.FILE)), clean);   // the copy without its background is what the scene uses
             return e;
         }
     }

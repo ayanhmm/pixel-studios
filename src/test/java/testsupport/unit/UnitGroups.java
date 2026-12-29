@@ -22,6 +22,7 @@ import addontests.voicestudio.unit.VoiceStudioServicesTest;
 import addontests.voicestudio.unit.VoiceStudioValidatorsTest;
 import addontests.watermarks.unit.WatermarkServicesTest;
 import addontests.watermarks.unit.WatermarkValidatorTest;
+import pixelstudios.ai.CutoutCleanTest;
 import pixelstudios.catalog.AccuracyTest;
 import pixelstudios.catalog.ImageWarningsTest;
 import pixelstudios.catalog.MediaFindTest;
@@ -107,6 +108,7 @@ public final class UnitGroups {
             WordTimingTest.run();
             SmallEchoTest.run();
             MacTurnTest.run();   // (2026-12-29) the one turn on this Mac
+            CutoutCleanTest.run();   // (2026-12-29) a cut-out's clean-up
             MemberMomentsTest.run();
         SceneScriptTest.run();
             AutopilotUnitTests.run();

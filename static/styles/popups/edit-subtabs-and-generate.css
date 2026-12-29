@@ -7,6 +7,19 @@
 .cut-have img { width: 110px; height: 80px; object-fit: contain; border-radius: var(--round-box); border: 1px solid var(--line);
   background: repeating-conic-gradient(var(--panel2) 0% 25%, transparent 0% 50%) 50% / 14px 14px; }
 .cut-have figcaption { font-size: var(--size-tiny); color: var(--muted); }
+/* (2026-12-29) a cut-out's clean-up: Before and After on the same chosen background (dark and light are the same in both themes) */
+.cut-have .cut-clean { margin-top: 2px; }
+.cut-clean-on { display: inline-flex; gap: 6px; align-items: center; font-size: var(--size-small); }
+.cut-cleaning { border: 1px solid var(--line); border-radius: var(--round-box); padding: 10px; margin: 6px 0 12px; display: flex; flex-direction: column; gap: 8px; }
+.cc-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cc-pair figure { margin: 0; }
+.cc-pair figcaption { font-size: var(--size-small); color: var(--muted); margin-bottom: 4px; }
+.cc-view { aspect-ratio: 1; border-radius: var(--round-box); border: 1px solid var(--line); display: grid; place-items: center; overflow: hidden; background-size: cover; background-position: center; }
+.cc-view img, .cc-view canvas { max-width: 100%; max-height: 100%; object-fit: contain; }
+.cc-dark { background-color: #1c1d22; }
+.cc-light { background-color: #f4f4f2; }
+.cc-scene { background-color: var(--panel2); }
+.cc-on { display: inline-flex; gap: 4px; align-items: center; }
 .sc-past { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
 .sc-total { display: flex; align-items: center; gap: 14px; margin: 4px 0 12px; }
 .sc-ring { flex: none; width: 62px; height: 62px; border-radius: 50%; display: grid; place-items: center; font-size: var(--size-lead);

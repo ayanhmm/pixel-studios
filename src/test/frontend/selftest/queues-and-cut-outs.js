@@ -1,6 +1,7 @@
 // Page checks (2026-12-29): the waiting lines of work on the Compiling page (a box per connection, grouped by where it
 // works, Pause and Resume, a job's menu and time left, the Failed tab's Try again), a picture card's state in its line,
-// and the Videos icon's mark while a line works.
+// and the Videos icon's mark while a line works. Cut-outs: Clean after removal (off at first, remembered), Clean up on each
+// cut-out (Before and After, Show on, Strength, Save, Back to the uncleaned version), the switch in a card's settings.
 export default async function (check) {
   const keep = { q: QUEUES, jobs: BUILDS.jobs, failed: BUILDS.failed, tab: COMPILING_TAB };
   const job = (id, name, state, extra = {}) => ({ id, name, state, kind: "card-picture", of: "r-none", title: "A video", link: "/p/r-none", ...extra });
@@ -49,6 +50,58 @@ export default async function (check) {
       QUEUES.busy = false; queueMark();
       return (on && !a.classList.contains("q-working") && a.getAttribute("aria-label") === "Videos" && !/\d/.test(a.textContent)) || a.outerHTML.slice(0, 300);
     });
+
+    const pic = { id: "i-cc", name: "Fox", kind: "picture", url: "user-data/media/images/library/fox.png", variants: [
+      { id: "v-raw", name: "No background", cutout_by: "lm-x", url: "user-data/media/images/library/fox-nb.png", created: "2026-12-29T09:00:00Z" },
+      { id: "v-done", name: "No background 2", cutout_by: "lm-x", url: "user-data/media/images/library/fox-nb2-c.png", uncleaned: "media/images/library/fox-nb2.png", cleaned: { strength: 70 }, created: "2026-12-29T09:10:00Z" },
+      { id: "v-red", name: "Red", url: "user-data/media/images/library/fox-red.png" }] };
+    const keepCall = window.call, keepStore = store.get("pixelstudios-cut-clean"), asked = [];
+    window.call = (m, path, body) => { asked.push([m, path, body]); return Promise.resolve(body?.preview ? { url: "data:image/png;base64,AAAA", opened: 2, specks: 1, edges: true } : { image: { ...pic, variants: pic.variants.map((v) => v.id === body?.variant ? { ...v, cleaned: { strength: body.strength } } : v) } }); };
+    try {
+      await check("the Background tab has Clean after removal, off at first, and Clean up on each cut-out only", () => {
+        store.drop("pixelstudios-cut-clean");
+        const box = document.createElement("div"); box.innerHTML = cutoutPanel(pic);
+        const sw = box.querySelector(".cut-clean-sw"), ups = [...box.querySelectorAll(".cut-clean")].map((b) => b.dataset.variant).join(",");
+        return (!S.sites?.length || !sw || (!sw.checked && sw.getAttribute("role") === "switch" && /Clean after removal/.test(sw.parentElement.textContent)))
+          && ups === "v-raw,v-done" && box.querySelector('.cut-clean[data-variant="v-raw"]').getAttribute("aria-label") === "Clean up No background" || box.innerHTML.slice(0, 500);
+      });
+      await check("Clean up shows Before and After, Show on, Strength, and a look is asked for, not saved", async () => {
+        const box = document.createElement("div"); box.innerHTML = `<div class="cut-have-box">${cutHave(pic.variants.filter((y) => y.cutout_by))}</div>`; document.body.append(box);
+        asked.length = 0;
+        cleanCutoutView(box, pic, "v-done", () => {});
+        await new Promise((r) => setTimeout(r, 0));
+        const root = box.querySelector(".cut-cleaning"), shows = [...root.querySelectorAll('input[name="cc-show"]')].map((i) => i.value).join(",");
+        const ok = root.querySelector(".cc-before").getAttribute("src") === "/user-data/media/images/library/fox-nb2.png" && root.querySelector(".cc-after").getAttribute("src").startsWith("data:")
+          && shows.startsWith("dark,light") && root.querySelector(".cc-strength").value === "70" && root.querySelector(".cc-undo") && /opened 2 gaps, took away a speck, softened the edge/.test(root.querySelector(".cc-note").textContent)
+          && asked.length === 1 && asked[0][1] === "images/i-cc/cutout/clean" && asked[0][2].preview === true && asked[0][2].variant === "v-done";
+        root.querySelector('input[value="light"]').checked = true; root.querySelector('input[value="light"]').dispatchEvent(new Event("change", { bubbles: true }));
+        const light = [...root.querySelectorAll(".cc-view")].every((v) => v.classList.contains("cc-light"));
+        box.remove();
+        return (ok && light) || [shows, asked.length, root.querySelector(".cc-note").textContent, root.innerHTML.slice(0, 300)].join(" / ");
+      });
+      await check("Save keeps it as the same variant at the chosen strength; an uncleaned one has no Back button", async () => {
+        const box = document.createElement("div"); box.innerHTML = `<div class="cut-have-box">${cutHave(pic.variants.filter((y) => y.cutout_by))}</div>`; document.body.append(box);
+        let saved = null;
+        cleanCutoutView(box, pic, "v-raw", (im) => { saved = im; });
+        const root = box.querySelector(".cut-cleaning"), noUndo = !root.querySelector(".cc-undo");
+        root.querySelector(".cc-strength").value = "80"; asked.length = 0;
+        root.querySelector(".cc-save").click();
+        await new Promise((r) => setTimeout(r, 0));
+        box.remove();
+        return (noUndo && asked.length === 1 && !asked[0][2].preview && asked[0][2].strength === 80 && asked[0][2].variant === "v-raw" && saved?.variants.find((v) => v.id === "v-raw").cleaned.strength === 80 && !box.querySelector(".cut-cleaning")) || JSON.stringify(asked);
+      });
+      await check("a card's settings have Clean after removal under Remove its background with, off unless set", () => {
+        const keepLm = S.local_models; S.local_models = [{ id: "lm-cut", name: "Remover", role: "cutout" }];
+        try {
+          const read = (set) => { const b = document.createElement("div"); b.innerHTML = genFields(set, "image", true); return [b.querySelector(".gen-cut-clean"), readGen(b)]; };
+          const [offBox, off] = read({ prompt: "p", via: "", cutout: { via: "lm-cut" } }), [onBox, on] = read({ prompt: "p", via: "", cutout: { via: "lm-cut", clean: true } });
+          return (!offBox.checked && JSON.stringify(off.cutout) === '{"via":"lm-cut"}' && onBox.checked && on.cutout.clean === true && /Clean after removal/.test(onBox.parentElement.textContent))
+            || JSON.stringify([off.cutout, on.cutout]);
+        } finally { S.local_models = keepLm; }
+      });
+    } finally {
+      window.call = keepCall; if (keepStore == null) store.drop("pixelstudios-cut-clean"); else store.set("pixelstudios-cut-clean", keepStore);
+    }
   } finally {
     QUEUES = keep.q; BUILDS.jobs = keep.jobs; BUILDS.failed = keep.failed; COMPILING_TAB = keep.tab; queueMark();
   }

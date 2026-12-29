@@ -19,7 +19,7 @@ import java.util.Map;
 /**
  * Generate: a card's file got from a prompt instead of picked by hand: a picture for a character, place or thing card
  * (a project's or video's Images), or a video for a video card (their Videos). The settings are on the card, {@code gen:
- * {prompt, via, tries (1–5, 2), on_fail: last | fail, score?: {via, threshold}, cutout?: {via} (characters and things),
+ * {prompt, via, tries (1–5, 2), on_fail: last | fail, score?: {via, threshold}, cutout?: {via, clean?} (characters and things; clean: cleaned up after removal, 2026-12-29),
  * result?}}, so one generation is used by every scene that names the card, in every video of the project.
  *
  * <p>{@code via} is something that works without a person: a search (Wikimedia Commons, Openverse images, LottieFiles;
@@ -138,7 +138,11 @@ public final class Generate {
         c.put(AiKeys.TRIES, s.get(AiKeys.TRIES) == null ? 2L : ((Number) s.get(AiKeys.TRIES)).longValue());
         c.put(AiKeys.ON_FAIL, s.get(AiKeys.ON_FAIL) == null ? "last" : Util.str(s, AiKeys.ON_FAIL));
         if (s.get(Keys.SCORE) != null) c.put(Keys.SCORE, Util.obj(Keys.VIA, Util.str(Util.map(s.get(Keys.SCORE)), Keys.VIA), AiKeys.THRESHOLD, Util.num(Util.map(s.get(Keys.SCORE)), AiKeys.THRESHOLD)));
-        if (s.get(AiKeys.CUTOUT) != null) c.put(AiKeys.CUTOUT, Util.obj(Keys.VIA, Util.str(Util.map(s.get(AiKeys.CUTOUT)), Keys.VIA)));
+        if (s.get(AiKeys.CUTOUT) != null) {
+            Map<String, Object> cut = Util.obj(Keys.VIA, Util.str(Util.map(s.get(AiKeys.CUTOUT)), Keys.VIA));
+            if (Util.truthy(Util.map(s.get(AiKeys.CUTOUT)), Keys.CLEAN)) cut.put(Keys.CLEAN, true);   // (2026-12-29) only when set, so a card without it keeps its sig
+            c.put(AiKeys.CUTOUT, cut);
+        }
         if (s.get(Keys.OPTIONS) instanceof Map<?, ?> o && !o.isEmpty()) c.put(Keys.OPTIONS, new LinkedHashMap<>(Util.map(o)));   // the search's own options
         if (was != null && was.get(Keys.RESULT) != null) c.put(Keys.RESULT, was.get(Keys.RESULT));   // what was made stays (made again when the settings changed)
         // (2026-12-29) a picture a queue made, waiting for an OK, stays while the settings stay; other settings drop it

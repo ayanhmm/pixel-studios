@@ -24,17 +24,35 @@ const connOptions = (list) => {   // on this Mac first, then open APIs, then web
 function cutoutPanel(x) {
   const have = (x.variants || []).filter((y) => y.cutout_by), list = removers(), wait = x.cutout_wait;
   return `<div class="muted" style="font-size:var(--size-note);margin:8px 0">Cuts “${esc(x.name)}” out of its background, so it can be a prop (a scene's thing or character). The result is kept as its variant <b>No background</b> (the Variants tab): choosing it “without its background” uses that variant.</div>
-    ${have.length ? `<div class="cut-have">${have.map((y) => `<figure><img src="/${esc(y.url)}" alt=""><figcaption>${esc(y.name)} · ${esc(fmtDate(y.created))}${y.source ? ` · ${esc(y.source)}` : ""}</figcaption></figure>`).join("")}</div>` : ""}
+    <div class="cut-have-box">${cutHave(have)}</div>
     ${wait ? `<div class="alert warn cut-wait" style="margin:8px 0">Waiting for the picture from <b>${esc(siteOf(wait.site)?.name || wait.site)}</b>: remove the background there and download the result; it's picked up from your Downloads. <button type="button" class="ghost small cut-stop">Stop waiting</button></div>` : ""}
     ${list.length ? `<label>Remove it with</label><select class="cut-via" name="cut-via"><option value="">Choose a background remover…</option>${connOptions(list)}</select>
       <div class="muted cut-about" style="font-size:var(--size-small);margin-top:4px"></div>
       <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button type="button" class="cut-go" disabled>Remove background</button>
+        <label class="cut-clean-on" data-tip="Afterwards, opens small gaps the remover missed (between hair), softens the edge and takes away specks. The uncleaned cut-out is kept."><input type="checkbox" class="cut-clean-sw" role="switch" ${cutCleanOn() ? "checked" : ""}> Clean after removal</label>
         <label class="ghost-btn small" style="cursor:pointer">Add the result by hand…<input type="file" class="cut-file" accept="image/png,image/webp,image/gif" hidden></label><span class="muted cut-note" style="font-size:var(--size-small)"></span></div>`
     : `<div class="empty">No background removers for pictures yet: add one in <a href="/connections/image/background-removal">Connections → Image based → Background removal</a> (Apple Vision runs on this Mac).</div>`}`;
 }
+// (2026-12-29) The cut-outs it has, each with Clean up (cutout-clean.js); and the Clean after removal switch, off at
+// first and remembered on this computer.
+const cutHave = (have) => have.length ? `<div class="cut-have">${have.map((y) => `<figure><img src="/${esc(y.url)}" alt=""><figcaption>${esc(y.name)} · ${esc(fmtDate(y.created))}${y.source ? ` · ${esc(y.source)}` : ""}${y.cleaned ? " · cleaned" : ""}</figcaption>
+    <button type="button" class="ghost small cut-clean" data-variant="${esc(y.id)}" aria-label="Clean up ${esc(y.name)}">Clean up</button></figure>`).join("")}</div>` : "";
+const cutCleanOn = () => store.get("pixelstudios-cut-clean") === "1";
 function wireCutoutPanel(box, x, onDone) {
   if (!box) return;
   const go = $(".cut-go", box), note = $(".cut-note", box);
+  let now = x;   // the picture as it stands after a cut-out or a clean-up here
+  const showHave = (im) => { now = im || now; $(".cut-have-box", box).innerHTML = cutHave((now.variants || []).filter((y) => y.cutout_by)); };
+  $(".cut-clean-sw", box)?.addEventListener("change", (e) => store.set("pixelstudios-cut-clean", e.target.checked ? "1" : "0"));
+  box.addEventListener("click", (e) => {
+    const b = e.target.closest(".cut-clean");
+    if (b) cleanCutoutView(box, now, b.dataset.variant, (im) => showHave(im));
+  });
+  const cleanAfter = async (im, variant) => {   // a cut-out from a website or added by hand: cleaned once it's here
+    if (!cutCleanOn() || !variant) return im;
+    const d = await call("POST", `images/${im.id}/cutout/clean`, { variant }).catch((e) => { showError(e.message); return null; });
+    return d?.image || im;
+  };
   box.addEventListener("change", (e) => {
     if (e.target.name !== "cut-via") return;
     const s = siteOf(e.target.value);
@@ -42,14 +60,14 @@ function wireCutoutPanel(box, x, onDone) {
     if ($(".cut-about", box)) $(".cut-about", box).innerHTML = s ? `<div class="muted" style="margin-bottom:4px">${s.local ? "Done at once, on this Mac." : "It opens in a new tab: remove the background there and download the result."}</div>${connInfo(s.id)}` : "";
   });
   $(".cut-stop", box)?.addEventListener("click", () => call("POST", `images/${x.id}/cutout/cancel`).then(() => { $(".cut-wait", box)?.remove(); }).catch(() => {}));
-  const done = (im, variant) => { toast(`“${im.name}” has its variant without its background`); onDone(im, variant); };
+  const done = (im, variant) => { toast(`“${im.name}” has its variant without its background`); showHave(im); onDone(im, variant); };
   go?.addEventListener("click", async () => {
     const via = $(".cut-via", box)?.value;
     if (!via) return;
     go.disabled = true; note.textContent = siteOf(via)?.local ? "Removing the background on this Mac…" : "";
     note.classList.remove("err");
     const tab = siteOf(via)?.local ? null : tabNow();
-    const d = await call("POST", `images/${x.id}/cutout`, { via }).catch((e) => { note.textContent = "✕ " + (e?.message || "It didn't work"); note.classList.add("err"); return null; });
+    const d = await call("POST", `images/${x.id}/cutout`, { via, ...(cutCleanOn() && siteOf(via)?.local ? { clean: true } : {}) }).catch((e) => { note.textContent = "✕ " + (e?.message || "It didn't work"); note.classList.add("err"); return null; });
     go.disabled = false;
     if (!d || (d.image && !d.waiting) || !d.url) tab?.close();
     if (!d) return;
@@ -59,8 +77,8 @@ function wireCutoutPanel(box, x, onDone) {
     note.textContent = `${siteOf(via)?.name || "The site"} is open: remove the background there and download the result. It's picked up from your Downloads (or add it by hand).`;
     const t0 = Date.now(), seen = new Set((x.variants || []).map((y) => y.id));
     const tick = setInterval(() => {   // the watcher keeps it; the page hears of it on its next refresh
-      const now = mediaOf("images", x.id), v = (now?.variants || []).find((y) => y.cutout_by && !seen.has(y.id));
-      if (v) { clearInterval(tick); note.textContent = ""; done(now, v.id); }
+      const got = mediaOf("images", x.id), v = (got?.variants || []).find((y) => y.cutout_by && !seen.has(y.id));
+      if (v) { clearInterval(tick); note.textContent = ""; cleanAfter(got, v.id).then((im) => done(im, v.id)); }
       else if (!document.body.contains(box)) clearInterval(tick);
       else if (Date.now() - t0 > 30 * 60 * 1000) { clearInterval(tick); showError(`No picture came from ${siteOf(via)?.name || "the site"} in 30 minutes: download it there and add it by hand, or try another remover.`); }
     }, 1500);
@@ -72,7 +90,7 @@ function wireCutoutPanel(box, x, onDone) {
     note.classList.remove("err");
     const d = await upload(`images/${x.id}/cutout/upload?via=${encodeURIComponent(via)}`, f).catch((e) => { note.textContent = "✕ " + (e?.message || "It didn't work"); note.classList.add("err"); return null; });
     if (d) note.textContent = "";
-    if (d?.image) done(d.image, d.variant);
+    if (d?.image) done(await cleanAfter(d.image, d.variant), d.variant);
   });
 }
 // The picture to use when one is wanted without its background: itself when it has none (an SVG, an animation, a see-through

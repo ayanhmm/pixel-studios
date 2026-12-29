@@ -17,4 +17,13 @@ public interface CutoutService {
 
     /** Has the connection via remove it: at once with a model on this Mac, else the studio waits for the site's download. */
     Response remove(String id, String via) throws IOException;
+
+    /** (2026-12-29) The same, then cleaned up when clean is given ({@code true} or {strength}) and it is done at once;
+     *  without it exactly as {@link #remove(String, String)}. */
+    Response remove(String id, String via, Object clean) throws IOException;
+
+    /** A cut-out variant's clean-up: {variant, strength?, preview: true, max?} shows it without saving (a PNG data
+     *  address, max on its longest side; 0 for the whole); {variant, strength?} saves it into the same variant;
+     *  {variant, undo: true} goes back to the uncleaned version. */
+    Response clean(String id, java.util.Map<String, Object> body) throws IOException;
 }

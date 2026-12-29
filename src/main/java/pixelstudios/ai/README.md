@@ -6,7 +6,9 @@ Talks to AI models and tools, and holds what is made with their help: pictures f
 
 - `Generate`, `GenerateRun`: get a card's picture or video from a prompt (settings, then search or ask, download, score, keep).
 - `CardGenerationImpl`: what the Catalog asks of `Generate`.
-- `Cutout`: remove a picture's background.
+- `Cutout`: remove a picture's background (2026-12-29: and keep its cleaned version in the same variant).
+- `CutoutClean`, `CutoutBackground`, `CutoutEdges` (2026-12-29): a cut-out's clean-up in plain Java, comparing it with the picture it was cut from: the background guessed from the parts removed, small enclosed gaps of it opened (never one ringed by skin: eye whites), mixed edge pixels made partly see-through with the background's colour taken out, specks removed (larger separate pieces kept). Skips gaps and edges, saying why, when the background is too close to the subject. Pictures over 3072×3072 are refused (callers scale down first).
+- `CutoutVersions` (2026-12-29): a cut-out's cleaned and uncleaned files: the original it's compared with, a clean-up run on two files, keeping the cleaned file in the same variant (the uncleaned one kept beside it), going back.
 - `CardPictures`: a card's picture got in its connection's waiting line (`queues`), kept beside the card until "Use it" (2026-12-29); "Paint again" or "Search again" puts it back in the line.
 - `Scores`: how well a picture, sound or video matches its description.
 - `Embedders`: the embedder role's question (texts in, numbers out: `POST /embed`), asked through `Models`, and its Test.

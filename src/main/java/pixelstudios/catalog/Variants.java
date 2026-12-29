@@ -41,7 +41,8 @@ public final class Variants {
 
     public static final int MAX = 12;
     /** What is a version's own and moves with it when it becomes the default (model…: a 3D picture's, 2026-12-03). */
-    public static final List<String> OWN = List.of("file", "rig", "transparent", "fit", "cropped", "edited", "model", "model_meta", "character_spec");
+    public static final List<String> OWN = List.of("file", "rig", "transparent", "fit", "cropped", "edited", "model", "model_meta", "character_spec",
+        "uncleaned", "cleaned", "cut_from");   // (2026-12-29) a cleaned cut-out's uncleaned file and its clean-up
     public static final String NO_BG = "No background";
 
     public static List<Map<String, Object>> list(Map<String, Object> img) { return Util.maps(img.get(Keys.VARIANTS)); }

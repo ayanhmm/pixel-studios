@@ -100,10 +100,18 @@ final class GenerateTests {
         JsonValue pcard = Calls.projectOf(p.str("id")).get("images").byId(th.str("id"));
         JsonValue cv = cutimg.get("variants").byId(pcard.str("variant"));
         check(pcard.get("library").is(d.str("id")) && cv.get("transparent").isTrue() && cv.truthy("cutout_by") && cv.str("source").startsWith("background removal"), pcard, cutimg);
+        check(!cv.has("uncleaned") && !cv.has("cleaned"), "without the switch, no clean-up", cv);
+        // (2026-12-29) Clean after removal in the settings: the cut-out is cleaned, its uncleaned file kept beside it
+        JsonValue painter = ok("/api/local-models", base.with("name", "Gen painter", "role", "image", "port", Programs.freePort()));   // a square picture, as the stand-in remover's
+        JsonValue th2 = ok(pimgs, JsonValue.obj("kind", "thing", "name", "Planet two", "notes", "", "gen", JsonValue.obj("prompt", "a planet", "via", painter.str("id"), "cutout", JsonValue.obj("via", cut.str("id"), "clean", true))));
+        check(th2.get("gen").get("cutout").get("clean").isTrue() && !th.get("gen").get("cutout").has("clean"), th2);
+        JsonValue d2 = ok(pimgs + "/" + th2.str("id") + "/generate");
+        JsonValue cv2 = Calls.image(d2.str("id")).get("variants").byId(Calls.projectOf(p.str("id")).get("images").byId(th2.str("id")).str("variant"));
+        check(cv2.has("uncleaned") && cv2.get("cleaned").get("strength").is(50) && cv2.str("cut_from").equals(Calls.image(d2.str("id")).str("file")), cv2);
         videoCard(rid, cid, vsc);
         hostileFiles(imgs);
         check(Calls.post(imgs + "/s-nope/generate", null) == 404);
-        StandInModels.stopAndRemove(sc, vsc, cut);
+        StandInModels.stopAndRemove(sc, vsc, cut, painter);
     }
 
     /**

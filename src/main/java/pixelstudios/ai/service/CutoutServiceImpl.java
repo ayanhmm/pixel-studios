@@ -2,6 +2,7 @@ package pixelstudios.ai.service;
 
 import pixelstudios.util.Keys;
 import pixelstudios.ai.Cutout;
+import pixelstudios.ai.CutoutVersions;
 import pixelstudios.ai.ModelRole;
 import pixelstudios.ai.Models;
 import pixelstudios.ai.api.CutoutService;
@@ -59,7 +60,11 @@ public final class CutoutServiceImpl implements CutoutService {
         }
     }
 
-    @Override public Response remove(String id, String via) throws IOException {
+    @Override public Response remove(String id, String via) throws IOException { return remove(id, via, null); }
+
+    @Override public Response clean(String id, Map<String, Object> body) throws IOException { return CutoutCleanups.answer(id, body); }
+
+    @Override public Response remove(String id, String via, Object clean) throws IOException {
         Map<String, Object> parent = find(id);
         Response no = refusalOf(parent);
         if (no != null) return no;
@@ -68,7 +73,7 @@ public final class CutoutServiceImpl implements CutoutService {
         if (site == null && local == null && !Models.installed() && via.startsWith("lm-")) return Response.err(404, Models.NO_MODELS);   // (2026-12-13) a remover on this Mac, without the locally hosted models add-on
         if (site != null && "background-removal".equals(Config.siteKind(site)) && !Config.siteMedia(site).contains("image"))   // local models are among the sites too
             return Response.err(400, Util.str(site, Keys.NAME) + " removes the background of videos, not pictures: pick one from Connections → Image based → Background removal.");
-        if (local != null) return removeHere(id, parent, local, via);
+        if (local != null) return removeHere(id, parent, local, via, Cutout.strengthOf(clean));
         if (site == null || !"background-removal".equals(Config.siteKind(site))) return Response.err(400, "Pick a connection from Connections → Image based → Background removal.");
         synchronized (Store.LOCK) {
             if (Store.IMAGES.get(id) != parent) return GONE.get();
@@ -79,7 +84,7 @@ public final class CutoutServiceImpl implements CutoutService {
     }
 
     /** With a remover on this Mac: done at once. */
-    private static Response removeHere(String id, Map<String, Object> parent, Map<String, Object> local, String via) throws IOException {
+    private static Response removeHere(String id, Map<String, Object> parent, Map<String, Object> local, String via, int strength) throws IOException {
         Path src = Config.ud().resolve(Util.str(parent, Keys.FILE));
         if (Util.str(parent, Keys.FILE).toLowerCase(Locale.ROOT).endsWith(".svg")) return Response.err(400, "It's an SVG drawing: give its shapes no background in the drawing itself.");
         Path tmp = null;
@@ -88,7 +93,18 @@ public final class CutoutServiceImpl implements CutoutService {
             if (!Boolean.TRUE.equals(Transparency.ofBytes(png))) return Response.err(502, Util.str(local, Keys.NAME) + " answered, but what came back still has its background.");
             tmp = Files.createTempFile("pixel-cutout-", ".png");
             Files.write(tmp, png);
-            synchronized (Store.LOCK) { if (Store.IMAGES.get(id) != parent) return GONE.get(); Map<String, Object> k = Cutout.keep(parent, tmp, "cutout.png", via); return Response.ok(Util.obj(Keys.IMAGE, Library.imageOut(parent), Keys.VARIANT, k.get(Keys.VARIANT))); }
+            CutoutVersions.Cleaned cleaned = null;
+            String why = "";
+            if (strength >= 0) {   // (2026-12-29) Clean after removal: outside the lock, against the picture it was cut from
+                try { cleaned = CutoutVersions.run(src, tmp, strength, 0); } catch (IllegalArgumentException e) { why = e.getMessage(); }
+            }
+            synchronized (Store.LOCK) {
+                if (Store.IMAGES.get(id) != parent) return GONE.get();
+                Map<String, Object> k = Cutout.keep(parent, tmp, "cutout.png", via, cleaned, src, strength);
+                Map<String, Object> out = Util.obj(Keys.IMAGE, Library.imageOut(parent), Keys.VARIANT, k.get(Keys.VARIANT));
+                if (strength >= 0) out.put(Keys.CLEANED, CutoutCleanups.said(cleaned, why));
+                return Response.ok(out);
+            }
         } catch (IllegalArgumentException e) {
             return Response.err(400, e.getMessage());
         } catch (IOException e) {

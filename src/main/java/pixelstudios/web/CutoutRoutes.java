@@ -8,7 +8,8 @@ import pixelstudios.util.Util;
 import java.io.IOException;
 import java.util.List;
 
-/** Remove background: {@code POST /images/<id>/cutout[/upload|/cancel]}. Outside the lock. */
+/** Remove background: {@code POST /images/<id>/cutout[/upload|/cancel|/clean]}; {@code {via, clean?}} cleans it up
+ *  after removal (2026-12-29). Outside the lock. */
 public final class CutoutRoutes {
     private static CutoutService service;
 
@@ -24,7 +25,8 @@ public final class CutoutRoutes {
         return switch (action) {
             case "cancel" -> service.cancel(id);
             case "upload" -> service.upload(id, q.upload(), q.filename(), q.query().get(Keys.VIA));
-            case "" -> service.remove(id, Util.str(q.body(), Keys.VIA));
+            case "clean" -> service.clean(id, q.body());   // (2026-12-29) look at, save or undo a cut-out's clean-up
+            case "" -> q.body().get(Keys.CLEAN) == null ? service.remove(id, Util.str(q.body(), Keys.VIA)) : service.remove(id, Util.str(q.body(), Keys.VIA), q.body().get(Keys.CLEAN));
             default -> service.refusal(id);   // a missing picture is said so; anything else isn't a route here
         };
     }

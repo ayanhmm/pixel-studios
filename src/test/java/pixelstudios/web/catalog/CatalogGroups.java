@@ -40,5 +40,6 @@ public final class CatalogGroups {
         groups.put("accuracy_filter", AccuracyFilterTests::accuracyFilter);
         groups.put("media_find", MediaFindTests::mediaFind);   // (2026-12-28) the paged search of pictures and sounds
         groups.put("queues", QueueTests::queues);   // (2026-12-29) card pictures in their connection's line
+        groups.put("cutout_clean", CutoutCleanTests::cutoutClean);   // (2026-12-29) a cut-out cleaned up after removal
     }
 }

@@ -4,7 +4,8 @@ The work behind each interface in `ai.api`.
 
 ## Classes
 
-- `CutoutServiceImpl`: remove background.
+- `CutoutServiceImpl`: remove background (with the optional clean-up).
+- `CutoutCleanups` (2026-12-29): `/images/<id>/cutout/clean`: a look at a clean-up, saving it, going back to the uncleaned version.
 - `ScoreServiceImpl`: accuracy score.
 - `GenerateServiceImpl`: a card's file got from a prompt.
 - `CardQueueServiceImpl`: `ai.CardPictures` as `ai.api.CardQueueService`.
