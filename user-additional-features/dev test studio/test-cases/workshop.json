@@ -868,6 +868,28 @@
         "3D scene maker",
         "Camera"
       ]
+    },
+    {
+      "id": "wind-and-waves-movements",
+      "name": "Wind and waves move a character and what it wears",
+      "description": "New on 2026-12-29.",
+      "folders": [
+        "Workshop"
+      ],
+      "start": "Workshop, Drawing desk",
+      "steps": [
+        "Build a simple character with Moves in the wind: Cape, named TEST cape, and save it",
+        "In Catalog, Rigging, Movements press Wind, strong and play it on TEST cape",
+        "Press Waves, stormy",
+        "Press Leaves in the wind (3D) and play it on a 3D character"
+      ],
+      "expect": "In the wind the character leans to the right and the cape streams out from its neck. On the waves it rises, falls and rocks. The 3D character wears leaves round its head and on its shoulders, and they flutter.",
+      "clean_up": "Delete TEST cape.",
+      "covers": [
+        "Movements",
+        "Drawing desk",
+        "3D player"
+      ]
     }
   ]
 }

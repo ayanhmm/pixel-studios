@@ -1,5 +1,8 @@
 # Status
 
+## 2026-12-29: kinds of image, Audio's play area, Equaliser page, wind and waves as movements
+- Built, as the owner asked, and looked at on a scratch copy (Library → Images, the picture picker, Catalog → Audio, Equaliser, the 2D and 3D wind and waves; a phone's width and the light theme for two of them). In-depth tests skipped on the owner's word: only a few small test groups ran; no page checks in Chrome or Safari.
+
 ## 2026-12-28: an upload to the Catalog needs real details
 - A script or an agent that adds a picture, sound, video or variant without a real name, description and tags is refused, and told what is missing and how to write it. The studio's own page works as before. The guide and the owner's instruction say the same. Live since 2026-12-29.
 

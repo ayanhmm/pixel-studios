@@ -170,7 +170,7 @@
         "On Motion effects, press the tab of one effect, then All effects",
         "Open Library"
       ],
-      "expect": "Browse all opens with a card for each page. The column and Browse all have the same sections: Ready-made (Templates), In the scene (Staging, Backdrop, Rigging, Smart overlays), Text (Motion effects, Typography), Camera and sound (Camera, Audio). Connections is a picture above Library in the left menu. Each page is headed by its name in the column, which stays marked; its tab is lit and shows only its own cards. An effect's tab shows only its cards; All effects shows them all. Names carry no counts. The Library has no second column.",
+      "expect": "Browse all opens with a card for each page. The column and Browse all have the same sections: Ready-made (Templates), In the scene (Staging, Backdrop, Rigging, Smart overlays), Text (Motion effects, Typography), Camera and sound (Camera, Audio). Connections is a picture above Library in the left menu. Each page is headed by its name in the column, which stays marked; its tab is lit and shows only its own cards. Audio has the tabs Baseline audio and Equaliser. An effect's tab shows only its cards; All effects shows them all. Names carry no counts. The Library has no second column.",
       "clean_up": "",
       "covers": [
         "Catalog",
@@ -299,7 +299,7 @@
       "folders": [
         "Catalog and Library"
       ],
-      "start": "Catalog, Audio",
+      "start": "Catalog, Audio, Baseline audio",
       "steps": [
         "Press the ? beside the page's name",
         "Press Go to the Audio library"
@@ -318,7 +318,7 @@
       "folders": [
         "Catalog and Library"
       ],
-      "start": "Catalog, Audio",
+      "start": "Catalog, Audio, Baseline audio",
       "steps": [
         "Open Calm's three dots and press Duplicate",
         "Press ▶ beside a track under Fits this mood, then press Use",
@@ -437,6 +437,68 @@
       "clean_up": "Delete the TEST picture.",
       "covers": [
         "Remove background"
+      ]
+    },
+    {
+      "id": "kinds-of-image",
+      "name": "The image library and the pickers sort images by kind",
+      "description": "New on 2026-12-29.",
+      "folders": [
+        "Catalog and Library"
+      ],
+      "start": "Library, Images",
+      "steps": [
+        "Press each symbol in the row along the top: All, 3D, SVG, Surfaces, Pictures",
+        "With 3D open, search for a word and pick a tag in Filters",
+        "In a scene, choose a picture from your library and press each tab of that window"
+      ],
+      "expect": "Each kind shows only its own images, and search and tags stay within it. The window has the same tabs without Surfaces, only for kinds you have, plus 3D scenes when you have one.",
+      "clean_up": "",
+      "covers": [
+        "Image library",
+        "Picture picker"
+      ]
+    },
+    {
+      "id": "audio-card-play-area",
+      "name": "An Audio card is tried and changed in the play area",
+      "description": "New on 2026-12-29.",
+      "folders": [
+        "Catalog and Library"
+      ],
+      "start": "Catalog, Audio, Baseline audio",
+      "steps": [
+        "Press play on Epic",
+        "Press Choose a sound and use one of your sounds",
+        "Move Volume and Fade in and out",
+        "Name it TEST epic and press Save as my own card",
+        "Press play on TEST epic, change Volume and press Save to this card"
+      ],
+      "expect": "The sound plays under the preview and follows Volume at once. TEST epic is among your cards with that sound and volume; Epic itself has not changed.",
+      "clean_up": "Delete TEST epic.",
+      "covers": [
+        "Catalog Audio"
+      ]
+    },
+    {
+      "id": "equaliser-page",
+      "name": "The Equaliser page plays your sound through each equaliser",
+      "description": "New on 2026-12-29. Needs the voice studio.",
+      "folders": [
+        "Catalog and Library"
+      ],
+      "start": "Catalog, Audio, Equaliser",
+      "steps": [
+        "Press a card, for example Bass boost",
+        "Switch between Original and Equalised",
+        "Press Change and use another sound",
+        "Press Open in the Equaliser and close it"
+      ],
+      "expect": "The curve and name on the right are the card's, the sound goes on playing when you switch, and Equalised sounds different from Original.",
+      "clean_up": "",
+      "covers": [
+        "Catalog Audio",
+        "Equaliser"
       ]
     }
   ]

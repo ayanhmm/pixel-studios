@@ -15,12 +15,16 @@ An SVG thing can also have **moving parts**, like a rigged character: groups wit
 | `ps-ear-l`, `ps-ear-r` | twitch | its bottom |
 | `ps-leg-l`, `ps-leg-r` | paddle, taking turns | its top |
 | `ps-fin` | sways | its left edge |
-| `ps-petals`, `ps-leaves` | open a little, rustle | their bottom |
+| `ps-petals`, `ps-leaves` | open a little, rustle (a character can wear leaves too) | their bottom |
+| `ps-hair`, `ps-cloth` | long hair; a cape, a scarf's end, a flag: stir a little (2026-12-29) | their top |
 | `ps-spin` | turns round and round (a wheel, fan, propeller, planet's ring) | its centre |
 | `ps-glow` | glows brighter and dimmer | |
 | `ps-flame` | flickers | its centre |
 
 Add `data-pivot="x y"` (in the SVG's own units) to turn a part around another point; that's best for tails and wings. Draw it as it's seen in the scene (side-on for animals), filling its square. It's worth it for things that come back often, like a project's mascot animal; most things are fine with **Moves** alone. The sample bird (`static/template-samples/thing-bird.svg`) shows how.
+
+**Wind and waves as movements** (2026-12-29): Catalog → Rigging → Movements has **Wind, gentle breeze**, **Wind, strong**, **Waves, floating gently** and **Waves, stormy**, each for 2D and for 3D. The wind blows to the right of the screen. They fit any picture that moves: in the wind the whole picture leans, and its leaves, petals, hair, cape, scarf or tail stream, whichever it has; on the waves it rises, falls and rocks like a boat. In 3D, **Leaves in the wind (3D)** also puts a crown and shoulders of leaves on a character.
+*How to give a character something that moves in the wind:* Workshop → Drawing desk → build a character → **Moves in the wind**: leaves on the head, a scarf or a cape. Long hair and a braid move too. Save it, then its **✎ Edit → Movements** → add a Wind movement. For a 3D character add **Leaves in the wind (3D)**.
 
 **The first character in a scene speaks.** Its mouth moves through each word of the scene's narration (spread over the scene for now; with word timings from a timing model, it will follow the voice). The second character of a two-character layout is drawn mirrored, facing the first.
 
