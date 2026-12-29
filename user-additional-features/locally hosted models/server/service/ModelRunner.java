@@ -25,7 +25,12 @@ import java.util.Map;
 /** Starting, stopping and checking a model. */
 public final class ModelRunner {
     // ------------------------------------------------------------ running (outside the lock)
-    public static Map<String, Object> entry(String id) { synchronized (Store.LOCK) { return LocalModels.ALL.get(id) == null ? null : new LinkedHashMap<>(LocalModels.ALL.get(id)); } }
+    public static Map<String, Object> entry(String id) {
+        Map<String, Object> e;
+        synchronized (Store.LOCK) { e = LocalModels.ALL.get(id) == null ? null : new LinkedHashMap<>(LocalModels.ALL.get(id)); }
+        if (e != null) HostNotes.addActing(e);   // (2026-12-29) what it does itself, read from its folder
+        return e;
+    }
 
     public static boolean healthy(Map<String, Object> e) {
         try {

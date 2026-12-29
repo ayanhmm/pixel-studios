@@ -31,8 +31,22 @@ import java.util.Map;
 /** Making a scene's voice. */
 public final class VoiceMaker {
     /** One spoken piece, made the same shape as the rest (mono, 24 kHz), with its pitch, volume and reverb. */
-    static void shape(Path in, Path out, VoiceLines.Piece pc) throws IOException, InterruptedException {
+    /** For a model that acts (2026-12-29): what its host said when it wouldn't speak, such as which model to use instead. */
+    static String said(VoiceActing act, HttpResponse<byte[]> r) {
+        String s = act == null ? "" : VoiceActing.hostSays(r.body());
+        return s.isEmpty() ? "" : " " + s;
+    }
+
+    static void shape(Path in, Path out, VoiceLines.Piece pc) throws IOException, InterruptedException { shape(in, out, pc, 1); }
+
+    /** The same, at a tempo (2026-12-29): for a voice model that doesn't take a speed itself, the studio speeds it up or slows it. */
+    static void shape(Path in, Path out, VoiceLines.Piece pc, double tempo) throws IOException, InterruptedException {
         List<String> af = new ArrayList<>(List.of("aresample=" + Voice.SR));
+        if (Math.abs(tempo - 1) > 0.001) for (double t = Math.max(0.25, Math.min(4, tempo)); Math.abs(t - 1) > 0.001; ) {
+            double step = Math.max(0.5, Math.min(2, t));
+            af.add(String.format(Locale.ROOT, "atempo=%.4f", step));
+            t /= step;
+        }
         if (Math.abs(pc.pitch()) > 0.01) { double f = Math.pow(2, pc.pitch() / 12); af.add("asetrate=" + Math.round(Voice.SR * f)); af.add("aresample=" + Voice.SR); af.add(String.format(Locale.ROOT, "atempo=%.4f", 1 / f)); }
         if (Math.abs(pc.volume()) > 0.01) af.add(String.format(Locale.ROOT, "volume=%.2fdB", pc.volume()));
         if (pc.reverb() > 0.01) af.add(echo(pc.reverb()));
@@ -53,6 +67,7 @@ public final class VoiceMaker {
         boolean expressive;
         String lang, voice, title, saidThen, timingPick;
         Map<String, Object> effects = null;   // (2026-12-02) its voice card's studio effects
+        Map<String, Object> card = null;   // (2026-12-29) its voice card, for a model that acts (description, sample, seed)
         int index;
         List<VoiceLines.Piece> pcs;
         synchronized (Store.LOCK) {
@@ -70,6 +85,7 @@ public final class VoiceMaker {
                 if (!Util.truthy(body, Keys.LANGUAGE) && Util.truthy(pv, Keys.LANGUAGE)) body.put(Keys.LANGUAGE, Util.str(pv, Keys.LANGUAGE));
                 if (pv.get(Keys.SPEED) instanceof Number n && !body.containsKey(Keys.SPEED_X)) body.put(Keys.SPEED_X, n.doubleValue());
                 body.put(Keys._VOICE_NAME, Util.str(pv, Keys.NAME));
+                card = new LinkedHashMap<>(pv);
                 if (pv.get(Keys.EFFECTS) instanceof Map<?, ?> fx && VoiceEffects.any(Util.map(fx))) effects = new LinkedHashMap<>(Util.map(fx));
             }
             String style = Voice.STYLES.contains(Util.str(body, Keys.STYLE)) ? Util.str(body, Keys.STYLE) : Util.str(eff, Keys.VOICE_STYLE);
@@ -93,8 +109,11 @@ public final class VoiceMaker {
         if (voice.isBlank() && !Util.list(e.get(Keys.VOICES)).isEmpty()) voice = String.valueOf(Util.list(e.get(Keys.VOICES)).get(0));
         String bad = Models.ensure(Util.str(e, Keys.ID));
         if (bad != null) return Response.err(502, bad);
+        VoiceActing act = VoiceActing.of(e, lang);   // null for a model that declares no acting: the request and sound as before
         Path work = null;
         try {
+            String sample;
+            try { sample = act == null ? null : act.sampleFor(card); } catch (IOException ex) { return Response.err(400, ex.getMessage()); }
             work = Files.createTempDirectory("pixel-voice-");
             StringBuilder list = new StringBuilder();
             int n = 0;
@@ -102,13 +121,16 @@ public final class VoiceMaker {
             double at = 0;
             for (VoiceLines.Piece pc : pcs) {
                 double sx = body.get(Keys.SPEED_X) instanceof Number nx ? nx.doubleValue() : 1;   // the project voice's own speed
-                byte[] req = Json.write(Util.obj(Keys.TEXT, pc.text(), Keys.LANGUAGE, lang, Keys.VOICE, voice, Keys.SPEED, Util.round3(pc.speed() * sx))).getBytes(StandardCharsets.UTF_8);
+                VoiceLines.Piece sp = act == null ? pc : act.shaped(pc);   // an acted piece: no emotion sound from the studio
+                Map<String, Object> ask = Util.obj(Keys.TEXT, pc.text(), Keys.LANGUAGE, lang, Keys.VOICE, voice, Keys.SPEED, Util.round3(sp.speed() * sx));
+                if (act != null) act.addTo(ask, pc, card, sample);
+                byte[] req = Json.write(ask).getBytes(StandardCharsets.UTF_8);
                 HttpResponse<byte[]> r = VoiceTiming.post(e, ModelRole.VOICE, req, "application/json", Map.of());
                 Models.used(Util.str(e, Keys.ID));
-                if (r.statusCode() != 200) return Response.err(502, Util.str(e, Keys.NAME) + " couldn't speak “" + VoiceLines.cut(pc.text(), 60) + "”: it answered " + r.statusCode() + ".");
+                if (r.statusCode() != 200) return Response.err(502, Util.str(e, Keys.NAME) + " couldn't speak “" + VoiceLines.cut(pc.text(), 60) + "”: it answered " + r.statusCode() + "." + said(act, r));
                 Path raw = work.resolve("raw-" + n + ".audio"), shaped = work.resolve("p-" + n + ".wav");
                 Files.write(raw, r.body());
-                shape(raw, shaped, pc);
+                shape(raw, shaped, sp, act != null && !act.takesSpeed ? sp.speed() * sx : 1);
                 list.append("file '").append(shaped).append("'\n");
                 double len = Probe.duration(shaped);
                 spans.add(new double[]{at, at + len});

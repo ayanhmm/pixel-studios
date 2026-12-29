@@ -200,6 +200,7 @@ function vmWays(r, c, k, x, draft) {   // → {tabs, pane}: the ways along the t
   const key = `${c.id}:${k}`, way = VM_WAY[key];
   const pvs = [...(r.voices || []), ...(reelProject(r)?.voices || [])], models = (S.local_models || []).filter((m) => m.role === "voice");
   const pane = way === "generate" ? `<div class="row vm-pane" style="gap:6px;flex-wrap:wrap;margin-top:8px">${pvs.length ? `<select class="vm-pick" aria-label="Speaks with" style="width:auto;max-width:240px"><option value="">Speaks with the scene's voice</option>${optionList(pvs)}</select>` : ""}
+      ${models.some((x) => x.acting?.directions) ? `<input class="vm-dir" maxlength="300" list="vo-dir-list" placeholder="How to say it (optional)" aria-label="How to say it, for voice models that take written directions" style="width:auto;max-width:240px">` : ""}
       <button type="button" class="small vm-make" ${models.length ? "" : "disabled data-tip=\"Add a voice model in Connections → Audio → Locally hosted\""}>✨ Make it from its words</button>
       ${models.length ? "" : `<span class="muted" style="font-size:var(--size-small)">No voice model on this Mac yet: upload or record it instead.</span>`}</div>`
     : way === "upload" ? `<label class="add-drop vm-drop" style="margin-top:8px">⬆ Choose a voice file from your Mac (MP3, M4A, WAV, AAC, OGG or FLAC)…<input type="file" class="vm-file" hidden accept=".mp3,.m4a,.wav,.aac,.ogg,.flac,audio/*"></label>`

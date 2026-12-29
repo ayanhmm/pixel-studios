@@ -1,0 +1,33 @@
+{
+  "name": "Qwen3-TTS voice design (English, acts directions)",
+  "role": "voice",
+  "type": "service",
+  "start": "./.venv/bin/python serve.py --port {port}",
+  "port": 9108,
+  "health": "/health",
+  "idle_minutes": 10,
+  "start_timeout": 60,
+  "languages": ["en"],
+  "voices": ["warm_narrator", "young_woman", "young_man", "older_woman", "older_man", "child", "deep_villain", "calm_teacher"],
+  "acting": {"directions": true, "voice_description": true, "seed": true, "takes_speed": false},
+  "note": "Qwen3-TTS 12Hz 1.7B VoiceDesign, 4-bit for MLX (Apache 2.0), run through mlx-audio. Apple silicon Macs only. About 2 GB to download, and about 3 GB of free memory while it speaks.",
+  "usage_notes": [
+    "Use it for: English lines that need acting. Write how a line is said in the line's How to say it box (for example: in a frightened whisper); it wins over the line's emotion. A line with an emotion and no direction is sent as a plain direction made from the emotion.",
+    "The voice is described in words on the voice card (Description), for example: an old woman, slow and kind, with an Indian English accent. With no description, the chosen voice below is used.",
+    "The same description and seed go with every line of a voice card, so its lines sound like one person. Change the description and the scene voices that use it are marked to be made again.",
+    "English only: it refuses text in Devanagari and names goonj for Hindi. An Indian English accent from a description is not proven; listen before you rely on it.",
+    "Speed: the model takes none, so the studio changes the pace itself.",
+    "No watermark: mlx-audio doesn't add one (the model repository's AudioSeal watermark model isn't downloaded or used).",
+    "The first line after a start or a long rest loads the model (about half a minute on an M1); a line takes several seconds.",
+    "",
+    "Ready voices (written from the model card's examples, not judged by ear yet):",
+    "warm_narrator: a warm, clear adult voice, steady and friendly, with a gentle Indian English accent.",
+    "young_woman: a young woman, bright and light.",
+    "young_man: a young man, clear and easy.",
+    "older_woman: an old woman, slow, kind and a little shaky.",
+    "older_man: an old man, low, rough and unhurried.",
+    "child: a child of about eight, high and eager.",
+    "deep_villain: a deep, cold man's voice, slow and quiet.",
+    "calm_teacher: a calm, patient woman, mid-low and even."
+  ]
+}

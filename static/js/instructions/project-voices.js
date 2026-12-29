@@ -19,7 +19,7 @@ function projectVoices(p, o = {}) {
         <label>Voice</label><select class="pv-voice"><option value="">The model's first${mv[0] ? ` (${esc(mv[0])})` : ""}</option>${mv.map((x) => `<option value="${esc(x)}" ${v.voice === x ? "selected" : ""}>${esc(x)}</option>`).join("")}${v.voice && !mv.includes(v.voice) ? `<option value="${esc(v.voice)}" selected>${esc(v.voice)} (not one of ${esc(m?.name || "this model")}'s)</option>` : ""}</select>
         <label>Made</label><select class="pv-style"><option value="">As ${whose}</option><option value="plain" ${v.style === "plain" ? "selected" : ""}>Plain</option><option value="expressive" ${v.style === "expressive" ? "selected" : ""}>Expressive</option></select>
         <label>Speed</label><span class="row" style="gap:6px"><input type="number" class="pv-speed" min="0.5" max="2" step="0.05" value="${v.speed ?? ""}" placeholder="1" style="width:80px"> ×</span>
-        <label>Language</label><select class="pv-lang"><option value="">As ${whose}</option>${optionList(langs, v.language)}</select></div>
+        <label>Language</label><select class="pv-lang"><option value="">As ${whose}</option>${optionList(langs, v.language)}</select>${actingRows(v, m)}</div>
       <input class="pv-note" aria-label="About this voice (optional)" maxlength="200" value="${esc(v.note || "")}" placeholder="Who it is, how it sounds (optional; agents read it)">
       <button type="button" class="ghost small pv-fx" data-tip="The voice studio's cleaning and voice settings (clean it, pitch, bass, echo, autotune…), put on every voice this card makes, right after it's made">🎛 Effects: ${esc(fxSummary(v.effects))}</button></div>`; };
   const fromProj = isV ? (proj?.voices || []) : [];
@@ -31,6 +31,15 @@ function projectVoices(p, o = {}) {
       ${fromProj.length ? `<div class="pv-grid pv-ro">${fromProj.map((v) => { const m = modelOf(v); return `<div class="pv-card ${v.default && !vs.some((x) => x.default) ? "def" : ""}"><b>${v.default ? "★ " : ""}${esc(v.name)}</b><span class="muted" style="font-size:var(--size-small)">${esc([m?.name, v.voice || (m?.voices || [])[0], v.style, v.speed ? `${v.speed}×` : "", v.language ? langName(v.language) : ""].filter(Boolean).join(" · "))}</span>${v.note ? `<span class="muted" style="font-size:var(--size-small)">${esc(v.note)}</span>` : ""}</div>`; }).join("")}</div>`
         : `<div class="muted" style="font-size:var(--size-small)">The project has no voices of its own.</div>`}` : ""}
     <div class="row" style="gap:8px;margin-top:6px"><button type="button" class="small pv-save" disabled>Save voices</button><span class="muted pv-state" style="font-size:var(--size-small)"></span></div></div>`;
+}
+// (2026-12-29) a voice card's description and voice sample: shown only when its model uses them (its "acting" in
+// pixel-host.json). The sample is audio from the Library, used only with the owner's own voice or with permission,
+// and sent only to the voice model on this Mac.
+function actingRows(v, m) {
+  const a = m?.acting || {}, au = v.sample ? (S.audio || []).find((x) => x.id === v.sample) : null;
+  return (a.voice_description ? `<label>Description ${help("This model makes a voice from words: who speaks and how they sound, like “A warm, slow old woman's voice”. Every line of this voice uses the same description, so it stays one person.")}</label><textarea class="pv-desc" rows="2" maxlength="300" placeholder="Who speaks and how they sound">${esc(v.description || "")}</textarea>` : "")
+    + (a.voice_sample ? `<label>Voice sample ${help("This model copies a voice from a short recording (up to 30 seconds are used). Use only your own voice, or one you have permission to use. It is sent only to the voice model on this Mac.")}</label><span class="row" style="gap:6px;flex-wrap:wrap"><button type="button" class="ghost small pv-sample">${au ? esc(au.name) : v.sample ? "Not in the Library any more" : "Choose from the Library…"}</button>${v.sample ? `<button type="button" class="mini-btn pv-sample-x" aria-label="Take the sample away">${ICON.cross}</button>` : ""}</span>
+      <span></span><label class="check" style="margin:0"><input type="checkbox" class="pv-sample-ok" ${v.sample_ok ? "checked" : ""}> It's my own voice, or I have permission to use it</label>` : "");
 }
 // (2026-12-02, owner) a voice card's studio effects, in a few words: the voice studio's own words when it's installed
 // (2026-12-03: an add-on); without it they're kept on the card but not put on its voices, and the card says so
@@ -59,6 +68,8 @@ function wireProjectVoices(p, o = {}) {
     if (t.matches(".pv-speed")) put("speed", t.value === "" ? "" : Number(t.value));
     if (t.matches(".pv-lang")) put("language", t.value);
     if (t.matches(".pv-note")) put("note", t.value.trim());
+    if (t.matches(".pv-desc")) put("description", t.value.trim());
+    if (t.matches(".pv-sample-ok")) put("sample_ok", t.checked || "");
     dirty();
   }));
   box.addEventListener("click", async (e) => {
@@ -78,6 +89,12 @@ function wireProjectVoices(p, o = {}) {
         });
       });
     }
+    if (e.target.closest(".pv-sample") && c) {   // (2026-12-29) a voice sample from the Library
+      const id = await pickAudio({ title: "Choose a voice sample (your own voice, or one you may use)" });
+      if (id) { vs[Number(c.dataset.pv)].sample = id; return redraw(); }
+      return;
+    }
+    if (e.target.closest(".pv-sample-x") && c) { delete vs[Number(c.dataset.pv)].sample; delete vs[Number(c.dataset.pv)].sample_ok; return redraw(); }
     if (e.target.closest(".pv-del") && c) { vs.splice(Number(c.dataset.pv), 1); if (vs.length && !vs.some((x) => x.default)) vs[0].default = true; return redraw(); }
     if (e.target.closest(".pv-def") && c) { vs.forEach((x, k) => { if (k === Number(c.dataset.pv)) x.default = true; else delete x.default; }); return redraw(); }
     if (e.target.closest(".pv-save")) {

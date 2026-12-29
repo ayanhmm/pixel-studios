@@ -147,6 +147,7 @@ public final class VoiceRetime {
     public static String said(Map<String, Object> clip) {
         Map<String, Object> w = new java.util.LinkedHashMap<>();
         for (String k : List.of("narration", "lines", "emotion", "intensity", "speed", "pause_after", "voice_pick")) w.put(k, clip.get(k));
+        if (clip.get(Keys.DIRECTION) != null) w.put(Keys.DIRECTION, clip.get(Keys.DIRECTION));   // (2026-12-29) only when it has one: every voice made before keeps its stamp
         return Integer.toHexString(Json.write(w).hashCode());
     }
 }

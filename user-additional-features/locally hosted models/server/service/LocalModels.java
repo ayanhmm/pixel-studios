@@ -161,6 +161,7 @@ public final class LocalModels {
         o.put(Keys.LAST_TEST, LAST_TEST.get(id));
         o.put(Keys.ADDRESS, base(e) + (Util.str(e, Keys.TYPE).equals("page") ? Util.str(e, AiKeys.PAGE_PATH) : ""));
         UsageNotes.addOut(o, e.get(ConnectionKeys.USAGE_NOTES), HostNotes.builtIn(f));
+        HostNotes.addActing(o);   // (2026-12-29) the page shows a voice card's description or sample only for a model that uses it
         o.put(AiKeys.SHOW_IN, defaultSection(Util.str(e, Keys.ROLE)));   // always from its role (entries saved before the 2026-11-29 renames said "generation" or "caption")
         return o;
     }

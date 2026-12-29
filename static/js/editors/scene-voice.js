@@ -30,11 +30,15 @@ function wireEmotionTable(root, p, dirty) {
 }
 // A scene's voice: made on this Mac by a voice model (POST …/voice), plain or expressive. Expressive scenes have an
 // emotion, intensity, speed and pause after, and may be written as lines: "(excited 0.8) Text [pause 0.6] more text".
-const LINE_RE = /^\(\s*([a-z][a-z0-9 _-]*?)(?:\s+([0-9]*\.?[0-9]+))?\s*\)\s*(.*)$/i;
-const linesText = (lines) => (lines || []).map((l) => `${l.emotion ? `(${l.emotion}${l.intensity != null ? " " + l.intensity : ""}) ` : ""}${l.text}${l.pause_after != null ? ` [pause ${l.pause_after}]` : ""}`).join("\n");
+// (2026-12-29) "(sad 0.6; Say it close to tears) …": after a semicolon, how to say it, for voice models that take written directions
+const LINE_RE = /^\(\s*([a-z][a-z0-9 _-]*?)(?:\s+([0-9]*\.?[0-9]+))?\s*(?:;\s*([^)]{1,300}?))?\s*\)\s*(.*)$/i;
+const linesText = (lines) => (lines || []).map((l) => `${l.emotion || l.direction ? `(${l.emotion || "neutral"}${l.intensity != null ? " " + l.intensity : ""}${l.direction ? "; " + l.direction : ""}) ` : ""}${l.text}${l.pause_after != null ? ` [pause ${l.pause_after}]` : ""}`).join("\n");
+// Ready choices for "How to say it" (any words work; only voice models that take written directions use them)
+const DIRECTION_CHOICES = ["Whisper it, scared.", "Say it sadly, close to tears.", "Say it angrily.", "Say it calmly and slowly.", "Say it frightened, with a shaking voice.",
+  "Say it brightly, like a child.", "Say it slowly, like an old woman telling a story.", "Say it like a news reader."];
 function readLines(t) {
   return t.split("\n").map((x) => x.trim()).filter(Boolean).map((x) => {
-    const m = LINE_RE.exec(x), line = m ? { text: m[3], emotion: m[1].toLowerCase(), ...(m[2] ? { intensity: Math.min(1, Number(m[2])) } : {}) } : { text: x };
+    const m = LINE_RE.exec(x), line = m ? { text: m[4], emotion: m[1].toLowerCase(), ...(m[2] ? { intensity: Math.min(1, Number(m[2])) } : {}), ...(m[3]?.trim() ? { direction: m[3].trim() } : {}) } : { text: x };
     const end = /\[\s*pause\s+([0-9]*\.?[0-9]+)\s*s?\s*]\s*$/i.exec(line.text);   // a pause at the very end is the line's pause after
     if (end) { line.text = line.text.slice(0, end.index).trim(); line.pause_after = Math.min(5, Number(end[1])); }
     return line;
@@ -77,6 +81,7 @@ const voiceSource = (v) => v?.source === "upload" ? "upload" : v?.source === "re
 function voiceBox(r, c) {
   const style = (c.voice_style_effective || r.setup?.voice_style || "plain"), exp = style === "expressive";
   const v = c.voice, models = (S.local_models || []).filter((x) => x.role === "voice"), emos = Object.keys(emotionsOf(projectOf(r.project_id)));
+  const directed = models.some((x) => x.acting?.directions);   // (2026-12-29) a voice model on this Mac takes written directions
   const kind = VO_KIND[c.id] || voiceSource(v);
   const own = r.voices || [], fromP = reelProject(r)?.voices || [], pvs = [...own, ...fromP], prev = sceneAt(r, c, -1), speaks = sceneVoiceOf(r, c);
   const opt = (x) => `<option value="${esc(x.id)}" ${c.voice_pick === x.id ? "selected" : ""}>${esc(x.name)}</option>`;
@@ -105,10 +110,11 @@ function voiceBox(r, c) {
     ${exp ? `<div class="ss-grid" style="margin-top:8px">
       <label>Emotion</label><select data-sc="emotion"><option value="">neutral</option>${emos.filter((e) => e !== "neutral").map((e) => `<option ${c.emotion === e ? "selected" : ""}>${esc(e)}</option>`).join("")}</select>
       <label>Intensity</label><span class="row" style="gap:6px"><input type="range" data-sc="intensity" min="0" max="1" step="0.1" value="${c.intensity ?? 1}"><span class="muted vo-int">${c.intensity ?? 1}</span></span>
+      ${directed ? `<label>How to say it ${help("For voice models that take written directions (like Qwen3-TTS): a few words on how to say this scene, like “Whisper it, scared”. It wins over the emotion for those models; other models leave it out. A line can have its own: (sad 0.6; Say it close to tears) its words.")}</label><span><input data-sc="direction" maxlength="300" list="vo-dir-list" value="${esc(c.direction || "")}" placeholder="Empty = from the emotion"><datalist id="vo-dir-list">${DIRECTION_CHOICES.map((d) => `<option value="${esc(d)}"></option>`).join("")}</datalist></span>` : ""}
       <label>Speed</label><span class="row" style="gap:6px"><input type="number" data-sc="speed" min="0.5" max="2" step="0.05" value="${c.speed ?? ""}" placeholder="1" style="width:80px"><span class="muted" style="font-size:var(--size-small)">× (empty = normal)</span></span>
       <label>Pause after</label><span class="row" style="gap:6px"><input type="number" data-sc="pause_after" min="0" max="5" step="0.1" value="${c.pause_after ?? ""}" placeholder="0" style="width:80px"><span class="muted" style="font-size:var(--size-small)">seconds after the scene's last line</span></span>
       <label>Lines</label><div><textarea class="vo-lines" rows="4" placeholder="Empty = the narration, one line per sentence. Or one line each, like:\n(excited 0.8) Banana थोड़ा सा radioactive होता है! [pause 0.6]\n(calm) लेकिन डरने की कोई बात नहीं।">${esc(linesText(c.lines))}</textarea>
-        <div class="muted" style="font-size:var(--size-small)">Each line: optional <code>(emotion intensity)</code>, the words, and <code>[pause 0.6]</code> anywhere for a pause. Emotions: ${emos.map(esc).join(", ")}.</div></div>
+        <div class="muted" style="font-size:var(--size-small)">Each line: optional <code>(emotion intensity${directed ? "; how to say it" : ""})</code>, the words, and <code>[pause 0.6]</code> anywhere for a pause. Emotions: ${emos.map(esc).join(", ")}.</div></div>
     </div>` : ""}</div>`}` : "") + "</div>" })}</details>`;
 }
 // Pictures in this scene: its place, characters and things, picked from your images (Catalog → Images), for this scene

@@ -66,7 +66,7 @@ function wireVoiceMore(k) {
     $(".vm-make", row)?.addEventListener("click", async (e) => {
       const text = words(); if (!text) return toast("Write what it says first: it's made from those words.");
       const b = e.currentTarget; b.disabled = true; b.textContent = "Speaking…";
-      const d = await call("POST", `reels/${r.id}/clips/${c.id}/voice-more/speak`, { text, pick: $(".vm-pick", row)?.value || "" }).catch(() => null);
+      const d = await call("POST", `reels/${r.id}/clips/${c.id}/voice-more/speak`, { text, pick: $(".vm-pick", row)?.value || "", ...($(".vm-dir", row)?.value.trim() ? { direction: $(".vm-dir", row).value.trim() } : {}) }).catch(() => null);
       b.disabled = false; b.textContent = "✨ Make it from its words";
       if (d?.audio) { toast(`Made: ${secs(d.audio.duration || 0)} s (kept in Catalog → Audios)`); useAudio(k0, d.audio.id, text); }
     });

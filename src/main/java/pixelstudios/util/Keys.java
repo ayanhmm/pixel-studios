@@ -32,7 +32,7 @@ public final class Keys {
     public static final String DIM = "dim", DOC = "doc", DOMAINS = "domains", DONE = "done", DRAWN_FACING = "drawn_facing";
     public static final String DURATION = "duration", EASE = "ease", EDIT = "edit", EDITED = "edited", EFFECTS = "effects";
     public static final String EFFECTS_SKIPPED = "effects_skipped", ELEMENT = "element", ELEMENTS = "elements", EMOTION = "emotion";
-    public static final String EMOTIONS = "emotions", ENABLED = "enabled", END = "end", ERROR = "error", ERRORS = "errors", EVERY = "every";
+    public static final String EMOTIONS = "emotions", EMOTIONS_BY_LANGUAGE = "emotions_by_language", ENABLED = "enabled", END = "end", ERROR = "error", ERRORS = "errors", EVERY = "every";
     public static final String EXISTS = "exists", EXTRAS = "extras", FADE_IN = "fade_in", FADE_OUT = "fade_out", FAILED = "failed";
     public static final String FFMPEG_THREADS = "ffmpeg_threads", FILE = "file", FILES = "files", FINAL = "final", FINAL_BUILT = "final_built";
     public static final String FINAL_COMPILED = "final_compiled", FINAL_DURATION = "final_duration", FINAL_FORMAT = "final_format";
@@ -114,4 +114,7 @@ public final class Keys {
     public static final String WORDS = "words", WORDS_LOST = "words_lost", X = "x", Y = "y", YOUTUBE = "youtube", YT_THUMB = "yt_thumb";
     public static final String YT_THUMB_STYLE = "yt_thumb_style", _AT = "_at", _NAMES = "_names", _NOTE = "_note", _V = "_v";
     public static final String _VOICE_NAME = "_voice_name";
+    // (2026-12-29) voice models that act: their abilities, a line's direction, and a voice card's description and sample
+    public static final String ACTING = "acting", DIRECTION = "direction", DIRECTIONS = "directions", SAMPLE = "sample", SAMPLE_OK = "sample_ok";
+    public static final String SEED = "seed", TAKES_SPEED = "takes_speed", VOICE_DESCRIPTION = "voice_description", VOICE_SAMPLE = "voice_sample";
 }

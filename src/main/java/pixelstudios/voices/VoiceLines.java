@@ -12,14 +12,20 @@ import java.util.regex.Pattern;
 /** The lines to speak. */
 final class VoiceLines {
     // ------------------------------------------------------------ the lines to speak
-    record Piece(String text, double speed, double pitch, double volume, double reverb, double pauseAfter) {}
+    /** A piece to speak: its sound as the studio makes it (speed, pitch, volume, reverb), the pause after it, and (2026-12-29)
+     *  what a voice model that acts needs instead: its emotion, intensity and direction, and its own speed without the emotion's. */
+    record Piece(String text, double speed, double pitch, double volume, double reverb, double pauseAfter,
+                 String emotion, double intensity, String direction, double ownSpeed) {
+        Piece(String text, double speed, double pitch, double volume, double reverb, double pauseAfter) { this(text, speed, pitch, volume, reverb, pauseAfter, "", 1, "", speed); }
+        Piece withPause(double p) { return new Piece(text, speed, pitch, volume, reverb, p, emotion, intensity, direction, ownSpeed); }
+    }
 
     /** The narration as pieces to speak, each with its sound, and the pause after it. */
     static List<Piece> pieces(Map<String, Object> clip, Map<String, Object> project, boolean expressive) {
         List<Piece> out = new ArrayList<>();
         if (!expressive) {
             String t = Voice.PAUSE.matcher(Util.str(clip, Keys.NARRATION)).replaceAll(" ").replaceAll("\\s+", " ").strip();
-            if (!t.isEmpty()) out.add(new Piece(t, 1, 0, 0, 0, 0));
+            if (!t.isEmpty()) out.add(new Piece(t, 1, 0, 0, 0, 0, "", 1, Util.str(clip, Keys.DIRECTION).strip(), 1));   // its direction: for models that take one
             return out;
         }
         Map<String, Object> table = Voice.emotions(project);
@@ -33,6 +39,7 @@ final class VoiceLines {
             double k = l.get(Keys.INTENSITY) instanceof Number n ? n.doubleValue() : clip.get(Keys.INTENSITY) instanceof Number n2 ? n2.doubleValue() : 1;
             double baseSpeed = l.get(Keys.SPEED) instanceof Number n ? n.doubleValue() : clip.get(Keys.SPEED) instanceof Number n2 ? n2.doubleValue() : 1;
             double speed = baseSpeed * (1 + (Util.num(e, Keys.SPEED) - 1) * k);
+            String dir = Util.str(l, Keys.DIRECTION).isBlank() ? Util.str(clip, Keys.DIRECTION) : Util.str(l, Keys.DIRECTION);   // (2026-12-29) how to say it
             double after = l.get(Keys.PAUSE_AFTER) instanceof Number n ? n.doubleValue()
                     : i == lines.size() - 1 ? (clip.get(Keys.PAUSE_AFTER) instanceof Number n2 ? n2.doubleValue() : 0) : Util.num(e, Keys.PAUSE);
             // [pause 0.6] inside a line: it's spoken in parts, with that pause between them
@@ -44,8 +51,9 @@ final class VoiceLines {
             for (int j = 0; j < parts.size(); j++) {
                 String t = parts.get(j)[0].replaceAll("\\s+", " ").strip();
                 double p = parts.get(j)[1] != null ? Math.min(5, Double.parseDouble(parts.get(j)[1])) : j == parts.size() - 1 ? after : 0;
-                if (t.isEmpty()) { if (!out.isEmpty() && p > 0) { Piece q = out.remove(out.size() - 1); out.add(new Piece(q.text(), q.speed(), q.pitch(), q.volume(), q.reverb(), q.pauseAfter() + p)); } continue; }
-                out.add(new Piece(t, Math.max(0.5, Math.min(2, speed)), Util.num(e, Keys.PITCH) * k, Util.num(e, Keys.VOLUME) * k, Math.min(1, Util.num(e, Keys.REVERB) * k), p));
+                if (t.isEmpty()) { if (!out.isEmpty() && p > 0) { Piece q = out.remove(out.size() - 1); out.add(q.withPause(q.pauseAfter() + p)); } continue; }
+                out.add(new Piece(t, Math.max(0.5, Math.min(2, speed)), Util.num(e, Keys.PITCH) * k, Util.num(e, Keys.VOLUME) * k, Math.min(1, Util.num(e, Keys.REVERB) * k), p,
+                        emo.toLowerCase(Locale.ROOT).strip(), k, dir.strip(), Math.max(0.5, Math.min(2, baseSpeed))));
             }
         }
         return out;
