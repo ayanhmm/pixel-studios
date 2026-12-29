@@ -64,6 +64,8 @@ public final class CutoutServiceImpl implements CutoutService {
 
     @Override public Response clean(String id, Map<String, Object> body) throws IOException { return CutoutCleanups.answer(id, body); }
 
+    @Override public Response brushed(String id, Path upload, String variant, String strength) throws IOException { return CutoutCleanups.brushed(id, upload, variant, strength); }
+
     @Override public Response remove(String id, String via, Object clean) throws IOException {
         Map<String, Object> parent = find(id);
         Response no = refusalOf(parent);

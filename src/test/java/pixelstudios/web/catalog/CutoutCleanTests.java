@@ -65,6 +65,16 @@ final class CutoutCleanTests {
         JsonValue back = ok(clean, JsonValue.obj("variant", vid, "undo", true)).get("image").get("variants").byId(vid);
         check(back.str("file").equals(raw) && !back.has("uncleaned") && !back.has("cleaned") && !Files.exists(ctx.data.resolve(again.str("file"))), back);
 
+        // finished by hand (Erase and Bring back): the page's PNG kept into the same variant, marked edited
+        Path drawn = ctx.tmp().resolve("drawn.png"), flat = ctx.tmp().resolve("flat.jpg"), wide = ctx.tmp().resolve("wide.png");
+        Media.ffmpeg("-f", "lavfi", "-i", "color=c=black@0.0:s=120x120,format=rgba", "-vf", "drawbox=x=40:y=40:w=40:h=40:color=0x202830@1:t=fill", "-frames:v", "1", drawn);
+        Media.ffmpeg("-f", "lavfi", "-i", "color=c=red:s=120x120", "-frames:v", "1", flat);
+        Media.ffmpeg("-f", "lavfi", "-i", "color=c=black@0.0:s=240x120,format=rgba", "-frames:v", "1", wide);
+        String brushed = cutout + "/brushed?variant=" + vid + "&strength=35";
+        JsonValue hand = Api.okRaw(brushed, drawn).get("image").get("variants").byId(vid);
+        check(hand.str("uncleaned").equals(raw) && hand.get("cleaned").truthy("edited") && hand.get("cleaned").get("strength").is(35) && Files.isRegularFile(ctx.data.resolve(hand.str("file"))), hand);
+        check(Http.upload(brushed, flat).status() == 400 && Http.upload(brushed, wide).status() == 400, "a picture without see-through parts, or another shape, is refused");
+        check(Http.upload(cutout + "/brushed?variant=" + Calls.image(iid).str("variant_id"), drawn).status() == 400);
         // deleting a cleaned cut-out takes its uncleaned file to the Bin too
         JsonValue v3 = ok(clean, JsonValue.obj("variant", vid)).get("image").get("variants").byId(vid);
         check(Http.call("DELETE", "/api/images/" + iid + "/variants/" + vid).status() == 200);

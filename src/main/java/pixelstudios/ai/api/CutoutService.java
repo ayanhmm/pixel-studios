@@ -26,4 +26,8 @@ public interface CutoutService {
      *  address, max on its longest side; 0 for the whole); {variant, strength?} saves it into the same variant;
      *  {variant, undo: true} goes back to the uncleaned version. */
     Response clean(String id, java.util.Map<String, Object> body) throws IOException;
+
+    /** (2026-12-29) A clean-up finished by hand (Erase and Bring back): upload is the PNG the page drew, the same shape as
+     *  the cut-out; kept into the same variant like a saved clean-up, marked edited. strength: the one it started from. */
+    Response brushed(String id, Path upload, String variant, String strength) throws IOException;
 }

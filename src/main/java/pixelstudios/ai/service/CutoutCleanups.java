@@ -62,6 +62,41 @@ final class CutoutCleanups {
         }
     }
 
+    /** A clean-up finished by hand: the page's PNG, the cut-out's shape, kept into the same variant (marked edited). */
+    static Response brushed(String id, Path upload, String vid, String strength) throws IOException {
+        if (upload == null || !Files.isRegularFile(upload)) return Response.err(400, "Send the picture as a PNG.");
+        java.awt.image.BufferedImage drawn;
+        try { drawn = javax.imageio.ImageIO.read(upload.toFile()); } catch (IOException e) { drawn = null; }
+        if (drawn == null || !drawn.getColorModel().hasAlpha()) return Response.err(400, "Send the picture as a PNG with its see-through parts.");
+        if (Math.max(drawn.getWidth(), drawn.getHeight()) > 4096) return Response.err(400, "The picture is too big (at most 4096 on its longest side).");
+        int s = strength.isBlank() ? CutoutClean.STRENGTH : Math.max(0, Math.min(100, (int) Math.round(num(strength))));
+        Map<String, Object> parent, v;
+        Path was;
+        synchronized (Store.LOCK) {
+            parent = Store.IMAGES.get(id);
+            if (parent == null) return Response.err(404, "No such picture.");
+            v = variantOf(parent, vid);
+            if (v == null) return Response.err(404, "No such cut-out among its variants.");
+            if (!Util.truthy(v, Keys.CUTOUT_BY) && !Util.truthy(v, Keys.UNCLEANED)) return Response.err(400, "Only a cut-out (a variant without its background) can be cleaned up.");
+            was = CutoutVersions.uncleanedOf(v);
+        }
+        java.awt.image.BufferedImage old;
+        try { old = javax.imageio.ImageIO.read(was.toFile()); } catch (IOException e) { old = null; }
+        if (old != null) {
+            double a = (double) old.getWidth() / old.getHeight(), b = (double) drawn.getWidth() / drawn.getHeight();
+            if (Math.abs(a - b) > 0.02 * a) return Response.err(400, "That isn't the shape of this cut-out.");
+        }
+        synchronized (Store.LOCK) {
+            if (Store.IMAGES.get(id) != parent || variantOf(parent, vid) != v) return Response.err(409, "The picture or its cut-out changed meanwhile, so nothing was saved.");
+            CutoutVersions.keep(parent, v, upload, CutoutVersions.originalOf(parent, v), s, null, true);
+            return Response.ok(Util.obj(Keys.IMAGE, Library.imageOut(parent), Keys.VARIANT, Util.str(v, Keys.ID)));
+        }
+    }
+
+    private static double num(String t) {
+        try { return Double.parseDouble(t.trim()); } catch (NumberFormatException e) { return CutoutClean.STRENGTH; }
+    }
+
     /** A variant by id (the default's own id is the picture itself), or null. */
     static Map<String, Object> variantOf(Map<String, Object> parent, String vid) {
         if (vid.isEmpty()) return null;

@@ -8,6 +8,7 @@
 - `edit-item-stage.js`: the thing itself on the left of that pop-up (with its player) and its facts (2026-12-26)
 - `cutout-and-score.js`: remove background (with the Clean after removal switch, 2026-12-29), accuracy score
 - `cutout-clean.js`: clean up a cut-out: Before and After, Show on, Strength, Save, Back to the uncleaned version (2026-12-29)
+- `cutout-brushes.js`: Erase and Bring back on that After side, with size, zoom and Undo (2026-12-29)
 - `modal.js`: pop-ups
 - `window-over.js`: a window from outside the open one (Site Settings while a maker is open) opens above it, never in its place; Back closes the open window and stays on the page (2026-12-27)
 - `picture-fit.js`: crop and resize a picture to the size a maker needs (`pictureFit`, 2026-12-27)

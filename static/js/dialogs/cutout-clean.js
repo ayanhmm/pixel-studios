@@ -18,6 +18,7 @@ function cleanCutoutHtml(v, places) {
       ${places.length ? `<select class="cc-place" aria-label="Which place" hidden>${places.map((p) => `<option value="${esc(p.url)}">${esc(p.name)}</option>`).join("")}</select>` : ""}
       <label class="row" style="gap:6px;align-items:center">Strength <input type="range" class="cc-strength" min="0" max="100" step="5" value="${v.cleaned?.strength ?? 50}" aria-label="Strength of the clean-up"></label>
     </div>
+    ${ccBrushHtml()}
     <div class="muted cc-note" role="status" style="font-size:var(--size-small);margin:4px 0"></div>
     <div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="cc-save">Save</button>
       ${v.uncleaned ? `<button type="button" class="ghost cc-undo">Back to the uncleaned version</button>` : ""}
@@ -60,7 +61,12 @@ function cleanCutoutView(box, x, vid, onSaved) {
     });
   };
   root.addEventListener("change", (e) => { if (e.target.name === "cc-show" || e.target.classList.contains("cc-place")) paint(); });
-  $(".cc-strength", root).addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(look, 250); });
+  const brushes = ccBrushes(root, {   // (2026-12-29) Erase and Bring back: the strength is kept once something is drawn
+    full: () => call("POST", path, { variant: vid, strength: strength(), preview: true, max: 0 }).then((d) => d.url),
+    original: "/" + (v.cut_from ? `user-data/${v.cut_from}` : x.url),
+    changed: (n) => { const s = $(".cc-strength", root); s.disabled = n > 0; s.title = n > 0 ? "Undo the brush strokes to change the strength" : ""; },
+  });
+  $(".cc-strength", root).addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(() => { brushes.reset(); look(); }, 250); });
   const keep = (body, said) => {
     root.querySelectorAll("button").forEach((b) => { b.disabled = true; });
     call("POST", path, { variant: vid, ...body }).then((d) => {
@@ -70,7 +76,14 @@ function cleanCutoutView(box, x, vid, onSaved) {
       note.textContent = "✕ " + (e?.message || "It didn't work"); note.classList.add("err");
     });
   };
-  $(".cc-save", root).onclick = () => keep({ strength: strength() }, `“${v.name}” is cleaned up`);
+  $(".cc-save", root).onclick = async () => {
+    if (!brushes.strokes()) return keep({ strength: strength() }, `“${v.name}” is cleaned up`);
+    root.querySelectorAll("button").forEach((b) => { b.disabled = true; });
+    const png = await brushes.blob();
+    upload(`images/${x.id}/cutout/brushed?variant=${encodeURIComponent(vid)}&strength=${strength()}`, png, "cleaned.png").then((d) => {
+      toast(`“${v.name}” is cleaned up`); root.remove(); onSaved(d.image);
+    }).catch((e) => { root.querySelectorAll("button").forEach((b) => { b.disabled = false; }); note.textContent = "✕ " + (e?.message || "It didn't work"); note.classList.add("err"); });
+  };
   $(".cc-undo", root)?.addEventListener("click", () => keep({ undo: true }, `“${v.name}” is back to its uncleaned version`));
   $(".cc-close", root).onclick = () => { asked++; root.remove(); };
   paint(); look();

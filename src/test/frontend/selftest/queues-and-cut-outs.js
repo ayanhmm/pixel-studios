@@ -90,6 +90,29 @@ export default async function (check) {
         box.remove();
         return (noUndo && asked.length === 1 && !asked[0][2].preview && asked[0][2].strength === 80 && asked[0][2].variant === "v-raw" && saved?.variants.find((v) => v.id === "v-raw").cleaned.strength === 80 && !box.querySelector(".cut-cleaning")) || JSON.stringify(asked);
       });
+      await check("Erase and Bring back: a brush, its size, zoom and Undo; drawing keeps the strength, and Save sends the drawn picture", async () => {
+        const box = document.createElement("div"); box.innerHTML = `<div class="cut-have-box">${cutHave(pic.variants.filter((y) => y.cutout_by))}</div>`; document.body.append(box);
+        cleanCutoutView(box, pic, "v-raw", () => {});
+        const root = box.querySelector(".cut-cleaning");
+        const controls = [...root.querySelectorAll('input[name="cc-brush"]')].map((i) => i.value).join(",") === ",erase,back" && root.querySelector(".cc-size") && root.querySelector(".cc-zoom") && root.querySelector(".cc-brush-undo").disabled;
+        const g = document.createElement("canvas").getContext?.("2d");
+        const loads = g && await new Promise((ok) => { const i = new Image(); i.onload = () => ok(true); i.onerror = () => ok(false); setTimeout(() => ok(false), 800); i.src = document.createElement("canvas").toDataURL(); });
+        if (!loads) { box.remove(); return controls || root.innerHTML.slice(0, 300); }   // pictures aren't drawn in this page: the controls only
+        const keepFull = window.call, png = (() => { const c = document.createElement("canvas"); c.width = c.height = 20; const x = c.getContext("2d"); x.fillStyle = "#c00"; x.fillRect(0, 0, 20, 20); return c.toDataURL(); })();
+        window.call = (m, path, body) => { asked.push([m, path, body]); return Promise.resolve(body instanceof Blob ? { image: pic } : { url: png, opened: 0, specks: 0, edges: false }); };
+        try {
+          const erase = root.querySelector('input[value="erase"]'); erase.checked = true; erase.dispatchEvent(new Event("change", { bubbles: true }));
+          for (let i = 0; i < 40 && !root.querySelector(".cc-canvas"); i++) await new Promise((r) => setTimeout(r, 25));
+          const cv = root.querySelector(".cc-canvas");
+          if (!cv) return "no canvas after picking Erase";
+          cv.getBoundingClientRect = () => ({ left: 0, top: 0, width: 20, height: 20 });
+          cv.dispatchEvent(new MouseEvent("pointerdown", { clientX: 10, clientY: 10, bubbles: true })); cv.dispatchEvent(new MouseEvent("pointerup", { bubbles: true }));
+          const kept = root.querySelector(".cc-strength").disabled && !root.querySelector(".cc-brush-undo").disabled && cv.getContext("2d").getImageData(10, 10, 1, 1).data[3] === 0;
+          asked.length = 0; root.querySelector(".cc-save").click();
+          for (let i = 0; i < 40 && !asked.length; i++) await new Promise((r) => setTimeout(r, 25));
+          return (controls && kept && asked[0]?.[1].startsWith("images/i-cc/cutout/brushed?variant=v-raw&strength=") && asked[0][2] instanceof Blob) || JSON.stringify([controls, kept, asked.map((a) => a[1])]);
+        } finally { window.call = keepFull; box.remove(); }
+      });
       await check("a card's settings have Clean after removal under Remove its background with, off unless set", () => {
         const keepLm = S.local_models; S.local_models = [{ id: "lm-cut", name: "Remover", role: "cutout" }];
         try {

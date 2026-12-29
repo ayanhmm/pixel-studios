@@ -67,7 +67,7 @@ public final class HttpDoor {
                 || (parts.size() == 3 && parts.get(0).equals("projects") && last.equals("thumbnail"))
                 || (parts.size() == 2 && List.of("audio", "images", "videos").contains(parts.get(0)) && last.equals("upload"))       // Catalog → Audios / Images / Videos
                 || (parts.size() == 4 && parts.get(0).equals("reels") && parts.get(2).equals("captions") && last.equals("upload"))   // a captioned version
-                || (parts.size() == 4 && parts.get(0).equals("images") && parts.get(2).equals("cutout") && last.equals("upload"))   // a picture without its background
+                || (parts.size() == 4 && parts.get(0).equals("images") && parts.get(2).equals("cutout") && (last.equals("upload") || last.equals("brushed")))   // a picture without its background (2026-12-29: or one cleaned by hand)
                 || (parts.size() == 4 && parts.get(0).equals("images") && parts.get(2).equals("variants") && last.equals("upload"))   // a variant from the Mac (2026-12-03)
                 || (parts.size() == 5 && parts.get(0).equals("images") && parts.get(2).equals("variants") && last.equals("upload"))   // a variant's picture, cropped or resized
                 || (parts.size() == 3 && parts.get(0).equals("sites") && last.equals("icon"))                                    // a site's own icon

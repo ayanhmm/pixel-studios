@@ -20,6 +20,8 @@
 .cc-light { background-color: #f4f4f2; }
 .cc-scene { background-color: var(--panel2); }
 .cc-on { display: inline-flex; gap: 4px; align-items: center; }
+.cc-canvas { touch-action: none; cursor: crosshair; }
+.cc-view.cc-zoomed { display: block; overflow: auto; }
 .sc-past { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
 .sc-total { display: flex; align-items: center; gap: 14px; margin: 4px 0 12px; }
 .sc-ring { flex: none; width: 62px; height: 62px; border-radius: 50%; display: grid; place-items: center; font-size: var(--size-lead);
