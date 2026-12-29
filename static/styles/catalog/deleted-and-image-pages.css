@@ -261,3 +261,15 @@ body:has(#main > nav.sub-nav:first-child) #topbar { border-bottom-color: transpa
 .fx-menu .fx-row.fx-created-range { padding: 2px 10px 6px 36px; }
 .f-created-range { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .f-created-range input[type=date] { width: auto; margin: 0; padding: 3px 6px; font-size: var(--size-small); }
+/* (2026-12-29) under the play area of an Audio card: the sound it plays with, its settings, Save */
+.tp-play-more { display: flex; flex-direction: column; gap: 10px; }
+.tp-play:has(.tp-play-more:not([hidden])) .tp-play-pv { max-width: 190px; align-self: center; }
+.tp-play-more .bs-fields { grid-template-columns: minmax(0, 1fr); }
+.spa-sound { display: flex; flex-direction: column; gap: 6px; font-size: var(--size-note); }
+.spa-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.spa-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.spa-row button { flex: none; }
+.spa-use, .spa-own { text-align: left; }
+.spa-say, .spa-fit { font-size: var(--size-small); }
+.spa-new { margin: 0; }
+@media (min-width: 901px) { .tp-play:has(.tp-play-more:not([hidden])) { max-height: calc(100vh - var(--topbar-h) - 24px); overflow-y: auto; overscroll-behavior: contain; } }

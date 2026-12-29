@@ -50,8 +50,13 @@ function previewMusic(stage, slots, settings, was) {
   if (was && was.id !== a?.id) was.audio.pause();
   if (!a) return null;
   const audio = was?.id === a.id ? was.audio : new Audio(audUrl(a));
-  audio.loop = true; audio.volume = Math.min(1, cardVolume(b, v) / 100);
+  const loud = Math.min(1, cardVolume(b, v) / 100), fade = Number(v.fade ?? b.settings?.find((s) => s.key === "fade")?.default ?? 0);
+  if (was?.audio !== audio || was.fade !== fade) audio._from = performance.now();   // it fades in again when that setting changed
+  audio.loop = true; audio._level = () => Math.min(1, (performance.now() - audio._from) / 1000 / (fade || 0.001)) * loud;
+  audio.volume = audio._level();
+  const rise = () => { audio.volume = audio._level(); if (!audio.paused && audio.volume < loud) requestAnimationFrame(rise); };
+  audio.onplay = rise; if (!audio.paused) rise();
   audio.ontimeupdate = () => { if (!stage.isConnected) audio.pause(); };   // its page was left
   if (audio.paused) audio.play().catch(() => {});
-  return { id: a.id, audio };
+  return { id: a.id, audio, fade };
 }

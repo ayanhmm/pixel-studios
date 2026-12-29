@@ -18,7 +18,8 @@
     "page/sound-layers.js",
     "page/sound-recipes.js",
     "page/sfxr.js",
-    "page/equaliser-suggest.js"
+    "page/equaliser-suggest.js",
+    "page/equaliser-catalog.js"
   ],
   "styles": [
     "page/voice-studio.css",

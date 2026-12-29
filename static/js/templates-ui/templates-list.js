@@ -33,9 +33,9 @@ function renderTemplates() {
   const grid = `<div data-pg-anchor="${esc(sk)}"></div>${bar}<div class="card-grid tp-grid" data-ct-page="${tab === "templates" ? "templates" : "blocks"}">${pg.items.map(card).join("") || emptyBox()}</div>${bar}`;
   $("#main").innerHTML = `
     ${catalogNav(tab)}${tplSubNav(tab)}
-    <div class="card">${pageHead(tab === "templates" ? "Templates" : kindName(MI_KIND),
+    <div class="card">${pageHead(tab === "templates" ? "Templates" : catalogKind(MI_KIND).name,
       help(tab === "templates" ? "A template is how a scene made by the studio looks and moves: one block of each kind (layout, kinetics, characters, things, title text, captions, cam tracker, transition, audio), with its own settings. Every project can use any of them: a project picks the ones it uses and its default; a video and a scene can choose another; a scene can change one part. The pictures come from the scene's characters, places and things. Click a card to play it in the play area on the right; its ⋮ opens it to see or change it. Built-in templates can't be changed: duplicate one to make it yours."
-        : MI_KIND === "sound" ? "These are instructions, not sounds: each card tells a scene what music to play under the voice and how loud, or to play none. The music itself is in Library → Audio. Give your own copy of a card (or one scene) a track from there and it plays when the video is compiled; a card without a track plays nothing. A video's own Background music wins: only one music plays at a time. Built-in ones can't be changed: duplicate one to make your own. Click a card to see it in a sample scene, in the play area on the right; its ⋮ opens it."
+        : MI_KIND === "sound" ? "These are instructions, not sounds: each card tells a scene what music to play under the voice and how loud, or to play none. The music itself is in Library → Audio. Give your own copy of a card (or one scene) a track from there and it plays when the video is compiled; a card without a track plays nothing. In the play area you can try a card with any sound of yours, change its settings while it plays, and save them. A video's own Background music wins: only one music plays at a time. Built-in ones can't be changed: duplicate one to make your own. Click a card to see it in a sample scene, in the play area on the right; its ⋮ opens it."
         : `${kindNote(MI_KIND)}${/[.!?]$/.test(kindNote(MI_KIND)) ? "" : "."} These are building blocks of templates, one page per kind. Blocks are styles and moves, never pictures. Built-in ones can't be changed: duplicate one to make your own, with its own settings. Click a card to play it in a sample scene, in the play area on the right; its ⋮ opens it.`, MI_KIND === "sound" ? { link: [addr("templates", "audios"), "Go to the Audio library"] } : {}),
       addButton(tab === "templates" ? { id: "tp-new", tip: "New template (starts as a copy of Story card)", label: "New template" } : { id: "blk-new", tip: `A new ${kindName(MI_KIND).replace(/s$/, "").toLowerCase()} block of your own`, label: "New block" }))}</div>
     <div class="tp-layout"><div class="tp-list">${found.bar}
@@ -60,7 +60,7 @@ function renderTemplates() {
   });
   $$("[data-blk]").forEach((el) => {
     const b = blockOf(el.dataset.blk);
-    pa.wire(el, "blk:" + b.id, b.name, (st) => { const [sl, se] = b.kind === "bg_element" ? elementSolo(b) : [soloSlots(b), {}]; tplPreview(st, sl, se, true); });
+    pa.wire(el, "blk:" + b.id, b.name, (st) => { const [sl, se] = b.kind === "bg_element" ? elementSolo(b) : [soloSlots(b), b.motion === "music" ? { sound: soundTry(b) } : {}]; tplPreview(st, sl, se, true); }, b.motion === "music" ? (box, st) => soundPlayPanel(box, st, b) : null);
     el.addEventListener("kebab", (e) => {
       if (e.detail === "edit") blockDialog(b, !b.builtin);
       if (e.detail === "dup") blockDialog(b, false);

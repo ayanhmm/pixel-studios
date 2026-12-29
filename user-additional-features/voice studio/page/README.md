@@ -14,6 +14,7 @@ Loaded in the order `../addon.json` lists them (one shared global scope).
 - `equaliser-curve.js`: the curve you drag, the parts of a sound in words, the picked point's panel (also in the Finish tab)
 - `equaliser-window.js`: the 🎚 Equaliser window
 - `equaliser-suggest.js`: which equaliser suits these voices: measured side by side, each with a play button
+- `equaliser-catalog.js`: Catalog → Audio → Equaliser: the equalisers as cards, heard on your own sounds (2026-12-29)
 - `sound-layers.js`: a sound effect's layers: their pictures and sliders
 - `sound-recipes.js`: the Make a sound effect window
 - `sound-tools.css`: the looks of both windows
