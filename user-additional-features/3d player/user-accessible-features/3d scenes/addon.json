@@ -14,6 +14,7 @@
     "page/shot-checks.js",
     "page/voice-fit.js",
     "page/desk-voice.js",
+    "page/desk-sounds.js",
     "page/scene-desk.js",
     "page/scene-plan.js",
     "page/desk-ready.js",

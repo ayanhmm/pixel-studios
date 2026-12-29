@@ -168,8 +168,12 @@ public final class AudioMix {
                 String id = Util.str(x, Keys.AUDIO);
                 if (!Store.AUDIO.containsKey(id)) continue;
                 double t = (Util.num(x, Keys.AT) - p.start()) / p.speed();   // in the scene as it's kept
-                if (t < 0 || t > len - 0.05) continue;
-                tracks.add(Util.obj(Keys.ID, id, Keys.VOLUME, x.get(Keys.VOLUME) == null ? 100.0 : Util.num(x, Keys.VOLUME), Keys.START, at + t, Keys.OFFSET, 0.0, Keys.LOOP, false, Keys.FADE_OUT, 0.05, Keys.SFX, true));
+                Map<String, Object> track = x.get(VideoKeys.SFX_SECS) instanceof Number ? lasting(id, x, t, len, p.speed()) : t < 0 || t > len - 0.05 ? null
+                        : Util.obj(Keys.ID, id, Keys.VOLUME, x.get(Keys.VOLUME) == null ? 100.0 : Util.num(x, Keys.VOLUME), Keys.START, t, Keys.OFFSET, 0.0, Keys.LOOP, false, Keys.FADE_OUT, 0.05, Keys.SFX, true);
+                if (track == null) continue;
+                if (track.get(Keys.END) instanceof Number) track.put(Keys.END, at + Util.num(track, Keys.END));
+                track.put(Keys.START, at + Util.num(track, Keys.START));
+                tracks.add(track);
                 added++;
             }
             at += len;
@@ -178,6 +182,23 @@ public final class AudioMix {
         Map<String, Object> out = new java.util.LinkedHashMap<>(audio == null ? Util.obj(Keys.CLIP_VOLUME, 100.0) : audio);
         out.put(Keys.TRACKS, tracks);
         return out;
+    }
+
+    /** (2026-12-28) Softer ends of a looping sound (fire, a long walk) than of one played once. */
+    static final double LOOP_FADE_IN = 0.15, LOOP_FADE_OUT = 0.3, ONCE_FADE_OUT = 0.15;
+
+    /**
+     * (2026-12-28) A 3D scene's sound that says how long it plays (secs, in the scene's seconds as drawn): it stops when its step does, and one that
+     * loops (loop: true) goes round for that long with soft ends. t: where it starts in the scene as kept (below 0: its start was trimmed off; a loop then
+     * starts at 0, that much further in, and a sound played once is left out). START and END are in the kept scene, or null when none of it is kept.
+     */
+    static Map<String, Object> lasting(String id, Map<String, Object> x, double t, double len, double speed) {
+        boolean loop = Boolean.TRUE.equals(x.get(Keys.LOOP));
+        double secs = Util.num(x, VideoKeys.SFX_SECS) / speed, skip = Util.num(x, VideoKeys.SFX_SKIP), start = t, end = Math.min(t + secs, len);
+        if (t < 0) { if (!loop) return null; skip += -t; start = 0; }
+        if (start > len - 0.05 || end - start < 0.1) return null;
+        return Util.obj(Keys.ID, id, Keys.VOLUME, x.get(Keys.VOLUME) == null ? 100.0 : Util.num(x, Keys.VOLUME), Keys.START, start, Keys.END, end, Keys.OFFSET, skip, Keys.LOOP, loop,
+                Keys.FADE_IN, loop ? LOOP_FADE_IN : 0.0, Keys.FADE_OUT, loop ? LOOP_FADE_OUT : ONCE_FADE_OUT, Keys.SFX, true);
     }
 
     /** What an equaliser's filters may hold (they go into the filter text as they are), as AddOns.Equaliser promises. */

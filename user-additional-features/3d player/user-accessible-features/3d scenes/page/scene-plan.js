@@ -7,6 +7,8 @@
 //   things: [{thing (a 3D model's id or name), name, x, z, up, turn, tilt, roll, scale, wobble?: {how: gentle|strong, at? | word?}, made? (paper|card|felt)}] (a step hold, give or drop names one: thing; give also says to: someone),
 //   a thing may have steps too ({do (ST3_THING_DO), x, z | beside, up, pace, ahead, turns, size, secs, word, together}); effects: [{kind (ST3_EFFECTS), on (a name) | x, z, up, size, start | word, secs}]; a shot also takes cut, look, blur, rays, shake, lean, round; a cast member looks: "speaker",
 //   shots: [{secs, who, show (SC3_FRAMES) | view (WD_VIEWS) | flight, push, word}], voice: {video, scene} (its lengths are then fitted to what is said there)}
+//   (2026-12-28) any step, thing step or effect may take sound: a Catalog → Audio sound by its id or name, or "none" (a movement, walk, wave or nod left without
+//   one plays its movement's own sounds; anything else is quiet); sounds: false makes the whole scene quiet.
 
 /** The scene a plan describes, whole: its cast on free ground, its shots framed. Says what is wrong with it by throwing a sentence. */
 async function sc3FromPlan(plan) {
@@ -37,7 +39,7 @@ async function sc3FromPlan(plan) {
     if (s.do === "ride") o.on = any(s.on, "Someone rides").id;
     return o;
   });
-  const cast = who.map(({ plan: _, ...c }) => c), voice = plan.voice ? await sc3PlanVoice(plan.voice) : null, said = voice?.said || [], scene = st3Clean({ world, light: plan.light, cast, props: things, effects, shots: [] }), cv = document.createElement("canvas"), box = document.createElement("div"); box.append(cv);
+  const cast = who.map(({ plan: _, ...c }) => c), voice = plan.voice ? await sc3PlanVoice(plan.voice) : null, said = voice?.said || [], scene = st3Clean(sc3PlanSounds({ world, light: plan.light, cast, props: things, effects, shots: [], sounds: plan.sounds !== false })), cv = document.createElement("canvas"), box = document.createElement("div"); box.append(cv);
   let stage = await st3Stage(cv, st3Play(scene, { said }), 180, 320), again = false;
   try {
     for (const x of stage.props?.list || []) { const { fit, big } = things.find((p) => p.id === x.id) || {}, p = scene.props.find((q) => q.id === x.id); if (fit || big) { p.scale = x.p.scale = st3Round(Math.max(0.1, Math.min(8, big ? big / x.big : Math.min(1, fit / x.big)))); again = true; } }   // (a ready scene's thing has to fit a hand, or carry somebody, whatever was picked)
@@ -48,6 +50,13 @@ async function sc3FromPlan(plan) {
     stage.shoot(st3Play(whole).shots); whole.seconds = st3Round(stage.seconds);
     return whole;
   } finally { stage.dispose(); }
+}
+/** (2026-12-28) A plan's sounds: a step's, a thing step's or an effect's sound may name one of Catalog → Audio by its id or its name, or say "none". */
+function sc3PlanSounds(scene) {
+  const one = (v) => { if (v == null || v === "none") return v; const want = String(v.audio ?? v), a = (S.audio || []).find((x) => x.id === want) || (S.audio || []).find((x) => String(x.name).toLowerCase() === want.toLowerCase());
+    if (!a) throw new Error(`There is no sound “${want}” in Catalog → Audio.`); return { audio: a.id, ...(v.volume != null ? { volume: v.volume } : {}) }; };
+  const fix = (x) => (x.sound === undefined ? x : { ...x, sound: one(x.sound) });
+  return { ...scene, cast: scene.cast.map((c) => ({ ...c, steps: (c.steps || []).map(fix) })), props: scene.props.map((p) => (p.steps ? { ...p, steps: p.steps.map(fix) } : p)), effects: scene.effects.map(fix) };
 }
 /** A plan's shots, framed where people are when each begins. begins(shot, its place) → when. */
 const sc3PlanShots = (plan, stage, known, begins) => (plan.shots || []).map((s, i) => {

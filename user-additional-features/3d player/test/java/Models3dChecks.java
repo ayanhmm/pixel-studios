@@ -102,6 +102,16 @@ final class Models3dChecks {
         for (JsonValue bad : List.of(JsonValue.obj("world", world, "cast", JsonValue.arr(), "shots", JsonValue.arr(), "effects", JsonValue.arr(JsonValue.obj("kind", "bomb"))),
                 JsonValue.obj("world", world, "cast", JsonValue.arr(), "shots", JsonValue.arr(), "props", JsonValue.arr(JsonValue.obj("image", model, "steps", JsonValue.arr(JsonValue.obj("do", "talk")))))))
             check(Support.status("POST", at, JsonValue.obj("id", id, "scene", bad)) == 400, bad);
+        // (2026-12-28) sounds: a step's, a thing step's and an effect's, and the scene's switch, kept as sent; anything else refused
+        JsonValue heard = JsonValue.obj("world", world, "cast", JsonValue.arr(JsonValue.obj("id", "c1", "image", model, "steps", JsonValue.arr(JsonValue.obj("do", "walk", "x", 9, "z", 9, "sound", JsonValue.obj("audio", "aud-test", "volume", 80)), JsonValue.obj("do", "wave", "sound", "none")))),
+                "props", JsonValue.arr(JsonValue.obj("id", "p1", "image", model, "steps", JsonValue.arr(JsonValue.obj("do", "go", "x", 4, "z", 4, "sound", JsonValue.obj("audio", "aud-test"))))), "effects", JsonValue.arr(JsonValue.obj("kind", "fire", "x", 5, "z", 5, "sound", JsonValue.obj("audio", "aud-test"))),
+                "shots", JsonValue.arr(JsonValue.obj("secs", 2, "from", cam)), "sounds", true);
+        check(ok(at, JsonValue.obj("id", id, "scene", heard)).get("scene3d").is(heard), "sounds are kept");
+        for (JsonValue bad : List.of(JsonValue.obj("world", world, "cast", JsonValue.arr(JsonValue.obj("image", model, "steps", JsonValue.arr(JsonValue.obj("do", "wave", "sound", "loud")))), "shots", JsonValue.arr()),
+                JsonValue.obj("world", world, "cast", JsonValue.arr(JsonValue.obj("image", model, "steps", JsonValue.arr(JsonValue.obj("do", "wave", "sound", JsonValue.obj("audio", "a", "volume", 900))))), "shots", JsonValue.arr()),
+                JsonValue.obj("world", world, "cast", JsonValue.arr(), "shots", JsonValue.arr(), "effects", JsonValue.arr(JsonValue.obj("kind", "fire", "sound", JsonValue.obj("audio", "a b")))),
+                JsonValue.obj("world", world, "cast", JsonValue.arr(), "shots", JsonValue.arr(), "sounds", "yes")))
+            check(Support.status("POST", at, JsonValue.obj("id", id, "scene", bad)) == 400, bad);
         JsonValue again = ok(at, JsonValue.obj("id", id, "scene", good, "picture", PNG));
         check(again.str("url").equals(kept.str("url")) && magicPng("/" + again.str("url")), again);   // the same file: videos' cards point at it
     }

@@ -41,6 +41,8 @@ function sceneBackground(ctx) {
   const stageLook = (c) => { const look = sceneAddOn3dLook(c.settings, c.content); return look ? { look } : {}; };
   // (2026-12-26) a 3D scene: it plays over its picture, with its own camera, so the block's zoom, pan or drift stay off it
   const stage = content.stage3d && !bgVid && !libPic && bg.motion !== "colour" ? addOn("3d-player")?.backdrop?.(content.stage3d, { said: runWords(ctx.said, content), from: Number(content.keepBgIn) || 0, ...stageLook(ctx) }) || "" : "";
+  // (2026-12-28) its sounds (steps, things and effects; only a scene whose sounds are on), with the scene's other timed sounds and under the same limit
+  if (stage) for (const x of addOn("3d-player")?.sounds?.(content.stage3d, { said: runWords(ctx.said, content), from: Number(content.keepBgIn) || 0, D: ctx.D }) || []) if (ctx.moveSfx.length < MOVE_SFX_SCENE) ctx.moveSfx.push(x);
   const goOn = -(Number(content.keepBgIn) || 0);   // the scene before's background goes on from where it was
   const bgAnim = stage ? "" : bg.motion === "zoom" ? A("bg", `from{transform:scale(${num("background", "from", 100) / 100})}to{transform:scale(${num("background", "to", 112) / 100})}`, num("background", "duration", 6), goOn, { neg: true })
     : bg.motion === "pan" ? (() => { const d = (val("background", "direction") === "right" ? 1 : -1) * num("background", "distance", 10); return A("bg", `from{transform:scale(1.25) translateX(${-d / 2}%)}to{transform:scale(1.25) translateX(${d / 2}%)}`, num("background", "duration", 6), goOn, { neg: true }); })() : "";

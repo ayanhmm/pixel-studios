@@ -25,7 +25,7 @@ public final class StageValidator {
             if (Util.str(one, "image").isEmpty()) return "Each of the cast names its 3D model: image.";
             List<Map<String, Object>> steps = Util.maps(one.get("steps"));
             if (steps.size() > MAX_STEPS) return "A character has at most " + MAX_STEPS + " steps.";
-            for (Map<String, Object> step : steps) if (!STEPS.contains(Util.str(step, "do"))) return "A step's do is one of " + String.join(", ", STEPS) + ".";
+            for (Map<String, Object> step : steps) { if (!STEPS.contains(Util.str(step, "do"))) return "A step's do is one of " + String.join(", ", STEPS) + "."; if (soundError(step.get("sound")) != null) return soundError(step.get("sound")); }
         }
         if (stage.get("props") != null) {
             if (!(stage.get("props") instanceof List<?> props) || props.size() > MAX_PROPS) return "scene.props is a list of at most " + MAX_PROPS + " things.";
@@ -33,15 +33,25 @@ public final class StageValidator {
                 if (Util.str(one, "image").isEmpty()) return "Each of the things names its 3D model: image.";
                 List<Map<String, Object>> steps = Util.maps(one.get("steps"));
                 if (steps.size() > MAX_STEPS) return "A thing has at most " + MAX_STEPS + " steps.";
-                for (Map<String, Object> step : steps) if (!THING_STEPS.contains(Util.str(step, "do"))) return "A thing's step's do is one of " + String.join(", ", THING_STEPS) + ".";
+                for (Map<String, Object> step : steps) { if (!THING_STEPS.contains(Util.str(step, "do"))) return "A thing's step's do is one of " + String.join(", ", THING_STEPS) + "."; if (soundError(step.get("sound")) != null) return soundError(step.get("sound")); }
             }
         }
         if (stage.get("effects") != null) {
             if (!(stage.get("effects") instanceof List<?> effects) || effects.size() > MAX_EFFECTS) return "scene.effects is a list of at most " + MAX_EFFECTS + " effects.";
-            for (Map<String, Object> one : Util.maps(effects)) if (!EFFECTS.contains(Util.str(one, "kind"))) return "An effect's kind is one of " + String.join(", ", EFFECTS) + ".";
+            for (Map<String, Object> one : Util.maps(effects)) { if (!EFFECTS.contains(Util.str(one, "kind"))) return "An effect's kind is one of " + String.join(", ", EFFECTS) + "."; if (soundError(one.get("sound")) != null) return soundError(one.get("sound")); }
         }
+        if (stage.get("sounds") != null && !(stage.get("sounds") instanceof Boolean)) return "scene.sounds is true (its steps and effects make their sounds) or false.";
         for (Map<String, Object> shot : Util.maps(shots)) if (!(shot.get("from") instanceof Map<?, ?>) && Util.str(shot, "flight").isEmpty()) return "A shot has a camera (from) or a flight.";
         return plain(stage, 0);
+    }
+
+    /** (2026-12-28) A step's, a thing step's or an effect's sound: left out (the movement's own), "none", or {audio: a Catalog → Audio id, volume?: 0–300}. The message, or null. */
+    static String soundError(Object sound) {
+        if (sound == null || "none".equals(sound)) return null;
+        String why = "A sound is \"none\" or {audio: a Catalog → Audio id, volume?: 0–300}.";
+        if (!(sound instanceof Map<?, ?> m) || !(m.get("audio") instanceof String a) || !a.matches("[A-Za-z0-9_-]{1,80}")) return why;
+        Object v = m.get("volume");
+        return v == null || v instanceof Number n && n.doubleValue() >= 0 && n.doubleValue() <= 300 ? null : why;
     }
 
     private static String plain(Object value, int depth) {
