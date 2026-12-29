@@ -61,5 +61,7 @@ Run by opening the page with `?selftest=1` (test group `page_checks`). `index.js
 - `overlay-look.js`: a smart overlay's Look (a colour and a size for every part) and a map's pins dropped by clicking (2026-12-28)
 - `scene-text-camera-layers.js`: Text → Title text → Wording, the one Camera setting of a scene, Instruction in every part, and smart overlays in Staging → Layers (2026-12-27)
 - `dev-test-studio.js`: the Dev test studio: its row in Site Settings, folders and how they stand, a case's page, and that no menu lists it (2026-12-27)
+- `captions-and-sheet.js`: subtitles that break where a speaker pauses, the same groups drawn and measured (Hindi, no punctuation, karaoke, custom captions), and the overview sheet drawn from a scene's layout before it is made (2026-12-29)
+- `queues-and-cut-outs.js`: the waiting lines of work on the Compiling page (a box per connection, grouped by where it works, Pause and Resume, a job's menu and time left, Try again on the Failed tab), a picture card's state in its line, the Videos icon's mark; a cut-out's clean-up (Clean after removal, Clean up with Before and After, Show on, Strength, Save, Erase and Bring back, the switch in a card's settings) (2026-12-29)
 
 `?selftest=1` runs them all; `&part=1of2` and `&part=2of2` run half each, in two windows at once. In Safari a check waits when the address has changed often: Safari refuses more than 100 changes in 10 seconds.

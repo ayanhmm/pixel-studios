@@ -1,5 +1,6 @@
 package pixelstudios.ai;
 
+import pixelstudios.ai.api.AiKeys;
 import pixelstudios.util.Keys;
 import pixelstudios.catalog.Images;
 import pixelstudios.catalog.MediaStore;
@@ -53,6 +54,24 @@ public final class Cutout {
         parent.remove(Keys.CUTOUT_WAIT);
         Variants.save(parent);
         return Util.obj(Keys.ID, Util.str(parent, Keys.ID), Keys.VARIANT, Util.str(v, Keys.ID), Keys.NAME, name, Keys.FILE, saved);
+    }
+
+    /** (2026-12-29) The same, cleaned: the uncleaned cut-out (raw) is kept beside the cleaned one in the same variant.
+     *  cleaned null: as {@link #keep}. Under the lock. */
+    public static Map<String, Object> keep(Map<String, Object> parent, Path raw, String filename, String via, CutoutVersions.Cleaned cleaned, Path original, int strength) throws IOException {
+        Map<String, Object> k = keep(parent, raw, filename, via);
+        if (cleaned == null) return k;
+        Map<String, Object> v = Variants.byId(parent, Util.str(k, Keys.VARIANT));
+        Path t = CutoutVersions.temp(cleaned.png());
+        try { CutoutVersions.keep(parent, v, t, original, strength, cleaned.result(), false); } finally { Util.deleteQuietly(t); }
+        k.put(Keys.FILE, Util.str(v, Keys.FILE));
+        return k;
+    }
+
+    /** The strength asked for in a {@code clean} setting ({@code true} or {strength}), or -1 for none (no clean-up). */
+    public static int strengthOf(Object clean) {
+        if (clean instanceof Map<?, ?> m) { Map<String, Object> c = Util.map(m); return c.get(AiKeys.STRENGTH) instanceof Number n ? (int) Math.max(0, Math.min(100, Math.round(n.doubleValue()))) : CutoutClean.STRENGTH; }
+        return Boolean.TRUE.equals(clean) ? CutoutClean.STRENGTH : -1;
     }
 
     static String removerName(String via) {

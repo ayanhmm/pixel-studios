@@ -109,7 +109,8 @@ function genFields(s, medium, prop) {
       <input type="number" class="gen-thr" step="any" value="${s.score?.threshold ?? 0.25}" style="width:80px"> with <select class="gen-scorer" style="width:auto" data-about="gen-scorer-about">${opt(scorers, s.score?.via)}</select></label>
     <div class="gen-scorer-about">${s.score?.via ? connInfo(s.score.via) : ""}</div>
     ${scorers.length ? "" : `<div class="muted" style="font-size:var(--size-small)">Scoring needs a scorer on this Mac for ${medium === "video" ? "videos" : "pictures"} (Connections → ${medium === "video" ? "Video" : "Image"} based → Scoring → Locally hosted).</div>`}
-    ${prop ? `<label class="check" style="margin-top:6px"><input type="checkbox" role="switch" class="gen-cut-on" ${s.cutout ? "checked" : ""} ${cutters.length ? "" : "disabled"}> Remove its background with <select class="gen-cutter" style="width:auto" data-about="gen-cutter-about">${opt(cutters, s.cutout?.via)}</select></label><div class="gen-cutter-about">${s.cutout?.via ? connInfo(s.cutout.via) : ""}</div>` : ""}`;
+    ${prop ? `<label class="check" style="margin-top:6px"><input type="checkbox" role="switch" class="gen-cut-on" ${s.cutout ? "checked" : ""} ${cutters.length ? "" : "disabled"}> Remove its background with <select class="gen-cutter" style="width:auto" data-about="gen-cutter-about">${opt(cutters, s.cutout?.via)}</select></label><div class="gen-cutter-about">${s.cutout?.via ? connInfo(s.cutout.via) : ""}</div>
+      <label class="check" style="margin-left:24px"><input type="checkbox" role="switch" class="gen-cut-clean" ${s.cutout?.clean ? "checked" : ""} ${cutters.length ? "" : "disabled"}> Clean after removal</label>` : ""}`;
 }
 // A source's own options (as its search pop-up has them: Commons' kind of file, shape, licence, quality…), from /state.
 function genOptions(via, vals = {}) {
@@ -128,7 +129,7 @@ function readGen(box) {
   $$("[data-opt]", box).forEach((f) => { opts[f.dataset.opt] = f.type === "checkbox" ? f.checked : f.value.trim(); });
   if (Object.keys(opts).length) s.options = opts;
   if ($(".gen-score-on", box).checked && $(".gen-scorer", box).value) s.score = { via: $(".gen-scorer", box).value, threshold: Number($(".gen-thr", box).value) || 0 };
-  if ($(".gen-cut-on", box)?.checked && $(".gen-cutter", box).value) s.cutout = { via: $(".gen-cutter", box).value };
+  if ($(".gen-cut-on", box)?.checked && $(".gen-cutter", box).value) s.cutout = { via: $(".gen-cutter", box).value, ...($(".gen-cut-clean", box)?.checked ? { clean: true } : {}) };   // (2026-12-29) clean only when switched on
   return s;
 }
 function cardGenDialog(path, x, medium) {

@@ -42,9 +42,9 @@ function spreadBlocked(p) {
     }
   }
   if (cap.motion !== "none" && content.subtitles !== false && said.length) {   // the subtitles, measured at their tallest group of words
-    const per = cap.motion === "karaoke" ? 5 : 6, sz = num("captions", "size", 4), look = Object.assign(`${fontCss("captions")};`, { size: sz });
+    const sz = num("captions", "size", 4), look = Object.assign(`${fontCss("captions")};`, { size: sz });
     let h = 0;
-    for (let i = 0; i < said.length; i += per) h = Math.max(h, tall(said.slice(i, i + per).map((x) => x.word).join(" "), look, 88, 1.25) ?? sz * 1.25 * 2);
+    for (const g of captionGroups(said, cap.motion)) h = Math.max(h, tall(g.map((x) => x.word).join(" "), look, 88, 1.25) ?? sz * 1.25 * 2);   // the same groups the scene draws (2026-12-29)
     h += 2;
     const at = cap.motion === "karaoke" ? "bottom" : cap.motion === "subtitles" ? "subs" : val("captions", "position") || "bottom";
     wide.push(at === "top" ? [5, 9 + h] : at === "middle" ? [44, 48 + h] : at === "subs" ? [92 - h, 96] : [91 - h, 95]);
@@ -200,6 +200,41 @@ function sceneBigText(ctx) {
   }
   return textHtml;
 }
+// (2026-12-29) The subtitles' groups of words, broken where a speaker would pause rather than every 6 words (5 for
+// karaoke), which cut phrases in half. Used by both the drawing (sceneCaptions) and the measuring (spreadBlocked), so the
+// room kept for them is the room they take. Breaks cost less after a sentence's end (. ! ? … and the danda ।), then after
+// , ; : and dashes, then at a clear gap in the word timings, then before a joining word; a word left alone costs a lot
+// unless it is a sentence of its own, and uneven groups cost a little, so with no punctuation the groups come out even.
+// The words and their timings are never changed: only where the groups break.
+const CAPTION_MAX = { karaoke: 5 }, CAPTION_JOINS = new Set(["and", "but", "because", "that", "which", "who", "so", "or", "then", "when", "while", "if", "though", "although", "until", "unless", "since", "where", "as", "और", "लेकिन", "पर", "क्योंकि", "कि", "तो", "या", "जो", "जब", "तब", "अगर", "मगर", "इसलिए"]);
+function captionEnd(w) {   // 3: a sentence ends after it, 2: a comma or the like, 0: nothing
+  const t = String(w || "").replace(/["'”’»)\]]+$/u, "");
+  return /[.!?…।॥]$/u.test(t) ? 3 : /[,;:–—-]$/u.test(t) ? 2 : 0;
+}
+function captionGroups(said, motion) {
+  const per = CAPTION_MAX[motion] || 6, n = said.length;
+  if (n <= per) return n ? [said.slice()] : [];
+  const gaps = said.slice(1).map((w, i) => Math.max(0, (Number(w.start) || 0) - (Number(said[i].end) || 0))), sorted = [...gaps].sort((a, b) => a - b), median = sorted[sorted.length >> 1] || 0;
+  const breakCost = (i) => {   // breaking after word i (the last word of a group)
+    const e = captionEnd(said[i].word);
+    if (e === 3) return 0;
+    if (e === 2) return 2;
+    if (gaps[i] >= 0.25 && gaps[i] > 2 * median + 0.05) return 3;
+    if (CAPTION_JOINS.has(String(said[i + 1]?.word || "").toLowerCase().replace(/^[^\p{L}\p{M}]+/u, ""))) return 5;
+    return 8;
+  };
+  const alone = (i) => captionEnd(said[i].word) === 3 && (i === 0 || captionEnd(said[i - 1].word) === 3);   // one word that is a sentence of its own
+  const groupCost = (a, b) => {   // words a..b-1 as one group
+    const size = b - a; let c = (per - size) * (per - size) * 0.35;
+    if (size === 1 && !alone(a)) c += 20;
+    for (let k = a; k < b - 1; k++) if (captionEnd(said[k].word) === 3) c += 12;   // a sentence ending inside the group
+    return c + (b < n ? breakCost(b - 1) : 0);
+  };
+  const best = new Array(n + 1).fill(Infinity), from = new Array(n + 1).fill(0); best[0] = 0;
+  for (let b = 1; b <= n; b++) for (let a = Math.max(0, b - per); a < b; a++) { const c = best[a] + groupCost(a, b); if (c < best[b]) { best[b] = c; from[b] = a; } }
+  const out = []; for (let b = n; b > 0; b = from[b]) out.unshift(said.slice(from[b], b));
+  return out;
+}
 // captions of the scene's own (2026-12-27: content.captionText), not its narration: spread evenly over the scene
 function spreadWords(text, D) {
   const ws = String(text).split(/\s+/).filter(Boolean), s0 = Math.min(0.4, D / 4), dt = (Math.max(s0 + 0.5, D - 0.6) - s0) / Math.max(1, ws.length);
@@ -214,8 +249,7 @@ function sceneCaptions(ctx) {
   if (cap.motion !== "none" && content.subtitles !== false && said.length) {
     const zc = ctx.zOf("captions", 101) + textPos(ctx.LY.captions);
     if (ctx.LY.captions?.hide) return "";
-    const per = cap.motion === "karaoke" ? 5 : 6, groups = [];
-    for (let i = 0; i < said.length; i += per) groups.push(said.slice(i, i + per));
+    const groups = captionGroups(said, cap.motion);
     const look = `${fontCss("captions")};color:${val("captions", "colour")};font-size:${num("captions", "size", 4)}cqh;`;
     const at = cap.motion === "karaoke" ? "kara" : cap.motion === "subtitles" ? "subs" : `at-${val("captions", "position") || "bottom"}`;
     capHtml = `<div class="cap ${at}" style="${look}${zc}">${groups.map((g, gi) => {

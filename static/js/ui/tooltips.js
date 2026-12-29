@@ -86,6 +86,7 @@ function renderSidebar() {
   const word = (id, label, href, on, tip) => `<a class="rail-cap ${on ? "active" : ""}" href="${href}" data-nav="${id}" ${on ? 'aria-current="page"' : ""} data-tip="${tip}">${label}</a>`;
   if (conn) conn.innerHTML = `<div class="rail-sep" role="separator"></div>${word("catalog", "Catalog", addr("templates", CATALOG_ALL), onCatalog(), "Catalog: templates, blocks, movements and poses")}${word("workshop", "Workshop", addr("workshop"), onWorkshop(), "Workshop: every tool you make things with, like the drawing desk and voice studio")}`;
   renderSideColumn();   // the Workshop's or the Catalog's second column
+  if (typeof queueMark === "function") queueMark();   // (2026-12-29) the Videos icon's mark while a line works
   renderTopbar();
 }
 const PLATFORMS = () => Object.keys(PLAT);

@@ -35,6 +35,7 @@ function wireImageCard(card, x, path, save) {
   onFiles($(".sc-file", card), async ([f]) => { if (f) await upload(`${sp}/image`, f).catch(() => {}); });
   $(".sc-cancel", card)?.addEventListener("click", () => call("POST", `${sp}/cancel`).catch(() => {}));
   $(".sc-gen", card)?.addEventListener("click", () => cardGenDialog(path, x, "image"));
+  $(".sc-ready", card)?.addEventListener("click", () => cardReady(path, x));   // (2026-12-29) a picture got in its line, waiting for an OK
   $(".sc-make", card)?.addEventListener("click", () => {
     const sites = pageSites("images");
     modal(`<h2>Make a picture of “${esc(x.name)}”</h2>

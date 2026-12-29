@@ -9,7 +9,7 @@ function cardsPanel(kind, items, opts = {}) {
       <div class="story-common">${common.map(K.chip).join("")}</div>
       <div class="muted" style="font-size:var(--size-small);margin-top:8px">This video's own:</div>` : ""}
     <div class="story-grid">${items.map((x) => `<div class="${K.cls}" data-${K.attr}="${esc(x.id)}">
-      <div class="sc-pic">${K.pic(x)}${x.gen ? `<span class="badge sc-genb ${x.gen_due ? "waiting" : "ready"}" data-tip="${esc(`Generated from: ${x.gen.prompt}`)}">✨ ${x.gen_due ? "to generate" : "generated"}</span>` : ""}</div>
+      <div class="sc-pic">${K.pic(x)}${x.gen ? `<span class="badge sc-genb ${x.gen_due ? "waiting" : "ready"}" data-tip="${esc(`Generated from: ${x.gen.prompt}`)}">✨ ${x.gen_due ? "to generate" : "in use"}</span>` : ""}${kind === "images" ? `<span class="sc-qb">${cardQueueBadge(x, opts)}</span>` : ""}</div>
       ${K.name(x, `<input class="${K.p}-name" maxlength="60" value="${esc(x.name)}" aria-label="Name">`)}
       <textarea class="${K.p}-notes" rows="${K.notesRows}" maxlength="1000" placeholder="${K.notesHint}">${esc(x.notes || "")}</textarea>
       <div class="row" style="gap:4px">${K.buttons(x)}${opts.reelId ? toProjBtn(opts.reelId, kind, x.id, x.name) : ""}

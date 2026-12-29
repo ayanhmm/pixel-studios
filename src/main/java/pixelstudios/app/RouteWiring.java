@@ -9,6 +9,10 @@ import pixelstudios.ai.api.ReviewService;
 import pixelstudios.ai.api.ScoreService;
 import pixelstudios.ai.service.CutoutServiceImpl;
 import pixelstudios.ai.service.GenerateServiceImpl;
+import pixelstudios.ai.service.CardQueueServiceImpl;
+import pixelstudios.ai.api.CardQueueService;
+import pixelstudios.queues.QueueServiceImpl;
+import pixelstudios.queues.api.QueueService;
 import pixelstudios.ai.service.IdeaServiceImpl;
 import pixelstudios.ai.service.ReviewServiceImpl;
 import pixelstudios.ai.service.ScoreServiceImpl;
@@ -112,6 +116,7 @@ import pixelstudios.web.ClipRoutes;
 import pixelstudios.web.CutoutRoutes;
 import pixelstudios.web.FinishedCheckRoutes;
 import pixelstudios.web.GenerateRoutes;
+import pixelstudios.web.QueueRoutes;
 import pixelstudios.web.IdeaRoutes;
 import pixelstudios.web.ImportRoutes;
 import pixelstudios.web.InstructionRoutes;
@@ -174,6 +179,8 @@ final class RouteWiring {
         CutoutRoutes.use(lazy(CutoutService.class, CutoutServiceImpl::new));
         ScoreRoutes.use(lazy(ScoreService.class, ScoreServiceImpl::new));
         GenerateRoutes.use(lazy(GenerateService.class, GenerateServiceImpl::new));
+        QueueService lines = new QueueServiceImpl();   // (2026-12-29) the waiting lines of work
+        QueueRoutes.use(lines, lazy(CardQueueService.class, () -> new CardQueueServiceImpl(lines)));
         ReviewRoutes.use(lazy(ReviewService.class, ReviewServiceImpl::new));
         IdeaRoutes.use(lazy(IdeaService.class, IdeaServiceImpl::new));
         SceneRoutes.use(lazy(SceneRenderService.class, SceneRenderServiceImpl::new));

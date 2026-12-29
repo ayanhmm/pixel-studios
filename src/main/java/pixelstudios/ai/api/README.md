@@ -4,7 +4,8 @@ Interfaces that the routes call without depending on the code behind them.
 
 ## Classes
 
-- `CutoutService`, `ScoreService`, `GenerateService`: remove background, accuracy score, a card's file from a prompt.
+- `CutoutService`, `ScoreService`, `GenerateService`: remove background (and its clean-up, 2026-12-29), accuracy score, a card's file from a prompt.
+- `CardQueueService`: a card's picture in its waiting line: queue it, use the one ready, get it again, queue a video's missing pictures (2026-12-29).
 - `ReviewService`, `IdeaService`: a video's reviews, the Idea Board.
 - `IdeaFiles`: where an idea's record is on disk, for other features.
 - `AiKeys`: names of the saved and sent fields only `ai` uses.

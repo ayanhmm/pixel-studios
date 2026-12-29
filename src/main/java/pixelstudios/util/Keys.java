@@ -20,13 +20,13 @@ public final class Keys {
     public static final String CAPTIONED = "captioned", CAPTIONS = "captions", CAPTION_SITE = "caption_site", CARD = "card", CARRY = "carry";
     public static final String CAST = "cast", CATALOG = "catalog", CATALOG_USERS = "catalog_users", CATEGORIES = "categories";
     public static final String CATEGORY = "category", CHANGED = "changed", CHANNEL_ID = "channel_id", CHANNEL_TITLE = "channel_title";
-    public static final String CHARACTERS = "characters", CHOICES = "choices", CIPHER = "cipher", CLEAN = "clean", CLIENT_ID = "client_id";
+    public static final String CHARACTERS = "characters", CHOICES = "choices", CIPHER = "cipher", CLEAN = "clean", CLEANED = "cleaned", CLIENT_ID = "client_id";
     public static final String CLIENT_SECRET = "client_secret", CLIP = "clip", CLIPS = "clips", CLIP_IDS = "clip_ids";
     public static final String CLIP_LENGTH = "clip_length", CLIP_ORDER = "clip_order", CLIP_VOLUME = "clip_volume", COLOR = "color";
     public static final String COMMENTS = "comments", CONFIG = "config", CONNECTIONS = "connections", CONNECTIONS_COUNT = "connections_count";
     public static final String CONNECTIONS_CRYPTO = "connections_crypto", COUNT = "count", CREATED = "created", CREDIT = "credit";
     public static final String CROP = "crop", CROPPED = "cropped", CROPS = "crops", CSS = "css", CUSTOM = "custom";
-    public static final String CUSTOM_SIZES = "custom_sizes", CUTOUT_BY = "cutout_by", CUTOUT_WAIT = "cutout_wait";
+    public static final String CUSTOM_SIZES = "custom_sizes", CUTOUT_BY = "cutout_by", CUTOUT_WAIT = "cutout_wait", CUT_FROM = "cut_from";
     public static final String DAMAGED_CLIPS = "damaged_clips", DATA = "data", DEFAULT = "default", DEG = "deg", DELAY = "delay";
     public static final String DELETED = "deleted", DEMO = "demo", DESCRIPTION = "description", DETAIL = "detail", DETAILS = "details";
     public static final String DIM = "dim", DOC = "doc", DOMAINS = "domains", DONE = "done", DRAWN_FACING = "drawn_facing";
@@ -97,7 +97,7 @@ public final class Keys {
     public static final String THUMB_MODE = "thumb_mode", THUMB_POOL = "thumb_pool", TIMES = "times", TIMES_NOTE = "times_note";
     public static final String TIMING_MODEL = "timing_model", TITLE = "title", TO = "to", TOKEN = "token", TOP = "top", TRACK = "track";
     public static final String TRACKS = "tracks", TRANSPARENT = "transparent", TRIM = "trim", TRIM_END = "trim_end", TRIM_OWN = "trim_own";
-    public static final String TRIM_START = "trim_start", TWIST = "twist", TYPE = "type", UNSAVED = "unsaved", UPDATED = "updated", URL = "url";
+    public static final String TRIM_START = "trim_start", TWIST = "twist", TYPE = "type", UNCLEANED = "uncleaned", UNSAVED = "unsaved", UPDATED = "updated", URL = "url";
     public static final String UNREADABLE = "unreadable", USE = "use", USED = "used", SITE_USED = "site_used", USED_BY = "used_by", USERNAME = "username", USER_DATA = "user_data", V = "v";
     public static final String VALUE = "value", VALUES = "values", VARIANT = "variant", VARIANTS = "variants", VARIANT_ID = "variant_id";
     public static final String VARIANT_NAME = "variant_name", VERSION = "version", VIA = "via", VIDEO = "video", VIDEOS = "videos";

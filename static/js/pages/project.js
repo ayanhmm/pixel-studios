@@ -54,7 +54,7 @@ function renderProject(p) {
     ${isClipping(p) ? "" : `<div class="card nofold pj-pane" id="proj-media" data-pj="images" ${PJ_TAB === "images" ? "" : "hidden"}><details class="pd-sec" id="pj-imgs"><summary>Images</summary><div id="proj-story"><div class="row between"><h3>Images: characters, places &amp; things for every video</h3></div>
       <div class="row" style="gap:6px;margin-top:6px"><button type="button" class="ghost small pj-from-img" data-tip="Add one of your images (Catalog → Images) to this project: every video's scenes can then use it">＋ From your images</button>
         <span class="muted" style="font-size:var(--size-small)">Every video in this project can use these, next to its own (its Components → Images).</span></div>
-      ${cardsPanel("images", p.images || [], { project: true })}</div></details>
+      ${cardsPanel("images", p.images || [], { project: true, projectId: p.id })}</div></details>
       <details class="pd-sec" id="pj-vids"><summary>Videos</summary>${cardsPanel("videos", Cards_videos(p), { project: true, id: "proj-vcards" })}</details>
       <details class="pd-sec" id="pj-auds"><summary>Audio</summary>${projectAudios(p)}</details>
       ${compElements(p, "projects")}</div>`}

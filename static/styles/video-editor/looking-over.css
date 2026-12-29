@@ -6,6 +6,9 @@
 .osh-go b { font-size: var(--size-title); }
 .osh-name { overflow-wrap: anywhere; }
 .osh-note { color: var(--warn); }
+.osh-tag { font-size: var(--size-tiny); font-weight: 600; padding: 1px 6px; border-radius: var(--round-box); border: 1px solid var(--line); }
+.osh-tag.made { color: var(--ok); }
+.osh-tag.preview { color: var(--warn); }
 .osh-frames { display: grid; grid-template-columns: repeat(var(--of, 4), minmax(0, 130px)); gap: 8px; }
 .osh-sheet.wide .osh-frames { grid-template-columns: repeat(var(--of, 4), minmax(0, 1fr)); }
 .osh-frames figure { margin: 0; }

@@ -6,7 +6,7 @@ A folder taken away takes its tools with it: Auto-pilot isn't offered them, and 
 
 ## Classes
 
-- `AutopilotBuildTools`: its tools are studio routes (`AutopilotTools.RoutePart`), and check_built_video.
+- `AutopilotBuildTools`: its tools are studio routes (`AutopilotTools.RoutePart`), and check_built_video. (2026-12-29) `picture_queues`: the card pictures waiting in each connection's line.
 - `AutopilotBuiltVideoCheck`: check_built_video (2026-12-17): the studio's final checks of the compiled video plus ffmpeg's measurements, as facts with numbers (length against the project's target, loudness and peak, scene lengths, blank-looking scenes, the sounds the credit doesn't name, voices); no model judges it. With `look`, three pictures of each scene go to the Looking at pictures model.
 
 ## Depends on

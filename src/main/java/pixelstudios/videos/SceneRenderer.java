@@ -21,6 +21,7 @@ import pixelstudios.catalog.Videos;
 import pixelstudios.config.Config;
 import pixelstudios.util.Json;
 import pixelstudios.util.Util;
+import pixelstudios.util.MacTurn;
 import java.io.IOException;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
@@ -106,8 +107,20 @@ public final class SceneRenderer {
         } finally { Builds.sceneDone(rid, cid); }
     }
 
+    @SuppressWarnings("try")   // the turn is held for the whole render
     private static Response renderTurn(String rid, String cid, Map<String, Object> reel, Map<String, Object> clip, Map<String, Object> e,
                                        Map<String, Object> body, String html, double duration, long fps, String quality, long w, long h) {
+        // (2026-12-29) the one turn on this Mac: a picture a queue is painting is finished first, and waiting queue work lets the scene go first
+        try (MacTurn.Hold turn = MacTurn.take(MacTurn.SCENES)) {
+            return renderNow(rid, cid, reel, clip, e, body, html, duration, fps, quality, w, h);
+        } catch (InterruptedException ie) {
+            Thread.currentThread().interrupt();
+            return Response.err(500, "Interrupted");
+        }
+    }
+
+    private static Response renderNow(String rid, String cid, Map<String, Object> reel, Map<String, Object> clip, Map<String, Object> e,
+                                      Map<String, Object> body, String html, double duration, long fps, String quality, long w, long h) {
         String id = Util.str(e, Keys.ID);
         synchronized (Models.job()) {
             String bad = Models.ensure(id);

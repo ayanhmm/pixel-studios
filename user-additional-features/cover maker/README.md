@@ -35,6 +35,8 @@ template system. accessible via clips editor > branding > yt thumbnail").
   each shows is written into it, pictures become data addresses, a background video becomes its frame, and the whole is
   drawn onto the canvas through an SVG `foreignObject`. 3D scenes and 3D characters stand as they are at that
   moment (2026-12-26, through the core's `still3d`; without the 3D player their pictures are used).
+  (2026-12-29) This drawing (`sceneStill`, `freezeStage`, `stageCanvas`) is now the core's, in `static/js/scene-render/still.js`,
+  so the video's overview sheet can draw scenes that aren't made yet too; the cover maker uses it from there, as before.
 
 ## Files
 

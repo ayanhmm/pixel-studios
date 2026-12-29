@@ -19,6 +19,7 @@ Each one belongs to a feature, named below: only that feature, `app` and `store`
 - `EntryFolder`: the shape of a folder that keeps one JSON file per id (`dir()`, `file(id)`); the DAOs above expose theirs (`CatalogDao.VIDEOS`, `IdeaDao.IDEAS`…), with the same paths as their older methods.
 - `MediaListDao` (`catalog`): every picture or every sound, newest first, for the search (2026-12-28).
 - `BinDao` (`bin`): what is in Recently deleted, and where it goes back to.
+- `QueueDao` (`queues`): the waiting lines of work, one per connection, a small file per job (2026-12-29).
 
 ## Depends on
 
@@ -26,7 +27,7 @@ Each one belongs to a feature, named below: only that feature, `app` and `store`
 
 ## Used by
 
-`ai`, `ai.service`, `app`, `bin.service`, `catalog`, `catalog.service`, `connections`, `connections.service`, `instructions.service`, `projects`, `projects.service`, `store.backup`, `templates`, `videos`, `videos.service`, `voices`, `web`. Many of the add-ons (`pixelstudios.addons.<name>`, in `user-additional-features/`).
+`ai`, `ai.service`, `app`, `bin.service`, `catalog`, `catalog.service`, `connections`, `connections.service`, `instructions.service`, `projects`, `projects.service`, `queues`, `store.backup`, `templates`, `videos`, `videos.service`, `voices`, `web`. Many of the add-ons (`pixelstudios.addons.<name>`, in `user-additional-features/`).
 
 ## Tests
 

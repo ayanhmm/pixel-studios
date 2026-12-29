@@ -221,7 +221,7 @@ async function buildsPoll() {
   BUILDS.timer = setTimeout(buildsPoll, n || view.page === "compiling" ? 1500 : 8000);
   if ($("#modal").open && $("#modal-body .bq-list")) queueRedraw($("#modal-body .bq-list"), compilingList());
   if (view.page === "compiling" && $("#main .cq-list")) {
-    queueRedraw($("#main .cq-list"), COMPILING_TAB === "failed" ? failedList() : compilingList());
+    queueRedraw($("#main .cq-list"), compilingPart());
   }
 }
 $("#btn-builds").addEventListener("click", () => {   // (2026-12-27) its rows are the Compiling page's (compilingList): one look, one Cancel

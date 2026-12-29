@@ -17,9 +17,7 @@ public final class FeatureData {
     private FeatureData() {}
 
     /** Each DAO in store.dao → the one feature that may use it (besides app and store). */
-    private static final Map<String, String> OWNERS = Map.of("CatalogDao", "catalog", "VideoDao", "videos", "ProjectDao", "projects",
-            "IdeaDao", "ai", "SiteDao", "connections", "TemplateDao", "templates", "ModelDao", "ai", "BinDao", "bin", "SettingsDao", "web",
-            "MediaListDao", "catalog");
+    private static final Map<String, String> OWNERS = Map.ofEntries(Map.entry("CatalogDao", "catalog"), Map.entry("VideoDao", "videos"), Map.entry("ProjectDao", "projects"), Map.entry("IdeaDao", "ai"), Map.entry("SiteDao", "connections"), Map.entry("TemplateDao", "templates"), Map.entry("ModelDao", "ai"), Map.entry("BinDao", "bin"), Map.entry("SettingsDao", "web"), Map.entry("MediaListDao", "catalog"), Map.entry("QueueDao", "queues"));   // (2026-12-29) QueueDao: the waiting lines
     /** The DAOs everyone may use. */
     private static final Set<String> SHARED = Set.of("UserData", "AddOnDao", "EntryFolder");   // EntryFolder: the shape of a folder, no data of its own
     private static final Pattern DAO = Pattern.compile("\\bpixelstudios\\.store\\.dao\\.(\\w+|\\*)");

@@ -106,3 +106,9 @@ byte for byte what it was.
 - Core `pixelstudios.search`: `SearchSources.all()` gathers `addons.IndexSource`s (the core's own: pictures, sounds, videos, projects, Catalog sections, instructions, guides, creation styles; and any add-on that is `AddOns.Indexable`, such as the drawing desk's `readymades`). `Search.search` matches words in each item's chosen fields, or meaning through `AddOns.Meaning` for sources it `indexed()`. Routes `web/SearchRoutes`. Add-ons reach each other only this way (no imports).
 - Add-ons on/off per install: `config/AddOnSwitches`, applied in `AddOnFolders.collect` before any add-on class is loaded.
 
+
+## Waiting lines of work (2026-12-29)
+- `pixelstudios.queues` (`Queues`: the files; `QueueRunner`: the workers; `QueueServiceImpl`) behind `queues.api` (`QueueService`, `QueueWork`, `QueueKeys`). A line per connection, each a folder under `user-data/work/queues/` (`store.dao.QueueDao`): a file per job, and `queue.json` (paused, timings). A job's file stays until it ends, so a job cut off by a quit goes first again at the next start.
+- What a job does belongs to its kind (`QueueWork`, registered by `app.BackgroundJobs`): the queues know nothing of cards. For now one kind: a card's picture (`ai.CardPictures` does the job; `ai.service.CardQueueServiceImpl` behind `ai.api.CardQueueService` answers the routes); its result waits on the card's `gen.pending` until Use it.
+- One turn on this Mac (`util.MacTurn`, a bottom package): voices, then scenes and builds, then background removal, then painting. A queue's worker asks for the turn between steps, so more urgent work goes first; a step under way is never cut off. Online lines have a worker each and run at once; one line asks its site one job after another.
+- No lock is held while a job works; the card is written under `Store.LOCK` afterwards, checked again first.
