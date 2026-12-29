@@ -34,6 +34,7 @@ import pixelstudios.lipsync.LipSyncTest;
 import pixelstudios.scenes.script.SceneScriptTest;
 import pixelstudios.templates.MemberMomentsTest;
 import pixelstudios.voices.WordTimingTest;
+import pixelstudios.voices.SmallEchoTest;
 import pixelstudios.projects.validation.ProjectValidatorsTest;
 import pixelstudios.store.dao.DaoPathsTest;
 import pixelstudios.util.ImageToolTest;
@@ -103,6 +104,7 @@ public final class UnitGroups {
             JsonStreamTest.run();
             LipSyncTest.run();
             WordTimingTest.run();
+            SmallEchoTest.run();
             MemberMomentsTest.run();
         SceneScriptTest.run();
             AutopilotUnitTests.run();

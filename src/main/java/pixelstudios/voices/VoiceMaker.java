@@ -35,8 +35,16 @@ public final class VoiceMaker {
         List<String> af = new ArrayList<>(List.of("aresample=" + Voice.SR));
         if (Math.abs(pc.pitch()) > 0.01) { double f = Math.pow(2, pc.pitch() / 12); af.add("asetrate=" + Math.round(Voice.SR * f)); af.add("aresample=" + Voice.SR); af.add(String.format(Locale.ROOT, "atempo=%.4f", 1 / f)); }
         if (Math.abs(pc.volume()) > 0.01) af.add(String.format(Locale.ROOT, "volume=%.2fdB", pc.volume()));
-        if (pc.reverb() > 0.01) af.add(String.format(Locale.ROOT, "aecho=0.8:0.88:60|110:%.2f|%.2f", 0.35 * pc.reverb(), 0.22 * pc.reverb()));
+        if (pc.reverb() > 0.01) af.add(echo(pc.reverb()));
         VoiceTiming.ffmpeg(List.of("-i", in.toString(), "-af", String.join(",", af), "-ac", "1", "-ar", String.valueOf(Voice.SR), "-c:a", "pcm_s16le", out.toString()));
+    }
+
+    /** The echo of a reverb above 0.01: its two decays as before (two decimals), but with more where two would round a
+     *  small one to 0.00, which ffmpeg refuses (2026-12-29: a reverb of 0.02 made the voice fail). */
+    static String echo(double reverb) { return "aecho=0.8:0.88:60|110:" + decay(0.35 * reverb) + "|" + decay(0.22 * reverb); }
+    static String decay(double d) {
+        if (d >= 0.005) return String.format(Locale.ROOT, "%.2f", d);   // what every normal setting gave before: the same sound
+        return new java.math.BigDecimal(d).round(new java.math.MathContext(2)).stripTrailingZeros().toPlainString();   // two significant digits, never 0
     }
 
     public static Response make(String rid, String cid, Map<String, Object> body) {
