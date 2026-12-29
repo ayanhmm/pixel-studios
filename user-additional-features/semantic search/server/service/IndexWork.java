@@ -47,7 +47,15 @@ final class IndexWork {
     void wake() { synchronized (signal) { woken = true; signal.notifyAll(); } }
 
     /** Whether something is being read, or waits to be (a search then says so). */
-    boolean busy() { return running || backlog; }
+    boolean busy() {
+        if (running || backlog) return true;
+        return ix.ready() && checksPending();   // ready() outside ix.lock: it takes the studio's (never call this under ix.lock)
+    }
+
+    /** A check asked for that will run (not one turned off, nor one waiting to be tried again after a failure). */
+    private boolean checksPending() {
+        synchronized (ix.lock) { return checksWaiting() && (ix.autoCheck || anyway) && System.currentTimeMillis() >= ix.retryAt; }
+    }
     boolean checking() { return checking; }
 
     // ---- what needs checking (called under ix.lock)
@@ -70,6 +78,9 @@ final class IndexWork {
         sources.remove(id);
         saveSoon = true;
     }
+
+    /** How long a search waits for a job already running before it answers from what is read. */
+    static final long SEARCH_WAIT_MS = 10_000;
 
     private void loop() {
         while (true) {
@@ -104,9 +115,13 @@ final class IndexWork {
     }
 
     /** Before a search: the to-do list is read now, unless it holds more than a few groups (then in the background, and
-     *  the search answers from what is ready). A job already running isn't waited for. */
+     *  the search answers from what is ready). A job already running, or a check asked for, is waited for ten seconds at most. */
     void beforeSearch() {
-        if (running || !ix.ready() || System.currentTimeMillis() < ix.retryAt) return;   // after a failure: tried again later, not by every search
+        if (!ix.ready() || System.currentTimeMillis() < ix.retryAt) return;   // after a failure: tried again later, not by every search
+        if (checksPending()) wake();   // a source turned on or its fields changed: read before answering, as before the to-do list
+        for (long until = System.currentTimeMillis() + SEARCH_WAIT_MS; (running || checksPending()) && System.currentTimeMillis() < until; )
+            try { Thread.sleep(25); } catch (InterruptedException e) { Thread.currentThread().interrupt(); return; }
+        if (running || checksPending()) return;   // a long job (a Rebuild, a big check): the search answers from what is read, and says so
         synchronized (one) {
             running = true;
             try { if (!clearTodo(4 * todoMax())) { backlog = true; wake(); } }
@@ -174,6 +189,7 @@ final class IndexWork {
         }
         String stamp = IndexLimits.shippedStamp();
         synchronized (ix.lock) {
+            if (b.rebuilds != ix.rebuilds) return;   // Rebuild came meanwhile: its own check runs next, from empty
             if (ix.store != null) { if (dmg || all) ix.store.repaired(); ix.store.info().put(SemanticKeys.SHIPPED, stamp); }
             if (all) allWhy = null;
             sources.removeAll(some);
@@ -208,10 +224,11 @@ final class IndexWork {
         private final List<Need> needs = new ArrayList<>();
         private final Map<String, Map<String, IndexSource.Item>> items = new LinkedHashMap<>();
         private int added, changed, removed, removedSaved, size;   // counts for the whole run (one last_sync)
+        private long rebuilds;                                    // ix.rebuilds when this run began
 
         Batch(IndexChoices c) {
             this.c = c;
-            synchronized (ix.lock) { provider = ix.provider; store = ix.store; size = ix.todoMax; }
+            synchronized (ix.lock) { provider = ix.provider; store = ix.store; size = ix.todoMax; rebuilds = ix.rebuilds; }
         }
 
         private Map<String, IndexSource.Item> items(IndexSource s) {
@@ -230,7 +247,7 @@ final class IndexWork {
         void plan(IndexSource s, String key) {
             IndexSource.Item it = items(s).get(key.substring(key.indexOf('/') + 1));
             synchronized (ix.lock) {
-                if (store == null || store != ix.store) return;
+                if (store == null || store != ix.store || rebuilds != ix.rebuilds) return;
                 IndexStore.Entry had = store.get(key);
                 if (it == null) { if (had != null) { store.remove(key); removed++; } return; }
                 String text = s.text(it, c.fields(s)), fp = Indexer.fingerprint(text);
@@ -242,6 +259,7 @@ final class IndexWork {
 
         boolean full() { return needs.size() >= size; }
 
+
         /** Sends what waits to the model, keeps the answers and saves the files that changed. Answers how many were sent. */
         int flush() throws IOException, InterruptedException {
             List<Need> go = new ArrayList<>(needs);
@@ -250,6 +268,7 @@ final class IndexWork {
             if (!go.isEmpty()) vs = Embedders.embed(provider, go.stream().map(Need::text).toList());   // outside every lock
             synchronized (ix.lock) {
                 if (store != ix.store || !provider.equals(ix.provider)) throw new IOException("the embedder changed meanwhile");
+                if (rebuilds != ix.rebuilds) return 0;   // Rebuild emptied the index meanwhile: its own run reads everything again
                 if (!vs.isEmpty()) {
                     if (vs.size() != go.size()) throw new IOException("the embedder answered " + vs.size() + " of " + go.size());
                     int len = vs.get(0).length;

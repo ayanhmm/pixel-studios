@@ -98,7 +98,7 @@ public final class Voice {
     public static String sceneError(Map<String, Object> body) {
         String bad = fieldsError(body, "");
         if (bad != null || body.get(Keys.LINES) == null) return bad;
-        if (!(body.get(Keys.LINES) instanceof List<?> ls) || ls.size() > 60) return "lines must be a list of at most 60 {text, emotion?, intensity?, speed?, pause_after?, direction?}";
+        if (!(body.get(Keys.LINES) instanceof List<?> ls) || ls.size() > 60) return "lines must be a list of at most 60 {text, emotion?, intensity?, speed?, pause_after?}";
         int n = 0;
         for (Object o : ls) {
             n++;

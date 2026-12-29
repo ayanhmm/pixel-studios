@@ -32,6 +32,7 @@ import java.util.Map;
  */
 public final class Indexer {
     final Object lock = new Object();   // guards everything below; never held while a model or the studio's lock is waited for
+    long rebuilds;                      // counts Rebuilds: a batch read before one is thrown away
     String provider = "";
     double minScore = 0.3, closeScore = 0.75;
     IndexChoices choices = IndexChoices.read(null);
@@ -148,12 +149,13 @@ public final class Indexer {
     /** Rebuild: forgets this embedder's index and reads everything again (in the background). */
     public Map<String, Object> rebuild() {
         synchronized (lock) {
-            if (store != null) { store.clear(); store.dropFiles(); work.needAll("Rebuild"); work.runChecksAnyway(); }
+            if (store != null) { store.clear(); store.dropFiles(); rebuilds++; work.needAll("Rebuild"); work.runChecksAnyway(); }
             problem = "";
             retryAt = 0;
         }
+        Map<String, Object> emptied = status();   // the answer shows the index emptied, before the reading starts
         work.wake();
-        return status();
+        return emptied;
     }
 
     /** Check everything now: compares every item's fingerprint and reads only what differs (in the background). */
@@ -177,6 +179,7 @@ public final class Indexer {
         Map<String, Integer> totals = new LinkedHashMap<>();
         for (IndexSource src : SearchSources.all()) totals.put(src.id(), src.items().get().size());   // outside our lock: it may take the studio's
         Map<String, Integer> waiting = waiting();
+        boolean busy = work.busy();   // outside our lock, like the names above
         synchronized (lock) {
             Map<String, Integer> have = new LinkedHashMap<>();
             if (store != null) for (IndexStore.Entry e : store.entries().values()) have.merge(e.kind(), 1, Integer::sum);
@@ -198,7 +201,7 @@ public final class Indexer {
                     SemanticKeys.READY, !p.isEmpty() && name != null, SemanticKeys.EMBEDDERS, Embedders.list(),
                     SemanticKeys.INDEXED, indexed, SemanticKeys.TOTAL, total, SemanticKeys.SOURCES, sources, SemanticKeys.BY_KIND, byKind,
                     SemanticKeys.DIMS, (long) (store == null ? 0 : store.dims()), SemanticKeys.FILES, (long) (store == null || !store.hasFiles() ? 0 : store.files()),
-                    SemanticKeys.LAST_SYNC, Util.map(info.get(SemanticKeys.LAST_SYNC)), SemanticKeys.SYNCING, work.busy(), SemanticKeys.PROBLEM, problem,
+                    SemanticKeys.LAST_SYNC, Util.map(info.get(SemanticKeys.LAST_SYNC)), SemanticKeys.SYNCING, busy, SemanticKeys.PROBLEM, problem,
                     SemanticKeys.WAITING, wait, SemanticKeys.CHECK_NEEDED, work.checkWhy(), SemanticKeys.CHECKING, work.checking(),
                     SemanticKeys.MIN_SCORE, minScore, SemanticKeys.CLOSE_SCORE, closeScore,
                     SemanticKeys.MAX_FILES, (long) maxFiles, SemanticKeys.TODO_MAX, (long) todoMax, SemanticKeys.AUTO_CHECK, autoCheck,
