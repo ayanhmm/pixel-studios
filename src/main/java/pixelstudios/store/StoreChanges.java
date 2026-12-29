@@ -40,6 +40,7 @@ public final class StoreChanges {
                 globalRev = rev;
             }
         }
+        ChangedItems.note(p);   // the search's to-do list (2026-12-29)
     }
     public static void touchReel(Map<String, Object> reel) {
         synchronized (Store.LOCK) { TOUCHED.put("reel:" + Util.str(reel, Keys.FOLDER), REV.incrementAndGet()); }

@@ -10,5 +10,6 @@ public final class SemanticSearchGroups {
 
     public static void register(Map<String, Group> groups) {
         groups.put("semantic_search", SemanticSearchTests::semanticSearch);
+        groups.put("semantic_index", SemanticIndexTests::semanticIndex);   // (2026-12-29) the split index and its to-do list
     }
 }

@@ -98,6 +98,7 @@ public final class PackDao {
         if (text.length() > MAX_PACK) throw new IOException("the pack is too big");
         Files.createDirectories(imported.get());
         Files.writeString(imported.get().resolve(file + ".json"), text);
+        pixelstudios.store.ChangedItems.noteList("readymades");   // saved around StoreFiles: the search compares the ready-made shapes
         return file + ".json";
     }
 

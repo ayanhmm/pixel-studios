@@ -13,7 +13,7 @@ import java.util.Map;
 
 /**
  * The semantic search add-on (2026-12-13, owner): things found by what they mean. An embedder (a locally hosted model of
- * the embedder role, chosen in Connections → AI agents → Semantic index) reads what each item is, for the sources and
+ * the embedder role, chosen in Site Settings → Semantic index) reads what each item is, for the sources and
  * fields the owner chose there (the Catalog's pictures, sounds and videos unless they chose more); a search's words are
  * read the same way and the closest items come first. The studio's searches ({@code /search}, {@code /catalog/search})
  * ask it ({@link AddOns.Meaning}) and go by words without it.
@@ -39,4 +39,7 @@ public final class SemanticSearchAddOn implements AddOns.Server, AddOns.Meaning 
 
     /** The sources the owner chose to index (2026-12-16); the studio searches the others by words. */
     @Override public List<String> indexed() { return index.indexed(); }
+
+    /** (2026-12-29) "Still reading new items" while a long to-do list or a check is read in the background. */
+    @Override public String reading() { return index.reading(); }
 }

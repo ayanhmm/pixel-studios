@@ -33,6 +33,7 @@ public final class VariantsFromCutouts {
             MediaStore.saveImage(parent);
             Store.removeImage(Util.str(x, Keys.ID));
             Util.deleteQuietly(Library.imageDir().resolve(Util.str(x, Keys.ID) + ".json"));
+            pixelstudios.store.ChangedItems.noteItem("images", Util.str(x, Keys.ID));   // deleted around StoreFiles
             moved.put(Util.str(x, Keys.ID), new String[]{Util.str(parent, Keys.ID), Util.str(v, Keys.ID)});
         }
         if (moved.isEmpty()) return false;

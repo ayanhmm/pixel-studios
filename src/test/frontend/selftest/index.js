@@ -63,6 +63,7 @@ import mediaFindChecks from "./media-find.js";
 import fastPickers from "./fast-pickers.js";
 import captionsAndSheet from "./captions-and-sheet.js";
 import queuesAndCutOuts from "./queues-and-cut-outs.js";
+import semanticIndex from "./semantic-index.js";
 import { addressRoom, wait } from "./helpers.js";
 const PART_AT = location.search;   // read now: a check moves to another page
 
@@ -75,7 +76,7 @@ export async function run() {
     catch (e) { results.push({ name, ok: false, got: String(e && e.stack || e) }); }
   };
   for (let i = 0; i < 100 && !(S.templates && document.querySelector("[data-nav]")); i++) await wait(100);   // the studio's state is in
-  for (const area of [page_basics, scene_drawing, film_editor, page_fixes, review_fixes, autopilot, threeD, rigNames, svgMovements, smooth, catalogCards, warnings, lipSync, drawingMouths, batchFixes, platformFixes, platformFixes2, platformFixes3, platformFixes4, platformFixes5, platformFixes6, platformFixes7, memberMoments, movementSuits, studioPacks, helpAndStaging, developerTools, editorsInDepth, tabSymbols, workshop, blockyMakers, detailsAndWorlds, catalogButtons, settingsSections, makerLooks, editAndSettings, scenes3d, scenes3dThings, scenes3dMore, picturesOn, words3d, previews3d, lookingOver, settledPage, toyCharacters, windowsAbove, usageNotes, catalogColumn, sceneTextCameraLayers, devTestStudio, motion3d, surface3d, nature3d, styles3d, backAndFolders, overlayLook, cardMusic, scenes3dSounds, mediaFindChecks, fastPickers, captionsAndSheet, queuesAndCutOuts]) await area(check);
+  for (const area of [page_basics, scene_drawing, film_editor, page_fixes, review_fixes, autopilot, threeD, rigNames, svgMovements, smooth, catalogCards, warnings, lipSync, drawingMouths, batchFixes, platformFixes, platformFixes2, platformFixes3, platformFixes4, platformFixes5, platformFixes6, platformFixes7, memberMoments, movementSuits, studioPacks, helpAndStaging, developerTools, editorsInDepth, tabSymbols, workshop, blockyMakers, detailsAndWorlds, catalogButtons, settingsSections, makerLooks, editAndSettings, scenes3d, scenes3dThings, scenes3dMore, picturesOn, words3d, previews3d, lookingOver, settledPage, toyCharacters, windowsAbove, usageNotes, catalogColumn, sceneTextCameraLayers, devTestStudio, motion3d, surface3d, nature3d, styles3d, backAndFolders, overlayLook, cardMusic, scenes3dSounds, mediaFindChecks, fastPickers, captionsAndSheet, queuesAndCutOuts, semanticIndex]) await area(check);
 
   const out = document.createElement("pre");
   out.id = "selftest-out";
