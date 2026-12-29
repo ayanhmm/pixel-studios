@@ -1,6 +1,7 @@
 package pixelstudios.web.videos;
 
 import testsupport.helpers.Api;
+import testsupport.helpers.Fixtures;
 import testsupport.helpers.TestContext;
 import testsupport.helpers.JsonValue;
 import testsupport.helpers.Steps;
@@ -48,7 +49,33 @@ final class WarningsTests {
         ok(base, JsonValue.obj("cover", null));
         JsonValue one = Api.get(base + "/warnings?only=video");
         check(one.get("warnings").size() == 1 && one.get("warnings").get(0).str("text").contains("no cover") && one.get("warnings").get(0).str("scene").equals("Whole video"), one);
+        movementOnVariant(base, c1, c2);
         Api.delete(base);
         Api.delete("/api/projects/" + pid);
     }
+
+    /** (2026-12-29, the owner: a warning before Compile) a scene's movement the shown variant has no part for: named, never must fix; only for that variant. */
+    private static void movementOnVariant(String base, String c1, String c2) {
+        JsonValue hero = ok("/api/images/code", JsonValue.obj("name", "TEST leg hero", "svg", Fixtures.RIGGED, "tags", JsonValue.arr("character")));
+        String hid = hero.str("id"), lacking = Fixtures.RIGGED.replace("<g id=\"ps-leg-l\"", "<g id=\"plain\"");
+        String vid = ok("/api/images/" + hid + "/variants", JsonValue.obj("name", "Sitting", "svg", lacking)).get("variants").get(0).str("id");
+        JsonValue kick = ok("/api/movements", JsonValue.obj("name", "TEST kick", "steps", JsonValue.arr(JsonValue.obj("part", "leg-l", "kind", "swing"))));
+        String card = ok(base + "/images", JsonValue.obj("kind", "character", "name", "Hero")).str("id");
+        ok(base + "/images/" + card + "/image?from_image=" + hid);
+        JsonValue cast = JsonValue.obj("characters", JsonValue.arr(JsonValue.obj("actions", JsonValue.arr(JsonValue.obj("move", kick.str("id"), "when", "start")))));
+        JsonValue shown = JsonValue.obj("characters", JsonValue.arr(card), "variants", JsonValue.obj("characters.0", JsonValue.obj("use", vid)));
+        ok(base + "/clips/" + c1, JsonValue.obj("maker", "custom", "template", "two-characters", "images", shown, "cast", cast));
+        ok(base + "/clips/" + c2, JsonValue.obj("images", JsonValue.obj("characters", JsonValue.arr(card)), "cast", cast));   // carries Sitting on from the scene before
+        List<JsonValue> got = cantPlay(base);
+        check(got.size() == 2 && got.get(0).str("scene_id").equals(c1) && !got.get(0).truthy("must_fix") && got.get(1).str("scene_id").equals(c2), got);
+        String t = got.get(0).str("text");
+        check(t.contains("TEST leg hero") && t.contains("Sitting") && t.contains("no left leg") && t.contains("TEST kick") && t.contains("won't play"), t);
+        String def = Api.state().get("images").byId(hid).str("variant_id");
+        ok(base + "/clips/" + c1, JsonValue.obj("images", JsonValue.obj("characters", JsonValue.arr(card), "variants", JsonValue.obj("characters.0", JsonValue.obj("use", def)))));
+        check(cantPlay(base).isEmpty(), cantPlay(base));   // the default has the leg, in both scenes
+        ok(base + "/clips/" + c2, JsonValue.obj("images", JsonValue.obj("characters", JsonValue.arr(card), "variants", JsonValue.obj("characters.0", JsonValue.obj("switch", JsonValue.arr(JsonValue.obj("to", vid, "when", "end")))))));
+        check(cantPlay(base).size() == 1 && cantPlay(base).get(0).str("text").contains("changes to “Sitting”"), cantPlay(base));
+    }
+
+    private static List<JsonValue> cantPlay(String base) { return Api.get(base + "/warnings").get("warnings").filter(w -> w.str("kind").equals("Movement can't play")); }
 }

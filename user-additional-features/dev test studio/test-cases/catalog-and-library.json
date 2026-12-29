@@ -159,6 +159,30 @@
       ]
     },
     {
+      "id": "variant-fewer-parts",
+      "name": "A variant with fewer parts is saved, with a warning",
+      "description": "A variant without every moving part of the default used to be refused. The owner asked for a warning only, and for a warning before Compile when a scene uses a movement that look can't do.\n\nFrom history.md 2026-12-29.",
+      "folders": [
+        "Catalog and Library"
+      ],
+      "start": "Library, Images: a character with moving arms; a TEST video with a scene that shows it and an action that moves its left arm",
+      "steps": [
+        "Press Edit, then Variants, type TEST one arm and press Draw it",
+        "Delete the left arm and press Save changes",
+        "Look at the new variant's card",
+        "In the scene, choose Images, Variant, TEST one arm, then press Alerts",
+        "Play the scene",
+        "Choose the default again and press Alerts"
+      ],
+      "expect": "The variant is saved. The message and its card say No left arm here, and what won't play. Alerts names the scene, the picture, the variant, the arm and the movement; Compile is not held back. The scene plays, with the other parts moving. With the default, that alert is gone.",
+      "clean_up": "Delete the variant and the TEST video.",
+      "covers": [
+        "Variants",
+        "Alerts",
+        "Movements"
+      ]
+    },
+    {
       "id": "search-any-order",
       "name": "Search finds words in any order",
       "description": "It matched only the exact text.\n\nFrom history.md 2026-12-03.",

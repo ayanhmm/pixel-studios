@@ -3,6 +3,7 @@
 The general list for all of the owner's apps is `app creation via claude/pending-ideas.md`; Pixel Studios' older list is `app creation via claude/projects/pixel-studios/later-and-suggestions.md`. Pixel Studios items as of 2026-11-29:
 
 ## Next / open
+- **(2026-12-29) Running local models from the locally hosted models add-on:** discussed with the owner, waiting for the owner's go. Not built.
 - **(2026-12-26) 3D scenes, not tried:** a chat where a real model makes a scene itself.
 - **(2026-12-24) From the Karna and Shravan videos, not built:** a ground line on place cards, so feet stand on it; the seconds a script will take, said at import; a movement previewed in its scene's framing before it is rendered; ready-made lying and sitting pictures of a character; a worn part that comes off as a movement; mirrored versions of the one-sided movements those sessions made.
 - **(2026-12-25) Windows, the next run on GitHub:** at c4ec2841 the last two Windows failures passed; `backup` failed once, a race in the test on any computer (fixed since, see [history.md](history.md)). A run with every part green is still to be seen.

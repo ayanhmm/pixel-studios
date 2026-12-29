@@ -1,5 +1,6 @@
 package pixelstudios.web.catalog;
 
+import testsupport.helpers.Api;
 import testsupport.helpers.TestContext;
 import testsupport.helpers.Fixtures;
 import testsupport.helpers.Http;
@@ -30,12 +31,19 @@ final class VariantsTests {
         String hid = hero.str("id"), variants = "/api/images/" + hid + "/variants";
         String armour = Fixtures.RIGGED.replace("#e3ad78", "#888888");
         String lacking = Fixtures.RIGGED.replace("<g id=\"ps-leg-l\" data-pivot=\"89 252\"><rect x=\"79\" y=\"248\" width=\"20\" height=\"130\"/></g>", "");
-        Http.Res d = Http.call("POST", variants, JsonValue.obj("name", "Armour", "svg", lacking));
-        check(d.status() == 400 && d.error().contains("leg-l"), d);   // a rigged picture's variant keeps its parts
+        Http.Res d = Http.call("POST", variants, JsonValue.obj("name", "Kneeling", "svg", lacking));
+        check(d.status() == 200 && d.json().str("warning").startsWith("No left leg here") && d.json().get("variants").get(0).get("missing").is(JsonValue.arr("leg-l")), d);   // (2026-12-29) fewer parts: saved, with a warning
+        String oneLeg = d.json().get("variants").get(0).str("id");
+        JsonValue sw = ok(variants + "/" + oneLeg + "/default");
+        check(sw.str("warning").contains("The default has no left leg now"), sw);   // the default with fewer parts: warned too
+        ok(variants + "/" + sw.get("variants").get(0).str("id") + "/default");
+        check(!ok(variants + "/" + oneLeg, JsonValue.obj("svg", armour)).has("warning") && ok(variants + "/" + oneLeg, JsonValue.obj("svg", lacking)).str("warning").contains("left leg"));
+        Api.delete(variants + "/" + oneLeg);
         Path png = ctx.tmp().resolve("var.png");
         Media.ffmpeg("-f", "lavfi", "-i", "color=c=red:s=40x40", "-frames:v", "1", png);
         d = Calls.upload(variants + "/upload?name=Photo", Text.bytes(png), "p.png");
-        check(d.status() == 400 && d.error().contains("SVG"), d);
+        check(d.status() == 200 && d.json().str("warning").startsWith("No moving parts here"), d);   // a photo of a rigged picture
+        Api.delete(variants + "/" + d.json().get("variants").get(0).str("id"));
         JsonValue im = ok(variants, JsonValue.obj("name", "Armour", "svg", armour));
         JsonValue av = im.get("variants").get(0);
         String avId = av.str("id");

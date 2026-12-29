@@ -167,9 +167,9 @@ A picture's **variants** are named versions of it (Catalog → Images → ✎ �
 - **A change is a moment:** `variant:<key>.<k>` (the k-th switch of that picture, from 0) or `variant:all.<k>`, usable as any `when`: a click on `variant:things.0.0` when the lamp goes out, a camera shake on `variant:characters.0.0` as armour flashes on, an action after it.
 - **Variants carry across cuts:** a picture (the same card) the scene before also showed starts this scene as that scene ended it, so set `use` only when a scene should start differently.
 - **A scene's `elements[n].variant`**: the element shows only while the place shows that variant (stars with Night, birds with Day). The same card (action and picture) tied to two variants goes on as one through the change (same spots, same timing).
-- A **rigged** picture's variants keep its parts, so its movements play on every one (a variant may have its own `moves`). A place with moving parts keeps moving after it switches.
+- A **rigged** picture's movements play on a variant wherever it has the part they move (a variant may have its own `moves`). One that lacks a part (`missing` lists them) stays still there: pick another movement or variant for that scene; the video's warnings name each case (`Movement can't play`). A place with moving parts keeps moving after it switches.
 - A name the picture doesn't have is an import **issue** listing its variants: pick one (`use:<id>`) or its default.
-- Need a version that doesn't exist yet? Ask the owner, or (when they want you to) add it: `POST /api/images/<id>/variants {name, svg, description, tags}` for a drawing with the same parts, or `…/variants/upload?name=&description=&tags=` for a file. Give every variant a **description** of what's different and **tags**.
+- Need a version that doesn't exist yet? Ask the owner, or (when they want you to) add it: `POST /api/images/<id>/variants {name, svg, description, tags}` for a drawing (the same `ps-…` ids wherever the part can be seen; leave one out only when the look has none), or `…/variants/upload?name=&description=&tags=` for a file. Give every variant a **description** of what's different and **tags**.
 
 ## Which way pictures face, who talks, and what the studio decides for you (2026-12-03)
 

@@ -20,7 +20,7 @@ import java.util.Map;
 public final class ImageWarnings {
     private ImageWarnings() {}
 
-    public static final String KIND = "Picture", DRAWN_BLACK = "Drawn black";
+    public static final String KIND = "Picture", DRAWN_BLACK = "Drawn black", VARIANT_PARTS = "Variant missing parts";
     static final List<String> EYES = List.of("eyes", "eye-l", "eye-r");
     /** The movable parts only a character has (Aspects: tagged character alone). */
     static final List<String> CHARACTER_PARTS = List.of("head", "brows", "mouth", "arm-l", "arm-r", "leg-l", "leg-r", "ear-l", "ear-r");
@@ -45,7 +45,7 @@ public final class ImageWarnings {
         for (Map<String, Object> v : Variants.list(img)) {
             List<String> miss = Variants.missing(img, Util.list(v.get(Keys.RIG)));
             if (!miss.isEmpty() && !Util.truthy(v, Keys.DEFAULT))
-                out.add(warn("Variant missing parts", "Its variant “" + Util.str(v, Keys.NAME) + "” has no " + String.join(", ", miss) + ", so those movements don't play on it."));
+                out.add(warn(VARIANT_PARTS, "Its variant “" + Util.str(v, Keys.NAME) + "”: " + VariantParts.warning(img, Util.list(v.get(Keys.RIG)))));
         }
         return out;
     }

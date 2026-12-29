@@ -17,7 +17,7 @@ public final class VideoWarningServiceImpl implements VideoWarningService {
         List<Map<String, Object>> list = switch (only) {
             case "video" -> VideoWarnings.video(reel);
             case "video,pictures" -> VideoWarnings.of(reel).stream()
-                    .filter(w -> Util.str(w, "scene_id").isEmpty() || VideoWarnings.PICTURE.equals(Util.str(w, "kind"))).toList();
+                    .filter(w -> Util.str(w, "scene_id").isEmpty() || List.of(VideoWarnings.PICTURE, VideoWarnings.MOVEMENT).contains(Util.str(w, "kind"))).toList();
             default -> VideoWarnings.of(reel);
         };
         // (2026-12-29) the owner's say: a kind turned off in a scene is listed apart, and never holds a build; the owner's own come with the rest

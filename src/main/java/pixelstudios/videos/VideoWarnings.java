@@ -28,7 +28,7 @@ public final class VideoWarnings {
     private VideoWarnings() {}
 
     public static final String LEFT_OUT = "Left out", MISSING = "Missing pictures", NOT_OWN = "Not this video's or project's", VOICE = "Voice", CAMERA = "Camera", COVER = "Cover",
-            PICTURE = "Picture warnings";
+            PICTURE = "Picture warnings", MOVEMENT = "Movement can't play";
     /** The label of the warnings about the whole video. */
     public static final String WHOLE = "Whole video";
 
@@ -138,8 +138,9 @@ public final class VideoWarnings {
             if (k++ >= need) break;
             Map<String, Object> pic = Cards.picture(reel, p);
             for (Map<String, Object> w : ImageWarnings.ofScenePicture(reel, p))
-                if (!Util.str(w, Keys.KIND).equals("Missing file")) out.add(warn(label, id, PICTURE, "“" + Util.str(pic, Keys.NAME) + "”: " + Util.str(w, Keys.TEXT)));
+                if (!List.of("Missing file", ImageWarnings.VARIANT_PARTS).contains(Util.str(w, Keys.KIND))) out.add(warn(label, id, PICTURE, "“" + Util.str(pic, Keys.NAME) + "”: " + Util.str(w, Keys.TEXT)));
         }
+        for (String m : VariantMovementWarnings.of(reel, clip, tpl)) out.add(warn(label, id, MOVEMENT, m));   // (2026-12-29) a movement the shown variant has no part for
         if (!missing.isEmpty()) out.add(warn(label, id, MISSING, String.join(", ", missing) + (missing.size() == 1 ? " is" : " are") + " missing, so it's made without " + (missing.size() == 1 ? "it" : "them") + "."));
         if (notOwn > 0) out.add(warn(label, id, NOT_OWN, notOwn + " of its pictures " + (notOwn == 1 ? "isn't" : "aren't") + " this video's or project's, so " + (notOwn == 1 ? "it isn't" : "they aren't") + " shown. Add " + (notOwn == 1 ? "it" : "them") + " to the video's Images."));
     }

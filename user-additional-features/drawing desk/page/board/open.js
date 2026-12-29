@@ -236,7 +236,7 @@ async function dcSave(b, fd) {
     const d = await call("POST", v.id ? `images/${v.image}/variants/${v.id}` : `images/${v.image}/variants`, v.id ? body : { ...body, name }).catch(() => null);
     if (!d) return false;
     MV.id = ""; await refresh(true);
-    toast(v.id ? `The variant “${name}” changed` : `“${v.of}” has a new variant: “${name}”`);
+    toast((v.id ? `The variant “${name}” changed` : `“${v.of}” has a new variant: “${name}”`) + (d.warning ? `. ⚠ ${d.warning}` : ""));
     return;
   }
   if (b.edit) {   // a picture of yours: its drawing replaced (the one before is kept: Edit → Drawing desk → Undo), then its details and movements

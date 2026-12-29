@@ -92,7 +92,7 @@ final class VariantsInScenes {
         Api.delete("/api/reels/" + rid);
         Api.delete("/api/images/" + hid + "/variants/" + wasId);
         check(!Calls.image(hid).has("variants"));
-        JsonValue item = Calls.binItem(x -> x.str("kind").equals("variant") && x.get("meta").get("image").is(hid));
+        JsonValue item = Calls.binItem(x -> x.str("kind").equals("variant") && x.get("meta").get("image").is(hid) && x.get("meta").get("variant").str("id").equals(wasId));
         ok("/api/bin/restore", JsonValue.obj("ids", JsonValue.arr(item.str("id"))));
         JsonValue back = Calls.image(hid).get("variants").get(0);
         check(back.str("id").equals(wasId) && back.str("name").equals("Royal") && Calls.getStatus("/" + back.str("url")) == 200, back);

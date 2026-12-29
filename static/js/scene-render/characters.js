@@ -55,6 +55,13 @@ function switchDrawing(ctx, u, prefix, align) {
   const rig = typeof sv === "object" && sv?.svg ? rigSvg(sv.svg, prefix, align) : null;
   return { rig, url: typeof sv === "object" ? sv.url : u };
 }
+// (2026-12-29) The parts to move over the whole scene: the first drawing's, and those only a drawing it changes to has (a
+// variant may have fewer parts, so the arm hidden at first moves once it shows). A face the first drawing has keeps its own way.
+function partsOverScene(parts, sw) {
+  const out = [...parts], face = (p) => /^(mouth|eye|brow)/.exec(p)?.[1], had = new Set(parts.map(face).filter(Boolean));
+  (sw || []).forEach((w) => { const sv = svgChar(w.u); if (sv?.svg) for (const [, p] of sv.svg.matchAll(/\sid=["']ps-([\w-]+)["']/g)) if (!out.includes(p) && !had.has(face(p))) out.push(p); });
+  return out;
+}
 function sceneCharacters(ctx) {
   const chars = ctx.xs.map((x, i) => ctx.content.chars?.[i] ? [x, ctx.content.chars[i], i] : null).filter(Boolean);
   return chars.map(([x, pic, i]) => sceneCharacter(ctx, x, pic, i)).join("");
@@ -75,7 +82,8 @@ function sceneCharacter(ctx, x, pic, i) {
   // else once it's in
   const T = cr ? -cr.t : cc.enter?.style === "none" ? 0 : delay + enter;
   (ctx.loopStart ||= {})[i] = T;
-  if (rig) sceneCharRig(ctx, { i, x, rig, mv, on, sp, am, ovr, ptags, cc, ch, num, walk, delay, enter, T, cr });
+  const moving = partsOverScene(rig?.parts || [], content.switchChars?.[i]);   // (a photo that changes to a drawing moves then)
+  if (rig || (moving.length && !URL_MODEL[url])) sceneCharRig(ctx, { i, x, rig: { parts: moving }, mv, on, sp, am, ovr, ptags, cc, ch, num, walk, delay, enter, T, cr });
   const outer = ch.motion === "fade" || (ch.motion === "wave" || ch.motion === "talk") ? A(`c${i}`, "from{opacity:0}to{opacity:1}", ch.motion === "fade" ? enter : 0.5, delay)
     : ch.motion === "pop" ? A(`c${i}`, "0%{transform:translateX(-50%) scale(0)}70%{transform:translateX(-50%) scale(1.1)}100%{transform:translateX(-50%) scale(1)}", enter, delay)
     : from ? A(`c${i}`, `from{transform:translateX(-50%) ${from}}to{transform:translateX(-50%)}`, enter, delay, { easing: walk ? "linear" : "cubic-bezier(.2,.8,.3,1)" }) : "";

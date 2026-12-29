@@ -5,6 +5,7 @@ import pixelstudios.util.Keys;
 import pixelstudios.catalog.Library;
 import pixelstudios.catalog.LibraryRigs;
 import pixelstudios.catalog.MediaStore;
+import pixelstudios.catalog.VariantParts;
 import pixelstudios.catalog.Variants;
 import pixelstudios.catalog.api.VariantService;
 import pixelstudios.config.Config;
@@ -65,15 +66,6 @@ public final class VariantServiceImpl implements VariantService {
      *  variant's own movements become the image's, and the old default keeps the ones it played. */
     private static Response swapDefault(Map<String, Object> img, Map<String, Object> v) {
         if (v == null) return Response.ok(Library.imageOut(img));   // already the default
-        if (!Util.list(img.get(Keys.RIG)).isEmpty() || !Util.list(v.get(Keys.RIG)).isEmpty()) {   // a rigged one: every other variant must keep the new default's parts
-            List<Object> need = Util.list(v.get(Keys.RIG));
-            List<String> lacking = new ArrayList<>();
-            List<Map<String, Object>> others = new ArrayList<>();
-            others.add(Util.obj(Keys.NAME, Variants.defaultName(img), Keys.RIG, img.get(Keys.RIG)));
-            for (Map<String, Object> x : Variants.list(img)) if (x != v) others.add(x);
-            for (Map<String, Object> x : others) for (Object part : need) if (!Util.list(x.get(Keys.RIG)).contains(part)) { lacking.add("“" + Util.str(x, Keys.NAME) + "”"); break; }
-            if (!lacking.isEmpty()) return Response.err(400, "“" + Util.str(v, Keys.NAME) + "” has parts that " + String.join(", ", lacking) + " lack, so it can't be the default: the default's parts must be in every variant. Add those parts to them on the desk first.");
-        }
         Map<String, Object> was = new LinkedHashMap<>();
         for (String k : Variants.OWN) { if (img.get(k) != null) was.put(k, img.get(k)); img.remove(k); }
         for (String k : Variants.OWN) if (v.get(k) != null) img.put(k, v.get(k));
@@ -103,6 +95,6 @@ public final class VariantServiceImpl implements VariantService {
         img.put(Keys.VARIANTS, vs);
         LibraryRigs.syncRig(img);
         Variants.save(img);
-        return Response.ok(Library.imageOut(img));
+        return Response.ok(VariantParts.newDefault(img, nv));
     }
 }

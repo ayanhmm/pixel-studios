@@ -261,9 +261,10 @@ public final class AutopilotRouteTools {
     /** (2026-12-09, found testing: drawings were never checked, and parts were missing) what to do next, after a drawing. */
     static String after(RouteTool r, Map<String, Object> b) {
         String n = r.tool().name();
-        if (!List.of("draw_picture", "change_drawing", "add_variant", "change_variant", "compose_from_shapes").contains(n)) return "";
+        String warn = n.endsWith("_variant") && !Util.str(b, Keys.WARNING).isBlank() ? "\n\nWarning (saved all the same): " + Util.str(b, Keys.WARNING) : "";   // (2026-12-29) parts this look lacks
+        if (!List.of("draw_picture", "change_drawing", "add_variant", "change_variant", "compose_from_shapes").contains(n)) return warn;
         List<Object> rig = Util.list(b.get(Keys.RIG));
-        StringBuilder t = new StringBuilder("\n\n");
+        StringBuilder t = new StringBuilder(warn + "\n\n");
         if (!rig.isEmpty()) {
             List<String> missing = new ArrayList<>();
             boolean animal = Util.list(b.get(Keys.TAGS)).stream().anyMatch(x -> List.of("animal", "bird").contains(String.valueOf(x)));

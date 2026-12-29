@@ -4,6 +4,7 @@ import pixelstudios.util.Keys;
 import pixelstudios.catalog.Images;
 import pixelstudios.catalog.Library;
 import pixelstudios.catalog.Transparency;
+import pixelstudios.catalog.VariantParts;
 import pixelstudios.catalog.Variants;
 import pixelstudios.catalog.api.VariantAddService;
 import pixelstudios.config.Config;
@@ -29,12 +30,10 @@ public final class VariantAddServiceImpl implements VariantAddService {
         String saved;
         try { saved = Images.saveSvg(CatalogDao.libraryPictures(), Util.str(body, Keys.SVG), Util.str(img, Keys.NAME) + " " + Util.str(body, Keys.NAME).strip()); }
         catch (IllegalArgumentException x) { return Response.err(400, x.getMessage()); }
-        String rb = Variants.rigError(img, saved);
-        if (rb != null) { Util.deleteQuietly(Config.ud().resolve(saved)); return Response.err(400, rb); }
         Map<String, Object> nv = Variants.add(img, Util.str(body, Keys.NAME), saved, "drawn");
         Variants.applyDetails(nv, body, "description", "tags");
         Variants.save(img);
-        return Response.ok(Library.imageOut(img));
+        return Response.ok(VariantParts.answer(img, nv));
     }
 
     @Override public Response upload(String imageId, Path upload, String filename, Map<String, String> query) throws IOException {
@@ -48,14 +47,12 @@ public final class VariantAddServiceImpl implements VariantAddService {
         String saved;
         try { saved = Images.save(upload, filename, "library", Util.str(img, Keys.NAME) + " " + name, 2048); }
         catch (IllegalArgumentException x) { return Response.err(400, x.getMessage()); }
-        String rb = Variants.rigError(img, saved);
-        if (rb != null) { Util.deleteQuietly(Config.ud().resolve(saved)); return Response.err(400, rb); }
         Map<String, Object> nv = Variants.add(img, name, saved, "upload");
         Map<String, Object> qd = new LinkedHashMap<>();   // ?description= and ?tags= (2026-12-03)
         if (query.containsKey(Keys.DESCRIPTION)) qd.put(Keys.DESCRIPTION, query.get(Keys.DESCRIPTION));
         if (query.containsKey(Keys.TAGS)) qd.put(Keys.TAGS, query.get(Keys.TAGS));
         if (Variants.detailsError(qd) == null) { Variants.applyDetails(nv, qd, "description", "tags"); Variants.save(img); }
-        return Response.ok(Library.imageOut(img));
+        return Response.ok(VariantParts.answer(img, nv));
     }
 
     @Override public Response replace(String imageId, String variantId, Path upload, String filename) throws IOException {

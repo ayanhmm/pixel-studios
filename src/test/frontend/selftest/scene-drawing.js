@@ -3,6 +3,14 @@ import { wait, draw, base } from "./helpers.js";
 
 export default async function (check) {
   // (2026-12-02) the owner's eight: the big text in the Layers' order, a template's motion on top, the Custom layout
+  await check("a part only a later variant has moves once it shows; a face the first drawing has keeps its own way (2026-12-29)", () => {
+    const u = "/user-data/selftest-parts.svg", kept = SVG_TEXT[u];
+    SVG_TEXT[u] = '<svg xmlns="http://www.w3.org/2000/svg"><g id="ps-arm-l"/><g id="ps-mouth-a"/><g id="ps-head"/></svg>';
+    try {
+      const got = [partsOverScene(["head", "mouth-open"], [{ u }]), partsOverScene([], [{ u }]), partsOverScene(["head"], null)].map((x) => x.join(" "));
+      return got.join("|") === "head mouth-open arm-l|arm-l mouth-a head|head" || JSON.stringify(got);
+    } finally { if (kept === undefined) delete SVG_TEXT[u]; else SVG_TEXT[u] = kept; }
+  });
   await check("the big text can go behind a picture (drawn with the pictures)", () => {
     const b = base(); b.slots.big_text = (TPL().blocks.find((x) => x.kind === "big_text" && x.builtin && x.motion === "fade") || TPL().blocks.find((x) => x.kind === "big_text" && x.motion !== "none")).id;
     const front = draw(b.slots, b.settings).html;

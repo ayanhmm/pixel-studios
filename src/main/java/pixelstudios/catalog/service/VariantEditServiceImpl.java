@@ -1,22 +1,19 @@
 package pixelstudios.catalog.service;
 
 import pixelstudios.util.Keys;
-import pixelstudios.store.dao.UserData;
 import pixelstudios.catalog.Images;
 import pixelstudios.catalog.Library;
 import pixelstudios.catalog.LibraryRigs;
 import pixelstudios.catalog.Transparency;
+import pixelstudios.catalog.VariantParts;
 import pixelstudios.catalog.Variants;
 import pixelstudios.catalog.api.VariantEditService;
 import pixelstudios.catalog.validation.VariantEditValidator;
 import pixelstudios.config.Config;
 import pixelstudios.http.Response;
 import pixelstudios.store.Store;
-import pixelstudios.store.dao.CatalogDao;
 import pixelstudios.util.Util;
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.Locale;
 import java.util.Map;
 
@@ -48,7 +45,7 @@ public final class VariantEditServiceImpl implements VariantEditService {
         }
         Variants.defaultId(img);
         Variants.save(img);
-        return Response.ok(Library.imageOut(img));
+        return Response.ok(body.containsKey(Keys.SVG) ? VariantParts.answer(img, v) : Library.imageOut(img));
     }
 
     /** v: the variant, or null for the default one. The refusal, or null once the drawing is replaced. */
@@ -57,14 +54,6 @@ public final class VariantEditServiceImpl implements VariantEditService {
         Map<String, Object> target = isDefault ? img : v;
         if (!Util.str(target, Keys.FILE).toLowerCase(Locale.ROOT).endsWith(".svg") || !Util.str(target, Keys.FILE).startsWith("media/images/library/"))
             return Response.err(400, "Only an SVG variant can be changed on the drawing desk.");
-        if (!isDefault) {   // checked before it replaces the old drawing
-            Path tmp = Files.createTempFile(CatalogDao.libraryPictures(), "variant-check-", ".svg");
-            try {
-                Files.writeString(tmp, svg);
-                String rb = Variants.rigError(img, UserData.relative(tmp));
-                if (rb != null) return Response.err(400, rb);
-            } finally { Util.deleteQuietly(tmp); }
-        }
         try { Images.replaceSvg(target, svg); }
         catch (IllegalArgumentException x) { return Response.err(400, x.getMessage()); }
         Images.noteRig(target, Config.ud().resolve(Util.str(target, Keys.FILE)));

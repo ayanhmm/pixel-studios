@@ -159,7 +159,7 @@ function dcWirePresets(b) {
     st.undo = []; st.redo = []; MODAL.dirty = false;
     $$(".dc-tool", root).forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.tool === "select"))); st.tool = "select"; svg.style.cursor = "default";
     b.counts?.(); showMouth(); select(null); refresh();
-    toast(`“${im.name}” is on the desk${parts.length ? `: ${parts.length} moving parts on their layers` : ""}. ${b.variant ? (b.variant.id ? "Save changes changes this variant." : "Change what's different (an outfit, a colour), then Save changes: it's kept as a variant, with the same parts.") : "Save changes keeps the drawing before (Undo is in its Edit)."}`);
+    toast(`“${im.name}” is on the desk${parts.length ? `: ${parts.length} moving parts on their layers` : ""}. ${b.variant ? (b.variant.id ? "Save changes changes this variant." : "Change what's different (an outfit, a colour), then Save changes: it's kept as a variant. Leave a moving part out only when this look doesn't show it.") : "Save changes keeps the drawing before (Undo is in its Edit)."}`);
     return true;
   };
   const drawPresets = () => {

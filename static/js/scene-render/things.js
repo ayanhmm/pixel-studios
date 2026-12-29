@@ -88,7 +88,8 @@ function sceneThingBox(ctx, u, i, w, x, y, behind) {
   const ft = fitOf(u), at = thingFitPlace(ft);
   const f = sceneThingMove(ctx, i, d, it.move, tv), mv = at + thingMoveOrigin(it.move || (val("things", "move") === "auto" ? ["sway", "float", "breathe"][i % 3] : val("things", "move")), ft);
   const rig = typeof u === "object" && u?.svg ? rigSvg(u.svg, `${id}t${i}`, "xMidYMid meet") : null, url = typeof u === "object" ? u?.url : u;
-  if (rig) { const mv0 = movesOf(u), ph = phaseMoves(it, d, 0.7, D, ctx, `things.${i}`); sceneThingParts(ctx, rig, i, d, { ...mv0, _pic: u, custom: [...(mv0.custom || []), ...ph], _times: partTimes(ctx, it, `t${i}`) }); hideParts(ctx, `.t${i}`, it.hide); }
+  const moving = partsOverScene(rig?.parts || [], content.switchThings?.[i]);
+  if (rig || (moving.length && !URL_MODEL[url])) { const mv0 = movesOf(u), ph = phaseMoves(it, d, 0.7, D, ctx, `things.${i}`); sceneThingParts(ctx, { parts: moving }, i, d, { ...mv0, _pic: u, custom: [...(mv0.custom || []), ...ph], _times: partTimes(ctx, it, `t${i}`) }); hideParts(ctx, `.t${i}`, it.hide); }
   const lt = rig ? "" : lottieOf(url);   // a saved LottieFiles animation: played by lottie-web (its still shows until it starts)
   const plays = tv.plays || val("things", "plays") || "loop";
   const tm = content.morphs?.things?.[i], tf = morphFilter(tm), fl = tf ? `filter:${tf} drop-shadow(0 .4cqh .8cqh rgba(0,0,0,.35));` : "";   // its own morph

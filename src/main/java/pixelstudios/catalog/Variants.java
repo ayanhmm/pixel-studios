@@ -24,8 +24,8 @@ import java.util.Map;
  * rig?, moves?, cutout_by?, edited?, was?, description?, tags?}]} are the others, each a file of its own. Each has its
  * own description and tags (2026-12-03, owner: so agents can tell them apart); the default's are {@code
  * variant_description} and {@code variant_tags}. Movements: every variant plays the
- * image's movements, unless it has its own ({@code moves}, only when needed). A rigged image's variants are SVGs with at
- * least the default's parts (ps-head, ps-arm-l…), so its movements work on every one of them.
+ * image's movements, unless it has its own ({@code moves}, only when needed). A variant of a rigged image may lack
+ * some of the default's parts (2026-12-29, owner: it was refused before): it is saved with a warning ({@link VariantParts}).
  *
  * <p>Who picks one: a card ({@code variant} on a video's or project's image card: its picture is that variant's copy),
  * and a scene ({@code images.variants: {"place" | "characters.<n>" | "things.<n>": {use?: <variant id>, switch?: [{to,
@@ -96,7 +96,7 @@ public final class Variants {
             o.put(Keys.URL, "user-data/" + Util.str(v, Keys.FILE));
             o.put(Keys.KIND, Util.str(v, Keys.FILE).toLowerCase(Locale.ROOT).endsWith(".svg") ? "svg" : "picture");
             List<String> miss = missing(img, Util.list(v.get(Keys.RIG)));
-            if (!miss.isEmpty()) o.put(Keys.MISSING, miss);
+            if (!miss.isEmpty()) { o.put(Keys.MISSING, miss); o.put(CatalogKeys.MISSING_TEXT, VariantParts.warning(img, Util.list(v.get(Keys.RIG)))); }
             out.add(o);
         }
         return out;
@@ -126,17 +126,6 @@ public final class Variants {
     /** A free name: base, else "base 2"… */
     public static String freeName(Map<String, Object> img, String base) {
         for (int i = 1; ; i++) { String n = i == 1 ? base : base + " " + i; if (nameError(img, n, "") == null) return n; }
-    }
-
-    /** Why this drawing can't be a variant of a rigged image (it lacks parts), or null. */
-    public static String rigError(Map<String, Object> img, String file) {
-        if (Util.list(img.get(Keys.RIG)).isEmpty()) return null;
-        if (!file.toLowerCase(Locale.ROOT).endsWith(".svg"))
-            return "“" + Util.str(img, Keys.NAME) + "” is rigged (its parts move), so a variant must be an SVG drawing with the same parts (" + String.join(", ", missing(img, List.of())) + "), so its movements work on it too.";
-        List<String> have;
-        try { have = Images.rigParts(Files.readString(Config.ud().resolve(file))); } catch (IOException e) { have = List.of(); }
-        List<String> miss = missing(img, have);
-        return miss.isEmpty() ? null : "This drawing lacks parts the default has: " + String.join(", ", miss) + ". A rigged picture's variants keep its parts (ids ps-<part>), so its movements work on every variant; give them the same ids.";
     }
 
     /** A new variant from a file kept in user-data (moved into the image's folder already). Under the lock. */

@@ -22,6 +22,7 @@
 .vr-pic img { max-width: 100%; max-height: 100%; object-fit: contain; }
 .vr-name { font-weight: 600; }
 .vr-badges { display: flex; flex-wrap: wrap; gap: 4px; min-height: 0; }
+.vr-warn { font-size: var(--size-note); color: var(--warn-ink); overflow-wrap: anywhere; }
 .vr-new { justify-content: flex-start; border-style: dashed; }
 .vr-ideas { display: flex; flex-wrap: wrap; gap: 4px; }
 .spv-cards { display: flex; flex-wrap: wrap; gap: 6px; }
