@@ -188,7 +188,8 @@ final class QueueTests {
         });
         s.run(() -> {
             waitFor(() -> one(s.ok("GET", "/api/state", null).get("reels").byId(ids[0]).get("images"), ids[1]).opt("gen").truthy("pending"), "made after the restart", 60);
-            check(s.ok("GET", "/api/queues", null).get("queues").size() == 0);
+            // the picture is saved a moment before its job leaves the line (CardPictures, then the line's worker)
+            waitFor(() -> s.ok("GET", "/api/queues", null).get("queues").size() == 0, "the line empty after it was made");
             s.ok("POST", "/api/local-models/" + ids[2] + "/stop", null);
         });
     }
