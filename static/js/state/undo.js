@@ -120,5 +120,5 @@ const totalViews = (r) => sumStat(r, "views");
 const totalLikes = (r) => sumStat(r, "likes");
 // A platform's mark, drawn by its add-on; its first letter without it.
 const platformIcon = (pl, size = 18) => addOn("publishing-" + pl)?.icon(size)
-  || `<span class="avatar letter pf-icon" style="width:${size}px;height:${size}px;background:#888;font-size:${Math.round(size * 0.55)}px" aria-hidden="true">${esc(PLAT[pl].name[0])}</span>`;
+  || `<span class="avatar letter pf-icon" style="width:${size}px;height:${size}px;background:var(--no-face);font-size:${Math.round(size * 0.55)}px" aria-hidden="true">${esc(PLAT[pl].name[0])}</span>`;
 

@@ -6,7 +6,7 @@
 .alert.warn { background: var(--warn-bg); border-color: var(--warn); }
 .alert .alert-icon { font-size: var(--size-lead); line-height: 1.2; }
 .alert button { flex: none; }
-.alert code { background: rgba(127,127,127,.18); }
+.alert code { background: var(--tint-4); }
 
 /* Brand (top left) */
 .brand { display: inline-flex; align-items: center; gap: 9px; color: var(--text); text-decoration: none; flex: none; }

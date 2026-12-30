@@ -156,7 +156,7 @@ button.wf-alert { cursor: pointer; }
 .wf-log { max-height: 56vh; overflow: auto; display: flex; flex-direction: column; gap: 6px; padding: 4px 0; }
 /* (2026-12-21) a step's questions, answered in the workflow's Chats tab, and a message to a step's chat */
 .wf-asks { display: flex; flex-direction: column; gap: 6px; margin: 6px 0; }
-.wf-ask { border: 1px solid var(--accent); border-radius: var(--round-box); padding: 8px 10px; background: rgba(128, 128, 128, .08); }
+.wf-ask { border: 1px solid var(--accent); border-radius: var(--round-box); padding: 8px 10px; background: var(--wash-1); }
 .wf-say { gap: 6px; margin-top: 8px; align-items: flex-end; }
 .wf-say textarea { flex: 1; min-height: 34px; resize: vertical; }
 .wf-say select { max-width: 160px; }

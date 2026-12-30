@@ -8,7 +8,7 @@
 /* ---- both symbol looks (--sym: how big a symbol is) */
 :root { --sym: 28px; }
 .sym-tab > .tab-ic > svg, .sym-tab > .tab-ic > img { display: block; width: var(--sym) !important; height: var(--sym) !important; border-radius: 50%; }
-.sym-tab .tab-two { display: grid; place-items: center; width: var(--sym); height: var(--sym); background: linear-gradient(135deg, #7d8798, #566074); color: var(--over-picture); font-size: var(--size-small); font-weight: 700; }
+.sym-tab .tab-two { display: grid; place-items: center; width: var(--sym); height: var(--sym); background: linear-gradient(135deg, var(--symbol-top), var(--symbol-bottom)); color: var(--over-picture); font-size: var(--size-small); font-weight: 700; }
 :root:not([data-toptabs="names"]) .sym-tab > .tab-ic { flex: none; display: block; width: var(--sym); height: var(--sym); border-radius: 50%; overflow: hidden; opacity: .82; transition: opacity .22s ease; }
 :root:not([data-toptabs="names"]) .sym-tab:is(:hover, :focus-visible, .on) > .tab-ic { opacity: 1; }
 :root:not([data-toptabs="names"]) .sym-tabs > .sym-tab { display: inline-flex; align-items: center; flex: none; margin: 0; border: 1px solid transparent; background: transparent; color: var(--muted); box-shadow: none; font-weight: 600; text-decoration: none; transition: background .22s ease, border-color .22s ease, color .22s ease; }

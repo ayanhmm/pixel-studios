@@ -22,6 +22,14 @@
   --round-hair: 2px; --round-small: 4px; --round-control: 6px; --round-box: 8px; --round-card: 12px; --round-panel: 16px; --round-full: 99px;
   --glow1: rgba(138, 92, 246, .30); --glow2: rgba(244, 125, 72, .20); --dots: rgba(255, 255, 255, .085); --glow3: rgba(106, 168, 255, .07); --topbar: rgba(17, 19, 22, .82);
   /* sections in sections (shell/section-shading.css, 2026-12-26): the outer card, a card on it, a control on that, their soft shadow, a work table, the outline of a card on a card */
+  /* (2026-12-30) colours that were written straight into the site's parts, now tokens so a colour theme can change them; each keeps the value it had */
+  --accent-two: #9b7ae0;   /* the second colour of a site's letter icon, beside --accent */
+  --accent-wash: rgba(106, 168, 255, .06);   /* a faint wash of the dark theme's accent: a box something is dropped on */
+  --tint-1: rgba(127, 127, 127, .08); --tint-2: rgba(127, 127, 127, .12); --tint-3: rgba(127, 127, 127, .15); --tint-4: rgba(127, 127, 127, .18);   /* grey washes that read in both themes */
+  --wash-1: rgba(128, 128, 128, .08); --wash-2: rgba(128, 128, 128, .12); --wash-3: rgba(128, 128, 128, .18); --wash-4: rgba(128, 128, 128, .25);
+  --symbol-top: #7d8798; --symbol-bottom: #566074;   /* a tab symbol with a number in place of a picture */
+  --no-face: #888;   /* an avatar with no picture and no colour of its own */
+  --paper: color-mix(in srgb, #fdf6e3 6%, var(--bg)); --desk-paper: var(--panel);   /* the writing paper of the video page and of the writing desk */
   --sec-1: linear-gradient(180deg, #191c21, #16191d); --sec-2: linear-gradient(180deg, #20242a, #1c2025); --sec-3: linear-gradient(180deg, #282d34, #242930); --sec-shadow: 0 1px 3px rgba(0, 0, 0, .25); --sec-table: #15181c; --sec-line: #434b57;
   color-scheme: dark;
 }
@@ -30,7 +38,7 @@
   --text: #1c2027; --muted: #5d6673; --accent: #2860c2; --ok: #1e8a4c; --warn: #a86a10; --bad: #c8412f;
   --on-accent: #ffffff; --ok-bg: #dcf3e5; --warn-bg: #fbefd6; --bad-bg: #fbe1dc; --bad-line: #efb7ae;
   --ok-ink: #18733f; --warn-ink: #8a560a; --bad-ink: #ad3524;   /* (code review 2026-12-08 #43) badge text: 5:1 on its light background */
-  --crop-bg: #c9d6e6; --mark: #ffe58a;
+  --crop-bg: #c9d6e6; --mark: #ffe58a; --paper: #fffdf6; --desk-paper: #fffdf8;
   --glow1: rgba(138, 92, 246, .20); --glow2: rgba(244, 125, 72, .16); --dots: rgba(20, 30, 50, .11); --glow3: rgba(47, 111, 214, .05); --topbar: rgba(244, 246, 249, .85);
   --sec-1: linear-gradient(180deg, #f8fafd, #f0f4fa); --sec-2: linear-gradient(180deg, #ffffff, #f8fafd); --sec-3: linear-gradient(180deg, #ffffff, #ffffff); --sec-shadow: 0 1px 3px rgba(30, 50, 90, .06); --sec-table: #e9eef5; --sec-line: #bac5d3;
   color-scheme: light;
@@ -41,7 +49,7 @@
     --text: #1c2027; --muted: #5d6673; --accent: #2860c2; --ok: #1e8a4c; --warn: #a86a10; --bad: #c8412f;
     --on-accent: #ffffff; --ok-bg: #dcf3e5; --warn-bg: #fbefd6; --bad-bg: #fbe1dc; --bad-line: #efb7ae;
     --ok-ink: #18733f; --warn-ink: #8a560a; --bad-ink: #ad3524;   /* (code review 2026-12-08 #43) badge text: 5:1 on its light background */
-    --crop-bg: #c9d6e6; --mark: #ffe58a;
+    --crop-bg: #c9d6e6; --mark: #ffe58a; --paper: #fffdf6; --desk-paper: #fffdf8;
     --glow1: rgba(138, 92, 246, .20); --glow2: rgba(244, 125, 72, .16); --dots: rgba(20, 30, 50, .11); --glow3: rgba(47, 111, 214, .05); --topbar: rgba(244, 246, 249, .85);
     --sec-1: linear-gradient(180deg, #f8fafd, #f0f4fa); --sec-2: linear-gradient(180deg, #ffffff, #f8fafd); --sec-3: linear-gradient(180deg, #ffffff, #ffffff); --sec-shadow: 0 1px 3px rgba(30, 50, 90, .06); --sec-table: #e9eef5; --sec-line: #bac5d3;
     color-scheme: light;

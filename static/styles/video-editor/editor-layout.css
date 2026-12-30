@@ -13,9 +13,7 @@
 .re-pane-h { font-size: var(--size-tiny); font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); display: flex; align-items: center; gap: 6px; }
 .re-pane-h .muted { text-transform: none; letter-spacing: 0; font-weight: 400; }
 .re-paper { min-height: 46vh; resize: vertical; font-family: Georgia, "Iowan Old Style", serif; font-size: var(--size-lead); line-height: 1.65; padding: 16px 18px;
-  background: color-mix(in srgb, #fdf6e3 6%, var(--bg)); border-radius: var(--round-box); }
-:root[data-theme="light"] .re-paper { background: #fffdf6; }
-/* Auto on a light Mac too (code review 2026-12-02 #34) */ @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .re-paper { background: #fffdf6; } }
+  background: var(--paper); border-radius: var(--round-box); }
 .re-stage { padding: 12px; display: grid; place-items: center; min-height: 360px; background: var(--stage); position: relative; }
 .re-stage .clip-ed { width: 100%; display: grid; justify-items: center; }
 .re-stage .crop-stage { width: auto !important; height: min(62vh, 560px); max-width: 100%; }
