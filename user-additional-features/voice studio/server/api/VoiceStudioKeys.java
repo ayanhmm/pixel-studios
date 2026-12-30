@@ -31,4 +31,6 @@ public final class VoiceStudioKeys {
     public static final String BANDS = "bands", BUILT_IN = "built_in", EQ = "eq", EQUALISER = "equaliser", EQUALISED = "equalised", EQUALISERS = "equalisers", SLOPE = "slope", TYPES = "types";
     // (2026-12-30) the music bed's beat and its instruments' volumes
     public static final String BARS = "bars", BEAT = "beat", PATTERNS = "patterns", ROWS = "rows", STEPS = "steps", VOLUMES = "volumes";
+    // (2026-12-30) backing music while recording
+    public static final String BACKING = "backing", BACKING_AT = "backing_at", COUNT_IN = "count_in", LISTEN = "listen", NUDGE = "nudge", SAVE = "save";
 }

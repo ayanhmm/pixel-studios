@@ -1,7 +1,7 @@
 function wireVoiceStudio(root) {
   const st = () => VS.st;
   vsTakes(root); vsPolish(root); vsResultNote(root); vsUndoBtns(root);
-  vsMics(root);
+  vsMics(root); vsBackingWire(root);
   // Enter in a field doesn't close or save the studio (its fields keep what you typed). Heard on the way down (2026-12-25): the
   // pop-up's own "Enter presses Save" is on this same element and came first, so Enter in a take's number saved and closed it
   root.addEventListener("keydown", (e) => {
@@ -11,8 +11,8 @@ function wireVoiceStudio(root) {
     const t = e.target;
     if (t.closest(".vs-recbtn")) return vsRecord(root);
     if (t.closest(".vs-pause") && VS_REC.rec) {
-      if (VS_REC.rec.state === "recording") { VS_REC.rec.pause(); VS_REC.paused = true; VS_REC.pausedAt = performance.now(); t.textContent = "▶ Go on"; $(".vs-rec-state", root).textContent = "Paused."; }
-      else { VS_REC.rec.resume(); VS_REC.paused = false; VS_REC.pausedFor += performance.now() - VS_REC.pausedAt; t.textContent = "⏸ Pause"; $(".vs-rec-state", root).textContent = "Recording…"; }
+      if (VS_REC.rec.state === "recording") { VS_REC.rec.pause(); vsBackingPause(true); VS_REC.paused = true; VS_REC.pausedAt = performance.now(); t.textContent = "▶ Go on"; $(".vs-rec-state", root).textContent = "Paused."; }
+      else { vsBackingPause(false).then(() => VS_REC.rec?.resume()); VS_REC.paused = false; VS_REC.pausedFor += performance.now() - VS_REC.pausedAt; t.textContent = "⏸ Pause"; $(".vs-rec-state", root).textContent = "Recording…"; }
       return;
     }
     if (t.closest(".vs-undo") && VS.hist.length) { VS.fut.push(JSON.stringify(VS.st)); VS.st = JSON.parse(VS.hist.pop()); return vsChanged(root); }

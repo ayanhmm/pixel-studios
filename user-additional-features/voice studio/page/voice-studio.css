@@ -125,3 +125,11 @@
   .vs-result { align-items: flex-start; gap: 12px; }
   .vs-take { grid-template-columns: auto 1fr auto; } .vs-take .vs-grip { display: none; }
 }
+
+/* (2026-12-30) backing music, under the microphone's settings */
+.vs-backing { width: 100%; font-size: var(--size-note); text-align: left; border-top: 1px solid var(--line); padding-top: 10px; }
+.vs-backing summary { cursor: pointer; color: var(--muted); }
+.vs-backing summary .vs-bk-say { margin-left: 6px; }
+.vs-backing .ss-grid label.check { gap: 6px; }
+.vs-backing input[type="range"] { min-width: 0; }
+.vs-bk-note { margin-top: 6px; }

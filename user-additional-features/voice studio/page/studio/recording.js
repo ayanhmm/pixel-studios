@@ -23,7 +23,9 @@ async function vsRecordStart(root) {
     VS_REC.stream = await navigator.mediaDevices.getUserMedia({ audio: { ...(mic ? { deviceId: { exact: mic } } : {}), noiseSuppression: ns, echoCancellation: false, autoGainControl: false } });
   } catch (e) { state.textContent = "The microphone isn't allowed: allow it for this page in the browser (the address bar's 🎤), then try again."; return; }
   vsMics(root);
-  if ($(".vs-countin", root).checked) {
+  const bk = !!VS.st.backing?.audio && !!audioOf(VS.st.backing.audio);   // (2026-12-30) backing music: its own count-in, on its beat
+  VS_REC.backingAt = null;
+  if (!bk && $(".vs-countin", root).checked) {
     const c = $(".vs-count", root); c.hidden = false;
     for (const n of [3, 2, 1]) { c.textContent = n; await new Promise((r) => setTimeout(r, 650)); if (!vsLive(root)) { vsStop(); return; } }
     c.hidden = true;
@@ -37,8 +39,10 @@ async function vsRecordStart(root) {
     const blob = new Blob(VS_REC.chunks, { type }), n = VS.st.pieces.filter((p) => p.piece).length + 1;
     vsMeterOff(); VS_REC.stream?.getTracks().forEach((t) => t.stop()); VS_REC.stream = null; VS_REC.rec = null;
     root.querySelector(".vs-rec").classList.remove("on"); $(".vs-pause", root).hidden = true;
-    if (blob.size > 2000) vsAddPiece(root, blob, `Take ${n}`, `take-${n}.${ext}`); else state.textContent = "That take was empty.";
+    const at = VS_REC.backingAt; vsBackingStop(); VS_REC.backingAt = null;
+    if (blob.size > 2000) vsAddPiece(root, blob, `Take ${n}`, `take-${n}.${ext}`, at != null ? { backing_at: at } : {}); else state.textContent = "That take was empty.";
   };
+  if (bk) { state.textContent = "Counting in…"; await vsBackingRecord(rec); if (!vsLive(root)) { vsStop(); return; } }
   rec.start(250);
   root.querySelector(".vs-rec").classList.add("on"); $(".vs-pause", root).hidden = false; $(".vs-pause", root).textContent = "⏸ Pause";
   state.textContent = "Recording… press ■ (or R) to stop.";
@@ -71,6 +75,7 @@ function vsStop() {   // the pop-up closed: the microphone and any sound stop
   if (VS_REC.rec && VS_REC.rec.state !== "inactive") { VS_REC.rec.onstop = null; VS_REC.rec.stop(); }
   VS_REC.stream?.getTracks().forEach((t) => t.stop()); VS_REC.stream = null; VS_REC.rec = null;
   VS.audio?.pause(); VS.audio = null;
+  vsBackingStop();
 }
 function vsPlay(url, from = 0, to = 0, btn = null, onTime = null) {
   const unmark = (b) => { b.classList.remove("vs-playing"); b.textContent = b.dataset.label || "▶"; };

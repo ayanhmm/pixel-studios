@@ -6,6 +6,7 @@ Whether what was sent can be used, and the settings filled in where something wa
 
 - `Values`: a number in its range, a word from its list.
 - `MusicSettingsValidator`: a music bed's settings.
+- `BackingValidator`: (2026-12-30) a voice plan's backing music.
 - `BeatSettingsValidator`: (2026-12-30) a music bed's beat and each part's volume.
 - `RecipeValidator`: a sound-effect recipe.
 - `SfxrValidator`: sfxr parameters, kind and seed.

@@ -51,13 +51,13 @@ function vsTakes(root) {
     : `<div class="vs-empty"><span class="vs-empty-ic">${lineIcon("sound", 26)}</span><b>No takes yet</b><span>Press the red button and speak, or add a clip from the library. Each one lands here, ready to trim and reorder.</span></div>`;
   ps.forEach((p, i) => vsWave(box, i));
 }
-async function vsAddPiece(root, blob, name, filename) {
+async function vsAddPiece(root, blob, name, filename, extra = {}) {
   const note = $(".vs-rec-state", root);
   note.textContent = "Bringing it in…";
   const d = await upload("voice-studio/piece", blob, filename).catch(() => null);
   if (!d) { note.textContent = "That didn't come in: try again."; return; }
   vsSnap();
-  VS.st.pieces.push({ piece: d.id, url: "/" + d.url.split("/").map(encodeURIComponent).join("/"), duration: d.duration, name, from: 0, to: 0, gap: 0, volume: 100, ...vsNewSettings() });
+  VS.st.pieces.push({ piece: d.id, url: "/" + d.url.split("/").map(encodeURIComponent).join("/"), duration: d.duration, name, from: 0, to: 0, gap: 0, volume: 100, ...vsNewSettings(), ...extra });
   VS.st.sel = VS.st.pieces.length - 1;
   note.textContent = `${name}: ${secs(d.duration)} s. Record another, or shape it below.`;
   vsChanged(root);   // the takes and their settings below (the new take is the one picked)

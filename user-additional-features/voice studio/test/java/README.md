@@ -5,6 +5,7 @@ The add-on's tests through the running studio. Its unit tests are in `unit/`.
 ## Classes
 
 - `AbcTunesTests`: group `abc_tunes`.
+- `BackingMusicTests`: group `backing_music` (2026-12-30): a take saved with its backing music stays on the beat.
 - `EqualiserTests`: group `equaliser`.
 - `MusicBedsTests`: group `music_beds`.
 - `OwnStudioVoicesTests`: group `voice_studio_own_voices`.

@@ -7,6 +7,7 @@
     "page/studio/open.js",
     "page/studio/takes.js",
     "page/studio/recording.js",
+    "page/studio/backing.js",
     "page/studio/polish.js",
     "page/studio/wiring.js",
     "page/studio/save.js",

@@ -5,6 +5,7 @@ import pixelstudios.util.Keys;
 import pixelstudios.util.Probe;
 import pixelstudios.addons.voicestudio.api.VoiceLimits;
 import pixelstudios.addons.voicestudio.dao.StudioFiles;
+import pixelstudios.addons.voicestudio.validation.BackingValidator;
 import pixelstudios.addons.voicestudio.validation.Values;
 import pixelstudios.voices.VoiceEffects;
 import pixelstudios.util.Util;
@@ -18,8 +19,17 @@ import java.util.Map;
 
 /** The ffmpeg filters a voice is made with. */
 public final class VoiceRenderChain {
-    /** The plan rendered into a new WAV (48 kHz mono, peaks at -1 dB at most). */
+    /** The plan rendered into a new WAV (48 kHz mono, peaks at -1 dB at most); (2026-12-30) with backing music saved with the
+     *  voice, the song (stereo, the voice on its beat). A plan with no backing is made exactly as before. */
     public static Path render(Map<String, Object> plan) throws IOException, InterruptedException {
+        Map<String, Object> backing = BackingValidator.backing(plan);
+        if (backing == null || !Util.truthy(backing, VoiceStudioKeys.SAVE)) return renderVoice(plan);
+        Map<String, Object> steady = BackingMix.steady(plan);
+        return BackingMix.mix(renderVoice(steady), BackingMix.voiceAt(steady, backing), backing);
+    }
+
+    /** The voice alone (any backing music left out). */
+    public static Path renderVoice(Map<String, Object> plan) throws IOException, InterruptedException {
         List<Map<String, Object>> pieces = Util.maps(plan.get(Keys.PIECES));
         if (pieces.isEmpty() || pieces.size() > VoiceLimits.MAX_PIECES) throw new IllegalArgumentException("A voice needs 1 to " + VoiceLimits.MAX_PIECES + " pieces.");
         Map<String, Object> clean0 = Util.map(plan.get(Keys.CLEAN)), voice0 = Util.map(plan.get(Keys.VOICE)), fin = Util.map(plan.get(VoiceStudioKeys.FINISH));
