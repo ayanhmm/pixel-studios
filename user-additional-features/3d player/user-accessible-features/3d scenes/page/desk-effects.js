@@ -15,7 +15,7 @@ function sc3EffectsHtml(D) {
   const one = !e ? "" : `<div class="s3-sec"><div class="s3-lab">${esc(ST3_EFFECTS[e.kind])}</div><div class="s3-fields">
       ${sc3Pick("s3-eon", "Where", [["", "At its spot on the plan"], ...whose.map((w) => [w.id, `On ${w.name}`])], e.on || "")}${sc3Box("s3-esize", "Size", e.size, { min: 0.2, max: 6 })}${sc3Box("s3-eup", "Height off the ground", e.up, { min: 0, max: 20, tip: "In blocks: the smoke of a chimney starts high up" })}
       ${sc3Box("s3-estart", "Starts at", e.start, { min: 0, max: ST3_MAX.secs, unit: "s" })}${ST3_KINDS[e.kind].once ? "" : sc3Box("s3-esecs", "Lasts", e.secs || "", { min: 0, max: ST3_MAX.secs, unit: "s", hold: "to the end", tip: "Left empty: until the scene ends" })}
-      <label class="s3-f s3-cue" data-tip="It starts when this word is said in the scene, instead of at its second">Starts on the word <input type="text" class="s3-word" maxlength="60" value="${esc(e.word || "")}" placeholder="at its second"></label>
+      <label class="s3-f s3-cue" data-tip="It starts when this word is said in the scene, instead of at its second">Starts on the word <input type="text" class="s3-word" maxlength="60" value="${esc(e.word || "")}" placeholder="at its second"></label>${sc3Beat(e, D.marks)}
       ${sc3SoundPick(e, e.kind, false)}<button type="button" class="ghost small s3-eshow">Show it</button><button type="button" class="ghost small s3-eout">Take out</button></div>
       <div class="muted s3-say">${e.on ? `It goes wherever ${esc(name(e.on))} goes.` : "Drag the pink star on the plan to move it."}</div></div>`;
   return `<div class="s3-castdesk"><div>${sc3PlanHtml(D)}<div class="muted s3-say">The land from above; the front is at the bottom.</div></div><div class="s3-castside">${list.length ? `<div class="s3-whos">${mine}</div>` : ""}${add}</div></div>${one}`;
@@ -28,9 +28,10 @@ function sc3EffectsWire(D, root) {
   sc3PlanDrag(D, root, (kind, id, at, end) => { if (kind !== "e" || !end) return; D.effect = id; if (at.length) { const x = list.find((q) => q.id === id); [x.x, x.z] = at; done(); } else D.redraw(); });
   if (!e) return; const put = (more) => { const now = whole({ ...e, ...more }); Object.keys(e).forEach((k) => delete e[k]); Object.assign(e, now); };
   $(".s3-eon", root).onchange = (ev) => { const p = D.stage?.whereIs(e.on, D.t); put({ on: ev.target.value, ...(ev.target.value || !p ? {} : { x: p[0], z: p[2] }) }); done(); };
-  for (const [sel, key] of [["s3-esize", "size"], ["s3-eup", "up"], ["s3-estart", "start"], ["s3-esecs", "secs"], ["s3-word", "word"]]) { const el = $(`.${sel}`, root); if (el) el.onchange = () => { put({ [key]: el.value }); D.changed("cast"); }; }
+  for (const [sel, key] of [["s3-esize", "size"], ["s3-eup", "up"], ["s3-estart", "start"], ["s3-esecs", "secs"], ["s3-word", "word"]]) { const el = $(`.${sel}`, root); if (el) el.onchange = () => { put({ [key]: el.value, ...(key === "word" && el.value.trim() ? { beat: undefined } : {}) }); D.changed("cast"); if (key === "word") D.redraw(); }; }
+  sc3BeatWire($(".s3-sec", root), e, done);   // (2026-12-30) on a beat
   sc3SoundWire($(".s3-sec", root), e, () => { MODAL.dirty = true; D.keep(); D.redraw(); });   // (2026-12-28) its sound
-  $(".s3-eshow", root).onclick = () => { D.stop(); D.free = null; D.go((e.word ? st3Said(D.said || [], e.word) : null) ?? e.start); $(".s3-play").click(); };
+  $(".s3-eshow", root).onclick = () => { D.stop(); D.free = null; D.go(st3CueAt(e, D.said || [], st3Marks(D.marks)) ?? e.start); $(".s3-play").click(); };
   $(".s3-eout", root).onclick = () => { D.scene.effects = list.filter((x) => x !== e); if (!D.scene.effects.length) delete D.scene.effects; D.effect = D.scene.effects?.[0]?.id || ""; done(); };
 }
 SC3_TABS.push({ id: "effects", icon: "effects", label: "Effects", at: 2.5, html: sc3EffectsHtml, wire: sc3EffectsWire });

@@ -61,5 +61,20 @@ const sc3Pick = (cls, label, list, value) => `<label class="s3-f">${esc(label)} 
 /** Made of (2026-12-27, world-surface.js): a thing or a character as paper, card or felt; None keeps it as it is. */
 const SC3_MADE = [["none", "As it is"], ["paper", "Paper"], ["card", "Card"], ["felt", "Felt"]];
 const sc3Made = (cls, x) => sc3Pick(cls, "Made of", SC3_MADE, x.made || "none");
-const sc3Cue = (value, what) => `<label class="s3-f s3-cue" data-tip="${esc(what)} when this word is said in the scene. Here, without a voice, it follows the one before.">Starts on the word <input type="text" class="s3-word" maxlength="60" value="${esc(value || "")}" placeholder="after the one before"></label>`;
+const sc3Cue = (value, what, x = null, marks = null) => `<label class="s3-f s3-cue" data-tip="${esc(what)} when this word is said in the scene. Here, without a voice, it follows the one before.">Starts on the word <input type="text" class="s3-word" maxlength="60" value="${esc(value || "")}" placeholder="after the one before"></label>${x ? sc3Beat(x, marks, what) : ""}`;
+/** (2026-12-30) On a beat: a moment of the scene's named marks (a song's beats, for one) in place of a word. Shown when the scene has marks (Voice tab:
+ *  a video's scene) or this already has a beat; the first 64 of each list. A beat these scenes don't have is kept, and named so. */
+function sc3Beat(x, marks, what = "It starts") {
+  const lists = Object.entries(marks && typeof marks === "object" ? marks : {}).filter(([, m]) => Array.isArray(m?.times) && m.times.length);
+  if (!lists.length && !x.beat) return "";
+  const opts = lists.flatMap(([name, m]) => { const label = String(m.label || name).slice(0, 40);
+    return [[`mark:${name}:first`, `${label}: the first`], [`mark:${name}:last`, `${label}: the last`], ...m.times.slice(0, 64).map((t, n) => [`mark:${name}:${n}`, `${label}: number ${n + 1} (${sc3Secs(Number(t))})`])]; });
+  if (x.beat && !opts.some(([v]) => v === x.beat)) opts.push([x.beat, `${typeof timeMarkLabel === "function" ? timeMarkLabel(x.beat, marks) : x.beat} (not in these scenes)`]);
+  return `<label class="s3-f s3-cue" data-tip="${esc(what)} on this beat of the scene's song (choose a video's scene in the Voice tab to see its beats). Without it, it follows the one before.">On a beat <select class="s3-beat">${optionList([["", "No beat"], ...opts], x.beat || "")}</select></label>`;
+}
+/** Wires a beat box: choosing a beat takes the word away (one or the other), and a word takes the beat away. */
+function sc3BeatWire(box, x, done) {
+  const b = $(".s3-beat", box), w = $(".s3-word", box); if (!b) return;
+  b.onchange = () => { if (b.value) { x.beat = b.value; delete x.word; if (w) w.value = ""; } else delete x.beat; done(); };
+}
 const sc3Secs = (s) => `${Math.round(s * 10) / 10} s`;

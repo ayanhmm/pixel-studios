@@ -112,6 +112,13 @@ final class Models3dChecks {
                 JsonValue.obj("world", world, "cast", JsonValue.arr(), "shots", JsonValue.arr(), "effects", JsonValue.arr(JsonValue.obj("kind", "fire", "sound", JsonValue.obj("audio", "a b")))),
                 JsonValue.obj("world", world, "cast", JsonValue.arr(), "shots", JsonValue.arr(), "sounds", "yes")))
             check(Support.status("POST", at, JsonValue.obj("id", id, "scene", bad)) == 400, bad);
+        // (2026-12-30) on a beat: a step's, a thing step's, an effect's, a shot's and a wobble's beat kept as sent; one that isn't a named mark refused
+        JsonValue beat = JsonValue.obj("world", world, "cast", JsonValue.arr(JsonValue.obj("id", "c1", "image", model, "steps", JsonValue.arr(JsonValue.obj("do", "wave", "beat", "mark:beats:3")))),
+                "props", JsonValue.arr(JsonValue.obj("id", "p1", "image", model, "wobble", JsonValue.obj("how", "gentle", "beat", "mark:strong-beats:last"), "steps", JsonValue.arr(JsonValue.obj("do", "go", "x", 4, "z", 4, "beat", "mark:beats:first")))),
+                "effects", JsonValue.arr(JsonValue.obj("kind", "fire", "x", 5, "z", 5, "beat", "mark:beats:2")), "shots", JsonValue.arr(JsonValue.obj("secs", 2, "from", cam), JsonValue.obj("secs", 2, "from", cam, "beat", "mark:beats:4")));
+        check(ok(at, JsonValue.obj("id", id, "scene", beat)).get("scene3d").is(beat), "beats are kept");
+        for (String bad : List.of("beats:3", "mark:Beats:3", "mark:beats:x", "mark:beats:1234", "<b>"))
+            check(Support.status("POST", at, JsonValue.obj("id", id, "scene", JsonValue.obj("world", world, "cast", JsonValue.arr(JsonValue.obj("image", model, "steps", JsonValue.arr(JsonValue.obj("do", "wave", "beat", bad)))), "shots", JsonValue.arr()))) == 400, bad);
         JsonValue again = ok(at, JsonValue.obj("id", id, "scene", good, "picture", PNG));
         check(again.str("url").equals(kept.str("url")) && magicPng("/" + again.str("url")), again);   // the same file: videos' cards point at it
     }

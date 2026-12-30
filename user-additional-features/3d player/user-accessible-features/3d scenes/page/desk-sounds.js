@@ -28,7 +28,7 @@ function sc3SoundSwitchWire(D, root) {
 function sc3WithSounds(D, speaker) {
   let stop = () => {};
   const halt = () => { stop(); stop = () => {}; };
-  const me = { start(voices, t) { speaker.start(voices, t); halt(); stop = sfxPlay(st3Sounds(D.scene, { said: D.said || [], D: D.length ? D.length() : ST3_MAX.secs }), t); }, stop() { speaker.stop(); halt(); } };
+  const me = { start(voices, t) { speaker.start(voices, t); halt(); stop = sfxPlay(st3Sounds(D.scene, { said: D.said || [], marks: D.marks, D: D.length ? D.length() : ST3_MAX.secs }), t); }, stop() { speaker.stop(); halt(); } };
   D.redo = () => { me.start(D.voice?.voices || [], D.t); };
   return me;
 }

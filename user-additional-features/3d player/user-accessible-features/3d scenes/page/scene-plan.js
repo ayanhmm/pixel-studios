@@ -73,11 +73,11 @@ async function sc3PlanVoice({ video, scene }) {
 }
 /** A plan with a voice: its steps and shots fitted to it first, then framed where people really are at those moments. */
 async function sc3PlanFitted(plan, scene, stage, voice, known, cast) {
-  const rough = { ...scene, shots: (plan.shots || []).map((s) => ({ secs: s.secs, word: s.word, flight: "path" })) }, { scene: fitted } = sc3Fit(rough, stage, voice.said, voice.length), cv = document.createElement("canvas"); document.createElement("div").append(cv);
-  const now = await st3Stage(cv, st3Play(fitted, { said: voice.said }), 180, 320);
+  const rough = { ...scene, shots: (plan.shots || []).map((s) => ({ secs: s.secs, word: s.word, flight: "path" })) }, { scene: fitted } = sc3Fit(rough, stage, voice.said, voice.length, voice.marks), cv = document.createElement("canvas"); document.createElement("div").append(cv);
+  const now = await st3Stage(cv, st3Play(fitted, { said: voice.said, marks: voice.marks }), 180, 320);
   try {
     const shots = plan.shots?.length ? sc3PlanShots(plan, now, known, (s, i) => now.shots[i]?.t0 || 0).map((s, i) => ({ ...s, secs: fitted.shots[i]?.secs || s.secs })) : sc3ThreeShots(now, cast[0]?.id);
-    const whole = st3Clean({ ...fitted, shots }); return { ...(plan.shots?.length ? whole : sc3Fit(whole, now, voice.said, voice.length).scene), seconds: voice.length };
+    const whole = st3Clean({ ...fitted, shots }); return { ...(plan.shots?.length ? whole : sc3Fit(whole, now, voice.said, voice.length, voice.marks).scene), seconds: voice.length };
   } finally { now.dispose(); }
 }
 /** What to look at in a scene made without the desk: shots that may look wrong, steps with a thing that can't be done. → sentences. */

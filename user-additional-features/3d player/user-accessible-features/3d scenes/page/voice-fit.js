@@ -17,9 +17,11 @@ function sc3Stretch(list, end) {
 }
 /** Where a voice takes a breath: the start of each word after a full stop, a comma or a gap. */
 const sc3Pauses = (said) => said.filter((w, i) => i && (w.start - said[i - 1].end > 0.22 || /[.!?,;:।…]["”’)]?$/.test(said[i - 1].word))).map((w) => w.start);
-/** A scene fitted. stage: built from this scene with these words; said: [{word, start, end}]; length: how long the video's scene is. → {scene, missing (cue words this voice never says)}. */
-function sc3Fit(scene, stage, said, length) {
-  const s = st3Clean(JSON.parse(JSON.stringify(scene))), end = Math.min(ST3_MAX.secs, Math.max(0.5, length)), at = (x) => (x.word ? st3Said(said, x.word) : null), missing = [...new Set([...s.cast.flatMap((c) => c.steps), ...(s.props || []).flatMap((p) => p.steps || []), ...(s.effects || []), ...s.shots].filter((x) => x.word && at(x) == null).map((x) => x.word))];
+/** A scene fitted. stage: built from this scene with these words; said: [{word, start, end}]; length: how long the video's scene is; marks: its named marks (on a beat).
+ *  → {scene, missing (cue words this voice never says), lost (beats these scenes don't have)}. */
+function sc3Fit(scene, stage, said, length, marks = null) {
+  const s = st3Clean(JSON.parse(JSON.stringify(scene))), end = Math.min(ST3_MAX.secs, Math.max(0.5, length)), ev = st3Marks(marks), at = (x) => st3CueAt(x, said, ev), cued = [...s.cast.flatMap((c) => c.steps), ...(s.props || []).flatMap((p) => p.steps || []), ...(s.effects || []), ...s.shots];
+  const missing = [...new Set(cued.filter((x) => x.word && at(x) == null).map((x) => x.word))], lost = [...new Set(cued.filter((x) => x.beat && at(x) == null).map((x) => x.beat))];
   for (const c of s.cast) { const now = stage.plans.get(c.id)?.steps || [], secs = sc3Stretch(c.steps.map((x, i) => ({ kind: x.do, together: x.together, at: at(x), secs: x.do === "walk" && !x.secs && now[i] ? sc3Walks(stage, c.id, i) : x.secs })), end);
     c.steps.forEach((x, i) => { if (x.do !== "face") x.secs = x.do === "walk" ? Math.max(0.3, secs[i]) : Math.max(0.1, secs[i]); }); }
   for (const p of (s.props || []).filter((x) => x.steps)) { const now = stage.movers?.get(p.id)?.steps || [], secs = sc3Stretch(p.steps.map((x, i) => ({ kind: x.do, together: x.together, at: at(x), secs: x.secs || (now[i] ? now[i].t1 - now[i].t0 : 1) })), end); p.steps.forEach((x, i) => { x.secs = Math.max(0.1, secs[i]); }); }
@@ -28,14 +30,37 @@ function sc3Fit(scene, stage, said, length) {
   s.shots.forEach((x, i) => { if (at(x) != null) t = at(x); const next = s.shots[i + 1], cut = t + secs[i];
     if (next && at(next) == null) { const b = breath.filter((p) => Math.abs(p - cut) < 0.8 && p - t > 0.6 && t + secs[i] + secs[i + 1] - p > 0.6).sort((p, q) => Math.abs(p - cut) - Math.abs(q - cut))[0]; if (b != null) { secs[i + 1] += cut - b; secs[i] = b - t; } }
     x.secs = st3Round(Math.max(0.3, secs[i])); t += x.secs; });
-  return { scene: s, missing };
+  return { scene: s, missing, lost };
 }
 /** How long a walk takes at its own pace (a walk cut short by a word lasts less than that). */
 const sc3Walks = (stage, id, i) => stage.plans.get(id).walks.find((w) => w.i === i)?.walk.secs || 1;
-/** The voice a scene of a video plays through, and for how long: that scene, and those after it that keep its background. r: the whole video; c: its scene. → {said, voices: [{url, at}], length}. */
+/** The voice a scene of a video plays through, and for how long: that scene, and those after it that keep its background. r: the whole video; c: its scene.
+ *  (2026-12-30) Also their named marks, merged by name in these seconds (a step can start on a beat), and the video's music over that time, from where it
+ *  is then (a song the video is cut to plays along). → {said, voices: [{url, at, skip?}], length, marks?}. */
 function sc3VoiceOf(r, c) {
-  const said = [], voices = []; let at = 0, x = c;
+  const said = [], voices = [], marks = {}; let at = 0, x = c;
   for (let n = 0; x && (x === c || x.bg?.same) && n < 60; x = r.clips[r.clips.indexOf(x) + 1], n++) {
-    (x.voice?.words || []).forEach((w) => said.push({ ...w, start: w.start + 0.15 + at, end: w.end + 0.15 + at })); if (x.voice?.file) voices.push({ url: `/user-data/${x.voice.file.split("/").map(encodeURIComponent).join("/")}`, at: at + 0.15 }); at += sceneSecs(x); }
-  return { said, voices, length: st3Round(at) };
+    (x.voice?.words || []).forEach((w) => said.push({ ...w, start: w.start + 0.15 + at, end: w.end + 0.15 + at })); if (x.voice?.file) voices.push({ url: `/user-data/${x.voice.file.split("/").map(encodeURIComponent).join("/")}`, at: at + 0.15 });
+    for (const [name, m] of Object.entries(x.time_marks || {})) { const o = (marks[name] ||= { label: m?.label || name, times: [] }); (Array.isArray(m?.times) ? m.times : []).map(Number).filter(Number.isFinite).forEach((t) => { if (o.times.length < 400) o.times.push(st3Round(t + at)); }); }
+    at += sceneSecs(x); }
+  return { said, voices: [...voices, ...sc3MusicOf(r, c, at)], length: st3Round(at), ...(Object.keys(marks).length ? { marks } : {}) };
+}
+/** The video's music tracks heard from scene c on, for `long` seconds, in those seconds: [{url, at, skip}] (skip: seconds into the music). */
+function sc3MusicOf(r, c, long) {
+  const before = r.clips.slice(0, Math.max(0, r.clips.indexOf(c))).filter((x) => !x.edit?.skip).reduce((t, x) => t + sceneSecs(x), 0), out = [];
+  for (const t of Array.isArray(r.audio?.tracks) ? r.audio.tracks : []) {
+    const a = (S.audio || []).find((y) => y.id === t.id); if (!a || ["voice", "effect"].includes(a.kind) || t.voice) continue;
+    const start = (Number(t.start) || 0) - before, end = Number(t.end) > 0 ? Number(t.end) - before : Infinity; if (end <= 0 || start >= long) continue;
+    out.push({ url: audUrl(a), at: st3Round(Math.max(0, start)), skip: st3Round((Number(t.offset) || 0) + Math.max(0, -start)) });
+  }
+  return out;
+}
+/** (2026-12-30) Steps that start on a beat but come before the step ahead of them is done: [{who, i, text}] ("This walk needs 3 s, but the beat comes after 2 s."). stage: built with the marks. */
+function sc3BeatWarnings(stage, scene, marks) {
+  const ev = st3Marks(marks), out = [];
+  for (const c of scene.cast) { const plan = stage?.plans?.get(c.id)?.steps || [];
+    c.steps.forEach((x, i) => { const t = x.beat ? ev[x.beat] : null, j = i - 1, was = c.steps[j], p = plan[j]; if (!Number.isFinite(t) || !was || x.together || !p) return;
+      const need = was.do === "walk" && !was.secs ? sc3Walks(stage, c.id, j) : was.secs || 0, room = t - p.t0;
+      if (need - room > 0.05 && room >= 0) out.push({ who: c.id, i: j, text: `This ${was.do === "walk" ? "walk" : "step"} needs ${sc3Secs(need)}, but the beat comes after ${sc3Secs(room)}.` }); }); }
+  return out;
 }

@@ -60,6 +60,16 @@ function bgRunWords(r, c, bc) {
   for (at += sceneSecs(c), x = sceneAt(r, c, 1); x?.bg?.same && n < 60; x = sceneAt(r, x, 1), n++) { take(x, at, after); at += sceneSecs(x); }
   return before.length || after.length ? { before, after } : null;
 }
+// (2026-12-30) The named marks (time-marks.js) of the scenes a kept background runs through, in its own seconds (from the first of them, bc),
+// merged by name: a 3D scene behind them is timed by them as by bgRunWords' words. {name: {label, times}}, or null when none has any.
+function bgRunMarks(r, c, bc) {
+  const out = {}; let at = 0, x = bc, n = 0;
+  const take = (y, t) => { for (const [name, m] of Object.entries(y.time_marks || {})) { const ts = Array.isArray(m?.times) ? m.times.map(Number).filter(Number.isFinite) : []; if (!ts.length) continue; const o = (out[name] ||= { label: m.label || name, times: [] }); ts.forEach((v) => { if (o.times.length < 400) o.times.push(Math.round((v + t) * 1000) / 1000); }); } };
+  for (; x && x.id !== c.id && n < 60; x = sceneAt(r, x, 1), n++) { take(x, at); at += sceneSecs(x); }
+  if (!x) return null;
+  for (take(c, at), at += sceneSecs(c), x = sceneAt(r, c, 1); x?.bg?.same && n < 60; x = sceneAt(r, x, 1), n++) { take(x, at); at += sceneSecs(x); }
+  return Object.keys(out).length ? out : null;
+}
 const sceneSecs = (c) => { const words = String(c.narration || c.caption_text || "").split(/\s+/).filter(Boolean).length;
   const more = (c.voice_more || []).reduce((t, x) => t + Math.max(0, Number(x.offset) || 0) + (Number(x.duration) || 0), 0);   // (2026-12-08) its voice pieces after the first
   return Number(c.length) || (c.voice?.duration || more ? Math.round(((c.voice?.duration ? c.voice.duration + 0.15 : 0) + more + 0.65) * 10) / 10 : words ? Math.min(60, Math.max(3, Math.round((words / 2.5 + 1.2) * 10) / 10)) : 5); };
@@ -163,6 +173,7 @@ function sceneParts(r, c, settingsNow = null, opts = {}) {
   let keepBgIn = 0;   // kept from the scene before: its background's movement goes on from where those scenes left it
   if (bc !== c) for (let x = sceneAt(r, c, -1), n = 0; x && n < 60; x = x.id === bc.id ? null : sceneAt(r, x, -1), n++) keepBgIn += sceneSecs(x);
   const bgWords = stage3d ? bgRunWords(r, c, bc) : null;
+  const stageMarks = stage3d ? bgRunMarks(r, c, bc) : null;   // (2026-12-30) the marks it is timed by
   const nx = sceneAt(r, c, 1), keepBgOut = !!nx?.bg?.same;   // the next scene keeps this background: the transition leaves it in place
   const carry = opts.noCarry ? [] : carryInto(r, c);   // characters going on from the scene before
   const elCarry = opts.noCarry ? [] : elCarryInto(r, c);   // … and background elements
@@ -171,7 +182,7 @@ function sceneParts(r, c, settingsNow = null, opts = {}) {
   // a template that places the watermarks: the video's own are drawn into this scene (Build then doesn't stamp them again)
   const wl = settings.cast?.layers?.watermark, marks = wl && Object.keys(wl).length && watermarks() ? watermarks().scene(brandOf(reelProject(r), r, c), wl, r.format || "vertical") : null;
   return { slots, settings, duration, missing,
-    content: { ...(marks ? { marks } : {}), subtitles: r.setup?.subtitles !== false, ...(c.caption_text ? { captionText: c.caption_text } : {}), place: places.map((x) => x.url).find(Boolean) || "", ...(stage3d ? { stage3d } : {}), ...(bgWords ? { bgWords } : {}), ...(bgVideo ? { bgVideo } : { motion: Array.isArray(bbg.motion) || typeof bbg.motion === "string" ? bbg.motion : tplOf(bc.template_effective)?.bg_motion || [] }), ...(keepBgIn ? { keepBgIn } : {}), ...(keepBgOut ? { keepBgOut } : {}), ...(carry.some(Boolean) ? { carry } : {}), ...(elCarry.some(Boolean) ? { elCarry } : {}), chars: ((own.characters || []).length ? people.slice(0, Math.max(need, own.characters.length)) : people.slice(0, need)).map((x) => x.url).filter(Boolean), ...((own.characters || []).length > need ? { moreChars: true } : {}), layers: own.layers || {}, things, morphs, ...(viewChars.some(Boolean) ? { viewChars } : {}), ...(hasSwitch ? { switchChars, switchThings, switchPlace, switchUrls: [...switchUrls, ...switchPlace.map((w) => w.u)] } : {}), ...(placeVar ? { placeVar } : {}), charDrawn: ((own.characters || []).length ? people.slice(0, Math.max(need, own.characters.length)) : people.slice(0, need)).filter((x) => x.url).map((x) => x.drawn || ""), thingDrawn: ownThings.map((x) => x.drawn || ""), ownThings: (own.things || []).length ? things.length : 0, thingSizes: own.thing_sizes || [], text: c.on_screen_text || "", narration: c.narration || "",
+    content: { ...(marks ? { marks } : {}), subtitles: r.setup?.subtitles !== false, ...(c.caption_text ? { captionText: c.caption_text } : {}), place: places.map((x) => x.url).find(Boolean) || "", ...(stage3d ? { stage3d } : {}), ...(bgWords ? { bgWords } : {}), ...(stageMarks ? { stageMarks } : {}), ...(bgVideo ? { bgVideo } : { motion: Array.isArray(bbg.motion) || typeof bbg.motion === "string" ? bbg.motion : tplOf(bc.template_effective)?.bg_motion || [] }), ...(keepBgIn ? { keepBgIn } : {}), ...(keepBgOut ? { keepBgOut } : {}), ...(carry.some(Boolean) ? { carry } : {}), ...(elCarry.some(Boolean) ? { elCarry } : {}), chars: ((own.characters || []).length ? people.slice(0, Math.max(need, own.characters.length)) : people.slice(0, need)).map((x) => x.url).filter(Boolean), ...((own.characters || []).length > need ? { moreChars: true } : {}), layers: own.layers || {}, things, morphs, ...(viewChars.some(Boolean) ? { viewChars } : {}), ...(hasSwitch ? { switchChars, switchThings, switchPlace, switchUrls: [...switchUrls, ...switchPlace.map((w) => w.u)] } : {}), ...(placeVar ? { placeVar } : {}), charDrawn: ((own.characters || []).length ? people.slice(0, Math.max(need, own.characters.length)) : people.slice(0, need)).filter((x) => x.url).map((x) => x.drawn || ""), thingDrawn: ownThings.map((x) => x.drawn || ""), ownThings: (own.things || []).length ? things.length : 0, thingSizes: own.thing_sizes || [], text: c.on_screen_text || "", narration: c.narration || "",
       ...(c.voice?.words?.length ? { words: c.voice.words.map((w) => ({ ...w, start: w.start + 0.15, end: w.end + 0.15 })) } : {}),
       ...(c.time_marks && Object.keys(c.time_marks).length ? { timeMarks: c.time_marks } : {}),   // (2026-12-30) its named marks: moments like words (time-marks.js)
       ...((c.voice_more || []).length ? { voiceMore: c.voice_more, voiceEnd: c.voice?.duration ? c.voice.duration + 0.15 : 0 } : {}) } };

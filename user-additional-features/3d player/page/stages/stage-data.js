@@ -40,7 +40,7 @@ function st3StepOf(s = {}) {
   const what = ST3_DO[s.do] ? s.do : "wait", word = String(s.word || "").trim().slice(0, 60), o = { do: what, secs: st3Round(st3Num(s.secs, 0, ST3_MAX.secs, ST3_SECS[what])) };
   if (what !== "walk" && !o.secs) o.secs = ST3_SECS[what];
   if (s.together) o.together = true;
-  if (word) o.word = word;
+  Object.assign(o, st3CueOf(s, word));
   if (what === "walk") Object.assign(o, { x: st3Round(st3Num(s.x, 0, 200, 0)), z: st3Round(st3Num(s.z, 0, 200, 0)), pace: ST3_PACES[s.pace] ? s.pace : "walk" });
   if (what === "turn") o.to = ST3_TURNS[s.to] || /^c\d+$/.test(s.to || "") ? s.to : "camera";
   if (what === "face") Object.assign(o, { secs: 0, feel: ST3_FACES[s.feel] ? s.feel : "smile" });   // (it takes no time and stays until the next one)
@@ -59,19 +59,19 @@ function st3ThingStep(s = {}) {
   const what = ST3_THING_DO[s.do] ? s.do : "wait", word = String(s.word || "").trim().slice(0, 60), o = { do: what, secs: st3Round(st3Num(s.secs, 0, ST3_MAX.secs, ST3_THING_SECS[what])) };
   if (what !== "go" && !o.secs) o.secs = ST3_THING_SECS[what];
   if (s.together) o.together = true;
-  if (word) o.word = word;
+  Object.assign(o, st3CueOf(s, word));
   if (what === "go") Object.assign(o, { x: st3Round(st3Num(s.x, 0, 200, 0)), z: st3Round(st3Num(s.z, 0, 200, 0)), up: st3Round(st3Num(s.up, 0, 20, 0)), pace: ST3_PACES[s.pace] ? s.pace : "walk", ...(s.ahead ? { ahead: true } : {}) });
   if (what === "spin") o.turns = st3Round(st3Num(s.turns, -20, 20, 1));
   if (what === "grow") o.size = st3Round(st3Num(s.size, 0.1, 8, 1.5));
   return { ...o, ...st3Sounded(s) };
 }
 /** An effect in the land. whose: the ids of the cast and the things. */
-const st3EffectOf = (e, id, whose) => { const word = String(e.word || "").trim().slice(0, 60); return { id, kind: e.kind, ...(whose.includes(e.on) ? { on: e.on } : { x: st3Round(st3Num(e.x, 0, 200, 20)), z: st3Round(st3Num(e.z, 0, 200, 24)) }), up: st3Round(st3Num(e.up, 0, 20, 0)), size: st3Num(e.size, 0.2, 6, 1), start: st3Round(st3Num(e.start, 0, ST3_MAX.secs, 0)), secs: st3Round(st3Num(e.secs, 0, ST3_MAX.secs, 0)), ...(word ? { word } : {}), ...st3Sounded(e) }; };
+const st3EffectOf = (e, id, whose) => { const word = String(e.word || "").trim().slice(0, 60); return { id, kind: e.kind, ...(whose.includes(e.on) ? { on: e.on } : { x: st3Round(st3Num(e.x, 0, 200, 20)), z: st3Round(st3Num(e.z, 0, 200, 24)) }), up: st3Round(st3Num(e.up, 0, 20, 0)), size: st3Num(e.size, 0.2, 6, 1), start: st3Round(st3Num(e.start, 0, ST3_MAX.secs, 0)), secs: st3Round(st3Num(e.secs, 0, ST3_MAX.secs, 0)), ...st3CueOf(e, word), ...st3Sounded(e) }; };
 function st3ShotOf(s = {}, cast = []) {
   const from = st3CamOf(s.from), to = st3CamOf(s.to), word = String(s.word || "").trim().slice(0, 60), o = { secs: st3Round(st3Num(s.secs, 0.3, ST3_MAX.secs, 3)), ease: s.ease === "even" ? "even" : "smooth" };
   if (WD_FLIGHTS[s.flight]) o.flight = s.flight; else if (from) o.from = from; else return null;
   if (to && !o.flight) o.to = to;
-  if (word) o.word = word;
+  Object.assign(o, st3CueOf(s, word));
   const round = Math.round(st3Num(s.round, -720, 720, 0)), lean = Math.round(st3Num(s.lean, -60, 60, 0)); if (round && !o.flight) o.round = round; if (lean) o.lean = lean;
   for (const [k, list] of [["shake", ST3_SHAKES], ["blur", ST3_BLURS], ["rays", ST3_RAYS], ["shade", ST3_SHADES], ["look", ST3_LOOKS], ["cut", ST3_CUTS]]) if (list[s[k]]) o[k] = s[k];
   if (cast.some((c) => c.id === s.follow?.who) && !o.flight) { const at = st3CamOf({ pos: s.follow.at, look: s.follow.at })?.pos; o.follow = { who: s.follow.who, how: s.follow.how === "along" ? "along" : "look", ...(at ? { at } : {}) }; }
@@ -88,7 +88,8 @@ const st3Tip = (c) => Object.fromEntries([["tilt", 90], ["roll", 180]].map(([k, 
 function st3WobbleOf(w) {
   if (!w || !["gentle", "strong"].includes(w.how)) return {};
   const word = typeof w.word === "string" ? w.word.trim().slice(0, 80) : "";
-  return { wobble: { how: w.how, ...(word ? { word } : { at: st3Round(st3Num(w.at, 0, 600, 0)) }) } };
+  const beat = st3CueOf(w, "").beat;
+  return { wobble: { how: w.how, ...(beat ? { beat } : word ? { word } : { at: st3Round(st3Num(w.at, 0, 600, 0)) }) } };
 }
 /** What a thing or a cast member is made of (2026-12-27, world-surface.js): paper, card or felt, or nothing (as it is). */
 const st3MadeOf = (c) => (["paper", "card", "felt"].includes(c?.made) ? { made: c.made } : {});
@@ -101,6 +102,22 @@ function st3Clean(scene = {}) {
   const everyone = [...cast, ...props], effects = st3Ids((Array.isArray(scene.effects) ? scene.effects : []).filter((e) => ST3_EFFECTS[e?.kind]).slice(0, ST3_MAX.effects), "e", (e, id) => st3EffectOf(e, id, everyone.map((x) => x.id)));
   return { world: wdModern(scene.world || {}), light: scene.light === "flat" ? "flat" : "soft", cast, ...(props.length ? { props } : {}), ...(effects.length ? { effects } : {}), shots: (Array.isArray(scene.shots) ? scene.shots : []).slice(0, ST3_MAX.shots).map((s) => st3ShotOf(s, everyone)).filter(Boolean), seconds: st3Round(st3Num(scene.seconds, 0, 600, 0)), ...(scene.sounds === true ? { sounds: true } : {}) };
 }
+
+// ---- on a beat (2026-12-30) ----------------------------------------------------------------------------------------------------
+// A step, a thing's step, an effect, a shot or a wobble can start on one of the scene's named marks instead of a word: beat: "mark:<list>:<n|first|last>",
+// the core's marks on a scene (static/js/scene-render/time-marks.js; a song's beats, for one), in the 3D scene's own seconds. Whatever writes them is not
+// named here. A mark the scene doesn't have leaves the step to follow the one before, as a word that isn't said does.
+const ST3_BEAT = /^mark:[a-z][a-z0-9-]{0,23}:(first|last|\d{1,3})$/;
+/** A cue made safe: {beat} or {word} (a beat wins: the desk keeps one of the two), or nothing. */
+const st3CueOf = (x, word) => (typeof x?.beat === "string" && ST3_BEAT.test(x.beat) ? { beat: x.beat } : word ? { word } : {});
+/** Marks as moments: {"mark:beats:0": 1.2, …} (the core's reading of them, or the same done here when the core's isn't loaded). */
+function st3Marks(marks) {
+  if (typeof timeMarkEvents === "function") return timeMarkEvents(marks);
+  const ev = {}; for (const [name, m] of Object.entries(marks && typeof marks === "object" ? marks : {})) { const ts = (Array.isArray(m?.times) ? m.times : []).map(Number).filter((t) => Number.isFinite(t) && t >= 0); ts.forEach((t, n) => { ev[`mark:${name}:${n}`] = t; }); if (ts.length) { ev[`mark:${name}:first`] = ts[0]; ev[`mark:${name}:last`] = ts.at(-1); } }
+  return ev;
+}
+/** When something cued starts: on its beat, else on its word, else null (it follows the one before). said: the words; ev: st3Marks of the scene's marks. */
+const st3CueAt = (x, said, ev) => (x?.beat ? (Number.isFinite(ev?.[x.beat]) ? ev[x.beat] : null) : x?.word ? st3Said(said, x.word) : null);
 
 // ---- when a word is said -------------------------------------------------------------------------------------------------------
 const st3Plain = (w) => String(w || "").toLowerCase().normalize("NFKC").replace(/[^\p{L}\p{N}\p{M}]+/gu, "");
@@ -115,27 +132,27 @@ function st3Said(said, cue) {
 /** What the player needs to play it: every model's address, every movement's steps and every word's moment, looked up here, because a scene being
  *  rendered has no library and no page around it. said: the scene's words [{word, start, end, mouth?}]; from: seconds already gone (a background kept from the scene before);
  *  look: a video style's plain settings for 3D scenes (stage-style.js; 2026-12-28), null for none. */
-function st3Play(scene3d, { said = [], from = 0, look = null } = {}) {
-  const s = st3Clean(scene3d), modelOf = (id) => (S.images || []).find((x) => x.id === id && x.model);
-  const cue = (x) => { const at = x.word ? st3Said(said, x.word) : null; return at == null ? {} : { at: st3Round(at) }; };
+function st3Play(scene3d, { said = [], from = 0, look = null, marks = null } = {}) {
+  const s = st3Clean(scene3d), modelOf = (id) => (S.images || []).find((x) => x.id === id && x.model), ev = st3Marks(marks);
+  const cue = (x) => { const at = st3CueAt(x, said, ev); return at == null ? {} : { at: st3Round(at) }; };
   const steps = (list, tags) => list.map((x) => {
     const o = { do: x.do, secs: x.secs, ...(x.together ? { together: true } : {}), ...cue(x) };
     if (x.do === "walk") return { ...o, x: x.x, z: x.z, pace: ST3_PACES[x.pace][1] };
     if (["turn", "look", "point"].includes(x.do)) return { ...o, to: x.to };
     if (x.do === "sit") return { ...o, ...(x.up != null ? { up: x.up } : {}) };
     if (x.do === "face") return { ...o, feel: x.feel };
-    if (x.do === "ride") { const { word, together, do: _, secs, ...own } = x; return { ...o, ...own }; }
+    if (x.do === "ride") { const { word, beat, together, do: _, secs, ...own } = x; return { ...o, ...own }; }
     if (ST3_USES.includes(x.do)) return { ...o, prop: x.prop, ...(x.do === "give" ? { to: x.to } : {}) };
     if (x.do === "wave" || x.do === "nod") return { ...o, moves: p3Action(x.do) };
     if (x.do === "move") { const got = x.movement ? moveSteps({ movement: x.movement }, tags) : null; return { ...o, moves: got?.steps || [], ...(got?.once ? { once: true } : {}) }; }
     return o;
   });
   const { models = [], pictures = [], ...world } = s.world, shown = pictures.map((p) => (p.words ? p : { ...p, url: poImageUrl(p.image) })).filter((p) => p.words || p.url); if (shown.length) world.pictures = shown;
-  const things = models.map((m) => ({ ...wdModelOf(m), glb: modelOf(m.image)?.model })).filter((m) => m.glb), props = (s.props || []).map(({ image, steps: own, wobble, ...p }) => ({ ...p, glb: modelOf(image)?.model, ...(wobble ? { wobble: { how: wobble.how, at: wobble.word ? cue({ word: wobble.word }).at ?? 0 : wobble.at || 0 } } : {}), ...(own ? { steps: own.map(({ word, ...x }) => ({ ...x, ...cue({ word }), ...(x.pace ? { pace: ST3_PACES[x.pace][1] } : {}) })) } : {}) })).filter((p) => p.glb), effects = (s.effects || []).map(({ word, ...e }) => ({ ...e, ...cue({ word }) }));
+  const things = models.map((m) => ({ ...wdModelOf(m), glb: modelOf(m.image)?.model })).filter((m) => m.glb), props = (s.props || []).map(({ image, steps: own, wobble, ...p }) => ({ ...p, glb: modelOf(image)?.model, ...(wobble ? { wobble: { how: wobble.how, at: wobble.word || wobble.beat ? cue(wobble).at ?? 0 : wobble.at || 0 } } : {}), ...(own ? { steps: own.map(({ word, beat, ...x }) => ({ ...x, ...cue({ word, beat }), ...(x.pace ? { pace: ST3_PACES[x.pace][1] } : {}) })) } : {}) })).filter((p) => p.glb), effects = (s.effects || []).map(({ word, beat, ...e }) => ({ ...e, ...cue({ word, beat }) }));
   const styled = typeof st3StyleOf === "function" ? st3StyleOf(look) : null;   // (2026-12-28) a video style's plain settings (stage-style.js)
   const play = { world: { ...world, light: s.light }, walk: p3Action("walk"), ...(from ? { from: st3Round(from) } : {}), ...(styled ? { look: styled } : {}), ...(things.length ? { things } : {}), ...(props.length ? { props } : {}), ...(effects.length ? { effects } : {}),
     cast: s.cast.map((c) => { const im = modelOf(c.image); return im && { id: c.id, name: im.name, glb: im.model, x: c.x, z: c.z, scale: c.scale, turn: c.turn, ...st3Tip(c), ...(c.looks ? { looks: c.looks } : {}), ...st3MadeOf(c), steps: steps(c.steps, im.tags || []) }; }).filter(Boolean),
-    shots: s.shots.map(({ word, ...x }) => ({ ...x, ...cue({ word }) })),
+    shots: s.shots.map(({ word, beat, ...x }) => ({ ...x, ...cue({ word, beat }) })),
     ...(said.length && s.cast.some((c) => c.steps.some((x) => x.do === "talk")) ? { said: said.map((w) => ({ start: st3Round(w.start), end: st3Round(w.end), ...(w.mouth?.length ? { mouth: w.mouth } : {}) })) } : {}) };
   const saved = st3SavedSurfaces(play);   // (2026-12-28) a rendered video has no list of your pictures, so the saved materials it names go with it
   return saved.length ? { ...play, surfaces: saved } : play;
@@ -149,7 +166,7 @@ function st3SavedSurfaces(play) {
 /** The files of those materials (the colour and its other maps), so a render packs them as it packs a land's pictures. */
 const st3SurfaceFiles = (play) => (play.surfaces || []).flatMap((x) => [x.file, ...Object.values(x.material?.maps || {})]).filter((p) => typeof p === "string" && p).map((p) => "user-data/" + p);
 /** A 3D scene behind a scene: the box the player draws it in (scene-render/background.js puts it over the picture). */
-function st3Backdrop(scene3d, { said = [], from = 0, look = null } = {}) {
-  const play = st3Play(scene3d, { said, from, look }), glbs = [...new Set([...play.cast, ...(play.things || []), ...(play.props || [])].map((c) => c.glb))], pictures = [...(play.world.pictures || []).map((p) => p.url).filter(Boolean), ...st3SurfaceFiles(play)];
+function st3Backdrop(scene3d, { said = [], from = 0, look = null, marks = null } = {}) {
+  const play = st3Play(scene3d, { said, from, look, marks }), glbs = [...new Set([...play.cast, ...(play.things || []), ...(play.props || [])].map((c) => c.glb))], pictures = [...(play.world.pictures || []).map((p) => p.url).filter(Boolean), ...st3SurfaceFiles(play)];
   return `<div class="ps3d-land" style="position:absolute;inset:0;overflow:hidden" data-ps3d-kit="${esc(play.world.kit)}" data-ps3d-glbs="${esc(JSON.stringify(glbs))}" ${pictures.length ? ` data-ps3d-pictures="${esc(JSON.stringify(pictures))}"` : ""} data-ps3d-land="${esc(JSON.stringify(play))}"></div>`;
 }
