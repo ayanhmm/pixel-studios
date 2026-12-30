@@ -23,7 +23,7 @@ async function vsRecordStart(root) {
     VS_REC.stream = await navigator.mediaDevices.getUserMedia({ audio: { ...(mic ? { deviceId: { exact: mic } } : {}), noiseSuppression: ns, echoCancellation: false, autoGainControl: false } });
   } catch (e) { state.textContent = "The microphone isn't allowed: allow it for this page in the browser (the address bar's 🎤), then try again."; return; }
   vsMics(root);
-  const bk = !!VS.st.backing?.audio && !!audioOf(VS.st.backing.audio);   // (2026-12-30) backing music: its own count-in, on its beat
+  const bk = !!VS.st?.backing?.audio && !!audioOf(VS.st.backing.audio);   // (2026-12-30) backing music: its own count-in, on its beat
   VS_REC.backingAt = null;
   if (!bk && $(".vs-countin", root).checked) {
     const c = $(".vs-count", root); c.hidden = false;
