@@ -28,7 +28,7 @@ async function closeModal() {
   if (!m.open) return;
   if (modalDirty()) {
     const btn = modalSaveButton(), a = await askSave(!!btn);
-    if (a === "cancel") return;
+    if (a === "cancel") return "kept";   // Keep editing
     if (a === "save") return btn.type === "submit" ? $("#modal-body").requestSubmit(btn) : btn.click();
   }
   MODAL.dirty = false;

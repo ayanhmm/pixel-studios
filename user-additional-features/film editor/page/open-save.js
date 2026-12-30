@@ -134,4 +134,5 @@ function feMoveTo(host) {
 }
 // …and closed (saved) once the page no longer shows it: another scene picked, or another page.
 let feOrphan = 0;
+PAGE_LEFT.add(() => { if (FE.root) { feMenuClose(); feAddClose(); fePause(); } });   // another page: at once, before the check below notices
 setInterval(() => { if (FE.root && FE.inline && !FE.root.isConnected) { if (++feOrphan >= 2) { feOrphan = 0; feClose(); } } else feOrphan = 0; }, 1500);

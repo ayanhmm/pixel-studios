@@ -100,19 +100,27 @@ async function wsSyncTab() {
   } finally { WS.syncing = false; }
 }
 // The page was drawn again (or another page opened) while the window was in it: put it back in the new section, or, on another
-// page, close it (asking first if something isn't saved: until then it stays open as a window over the page)
+// page, close it (asking first if something isn't saved; Keep editing goes back to the tool's page)
 function wsKeep() {
   const m = wsDialog();
   if (!$("#ws-pane")) $("#main")?.classList.remove("ws-busy");   // no section on this page: nothing is hidden for a window
   if (!m || !m.classList.contains("ws-inline") || $("#ws-pane")?.contains(m)) return;
   const pane = $("#ws-pane");
   if (m.open && pane && onToolPage() && wsHere().id === WS.page) { pane.append(m); wsMark(true); return; }
-  if (m.open && $("#modal") !== m) { if (!m.isConnected) document.body.append(m); return; }   // another window is open above it: settled when that one closes (OVER.after)
+  // Another window is open above it: settled when that one closes (OVER.after). Asked of the list of windows, not of $("#modal"): the new
+  // page has just thrown this one out with the old, so $("#modal") finds none, and every tool's window stayed open on the next page (2026-12-30).
+  if (m.open && OVER.stack.length) { if (!m.isConnected) document.body.append(m); return; }
   if (!m.isConnected || m.parentElement !== document.body) document.body.append(m);
   m.classList.remove("ws-inline");
   if (!m.open) return;
   m.classList.add("ws-float");
-  if (!modalDirty()) { MODAL.dirty = false; m.close(); } else closeModal();
+  if (!modalDirty()) { MODAL.dirty = false; m.close(); } else closeModal().then((a) => { if (a === "kept" && m.open) wsReturn(m); });
+}
+// Keep editing, after the page was left: back to the tool's page with the window in it, not floating over the other page (2026-12-30)
+function wsReturn(m) {
+  const t = workshopTool(WS.page), tab = t?.tabs?.find((x) => x.name === WS.tab); if (!t) return;
+  m.classList.replace("ws-float", "ws-inline");
+  wsGo(`/workshop/${t.id}${tab ? "/" + wsSlug(tab.name) : ""}`);
 }
 // The section the windows show in, with its way back, on every tool's page (once per drawing of the page; a page's own tabs stay first)
 function workshopSections() {

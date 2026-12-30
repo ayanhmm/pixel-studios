@@ -45,6 +45,7 @@ export default async function (check) {
       top().close(); await wait(60);
       if (!/Below again/.test(top().textContent) || !top().open) bad.push("the one below isn't back");
     } finally { await shut(); }
+    for (let i = 0; i < 40 && !ended; i++) await wait(50);   // (the "close" event comes a moment later on a busy page)
     if (ended !== 1) bad.push("its tidy-up ran " + ended + " times");
     return !bad.length || bad.join("; ");
   });
@@ -62,6 +63,40 @@ export default async function (check) {
     answer = pictureFit(file, SQUARE); for (let i = 0; i < 60 && !document.querySelector(".fit-win"); i++) await wait(30);
     set("w", 9999); const [x, y, w, h] = box(); if (w !== h || x + w > 700 || y + h > 660) bad.push("too big a box: " + box());
     q(".fit-no").click(); if (await answer !== null || document.querySelector(".fit-win")) bad.push("Cancel");
+    return !bad.length || bad.join("; ");
+  });
+
+  // (2026-12-30, owner: "the voice studio section still remains open") every tool that opens its window in the page
+  await check("leaving a Workshop tool closes its window, whichever tool; with changes not saved it asks, and Keep editing goes back to the tool", async () => {
+    const bad = [], ask = () => document.querySelector("#ask-save"), one = (t) => t.tabs?.find((x) => !x.href && !x.at && !wsMissing(t, x)), tools = workshopTools().filter((t) => !wsMissing(t) && one(t));
+    const open = async (t) => { await openWorkshopTool(t.id, one(t).name); for (let i = 0; i < 40 && !wsDialog().open; i++) await wait(50); await wait(60); return wsDialog().classList.contains("ws-inline"); };
+    let tried = 0;
+    try {
+      for (const t of tools) {
+        if (!(await open(t))) continue;   // (the film desk is a part of its page, not a window)
+        tried++; MODAL.dirty = false; go("connections", "agents/providers"); await wait(120);
+        if (wsDialog().open || document.querySelector("#main").contains(wsDialog()) || /ws-/.test(wsDialog().className)) bad.push(t.id + ": still there on the next page");
+        await shut();
+      }
+      const t = tools[0];
+      if (t && await open(t)) {
+        const at = location.pathname; MODAL.dirty = true; go("connections", "agents/providers"); await wait(120);
+        if (!ask()?.open) bad.push("changes not saved: it did not ask");
+        else { [...ask().querySelectorAll("button")].find((b) => /Keep editing/.test(b.textContent)).click(); await wait(300);
+          if (location.pathname !== at || !wsDialog().open || !document.querySelector("#ws-pane").contains(wsDialog()) || !MODAL.dirty) bad.push(`Keep editing: ${location.pathname}, ${wsDialog().className}`); }
+      }
+    } finally { if (ask()?.open) ask().close(); await shut(); go("home"); }
+    return (!bad.length && (tried > 0 || !tools.length)) || bad.join("; ") || "no tool opened a window";
+  });
+
+  await check("a page chosen in the command palette closes the pop-up that was open; an action keeps it", async () => {
+    const bad = [], pick = (x) => { openCommandPalette(); CMDK.shown = [x]; return cmdkPick(0); };
+    try {
+      go("ideas"); await wait(120); modal("<h2>TEST window</h2>", () => {});
+      let ran = 0; await pick({ group: "Actions", label: "TEST", run: () => { ran++; } }); if (!ran || !top().open) bad.push("an action closed it");
+      await pick({ group: "Pages", label: "TEST", href: "/instructions" }); await wait(100);
+      if (top().open || location.pathname !== "/instructions") bad.push(`a page: ${top().open ? "open" : "closed"} on ${location.pathname}`);
+    } finally { await shut(); go("home"); }
     return !bad.length || bad.join("; ");
   });
 

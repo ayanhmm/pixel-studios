@@ -57,7 +57,10 @@ $("#top-back").addEventListener("click", (e) => {
   e.preventDefault(); e.stopPropagation();
   history.back();
 }, true);
-let shownPath = null;
+let shownPath = null, shownPage = null;
+// (2026-12-30) What closes when another page opens: small boxes that float over the page (menus, name labels, long lists). A box that
+// lives outside #main isn't thrown out with the page, so its file adds what closes it here.
+const PAGE_LEFT = new Set();
 function resetFolds() {   // a new page: every section closed again
   for (const k in FOLD_STATE) delete FOLD_STATE[k];
   KEEP_OPEN.clear(); openDetails.clear(); openMarks.clear();
@@ -68,6 +71,8 @@ function resetFolds() {   // a new page: every section closed again
 function render() {
   if (!PAGES.includes(view.page) && !projectOf(view.page)) view.page = "home";
   if (location.pathname !== shownPath) { shownPath = location.pathname; resetFolds(); }
+  const page = [view.page, view.reelId, view.ws].join(" ");
+  if (page !== shownPage) { shownPage = page; PAGE_LEFT.forEach((f) => f()); }
   topBack();
   if (typeof XF === "object") XF.round++;   // (2026-12-21) a new drawing of the page: the lists it puts in pages are noted again (ui/menu-options.js)
   if (tipFor && !tipFor.isConnected) hideTip();

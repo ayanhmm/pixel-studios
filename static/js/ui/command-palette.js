@@ -87,9 +87,16 @@ function cmdkFoldToggle(g) {
   fold.has(g) ? fold.delete(g) : fold.add(g);
   prefs.cmdkFold = [...fold]; savePrefs(); CMDK.at = 0; cmdkList(); $("#cmdk .cmdk-q")?.focus();
 }
-function cmdkPick(n) {
+async function cmdkPick(n) {
   const x = CMDK.shown[n]; if (!x) return;
   $("#cmdk").close();
+  // Another page: a pop-up that is open belongs to this one, so it closes first (it asks when something isn't saved). An action
+  // such as Site Settings opens above it instead. (2026-12-30: the pop-up stayed open over the new page)
+  if (x.href || x.group === "Workshop") while ($("#modal").matches(":modal")) {
+    const m = $("#modal"); await closeModal();
+    for (let i = 0; i < 30 && m.open && !modalDirty(); i++) await new Promise((r) => setTimeout(r, 100));   // Save is on its way
+    if (m.open) return;
+  }
   if (x.run) x.run();
   else { const [, a = "", ...rest] = x.href.split("/"); go(decodeURIComponent(a), rest.map(decodeURIComponent).join("/")); }
 }

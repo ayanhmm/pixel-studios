@@ -4,6 +4,7 @@
 const SEL_SEARCH_MIN = 10;   // more than 10 choices: the searchable list, 10 tall, the rest by scrolling
 let SEL_POP = null;
 function closeSelPop() { SEL_POP?.el.remove(); SEL_POP = null; }
+PAGE_LEFT.add(closeSelPop);
 function openSelPop(sel) {
   closeSelPop();
   const opts = [...sel.options].map((o) => ({ v: o.value, t: o.textContent.trim(), g: o.parentElement.tagName === "OPTGROUP" ? o.parentElement.label : "", dis: o.disabled }));
