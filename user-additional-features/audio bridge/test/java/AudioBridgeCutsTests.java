@@ -93,7 +93,7 @@ final class AudioBridgeCutsTests {
 
         // the video's export keeps the setting and the marks
         JsonValue doc = Api.get("/api/reels/" + rid + "/export");
-        eq(doc.get("audio_bridge").str("audio"), song);
+        eq(doc.get("audio_bridge").str("audio"), "TEST abc drums");   // (2026-12-30) by its name (videoFieldOut)
         check(doc.get("scenes").get(0).get("time_marks").has("beats"), doc.get("scenes").get(0));
 
         // a reorder: the marks follow where each scene now starts
@@ -118,6 +118,17 @@ final class AudioBridgeCutsTests {
         eq(Calls.post(v + "/cut", JsonValue.obj("audio", song, "from", 0, "lengths", JsonValue.obj("x", 0.1))), 400);
         eq(Calls.post(v + "/restore", JsonValue.obj("before", "x")), 400);
         eq(Support.status("GET", B + "videos/r-nope", null), 404);
+
+        // (2026-12-30) a video document names the song, so a copy in another studio finds its own; an unknown song leaves the cut out
+        ok(v + "/cut", JsonValue.obj("audio", song, "from", 0.25, "replace", true));
+        JsonValue exp = Api.get("/api/reels/" + rid + "/export");
+        eq(exp.get("audio_bridge").str("audio"), "TEST abc drums");
+        String copy = ok("/api/reels", JsonValue.obj("project_id", p.str("id"), "title", "Cuts copy", "prompts", JsonValue.arr(JsonValue.obj("visual", "a", "narration", "one")))).str("id");
+        ok("/api/reels/" + copy + "/import", JsonValue.obj("doc", JsonValue.obj("audio_bridge", exp.get("audio_bridge")), "apply", true));
+        eq(reel(copy).get("audio_bridge").str("audio"), song);
+        JsonValue lost = ok("/api/reels/" + copy + "/import", JsonValue.obj("doc", JsonValue.obj("audio_bridge", JsonValue.obj("audio", "TEST no such song", "from", 0))));
+        check(lost.get("issues").any(i -> i.str("problem").contains("TEST no such song")), lost.get("issues"));
+        Api.delete("/api/reels/" + copy);
         Api.delete("/api/reels/" + rid);
         Api.delete("/api/projects/" + p.str("id"));
     }

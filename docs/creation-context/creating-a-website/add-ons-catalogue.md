@@ -22,6 +22,7 @@ All are in `user-additional-features/`. "Alone" means `start.sh` runs it without
 | Video styles | Whole looks for scenes (Silent Film, Paper Cutout Puppet, Limited Animation, Pixel Art, Minimal Counter Story, Stick Figure Story, Sketch Note, Whiteboard Explainer, Colored Shadow Puppetry, Stop Motion Play, Woodcut Print, Dark Pixel Grunge) | 2026-12-27 | no |
 | Studio packs | Ready things to take, and share | 2026-12-24 | no |
 | Dev test studio | Test cases an agent or a person can follow | 2026-12-27 | no |
+| Audio bridge | A song's beats, and videos cut to them | 2026-12-30 | no |
 
 ## Voice studio
 - **Why:** made voices sounded flat ("all are kinda mid and emotionless/bland"), and he wanted to record his own: "voice over opens a new pop up - voice studio - it should allow user to record voice live and give various editing options" (2026-12-02). With the drawing desk it was the first thing moved out of the core, because not every user needs it.
@@ -105,3 +106,9 @@ All are in `user-additional-features/`. "Alone" means `start.sh` runs it without
 - **Useful for:** a new user starting with good content; moving things between computers; sharing one's own, workflows included.
 - **How it changed:** by kind at first, then **by theme** ("I think it's better if we keep them theme based"); preview before taking; search and filters like every page; a check that only your own things go in.
 - **Worth copying:** never overwrites; marks where a thing came from; brings what it needs (a template brings its movements).
+
+## Audio bridge
+- **Why:** the owner's spec of 2026-12-30: find a song's beats, check them by ear, cut a video's scenes to them, and put a sound, an action or a camera move on a beat, in 2D and in 3D, with the studio's own code only.
+- **Useful for:** music videos and reels where the cuts land on the beat; a sound or a character's entrance on a strong beat.
+- **How it works:** the beats are found in Java from the song's sound (no model, no library), kept per sound, and checked by ear in the Beats tab with a click on every beat. A video cut to a song keeps only ordinary things: scene lengths, the video's music, and each scene's `time_marks`, which the core reads as moments (`mark:beats:<n>`). So a studio without the add-on plays and builds it exactly the same.
+- **Worth copying:** a confidence the person can see ("The beat is clear" or "Check these by ear"); everything it changes undoable and nothing saved until Use; marks kept on the scene, not in the add-on, so the add-on can be taken away.

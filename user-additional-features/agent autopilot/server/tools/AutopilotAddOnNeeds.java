@@ -23,7 +23,7 @@ final class AutopilotAddOnNeeds {
             Map.entry("watermarks", "watermarks"), Map.entry("3d-characters", "3d-characters"), Map.entry("3d-player", "3d-player"),
             Map.entry("local-models", "locally-hosted-models"), Map.entry("publish", "publishing"), Map.entry("openverse/images", "openverse-pictures"),
             Map.entry("openverse", "openverse-sounds"), Map.entry("commons", "wikimedia-commons-pictures"),
-            Map.entry("nasa", "nasa-api"));
+            Map.entry("nasa", "nasa-api"), Map.entry("audio-bridge", "audio-bridge"));
 
     /** Groups that work only through other add-ons: any one of these makes the group usable. */
     static final Map<String, List<String>> GROUPS = Map.of(
@@ -39,7 +39,7 @@ final class AutopilotAddOnNeeds {
             Map.entry("locally-hosted-models", "Locally hosted models"), Map.entry("publishing", "Publishing"),
             Map.entry("openverse-pictures", "Openverse pictures"), Map.entry("openverse-sounds", "Openverse sounds"),
             Map.entry("wikimedia-commons-pictures", "Wikimedia Commons pictures"),
-            Map.entry("nasa-api", "NASA library"));
+            Map.entry("nasa-api", "NASA library"), Map.entry("audio-bridge", "Audio bridge"));
 
     /** The add-on a route needs (null when core or Auto-pilot itself serves it). */
     static String routeNeeds(String path) {

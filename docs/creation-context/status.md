@@ -1,5 +1,13 @@
 # Status
 
+## 2026-12-30: Audio bridge, music bed beats, backing music and colour themes (one draft PR, ten steps)
+- **Audio bridge** (new add-on): a song's beats found and checked by ear (Library → Audio → Edit → Beats), a video's scenes cut to them (Clips editor → under the timeline), and On a beat for sounds, actions, the camera and Smart overlays in 2D and in 3D scenes. Auto-pilot and MCP: `find_beats`, `beat_job`, `read_beats`, `video_beat_cuts`, `suggest_beat_cuts`, `cut_to_beats`.
+- **Music bed** (voice studio): a beat grid with ready patterns, hip-hop and dark-trap moods, a volume for each instrument and row, and a note grid for the tune. Old beds sound the same (checksums kept).
+- **Backing music** (voice studio): record a voice over a song with headphones; the voice is placed on the song and saved as music.
+- **Colour themes** (Site Settings → Appearance → Colours): five ready themes and your own, with contrast checks; Default is the studio exactly as before; videos never change.
+- **Core:** `time_marks` on a scene and `mark:` moments; a sound's `rhythm`; the add-on hooks for moment groups, a timeline section and an Edit tab; `bgRunMarks` for a 3D background; `applyTheme` tells the page when light or dark changes.
+- **Not tried here:** a real microphone with headphones, real songs, Safari, and anything judged by ear: these need the owner's Mac.
+
 ## 2026-12-30: two rows of Site Settings → Appearance
 - **Help buttons** (it was "? help buttons": its own ? stands beside the words) and **Catalog buttons**, which has a Catalog button beside it that says what they are.
 

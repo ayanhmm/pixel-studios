@@ -143,6 +143,13 @@
       },
       "required": ["way", "size", "layout"]
     },
+    "audio_bridge": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "(the Audio bridge add-on; left out where it isn't installed, and then the video plays the same) The song this video's scenes are cut to: {audio: the song in Catalog \u2192 Audios by name (or id), from: seconds into the song where the video starts, to?: where it ends (0 = the song's end), bar: beats in a bar (3, 4, 6, 7 or 8), snap: all | strong | off}. Each scene's time_marks hold the beats; the song itself is in audio. An import into a studio without that song leaves this out, with a note. null = not cut to a song."
+    },
     "explainers": {
       "type": [
         "object",

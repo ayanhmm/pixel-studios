@@ -37,4 +37,30 @@ public final class AudioBridgeAddOn implements AddOns.Server {
     @Override public Set<String> videoFields() { return Set.of(AudioBridgeKeys.VIDEO_FIELD); }
 
     @Override public String videoFieldError(String field, Object v) { return Setting.error(v); }
+
+    /** (2026-12-30) In a video document the song goes by its name when no other sound has it, so a copy in another studio finds its own. */
+    @Override public Object videoFieldOut(String field, Object v, Map<String, Object> reel) {
+        if (!(v instanceof Map<?, ?> m)) return v;
+        Map<String, Object> out = new java.util.LinkedHashMap<>(pixelstudios.util.Util.map(m));
+        String id = pixelstudios.util.Util.str(out, AudioBridgeKeys.AUDIO);
+        Map<String, Object> a = pixelstudios.store.Store.AUDIO.get(id);
+        String name = a == null ? "" : pixelstudios.util.Util.str(a, pixelstudios.util.Keys.NAME);
+        if (!name.isBlank() && pixelstudios.store.Store.AUDIO.values().stream().filter(x -> pixelstudios.util.Util.str(x, pixelstudios.util.Keys.NAME).equalsIgnoreCase(name)).count() == 1) out.put(AudioBridgeKeys.AUDIO, name);
+        return out;
+    }
+
+    /** And back: the song by its id or its one name; a song this studio doesn't have leaves the cut out (the scenes keep their lengths). */
+    @Override public Object videoFieldIn(String field, Object v, Map<String, Object> reel, List<String> sceneIds, boolean checking, List<String> problems) {
+        if (!(v instanceof Map<?, ?> m)) return v;
+        Map<String, Object> in = new java.util.LinkedHashMap<>(pixelstudios.util.Util.map(m));
+        String ref = pixelstudios.util.Util.str(in, AudioBridgeKeys.AUDIO).strip();
+        String id = pixelstudios.store.Store.AUDIO.containsKey(ref) ? ref : null;
+        if (id == null) {
+            List<String> hits = pixelstudios.store.Store.AUDIO.values().stream().filter(x -> pixelstudios.util.Util.str(x, pixelstudios.util.Keys.NAME).equalsIgnoreCase(ref)).map(x -> pixelstudios.util.Util.str(x, pixelstudios.util.Keys.ID)).toList();
+            if (hits.size() == 1) id = hits.get(0);
+        }
+        if (id == null) { problems.add("audio_bridge: no sound “" + ref + "” in Catalog → Audios, so the video isn't marked as cut to it (its scenes keep their lengths)"); return null; }
+        in.put(AudioBridgeKeys.AUDIO, id);
+        return in;
+    }
 }

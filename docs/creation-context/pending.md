@@ -3,6 +3,7 @@
 The general list for all of the owner's apps is `app creation via claude/pending-ideas.md`; Pixel Studios' older list is `app creation via claude/projects/pixel-studios/later-and-suggestions.md`. Pixel Studios items as of 2026-11-29:
 
 ## Next / open
+- **(2026-12-30) Audio bridge and colour themes, left for the owner's Mac:** real songs' beats judged by ear, a real recording over backing music with headphones, every changed screen in Safari, and the five ready colour themes looked at on screen. A theme picked on a standalone add-on page (its own port) is kept for that page only.
 - **(2026-12-30) Qwen3-TTS, left:** its Faster setting measured, and young_woman, older_man and calm_teacher judged by ear.
 - **(2026-12-29) Components on a project and on its videos:** being discussed with the owner (the project holds what comes back, the video its extras and changes; one list on the video). Nothing built.
 - **(2026-12-29) Running local models from the locally hosted models add-on:** all done, with the Set up button (2026-12-30). Left: Indic-Mio and rembg tried for real, one whole setup with its downloads, and Whisper's small model.

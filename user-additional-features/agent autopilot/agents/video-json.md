@@ -193,6 +193,8 @@ A picture's **variants** are named versions of it (Catalog → Images → ✎ �
 - **Across cuts:** a character's loops go on from the scene before when the place stays (`layers.characters.<n>.carry`: place, any, never); background elements too (`elements[n].carry`); a picture's **variant** carries from the scene before when it's the same card (set `images.variants.<key>.use` to start differently); the same element card tied to two variants of the place goes on as one.
 - **Who talks**: nobody unless named (above); the studio no longer picks the first character.
 
+**Cut to a song (2026-12-30, Audio bridge add-on).** A video exported after being cut to a song has `audio_bridge: {audio, from, to, bar, snap}`, the song by name. Don't write it by hand: use `cut_to_beats`, which also sets each scene's length and `time_marks` and the video's music. On import into a studio that lacks the song it is left out with a note, and the scenes keep their lengths and marks.
+
 **Cover and covers (2026-12-15).** When the cover maker is installed every video should have a `cover` (the design of its thumbnail) and one or two more in `covers`. The exact shape, every part needed (a cover without `size: {w, h}` is **left out whole** with a note, and the video is made with no cover at all):
 
 ```json
