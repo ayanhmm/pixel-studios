@@ -30,9 +30,9 @@ function ffReloadBar() {
   if (document.getElementById("ff-reload")) return;
   const bar = document.createElement("div");
   bar.id = "ff-reload"; bar.setAttribute("role", "status");
-  bar.style.cssText = "position:fixed;right:16px;bottom:16px;z-index:10000;display:flex;gap:10px;align-items:center;padding:10px 14px;border-radius:12px;background:var(--panel2,#222);color:var(--text,#eee);border:1px solid var(--line,#555);box-shadow:0 6px 24px rgba(0,0,0,.35);font-size:13px";
+  bar.style.cssText = "position:fixed;inset:auto 16px 16px auto;margin:0;z-index:10000;display:flex;gap:10px;align-items:center;padding:10px 14px;border-radius:12px;background:var(--panel2,#222);color:var(--text,#eee);border:1px solid var(--line,#555);box-shadow:0 6px 24px rgba(0,0,0,.35);font-size:13px";
   bar.innerHTML = `<span>Feature flags changed. Reload the page to see them take effect.</span><button type="button" id="ff-reload-now">Reload now</button><button type="button" class="ghost" id="ff-reload-later">Later</button>`;
-  document.body.appendChild(bar);
+  onTop(bar, { pressed: true, stays: true });   // (the switches are in a window: the page behind it can't be clicked)
   $("#ff-reload-now").onclick = () => location.reload();
   $("#ff-reload-later").onclick = () => bar.remove();
 }

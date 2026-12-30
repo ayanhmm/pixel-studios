@@ -35,7 +35,7 @@ function errorBox(msg, full = msg) {
   let box = $("#errbox");
   if (!box) { box = document.createElement("div"); box.id = "errbox"; box.setAttribute("role", "alert"); document.body.append(box); }
   box.innerHTML = `<span class="eb-ic" aria-hidden="true">!</span><div class="eb-txt"><b>That didn't work</b><span>${esc(msg)}</span></div><button type="button" class="eb-x" aria-label="Close">×</button>`;
-  onTop(box);
+  onTop(box, { pressed: true, stays: true });
   box.classList.add("show");
   clearTimeout(errorBox.closing);   // (2026-12-12) a close still fading must not hide this new error
   $(".eb-x", box).onclick = () => { clearTimeout(errorBox.t); box.classList.remove("show"); clearTimeout(errorBox.closing); errorBox.closing = setTimeout(() => { if (!box.classList.contains("show")) try { box.hidePopover(); } catch { /* not a popover */ } }, 200); };

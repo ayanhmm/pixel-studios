@@ -13,6 +13,7 @@
   color: var(--muted); border: 1px solid var(--line); box-shadow: 0 4px 14px rgba(0, 0, 0, .22); cursor: pointer; overflow: visible; }
 .dev-err-bubble.has { background: var(--bad-bg); color: var(--bad); border-color: var(--bad-line); font-weight: 600; }
 .dev-err-pop { inset: auto 14px 56px auto; width: min(460px, calc(100vw - 28px)); max-height: min(60vh, 520px); overflow: auto; }
+.dev-err-pop:popover-open { inset: auto 14px 56px auto; }   /* over the rule above: it opened in the top left corner */
 .dev-err-items { list-style: none; margin: 0; padding: 0; }
 .dev-err { border-top: 1px solid var(--line); padding: 7px 0; }
 .dev-err-msg { margin: 2px 0; overflow-wrap: anywhere; }

@@ -139,7 +139,14 @@ async function sendToStudio(method, path, body, extraHeaders = {}) {
 // Floating labels, pop-ups and messages go on the browser's top layer, so they show over an open pop-up (a <dialog>) too.
 // RULE: a popover starts with the browser's "inset: 0" (stuck to all four edges). Safari does not drop it for a plain `inset: auto`, so a
 // pop-up the page places itself (left/top set in JS) needs `.its-class:popover-open { inset: auto; }` in its CSS (see #tip, .dev-pop, .fe-menu).
-function onTop(el) {
+// RULE: while a window (a <dialog>) is open the browser lets nothing outside it be clicked, even what shows above it: a click goes
+// through to what is under it. So a box with something to press in it says { pressed: true }, and is put inside the window (2026-12-30).
+// stays: it doesn't belong to that window (an error, a notice), so when the window closes it goes back on the page, still showing.
+function onTop(el, { pressed = false, stays = false } = {}) {
+  const win = pressed && typeof windowOnTop === "function" ? windowOnTop() : null, at = win || document.body;
+  if (pressed && el.parentElement !== at) { try { el.hidePopover(); } catch { /* not shown */ } at.append(el); }
+  if (win && stays) new MutationObserver((_, mo) => { if (win.open) return; mo.disconnect(); if (el.parentElement === win) onTop(el, { pressed, stays }); })   // (its "close" event can come late)
+    .observe(win, { attributes: true, attributeFilter: ["open"] });
   if (!el.popover) el.popover = "manual";
   try { if (el.matches(":popover-open")) el.hidePopover(); el.showPopover(); } catch { /* an older browser: z-index still works outside pop-ups */ }
 }

@@ -37,12 +37,13 @@ function devErrDraw() {
   if (!b) {
     b = document.createElement("button"); b.type = "button"; b.id = "dev-err-bubble"; b.className = "dev-err-bubble";
     b.onclick = () => { DEVERR.open = !DEVERR.open; devErrDraw(); };
-    document.body.append(b); onTop(b);
+    document.body.append(b);
   }
   const n = DEVERR.list.length;
   b.innerHTML = `<span aria-hidden="true">⚠</span> ${n}`;
   b.classList.toggle("has", n > 0);
   b.setAttribute("aria-label", `${n} page error${n === 1 ? "" : "s"}: show the list`); b.dataset.tip = `${n} page error${n === 1 ? "" : "s"} since this was turned on (Developer tools)`;
+  onTop(b, { pressed: true, stays: true });   // (also above a window opened since)
   let l = $("#dev-err-list");
   if (!DEVERR.open) { if (l) { try { l.hidePopover(); } catch { /* */ } l.remove(); } return; }
   if (!l) {
@@ -55,5 +56,5 @@ function devErrDraw() {
     document.body.append(l);
   }
   l.innerHTML = devErrListHtml();
-  onTop(l); onTop(b);   // the bubble stays above its list
+  onTop(l, { pressed: true, stays: true }); onTop(b, { pressed: true, stays: true });   // the bubble stays above its list
 }

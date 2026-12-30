@@ -147,6 +147,7 @@ function devNameClose() {
   DEVN.pop.remove(); DEVN.pop = null; DEVN.at = null;
   if (DEVN.closer) { document.removeEventListener("pointerdown", DEVN.closer, true); document.removeEventListener("keydown", DEVN.closer, true); DEVN.closer = null; }
 }
+PAGE_LEFT.add(devNameClose);
 function devNameShow(node, x, y) {
   devNameClose();
   const el = devTargetOf(node); if (!el) return;
@@ -163,7 +164,7 @@ function devNameShow(node, x, y) {
       ${devToolOn("pageState") ? `<button type="button" class="small ghost" data-dev-copy="state" data-tip="Copy the page's state: address, tabs, pop-up, recent requests and errors">⧉ Copy page state</button>` : ""}</div>
     <div class="muted dev-note" style="font-size:var(--size-tiny)">The name is copied. Alt+Shift+click something else to name it.</div>`;
   document.body.append(pop);
-  onTop(pop);
+  onTop(pop, { pressed: true });
   const r = pop.getBoundingClientRect(), vw = innerWidth, vh = innerHeight;
   pop.style.left = Math.max(8, Math.min(x + 12, vw - r.width - 8)) + "px";
   pop.style.top = Math.max(8, Math.min(y + 12, vh - r.height - 8)) + "px";

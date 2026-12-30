@@ -681,6 +681,53 @@
         "Watermarks",
         "Dev test studio"
       ]
+    },
+    {
+      "id": "press-reaches-the-box-on-top",
+      "name": "A press reaches the box on top, never what is under it",
+      "description": "Over an open window, a press on a floating box went through to what was under it: Copy as a prompt on the name label added a tag instead.\n\nFrom history.md 2026-12-30.",
+      "folders": [
+        "Whole website"
+      ],
+      "start": "Site Settings → Developer tools → Develop app, with Alt+Shift+click names what you click turned on",
+      "steps": [
+        "Open ✎ Edit on any picture or sound in the Library",
+        "Alt+Shift+click its Description box, so the label covers the tags",
+        "Press Copy as a prompt on the label, then ×",
+        "Press a ? in the window whose text has a link, and press the link's text",
+        "Open a long drop-down in the window and pick a choice that has a button under it"
+      ],
+      "expect": "The label says Copied and closes; no tag is added, no box is selected and nothing under it is pressed. The link opens. The choice is picked and nothing else happens.",
+      "clean_up": "Close the window without saving and turn the switch off again.",
+      "covers": [
+        "Pop-ups",
+        "Site Settings"
+      ]
+    },
+    {
+      "id": "leaving-a-tool-closes-it",
+      "name": "Leaving a Workshop tool closes it",
+      "description": "Voice studio stayed open over Connections, and so did every other tool's window.\n\nFrom history.md 2026-12-30.",
+      "folders": [
+        "Whole website",
+        "Before a push"
+      ],
+      "start": "Workshop → Voice studio, on its Voice studio tab",
+      "steps": [
+        "Press Connections → AI agents in the left menu",
+        "Do the same from the Drawing desk, 3D art's Characters and the Idea board",
+        "Open the Voice studio again, type some words to read, and press Connections",
+        "Press Keep editing",
+        "Press Connections again, then Don't save",
+        "Open Edit on any picture in the Library, press ⌘K (Ctrl+K) and choose a page"
+      ],
+      "expect": "Each page opens with nothing of the tool on it. With words typed it asks first; Keep editing goes back to the tool with the words in it, Don't save leaves. The Edit pop-up closes when another page is chosen.",
+      "clean_up": "",
+      "covers": [
+        "Workshop",
+        "Voice studio",
+        "Pop-ups"
+      ]
     }
   ]
 }

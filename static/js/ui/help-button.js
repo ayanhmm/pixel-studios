@@ -27,7 +27,7 @@ function openHelp(b, hover) {
     if (l.href) a.href = l.href; else { a.href = "#"; a.onclick = (ev) => { ev.preventDefault(); l.run(); }; }
     a.addEventListener("click", () => { HELP_POP.hidden = true; }); HELP_POP.append(a);
   });
-  HELP_POP.hidden = false; HELP_POP.dataset.at = Date.now(); onTop(HELP_POP); hideTip();
+  HELP_POP.hidden = false; HELP_POP.dataset.at = Date.now(); onTop(HELP_POP, { pressed: true }); hideTip();
   const rr = b.getBoundingClientRect(), w = Math.min(340, innerWidth - 20);
   HELP_POP.style.width = w + "px";
   HELP_POP.style.left = Math.max(10, Math.min(innerWidth - w - 10, rr.left - w / 2)) + "px";

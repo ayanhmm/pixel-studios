@@ -87,6 +87,43 @@ export default async function (check) {
       return (shown && blocked && shiftOk && plain && back) || JSON.stringify({ shown, blocked, shiftOk, plain, back });
     })));
 
+  await check("Alt+Shift+click naming over an open window: the label is inside it, so its buttons are what a click there presses, not what is under them (2026-12-30)", () => withDev(true, { naming: true }, async () => {
+    modal(`<h2>TEST</h2><div style="height:300px"><input class="st-under" style="width:100%;height:100%"></div>`, () => true);
+    try {
+      altShiftClick($("#modal .st-under")); await wait(30);
+      const pop = $("#dev-name-pop"), b = pop?.querySelector('[data-dev-copy="name"]'), r = b?.getBoundingClientRect();
+      const hit = r && document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return (pop?.closest("dialog")?.open && (hit === b || b.contains(hit))) || JSON.stringify({ inside: !!pop?.closest("dialog"), hit: hit?.className || hit?.tagName });
+    } finally { MODAL.dirty = false; $("#modal").close(); }
+  }));
+  // every floating box with a button in it: over an open window a press must reach that button, never what is under it (2026-12-30, owner)
+  await check("Floating boxes over an open window can be pressed: the error box, the ? text, the page errors and the reload bar; the notices go back on the page when it closes (2026-12-30)", () => withDev(true, { errors: true }, async () => {
+    const reach = (sel) => { const el = document.querySelector(sel), r = el?.getBoundingClientRect(), h = r && document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!h && (h === el || el.contains(h)); };
+    const bad = [], keep = errorsList.slice();
+    modal(`<h2>TEST ${help("What it is")}</h2><div style="height:320px"><input style="width:100%;height:100%"></div>`, () => true);
+    try {
+      showError("TEST error"); await wait(20); if (!reach("#errbox .eb-x")) bad.push("error box");
+      if (!reach("#dev-err-bubble")) bad.push("errors bubble");
+      $("#dev-err-bubble").click(); await wait(20); if (!reach("#dev-err-list .dev-x")) bad.push("errors list");
+      $("#dev-err-list .dev-x").click(); $("#errbox .eb-x").click(); await wait(20);
+      ffReloadBar(); await wait(20); if (!reach("#ff-reload-later")) bad.push("reload bar");
+      $("#modal .help-i").click(); await wait(20); if (!HELP_POP.closest("dialog")) bad.push("? text"); HELP_POP.hidden = true;
+      MODAL.dirty = false; $("#modal").close(); await wait(20);
+      if ($("#ff-reload")?.parentElement !== document.body || !reach("#ff-reload-later")) bad.push("reload bar after the window closed");
+      return !bad.length || bad.join(", ");
+    } finally { $("#ff-reload")?.remove(); errorsList.length = 0; errorsList.push(...keep); renderAlerts(); MODAL.dirty = false; if ($("#modal").open) $("#modal").close(); }
+  }));
+  await check("A sound's Edit window has the voice studio as a folded section in its Details, and its card has no button for it (2026-12-30)", async () => {
+    const keep = S.audio; S.audio = [{ id: "st-snd", name: "TEST sound", kind: "music", duration: 2, url: "media/audio/none.mp3" }];
+    let got = null; const back = stand(["openInStudio"], [(x) => { got = x.id; }]), had = ADDONS["voice-studio"]; ADDONS["voice-studio"] ||= {};
+    try {
+      const card = !/au-studio/.test(audioLibrary());
+      mediaEdit("audio", "st-snd"); const fold = $("#modal .dt-board .me-studio"), closed = !!fold && !fold.open;
+      fold.open = true; fold.querySelector(".me-studio-go").click(); await wait(30);
+      return (card && closed && got === "st-snd" && !$("#modal").open) || JSON.stringify({ card, closed, got });
+    } finally { back(); S.audio = keep; if (!had) delete ADDONS["voice-studio"]; MODAL.dirty = false; if ($("#modal").open) $("#modal").close(); }
+  });
+
   await check("Copy page state: the address, page and last requests (method, address without its ?… values, status) and no request bodies (2026-12-24)", () => withDev(true, { pageState: true }, () => {
     callWatch("POST", "drawing/save?token=abc123", 200);
     callWatch("GET", "outline", 500);
