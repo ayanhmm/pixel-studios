@@ -41,28 +41,32 @@ public final class Deliveries {
     public static void load() { own.clear(); StoreLoader.loadDir(dir(), "id", own, "the dialogue deliveries"); }
 
     private static Map<String, Object> ready(String name, String words, double speed, double pitch, double volume, double reverb, double pause, String... tags) {
-        return Collections.unmodifiableMap(Util.obj(Keys.ID, "dl-" + name, Keys.NAME, name, Keys.DESCRIPTION, words, Keys.SPEED, speed, Keys.PITCH, pitch, Keys.VOLUME, volume,
+        return Collections.unmodifiableMap(Util.obj(Keys.ID, "dl-" + name.replace(' ', '-'), Keys.NAME, name, Keys.DESCRIPTION, words, Keys.SPEED, speed, Keys.PITCH, pitch, Keys.VOLUME, volume,
                 Keys.REVERB, reverb, Keys.PAUSE, pause, Keys.TAGS, new ArrayList<Object>(List.of(tags)), Keys.BUILTIN, true));
     }
 
-    /** The studio's own. The first ten have the numbers they had in the old emotion table, so older videos sound the same. */
+    /** The studio's own. The first ten have the numbers they had in the old emotion table, so older videos sound the same.
+     *  (2026-12-30, owner) The words suit Qwen's voice design: the feeling, then pitch, pace and loudness in concrete words, short, and never the
+     *  speaker's age or gender (the voice card says those). The two singing ones are the owner's picks of 39 takes; their sound is left alone. */
     static final List<Map<String, Object>> BUILTIN = List.of(
-        ready("neutral", "", 1.0, 0, 0, 0, 0.25, "plain"),
-        ready("happy", "Cheerful and light, with a smile in the voice. The pace is easy and the ends of phrases lift a little.", 1.06, 1, 1, 0, 0.25, "bright"),
-        ready("excited", "Bursting with energy, quick and bright, almost out of breath. The most important words jump out.", 1.12, 2, 2, 0, 0.2, "bright", "loud"),
-        ready("curious", "Full of wonder, leaning in. The voice rises as if asking, with a small pause before the surprising part.", 1.0, 1, 0, 0, 0.35, "bright"),
-        ready("calm", "Slow, soft and even, breathing easily. Nothing is hurried, and every phrase settles gently at its end.", 0.92, -0.5, -1, 0.1, 0.45, "quiet"),
-        ready("sad", "Heavy and slow, close to tears. The voice is low and thin, and the last words almost fade away.", 0.86, -1.5, -2, 0.1, 0.6, "quiet"),
-        ready("serious", "Firm, steady and direct, with weight on the facts. No smile, clear stops between the thoughts.", 0.95, -1, 0, 0, 0.4, "firm"),
-        ready("dramatic", "Like a storyteller at the big moment: slow and intense, building up, with a held pause before the last words.", 0.9, -1, 1, 0.25, 0.7, "story"),
-        ready("whisper", "Whispering, more air than voice, close to the listener's ear, as if someone might overhear.", 0.92, 0, -6, 0.05, 0.35, "quiet", "story"),
-        ready("angry", "Furious and sharp. The words are hard and clipped, pushed out through the teeth, growing louder.", 1.08, -0.5, 3, 0, 0.2, "loud"),
-        ready("warm", "Kind and close, as if speaking to a dear friend. A soft smile, round tones and an unhurried pace.", 0.97, -0.5, 0, 0, 0.35, "quiet"),
-        ready("gentle", "Tender and careful, as if to a sleepy child. Quiet, slow, with soft beginnings and soft endings.", 0.92, 0, -2, 0.05, 0.4, "quiet"),
-        ready("energetic", "Lively and confident, driving forward with a strong beat. Clear, bright and quick, never shouting.", 1.1, 0.5, 2, 0, 0.2, "bright", "loud"),
-        ready("mysterious", "Low, hushed and slow, as if sharing a secret. Each phrase hangs in the air before the next one.", 0.9, -1, -2, 0.2, 0.6, "story", "quiet"),
-        ready("surprised", "Caught off guard: a quick breath in, then the words jump up in pitch, wide-eyed and unbelieving.", 1.05, 1.5, 1.5, 0, 0.3, "bright"),
-        ready("frightened", "Terrified, with a shaking voice and short, quick breaths. The words tumble out and then stop short.", 1.05, 1, -1, 0.05, 0.35, "story"));
+        ready("neutral", "Natural, even speech with clear words, at the voice's own pitch, pace and volume. No strong emotion.", 1.0, 0, 0, 0, 0.25, "plain"),
+        ready("happy", "Cheerful, with a smile you can hear. Slightly high, bright pitch that lifts at the ends of phrases; an easy, slightly quick pace; medium volume.", 1.06, 1, 1, 0, 0.25, "bright"),
+        ready("excited", "Thrilled and breathless. High pitch with big jumps, fast pace, loud and bright, with the most important words pushed out strongest.", 1.12, 2, 2, 0, 0.2, "bright", "loud"),
+        ready("curious", "Full of wonder, leaning in. Medium-high pitch that rises as if asking; an easy pace with a short pause before the surprising part; medium-soft volume.", 1.0, 1, 0, 0, 0.35, "bright"),
+        ready("calm", "Relaxed and reassuring. Medium-low, even pitch, slow pace, soft volume, with steady breathing and phrases that settle gently at the end.", 0.92, -0.5, -1, 0.1, 0.45, "quiet"),
+        ready("sad", "Grieving, close to tears. Low pitch that falls at the end of each phrase, slow pace, soft and slightly trembling, the last words almost fading away.", 0.86, -1.5, -2, 0.1, 0.6, "quiet"),
+        ready("serious", "Firm and direct, no smile. Low, flat pitch, steady pace, medium volume, with a clear stop after each thought.", 0.95, -1, 0, 0, 0.4, "firm"),
+        ready("dramatic", "Intense, like a storyteller at the big moment. Low pitch that climbs, slow pace, volume building up, with a held pause before the last words.", 0.9, -1, 1, 0.25, 0.7, "story"),
+        ready("whisper", "Whispering close to the microphone, secretive and tense. Breathy, almost no tone in the voice, very soft, slow pace with short phrases.", 0.92, 0, -6, 0.05, 0.35, "quiet", "story"),
+        ready("angry", "Furious, almost shouting. Loud, hard, tense voice, fast pace, clipped words, pitch jumping up on the strongest ones.", 1.08, -0.5, 3, 0, 0.2, "loud"),
+        ready("warm", "Kind and affectionate, with a soft smile. Medium-low, mellow pitch, unhurried pace, medium-soft volume, close to the microphone, as if to a dear friend.", 0.97, -0.5, 0, 0, 0.35, "quiet"),
+        ready("gentle", "Tender and careful, as if to a sleepy child. Soft, light voice, medium pitch with small movements, slow pace, quiet beginnings and endings.", 0.92, 0, -2, 0.05, 0.4, "quiet"),
+        ready("energetic", "Confident and lively, full of drive. High, bright pitch that moves a lot, quick pace with a strong beat, loud and clear.", 1.1, 0.5, 2, 0, 0.2, "bright", "loud"),
+        ready("mysterious", "Uneasy, as if sharing a secret at night. Low, hushed, breathy voice, slow pace, soft volume, with short pauses between phrases.", 0.9, -1, -2, 0.2, 0.6, "story", "quiet"),
+        ready("surprised", "Astonished and disbelieving. A quick breath in, then the pitch jumps high; fast at first, slower on the surprising word, loud and bright.", 1.05, 1.5, 1.5, 0, 0.3, "bright"),
+        ready("frightened", "Terrified. High, shaking voice with short, quick breaths; uneven pace that rushes and then stops short, low volume, as if trying not to be heard.", 1.05, 1, -1, 0.05, 0.35, "story"),
+        ready("singing ballad", "Belting out the big ballad of the show, soaring melody, every line climbing higher, long notes with vibrato.", 1.0, 0, 0, 0, 0.4, "singing", "loud"),
+        ready("singing theatre", "pitch: high, wide range, soaring. speed: very slow, long held notes. volume: loud, projecting. style: Broadway musical ballad, belting, sung with vibrato. emotion: passionate, triumphant.", 1.0, 0, 0, 0, 0.4, "singing", "loud"));
 
     private static final Map<String, Map<String, Object>> READY = new LinkedHashMap<>();
     static { for (Map<String, Object> b : BUILTIN) READY.put(Util.str(b, Keys.NAME), b); }

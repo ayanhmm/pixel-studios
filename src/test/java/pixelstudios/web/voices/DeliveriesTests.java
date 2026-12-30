@@ -24,6 +24,8 @@ final class DeliveriesTests {
         JsonValue all = state().get("voice_emotions"), sad = all.get("sad");
         check(sad.dbl("speed") == 0.86 && sad.dbl("pitch") == -1.5 && sad.dbl("pause") == 0.6 && !sad.str("description").isBlank() && sad.opt("builtin").isTrue(), sad);   // as in the old table
         check(all.has("warm") && all.has("surprised") && all.has("frightened"), all);
+        JsonValue sung = all.get("singing ballad");   // 2026-12-30: written for models that take directions; the sound is left alone
+        check(sung.dbl("speed") == 1 && sung.dbl("pitch") == 0 && sung.str("id").equals("dl-singing-ballad") && all.has("singing theatre") && !all.get("neutral").str("description").isBlank(), sung);
         JsonValue mine = ok("/api/deliveries", JsonValue.obj("name", "Test Hush", "description", "Very quiet.", "pitch", -1, "tags", "quiet"));
         String id = mine.str("id");
         check(mine.str("name").equals("test hush") && mine.dbl("pause") == 0.25 && state().get("voice_emotions").has("test hush"), mine);
