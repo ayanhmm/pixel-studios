@@ -121,6 +121,7 @@ function sceneCtx(slots, settings, content, opts) {
   }
   const EV = { start: 0, end: D };   // the scene's moments, in seconds (its SFX are pinned to them)
   if (own.length) { EV["word:first"] = own[0].start; EV["word:last"] = own.at(-1).start; own.forEach((w, n) => { EV[`word:${n}`] = w.start; }); }
+  if (content.timeMarks && typeof timeMarkEvents === "function") Object.assign(EV, timeMarkEvents(content.timeMarks));   // (2026-12-30) the scene's named marks (time-marks.js), moments like words
   // a scene's Layers tab: each picture's own place, size, turn, see-through and order (front/back), or hidden
   const LY = {}, lyOf = (o) => Object.fromEntries(["turn", "tilt", "rotate", "opacity", "z"].filter((k) => Number.isFinite(o?.[k])).map((k) => [k, o[k]]));
   castC.forEach((cc, i) => { if (Object.keys(lyOf(cc)).length) LY[`characters.${i}`] = lyOf(cc); });

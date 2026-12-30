@@ -13,7 +13,7 @@ const PART_INSTRUCTION = {
   captions: (ed) => blockInstruction(ed.st, "captions") + (ed.mode !== "scene" || blockOf(ed.st.slots.captions)?.motion === "none" ? ""
     : captionWords(ed.st) ? `\nThe captions say: “${captionWords(ed.st)}” (words of their own, not the narration).` : "\nThe captions say the scene's narration."),
   sound: (ed, needs) => {
-    const moments = Object.fromEntries(sfxMoments(ed.st, needs, ed.words || [], ed.ui?.varMoments || []).flatMap(([, xs]) => xs));
+    const moments = Object.fromEntries(sfxMoments(ed.st, needs, ed.words || [], ed.ui?.varMoments || [], ed.ui?.marks).flatMap(([, xs]) => xs));
     const lines = (ed.st.sfx || []).map((x) => `- “${audioOf(x.audio)?.name || "a sound that is gone"}”, ${(moments[x.when] || x.when || "when the scene starts").replace(/^[A-Z]/, (l) => l.toLowerCase())}${x.offset ? `, ${Math.abs(x.offset)} s ${x.offset < 0 ? "before" : "after"} it` : ""}, at ${x.volume ?? 100} % volume.`);
     return `${blockInstruction(ed.st, "sound")}\nSound effects: ${lines.length ? "\n" + lines.join("\n") : "none."}`;
   },

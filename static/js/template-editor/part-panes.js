@@ -74,7 +74,7 @@ function layoutPane(ed, needs) {
 // A moving camera's start (2026-12-01): at its seconds, or at a moment of the scene (the moments sounds and actions use)
 // plus seconds after it.
 function camWhenFields(ed, needs) {
-  const v = ed.st.settings.camera || {}, w = v.when || "", d = ed.ro ? "disabled" : "", groups = sfxMoments(ed.st, needs, ed.words || ed.ui?.words || [], ed.ui?.varMoments || []);
+  const v = ed.st.settings.camera || {}, w = v.when || "", d = ed.ro ? "disabled" : "", groups = sfxMoments(ed.st, needs, ed.words || ed.ui?.words || [], ed.ui?.varMoments || [], ed.ui?.marks);
   const known = new Set(groups.flatMap(([, xs]) => xs.map(([k]) => k)));
   return `<div class="ss-grid" style="margin-top:8px"><label>Starts ${help("At its seconds (Delay above), or at a moment of the scene: a word, a character's action (its hit is a little after it starts: add seconds), a path's end… It then follows the real voice, so it lands on the word even when the voice is slower or faster than guessed. If the moment isn't in the scene (no word 7, an action taken out), it uses its seconds and the scene's page says so.")}</label>
     <select class="cam-when" ${d} aria-label="When the camera starts"><option value="" ${w ? "" : "selected"}>At its seconds</option>${w && !known.has(w) ? `<option value="${esc(w)}" selected>${esc(w)}</option>` : ""}${groups.map(([g, xs]) => `<optgroup label="${esc(g)}">${optionList(xs, w)}</optgroup>`).join("")}</select>

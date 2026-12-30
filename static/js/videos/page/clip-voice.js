@@ -3,7 +3,7 @@ function voiceMoreBox(r, c, one) {
   const list = c.voice_more || [], auds = (S.audio || []).filter((a) => a.kind === "voice" || list.some((x) => x.audio === a.id));
   const t = tplOf(c.template_effective), st = sceneParts(r, c)?.settings || {}, needs = t?.needs || { characters: 2 };
   const words = (c.voice?.words || []).map((w) => w.word || w.text || "").filter(Boolean);
-  const groups = t ? sfxMoments(st, needs, words.length ? words : String(c.narration || "").split(/\s+/).filter(Boolean), variantMoments(r, c)) : [["The scene", [["start", "When the scene starts"]]]];   // not a template's: no moments to know (voiceChain)
+  const groups = t ? sfxMoments(st, needs, words.length ? words : String(c.narration || "").split(/\s+/).filter(Boolean), variantMoments(r, c), c.time_marks || {}) : [["The scene", [["start", "When the scene starts"]]]];   // not a template's: no moments to know (voiceChain)
   const row = (x, k) => { const after = !x.start || x.start === "after", known = after || groups.some(([, xs]) => xs.some(([w]) => w === x.start));
     const w = vmWays(r, c, k, x);
     return `<div class="vm-row" data-k="${k}"><div class="row" style="gap:6px;flex-wrap:wrap;align-items:center">

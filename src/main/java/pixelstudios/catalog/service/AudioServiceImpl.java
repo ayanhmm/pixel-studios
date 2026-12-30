@@ -7,6 +7,7 @@ import pixelstudios.store.dao.UserData;
 import pixelstudios.catalog.Library;
 import pixelstudios.catalog.MediaDetails;
 import pixelstudios.catalog.MediaStore;
+import pixelstudios.catalog.AudioRhythm;
 import pixelstudios.catalog.SoundTriggers;
 import pixelstudios.catalog.api.AudioService;
 import pixelstudios.catalog.api.CatalogKeys;
@@ -56,7 +57,9 @@ public final class AudioServiceImpl implements AudioService {
         if (bad != null) return Response.err(400, bad);
         List<Object> triggers = body.containsKey(CatalogKeys.TRIGGERS) ? SoundTriggers.triggers(body.get(CatalogKeys.TRIGGERS)) : null;
         if (body.containsKey(CatalogKeys.TRIGGERS) && triggers == null) return Response.err(400, SoundTriggers.ERROR);
+        if (body.containsKey(Keys.RHYTHM) && (bad = AudioRhythm.error(body.get(Keys.RHYTHM))) != null) return Response.err(400, bad);   // (2026-12-30) its rhythm, when known
         MediaDetails.applyEdit(a, body, true);
+        AudioRhythm.apply(a, body);
         if (triggers != null) { if (triggers.isEmpty()) a.remove(CatalogKeys.TRIGGERS); else a.put(CatalogKeys.TRIGGERS, triggers); }   // (2026-12-11) none: the built-in ones
         if (List.of("music", "voice", "effect").contains(Util.str(body, Keys.KIND))) a.put(Keys.KIND, Util.str(body, Keys.KIND));
         if (body.containsKey(Keys.NOTE)) a.put(Keys.NOTE, Util.str(body, Keys.NOTE).strip());

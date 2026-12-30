@@ -15,6 +15,13 @@ export default async function (check) {
     const got = [1.4, 2, 3.4, 3.8].map((t) => Math.round(Number(lookAt(d.html, ".c0", t, "opacity"))));
     return JSON.stringify(got) === "[0,1,1,0]" && Math.abs(d.events["enter:characters.0"] - 1.5) < 0.01 && Math.abs(d.events["exit:characters.0"] - 3.5) < 0.01 || JSON.stringify([got, d.events]);
   });
+  await check("a character comes in on a named mark (a song's beat); one the scene doesn't have falls back to its start (2026-12-30)", () => {
+    const marks = { timeMarks: { beats: { label: "Beats", times: [0.5, 2, 2.5] } } };
+    const d = scene({ characters: [{ enter: { style: "fade", duration: 0.2, when: "mark:beats:1" } }] }, marks);
+    const e = scene({ characters: [{ enter: { style: "fade", duration: 0.2, when: "mark:beats:9" } }] }, marks);
+    const got = [d.events["mark:beats:last"], d.events["enter:characters.0"], e.events["enter:characters.0"] ?? 0];
+    return Math.abs(got[0] - 2.5) < 0.01 && Math.abs(got[1] - 2) < 0.01 && got[2] < 0.3 || JSON.stringify(got);
+  });
   await check("already there, at a moment: not seen before it", () => {
     const d = scene({ characters: [{ enter: { style: "none", when: "word:1" } }] });
     const got = [1, 2].map((t) => Number(lookAt(d.html, ".c0", t, "opacity")));

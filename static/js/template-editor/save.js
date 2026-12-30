@@ -128,6 +128,7 @@ function sceneTplDialog(r, c, i, base, keep = null, inline = null) {   // keep: 
   const words = String(c.narration || "").split(/\s+/).filter(Boolean).slice(0, 120);
   ui.words = words;   // the cast's ⚡ Actions can start on a word
   ui.varMoments = variantMoments(r, c);   // (2026-12-03) its variant changes, as moments to follow
+  ui.marks = c.time_marks || {};   // (2026-12-30) its named marks (time-marks.js): add-ons offer them as moments
   // (2026-12-11) the words as said, timed by the timing model when its voice has been made (a scene's time: the voice
   // starts 0.15 s in), for Suggested sounds; word n is the moment word:n, as the render counts them, so a word the
   // timing model gave no start keeps its place with a null start (dropping it would pin every later sound a word late)

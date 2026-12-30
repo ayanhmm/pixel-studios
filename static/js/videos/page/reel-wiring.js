@@ -33,6 +33,7 @@ function wireReelPage(v) {
   $("#reveal")?.addEventListener("click", () => call("POST", `reels/${r.id}/reveal`, { what: "final" }));
   // (2026-12-24, owner) the film editor (post production) is a section under the Final video, not a button: opened in its box, kept there
   // across the page's redraws (filmEditorInline); first the page tells the studio when each scene's voice pieces start (only it knows)
+  wireAddOnStrips(r);   // (2026-12-30) the add-on sections under the timeline (addon-strips.js)
   const filmHost = $("#main [data-film-host]");
   if (filmHost) lazySection(filmHost.closest("details"), () => {   // (2026-12-24, owner) a section that folds: drawn once it is open
     if (!(r.clips || []).some((c) => c.status === "ready" && c.file)) filmHost.innerHTML = `<div class="muted" style="padding:10px 0">Make a scene first: post production edits the scenes.</div>`;

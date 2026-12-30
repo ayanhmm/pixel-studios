@@ -34,6 +34,7 @@ import pixelstudios.config.Config;
 import pixelstudios.connections.service.SiteServiceImplTest;
 import pixelstudios.connections.validation.SiteValidatorsTest;
 import pixelstudios.lipsync.LipSyncTest;
+import pixelstudios.scenes.TimeMarksTest;
 import pixelstudios.scenes.script.SceneScriptTest;
 import pixelstudios.templates.MemberMomentsTest;
 import pixelstudios.voices.WordTimingTest;
@@ -116,6 +117,7 @@ public final class UnitGroups {
             ChangedItemsTest.run();   // (2026-12-29) the search's to-do list
             IndexStoreTest.run();   // (2026-12-29) the semantic index in split files
             MemberMomentsTest.run();
+            TimeMarksTest.run();   // (2026-12-30) a scene's named marks and a sound's rhythm
         SceneScriptTest.run();
             AutopilotUnitTests.run();
             CoverTemplatesTest.run();

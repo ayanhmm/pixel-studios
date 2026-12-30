@@ -99,6 +99,9 @@ async function reelAlerts(r, { force = false } = {}) {
     if (c.voice_missing) out.push(W("Voice", "Its voice recording is missing (moved to Recently deleted, or its file is gone): Compile makes it again (a build stops until it's there)."));
     if (c.file_missing) out.push(W("Left out", c.rendered ? "Its made video is missing: Compile makes the scene again." : "Its video file is missing: download or add it again (📎), or it's left out."));
     if (c.voice && c.voice_stale && !c.voice_remake) out.push(W("Voice", "Its words changed since its voice was made, and the voice isn't marked Needs remake, so Compile keeps the old voice. Turn on Needs remake in its Voice tab to make it again."));
+    // (2026-12-30) moments timed to a named mark that the scene no longer has (an add-on's beats taken off): they fall back to the
+    // scene's start, as the player and Compile do (time-marks.js), and each is named here
+    sceneMissingMarks(parts, c.time_marks).forEach((m) => out.push(W("Missing mark", `Something is timed to ${m.label}, which this scene doesn't have any more, so it starts as if no time were given (at the start). Pick another moment, or put the marks back.`)));
     const sig = sceneSig(parts) + (checks ? "+checks" : ""), hit = WARN_CACHE[c.id];
     if (hit?.sig === sig) { out.push(...hit.list); continue; }
     const list = [];

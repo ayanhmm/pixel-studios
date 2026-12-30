@@ -97,6 +97,19 @@ groups (letters, a wrap, more animations, whether the block's own motion stays),
 and `addOnTplTab(key, {icon, label, count, render})` adds a Catalog → Templates sub-tab. With no add-on, every scene is
 byte for byte what it was.
 
+**Named marks and add-on timeline sections (2026-12-30, for Audio bridge, generic):** a scene may keep `time_marks` (`scenes/TimeMarks`:
+`{name: {label, times}}`, at most 8 lists of 400 times, 0–600 s), saved, exported and imported with it like any scene field
+(`Scenes.SCENE_KEYS`). Each time is a moment `mark:<name>:<n|first|last>`, taken wherever a sound's moment is
+(`SoundMoments.SFX_WHEN`) and put in `ctx.EV` by `scene-render/time-marks.js`, so a video with marks plays and compiles the same
+without the add-on that wrote them; a missing one falls back like a missing word and the video's Alerts name it
+(`sceneMissingMarks`). Every menu of moments (sounds, actions, coming in, going out, moving across, camera, Smart overlays)
+adds the groups `ADDONS[id].momentGroups(marks)` offers (marks `null` in a template: only general choices; `{}` for a scene
+without marks). `ADDONS[id].timelineSection = {title, hint, label(r), draw(host, {reel})}` puts one folded section under the
+Clips editor's timeline (`videos/page/addon-strips.js`); `ADDON_INFO[id].timeline` keeps it, with the contact-admin note,
+when the add-on isn't installed. A sound may carry `rhythm: {tempo, first, bar}` (`catalog/AudioRhythm`, saved with
+`POST /api/audio/<id>`); the audio Edit window's add-on tabs are `editTabs(kind, item)` (`dialogs/edit-item.js`). Add-ons
+share these only through the core: none imports another.
+
 ## Smart overlays (2026-12-13)
 - `user-additional-features/explainer blocks/` holds `user-accessible-functionalities/`: each block is a held add-on (`explainer-quiz`, `-timeline`, `-chart`, `-comic-panels`, `-map`, `-manim-clips`) whose page script calls `xbRegister` once; blocks never use each other. The add-on's `ADDONS["explainer-blocks"]` gives the studio `sceneSettings(r, c)` (the scene's blocks, pictures and clips resolved to addresses), `sceneLayer(ctx)`, `sceneReady(parts)` (a map's outlines read first), `edit`, `catalog`, `count`.
 - Core hooks, generic (any add-on may use them): `sceneAddOnSettings(r, c)` merged into `sceneParts`' settings; `sceneAddOnLayers(ctx)` drawn between things and title text in `sceneDoc`; `sceneAddOnsReady(parts)` awaited before a scene is rendered. Without add-ons they return nothing, so scenes are as before.
