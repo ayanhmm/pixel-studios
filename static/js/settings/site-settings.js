@@ -48,10 +48,11 @@ const SITE_SETTINGS = [
   { id: "tplaces", group: "appearance", dataAttr: "data-tplaces", title: "Time precision", tip: "How many decimals the time boxes (start, end, cuts) show and step by.",
     options: [[1, "0.1 s", "Times like 12.3 s"], [2, "0.01 s", "Times like 12.34 s"], [3, "0.001 s", "Times like 12.345 s, to the millisecond"]],
     get: () => Number(prefs.timePlaces || 1), set: (v) => { prefs.timePlaces = Number(v); savePrefs(); tplacesNow(); render(); toast(`Times now to ${tstep()} s`); } },
-  { id: "helpbtn", group: "appearance", title: "? help buttons", help: "Like this one. Rest the pointer on it to read it, or click to keep it open.", tip: "The small ? buttons that explain things.", key: "⌘⇧K",
+  { id: "helpbtn", group: "appearance", title: "Help buttons", help: "Like this one. Rest the pointer on it to read it, or click to keep it open.", tip: "The small ? buttons that explain things.", key: "⌘⇧K",
     options: [[1, "Show", "Show the ? buttons everywhere"], [0, "Hide", "Hide them everywhere"]],
     get: () => (document.documentElement.classList.contains("hide-help") ? 0 : 1), set: (v) => setHelpHidden(Number(v) === 0) },
-  { id: "catalogbtn", group: "appearance", title: "Catalog buttons", tip: "The small round buttons with a hand of cards, beside choices that are cards in the Catalog.",
+  { id: "catalogbtn", group: "appearance", title: "Catalog buttons", like: "cards",
+    help: "Like this one. It stands beside a choice whose options are cards in the Catalog. Rest the pointer on it to read which page they are on, or click to keep it open; its link opens that page.", tip: "The small round buttons with a hand of cards, beside choices that are cards in the Catalog.",
     options: [[1, "Show", "Show them beside every choice that comes from the Catalog"], [0, "Hide", "Hide them everywhere"]],
     get: () => (catalogButtonsHidden() ? 0 : 1), set: (v) => setCatalogButtons(Number(v) === 1) },
   { id: "hovertips", group: "appearance", title: "Hover labels", tip: "The small labels that appear when you rest the pointer on an icon.", key: "⌘⇧L",
@@ -67,6 +68,8 @@ const SITE_SETTINGS = [
     get: () => (prefs.apDockHidden ? 0 : 1), set: (v) => setApDock(Number(v) === 1) },
 ];
 const SS = { group: "appearance", sub: "", q: "", isOpen: false };   // sub: the picked sub-section of a category that has some (Auto-pilot, Shortcuts)
+// A setting's own "?"; like: "cards" shows it as the Catalog button it is about (2026-12-30, owner)
+const ssAbout = (s) => !s.help ? "" : " " + (s.like === "cards" ? help(s.help, { label: `About ${s.title}`, cls: "cat-i" }).replace(">?<", () => `>${lineIcon("cards", 11)}<`) : help(s.help, { label: `About ${s.title}` }));
 const SS_PANEL_BOX = (id) => `<div class="ss-panel-box ap-pane" data-ss-panel="${esc(id)}"></div>`;
 // the panel boxes on screen are drawn again by their owner (an add-on calls this after it changed something)
 function ssPanelsRedraw() { $$("[data-ss-panel]").forEach((box) => { const e = SITE_SETTINGS.find((x) => x.id === box.dataset.ssPanel); if (e?.panel && !box.contains(document.activeElement)) { box.innerHTML = e.panel.render(); e.panel.wire?.(box); } }); }
@@ -77,10 +80,10 @@ function siteSettings(opts = {}) {
   if (opts.group) { const [g, sub] = SS_MOVED[opts.group] || [opts.group, ""]; SS.group = g; SS.sub = opts.sub || sub; SS.q = ""; }
   const root0 = () => windowWith(".ss-wrap"), above = !(SS.isOpen && $("#modal .ss-wrap"));   // above: over a window that is open, never in its place
   const shown = (s) => (!s.when || s.when());
-  const rowHtml = (s) => `<div class="ss-row" data-ss="${esc(s.id)}"><div><b>${esc(s.title)}</b>${s.help ? " " + help(s.help, { label: `About ${s.title}` }) : ""}${s.key ? ` <kbd class="ss-key">${esc(s.key)}</kbd>` : ""}<div class="muted" style="font-size:var(--size-small)">${esc(s.tip)}</div></div>
+  const rowHtml = (s) => `<div class="ss-row" data-ss="${esc(s.id)}"><div><b>${esc(s.title)}</b>${ssAbout(s)}${s.key ? ` <kbd class="ss-key">${esc(s.key)}</kbd>` : ""}<div class="muted" style="font-size:var(--size-small)">${esc(s.tip)}</div></div>
     ${ssIsSwitch(s) ? ssSwitchHtml(s) : `<div class="seg">${s.button ? `<button type="button" class="seg-b" data-ss-run="${esc(s.id)}">${esc(s.button)}</button>`
       : s.options.map(([v, label, tip]) => `<button type="button" class="seg-b ${String(s.get()) === String(v) ? "on" : ""}" ${s.dataAttr ? `${s.dataAttr}="${esc(v)}"` : ""} data-ss-set="${esc(s.id)}" data-v="${esc(v)}" data-tip="${esc(tip)}">${label}</button>`).join("")}</div>`}</div>`;
-  const looksHtml = (s) => `<div class="ss-card ss-looks" data-ss="${esc(s.id)}"><b>${esc(s.title)}</b>${s.help ? " " + help(s.help, { label: `About ${s.title}` }) : ""}<div class="muted" style="font-size:var(--size-small)">${esc(s.tip)}</div>
+  const looksHtml = (s) => `<div class="ss-card ss-looks" data-ss="${esc(s.id)}"><b>${esc(s.title)}</b>${ssAbout(s)}<div class="muted" style="font-size:var(--size-small)">${esc(s.tip)}</div>
     <div class="ss-tiles">${s.options.map(([v, label, tip]) => { const on = String(s.get()) === String(v); return `<button type="button" class="seg-b ss-tile ${on ? "on" : ""}" aria-pressed="${on}" ${s.dataAttr ? `${s.dataAttr}="${esc(v)}"` : ""} data-ss-set="${esc(s.id)}" data-v="${esc(v)}" data-tip="${esc(tip)}">${SS_PICS[s.id][v] || ""}<span>${esc(label)}</span></button>`; }).join("")}</div></div>`;
   // settings one under another share a card; one with pictures, and a panel, is a card of its own
   const cardsHtml = (es) => { const out = []; let rows = []; const flush = () => { if (rows.length) out.push(`<div class="ss-card">${rows.join("")}</div>`); rows = []; };
