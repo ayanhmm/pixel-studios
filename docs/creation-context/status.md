@@ -1,11 +1,25 @@
 # Status
 
+## 2026-12-30: two rows of Site Settings → Appearance
+- **Help buttons** (it was "? help buttons": its own ? stands beside the words) and **Catalog buttons**, which has a Catalog button beside it that says what they are.
+
+## 2026-12-30: leaving a Workshop tool closes it
+- Every tool that opens its window in the page (voice studio, music beds, sound effects, drawing desk, 3D art, blocky art, 3D scenes, idea board) stayed open on the next page. `wsKeep` (`ui/workshop-sections.js`) asked `$("#modal")` whether another window was above it; the new page had just thrown the window out with the old one, so there was none to find, and it waited for a window that was never there. It asks the list of windows (`OVER.stack`) now.
+- With changes not saved it asks, and **Keep editing** goes back to the tool (it left the window floating over the other page).
+- A page chosen with ⌘K closes the pop-up that was open first. `PAGE_LEFT` (`core/router.js`) closes the small boxes that live outside the page: long lists, name labels, the film editor's menus (its sound stops too).
+- Page checks: four that had not followed later changes (Alerts, Baseline audio) follow them; the limit in headless Chrome is 7 minutes, as there are over 450, and a timeout names the check it was at.
+
+## 2026-12-30: a press reaches the box on top, and Edit in the voice studio moved
+- A floating box over an open window let a press through to what was under it: the browser lets nothing outside an open window be pressed, even what shows above it. `onTop(el, { pressed: true })` (`core/dom.js`) now puts a box with something to press in it inside the window; `stays: true` puts a notice back on the page when the window closes. Fixed: the Alt+Shift+click label, the error box, the "?" text's links, the page errors bubble and list, and the "Feature flags changed" bar (which was behind the window). Looked at and fine: long drop-downs, the parts tick-list, the film editor's menus (no window under them), toasts and hover labels (nothing to press).
+- The page errors list opened in the top left corner; it is above its bubble again.
+- A sound's card has no voice studio button; its Edit window has **Edit in the voice studio**, folded, in Details. The Equaliser button on the card is still being decided by the owner.
+
 ## 2026-12-30: every model that comes with the app runs from it, and has a Set up button
 - Built, as the owner asked ("add on connector with model to app go in addon, while the models go in user-data/models"; "specify which exact version of the model is compatible"; "a Set up button that asks before downloading"): all ten programs run from `user-accessible-models/<name>/`; the search model's program (multilingual-e5-small, port 9110 for new ones) is there now too. goonj's fix for an emptied temporary folder, until now only in the owner's copy, is in the app's.
 - `user-accessible-models/setup.py` sets a model up from its `pixel-host.json` → `setup`: one exact version of everything, a checksum for each model file. The button (Connections, under Locally hosted) and the READMEs use it, so the steps are in one place. The studio starts it only with `agreed: true`.
 - Tried for real from the app on the 8 GB M1: goonj, Kokoro, Whisper, Apple cut-out, HyperFrames, Anything V3, the search model (Qwen earlier the same day). The Apple cut-out was set up from nothing with the button. The setup was run on copies of the installed models with no internet: everything there passed its checksum.
 - Not tried: a full download of any model through the setup; rembg and Indic-Mio at all; anything on Windows (`model-check.ps1` now uses the same setup, and GitHub runs it when these files are pushed).
-- Entries added before keep their own old program until **Edit its settings… → Autofill → Save**.
+- Entries added before keep their own old program until **Edit its settings… → Autofill → Save**. The owner's seven were switched the same day, their old program files moved to the Trash, and all eight models passed Test after it.
 
 ## 2026-12-30: Qwen3-TTS runs from the app, in less memory, and reads the deliveries
 - Built, as the owner asked ("user should not need to alter the model itself at all, all the alterations should be in the connector addon"): Qwen3-TTS's program runs from the add-on (`{hosts}` in its start command); its folder holds only the download and its packages. It loads at all now (the download's settings name one layer wrongly) and speaks two real lines at a 1.5 GB peak on the 8 GB M1 (4 to 8 s a line). Faster was not measured: it needs about 3 GB free (an estimate) and refused with 2.6 GB free.
