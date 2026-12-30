@@ -37,7 +37,7 @@ public final class VoiceStudioValidatorsTest {
         eq(bed.get("mood"), "calm");
         eq(bed.get("key"), "C");
         eq(bed.get("tempo"), 60L);
-        eq(refused(() -> MusicSettingsValidator.settings(Util.obj("mood", "sad"))), "mood is calm, tense, epic, playful, devotional");
+        eq(refused(() -> MusicSettingsValidator.settings(Util.obj("mood", "sad"))), "mood is calm, tense, epic, playful, devotional, hip-hop, dark-trap");
         eq(refused(() -> MusicSettingsValidator.settings(Util.obj("melody", "flute"))), "melody goes with an abc tune");
 
         eq(RecipeValidator.recipe(Util.obj("seed", 1L, "layers", List.of(Util.obj()))).get("length"), 2.0);

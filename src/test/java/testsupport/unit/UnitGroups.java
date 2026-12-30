@@ -18,6 +18,7 @@ import addontests.publishing.instagram.unit.InstagramUnitTest;
 import addontests.publishing.unit.PublishingServicesTest;
 import addontests.publishing.unit.PublishingValidatorsTest;
 import addontests.publishing.youtube.unit.YouTubeUnitTest;
+import addontests.voicestudio.unit.MusicBedBeatTest;
 import addontests.voicestudio.unit.VoiceStudioDaoTest;
 import addontests.voicestudio.unit.VoiceStudioServicesTest;
 import addontests.voicestudio.unit.VoiceStudioValidatorsTest;
@@ -138,6 +139,7 @@ public final class UnitGroups {
             VoiceStudioDaoTest.run();
             VoiceStudioServicesTest.run();
             VoiceStudioValidatorsTest.run();
+            MusicBedBeatTest.run();
             WatermarkServicesTest.run();
             WatermarkValidatorTest.run();
         } finally {

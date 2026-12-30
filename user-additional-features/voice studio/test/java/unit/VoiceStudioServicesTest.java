@@ -33,7 +33,7 @@ public final class VoiceStudioServicesTest {
         eq((long) voices.remove(id).status(), 404L);
 
         MusicBedServiceImpl beds = new MusicBedServiceImpl();
-        eq((long) Util.list(ok(beds.moods()).get("moods")).size(), 5L);
+        eq((long) Util.list(ok(beds.moods()).get("moods")).size(), 7L);
         eq(ok(beds.readTune(Util.obj("abc", "X:1\nK:C\nCDEF|"))).get("notes"), 4);
 
         eq((long) Util.list(ok(new SoundRecipeServiceImpl().starters()).get("starters")).size(), 8L);

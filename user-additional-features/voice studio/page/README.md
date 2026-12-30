@@ -9,6 +9,8 @@ Loaded in the order `../addon.json` lists them (one shared global scope).
 - `studio/wiring.js`: its buttons
 - `studio/save.js`: hearing, saving, a voice card's effects
 - `music-beds.js`: music beds
+- `music-bed-beat.js`: (2026-12-30) the music bed's beat grid and each part's loudness
+- `music-bed-tune.js`: (2026-12-30) the music bed's tune grid, which writes the ABC text
 - `sound-player.js`: the play button with its wave, and the sliders, both used by the two windows below
 - `equaliser.js`: the equalisers' list and menus, the filters, listening live
 - `equaliser-curve.js`: the curve you drag, the parts of a sound in words, the picked point's panel (also in the Finish tab)

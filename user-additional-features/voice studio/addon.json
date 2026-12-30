@@ -11,6 +11,8 @@
     "page/studio/wiring.js",
     "page/studio/save.js",
     "page/music-beds.js",
+    "page/music-bed-beat.js",
+    "page/music-bed-tune.js",
     "page/sound-player.js",
     "page/equaliser.js",
     "page/equaliser-curve.js",
