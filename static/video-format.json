@@ -1177,6 +1177,10 @@
             "type": "number",
             "description": "\ud83c\udf99 Voice: seconds of silence after it."
           },
+          "emotions": {
+            "type": "object",
+            "description": "\ud83c\udf99 Voice: this scene's own versions of dialogue deliveries, {name: {what differs: description, speed, pitch, volume, reverb, pause}}, for the scene and its lines that use that name."
+          },
           "lines": {
             "type": "array",
             "description": "\ud83c\udf99 Voice: its narration line by line, [{text, emotion?, intensity?, speed?, pause_after?, direction?}] (at most 60). A line's direction wins over the scene's."

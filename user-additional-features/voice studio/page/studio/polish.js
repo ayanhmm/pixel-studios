@@ -11,6 +11,7 @@ function vsPages(root) {
   $$(".vs-page", root).forEach((p) => { p.hidden = p.dataset.page !== page; });
   if (page === "rec" && root.dataset.vsShown !== "rec") vsTakes(root);   // its waves are drawn at their width once they show
   root.dataset.vsShown = page;
+  VS.opts?.shown?.(cur);   // whoever opened it knows which part is shown
 }
 function vsPolish(root) {
   vsPages(root);

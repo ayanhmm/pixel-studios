@@ -82,7 +82,7 @@
 .vo-detail { min-width: 0; }
 .vo-list { min-width: 0; }
 /* five voices show, the rest scroll */
-.vo-cards { display: grid; gap: 6px; max-height: calc(5 * 48px + 4 * 6px); overflow-y: auto; padding-right: 2px; }
+.vo-cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; max-height: calc(5 * 48px + 4 * 6px); overflow-y: auto; padding-right: 2px; }
 .vo-card { display: flex; align-items: center; gap: 8px; height: 48px; padding: 4px 10px; text-align: left; border: 1px solid var(--line); border-radius: var(--round-box); background: var(--panel); color: var(--text); font-weight: 400; }
 .vo-card:hover { background: var(--panel2); }
 .vo-card.on { background: var(--panel2); border-color: var(--accent); }
@@ -98,7 +98,7 @@
 .vo-studio-pane .vs-inline { display: block; }
 .vo-studio-pane .vs-inline .vs-head h2 { display: none; }
 .vs-inline.dirty { outline: 1px solid var(--accent); outline-offset: 4px; border-radius: var(--round-box); }
-@media (max-width: 800px) { .vo-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 800px) { .vo-grid { grid-template-columns: minmax(0, 1fr); } .vo-grid > .vo-list { position: static; } }
 .stp-inline { display: block; }
 .stp-inline .re-tpl-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .stp-inline.dirty { border-color: var(--accent); }

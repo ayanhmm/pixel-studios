@@ -50,5 +50,30 @@ html.alone #main { max-width: 1100px; width: 100%; margin: 0 auto; }
 .vo-main .vo-top { gap: 6px; align-items: center; flex-wrap: nowrap; }
 .vo-main .vo-name { font-size: var(--size-note); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .vo-main .vo-meta { font-size: var(--size-small); margin-top: 2px; }
+@media (max-width: 800px) { .vo-main .vo-top { flex-wrap: wrap; } .vo-main .vo-name { flex: 1 0 70%; max-width: 80%; } }
+.vo-main .vo-remake-l { margin: 0; font-size: var(--size-small); }
+/* (2026-12-30) what edits the voice, then the ways to replace it */
+.vo-tools { margin-top: 10px; scroll-margin-top: 120px; }
+.vo-tool[aria-pressed="true"] { border-color: var(--accent); background: var(--panel2); }
+.vo-tools-h { display: block; font-size: var(--size-small); margin-bottom: 4px; }
+.vo-tool-row { gap: 6px; flex-wrap: wrap; align-items: center; }
+.vo-every { margin-top: 6px; font-size: var(--size-small); }
+.vo-ways { margin-top: 14px; }
+/* making a voice: numbered steps, its button last */
+.vo-steps { margin-top: 8px; row-gap: 12px; }
+.vo-steps > label { align-self: start; padding-top: 6px; }
+.vo-step { color: var(--accent); margin-right: 2px; }
+.vo-make-row { justify-content: flex-end; align-items: center; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+/* a scene's lines, each with how it is said */
+.vl-list { display: grid; gap: 8px; }
+.vl-row { border: 1px solid var(--line); border-radius: var(--round-box); padding: 6px 8px; }
+:root .vl-row .vl-say { width: 100%; field-sizing: content; min-height: 0; height: auto; resize: none; font-family: inherit; }
+.vl-how { gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 4px; }
+.vl-how label { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: var(--size-small); }
+.vl-how .vl-int { width: 90px; padding: 0; }
+.vl-how input[type="number"] { width: 64px; }
+.vl-dlv b { text-transform: capitalize; }
+.vl-dlv .muted { margin-left: 6px; }
+.vl-text { margin-top: 8px; }
 .vm-row .mini-btn[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
 

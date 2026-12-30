@@ -10,7 +10,7 @@ Personal preference app making skill, Personal pref Before models created, code 
 - **live studio / restart live**: the studio he uses (port 8765). **scratch studio**: a test copy.
 - **3d characters session**: the session that writes studio and add-on code. **agent autopilot session**: works on Auto-pilot. **script generation session**: scripts, guides, sounds, Auto-pilot supervision.
 - **baseline audio**: the Audio card (Catalog → Audio) a video's or project's scenes play when they have none of their own (`sound`). Was: Music (sound).
-- **dialog delivery / Dialogue delivery**: a way of saying a line (Catalog → Audio); a scene's or line's `emotion` holds its name. Was: emotion, the emotion table.
+- **dialog delivery / Dialogue delivery**: a way of saying a line (Catalog → Audio); a scene's or line's `emotion` holds its name; **Delivery settings**: that delivery changed for one scene (the scene's `emotions`). Was: emotion, the emotion table.
 - **addons / add-ons**: the folders in `user-additional-features/`. **user-accessible-…**: tool groups inside an add-on.
 - **Scriptorium**, **Dream of Power**: his other app and his story. Not Pixel Studios.
 - **the skill / create-an-app-based-on-ayans-preference**: his app-preferences folder and the skill that points to it.
@@ -86,3 +86,4 @@ Personal preference app making skill, Personal pref Before models created, code 
 - **3D text / 3D words** (2026-12-26): solid letters that stand in a 3D world, not flat text pressed onto something (that is **text on it**).
 - **video style** (2026-12-27): a whole look for scenes (Silent Film, Pixel Art, Whiteboard Explainer…), picked in the template editor, Camera → Video style, for a template or one scene; stored as `video_style`. Not the same as a **Creation style** (words for agents) or a **voice style**.
 - **Dev test studio** (2026-12-27): the page of test cases for the studio itself. A **test case** is one check with steps; its **folder** is any way of sorting them; **Blocked** means a step couldn't be done.
+- **Edit this voice** / **Replace it** (2026-12-30): the two halves of a scene's Voice studio. Edit = the voice studio's tools on the voice there is, however it was made; Replace = Generate, Upload or Record (Record was Studio, first Voiceover).

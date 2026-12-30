@@ -137,14 +137,16 @@ function vsResultNote(root) {
 // into host. key names what it is open on (reel and scene); drawn again for the same key (the page redraws now and then) it keeps its
 // takes and settings, and fresh starts it over (✎ Edit in studio on the scene's voice).
 function voiceStudioInline(host, opts, key, fresh = false) {
-  const keep = VS.inline && VS.inlineKey === key && VS.st && !fresh;
+  const keep = VS.inline && VS.inlineKey === key && VS.st && !fresh, unsaved = keep && VS.inline.classList.contains("dirty");
   if (!keep) { vsStop(); vsInit(opts); } else VS.opts = opts;
+  if (opts.at) { VS.page = opts.at === "rec" ? "rec" : "polish"; if (opts.at !== "rec") VS.tab = opts.at; }   // (2026-12-30) opened at one of its parts
   const form = document.createElement("form");
   form.className = "vs-inline";
   form.innerHTML = vsHtml(opts, true);
   detailsApart(form);
   host.replaceChildren(form);
   VS.inline = form; VS.inlineKey = key;
+  form.classList.toggle("dirty", !!unsaved);
   form.onsubmit = async (e) => { e.preventDefault(); await vsSave(new FormData(form)); };
   wireTagEditors(form);
   $(".vs-lyrics", form)?.addEventListener("input", (e) => { VS.opts.script = e.target.value; vsDirty(); });
@@ -158,6 +160,8 @@ function vsInlineDrop() {
   vsStop(); VS.inline.innerHTML = `<div class="muted" style="padding:8px 0">The voice studio is open in a pop-up.</div>`;
   VS.inline = null; VS.inlineKey = "";
 }
+// takes or changes not saved yet, on something else than key (opening that would drop them)
+const vsUnsaved = (key) => !!VS.inline && VS.inlineKey !== key && VS.inline.classList.contains("dirty");
 // what changed since it was saved: the pop-up's own flag, or the section's (the page doesn't redraw over it while it is on)
 function vsDirty(on = true) { if (VS.inline) VS.inline.classList.toggle("dirty", on); else MODAL.dirty = on; }
 // is the studio still on screen (the pop-up open, or the section on the page)

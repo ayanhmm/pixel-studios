@@ -166,11 +166,18 @@ function sceneTplDialog(r, c, i, base, keep = null, inline = null) {   // keep: 
       { overrides: cn.overrides || {}, template_settings: cn.template_settings || {}, cast: cn.cast || null, sfx: cn.sfx ?? null, elements: cn.elements ?? null, ...(picsChanged ? { images: own } : {}), ...(vmChanged ? { voice_more: cn.voice_more || [] } : {}), ...(bgChanged ? { bg: cn.bg || {} } : {}), ...(styleChanged ? { video_style: cn.video_style ?? null, video_style_settings: cn.video_style_settings ?? null } : {}), ...(textChanged ? { on_screen_text: cn.on_screen_text ?? null } : {}), ...(capChange?.[1] || {}) }, pagePath(), false).then(() => { toast("Saved for this scene"); delete ui.lyUndo; return true; }).catch(() => false); };
   if (inline) {
     inline.innerHTML = `<div class="re-tpl-h"><div class="re-tpl-text"><b>🧩 Template editor</b><span class="muted">${esc(clipLabel(c, i))}'s template, for this scene only: it starts as “${esc(t.name)}”.</span></div>
-      <span class="row" style="gap:8px"><button type="button" class="ghost small stp-discard" disabled data-tip="Back to this scene as it was saved">Discard changes</button><button type="button" class="small stp-save" disabled>Save for this scene</button></span></div>
+      <span class="row" style="gap:8px"><button type="button" class="ghost small stp-discard" disabled data-tip="Back to this scene as it was saved">Discard changes</button><button type="button" class="ghost small stp-as-tpl" data-tip="Keep this scene's version as a template of its own, to use again">Save as a template</button><button type="button" class="small stp-save" disabled>Save for this scene</button></span></div>
       ${edBody}<div class="row" style="margin-top:10px">${allBtn}</div>`;
     $(".stp-save", inline).onclick = async (e) => {
       e.currentTarget.disabled = true; dirty(false);   // (saved: the page drawn again shows the scene as saved)
       if (await save()) delete STP_KEEP[c.id]; else dirty();
+    };
+    // (2026-12-30, owner: moved here from the Scene tab's Template row) it is made from the scene as saved, so changes not saved yet are said first
+    $(".stp-as-tpl", inline).onclick = () => {
+      const { rr, cc } = live();
+      if (K.dirty) return toast("Press Save for this scene first: a template is made from the scene as saved.");
+      if (!sceneTweaked(cc)) return toast(`Nothing is changed in this scene yet: it looks as “${t.name}” does.`);
+      saveSceneTemplate(rr, cc, i, base);
     };
     $(".stp-discard", inline).onclick = () => {
       if (!confirm("Discard your changes to this scene's template?")) return;

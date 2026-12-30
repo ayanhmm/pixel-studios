@@ -59,3 +59,12 @@
 .dl-pick { display: inline-flex; align-items: baseline; gap: 8px; text-align: left; }
 .dl-pick b::first-letter { text-transform: uppercase; }
 .dl-pick .muted { font-size: var(--size-small); }
+.dl-l { margin: 8px 0 4px; font-size: var(--size-note); }
+.dl-scene { grid-column: 1 / -1; margin: 2px 0 6px; }
+/* its play area in the Catalog: a line to hear, not a picture */
+.tp-play.dl-area .tp-play-more .dl-row { grid-template-columns: 76px minmax(0, 1fr) 48px; }
+.tp-play.dl-area:has(.tp-play-more) .tp-play-pv { aspect-ratio: auto; height: auto; min-height: 120px; width: 100%; max-width: none; align-self: stretch; }
+.tp-play.dl-area .tp-stage { height: auto; min-height: 120px; }
+@media (max-width: 900px) { .tp-play.dl-area { position: static; } }   /* its settings are tall: it scrolls away, or it would cover the cards */
+.dl-said { display: flex; align-items: center; gap: 12px; min-height: 120px; padding: 14px; }
+.dl-said p { margin: 0; font-size: var(--size-note); line-height: 1.45; overflow-wrap: anywhere; }

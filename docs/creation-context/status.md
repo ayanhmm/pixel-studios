@@ -1,5 +1,24 @@
 # Status
 
+## 2026-12-30: Dialogue delivery cards written for Qwen, and two that sing
+- All 16 built-in descriptions are rewritten: the feeling, then pitch, pace and loudness in concrete words. Their sound settings are unchanged, so voices already made and other models sound the same. New built-in cards: **singing ballad** and **singing theatre**.
+- No voice model joined to the studio reads the descriptions yet (see [pending.md](pending.md)).
+
+## 2026-12-30: a scene's Voice studio in a new order
+- The scene's voice first, then **Edit this voice** (Trim, Clean, Change the voice, Add sounds, Finish: `editors/voice-tools.js`), then **Replace it** (Generate, Upload, Record), then Generate's steps with its button last. Voice pieces have the same buttons. With one voice there is no list at the left.
+- Lines are rows, each with its delivery, strength and pause (`editors/scene-lines.js`); *Edit as text* keeps the old way of writing them.
+- The add-on's `inline` takes `at` (the part to open at) and `shown` (told which part is shown), and offers `unsaved(key)`. Record starts empty; an edit starts from the voice there is, and both keep unsaved takes until they are left (asked first).
+
+## 2026-12-30: a scene's Intensity and Speed are gone from the Voice studio
+- As the owner chose: Delivery settings does both. **Pause after** stays, called **Silence at the end of the scene**. The fields `intensity` and `speed` still work and show on a scene that has them; lines keep theirs.
+
+## 2026-12-30: Save as a template is in the template editor
+- Moved, as the owner asked: from the Scene tab's Template row (＋) to beside Save for this scene. It says so when nothing is changed, or when changes aren't saved yet. Looked at on a scratch copy; `unit` and `layout_guard` pass.
+
+## 2026-12-30: Dialogue delivery works like the other Catalog pages, and its settings can change for one scene
+- Built, as the owner asked: the page has the Catalog's cards, ⋮ menu, Filters, Sort, Contents and a play area where a card is heard and its settings tried and saved. In a scene's Voice studio, **Delivery settings** under the picked delivery change it for that scene only (`emotions` on the scene).
+- Looked at on a scratch copy without a voice model. Passing: `deliveries`, `golden_f2`, `import`, `video_warnings`, `local_models`, `voice_more`, `scenes`, `unit`, `layout_guard`, `autopilot_mcp`. Not run: the full Java suite and the page checks.
+
 ## 2026-12-29: baseline audio, a project's videos under Description
 - Built, as the owner asked: Setup → Visuals and a project's Default settings → Style have **Baseline audio** with its From the Catalog button (a project's is new: its videos follow it unless they pick their own); **Music mood** is gone from both (no sound followed it; saved values stay in the files, `music_mood` is still accepted). A project's **Videos** tab is gone: its videos are under Description, the tab a project opens on. Dialogue delivery has no tab in Components: it is picked straight from the Catalog, as template cards are.
 

@@ -79,8 +79,8 @@ public final class Deliveries {
 
     public static List<Object> list() { return new ArrayList<>(byName().values()); }
 
-    /** What applies: the Catalog's, with these owners' chosen rows over them, the last owner's on top (a project, then its
-     *  video). A name only an owner has starts from neutral. */
+    /** What applies: the Catalog's, with these owners' chosen rows over them, the last owner's on top (a project, its
+     *  video, then the scene). A name only an owner has starts from neutral. */
     @SafeVarargs
     public static Map<String, Object> resolved(Map<String, Object>... owners) {
         Map<String, Object> out = byName();
@@ -148,6 +148,13 @@ public final class Deliveries {
             out.put(e.getKey(), row);
         }
         if (out.isEmpty()) target.remove(Keys.EMOTIONS); else target.put(Keys.EMOTIONS, out);
+    }
+
+    /** (2026-12-30) A scene's own versions: only what differs from its video's; a row with nothing in it is not kept. */
+    public static void applyScene(Map<String, Object> scene, Map<String, Object> sent) {
+        Map<String, Object> out = new LinkedHashMap<>();
+        for (Map.Entry<String, Object> e : sent.entrySet()) { Map<String, Object> row = cleanValues(Util.map(e.getValue())); if (!row.isEmpty()) out.put(e.getKey(), row); }
+        if (out.isEmpty()) scene.remove(Keys.EMOTIONS); else scene.put(Keys.EMOTIONS, out);
     }
 
     /** The names a scene picks: its own and its lines'. */

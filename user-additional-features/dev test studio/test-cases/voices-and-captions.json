@@ -297,9 +297,9 @@
       ],
       "start": "A video whose voice is Expressive, and a voice model on this Mac",
       "steps": [
-        "Open Catalog → Audio → Dialogue delivery, press ⧉ on Whisper, name it TEST hush, make it slower and save",
+        "Open Catalog → Audio → Dialogue delivery, press Whisper, make it slower in the play area, name it TEST hush and press Save as my own card",
         "In a scene's Voice studio, press Dialogue delivery and choose TEST hush",
-        "Click in a line, press Choose how a line is said and choose Angry",
+        "In What is said, press the delivery button of one line and choose Angry",
         "Make the voice",
         "Try to delete TEST hush in the Catalog"
       ],
@@ -328,6 +328,67 @@
       "covers": [
         "Sound",
         "Projects"
+      ]
+    },
+    {
+      "id": "delivery-settings-one-scene",
+      "name": "A delivery changed for one scene",
+      "description": "The chosen delivery's settings can be changed in the Voice studio, as a template card's can.\n\nFrom history.md 2026-12-30.",
+      "folders": [
+        "Videos/Voices and captions"
+      ],
+      "start": "A video with two scenes whose voice is Expressive, both said as Sad",
+      "steps": [
+        "In scene 1's Voice studio, open Delivery settings and move Speed",
+        "Look at scene 2's Delivery settings and at Sad in the Catalog",
+        "Reload the page and open scene 1's again",
+        "Press Back to the card's settings"
+      ],
+      "expect": "Scene 1 says “changed for this scene” and keeps it after the reload; scene 2 and the Catalog's card are unchanged. Back to the card's settings brings the card's numbers back.",
+      "clean_up": "None.",
+      "covers": [
+        "Voices"
+      ]
+    },
+    {
+      "id": "delivery-singing-cards",
+      "name": "The two singing deliveries",
+      "description": "Built-in cards for a sung line, written for voice models that take directions.\n\nFrom history.md 2026-12-30.",
+      "folders": [
+        "Videos/Voices and captions"
+      ],
+      "start": "A video whose voice is Expressive, and a voice model on this Mac",
+      "steps": [
+        "Open Catalog → Audio → Dialogue delivery and search singing",
+        "Open singing ballad and press ▶",
+        "In a scene's Voice studio, pick singing theatre for one line and make the voice"
+      ],
+      "expect": "Both cards are built in, with a description and the voice as it is. A model that takes written directions gives a sung kind of speech; any other just reads the line, with no error.",
+      "clean_up": "Put the line's delivery back.",
+      "covers": [
+        "Voices"
+      ]
+    },
+    {
+      "id": "edit-any-voice",
+      "name": "Any voice can be edited, not only a recorded one",
+      "description": "The voice studio looked as if it was only for recordings: a made voice opened in it through a microphone symbol.\n\nFrom history.md 2026-12-30.",
+      "folders": [
+        "Videos/Voices and captions"
+      ],
+      "start": "A scene with a voice made by a voice model (or uploaded)",
+      "steps": [
+        "Open its Voice studio and look at Edit this voice",
+        "Press Clean, then Make it clean",
+        "Press Change the voice",
+        "Press Record, and answer that you don't want to leave the changes",
+        "Press Save as this scene's voice",
+        "Press Make it again, and cancel"
+      ],
+      "expect": "Each button opens the studio at that tool with the voice in it, and is the pressed one. The cleaning is kept between tools. Leaving unsaved changes and making an edited voice again both ask first.",
+      "clean_up": "Undo, or restore the voice before from Recently deleted.",
+      "covers": [
+        "Voice studio"
       ]
     }
   ]

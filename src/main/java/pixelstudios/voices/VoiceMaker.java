@@ -99,7 +99,7 @@ public final class VoiceMaker {
             index = at;
             // (code review 2026-12-02 #3) the words as they are now, read under the lock: the voice is made of these,
             // so it is stamped with these, even if the scene's words change while it is being made
-            pcs = VoiceLines.pieces(clip, Voice.withChosen(project, reel), expressive)   /* its own deliveries over its project's */;
+            pcs = VoiceLines.pieces(clip, Voice.withChosen(project, reel, clip), expressive)   /* the scene's own deliveries over its video's, over its project's */;
             saidThen = VoiceRetime.said(clip);
         }
         if (pcs.isEmpty()) return Response.err(400, "This scene has no narration to speak.");

@@ -1,5 +1,6 @@
 package pixelstudios.scenes;
 
+import pixelstudios.catalog.Deliveries;
 import pixelstudios.util.Keys;
 import pixelstudios.store.SiteData;
 import pixelstudios.store.Records;
@@ -37,7 +38,7 @@ public final class Scenes {
     private Scenes() {}
 
     /** What a scene has besides its idea (prompt). */
-    public static final List<String> SCENE_KEYS = List.of("narration", "on_screen_text", "caption_text", "camera", "length", "maker", "emotion", "intensity", "speed", "pause_after", "lines", "video_style", "video_style_settings", "direction");   // emotion…lines: an expressive voice (see Voice); video_style…: the scene's own video style (2026-12-27); direction: how to say it, for voice models that act (2026-12-29)
+    public static final List<String> SCENE_KEYS = List.of("narration", "on_screen_text", "caption_text", "camera", "length", "maker", "emotion", "intensity", "speed", "pause_after", "lines", "emotions", "video_style", "video_style_settings", "direction");   // emotion…emotions: an expressive voice (see Voice; emotions: its own versions of dialogue deliveries); video_style…: the scene's own video style (2026-12-27); direction: how to say it, for voice models that act (2026-12-29)
     public static final List<String> LANGUAGES = List.of("en", "hi", "hinglish");
     static final List<String> MAKERS = List.of("site", "render", "custom");
 
@@ -155,6 +156,7 @@ public final class Scenes {
             if (k.equals("length") && !(v instanceof Number n && clip.get(Keys.LENGTH) instanceof Number was && Math.abs(n.doubleValue() - was.doubleValue()) < 0.05))
                 clip.remove(Keys.LENGTH_AUTO);   // changed by hand: making the voice again won't change it
             if (v == null || (v instanceof String s && s.isBlank())) clip.remove(k);
+            else if (k.equals(Keys.EMOTIONS)) Deliveries.applyScene(clip, Util.map(v));
             else clip.put(k, v instanceof String s ? s.strip() : v);
         }
         TemplateScene.applyScene(clip, body);

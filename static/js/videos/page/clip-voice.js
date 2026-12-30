@@ -6,7 +6,7 @@ function voiceMoreBox(r, c, one) {
   const groups = t ? sfxMoments(st, needs, words.length ? words : String(c.narration || "").split(/\s+/).filter(Boolean), variantMoments(r, c)) : [["The scene", [["start", "When the scene starts"]]]];   // not a template's: no moments to know (voiceChain)
   const row = (x, k) => { const after = !x.start || x.start === "after", known = after || groups.some(([, xs]) => xs.some(([w]) => w === x.start));
     const w = vmWays(r, c, k, x);
-    return `<div class="vm-row" data-k="${k}">${w.tabs}<div class="row" style="gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px">
+    return `<div class="vm-row" data-k="${k}"><div class="row" style="gap:6px;flex-wrap:wrap;align-items:center">
       <span class="vm-n">${k + 2}</span>
       <select class="vm-audio" aria-label="Its audio" style="width:auto;max-width:260px">${auds.some((a) => a.id === x.audio) ? "" : `<option value="" selected disabled>⚠ Its audio is gone (Recently deleted?)</option>`}${auds.map((a) => `<option value="${esc(a.id)}" ${a.id === x.audio ? "selected" : ""}>${esc(a.name)} · ${esc(secs(a.duration || 0))} s</option>`).join("")}</select>
       <button type="button" class="mini-btn vm-play" data-tip="Listen" aria-label="Listen">▶</button><span class="grow"></span>
@@ -15,18 +15,20 @@ function voiceMoreBox(r, c, one) {
       <label class="act-l">Starts <select class="vm-start" aria-label="When it starts"><optgroup label="This voice"><option value="after" ${after ? "selected" : ""}>When the one before ends</option></optgroup>${known ? "" : `<option value="${esc(x.start)}" selected>${esc(x.start)}</option>`}${groups.map(([g, xs]) => `<optgroup label="${esc(g)}">${optionList(xs, x.start)}</optgroup>`).join("")}</select></label>
       <label class="mo-n">${after ? "gap" : "plus"} <input type="number" class="vm-off" min="${after ? 0 : -5}" max="30" step="0.1" value="${x.offset ?? 0}" style="width:70px"> s</label></div>
       <input class="vm-text" maxlength="600" value="${esc(x.text || "")}" placeholder="What it says (for the captions; empty = the mouth only)" aria-label="What it says" style="margin-top:4px">
-      ${x.text && !x.words ? `<div class="muted" style="font-size:var(--size-small)">Its words are spread over it (not timed).</div>` : ""}${w.pane}</div>`; };
-  const draft = VM_DRAFT[c.id], dw = draft ? vmWays(r, c, list.length, draft, true) : null, draftRow = draft ? `<div class="vm-row" data-k="${list.length}" data-draft="1">${dw.tabs}<div class="row" style="gap:6px;align-items:center;margin-top:8px"><span class="vm-n">${list.length + 2}</span><b class="grow" style="font-size:var(--size-note)">New voice piece</b>
+      ${x.text && !x.words ? `<div class="muted" style="font-size:var(--size-small)">Its words are spread over it (not timed).</div>` : ""}${w.tools}${voWays(w.tabs, true)}${w.pane}</div>`; };
+  const draft = VM_DRAFT[c.id], dw = draft ? vmWays(r, c, list.length, draft, true) : null, draftRow = draft ? `<div class="vm-row" data-k="${list.length}" data-draft="1"><div class="row" style="gap:6px;align-items:center"><span class="vm-n">${list.length + 2}</span><b class="grow" style="font-size:var(--size-note)">New voice piece</b>
       <button type="button" class="mini-btn vm-undraft" data-tip="Don't add it" aria-label="Don't add it">${ICON.cross}</button></div>
       <input class="vm-text" maxlength="600" value="${esc(draft.text || "")}" placeholder="What it says (to make it from, and for the captions)" aria-label="What it says" style="margin-top:4px">
-      <div class="muted" style="font-size:var(--size-small);margin-top:2px">Give it its voice: make it, upload it or record it. It starts when the one before ends (change that once it's added).</div>${dw.pane}</div>` : "";
+      <div class="muted" style="font-size:var(--size-small);margin-top:2px">Give it its voice: make it, upload it or record it. It starts when the one before ends (change that once it's added).</div>${voWays(dw.tabs, false)}${dw.pane}</div>` : "";
   // (2026-12-24, owner) the voices are cards down the left (five show, the rest scroll); the one picked has its ways along the top of the right side
   const first = typeof one === "string" ? { detail: one } : one, n = list.length + (draft ? 1 : 0) + 1, sel = Math.min(VO_SEL[c.id] ?? 0, n - 1);
   const card = (i, name, meta) => `<button type="button" class="vo-card ${i === sel ? "on" : ""}" data-i="${i}" aria-pressed="${i === sel}"><span class="vm-n">${i + 1}</span><span class="vo-cn"><b>${esc(name)}</b><span class="muted">${esc(meta)}</span></span></button>`;
   const cards = [card(0, first.name || "The scene's voice", first.meta || "none yet"), ...list.map((x, k) => { const a = (S.audio || []).find((y) => y.id === x.audio); return card(k + 1, a?.name || "⚠ Its audio is gone", `${a?.duration ? secs(a.duration) + " s · " : ""}${x.text ? short(x.text, 30) : "a voice piece"}`); }), ...(draft ? [card(list.length + 1, "New voice piece", "not made yet")] : [])];
   const shown = sel === 0 ? first.detail : sel <= list.length ? row(list[sel - 1], sel - 1) : draftRow;
-  return `<div class="vo-grid"><aside class="vo-list" aria-label="This scene's voices"><div class="vo-cards">${cards.join("")}</div>
-    <div class="row" style="gap:6px;margin-top:6px;align-items:center">${list.length + (draft ? 1 : 0) < VM_MAX ? `<button type="button" class="ghost small vm-add" data-tip="Another voice after the scene's (up to ${VM_MAX}): one of your audios, or made, uploaded or recorded for it">＋ Another voice piece</button>` : ""} ${help("Other audios after the scene's voice: each one of your audios (Catalog → Audios, voiceovers first), starting when the one before ends (plus a gap) or at a moment of the scene (a word, someone coming in, an action ending…, plus seconds). Write what it says and its words are timed once (by the project's word-timing model, else spread over where it speaks), so the captions show it and the talking character's mouth follows it. With nothing written, only the mouth moves. The scene grows to fit them (unless you set its Length). They're mixed in when you compile the video.")}</div></aside>
+  const more = `<div class="row" style="gap:6px;margin-top:6px;align-items:center">${list.length + (draft ? 1 : 0) < VM_MAX ? `<button type="button" class="ghost small vm-add" data-tip="Another voice after the scene's (up to ${VM_MAX}): one of your audios, or made, uploaded or recorded for it">＋ Another voice piece</button>` : ""} ${help("Other audios after the scene's voice: each one of your audios (Catalog → Audios, voiceovers first), starting when the one before ends (plus a gap) or at a moment of the scene (a word, someone coming in, an action ending…, plus seconds). Write what it says and its words are timed once (by the project's word-timing model, else spread over where it speaks), so the captions show it and the talking character's mouth follows it. With nothing written, only the mouth moves. The scene grows to fit them (unless you set its Length). They're mixed in when you compile the video.")}</div>`;
+  // (2026-12-30, owner) with one voice there is no list beside it: it has the whole width
+  return n === 1 ? `<div class="vo-one"><div class="vo-detail">${shown}</div>${more}</div>` : `<div class="vo-grid"><aside class="vo-list" aria-label="This scene's voices"><div class="vo-cards">${cards.join("")}</div>
+    ${more}</aside>
     <div class="vo-detail">${shown}</div></div>`;
 }
 // saves the pieces (its edit step), and gives a piece (or the one being added) the audio it speaks with
@@ -61,7 +63,9 @@ function wireVoiceMore(k) {
   $(".vm-undraft", el)?.addEventListener("click", () => { delete VM_DRAFT[c.id]; VO_SEL[c.id] = (c.voice_more || []).length; KEEP_OPEN.add("cs-voice"); render(); });
   $$(".vm-row:not(.vo-main)", el).forEach((row) => {
     const k0 = Number(row.dataset.k), key = `${c.id}:${k0}`, words = () => $(".vm-text", row)?.value.trim() || "";
-    $$(".vm-way", row).forEach((b) => b.onclick = () => { VM_WAY[key] = VM_WAY[key] === b.dataset.w ? "" : b.dataset.w; if (row.dataset.draft) VM_DRAFT[c.id].text = words(); KEEP_OPEN.add("cs-voice"); render(); });
+    const show = (way) => { VM_WAY[key] = way; KEEP_OPEN.add("cs-voice"); render(); };
+    wireVoiceTools(row, key, studioKey(r, c, k0, true), (on) => show(on ? "edit" : ""));
+    $$(".vm-way", row).forEach((b) => b.onclick = () => { if (b.dataset.w === "voiceover" && !leaveStudio(studioKey(r, c, k0))) return; VM_WAY[key] = VM_WAY[key] === b.dataset.w ? "" : b.dataset.w; if (row.dataset.draft) VM_DRAFT[c.id].text = words(); KEEP_OPEN.add("cs-voice"); render(); });
     if (row.dataset.draft) $(".vm-text", row).oninput = (e) => { VM_DRAFT[c.id].text = e.target.value; };
     $(".vm-make", row)?.addEventListener("click", async (e) => {
       const text = words(); if (!text) return toast("Write what it says first: it's made from those words.");
@@ -90,17 +94,20 @@ function wireClipVoice(k) {
   $(".vo-pick", el)?.addEventListener("change", (e) => { KEEP_OPEN.add("cs-voice");
     editStep(`Changed who speaks ${clipLabel(c, i)}`, base, { voice_pick: e.target.value }, { voice_pick: c.voice_pick || "" }, pagePath(), false).catch(() => {}); });
   $(".vo-make", el)?.addEventListener("click", async (e) => {
-    const b = e.currentTarget; b.disabled = true; b.textContent = "Speaking…";
+    const b = e.currentTarget;   // a voice of theirs (edited, recorded or uploaded) isn't replaced without a word
+    if (c.voice?.source && !confirm(`This voice was ${c.voice.source === "upload" ? "uploaded" : "recorded or edited in the voice studio"}. Making it again replaces it with a fresh one, without your edits (this one goes to Recently deleted). Make it again?`)) return;
+    b.disabled = true; b.textContent = "Speaking…";
     toast(`Making the voice of ${clipLabel(c, i)} on this Mac…`);
     const d = await call("POST", `${base}/voice`, {}).catch(() => null);
     b.disabled = false; b.textContent = d ? "🎙 Make it again" : (c.voice ? "🎙 Make it again" : "🎙 Make the voice");
-    if (d) toast(`${clipLabel(c, i)} has its voice: ${d.voice?.duration} s${d.voice?.words ? `, ${d.voice.words.length} words timed` : ""}`);
+    if (d) toast(`The voice is ready: ${secs(d.voice?.duration || 0)} s.${ADDONS["voice-studio"] ? " Trim, clean or change it with the buttons under it." : ""}`);
   });
   $(".vo-play", el)?.addEventListener("click", (e) => {
     playToggle("vo-" + c.id, imgUrl(c.voice.file), { btn: e.currentTarget });
   });
-  // (2026-12-24, owner) the rail's ways (Generate, Upload, Studio): picking one shows it
-  $$(".vo-kind", el).forEach((b) => b.onclick = () => {   // the way along the top: picking the one shown closes it
+  // (2026-12-24, owner) the rail's ways (Generate, Upload, Record): picking one shows it
+  $$(".vo-kind", el).forEach((b) => b.onclick = () => {   // picking the one shown closes it
+    if (b.dataset.k === "voiceover" && !leaveStudio(studioKey(r, c))) return;
     if (b.classList.contains("on") && c.voice) VO_OPEN.delete(c.id); else { VO_KIND[c.id] = b.dataset.k; VO_OPEN.add(c.id); }
     KEEP_OPEN.add("cs-voice"); render(); });
   $(".vo-retime", el)?.addEventListener("click", async (e) => {   // its words timed again by the word-timing model
@@ -137,26 +144,17 @@ function wireClipVoice(k) {
     toast(`${clipLabel(c, i)} speaks with ${f.name}: ${secs(d.clip?.voice?.duration || 0)} s${d.clip?.voice?.words ? `, ${d.clip.voice.words.length} words timed` : ""}${was ? " (the voice before is in Recently deleted)" : ""}`);
     staleReel(r.id); refresh(true);
   });
-  // (2026-12-24, owner) the voice it has, generated or not, in the studio: the Studio way of the section, started again from this voice
-  $(".vo-edit", el)?.addEventListener("click", () => { VO_KIND[c.id] = "voiceover"; VO_OPEN.add(c.id); VO_FRESH.add(c.id); KEEP_OPEN.add("cs-voice"); render(); });
-  const owners = [projectOf(r.project_id), r].filter(Boolean), picked = $(".vo-dlv", el), lineBtn = $(".vo-line-dlv", el), box = $(".vo-lines", el);
+  // the voice it has, generated or not, in the studio at one of its tools (editors/voice-tools.js)
+  const main = $(".vo-main", el);
+  if (main) wireVoiceTools(main, c.id, studioKey(r, c, null, true), (on) => { if (on) { VO_KIND[c.id] = "edit"; VO_OPEN.add(c.id); } else VO_OPEN.delete(c.id); KEEP_OPEN.add("cs-voice"); render(); });
+  $(".vo-every", el)?.addEventListener("click", () => { RE.btab = "style"; KEEP_OPEN.add("su-voice"); render(); $("#su-voice")?.scrollIntoView({ block: "start" }); });
+  const owners = [projectOf(r.project_id), r, c].filter(Boolean), picked = $(".vo-dlv", el);
   picked?.addEventListener("click", async () => {   // how the scene is said (Catalog → Audio → Dialogue delivery)
     const f = $(".vo-box [data-sc=emotion]", el), n = await pickDelivery({ owners, cur: f.value });
     if (n != null) { f.value = n === "neutral" ? "" : n; f.dispatchEvent(new Event("change", { bubbles: true })); }
   });
-  lineBtn?.addEventListener("click", async () => {   // … and one line: the one the cursor is in (the narration's lines, when none are written yet)
-    if (!box.value.trim()) box.value = (c.narration || "").match(/[^.!?।॥\n]+[.!?।॥]*/g)?.map((x) => x.trim()).filter(Boolean).join("\n") || "";
-    const ls = box.value.split("\n"), at = box.value.slice(0, box.selectionStart).split("\n").length - 1, m = LINE_RE.exec((ls[at] || "").trim());
-    if (!(ls[at] || "").trim()) return toast("Click in a line first");
-    const n = await pickDelivery({ title: `How is “${short(m ? m[3] : ls[at].trim())}” said?`, owners, cur: m?.[1].toLowerCase() || c.emotion || "" });
-    if (n == null) return;
-    ls[at] = `(${n}${m?.[2] ? " " + m[2] : ""}) ${m ? m[3] : ls[at].trim()}`;
-    box.value = ls.join("\n"); box.dispatchEvent(new Event("change", { bubbles: true }));
-  });
-  $(".vo-lines", el)?.addEventListener("change", (e) => {
-    const lines = readLines(e.target.value);
-    editStep(`Changed the voice lines of ${clipLabel(c, i)}`, base, { lines: lines.length ? lines : null }, { lines: c.lines || null }, pagePath(), false).catch(() => {});
-  });
+  wireSceneDelivery(k);   // … and that delivery's settings, for this scene (editors/scene-delivery.js)
+  wireSceneLines(k);   // … and what each line says and how (editors/scene-lines.js)
   $(".vo-box [data-sc=intensity]", el)?.addEventListener("input", (e) => { $(".vo-int", el).textContent = e.target.value; });
 }
 // making its video: copying the scene's instructions, or the prompt for a video site
@@ -221,21 +219,20 @@ function wireClipCrop(k) {
   }
 }
 
-// (2026-12-24, owner) the voice studio drawn in the scene's Voice studio section (the Studio way), not a pop-up: for this scene's narration,
+// (2026-12-24, owner) the voice studio drawn in the scene's Voice studio section (Record, or a tool of Edit this voice), not a pop-up: for this scene's narration,
 // saved as this scene's voice. It keeps its takes when the page is drawn again (the add-on remembers them by the scene).
 function mountVoiceStudio(k, sec) {
   const { r, c, i } = k, host = $("[data-vs-host]", sec), vs = ADDONS["voice-studio"];
   if (!host || !vs?.inline) return;
-  const fresh = VO_FRESH.delete(c.id), pk = host.dataset.piece;
-  if (pk != null) {   // a voice piece: made for its words, saved as the audio that piece speaks
-    const k0 = Number(pk), words = (c.voice_more?.[k0]?.text || VM_DRAFT[c.id]?.text || "").trim();
-    return vs.inline(host, { title: `a voice piece of ${clipLabel(c, i)} in “${short(r.title)}”`, script: words, target: null, name: `${short(r.title, 40)} · ${clipLabel(c, i)} voice piece`, start: [],
-      saved: (d) => { if (d?.audio?.id) useVoicePiece(r, c, i, k0, d.audio.id, words); } }, `${r.id}:${c.id}:${k0}`, false);
-  }
-  vs.inline(host, {
-    title: `${clipLabel(c, i)} of “${short(r.title)}”`, script: String(c.narration || "").trim() || (c.lines || []).map((x) => x.text || "").join("\n"),
-    target: { reel: r.id, clip: c.id }, name: `${short(r.title, 40)} · ${clipLabel(c, i)} voiceover`,
-    start: (fresh || c.voice?.source === "recording") && c.voice?.audio ? [{ audio: c.voice.audio }] : [],
-    saved: () => { KEEP_OPEN.add("cs-voice"); VO_KIND[c.id] = "voiceover"; VO_OPEN.delete(c.id); staleReel(r.id); refresh(true); },
-  }, `${r.id}:${c.id}`, fresh);
+  const pk = host.dataset.piece, k0 = pk == null ? null : Number(pk), edit = "edit" in host.dataset, id = pk == null ? c.id : `${c.id}:${k0}`, row = host.closest(".vm-row") || $(".vo-main", sec);
+  const at = VO_AT[id]; delete VO_AT[id];
+  const audio = (pk == null ? c.voice : c.voice_more?.[k0])?.audio, words = (c.voice_more?.[k0]?.text || VM_DRAFT[c.id]?.text || "").trim();
+  const of = pk != null ? { title: `a voice piece of ${clipLabel(c, i)} in “${short(r.title)}”`, script: words, target: null, name: `${short(r.title, 40)} · ${clipLabel(c, i)} voice piece`,   // saved as the audio that piece speaks
+      saved: (d) => { if (d?.audio?.id) useVoicePiece(r, c, i, k0, d.audio.id, words); } }
+    : { title: `${clipLabel(c, i)} of “${short(r.title)}”`, script: String(c.narration || "").trim() || (c.lines || []).map((x) => x.text || "").join("\n"),
+      target: { reel: r.id, clip: c.id }, name: `${short(r.title, 40)} · ${clipLabel(c, i)} voiceover`,
+      saved: () => { KEEP_OPEN.add("cs-voice"); VO_OPEN.delete(c.id); staleReel(r.id); refresh(true); } };
+  // Record starts empty; an edit starts from the voice there is, at the tool that was pressed
+  const form = vs.inline(host, { ...of, start: edit && audio ? [{ audio }] : [], at, shown: (tool) => edit && row && markTool(row, tool) }, studioKey(r, c, k0, edit));
+  if (at === "rec") $(".vs-takes-card", form)?.scrollIntoView({ block: "center" }); else if (at) $(".vo-tools", row)?.scrollIntoView({ block: "start" });
 }

@@ -76,7 +76,7 @@ public final class VideoWarnings {
     private static void delivery(Map<String, Object> reel, Map<String, Object> clip, String label, String id, List<Map<String, Object>> out) {
         Map<String, Object> project = Records.project(reel);
         if (!Util.str(Records.effective(project, reel), Keys.VOICE_STYLE).equals("expressive")) return;
-        for (String n : Deliveries.pickedBy(clip)) if (!Deliveries.resolved(project, reel).containsKey(n))
+        for (String n : Deliveries.pickedBy(clip)) if (!Deliveries.resolved(project, reel, clip).containsKey(n))
             out.add(warn(label, id, DELIVERY, "“" + n + "” isn't one of the dialogue deliveries, so its words are spoken as neutral. Pick another in its Voice tab, or add it in Catalog → Audio → Dialogue delivery."));
     }
 

@@ -13,6 +13,7 @@ const CARD_FIELDS = {
   aspects: [["id", "Id in drawings (ps-…)"], ["desc", "Description"], ["tags", "Tags"], ["positions", "Positions"], ["creator", "Made by (built in or yours)"], CT_CREATED],
   templates: [["desc", "Description"], ["tags", "Tags"], ["needs", "What it needs"], ["creator", "Made by (built in or yours)"], ["used", "Projects using it"], CT_CREATED],
   blocks: [["desc", "Description"], ["tags", "Tags"], ["creator", "Made by (built in or yours)"], CT_CREATED],
+  deliveries: [["desc", "How it is said"], ["sound", "Its sound"], ["tags", "Tags"], ["creator", "Made by (built in or yours)"], CT_CREATED],
   images: [CT_PREVIEW, ["tags", "Tags"], ["source", "Kind and source"], ["accuracy", "Accuracy score"], ["variants", "Variants"], ["warnings", "Alerts"], CT_CREATED],
   videos: [CT_PREVIEW, ["length", "Length"], ["tags", "Tags"], ["source", "Quality, size and source"], ["accuracy", "Accuracy score"], ["warnings", "Alerts"], CT_CREATED],
   audio: [["kind", "Kind"], ["length", "Length"], ["tags", "Tags"], ["licence", "Licence and credit"], ["accuracy", "Accuracy score"], ["warnings", "Alerts"], CT_CREATED],

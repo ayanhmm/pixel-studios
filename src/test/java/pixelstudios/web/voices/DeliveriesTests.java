@@ -45,6 +45,14 @@ final class DeliveriesTests {
         ok(clip, JsonValue.obj("narration", "One. Two.", "emotion", "test hush", "lines", JsonValue.arr(JsonValue.obj("text", "One.", "emotion", "wobbly"), JsonValue.obj("text", "Two."))));
         JsonValue said = Api.get("/api/reels/" + rid + "/warnings").get("warnings");
         check(said.any(w -> w.str("kind").equals("Dialogue delivery") && w.str("text").contains("wobbly")) && !said.any(w -> w.str("text").contains("test hush")), said);
+        // a scene's own version (2026-12-30): only what differs is kept, and it goes with the document
+        ok(clip, JsonValue.obj("emotions", JsonValue.obj("sad", JsonValue.obj("pitch", -4), "happy", JsonValue.obj())));
+        JsonValue own = reel(rid).get("clips").get(0).get("emotions");
+        check(own.get("sad").dbl("pitch") == -4 && !own.get("sad").has("speed") && !own.has("happy"), own);
+        check(post(clip, JsonValue.obj("emotions", JsonValue.obj("sad", JsonValue.obj("pitch", 20)))) == 400);
+        check(Api.get("/api/reels/" + rid + "/export").get("scenes").get(0).get("emotions").get("sad").dbl("pitch") == -4);
+        ok(clip, JsonValue.obj("emotions", JsonValue.obj()));
+        check(!reel(rid).get("clips").get(0).has("emotions"));
         // in use: its name stays and it can't be deleted; its words can change
         check(post("/api/deliveries", JsonValue.obj("id", id, "name", "test other")) == 400 && Http.call("DELETE", "/api/deliveries/" + id).status() == 400);
         eq(ok("/api/deliveries", JsonValue.obj("id", id, "description", "Quieter still.")).str("description"), "Quieter still.");

@@ -44,7 +44,6 @@ function wireClipEdits(k, order, reorder) {
   });
   // (2026-12-19, owner) the Scene tab's ✎ This scene only / 🏞 Background / 🖼 Pictures / 📊 Smart overlays buttons are gone: all of it is in
   // the template editor (the box under the video), Smart overlays under its Blocks → 📊 Smart overlays
-  $(".sc-tpl-save", el)?.addEventListener("click", (e) => { e.preventDefault(); saveSceneTemplate(r, c, i, base); });
   $$("[data-ov]", el).forEach((f) => f.addEventListener("change", () => {   // a part of its template, for this scene only
     const ov = Object.fromEntries($$("[data-ov]", el).filter((x) => x.value).map((x) => [x.dataset.ov, x.value]));
     editStep(`Changed a part of the template in ${clipLabel(c, i)} of “${short(r.title)}”`, base, { overrides: ov }, { overrides: c.overrides || {} }, pagePath(), false).catch(() => {});
@@ -196,7 +195,7 @@ const voiceMoreList = (c) => (c.voice_more || []).map(({ audio, start, offset, t
 // like the scene's own voice: VM_WAY[clip:k] is the way shown under it (not saved); VM_DRAFT[clip] a piece being added
 // that has no audio yet (a row with its words and the three ways; saved once one of them gives it its audio)
 const VM_WAY = {}, VM_DRAFT = {};
-function vmWays(r, c, k, x, draft) {   // → {tabs, pane}: the ways along the top of a piece, and the one picked
+function vmWays(r, c, k, x, draft) {   // → {tools, tabs, pane}: what edits a piece, the ways to replace it, and the one picked
   const key = `${c.id}:${k}`, way = VM_WAY[key];
   const pvs = [...(r.voices || []), ...(reelProject(r)?.voices || [])], models = (S.local_models || []).filter((m) => m.role === "voice");
   const pane = way === "generate" ? `<div class="row vm-pane" style="gap:6px;flex-wrap:wrap;margin-top:8px">${pvs.length ? `<select class="vm-pick" aria-label="Speaks with" style="width:auto;max-width:240px"><option value="">Speaks with the scene's voice</option>${optionList(pvs)}</select>` : ""}
@@ -205,5 +204,6 @@ function vmWays(r, c, k, x, draft) {   // → {tabs, pane}: the ways along the t
       ${models.length ? "" : `<span class="muted" style="font-size:var(--size-small)">No voice model on this Mac yet: upload or record it instead.</span>`}</div>`
     : way === "upload" ? `<label class="add-drop vm-drop" style="margin-top:8px">⬆ Choose a voice file from your Mac (MP3, M4A, WAV, AAC, OGG or FLAC)…<input type="file" class="vm-file" hidden accept=".mp3,.m4a,.wav,.aac,.ogg,.flac,audio/*"></label>`
     : way === "voiceover" ? `<div class="vo-pane vo-studio-pane" style="margin-top:8px">${studioHost(k)}</div>` : "";
-  return { tabs: voTabs(way || "", "vm-way"), pane };
+  const tools = draft ? "" : voiceToolsRow({ has: (S.audio || []).some((a) => a.id === x.audio), open: way === "edit" }) + (way === "edit" ? `<div class="vo-pane vo-studio-pane" style="margin-top:8px">${studioHost(k, true)}</div>` : "");
+  return { tabs: voTabs(way === "edit" ? "" : way || "", "vm-way"), pane, tools };
 }

@@ -531,7 +531,7 @@
       ],
       "start": "A project with a video that has at least two scenes; the video's Clips editor is open",
       "steps": [
-        "Open the ⋯ or More menu of a scene and choose Save as a template",
+        "In the scene's Template editor, change a setting, press Save for this scene, then Save as a template",
         "Type TEST enter as its name and press Enter"
       ],
       "expect": "The template is saved, or the window stays open; it is never closed with nothing saved.",

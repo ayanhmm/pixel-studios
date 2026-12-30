@@ -30,7 +30,7 @@ function catalogLinkOf(b) {
 let CARD_WANTED = new URLSearchParams(location.search).get("card") || "";
 function showWantedCard() {
   if (!CARD_WANTED || !onCatalog()) return;
-  const el = $$("#main .tp-card").find((c) => [c.dataset.tpl, c.dataset.blk, c.dataset.mvc, c.dataset.psc, c.dataset.vstyle].includes(CARD_WANTED) || $(".tp-name", c)?.textContent === CARD_WANTED);
+  const el = $$("#main .tp-card").find((c) => [c.dataset.tpl, c.dataset.blk, c.dataset.mvc, c.dataset.psc, c.dataset.vstyle, c.dataset.dlv].includes(CARD_WANTED) || $(".tp-name", c)?.textContent === CARD_WANTED);
   if (!el) {   // on a later page of the list: the next one, until it is there
     const pager = $("#main .im-pager[data-pgkey]"), next = pager && $(".pg-next", pager);
     if (next && !next.disabled) { PG[pager.dataset.pgkey] = Number(next.dataset.pg); setTimeout(render, 0); }
