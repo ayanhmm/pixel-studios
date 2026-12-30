@@ -36,11 +36,12 @@ public final class DeliverySample implements DeliverySampler {
         String bad = Deliveries.valuesError(values, name);
         if (bad != null) return Response.err(400, bad);
         double speedX = 1;
+        Map<String, Object> card = null;   // its voice card, for a model that acts
         List<VoiceLines.Piece> pcs;
         synchronized (Store.LOCK) {
             Map<String, Object> reel = Store.REELS.get(Util.str(body, Keys.VIDEO));
             Map<String, Object> project = reel != null ? Records.project(reel) : Store.PROJECTS.getOrDefault(Util.str(body, Keys.PROJECT), Util.obj());
-            Map<String, Object> eff = reel != null ? Records.effective(project, reel) : project, card = null;
+            Map<String, Object> eff = reel != null ? Records.effective(project, reel) : project;
             List<Map<String, Object>> cards = reel != null ? ProjectVoices.voicesFor(reel) : Util.maps(project.get(Keys.VOICES));
             for (Map<String, Object> v : cards) if (card == null || Util.truthy(v, Keys.DEFAULT) && !Util.truthy(card, Keys.DEFAULT)) card = v;
             voice = card != null && Util.truthy(card, Keys.VOICE) ? Util.str(card, Keys.VOICE) : Util.str(eff, Keys.VOICE);
@@ -59,15 +60,18 @@ public final class DeliverySample implements DeliverySampler {
         if (bad != null) return Response.err(502, bad);
         Path raw = null, wav = null;
         try {
-            VoiceLines.Piece pc = pcs.get(0);
-            byte[] req = Json.write(Util.obj(Keys.TEXT, pc.text(), Keys.LANGUAGE, lang, Keys.VOICE, voice, Keys.SPEED, Util.round3(pc.speed() * speedX))).getBytes(StandardCharsets.UTF_8);
+            VoiceActing act = VoiceActing.of(e, lang);   // (2026-12-30) a model that reads the description is sent it, as a scene's line is
+            VoiceLines.Piece asked = pcs.get(0), pc = act == null ? asked : act.shaped(asked);
+            Map<String, Object> ask = Util.obj(Keys.TEXT, pc.text(), Keys.LANGUAGE, lang, Keys.VOICE, voice, Keys.SPEED, Util.round3(pc.speed() * speedX));
+            if (act != null) act.addTo(ask, asked, card, act.sampleFor(card));
+            byte[] req = Json.write(ask).getBytes(StandardCharsets.UTF_8);
             HttpResponse<byte[]> r = VoiceTiming.post(e, ModelRole.VOICE, req, "application/json", Map.of());
             Models.used(Util.str(e, Keys.ID));
-            if (r.statusCode() != 200) return Response.err(502, Util.str(e, Keys.NAME) + " couldn't speak the sample: it answered " + r.statusCode() + ".");
+            if (r.statusCode() != 200) return Response.err(502, Util.str(e, Keys.NAME) + " couldn't speak the sample: it answered " + r.statusCode() + "." + VoiceMaker.said(act, r));
             raw = Files.createTempFile("pixel-delivery-", ".audio");
             wav = Files.createTempFile("pixel-delivery-", ".wav");
             Files.write(raw, r.body());
-            VoiceMaker.shape(raw, wav, pc);
+            VoiceMaker.shape(raw, wav, pc, act != null && !act.takesSpeed ? pc.speed() * speedX : 1);
             Map<String, Object> out = new LinkedHashMap<>();
             out.put(Keys.AUDIO, "data:audio/wav;base64," + Base64.getEncoder().encodeToString(Files.readAllBytes(wav)));
             out.put(Keys.MODEL, Util.str(e, Keys.NAME));

@@ -1,5 +1,12 @@
 # Status
 
+## 2026-12-30: Qwen3-TTS runs from the app, in less memory, and reads the deliveries
+- Built, as the owner asked ("user should not need to alter the model itself at all, all the alterations should be in the connector addon"): Qwen3-TTS's program runs from the add-on (`{hosts}` in its start command); its folder holds only the download and its packages. It loads at all now (the download's settings name one layer wrongly) and speaks two real lines at a 1.5 GB peak on the 8 GB M1 (4 to 8 s a line). Faster was not measured: it needs about 3 GB free (an estimate) and refused with 2.6 GB free.
+- Any model can list its own settings and memory need in `pixel-host.json` (Qwen: Memory); the card shows them.
+- `VoiceActing.directionFor`: the line's or scene's direction, then the delivery's description as it applies to the scene, then plain words. The Catalog's ▶ goes the same way. A model that takes no directions gets exactly the old request.
+- A scene's Voice studio has **How to say it** in its steps and in each line, when a voice model takes directions. Eight ready voices have fuller descriptions; three are not heard yet.
+- Small test groups only; the full suite and the page checks have not been run on this, as the owner asked.
+
 ## 2026-12-30: Dialogue delivery cards written for Qwen, and two that sing
 - All 16 built-in descriptions are rewritten: the feeling, then pitch, pace and loudness in concrete words. Their sound settings are unchanged, so voices already made and other models sound the same. New built-in cards: **singing ballad** and **singing theatre**.
 - No voice model joined to the studio reads the descriptions yet (see [pending.md](pending.md)).
@@ -25,7 +32,7 @@
 ## 2026-12-29: Dialogue delivery takes the emotion table's place
 - Built, as the owner asked: Catalog → Audio has a **Dialogue delivery** page, a card for each way of saying a line (description and sound); the picker in a scene's Voice tab, for one line, and in the writing desk; Auto-pilot and MCP tools. The table in Default settings is gone; tables that projects had keep working as those projects' own versions, marked in the picker with ↺ to go back to the Catalog's.
 - Looked at on a scratch copy: the tab, the window, both pickers, the Alerts window and the writing desk (whose button now replaces a line's delivery, after its `VO:`). The groups for deliveries, voices, imports, `golden_f2`, warnings, `unit`, `layout_guard`, Auto-pilot and MCP pass. Not run: the full Java suite and the page checks; a sample spoke on the real Goonj voice. Not tried: a chat where a real model makes a delivery.
-- Still to join: the voice models that act from written directions (the owner's draft branch) should use a delivery's description, see [pending.md](pending.md).
+- Joined on 2026-12-30: voice models that act read a delivery's description (see the top).
 
 ## 2026-12-29: a variant may have fewer moving parts, and a scene says what won't play
 - Built, as the owner asked: a variant that lacks some of the default's parts is saved (drawn, uploaded, changed or made the default) and says so on its card and in the save's answer. The clips editor's Alerts, Auto-pilot and MCP name each scene that uses a movement, action, pose or talking the shown variant has no part for. A scene that starts on a look with fewer parts and changes to a full one now moves the parts that come with it.

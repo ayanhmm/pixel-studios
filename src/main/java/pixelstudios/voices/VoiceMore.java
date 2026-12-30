@@ -226,7 +226,7 @@ public final class VoiceMore {
         String bad = Models.ensure(Util.str(e, Keys.ID));
         if (bad != null) return Response.err(502, bad);
         VoiceActing act = VoiceActing.of(e, lang);   // null: the request as before
-        VoiceLines.Piece pc = new VoiceLines.Piece(text, speedX, 0, 0, 0, 0, "", 1, direction, speedX);
+        VoiceLines.Piece pc = new VoiceLines.Piece(text, speedX, 0, 0, 0, 0, "", 1, direction, speedX, "");
         Map<String, Object> ask = Util.obj(Keys.TEXT, text, Keys.LANGUAGE, lang, Keys.VOICE, voice, Keys.SPEED, Util.round3(speedX));
         if (act != null) { try { act.addTo(ask, pc, card, act.sampleFor(card)); } catch (IOException ex) { return Response.err(400, ex.getMessage()); } }
         byte[] req = Json.write(ask).getBytes(StandardCharsets.UTF_8);

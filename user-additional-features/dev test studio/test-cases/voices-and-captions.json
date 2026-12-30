@@ -252,6 +252,25 @@
       ]
     },
     {
+      "id": "delivery-description-spoken",
+      "name": "A voice model that takes directions says a delivery's description",
+      "description": "With no How to say it on the line, the delivery's description as it applies to the scene is sent, and the studio adds none of the delivery's speed, pitch or echo.\n\nFrom history.md 2026-12-30.",
+      "folders": [
+        "Videos/Voices and captions"
+      ],
+      "start": "The Qwen3-TTS voice set up on this Mac, and a video with an Expressive voice that uses it",
+      "steps": [
+        "Open a scene's Voice studio, pick the angry delivery and make the voice",
+        "Open Delivery settings, write \"Cold anger, very quiet.\" as the description, save it for this scene and make the voice again",
+        "Write \"Laugh it off.\" in How to say it and make the voice once more"
+      ],
+      "expect": "The first is angry, the second cold and quiet, the third laughing. Each is spoken without an added echo or pitch change.",
+      "clean_up": "Undo the scene's delivery settings and clear How to say it.",
+      "covers": [
+        "Voices"
+      ]
+    },
+    {
       "id": "old-voice-unchanged",
       "name": "A voice model that doesn't act sounds as before",
       "description": "A model that declares no acting abilities gets exactly the old request.\n\nFrom history.md 2026-12-30.",

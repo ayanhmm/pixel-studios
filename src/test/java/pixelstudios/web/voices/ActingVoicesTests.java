@@ -63,6 +63,9 @@ final class ActingVoicesTests {
         return Text.json(TestEnvironment.ROOT.resolve("src/main/resources/configs/options/voice-directions.json")).get(emotion).get(2).str();
     }
 
+    /** A delivery's description, as the Catalog has it. */
+    private static String words(String delivery) { return Api.state().get("voice_emotions").get(delivery).str("description"); }
+
     static void actingVoices(TestContext ctx) {
         Host plain = host(ctx, "av-plain", JsonValue.obj("name", "plain"));
         Host act = host(ctx, "av-act", JsonValue.obj("name", "act", "acting", JsonValue.obj("emotions", JsonValue.arr("sad"),
@@ -74,6 +77,7 @@ final class ActingVoicesTests {
             oldRequest(plain, made);
             acted(act, made);
             unacted(tags, made);
+            described(act, made);
         } finally {
             for (JsonValue r : made) Steps.drop(r, Api.state().get("projects").byId(r.str("project")));
             for (Host h : List.of(plain, act, tags)) { ok("/api/local-models/" + h.m().str("id") + "/stop"); Api.delete("/api/local-models/" + h.m().str("id")); }
@@ -116,7 +120,7 @@ final class ActingVoicesTests {
         JsonValue vo = ok(v[2] + "/voice", JsonValue.obj()).get("voice");
         List<JsonValue> q = h.requests();
         eq(q.size(), 3, q);
-        check(q.get(0).is("emotion", "sad") && q.get(0).is("direction", plain("sad")) && q.get(0).dbl("speed") == 1, q.get(0));
+        check(q.get(0).is("emotion", "sad") && q.get(0).is("direction", words("sad")) && q.get(0).dbl("speed") == 1, q.get(0));
         check(!q.get(1).has("emotion") && q.get(1).is("direction", "Shout it from far away.") && q.get(1).dbl("speed") == 1, q.get(1));
         check(!q.get(2).has("emotion") && !q.get(2).has("direction") && q.get(2).dbl("speed") == 1.25, q.get(2));
         check(q.stream().allMatch(x -> x.is("voice_description", "An old woman, slow and kind.") && x.get("seed").dbl() == card.get("seed").dbl()), q);
@@ -145,6 +149,25 @@ final class ActingVoicesTests {
         String rid = v[1], cid = reel(rid).get("clips").get(0).str("id");
         ok("/api/reels/" + rid + "/clips/" + cid + "/voice-more/speak", JsonValue.obj("text", "Over here", "direction", "Call it out."));
         check(h.requests().get(0).is("direction", "Call it out."), h.requests());
+    }
+
+    /** (2026-12-30) The direction is the delivery's description as it applies to the scene; a low intensity is said in words;
+     *  a delivery with no description falls back to plain words; ▶ in the Catalog sends the same. */
+    private static void described(Host h, List<JsonValue> made) {
+        String[] v = video(h, null, made);
+        h.forget();
+        ok(v[2], JsonValue.obj("emotions", JsonValue.obj("angry", JsonValue.obj("description", "Cold anger, very quiet.")), "lines", JsonValue.arr(line("One", "emotion", "angry"),
+                line("Two", "emotion", "angry", "intensity", 0.3), line("Three", "emotion", "angry", "direction", "Laugh it off."))));
+        ok(v[2] + "/voice", JsonValue.obj());
+        List<JsonValue> q = h.requests();
+        eq(q.stream().map(x -> x.str("direction")).toList(), List.of("Cold anger, very quiet.", "Cold anger, very quiet. Only a slight touch of it.", "Laugh it off."));
+        h.forget();
+        ok(v[2], JsonValue.obj("emotions", JsonValue.obj("angry", JsonValue.obj("description", "")), "lines", JsonValue.arr(line("One", "emotion", "angry"))));
+        ok(v[2] + "/voice", JsonValue.obj());
+        check(h.requests().get(0).is("direction", plain("angry")), h.requests());
+        h.forget();
+        ok("/api/deliveries/sample", JsonValue.obj("name", "sad", "values", JsonValue.obj("description", "Tired and low."), "project", v[0]));
+        check(h.requests().get(0).is("direction", "Tired and low.") && h.requests().get(0).dbl("speed") == 1, h.requests());
     }
 
     /** A model that acts some emotions only: the others keep the studio's sound (here its tempo, as the model takes no speed). */

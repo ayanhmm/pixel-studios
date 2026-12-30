@@ -25,6 +25,12 @@ public final class LocalModelServiceImpl implements LocalModelService {
         return Response.ok(Util.obj(Keys.LOG, ModelRunner.logTail(id, 200)));
     }
 
+    @Override public Response memory(String id) {
+        Map<String, Object> e = ModelRunner.entry(id);
+        if (e == null) return Response.err(404, "No such entry.");
+        return Response.ok(Util.obj(HostSettings.NEEDS_GB, HostSettings.needsGb(e), "free_gb", Math.round(FreeMemory.gb() * 10) / 10.0));
+    }
+
     @Override public Response save(Map<String, Object> body) {
         String id = Util.str(body, Keys.ID);
         Map<String, Object> was = id.isEmpty() ? null : LocalModels.ALL.get(id);
@@ -46,7 +52,11 @@ public final class LocalModelServiceImpl implements LocalModelService {
         if (body.containsKey(ConnectionKeys.USAGE_NOTES)) {   // the owner's notes on it: what it's good for, and a line for each voice
             String wrong = UsageNotes.error(body);
             if (wrong != null) return Response.err(400, wrong);
-            UsageNotes.keep(e, body, HostNotes.builtIn(LocalModels.folderOf(Util.str(e, Keys.FOLDER))));
+            UsageNotes.keep(e, body, HostNotes.builtIn(e));
+        }
+        if (body.containsKey(Keys.SETTINGS)) {   // (2026-12-30) the model's own settings
+            String wrong = HostSettings.pick(e, body.get(Keys.SETTINGS));
+            if (wrong != null) return Response.err(400, wrong);
         }
         e.put(AiKeys.SHOW_IN, LocalModels.defaultSection(Util.str(e, Keys.ROLE)));   // the role decides Connections section
         if (was != null && !Util.str(was, Keys.ROLE).equals(Util.str(e, Keys.ROLE)) && LocalModels.usedBy(id) != null)

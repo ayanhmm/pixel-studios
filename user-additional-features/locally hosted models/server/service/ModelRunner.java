@@ -55,9 +55,18 @@ public final class ModelRunner {
 
     /** The environment variable that holds a local model's folder while its start command runs. */
     public static final String FOLDER_ENV = "PS_FOLDER";
+    /** (2026-12-30) The one that holds the folder of the hosts that come with the app: {hosts} in a start command. */
+    public static final String HOSTS_ENV = "PS_HOSTS";
+    private static final Map<String, String> PLACES = Map.of("{folder}", FOLDER_ENV, "{hosts}", HOSTS_ENV);
+
+    /** The placeholder standing at i, or null. */
+    private static String placeAt(String cmd, int i) {
+        for (String ph : PLACES.keySet()) if (cmd.startsWith(ph, i)) return ph;
+        return null;
+    }
 
     /**
-     * The start command with each {folder} turned into a reference to $PS_FOLDER, which ensure() puts in the
+     * The start command with each {folder} (and {hosts}: $PS_HOSTS) turned into a reference to $PS_FOLDER, which ensure() puts in the
      * command's environment, so a folder whose name has spaces, quotes or $ in it is passed whole and never run.
      * The reference fits where the placeholder stands: "${PS_FOLDER}" in a bare word, ${PS_FOLDER} inside double
      * quotes (so "{folder}/venv/bin/python" stays one path) and '"${PS_FOLDER}"' inside single quotes.
@@ -66,11 +75,11 @@ public final class ModelRunner {
 
     /** The same for Windows' command prompt: %PS_FOLDER%, in double quotes unless it already stands inside them. */
     public static String withFolderWindows(String cmd) {
-        String ph = "{folder}", ref = "%" + FOLDER_ENV + "%";
         StringBuilder out = new StringBuilder(cmd.length() + 16);
         boolean quoted = false;
         for (int i = 0; i < cmd.length(); ) {
-            if (cmd.startsWith(ph, i)) { out.append(quoted ? ref : "\"" + ref + "\""); i += ph.length(); continue; }
+            String ph = placeAt(cmd, i);
+            if (ph != null) { String ref = "%" + PLACES.get(ph) + "%"; out.append(quoted ? ref : "\"" + ref + "\""); i += ph.length(); continue; }
             if (cmd.charAt(i) == '"') quoted = !quoted;
             out.append(cmd.charAt(i++));
         }
@@ -82,11 +91,12 @@ public final class ModelRunner {
     public static List<String> shell(String cmd, boolean windows) { return windows ? List.of("cmd.exe", "/d", "/s", "/c", cmd + " ") : List.of("/bin/sh", "-c", cmd); }
 
     public static String withFolderShell(String cmd) {
-        String ph = "{folder}", ref = "${" + FOLDER_ENV + "}";
         StringBuilder out = new StringBuilder(cmd.length() + 16);
         char quote = 0;
         for (int i = 0; i < cmd.length(); ) {
-            if (cmd.startsWith(ph, i)) {
+            String ph = placeAt(cmd, i);
+            if (ph != null) {
+                String ref = "${" + PLACES.get(ph) + "}";
                 out.append(quote == '"' ? ref : quote == '\'' ? "'\"" + ref + "\"'" : "\"" + ref + "\"");
                 i += ph.length();
                 continue;
@@ -101,10 +111,33 @@ public final class ModelRunner {
         return out.toString();
     }
 
+    /** (2026-12-30) How many questions each model is answering now, and the settings each was started with. */
+    private static final Map<String, java.util.concurrent.atomic.AtomicInteger> ASKED = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final Map<String, Map<String, String>> STARTED_WITH = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final long QUIET_MS = 5000;
+
+    /** Held while a question is being answered, so the model isn't stopped for a changed setting meanwhile. */
+    interface Asking extends AutoCloseable { @Override void close(); }
+
+    static Asking asking(String id) {
+        var n = ASKED.computeIfAbsent(id, k -> new java.util.concurrent.atomic.AtomicInteger());
+        n.incrementAndGet();
+        return () -> { used(id); n.decrementAndGet(); };
+    }
+
+    /** Started here with other settings than it has now, and free: not answering, and not between a scene's lines. */
+    private static boolean settingsChanged(String id, Map<String, Object> e) {
+        LocalModels.Run r = LocalModels.RUNNING.get(id);
+        if (r == null || r.process() == null || !STARTED_WITH.containsKey(id) || STARTED_WITH.get(id).equals(HostSettings.environment(e))) return false;
+        var n = ASKED.get(id);
+        return (n == null || n.get() == 0) && !"busy".equals(LocalModels.STATUS.get(id)) && System.currentTimeMillis() - r.lastUsed()[0] > QUIET_MS;
+    }
+
     /** Start it (if it isn't answering already) and wait for its health check. Null when it's up, else why not. */
     public static synchronized String ensure(String id) {
         Map<String, Object> e = entry(id);
         if (e == null) return "No such entry.";
+        if (settingsChanged(id, e)) stop(id);   // its settings go with its start: a change is taken up the next time it's asked
         if (healthy(e)) {
             LocalModels.running.putIfAbsent(id, new LocalModels.Run(null, System.currentTimeMillis(), new long[]{System.currentTimeMillis()}));
             used(id);
@@ -116,6 +149,8 @@ public final class ModelRunner {
         if (portTaken((long) Util.num(e, Keys.PORT))) { setStatus(id, "error", "Port " + (long) Util.num(e, Keys.PORT) + " is in use by something else that doesn't answer " + Util.str(e, AiKeys.HEALTH) + "."); return LocalModels.ERROR.get(id); }
         Path folder = LocalModels.folderOf(Util.str(e, Keys.FOLDER));
         if (folder == null || !Files.isDirectory(folder)) { setStatus(id, "error", "Its folder isn't there: " + folder); return LocalModels.ERROR.get(id); }
+        Path host = HostNotes.appHost(e);
+        if (host != null && !Files.isDirectory(host)) { setStatus(id, "error", "Its program isn't in the app: " + host); return LocalModels.ERROR.get(id); }
         String cmd = withFolder(LocalModels.movedHosts(LocalModels.startHere(e, folder, Computer.WINDOWS)).replace("{port}", String.valueOf((long) Util.num(e, Keys.PORT))));
         try {
             Files.createDirectories(LocalModels.logPath(id).getParent());
@@ -125,6 +160,10 @@ public final class ModelRunner {
             pb.environment().put(AiKeys.PIXEL_STUDIOS_MODEL, "1");
             if (Computer.WINDOWS) pb.environment().put("PYTHONUTF8", "1");   // Python there reads and prints Hindi only when told to use UTF-8
             pb.environment().put(FOLDER_ENV, folder.toString());
+            if (host != null) { pb.environment().put(HOSTS_ENV, LocalModels.hosts().toString()); pb.environment().put("PYTHONDONTWRITEBYTECODE", "1"); }   // nothing written beside the app's own program
+            Map<String, String> settings = HostSettings.environment(e);
+            pb.environment().putAll(settings);
+            STARTED_WITH.put(id, settings);
             Files.writeString(LocalModels.logPath(id), "\n--- " + Util.stamp() + " starting: " + cmd + " (" + FOLDER_ENV + "=" + folder + ")\n", StandardCharsets.UTF_8, java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND);
             Process proc = pb.start();
             LocalModels.running.put(id, new LocalModels.Run(proc, System.currentTimeMillis(), new long[]{System.currentTimeMillis()}));

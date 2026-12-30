@@ -58,21 +58,23 @@ public final class ModelTests {
         return Util.truthy(res, Keys.OK) ? Response.ok(res) : Response.err(502, "The test didn't work: " + Util.str(res, Keys.MESSAGE));
     }
 
+    @SuppressWarnings("try")
     public static HttpResponse<byte[]> post(Map<String, Object> e, String path, byte[] data, String type, Map<String, String> headers, int timeout) throws IOException, InterruptedException {
         HttpRequest.Builder b = HttpRequest.newBuilder(URI.create(LocalModels.base(e) + path)).timeout(Duration.ofSeconds(timeout)).header("Content-Type", type).POST(HttpRequest.BodyPublishers.ofByteArray(data));
         headers.forEach(b::header);
-        return LocalModels.CLIENT.send(b.build(), HttpResponse.BodyHandlers.ofByteArray());
+        try (var asking = ModelRunner.asking(Util.str(e, Keys.ID))) { return LocalModels.CLIENT.send(b.build(), HttpResponse.BodyHandlers.ofByteArray()); }
     }
 
     /** (2026-12-08) post, broken off (null) as soon as stop says so: the host then stops its work (the renderer kills its job). */
+    @SuppressWarnings("try")
     public static HttpResponse<byte[]> postStoppable(Map<String, Object> e, String path, byte[] data, String type, int timeout, java.util.function.BooleanSupplier stop) throws IOException, InterruptedException {
         HttpRequest rq = HttpRequest.newBuilder(URI.create(LocalModels.base(e) + path)).timeout(Duration.ofSeconds(timeout)).header("Content-Type", type).POST(HttpRequest.BodyPublishers.ofByteArray(data)).build();
         var f = LocalModels.CLIENT.sendAsync(rq, HttpResponse.BodyHandlers.ofByteArray());
-        while (true) {
+        try (var asking = ModelRunner.asking(Util.str(e, Keys.ID))) { while (true) {
             try { return f.get(300, java.util.concurrent.TimeUnit.MILLISECONDS); }
             catch (java.util.concurrent.TimeoutException te) { if (stop.getAsBoolean()) { f.cancel(true); return null; } }
             catch (java.util.concurrent.ExecutionException ee) { throw ee.getCause() instanceof IOException io ? io : new IOException(String.valueOf(ee.getCause())); }
-        }
+        } }
     }
 
     private static String errorText(HttpResponse<byte[]> r) { return Models.errorText(r); }

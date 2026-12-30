@@ -33,6 +33,7 @@ final class LocalModelsTests {
         LocalScenesTests.scenes(run);
         LocalQueueTests.queued(run);
         LocalVoiceTests.voices(run);
+        LocalSettingsTests.settings(run);
         for (JsonValue x : List.of(run.voice, run.timing, run.renderer))
             testsupport.helpers.Api.delete("/api/local-models/" + x.str("id"));   // stops it; its folder stays
         check(Files.exists(run.folder.resolve("serve.py")) && !state().get("local_models").truthy());

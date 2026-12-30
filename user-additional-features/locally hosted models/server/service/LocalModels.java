@@ -40,7 +40,8 @@ import java.util.concurrent.ConcurrentHashMap;
  *
  * A model usually lives in its own folder (user-data/models/&lt;name&gt;/ by default) with its files, its own packages, a
  * small host that exposes those endpoints, and a <b>pixel-host.json</b> describing it (name, role, start command, port,
- * health path, languages, voices, idle minutes). The studio never writes into a model folder.
+ * health path, languages, voices, idle minutes). The studio never writes into a model folder. (2026-12-30) Or its folder holds
+ * only the download and its packages, and its program is run from the app: a start command with {hosts} (user-accessible-models/).
  *
  * <p>Entries are kept in user-data/catalog/local-models/&lt;id&gt;.json. "Page" entries are tools with a web page of their own
  * (opened in the browser); "service" entries are hosts that only answer the contract. The studio starts a host with its
@@ -160,8 +161,9 @@ public final class LocalModels {
         o.put(Keys.ERROR, ERROR.getOrDefault(id, ""));
         o.put(Keys.LAST_TEST, LAST_TEST.get(id));
         o.put(Keys.ADDRESS, base(e) + (Util.str(e, Keys.TYPE).equals("page") ? Util.str(e, AiKeys.PAGE_PATH) : ""));
-        UsageNotes.addOut(o, e.get(ConnectionKeys.USAGE_NOTES), HostNotes.builtIn(f));
+        UsageNotes.addOut(o, e.get(ConnectionKeys.USAGE_NOTES), HostNotes.builtIn(e));
         HostNotes.addActing(o);   // (2026-12-29) the page shows a voice card's description or sample only for a model that uses it
+        o.put(HostSettings.OFFERED, HostSettings.of(e));   // (2026-12-30) the model's own settings, as its pixel-host.json lists them
         o.put(AiKeys.SHOW_IN, defaultSection(Util.str(e, Keys.ROLE)));   // always from its role (entries saved before the 2026-11-29 renames said "generation" or "caption")
         return o;
     }
@@ -190,7 +192,7 @@ public final class LocalModels {
         Path f = folderOf(Util.str(body, Keys.FOLDER));
         if (f == null) return Response.err(400, "Say which folder.");
         if (!Files.isDirectory(f)) return Response.err(400, "There's no folder at " + f + ".");
-        Map<String, Object> m = StoreFiles.readJson(f.resolve("pixel-host.json"));
+        Map<String, Object> m = HostNotes.toAdd(f);
         if (m == null) return Response.err(400, "No pixel-host.json in " + f + ". Write one (see How to use → Local models), or fill the fields in yourself.");
         Map<String, Object> o = Util.obj(Keys.FOLDER, Util.str(body, Keys.FOLDER).strip(), AiKeys.FOLDER_PATH, f.toString());
         for (String k : List.of("name", "role", "type", "start", "port", "health", "page_path", "idle_minutes", "start_timeout", "languages", "voices", "note", "media"))
@@ -235,7 +237,7 @@ public final class LocalModels {
                 out.put(id, Util.obj(Keys.ID, id, Keys.NAME, Util.str(e, Keys.NAME), Keys.URL, "http://127.0.0.1:" + (long) Util.num(e, Keys.PORT) + (page.isEmpty() ? "/" : page),
                         Keys.NOTE, Util.str(e, Keys.NOTE), Keys.DOMAINS, List.of(), Keys.PLAN, "on " + Computer.THIS, Keys.CUSTOM, false, Keys.LOCAL, true,
                         Keys.ROLE, Util.str(e, Keys.ROLE), Keys.KIND, defaultSection(Util.str(e, Keys.ROLE))));
-                UsageNotes.addOut(out.get(id), e.get(ConnectionKeys.USAGE_NOTES), HostNotes.builtIn(folderOf(Util.str(e, Keys.FOLDER))));
+                UsageNotes.addOut(out.get(id), e.get(ConnectionKeys.USAGE_NOTES), HostNotes.builtIn(e));
                 if (e.get(Keys.MEDIA) != null) out.get(id).put(Keys.MEDIA, e.get(Keys.MEDIA));
             }
         }
@@ -266,7 +268,7 @@ public final class LocalModels {
             Path chosen = got.folder();
             Path models = modelsDir().normalize();
             String folder = chosen.startsWith(models) && !chosen.equals(models) ? models.relativize(chosen).toString().replace('\\', '/') : chosen.toString();
-            return Response.ok(Util.obj(Keys.FOLDER, folder, AiKeys.FOLDER_PATH, chosen.toString(), AiKeys.HAS_MANIFEST, Files.isRegularFile(chosen.resolve("pixel-host.json"))));
+            return Response.ok(Util.obj(Keys.FOLDER, folder, AiKeys.FOLDER_PATH, chosen.toString(), AiKeys.HAS_MANIFEST, HostNotes.toAdd(chosen) != null));
         } finally {
             PICKING.set(false);
         }

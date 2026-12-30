@@ -183,6 +183,25 @@
         "Connections",
         "Limits"
       ]
+    },
+    {
+      "id": "local-model-own-settings",
+      "name": "A local model's own settings and memory",
+      "description": "A model can list its own settings; Qwen3-TTS has Memory. Its program runs from the app, and its folder is never changed.\n\nFrom history.md 2026-12-30.",
+      "folders": [
+        "Connections"
+      ],
+      "start": "Qwen3-TTS downloaded into user-data/models/qwen3-tts-voice and added in Connections → Audio",
+      "steps": [
+        "Open its card",
+        "Open Settings, pick Low memory, close the card and open it again",
+        "Press Test"
+      ],
+      "expect": "Overview says how much free memory it needs and how much is free now. The pick is kept. Test speaks a line; the Log says low memory.",
+      "clean_up": "Put Memory back to Automatic and stop the model.",
+      "covers": [
+        "Connections"
+      ]
     }
   ]
 }

@@ -49,6 +49,7 @@ def model():
         if gb is not None and gb < engine.NEED_GB:
             raise Short(f"{engine.NAME} needs about {engine.NEED_GB:g} GB of free memory to load, and this computer has {gb:.1f} GB free. "
                         "Close other apps or stop other local models (Connections), then try again.")
+        os.environ["PS_FREE_GB"] = "" if gb is None else f"{gb:.1f}"   # for a model that loads in less memory when there is little
         print(f"[{engine.SHORT}] loading the model…", flush=True)
         STATE["model"] = engine.load()
         print(f"[{engine.SHORT}] ready", flush=True)
@@ -74,6 +75,7 @@ def local_request(h):
     port = h.server.server_address[1]
     host = (h.headers.get("Host") or "").strip().lower()
     if host not in (f"127.0.0.1:{port}", f"localhost:{port}") or h.headers.get("Origin") is not None:
+        h.rfile.read(min(int(h.headers.get("Content-Length") or 0), 15_000_000))   # taken in first, or the refusal may not arrive
         h.send_response(403)
         h.send_header("Content-Length", "0")
         h.end_headers()

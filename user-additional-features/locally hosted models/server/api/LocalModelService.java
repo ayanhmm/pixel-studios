@@ -11,8 +11,11 @@ public interface LocalModelService {
     /** The last lines its host printed. Under the lock. */
     Response log(String id);
 
+    /** The free memory it wants and what is free now, in GB: {needs_gb, free_gb}. Outside the lock. */
+    Response memory(String id);
+
     /** Adds or changes an entry: {id?, name, role, type, folder?, port, start?, health?, page_path?, idle_minutes?,
-     *  start_timeout?, languages?, voices?, note?}. Under the lock. */
+     *  start_timeout?, languages?, voices?, note?, settings?: {key: choice}}. Under the lock. */
     Response save(Map<String, Object> body);
 
     /** Removes an entry (its model folder is left as it is). Under the lock. */

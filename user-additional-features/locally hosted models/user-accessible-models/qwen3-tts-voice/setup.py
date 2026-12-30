@@ -1,5 +1,5 @@
 """Downloads the model once, from one exact revision, and only the files it needs (safetensors and settings, no code).
-Run:  .venv/bin/python setup.py      Remove:  delete the weights folder (and .venv)."""
+Run it in the model's own folder (the add-on's guide has the command); it downloads into weights/ there.      Remove:  delete the weights folder (and .venv)."""
 from pathlib import Path
 from huggingface_hub import snapshot_download
 
@@ -11,7 +11,7 @@ FILES = ["config.json", "generation_config.json", "merges.txt", "vocab.json", "t
          "speech_tokenizer/model.safetensors"]   # not marking/: mlx-audio doesn't use the watermark model
 
 if __name__ == "__main__":
-    dest = Path(__file__).resolve().parent / "weights"
+    dest = Path.cwd() / "weights"
     snapshot_download(REPO, revision=REVISION, allow_patterns=FILES, local_dir=dest)
     missing = [f for f in FILES if not (dest / f).is_file()]
     print("Missing: " + ", ".join(missing) if missing else f"Done: {dest}")

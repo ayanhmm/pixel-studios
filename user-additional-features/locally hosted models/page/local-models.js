@@ -25,6 +25,14 @@ function localTile(x) {
 }
 let LM_POP = "";   // the local model open in a pop-up (it's drawn again with the page, so its state stays current)
 let LM_TAB = "overview";   // the local model pop-up's tab
+const LM_MEM = {};   // each model's memory line as last read
+// "Needs about 1.9 GB of free memory. 2.4 GB is free now." (nothing for a model that doesn't say what it needs)
+function localMemory(x) {
+  fetch(`/api/local-models/${x.id}/memory`).then((r) => r.json()).then((d) => {
+    LM_MEM[x.id] = !d.needs_gb ? "" : `Needs about ${d.needs_gb} GB of free memory.${d.free_gb ? ` ${d.free_gb} GB is free now${d.free_gb < d.needs_gb && !["running", "busy"].includes(x.status) ? ": close other apps or stop other models first" : ""}.` : ""}`;
+    const el = LM_POP === x.id && $("#modal-body .lm-mem"); if (el) el.textContent = LM_MEM[x.id];
+  }).catch(() => {});
+}
 const LM_LOG = {};   // each model's log as last read (kept when the pop-up is drawn again)
 function localCard(x) {
   const [ic, role] = LM_ROLES[x.role] || LM_ROLES.other, [cls, word] = LM_STATUS[x.status] || LM_STATUS.stopped, t = x.last_test;
@@ -41,6 +49,7 @@ function localCard(x) {
     ${pane("overview", `${x.error ? `<div class="err lm-err">${esc(x.error)}</div>` : ""}
       ${x.folder ? `<div class="muted lm-sub" data-tip="${esc(x.folder_path)}">Folder: ${esc(x.folder)}${x.folder_missing ? ` <span class="err">(missing)</span>` : ""}</div>` : ""}
       ${(x.languages || []).length || (x.voices || []).length ? `<div class="muted lm-sub">${(x.languages || []).length ? `Languages: ${esc(x.languages.join(", "))}` : ""}${(x.voices || []).length ? `${(x.languages || []).length ? " · " : ""}${x.voices.length} voices` : ""}</div>` : ""}
+      <div class="muted lm-sub lm-mem" aria-live="polite">${esc(LM_MEM[x.id] || "")}</div>
       <div class="row" style="gap:6px;margin-top:10px">
       ${up ? `<button type="button" class="ghost small lm-stop" ${x.started_here ? "" : `disabled data-tip="Started outside the studio: stop it where it was started"`}>⏹ Stop</button>` : `<button type="button" class="ghost small lm-start" ${x.start ? "" : `data-tip="No start command: start it yourself, then press Check"`}>${x.start ? "▶ Start" : "↻ Check"}</button>`}
       ${x.type === "page" ? `<button type="button" class="ghost small lm-open">Open ↗</button>` : ""}
@@ -57,7 +66,10 @@ function localCard(x) {
       ${t.kind === "words" ? `<div class="lm-words">${(t.words || []).slice(0, 14).map((w) => `<span>${esc(w.word)}<i>${Number(w.start).toFixed(2)}–${Number(w.end).toFixed(2)}</i></span>`).join("")}</div>` : ""}</div>` : ""}
 `)}
     ${pane("log", `<pre class="tp-instr lm-log" style="max-height:50vh;margin-top:6px">${esc(LM_LOG[x.id] ?? "Loading…")}</pre>`)}
-    ${pane("settings", `<div class="row" style="gap:6px;flex-wrap:wrap">
+    ${pane("settings", `${(x.own_settings || []).map((s) => `<label>${esc(s.name || s.key)} ${s.help ? help(s.help) : ""}</label>
+        <select class="lm-own" data-own="${esc(s.key)}">${s.choices.map((c) => `<option value="${esc(c.value)}" ${c.value === s.value ? "selected" : ""}>${esc(c.name || c.value)}</option>`).join("")}</select>`).join("")}
+      ${(x.own_settings || []).length ? `<div class="muted" style="font-size:var(--size-small);margin:4px 0 12px">Saved as you pick. A model that is running takes it up the next time it is used, once it has been quiet for a few seconds.</div>` : ""}
+      <div class="row" style="gap:6px;flex-wrap:wrap">
         <button type="button" class="small lm-edit">Edit its settings…</button>
         <button type="button" class="ghost small lm-folder" ${x.folder_path ? "" : "disabled"}>Copy its folder's path</button>
         ${x.role === "render" ? `<button type="button" class="ghost small lm-marks">Watermark areas &amp; times…</button>` : ""}</div>
@@ -79,6 +91,7 @@ function openLocal(id, kind) {
   LM_POP = id; LM_TAB = "overview";   // a model opens on its Overview
   modal(`<div class="lm-pop">${localCard(x)}</div><div class="row window-buttons"><button value="cancel" class="ghost" formnovalidate>Close</button></div>`, () => {}, { cls: "wide", nodirty: true, onClose: () => { LM_POP = ""; } });
   wireLocalCard($("#modal-body .lm-card"), x, kind);
+  localMemory(x);
 }
 function wireLocalCard(card, x, kind) {
     const run = async (what, btn, body) => {
@@ -98,6 +111,7 @@ function wireLocalCard(card, x, kind) {
     wireTabBar(card, "lmtab", (k) => { LM_TAB = k; if (k === "log") log(); }, { panes: ["[data-lmpane]", "data-lmpane"] });
     if (LM_TAB === "log" && !card._logged) { card._logged = true; log(); }
     $(".lm-edit", card)?.addEventListener("click", () => localDialog(x, kind));
+    $$(".lm-own", card).forEach((s) => s.addEventListener("change", () => call("POST", "local-models", { id: x.id, settings: { [s.dataset.own]: s.value } }).then(() => { toast("Saved"); localMemory(x); }).catch(() => refresh(true))));
     $(".lm-marks", card)?.addEventListener("click", () => { const site = siteOf(x.id); if (site) siteModal(site); else toast("Reload the page, then try again."); });   // the same editor as a video site's
     $(".lm-folder", card)?.addEventListener("click", () => copyToast(x.folder_path, `Copied its folder: ${x.folder_path}`));
     $(".lm-del", card)?.addEventListener("click", () => { if (confirm(`Remove “${x.name}” from Connections? It's stopped if the studio started it. Its folder and model files stay where they are.`)) call("DELETE", `local-models/${x.id}`).then(() => $("#modal").open && $("#modal").close()).catch(() => {}); });

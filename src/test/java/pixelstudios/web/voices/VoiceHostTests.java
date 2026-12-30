@@ -76,6 +76,7 @@ final class VoiceHostTests {
         Path dir = ctx.tmp().resolve("vh-" + name);
         for (String f : List.of("serve.py", "engine.py", "pixel-host.json")) Text.write(dir.resolve(f), Text.bytes(HOSTS.resolve(name).resolve(f)));
         Text.write(dir.resolve("model.py"), Fixtures.standInVoiceModel());
+        Text.write(dir.resolve("engine.py"), Text.read(dir.resolve("engine.py")).replaceAll("(?m)^NEED_GB = .*$", "NEED_GB = 0"));   // the stand-in needs none: how much this computer has free doesn't matter
         int port = Programs.freePort();
         Process p = Programs.start(dir.resolve("host.log"), java.util.Map.of(), "python3", dir.resolve("serve.py"), "--port", port, "--idle", 0.05);
         for (int i = 0; i < 100 && !Programs.listening(port); i++) sleep(100);

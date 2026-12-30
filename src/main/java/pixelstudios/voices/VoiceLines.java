@@ -13,11 +13,12 @@ import java.util.regex.Pattern;
 final class VoiceLines {
     // ------------------------------------------------------------ the lines to speak
     /** A piece to speak: its sound as the studio makes it (speed, pitch, volume, reverb), the pause after it, and (2026-12-29)
-     *  what a voice model that acts needs instead: its emotion, intensity and direction, and its own speed without the emotion's. */
+     *  what a voice model that acts needs instead: its emotion, intensity and direction, its own speed without the emotion's,
+     *  and (2026-12-30) its delivery's description as it applies to this scene ("" when no delivery was picked). */
     record Piece(String text, double speed, double pitch, double volume, double reverb, double pauseAfter,
-                 String emotion, double intensity, String direction, double ownSpeed) {
-        Piece(String text, double speed, double pitch, double volume, double reverb, double pauseAfter) { this(text, speed, pitch, volume, reverb, pauseAfter, "", 1, "", speed); }
-        Piece withPause(double p) { return new Piece(text, speed, pitch, volume, reverb, p, emotion, intensity, direction, ownSpeed); }
+                 String emotion, double intensity, String direction, double ownSpeed, String described) {
+        Piece(String text, double speed, double pitch, double volume, double reverb, double pauseAfter) { this(text, speed, pitch, volume, reverb, pauseAfter, "", 1, "", speed, ""); }
+        Piece withPause(double p) { return new Piece(text, speed, pitch, volume, reverb, p, emotion, intensity, direction, ownSpeed, described); }
     }
 
     /** The narration as pieces to speak, each with its sound, and the pause after it. */
@@ -25,7 +26,7 @@ final class VoiceLines {
         List<Piece> out = new ArrayList<>();
         if (!expressive) {
             String t = Voice.PAUSE.matcher(Util.str(clip, Keys.NARRATION)).replaceAll(" ").replaceAll("\\s+", " ").strip();
-            if (!t.isEmpty()) out.add(new Piece(t, 1, 0, 0, 0, 0, "", 1, Util.str(clip, Keys.DIRECTION).strip(), 1));   // its direction: for models that take one
+            if (!t.isEmpty()) out.add(new Piece(t, 1, 0, 0, 0, 0, "", 1, Util.str(clip, Keys.DIRECTION).strip(), 1, ""));   // its direction: for models that take one
             return out;
         }
         Map<String, Object> table = Voice.emotions(project);
@@ -53,7 +54,7 @@ final class VoiceLines {
                 double p = parts.get(j)[1] != null ? Math.min(5, Double.parseDouble(parts.get(j)[1])) : j == parts.size() - 1 ? after : 0;
                 if (t.isEmpty()) { if (!out.isEmpty() && p > 0) { Piece q = out.remove(out.size() - 1); out.add(q.withPause(q.pauseAfter() + p)); } continue; }
                 out.add(new Piece(t, Math.max(0.5, Math.min(2, speed)), Util.num(e, Keys.PITCH) * k, Util.num(e, Keys.VOLUME) * k, Math.min(1, Util.num(e, Keys.REVERB) * k), p,
-                        emo.toLowerCase(Locale.ROOT).strip(), k, dir.strip(), Math.max(0.5, Math.min(2, baseSpeed))));
+                        emo.toLowerCase(Locale.ROOT).strip(), k, dir.strip(), Math.max(0.5, Math.min(2, baseSpeed)), emo.isBlank() ? "" : Util.str(e, Keys.DESCRIPTION).strip()));
             }
         }
         return out;

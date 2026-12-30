@@ -70,10 +70,20 @@ public final class VoiceActing {
     public boolean usesSample() { return sample; }
     public boolean takesDirections() { return directions; }
 
-    /** The direction sent for a piece: its own, else its emotion and intensity in plain words ("" for none or neutral). */
+    /** The direction sent for a piece: its own, else its delivery's description as it applies to the scene (2026-12-30), with a
+     *  low intensity said in words, else the emotion in plain words ("" when no delivery was picked). */
     String directionFor(VoiceLines.Piece pc) {
         if (!directions) return "";
-        return !pc.direction().isBlank() ? pc.direction() : plain(pc.emotion(), pc.intensity());
+        if (!pc.direction().isBlank()) return pc.direction();
+        return pc.described().isBlank() ? plain(pc.emotion(), pc.intensity()) : withIntensity(pc.described(), pc.intensity());
+    }
+
+    /** A description is written for full strength: below it, how much to hold back is added (left out where it wouldn't fit). */
+    static String withIntensity(String described, double intensity) {
+        String less = intensity < 0.4 ? "Only a slight touch of it." : intensity <= 0.8 ? "Hold it back a little." : "";
+        String d = described.strip();
+        if (less.isEmpty() || d.length() + less.length() + 2 > MAX_TEXT) return d;
+        return d + (d.matches("(?s).*[.!?]$") ? " " : ". ") + less;
     }
 
     /** It says this piece the way it should itself: the studio adds no emotion sound. */
@@ -83,7 +93,7 @@ public final class VoiceActing {
 
     /** The piece as the studio shapes it for this model: an acted one keeps its pause and own speed, and loses the emotion's sound. */
     VoiceLines.Piece shaped(VoiceLines.Piece pc) {
-        return acts(pc) ? new VoiceLines.Piece(pc.text(), pc.ownSpeed(), 0, 0, 0, pc.pauseAfter(), pc.emotion(), pc.intensity(), pc.direction(), pc.ownSpeed()) : pc;
+        return acts(pc) ? new VoiceLines.Piece(pc.text(), pc.ownSpeed(), 0, 0, 0, pc.pauseAfter(), pc.emotion(), pc.intensity(), pc.direction(), pc.ownSpeed(), pc.described()) : pc;
     }
 
     /** The extra fields this model gets for one piece, added to the old request (which stays as it was). */

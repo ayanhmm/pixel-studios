@@ -18,7 +18,7 @@ function renderDeliveries() {
       addButton({ cls: "dl-new", tip: "New dialogue delivery" }))}</div>
     <div class="tp-layout"><div class="tp-list">${found.bar}<div data-pg-anchor="${sk}"></div>${bar}
     <div class="card-grid tp-grid" data-ct-page="deliveries">${pg.items.map(card).join("") || emptyBox()}</div>${bar}</div>
-    ${playAreaHtml(dlvTakesWords() ? "Spoken by your voice model. Only one plays at a time." : "Spoken by your voice model, which doesn't read the descriptions yet: only the sound settings are heard for now.")}</div>`;
+    ${playAreaHtml(dlvTakesWords() ? "Spoken by your voice model. Only one plays at a time." : "Spoken by your voice model, which doesn't read the descriptions: only the sound settings are heard.")}</div>`;
   const main = $("#main");
   $(".tp-play", main).classList.add("dl-area");
   wirePageBars(main, () => renderPage());

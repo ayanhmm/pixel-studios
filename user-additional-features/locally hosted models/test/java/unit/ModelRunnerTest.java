@@ -16,6 +16,9 @@ public final class ModelRunnerTest {
         eq(ModelRunner.withFolderShell("cd {folder} && ./run"), "cd \"${PS_FOLDER}\" && ./run");
         eq(ModelRunner.withFolderShell("\"{folder}/venv/bin/python\" serve.py"), "\"${PS_FOLDER}/venv/bin/python\" serve.py");
         eq(ModelRunner.withFolderShell("cd '{folder}'"), "cd ''\"${PS_FOLDER}\"''");
+        // (2026-12-30) {hosts}: a program that runs from the app
+        eq(ModelRunner.withFolderShell("{folder}/.venv/bin/python {hosts}/x/serve.py"), "\"${PS_FOLDER}\"/.venv/bin/python \"${PS_HOSTS}\"/x/serve.py");
+        eq(ModelRunner.withFolderWindows("python \"{hosts}\\x\\serve.py\""), "python \"%PS_HOSTS%\\x\\serve.py\"");
         // (2026-12-24) Windows' command prompt: %PS_FOLDER%, in double quotes
         eq(ModelRunner.withFolderWindows("cd {folder} && run"), "cd \"%PS_FOLDER%\" && run");
         eq(ModelRunner.withFolderWindows("\"{folder}\\.venv\\Scripts\\python.exe\" serve.py"), "\"%PS_FOLDER%\\.venv\\Scripts\\python.exe\" serve.py");

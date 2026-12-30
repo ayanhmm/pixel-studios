@@ -71,11 +71,13 @@ user-data/models/goonj-voice/
 |---|---|
 | `role` | `voice`, `timing`, `render`, `image`, `music`, `embedder` or `other` |
 | `type` | `service` (answers the role's address) or `page` (has a web page; add `"page_path": "/"`) |
-| `start` | The command that starts it, run inside its folder. `{port}` is replaced with its port, and `{folder}` with its folder (also in `$PS_FOLDER`), which works inside quotes too, as in `"{folder}/venv/bin/python" serve.py`. Leave it empty if you start it yourself. |
+| `start` | The command that starts it, run inside its folder. `{port}` is replaced with its port, and `{folder}` with its folder (also in `$PS_FOLDER`), which works inside quotes too, as in `"{folder}/venv/bin/python" serve.py`. `{hosts}` is the app's own `user-accessible-models/` folder (`$PS_HOSTS`): a model whose program runs from there needs no copy of it in its folder (Qwen3-TTS). Leave it empty if you start it yourself. |
 | `port` | Its port on `127.0.0.1` (1024–65535), fixed and yours to choose. If something else is using it, the card says so: change it here. |
 | `health` | The address that says it's ready, usually `/health` |
 | `idle_minutes` | Stop it after this long unused (0 = never) |
 | `start_timeout` | How long to wait for it to be ready, in seconds (big models take a while to load) |
+| `needs_gb` | Optional: the free memory it wants, in GB. The card's Overview shows it beside what is free now |
+| `settings` | Optional: the model's own settings, a list of `{key, name, choices: [{value, name, needs_gb?}], default, help?}`. They are pick lists in the card's **Settings** tab; its program gets each as `PS_SET_<KEY>` when it starts. A change is taken up the next time it's used |
 | `languages`, `voices` | What it offers, shown in Connections and in Try (voices) |
 
 **Rules for a host:** listen only on `127.0.0.1`, on the port it's given; answer `/health` quickly once it's ready; stop cleanly when told to; keep its packages inside its own folder; do one job at a time if it's heavy.
@@ -202,12 +204,22 @@ The model's own `kokoro_generate.py` doesn't run as published (it imports a file
 
 Two voice hosts that act a line themselves, so the studio adds no speed, pitch, volume or reverb of its own for the emotions they list (pauses, your own speeds and the voice card's effects still apply). Pick one in a voice card's **Model**; the card then shows **Voice description** (Qwen) or **Voice sample** (Indic-Mio), and scenes and lines get a **How to say it** box (directions, Qwen only). Neither puts a watermark on its sound.
 
-- **Qwen3-TTS voice design** (`PowerBeef02/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit`, Apache 2.0, through mlx-audio): Apple silicon only, English only (Devanagari is refused with a pointer to goonj). You describe the voice in words, and each line can carry a direction such as "a frightened whisper". An Indian accent asked for in words is not proven. About 2 GB of model and 1 GB of packages; needs about 3 GB of free memory.
+- **Qwen3-TTS voice design** (`PowerBeef02/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit`, Apache 2.0, through mlx-audio): Apple silicon only, English only (Devanagari is refused with a pointer to goonj). You describe the voice in words, and each line can carry a direction such as "a frightened whisper". An Indian accent asked for in words is not proven. About 2 GB of model and 1 GB of packages; about 2 GB of free memory while it speaks in low memory (1.5 to 1.7 GB measured on an 8 GB M1), about 3 GB when it keeps everything loaded (an estimate). Its program runs from the app, so its folder holds only the download and its packages and is never changed.
 - **Indic-Mio** (`SPRINGLab/Indic-Mio`, Apache 2.0, with MioCodec and WavLM Base+, MIT): Hindi and 23 more Indian languages plus English, in the voice of a **sample** you give it from the Library (your own voice, or one used with permission; up to 30 seconds and 10 MB are sent). Emotions become the model's own tags (happy, sad, angry, fear, surprise; in English also whisper and confused); emotions it has no honest tag for get the studio's effect. PyTorch on the Mac's GPU, falling back to the CPU. About 2.1 GB of models and 1.5 GB of packages; needs about 4 GB of free memory.
 
-For each (swap `qwen3-tts-voice` for `indic-mio-voice`):
+**Qwen3-TTS** (2026-12-30: nothing of the app's is copied):
 
-1. Copy its host: `mkdir -p user-data/models/qwen3-tts-voice && cp "user-additional-features/locally hosted models/user-accessible-models/qwen3-tts-voice/"* user-data/models/qwen3-tts-voice/ && cd user-data/models/qwen3-tts-voice`
+1. Make its folder and install its packages (Python 3.12), from the studio's folder: `mkdir -p user-data/models/qwen3-tts-voice && python3.12 -m venv user-data/models/qwen3-tts-voice/.venv && user-data/models/qwen3-tts-voice/.venv/bin/pip install -r "user-additional-features/locally hosted models/user-accessible-models/qwen3-tts-voice/requirements.txt"`
+2. Download the model into it, pinned to one revision, safetensors only: `cd user-data/models/qwen3-tts-voice && .venv/bin/python "../../../user-additional-features/locally hosted models/user-accessible-models/qwen3-tts-voice/setup.py"`. After this it never goes online.
+3. Add it: **Connections → Audio → Locally hosted → ＋**, type `qwen3-tts-voice` (or **📂 Choose…** the folder), **Autofill**, **Add**, **Test**.
+
+- A folder set up before 2026-12-30 works as it is: **Autofill** uses the app's program, and the old copies in the folder are not used. An entry you already added keeps running its own copy until you press **Edit its settings… → Autofill → Save**.
+- **Memory** (its card → **Settings**): **Automatic** loads everything when at least 4 GB is free, else works in low memory; **Low memory** loads the part that talks and the part that makes the sound one after the other, so each line starts later; **Faster** keeps both. **Overview** says what it needs and what is free now.
+- **What it is told:** the voice card's description, then how the line is said: the line's **How to say it**, else the scene's, else its dialogue delivery's **description** as it applies to that scene, else the delivery's name in plain words. For such a line the studio adds none of the delivery's own speed, pitch, volume or echo; its pause stays.
+
+**Indic-Mio:**
+
+1. Copy its host: `mkdir -p user-data/models/indic-mio-voice && cp "user-additional-features/locally hosted models/user-accessible-models/indic-mio-voice/"* user-data/models/indic-mio-voice/ && cd user-data/models/indic-mio-voice`
 2. Install its packages (Python 3.12): `python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt`
 3. Download the model, pinned to one revision, safetensors only: `.venv/bin/python setup.py`. After this it never goes online.
 4. Add it: **Connections → Audio → Locally hosted → ＋**, choose the folder, **Autofill**, **Add**, **Test** (Indic-Mio's test needs a voice card with a sample, so try it from a voice card instead).
