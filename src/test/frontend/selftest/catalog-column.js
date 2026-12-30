@@ -42,7 +42,7 @@ export default async function (check) {
     const t = TPL().templates[0], ed = { ro: false, mode: "template", base: t, ui: {}, layers: { all: () => ({}) }, st: { slots: { ...t.slots }, settings: {}, sfx: [], elements: [], bg_motion: [] } };
     const editor = ["background", "big_text", "camera"].flatMap((k) => tpeSide(ed, k).map((x) => x[1])), list = catalogPages().map((p) => p.name);
     const gone = editor.filter((n) => n !== "Atmosphere" && !(n === "Video style" && !installed("video-styles")) && !list.includes(n));   // (Atmosphere has no blocks, so no page)
-    const kinds = BLOCK_KINDS.filter((k) => !list.includes(kindName(k))), told = TPL().kinds.filter(([k, n]) => KIND_NAMES[k] && n !== KIND_NAMES[k]).map(([, n]) => n);
+    const kinds = BLOCK_KINDS.filter((k) => !list.includes(catalogKind(k).name)), told = TPL().kinds.filter(([k, n]) => KIND_NAMES[k] && n !== KIND_NAMES[k]).map(([, n]) => n);
     return !gone.length && !kinds.length && !told.length || JSON.stringify({ gone, kinds, told });
   });
 

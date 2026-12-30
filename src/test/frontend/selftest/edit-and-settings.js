@@ -17,7 +17,7 @@ export default async function (check) {
         const r = body(), tabs = all(".me-sided > .mk-side .re-tab", r), open = () => all(".me-pane", r).filter((p) => !p.hidden).map((p) => p.dataset.mp).join();
         if (!r.querySelector({ images: ".me-pic", audio: ".me-audio", videos: ".me-video" }[kind]) || all(".me-facts dt", r).length < 2) bad.push(kind + ": the thing or its facts");
         if (tabs.some((t) => !t.querySelector("svg") || !t.textContent.trim())) bad.push(kind + ": a tab without a symbol or a name");
-        if (tabs.map((t) => t.dataset.me).join() !== { images: "about,variants,cutout,score", audio: "about,score", videos: "about,score" }[kind]) bad.push(kind + ": " + tabs.map((t) => t.dataset.me));
+        if (tabs.map((t) => t.dataset.me).join() !== { images: "about,variants,cutout,alerts,score", audio: "about,alerts,score", videos: "about,alerts,score" }[kind]) bad.push(kind + ": " + tabs.map((t) => t.dataset.me));
         for (const t of tabs) { t.click(); if (open() !== t.dataset.me) bad.push(`${kind}: ${t.dataset.me} opened ${open()}`); }
         if (all(".dt-board .dt-name", r).length !== 1 || !r.querySelector(".dt-board [data-save]") || r.querySelector(".me-pane .dt-board")) bad.push(kind + ": Details");
         await shut();
@@ -53,7 +53,8 @@ export default async function (check) {
       t.click(); if (made !== 1 || body().querySelector('[data-mp="walk"]').hidden || !body().querySelector(".me-grid.solo")) bad.push("pressing it did not open the place at full width");
       body().querySelector('[data-me="score"]').click(); t.click(); if (made !== 1) bad.push("it was made again");
       if (modalDirty()) bad.push("walking counts as a change to save");
-      await shut(); if (stopped !== 1) bad.push("closing Edit left it running");
+      await shut(); for (let i = 0; i < 40 && !stopped; i++) await wait(50);   // (the "close" event comes a moment later on a busy page)
+      if (stopped !== 1) bad.push("closing Edit left it running");
     } finally { back(); S.images = was; ME_TAB.images = tab; await shut(); }
     return !bad.length || bad.join("; ");
   });

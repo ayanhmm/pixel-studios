@@ -40,7 +40,8 @@ public final class ChromePage {
                 String text = JsonValue.parse(answer(http, socket, ask)).get("result").get("result").str("value");
                 if (!text.isEmpty()) return text;
             }
-            throw new AssertionError("nothing in " + selector + " after " + seconds + " s: " + url);
+            String at = JsonValue.parse(answer(http, socket, ask.replace("document.querySelector(" , "window.selftestNow || document.querySelector("))).get("result").get("result").str("value");
+            throw new AssertionError("nothing in " + selector + " after " + seconds + " s" + (at.isEmpty() ? "" : ", it was at: " + at) + ": " + url);
         } catch (IOException e) {
             throw new AssertionError("could not open " + url + " in Chrome: " + e);
         } catch (InterruptedException e) {

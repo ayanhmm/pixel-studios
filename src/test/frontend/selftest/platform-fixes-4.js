@@ -51,7 +51,7 @@ export default async function (check) {
       prefs.imgHideFaulty = false;
       go("templates", "images"); await wait(400);
       const box = $("#main #im-faulty"), label = box?.closest("label.check");
-      const helps = !!label && !!$(".help-i", label) && /warning/i.test($(".help-i", label)?.dataset.help || "");
+      const helps = !!label && !!$(".help-i", label) && /alert/i.test($(".help-i", label)?.dataset.help || "");
       const picks = imgFaulty({ warnings: [{ kind: "x" }] }) && !imgFaulty({}) && !imgFaulty({ warnings: [] });
       let inUrl = false;
       if (box) { box.checked = true; inUrl = /faulty/.test(urlFilters()); box.checked = false; }

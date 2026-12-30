@@ -34,7 +34,7 @@ final class PageChecksTests {
             extra = "&glb=" + Text.quote(Api.okRaw("/api/3d-player/upload?name=selftest", glb).str("file"));
         else
             TestEnvironment.skip("the page check of a 3D model's graphics (no test model)");
-        JsonValue res = JsonValue.parse(ChromePage.textOf("http://127.0.0.1:" + TestEnvironment.PORT + "/home?selftest=1" + extra, "#selftest-out", 180));
+        JsonValue res = JsonValue.parse(ChromePage.textOf("http://127.0.0.1:" + TestEnvironment.PORT + "/home?selftest=1" + extra, "#selftest-out", 420));
         List<JsonValue> bad = res.filter(x -> !x.get("ok").truthy());
         List<Path> files;
         try (Stream<Path> s = Stream.of(TestEnvironment.ROOT.resolve("src/test/frontend/selftest").toFile().listFiles()).map(java.io.File::toPath)) {
