@@ -1,14 +1,14 @@
 # Audio bridge (add-on)
 
-Finds a song's beats, keeps them with the song, lets you check and change them by ear, and (from step 5 of its first pull
-request) cuts a video's scenes to them. Added 2026-12-30 at the owner's ask. A folder only loads from its proper place; put
+Finds a song's beats, keeps them with the song, lets you check and change them by ear, and cuts a video's scenes to them. Added 2026-12-30 at the owner's ask. A folder only loads from its proper place; put
 elsewhere it's ignored.
 
 ```
 addon.json                     id "audio-bridge"
 server/AudioBridgeAddOn.java   the entry (the folders below are in server/; each has a README)
 server/beats/                  finding beats: pure functions (onset strength, tempo, beats, strong beats) and ffmpeg listening
-server/service/                the one job at a time: progress, Cancel, beats from a rhythm the sound already has
+server/service/                the one job at a time (progress, Cancel), and cutting a video to a song (with Undo)
+server/cuts/                   where cuts fall on beats: pure arithmetic in frames, and a video's scenes as they'll be built
 server/dao/                    the kept beats, one file per sound
 server/validation/             checks on beats changed by hand
 server/web/                    the /api/audio-bridge routes
@@ -17,8 +17,11 @@ page/beat-tool-edits.js        each change to beats, as plain functions (add, mo
 page/beat-tool-draw.js         drawing the beat tool, and its mouse and keys
 page/beat-tool.js              the beat tool itself
 page/beats-tab.js              Library → Audio → Edit → Beats
-page/audio-bridge.js           what the add-on offers the studio's page (loaded last)
-test/java/                     the audio_bridge group; test/java/unit: the beat finder on made-up songs
+page/audio-bridge.js           what the add-on offers the studio's page
+page/strip-draw.js             the strip's picture: the song, its beats, the scenes along it, dragging an end
+page/strip-suggest.js          Suggest cuts: preview, Apply, Cancel
+page/strip.js                  the strip under the Clips editor's timeline
+test/java/                     the audio_bridge and audio_bridge_cuts groups; test/java/unit: the finder and the cuts
 ```
 
 ## How to
@@ -32,14 +35,42 @@ test/java/                     the audio_bridge group; test/java/unit: the beat 
 - **Change them:** drag a line; double-click to add one; choose one and press Delete; S makes it strong or not. **More changes**:
   Double, Halve, move all earlier or later, beats in a bar, Find again. **Tap along** (or T) while it plays, at least four
   times, and the beats follow your taps. The tool has its own ↶ Undo and ↷ Redo, and each change kept is one step for ⌘Z.
+- **Cut a video to a song:** the video's Clips editor → under the timeline, **Audio bridge: Off** → **Choose a song** → **Find
+  beats** (once per song) → if you like, **Part of the song, bar and snapping** (where in the song to start and end, and what
+  a scene's end snaps to) → **Use these beats**. If the video already has music, you're asked first; the song takes its place.
+  Each scene now ends on a beat, the song plays as the video's music from the part's start (lowered under the voices when the
+  video's auto-ducking is on), and each scene has the song's beats as moments of its own ("The song's beats", "The song's
+  strong beats"). It is one step: ⌘Z puts back the lengths, the music and the moments.
+- **Move a cut:** drag a scene's end along the song; it snaps to the nearest beat, strong beat, or nowhere (**Snap to**). With
+  the strip focused, [ and ] choose a scene's end and the arrow keys move it a beat. A scene trimmed in its clip edit keeps its
+  length. The strip says when a scene ends off the beat, when a voice is longer than its new length (it is never cut short
+  without saying), and when a scene was made at another length and needs making again.
+- **Suggest cuts:** a cut every 1, 2, 4 or 8 beats, no scene shorter than you say, and scenes to leave alone. **Preview** shows the
+  new ends dashed; **Apply** saves them as one step; **Cancel** leaves things as they are.
+- **When the song's beats change** (found again, or changed in the beat tool), the strip says "This song's beats have changed"
+  with **Cut to the new beats**. Reordering scenes or changing a length elsewhere moves the moments with them by themselves.
+- **Turn off:** the scenes keep their lengths, the music stays, and the moments stay.
 - **Remove the add-on:** stop the studio, take this folder out, start with `./run.sh`. A music sound's Beats tab stays and says
-  that the Audio bridge isn't connected, with who to ask. Kept beats stay in `user-data/audio-bridge/` for when it's back.
+  that the Audio bridge isn't connected, with who to ask, and so does the strip under the timeline. A video cut to a song keeps
+its scene lengths, music and moments, and plays and builds exactly the same. Kept beats stay in `user-data/audio-bridge/` for when it's back.
 
 ## Kept in the studio
 
 Beats are the add-on's own data, in `user-data/audio-bridge/beats/<sound id>.json`: `{audio, tempo, bar, beats: [seconds],
 strong: [seconds], confidence: clear | check, source: found | rhythm | edited, made}`. They go into a full backup and come back
 with it. Nothing is written on the sound's own record, so a sound looks and plays the same with or without the add-on.
+
+On a video, the add-on's own field `audio_bridge` = `{audio, from, to, bar, snap: all | strong | off, beats_made}` says which song
+and part it's cut to. The studio keeps it through export, import, duplicate and backup. Everything else it saves is ordinary:
+each scene's `length`, the song as a track of the video's `audio` (`start 0, offset: from, end, loop: false`), and each scene's
+`time_marks` `beats` and `strong-beats` (times from the scene's start).
+
+## How cuts are counted
+
+The studio makes scenes at 30 frames a second and joins them end to end (a scene's transition happens inside its own length,
+so it takes no time from the next one). So a cut is the sum of the lengths before it. Each length is a whole number of frames,
+and each cut is the beat's time rounded to the nearest frame, so every cut is within one frame of its beat however many scenes
+come before it. A beat within half a frame of a cut is the next scene's first moment.
 
 ## How it finds beats
 
@@ -68,4 +99,8 @@ with noise and a late first beat, at least 95% of the beats are found within 40 
 
 `GET /api/audio-bridge/beats/<sound>`, `POST /api/audio-bridge/beats/<sound>` `{beats, strong, bar, tempo?}` (or `{beats: null}`),
 `POST /api/audio-bridge/find` `{audio, bar?}`, `GET /api/audio-bridge/job`, `POST /api/audio-bridge/cancel`,
-`GET /api/audio-bridge/peaks/<sound>`. The studio's config carries `audio_bridge_beats` (the sounds with beats kept).
+`GET /api/audio-bridge/peaks/<sound>`. For a video: `GET /api/audio-bridge/videos/<video>` (the setting, the scenes with
+where each starts and its warnings, the beats in the part, `changed`, `other_music`); `POST …/cut` `{audio, from, to?, bar?,
+snap?, lengths?: {scene: seconds}, keep?: [scene], replace?}` (409 when the video has other music and `replace` isn't set);
+`POST …/suggest` `{every: 1|2|4|8, shortest, keep}` (saves nothing); `POST …/restore` `{before}` (Undo: every change answers
+`before`); `POST …/off`; `POST …/marks` (the moments written again from where each scene now starts). The studio's config carries `audio_bridge_beats` (the sounds with beats kept).

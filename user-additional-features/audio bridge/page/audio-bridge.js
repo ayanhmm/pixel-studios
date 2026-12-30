@@ -44,3 +44,6 @@ ADDONS["audio-bridge"] = {
   beatTool: (host, o) => abBeatTool(host, o),
   beats: abBeats, find: abFind, cancel: abCancel, keep: abKeep,
 };
+// The strip under the Clips editor's timeline (strip.js; loaded after this file).
+ADDONS["audio-bridge"].timelineSection = { title: "Audio bridge", hint: "Cut the scenes to a song's beats",
+  label: (r) => { absWatch(r); return r.audio_bridge ? "On" : "Off"; }, draw: (host, { reel }) => absShow(host, reel.id) };

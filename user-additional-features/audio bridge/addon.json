@@ -8,7 +8,10 @@
     "page/beat-tool-draw.js",
     "page/beat-tool.js",
     "page/beats-tab.js",
-    "page/audio-bridge.js"
+    "page/audio-bridge.js",
+    "page/strip-draw.js",
+    "page/strip-suggest.js",
+    "page/strip.js"
   ],
   "styles": [
     "page/audio-bridge.css"

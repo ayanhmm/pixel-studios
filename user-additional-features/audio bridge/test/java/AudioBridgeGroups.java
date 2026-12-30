@@ -10,5 +10,6 @@ public final class AudioBridgeGroups {
 
     public static void register(Map<String, Group> groups) {
         groups.put("audio_bridge", AudioBridgeTests::audioBridge);
+        groups.put("audio_bridge_cuts", AudioBridgeCutsTests::cuts);
     }
 }

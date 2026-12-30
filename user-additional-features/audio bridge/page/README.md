@@ -7,5 +7,10 @@ Plain page scripts, loaded in the order `addon.json` lists them. Colours only fr
 - `beat-tool-draw.js`: drawing the wave and the beat lines, and the canvas's mouse and keys.
 - `beat-tool.js`: the beat tool: play with a moving line and clicks, the buttons, its own Undo and Redo.
 - `beats-tab.js`: Library → Audio → Edit → Beats (music only): find, progress and Cancel, then the beat tool.
-- `audio-bridge.js`: the shared calls, and what the add-on gives the studio (`editTabs`, `cardNote`, `beatTool`).
-- `audio-bridge.css`: the tool's and tab's look.
+- `audio-bridge.js`: the shared calls, and what the add-on gives the studio (`editTabs`, `cardNote`, `beatTool`, `timelineSection`).
+- `strip-draw.js`: the strip's picture (the song's part, its beats, the scenes as blocks) and dragging a scene's end, or moving it
+  a beat with the keys.
+- `strip-suggest.js`: Suggest cuts: every 1, 2, 4 or 8 beats, the shortest scene, scenes left alone, Preview, Apply, Cancel.
+- `strip.js`: the strip under the Clips editor's timeline: choosing the song and part, cutting, warnings, Turn off, and the
+  moments kept up to date after a reorder. Each change is one ⌘Z step (it puts back what the server answered as `before`).
+- `audio-bridge.css`: the tool's, tab's and strip's look.

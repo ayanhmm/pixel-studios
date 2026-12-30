@@ -4,6 +4,7 @@ import pixelstudios.addons.AddOns;
 import pixelstudios.addons.audiobridge.api.AudioBridgeKeys;
 import pixelstudios.addons.audiobridge.dao.BeatStore;
 import pixelstudios.addons.audiobridge.service.BeatJobs;
+import pixelstudios.addons.audiobridge.service.Setting;
 import pixelstudios.addons.audiobridge.web.AudioBridgeRoutes;
 import pixelstudios.http.Request;
 import pixelstudios.http.Response;
@@ -11,6 +12,7 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * The Audio bridge add-on (2026-12-30, owner): finds a song's beats ({@link pixelstudios.addons.audiobridge.beats}), keeps
@@ -30,4 +32,9 @@ public final class AudioBridgeAddOn implements AddOns.Server {
 
     /** The kept beats go into a full backup, and come back with it. */
     @Override public List<Path> backupDirs() { return List.of(BeatStore.dir()); }
+
+    /** Which song a video is cut to: kept on the video by the studio (import, export, duplicate, backup). */
+    @Override public Set<String> videoFields() { return Set.of(AudioBridgeKeys.VIDEO_FIELD); }
+
+    @Override public String videoFieldError(String field, Object v) { return Setting.error(v); }
 }

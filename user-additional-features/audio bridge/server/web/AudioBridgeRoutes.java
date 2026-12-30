@@ -4,6 +4,7 @@ import pixelstudios.addons.audiobridge.api.AudioBridgeKeys;
 import pixelstudios.addons.audiobridge.beats.StrongBeats;
 import pixelstudios.addons.audiobridge.dao.BeatStore;
 import pixelstudios.addons.audiobridge.service.BeatJobs;
+import pixelstudios.addons.audiobridge.service.VideoCuts;
 import pixelstudios.addons.audiobridge.validation.BeatsValidator;
 import pixelstudios.http.Request;
 import pixelstudios.http.Response;
@@ -17,7 +18,8 @@ import java.util.Map;
 /**
  * /api/audio-bridge:
  * GET peaks/&lt;sound&gt; (the wave to draw: {rate: 100 a second, peaks: 0 to 100}); GET beats/&lt;sound&gt; (the kept beats, or {none: true}); POST beats/&lt;sound&gt; {beats, strong, bar, tempo?} keeps beats changed
- * by hand ({beats: null} takes them away); POST find {audio, bar?} starts finding a song's beats; GET job; POST cancel.
+ * by hand ({beats: null} takes them away); POST find {audio, bar?} starts finding a song's beats; GET job; POST cancel;
+ * videos/&lt;video&gt; (GET, and POST cut, suggest, restore, off, marks): a video's scenes cut to a song.
  */
 public final class AudioBridgeRoutes {
     private final BeatJobs jobs;
@@ -30,6 +32,7 @@ public final class AudioBridgeRoutes {
         if (q.is("GET", "audio-bridge", "job")) return Response.ok(jobs.job());
         if (q.is("POST", "audio-bridge", "cancel")) return Response.ok(jobs.cancel());
         if (q.is("POST", "audio-bridge", "find")) return find(q.body());
+        if (p.size() >= 3 && p.get(1).equals("videos")) return videos(q, p);
         if (p.size() == 3 && p.get(1).equals("peaks") && q.method().equals("GET")) return peaks(p.get(2));
         if (p.size() == 3 && p.get(1).equals("beats")) {
             String id = p.get(2);
@@ -42,6 +45,22 @@ public final class AudioBridgeRoutes {
             if (q.method().equals("POST")) return save(id, a, q.body());
         }
         return null;
+    }
+
+    /** /api/audio-bridge/videos/&lt;video&gt;: GET the strip; POST cut, suggest, restore, off, marks (see {@link VideoCuts}). */
+    private static Response videos(Request q, List<String> p) throws IOException {
+        String rid = p.get(2);
+        if (p.size() == 3 && q.method().equals("GET")) return VideoCuts.status(rid);
+        if (p.size() != 4 || !q.method().equals("POST")) return null;
+        Map<String, Object> body = q.body();
+        return switch (p.get(3)) {
+            case "cut" -> VideoCuts.cut(rid, body);
+            case "suggest" -> VideoCuts.suggest(rid, body);
+            case "restore" -> VideoCuts.restore(rid, body);
+            case "off" -> VideoCuts.off(rid);
+            case "marks" -> VideoCuts.marks(rid);
+            default -> null;
+        };
     }
 
     private static Response peaks(String id) throws IOException {
