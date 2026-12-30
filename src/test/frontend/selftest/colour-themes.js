@@ -35,12 +35,16 @@ export default async function (check) {
   await check("a scene draws the same under two colour themes: a theme changes the studio, never a video (2026-12-30)", async () => {
     const back = keep(), b = (TPL().templates || []).find((x) => x.id === "two-characters") || TPL().templates[0];
     const frame = () => { const d = sceneDoc({ ...b.slots }, JSON.parse(JSON.stringify(b.settings || {})), { place: SAMPLE.place, chars: [], things: [], text: "Hello there", narration: "one two" }, { duration: 3, preview: true });
-      const s = document.createElement("div"); s.style.cssText = "position:fixed;left:-9999px;width:360px;height:640px"; s.innerHTML = d.html; document.body.append(s);
-      try { return d.html + [...s.querySelectorAll("*")].map((el) => { const c = getComputedStyle(el); return c.color + c.backgroundColor + c.borderTopColor + c.fill; }).join("|"); } finally { s.remove(); } };
+      // In a stage, as a still or the preview shows it. A colour counts where it is drawn: text colour only on an element with
+      // text of its own (a box with no text only passes it on), a border only where it has width.
+      const s = document.createElement("div"); s.className = "tp-stage"; s.style.cssText = "position:fixed;left:-9999px;top:0;width:360px;height:640px;aspect-ratio:auto"; s.innerHTML = d.html; document.body.append(s);
+      try { return [d.html, ...[...s.querySelectorAll("*")].map((el, i) => { const c = getComputedStyle(el), txt = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+        return `${i}:${el.tagName}.${el.getAttribute("class") || ""} ${txt ? c.color : ""} ${c.backgroundColor} ${parseFloat(c.borderTopWidth) ? c.borderTopColor : ""} ${c.fill} ${c.stroke}`; })]; } finally { s.remove(); } };
     try {
       prefs.colours = { pick: "default", own: [] }; ctApply(); const a = frame();
       prefs.colours = { pick: "sunset", own: [] }; ctApply(); const c = frame();
-      return a === c || "the frame changed with the theme";
+      const diff = a.findIndex((x, i) => x !== c[i]);
+      return diff < 0 && a.length === c.length || `the frame changed with the theme at ${String(a[diff]).slice(0, 160)} → ${String(c[diff]).slice(0, 160)}`;
     } finally { back(); }
   });
   await check("a damaged theme falls back to Default, and damaged kept colours are left off the page (2026-12-30)", () => {
