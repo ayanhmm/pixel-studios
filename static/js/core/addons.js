@@ -24,6 +24,7 @@ const ADDON_INFO = {
   "watermarks": { name: "Watermarks", folder: "watermarks", what: "make watermarks (a picture or a line of text, in your font and colour) and put them on videos, with the crop box (the watermark maker; 2026-12-19: also a tab of the film editor)" },
   "studio-packs": { name: "Studio packs", folder: "studio packs", what: "packs of guides, creation styles and agent instructions made by the studio's authors, imported into your own cards with one click (Workshop → Studio packs), and a Create pack tool to turn your own cards into a pack" },
   "dev-test-studio": { name: "Dev test studio", folder: "dev test studio", what: "keep test cases for the studio itself (short steps an AI agent, or you, can follow to check that a part still works), in folders, with the results of every run; opened from Site Settings → Developer tools" },
+  "audio-bridge": { name: "Audio bridge", folder: "audio bridge", what: "find a song's beats, check and change them by ear (Library → Audio → Edit → Beats), and cut a video's scenes to them (2026-12-30)" },
   "semantic-search": { name: "Semantic search", folder: "semantic search", what: "search the Catalog by what things mean, not only by the words in their names (“rain on a roof” finds a sound named “storm patter”), through an embedder chosen in Connections → AI agents → Semantic index; Auto-pilot's Catalog search uses it too" },
 };
 const addOn = (id) => ADDONS[id] || null;
@@ -63,6 +64,8 @@ function addOnReparse() { const v = parseHash(); if (v.page !== view.page || v.r
 const addOnsEach = (fn) => Object.entries(ADDONS).map(([id, a]) => { try { return fn(a); } catch (e) { console.warn(`Add-on ${id}:`, e); return null; } });
 const sceneAddOnSettings = (r, c) => Object.assign({}, ...addOnsEach((a) => a.sceneSettings?.(r, c)).filter(Boolean));
 const sceneAddOnsReady = (parts) => Promise.all(addOnsEach((a) => a.sceneReady?.(parts)).map((p) => Promise.resolve(p).catch(() => null)));
+// (2026-12-30) a short note an add-on puts on a Library card, asked of every add-on: cardNote(kind, item) → words or "".
+const addOnCardNotes = (kind, x) => addOnsEach((a) => a.cardNote?.(kind, x)).filter(Boolean).map((t) => `<span class="addon-note"> · ${esc(t)}</span>`).join("");
 const installed = (id) => (S.addons || []).some((a) => a.id === id && !a.problem);
 const ADDON_ASK = "Contact the app administrator to get it.";   // (2026-12-03, owner) what a missing add-on says: no folders or commands
 function needAddOn(id) {   // what it offers, or null after a pop-up saying who to ask for it

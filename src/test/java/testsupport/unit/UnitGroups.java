@@ -1,6 +1,7 @@
 package testsupport.unit;
 
 import pixelstudios.app.FeatureWiring;
+import addontests.audiobridge.unit.AudioBridgeBeatsTest;
 import addontests.autopilot.unit.AutopilotUnitTests;
 import addontests.covermaker.unit.CoverTemplatesTest;
 import addontests.covermaker.unit.CoverValidatorsTest;
@@ -140,6 +141,7 @@ public final class UnitGroups {
             VoiceStudioServicesTest.run();
             VoiceStudioValidatorsTest.run();
             MusicBedBeatTest.run();
+            AudioBridgeBeatsTest.run();
             WatermarkServicesTest.run();
             WatermarkValidatorTest.run();
         } finally {
