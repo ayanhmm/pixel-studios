@@ -12,5 +12,11 @@ public final class Fixtures {
     public static String standInHost() { return Text.read(TestEnvironment.ROOT.resolve("src/test/resources/stand_in_host.py")); }
 
     /** A stand-in embedder (role embedder, POST /embed): words that mean the same share a number, so they come out close. */
+    /** (2026-12-29) A stand-in voice host that writes down each /speak request in requests.jsonl in its folder. */
+    public static String recordingVoiceHost() { return Text.read(TestEnvironment.ROOT.resolve("src/test/resources/recording_voice_host.py")); }
+
+    /** (2026-12-29) A stand-in for an expressive voice host's model.py: its real serve.py and engine.py run around it. */
+    public static String standInVoiceModel() { return Text.read(TestEnvironment.ROOT.resolve("src/test/resources/stand_in_voice_model.py")); }
+
     public static String fakeEmbedder() { return Text.read(TestEnvironment.ROOT.resolve("src/test/resources/fake_embedder.py")); }
 }

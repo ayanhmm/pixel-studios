@@ -1,7 +1,7 @@
-// ---- The semantic search add-on's page part: Connections → AI agents → Semantic index (the tab is the studio's own,
-// semantic-index.js; this fills it). Which embedder reads the Catalog, how far it has got, Rebuild, and what is read.
+// ---- The semantic search add-on's page part: Site Settings → Semantic index (the panel is the studio's own; this fills
+// it). Which embedder reads the Catalog, how far it has got, what waits to be read, the checks, Rebuild, and what is read.
 (() => {
-  const SI = { st: null, at: 0, loading: false, timer: 0 };
+  const SI = { st: null, at: 0, loading: false, timer: 0, more: false };
   const onTab = () => view.page === "semantic-index";
   async function load() {
     if (SI.loading) return;
@@ -20,6 +20,17 @@
           <span class="muted" style="font-size:var(--size-small);margin-left:auto">${s.on ? (st.provider ? `${s.indexed} of ${s.total} read` : `${s.total}`) : `${s.total} · not read`}</span></label>
         ${s.on ? `<div class="row" style="gap:10px;flex-wrap:wrap;margin:4px 0 0 22px;font-size:var(--size-small)">${(s.all_fields || []).map((f) => `<label class="row" style="gap:4px"><input type="checkbox" class="si-field" value="${esc(f.id)}" ${(s.fields || []).includes(f.id) ? "checked" : ""}>${esc(f.label)}</label>`).join("")}</div>` : ""}</div>`).join("")}</div>`;
   }
+  // (2026-12-29, owner) the index's own limits and its checks, in a section that starts closed
+  const pick = (id, vals, now) => `<select id="${id}">${vals.map((v) => `<option value="${v}" ${v === now ? "selected" : ""}>${v}</option>`).join("")}</select>`;
+  function moreSection(st) {
+    return `<details class="si-more" style="margin-top:12px" ${SI.more ? "open" : ""}><summary>How the index is kept</summary>
+        <div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:8px">
+          <div><label>Most index files ${help("The index is kept in small files, so one change rewrites only one of them. Their number doubles as the index grows, up to this. Lower it and the files are joined at the next save.")}</label>${pick("si-maxfiles", [64, 256, 1024], st.max_files)}</div>
+          <div><label>Changes read together ${help("Changed items wait in a short list and are read by the next search by meaning. When this many wait, they are read in the background without a search.")}</label>${pick("si-todomax", [10, 25, 50, 100], st.todo_max)}</div></div>
+        <label class="check" style="margin-top:10px"><input type="checkbox" role="switch" id="si-auto" ${st.auto_check === false ? "" : "checked"}> Check everything by itself when needed ${help("A full check compares every item with what was read of it and reads only what differs. It runs by itself when the index is first made, after a backup is brought back, when the embedder changes or the list of changes is lost, and after a studio update (only the lists it ships).")}</label>
+        <div class="row" style="gap:10px;align-items:center;margin-top:10px"><button type="button" class="ghost small" id="si-check" ${st.ready && !st.checking ? "" : "disabled"}>Check everything now</button>
+          <span class="muted" style="font-size:var(--size-small)">${st.checking ? "Checking…" : "Reads again only what changed. Rebuild forgets everything and reads it all again."}</span></div></details>`;
+  }
   // (2026-12-18, owner) the settings are in Site Settings → Semantic index; the Connections tab keeps only its connection cards
   function body() {
     if (!SI.st) return `<div class="muted">Loading…</div>`;
@@ -31,8 +42,9 @@
         <div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:10px">
           <div><label>Embedder ${help("The model that reads the Catalog. Add one on this Mac under Locally hosted below (role: Embedder). Online embedders come later. Each embedder keeps its own index, so switching back doesn't read everything again.")}</label><select id="si-provider">${opts.join("")}</select></div>
           <button type="button" class="ghost small" id="si-rebuild" ${st.ready ? "" : "disabled"} data-tip="Forget what was read and read everything again">↻ Rebuild</button></div>
+        ${st.check_needed ? `<div class="muted" style="margin-top:8px">${esc(st.check_needed)} Searches still work; use Check everything now when it suits you.</div>` : ""}
         ${st.problem ? `<div class="err" style="margin-top:8px">⚠ The last check didn't work: ${esc(st.problem)}</div>` : ""}
-        ${st.provider ? `<div style="margin-top:12px"><div class="row between"><b>${st.indexed} of ${st.total} read</b><span class="muted" style="font-size:var(--size-small)">${st.syncing ? "reading…" : ls.at ? `last change ${esc(ls.at)}: ${ls.added || 0} added, ${ls.changed || 0} changed, ${ls.removed || 0} dropped` : "not read yet"}</span></div>
+        ${st.provider ? `<div style="margin-top:12px"><div class="row between"><b>${st.indexed} of ${st.total} read</b><span class="muted" style="font-size:var(--size-small)">${st.syncing ? "reading…" : st.waiting ? `${st.waiting} ${st.waiting === 1 ? "change waits" : "changes wait"} for the next search` : ls.at ? `last change ${esc(ls.at)}: ${ls.added || 0} added, ${ls.changed || 0} changed, ${ls.removed || 0} dropped` : "not read yet"}</span></div>
           <div class="si-bar" style="height:6px;border-radius:var(--round-small);background:var(--line,#ddd);margin:6px 0"><div style="height:100%;width:${pct}%;border-radius:var(--round-small);background:var(--accent,#7b4fe0)"></div></div>
           <div class="muted" style="font-size:var(--size-small)">${st.sources ? "" : Object.entries(st.by_kind || {}).map(([k, v]) => `${esc(kindWord[k] || k)}: ${v.indexed} of ${v.total}`).join(" · ")}${st.dims ? `${st.sources ? "" : " · "}${st.dims} numbers each` : ""}</div></div>`
         : `<div class="muted" style="font-size:var(--size-small);margin-top:10px">Off: searches go by words. ${(st.embedders || []).length ? "Choose an embedder above to search by meaning." : "Add an embedder under Locally hosted below, then choose it above."}</div>`}
@@ -40,7 +52,8 @@
         ${sourcesList(st)}
         <div class="row" style="gap:10px;flex-wrap:wrap;margin-top:10px;align-items:flex-end">
           <div><label>Lowest match ${help("Matches less alike than this aren't shown (0 to 1).")}</label><input id="si-min" type="number" min="0" max="1" step="0.05" value="${esc(st.min_score)}" style="width:80px"></div>
-          <div><label>Close match ${help("From this score a match is close enough to use as it is: Auto-pilot uses it rather than making a near copy (0 to 1).")}</label><input id="si-close" type="number" min="0" max="1" step="0.05" value="${esc(st.close_score)}" style="width:80px"></div></div>`;
+          <div><label>Close match ${help("From this score a match is close enough to use as it is: Auto-pilot uses it rather than making a near copy (0 to 1).")}</label><input id="si-close" type="number" min="0" max="1" step="0.05" value="${esc(st.close_score)}" style="width:80px"></div></div>
+        ${moreSection(st)}`;
   }
   function wire(box) {
     const st = SI.st; if (!st) return;
@@ -49,6 +62,11 @@
     q("#si-provider").onchange = (e) => save({ provider: e.target.value });
     q("#si-rebuild").onclick = () => { if (confirm("Read everything turned on below again with this embedder?")) call("POST", "semantic-index/rebuild").then((d) => { SI.st = d; SI.at = Date.now(); ssPanelsRedraw(); }).catch(() => {}); };
     const scores = () => { const lo = Number(q("#si-min").value), hi = Number(q("#si-close").value); if (lo >= 0 && hi <= 1 && lo <= hi) save({ min_score: lo, close_score: hi }); else toast("Lowest match must be 0 to 1 and not above Close match."); };
+    q("#si-maxfiles").onchange = (e) => save({ max_files: Number(e.target.value) });
+    q("#si-todomax").onchange = (e) => save({ todo_max: Number(e.target.value) });
+    q("#si-auto").onchange = (e) => save({ auto_check: e.target.checked });
+    q("#si-check").onclick = () => call("POST", "semantic-index/check").then((d) => { SI.st = d; SI.at = Date.now(); ssPanelsRedraw(); }).catch(() => {});
+    q(".si-more").ontoggle = (e) => { SI.more = e.target.open; };
     q("#si-min").onchange = scores; q("#si-close").onchange = scores;
     box.querySelectorAll(".si-source").forEach((sb) => {
       const id = sb.dataset.source;
@@ -60,7 +78,7 @@
       });
     });
     clearTimeout(SI.timer);
-    if (st.syncing || (st.ready && st.indexed < st.total)) SI.timer = setTimeout(() => { SI.at = 0; if ($("[data-ss-panel=semantic-index]")) load(); }, 2500);   // while it reads, the count goes up
+    if (st.syncing || st.checking || (st.ready && st.indexed < st.total)) SI.timer = setTimeout(() => { SI.at = 0; if ($("[data-ss-panel=semantic-index]")) load(); }, 2500);   // while it reads, the count goes up
   }
   // the Connections tab: only the embedders on this Mac (its connection cards)
   function page() {

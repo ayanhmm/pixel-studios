@@ -14,5 +14,7 @@ public final class VoicesGroups {
         groups.put("named_voices", NamedVoicesTests::namedVoices);
         groups.put("voice_followers", VoiceChangeTests::voiceFollowers);
         groups.put("voice_piece_removed", VoiceChangeTests::voicePieceRemoved);
+        groups.put("acting_voices", ActingVoicesTests::actingVoices);
+        groups.put("voice_hosts", VoiceHostTests::voiceHosts);
     }
 }

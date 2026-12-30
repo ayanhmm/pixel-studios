@@ -207,6 +207,9 @@ public final class AddOns {
         /** (2026-12-16) The sources (ids, {@link IndexSource}) the owner chose to index; a search of any other source is
          *  by words. An older add-on indexes the Catalog's three lists. */
         default List<String> indexed() { return List.of("images", "audio", "videos"); }
+        /** (2026-12-29) A note for a search's answer while new items are still being read ("Still reading new items"),
+         *  else "". An older add-on says nothing. */
+        default String reading() { return ""; }
     }
 
     /** What a missing semantic search add-on says. */

@@ -17,7 +17,11 @@ public final class SceneElementFields {
     // ------------------------------------------------------------ project, video and scene fields
     public static void applyLists(Map<String, Object> target, Map<String, Object> body, boolean video) {
         Videos.applyList(target, body);
-        if (body.containsKey(Keys.VOICES)) { List<Object> vs = ProjectVoices.cleanVoices(body.get(Keys.VOICES)); if (vs.isEmpty()) target.remove(Keys.VOICES); else target.put(Keys.VOICES, vs); }
+        if (body.containsKey(Keys.VOICES)) {
+            Object before = target.get(Keys.VOICES);
+            List<Object> vs = ProjectVoices.cleanVoices(body.get(Keys.VOICES)); if (vs.isEmpty()) target.remove(Keys.VOICES); else target.put(Keys.VOICES, vs);
+            ProjectVoices.remakeHeard(target, before, video);   // (2026-12-29) a voice heard differently now: its scenes' voices need remaking
+        }
         if (!video && body.containsKey(Keys.STYLES)) { Map<String, Object> st = Styles.cleanPicks(body.get(Keys.STYLES)); if (st.isEmpty()) target.remove(Keys.STYLES); else target.put(Keys.STYLES, st); Instructions.writeText(); }   // its instructions file (agents read its picks there)
         if (body.containsKey(Keys.ELEMENTS)) { List<Object> els = body.get(Keys.ELEMENTS) == null ? List.of() : TemplateElements.elementsClean(body.get(Keys.ELEMENTS)); if (els.isEmpty()) target.remove(Keys.ELEMENTS); else target.put(Keys.ELEMENTS, els); }   // Components → Elements
         if (body.containsKey(Keys.AUDIOS)) {

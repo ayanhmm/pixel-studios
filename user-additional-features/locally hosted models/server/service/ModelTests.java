@@ -86,7 +86,13 @@ public final class ModelTests {
             default -> "Hello! This is a voice test from Pixel Studios.";
         };
         String voice = Util.truthy(body, Keys.VOICE) ? Util.str(body, Keys.VOICE) : Util.list(e.get(Keys.VOICES)).isEmpty() ? "" : String.valueOf(Util.list(e.get(Keys.VOICES)).get(0));
-        byte[] req = Json.write(Util.obj(Keys.TEXT, text, Keys.LANGUAGE, lang, Keys.VOICE, voice, Keys.SPEED, 1.0)).getBytes(StandardCharsets.UTF_8);
+        Map<String, Object> ask = Util.obj(Keys.TEXT, text, Keys.LANGUAGE, lang, Keys.VOICE, voice, Keys.SPEED, 1.0);
+        Map<String, Object> acting = Util.map(e.get(Keys.ACTING));   // (2026-12-29) a model that acts: the test asks it to
+        if (acting.get(Keys.VOICE_SAMPLE) == Boolean.TRUE)
+            return Util.obj(Keys.OK, false, Keys.MESSAGE, "This model speaks in a voice copied from a sample, so it can't be tested here: give a project voice card a voice sample of your own voice, then make a scene's voice with it.");
+        if (acting.get(Keys.DIRECTIONS) == Boolean.TRUE) ask.put(Keys.DIRECTION, "Say it warmly and clearly.");
+        if (acting.get(Keys.SEED) == Boolean.TRUE) ask.put(Keys.SEED, 1);
+        byte[] req = Json.write(ask).getBytes(StandardCharsets.UTF_8);
         HttpResponse<byte[]> r = post(e, "/speak", req, "application/json", Map.of(), 300);
         if (r.statusCode() != 200) return Util.obj(Keys.OK, false, Keys.MESSAGE, "/speak: " + errorText(r));
         String ct = r.headers().firstValue("Content-Type").orElse("audio/wav").toLowerCase(Locale.ROOT);

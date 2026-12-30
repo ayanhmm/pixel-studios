@@ -154,6 +154,7 @@ public final class StoreFiles {
             StoreChanges.LAST.keySet().removeIf(k -> k.startsWith(p));
             StoreChanges.bump();
         }
+        ChangedItems.note(p);   // a folder or file deleted whole: the search's to-do list (2026-12-29)
     }
 
     public static void deleteTree(Path p) {

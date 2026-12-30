@@ -5,6 +5,7 @@ The small programs that run a model on this Mac and answer the studio over local
 - `anything-v3/`: pictures (draw-things-cli on a Mac, stable-diffusion.cpp on Windows)
 - `apple-vision-cutout/`: background removal (Apple's Vision)
 - `goonj-voice/`, `kokoro-voice/`: voices
+- `qwen3-tts-voice/`, `indic-mio-voice/`: voices that act (directions and a voice description; emotion tags and a voice sample)
 - `hyperframes-render/`: video renderer (Node)
 - `rembg-cutout/`: background removal on Windows, a Mac or Linux (rembg)
 - `whisper-timing/`: word timings

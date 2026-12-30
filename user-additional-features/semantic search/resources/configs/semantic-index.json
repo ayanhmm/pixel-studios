@@ -1,0 +1,6 @@
+{
+  "start_files": 16,
+  "split_above_kb": 256,
+  "shipped_sources": ["templates", "blocks", "movements", "poses", "aspects", "guides", "instructions", "styles", "readymades"],
+  "shipped_folders": ["src/main/resources", "user-additional-features"]
+}

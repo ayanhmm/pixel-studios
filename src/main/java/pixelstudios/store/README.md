@@ -13,6 +13,10 @@ Loads and saves everything in `user-data/` as small JSON files (one per thing, w
 - `StudioSettings`: the general settings, typed.
 - `ClipNames`: keeps each clip's name from changing when clips are reordered.
 - `Bin`: the files of Recently deleted.
+- `ChangedItems`: the search's to-do list (`user-data/settings/search-to-do.txt`): every save, delete, restore and
+  Recently deleted action that goes through `StoreChanges.touch` or `StoreFiles.forget` adds `<source>/<id>` (or
+  `<source>/*` for whole lists), whether or not search by meaning is on. Add-ons that save elsewhere call `noteItem` or
+  `noteList`; a backup brought back calls `noteEverything`. Knows nothing of any add-on.
 - `ReadCounter`: how many files the store has read (the disk_reads test).
 
 ## Depends on
@@ -25,6 +29,6 @@ Loads and saves everything in `user-data/` as small JSON files (one per thing, w
 
 ## Tests
 
-No unit tests of its own (`store.dao` has some). API tests: `src/test/java/pixelstudios/web/basics/` (`LayoutVersionsTests`, `SavingOutlineTests`, `StartTests`).
+`ChangedItemsTest` (unit group; `store.dao` has more). API tests: `src/test/java/pixelstudios/web/basics/` (`LayoutVersionsTests`, `SavingOutlineTests`, `StartTests`).
 
 Sub-packages: `dao` (where each saved thing is) and `backup`.

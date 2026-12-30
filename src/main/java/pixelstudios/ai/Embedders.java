@@ -44,9 +44,20 @@ public final class Embedders {
         for (int i = 0; i < texts.size(); i += BATCH) {
             List<String> part = texts.subList(i, Math.min(texts.size(), i + BATCH));
             byte[] body = Json.write(Util.obj(AiKeys.TEXTS, new ArrayList<Object>(part))).getBytes(StandardCharsets.UTF_8);
-            out.addAll(vectors(Models.call(id, ModelRole.EMBEDDER, body, "application/json", 120), part.size(), out.isEmpty() ? 0 : out.get(0).length));
+            out.addAll(vectors(call(id, body), part.size(), out.isEmpty() ? 0 : out.get(0).length));
         }
         return out;
+    }
+
+    /** One /embed call, made once more when the model's server dropped the connection without answering (a busy
+     *  server can close one it kept open); any other failure is thrown at once. */
+    private static byte[] call(String id, byte[] body) throws IOException, InterruptedException {
+        try { return Models.call(id, ModelRole.EMBEDDER, body, "application/json", 120); }
+        catch (IOException e) {
+            if (e.getMessage() == null || !e.getMessage().contains("received no bytes")) throw e;
+            Thread.sleep(250);
+            return Models.call(id, ModelRole.EMBEDDER, body, "application/json", 120);
+        }
     }
 
     /** The vectors in an /embed answer, checked: n of them, all of one length (dims, when already known), finite. */

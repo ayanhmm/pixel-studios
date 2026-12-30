@@ -231,6 +231,62 @@
       "covers": [
         "Voices"
       ]
+    },
+    {
+      "id": "acting-voice-direction",
+      "name": "A voice model that acts says a line the way it's told",
+      "description": "Voice models that act (Qwen3-TTS) take a written direction; the studio then adds no speed, pitch or reverb of its own for an emotion the model acts.\n\nFrom history.md 2026-12-30.",
+      "folders": [
+        "Videos/Voices and captions"
+      ],
+      "start": "The Qwen3-TTS voice set up on this Mac and a project voice card using it, with a voice description",
+      "steps": [
+        "Open a scene in an Expressive project",
+        "Write a line and type \"a frightened whisper\" in its How to say it box",
+        "Press Make voice and listen"
+      ],
+      "expect": "The line is whispered and frightened, in the card's described voice, with no studio echo on it.",
+      "clean_up": "Clear the line's How to say it box.",
+      "covers": [
+        "Voices"
+      ]
+    },
+    {
+      "id": "old-voice-unchanged",
+      "name": "A voice model that doesn't act sounds as before",
+      "description": "A model that declares no acting abilities gets exactly the old request.\n\nFrom history.md 2026-12-30.",
+      "folders": [
+        "Videos/Voices and captions"
+      ],
+      "start": "An older project whose voice card uses goonj, with a sad line",
+      "steps": [
+        "Open the scene and press Make voice",
+        "Listen to the sad line"
+      ],
+      "expect": "The line sounds as it did before: slower, with the studio's sad effect, and the scene isn't marked for remake by the update.",
+      "clean_up": "Nothing.",
+      "covers": [
+        "Voices"
+      ]
+    },
+    {
+      "id": "voice-sample-card",
+      "name": "A voice card with a voice sample",
+      "description": "Indic-Mio speaks in the voice of a Library sample that is the owner's own voice or used with permission.\n\nFrom history.md 2026-12-30.",
+      "folders": [
+        "Videos/Voices and captions"
+      ],
+      "start": "Indic-Mio set up on this Mac and one of your own recordings in the Library",
+      "steps": [
+        "Open a voice card, choose Indic-Mio as its model",
+        "Pick your recording as its Voice sample and tick that it is your voice or used with permission",
+        "Make the voice of a Hindi scene with a happy and a sad line"
+      ],
+      "expect": "Both lines are in the sample's voice; the happy line sounds happy and the sad one sad, and changing the sample marks the scene for remake.",
+      "clean_up": "Remove the sample from the card.",
+      "covers": [
+        "Voices"
+      ]
     }
   ]
 }

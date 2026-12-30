@@ -304,3 +304,6 @@ Note: rows above that say "BG tab", "Images tab" or "Clip panel tabs" now mean s
 - **Scene sheet previews** (`builds/overview-sheet.js`, `scene-render/still.js`): scenes not made yet drawn from their layout; the still drawing moved here from the cover maker.
 - **Picture queues** (`pixelstudios.queues`, `util.MacTurn`, `ai.service.CardQueueServiceImpl`, `web.QueueRoutes`; page `pages/queues.js`): Compiling → Ongoing's lines per connection, Get missing pictures, Use it / Paint again.
 - **Cleaner cut-outs** (`ai.CutoutClean`, `CutoutBackground`, `CutoutEdges`, `CutoutVersions`, `ai.service.CutoutCleanups`; page `dialogs/cutout-clean.js`, `dialogs/cutout-brushes.js`): Clean after removal, Clean up with Before and After, Strength, Erase and Bring back. A variant's `uncleaned`, `cut_from`, `cleaned`.
+## Added 2026-12-30 (search index split, voices that act)
+- **Split search index** (semantic search add-on `Indexer`, `IndexWork`, `IndexDao`): an index file per source and a to-do list of changed items; searches wait briefly for checks asked for.
+- **Voices that act** (`voices.VoiceActing`, `resources/.../voice-directions.json`; hosts `qwen3-tts-voice`, `indic-mio-voice`): `acting` in `pixel-host.json`, How to say it on scenes and lines, voice card description, sample and seed, remake marks.

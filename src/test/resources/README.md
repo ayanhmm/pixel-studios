@@ -4,3 +4,7 @@
 studio starts (it starts its hosts with Python). `fake_embedder.py`: a stand-in embedder (no real
 model): `POST /embed {texts}` answers 64 numbers a text, words that mean the same thing (sea, ocean, waves…) sharing one,
 so they come out close; a text with `FAIL` in it gets a 500. The semantic search and Auto-pilot tests use it.
+
+`recording_voice_host.py`: a stand-in voice host that writes down each `/speak` request in `requests.jsonl` in its folder
+(the acting voices tests read it). `stand_in_voice_model.py`: takes the place of an expressive voice host's `model.py`,
+so its real `serve.py` and `engine.py` are tested with no model: it writes each call in `calls.jsonl`.

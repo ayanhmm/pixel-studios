@@ -1,0 +1,167 @@
+package pixelstudios.web.voices;
+
+import testsupport.helpers.Api;
+import testsupport.helpers.Fixtures;
+import testsupport.helpers.Http;
+import testsupport.helpers.JsonValue;
+import testsupport.helpers.Programs;
+import testsupport.helpers.Steps;
+import testsupport.helpers.TestContext;
+import testsupport.helpers.TestEnvironment;
+import testsupport.helpers.Text;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+
+import static testsupport.helpers.Api.ok;
+import static testsupport.helpers.Api.reel;
+import static testsupport.helpers.Check.check;
+import static testsupport.helpers.Check.eq;
+
+/**
+ * Test group acting_voices (2026-12-29, the owner's expressive voices spec): voice models that act. A stand-in voice
+ * host writes down what the studio sends it. A model that declares nothing gets exactly the old request; one that acts
+ * an emotion or takes directions gets them and no studio emotion sound; an emotion it doesn't act keeps the studio's
+ * sound; pauses, the owner's own speeds and the card's description and seed go with it; old projects aren't marked.
+ */
+final class ActingVoicesTests {
+    private ActingVoicesTests() {}
+
+    private record Host(JsonValue m, Path folder) {
+        List<JsonValue> requests() {
+            Path f = folder.resolve("requests.jsonl");
+            List<JsonValue> out = new ArrayList<>();
+            if (Files.isRegularFile(f)) for (String line : Text.read(f).split("\n")) if (!line.isBlank()) out.add(JsonValue.parse(line));
+            return out;
+        }
+        void forget() { Steps.unlink(folder.resolve("requests.jsonl")); }
+    }
+
+    /** The recording host in models/(folder), with this pixel-host.json beside it (its "acting" is read from there). */
+    private static Host host(TestContext ctx, String folder, JsonValue pixelHost) {
+        Path dir = ctx.data.resolve("models").resolve(folder);
+        Text.write(dir.resolve("serve.py"), Fixtures.recordingVoiceHost());
+        Text.write(dir.resolve("pixel-host.json"), pixelHost.toString());
+        String python = Programs.must("python3", "-c", "import sys; print(sys.executable)").stdout().strip();
+        JsonValue m = ok("/api/local-models", JsonValue.obj("name", "TEST " + folder, "role", "voice", "type", "service", "start", python + " serve.py --port {port}",
+                "port", Programs.freePort(), "health", "/health", "idle_minutes", 10, "start_timeout", 30, "folder", folder,
+                "languages", JsonValue.arr("en"), "voices", JsonValue.arr("v1")));
+        return new Host(m, dir);
+    }
+
+    private static JsonValue line(String text, Object... more) {
+        JsonValue l = JsonValue.obj("text", text);
+        for (int i = 0; i < more.length; i += 2) l.put((String) more[i], more[i + 1]);
+        return l;
+    }
+
+    /** The phrase the studio's table gives an emotion at full intensity (the high one of three). */
+    private static String plain(String emotion) {
+        return Text.json(TestEnvironment.ROOT.resolve("src/main/resources/configs/options/voice-directions.json")).get(emotion).get(2).str();
+    }
+
+    static void actingVoices(TestContext ctx) {
+        Host plain = host(ctx, "av-plain", JsonValue.obj("name", "plain"));
+        Host act = host(ctx, "av-act", JsonValue.obj("name", "act", "acting", JsonValue.obj("emotions", JsonValue.arr("sad"),
+                "directions", true, "voice_description", true, "seed", true, "takes_speed", false)));
+        Host tags = host(ctx, "av-tags", JsonValue.obj("name", "tags", "acting", JsonValue.obj("emotions", JsonValue.arr("sad"),
+                "emotions_by_language", JsonValue.obj("hi", JsonValue.arr("calm")), "seed", true, "takes_speed", false)));
+        List<JsonValue> made = new ArrayList<>();
+        try {
+            oldRequest(plain, made);
+            acted(act, made);
+            unacted(tags, made);
+        } finally {
+            for (JsonValue r : made) Steps.drop(r, Api.state().get("projects").byId(r.str("project")));
+            for (Host h : List.of(plain, act, tags)) { ok("/api/local-models/" + h.m().str("id") + "/stop"); Api.delete("/api/local-models/" + h.m().str("id")); }
+        }
+    }
+
+    /** A video of a new project with this model and this voice card, and the first scene's path. */
+    private static String[] video(Host h, JsonValue card, List<JsonValue> made) {
+        JsonValue p = Steps.project("TEST " + h.folder().getFileName(), "voice_model", h.m().str("id"));
+        if (card != null) ok("/api/projects", JsonValue.obj("id", p.str("id"), "voices", JsonValue.arr(card.with("default", true))));
+        JsonValue r = Api.newReel(p.str("id"), "TEST " + h.folder().getFileName() + " v", List.of("a"));
+        made.add(r);
+        return new String[] {p.str("id"), r.str("id"), "/api/reels/" + r.str("id") + "/clips/" + r.get("clips").get(0).str("id")};
+    }
+
+    /** A model that declares nothing: the four old fields and nothing else; the studio's sad speed goes to the model as before. */
+    private static void oldRequest(Host h, List<JsonValue> made) {
+        String[] v = video(h, JsonValue.obj("name", "A", "voice", "v1"), made);
+        ok(v[2], JsonValue.obj("lines", JsonValue.arr(line("Hi there", "emotion", "sad", "direction", "Whisper it."))));
+        JsonValue vo = ok(v[2] + "/voice", JsonValue.obj()).get("voice");
+        List<JsonValue> reqs = h.requests();
+        eq(reqs.size(), 1, reqs);
+        JsonValue q = reqs.get(0);
+        check(q.keys().equals(Set.of("language", "speed", "text", "voice")), q);
+        check(q.is("text", "Hi there") && q.is("voice", "v1") && q.dbl("speed") < 0.9, q);   // sad is slower, sent as before
+        check(0.95 < vo.dbl("duration") && vo.dbl("duration") < 1.15, vo);   // the model's own pace (and sad's reverb tail): the studio adds no tempo
+        JsonValue card = Steps.projectNow(v[0]).get("voices").get(0);
+        check(!card.has("seed") && !card.has("description") && !card.has("sample"), card);   // an old-style card stays as it was
+        ok("/api/projects", JsonValue.obj("id", v[0], "voices", JsonValue.arr(card.with("name", "A2"))));
+        check(!reel(v[1]).get("clips").get(0).truthy("voice_remake"));
+    }
+
+    /** A model that acts: emotion, direction, description and seed; no studio emotion sound; own speeds and pauses kept. */
+    private static void acted(Host h, List<JsonValue> made) {
+        String[] v = video(h, JsonValue.obj("name", "Gran", "voice", "v1", "description", "An old woman, slow and kind."), made);
+        JsonValue card = Steps.projectNow(v[0]).get("voices").get(0);
+        check(card.get("seed").dbl() >= 0, card);   // a card with a description gets a seed, kept from then on
+        ok(v[2], JsonValue.obj("lines", JsonValue.arr(line("One", "emotion", "sad", "pause_after", 0.5),
+                line("Two", "emotion", "angry", "direction", "Shout it from far away."), line("Three", "speed", 1.25))));
+        JsonValue vo = ok(v[2] + "/voice", JsonValue.obj()).get("voice");
+        List<JsonValue> q = h.requests();
+        eq(q.size(), 3, q);
+        check(q.get(0).is("emotion", "sad") && q.get(0).is("direction", plain("sad")) && q.get(0).dbl("speed") == 1, q.get(0));
+        check(!q.get(1).has("emotion") && q.get(1).is("direction", "Shout it from far away.") && q.get(1).dbl("speed") == 1, q.get(1));
+        check(!q.get(2).has("emotion") && !q.get(2).has("direction") && q.get(2).dbl("speed") == 1.25, q.get(2));
+        check(q.stream().allMatch(x -> x.is("voice_description", "An old woman, slow and kind.") && x.get("seed").dbl() == card.get("seed").dbl()), q);
+        // 1 s + 0.5 s pause + 1 s (no angry speed-up) + the third at the owner's 1.25 (0.8 s), with the plain pauses between
+        double d = vo.dbl("duration");
+        check(2.9 < d && d < 3.6, vo);
+        // a direction too long, a description too long, a bad seed
+        eq(Steps.post(v[2], JsonValue.obj("lines", JsonValue.arr(line("x", "direction", "y".repeat(301))))), 400);
+        eq(Steps.post(v[2], JsonValue.obj("direction", "y".repeat(301))), 400);
+        eq(Steps.post("/api/projects", JsonValue.obj("id", v[0], "voices", JsonValue.arr(card.with("description", "d".repeat(301))))), 400);
+        eq(Steps.post("/api/projects", JsonValue.obj("id", v[0], "voices", JsonValue.arr(card.with("seed", -1)))), 400);
+        // the host's own words reach the owner
+        h.forget();
+        ok(v[2], JsonValue.obj("lines", JsonValue.arr(line("REFUSE this"))));
+        Http.Res bad = Http.call("POST", v[2] + "/voice", JsonValue.obj());
+        check(bad.status() == 502 && bad.json().toString().contains("Stand-in refuses"), bad);
+        // a changed description marks the scene voice to be made again; the seed stays
+        ok(v[2], JsonValue.obj("lines", JsonValue.arr(line("Four"))));
+        ok(v[2] + "/voice", JsonValue.obj());
+        check(!reel(v[1]).get("clips").get(0).truthy("voice_remake"));
+        ok("/api/projects", JsonValue.obj("id", v[0], "voices", JsonValue.arr(card.with("description", "A young man, quick and bright."))));
+        check(reel(v[1]).get("clips").get(0).truthy("voice_remake"));
+        check(Steps.projectNow(v[0]).get("voices").get(0).get("seed").dbl() == card.get("seed").dbl());
+        // a voice piece spoken here gets its direction
+        h.forget();
+        String rid = v[1], cid = reel(rid).get("clips").get(0).str("id");
+        ok("/api/reels/" + rid + "/clips/" + cid + "/voice-more/speak", JsonValue.obj("text", "Over here", "direction", "Call it out."));
+        check(h.requests().get(0).is("direction", "Call it out."), h.requests());
+    }
+
+    /** A model that acts some emotions only: the others keep the studio's sound (here its tempo, as the model takes no speed). */
+    private static void unacted(Host h, List<JsonValue> made) {
+        String[] v = video(h, null, made);
+        ok(v[2], JsonValue.obj("lines", JsonValue.arr(line("Calm now", "emotion", "calm", "pause_after", 0))));
+        JsonValue calm = ok(v[2] + "/voice", JsonValue.obj()).get("voice");
+        JsonValue q = h.requests().get(0);
+        check(!q.has("emotion") && !q.has("direction") && q.dbl("speed") < 1, q);
+        check(calm.dbl("duration") > 1.05, calm);   // calm's studio tempo (0.92) made it longer
+        h.forget();
+        ok(v[2], JsonValue.obj("lines", JsonValue.arr(line("Sad now", "emotion", "sad", "pause_after", 0))));
+        JsonValue sad = ok(v[2] + "/voice", JsonValue.obj()).get("voice");
+        check(h.requests().get(0).is("emotion", "sad") && sad.dbl("duration") < 1.04, h.requests(), sad);   // acted: no sad tempo
+        // another language with its own list: calm is acted in Hindi, sad isn't
+        h.forget();
+        ok(v[2] + "/voice", JsonValue.obj("language", "hi"));
+        check(!h.requests().get(0).has("emotion"), h.requests());
+    }
+}

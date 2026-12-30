@@ -1,0 +1,35 @@
+{
+  "name": "Indic-Mio voice (Indian languages, copies a voice sample)",
+  "role": "voice",
+  "type": "service",
+  "start": "./.venv/bin/python serve.py --port {port}",
+  "start_windows": ".venv\\Scripts\\python.exe serve.py --port {port}",
+  "port": 9109,
+  "health": "/health",
+  "idle_minutes": 10,
+  "start_timeout": 60,
+  "languages": ["hi", "en", "hinglish", "as", "bn", "brx", "doi", "gu", "kn", "ks", "kok", "mai", "ml", "mni", "mr", "ne", "or", "pa", "sa", "sat", "sd", "ta", "te", "ur"],
+  "voices": ["sample"],
+  "acting": {
+    "emotions": ["happy", "sad", "angry", "frightened", "fear", "surprised"],
+    "emotions_by_language": {"en": ["happy", "sad", "angry", "whisper", "confused"]},
+    "voice_sample": true,
+    "seed": true,
+    "takes_speed": false,
+    "tags": {
+      "*": {"happy": "<happy>", "sad": "<sad>", "angry": "<angry>", "frightened": "<fear>", "fear": "<fear>", "surprised": "<surprise>"},
+      "en": {"happy": "<happy>", "sad": "<sad>", "angry": "<angry>", "whisper": "<whisper>", "confused": "<confused>"}
+    }
+  },
+  "note": "Indic-Mio (SPRINGLab, Apache 2.0, 0.6B) with MioCodec 25Hz 24kHz (MIT) and WavLM Base+ (MIT). PyTorch on the Mac's GPU (MPS), else the CPU. About 2.1 GB to download, and about 4 GB of free memory while it speaks.",
+  "usage_notes": [
+    "Use it for: the 22 scheduled Indian languages and English, in the voice of a voice sample.",
+    "It needs a voice sample on the voice card: 5 to 30 seconds of one person speaking clearly, from the Library. Use only your own voice, or a voice you have permission to use. The sample is sent only to this model on this computer.",
+    "Emotions it acts itself (from a tag at the end of each sentence): happy, sad, angry, frightened and surprised in Indian languages; happy, sad, angry, whisper and confused in English. For any other emotion (calm, excited, serious…) the studio adds its own sound as before. Intensity isn't heard: a tag is on or off.",
+    "Hinglish lines use the Indian-language tags. Stress a word by writing it between asterisks, like *never*.",
+    "It takes no written directions and no speed: the studio changes the pace itself.",
+    "The same sample and seed go with every line of a voice card. Change the sample and the scene voices that use it are marked to be made again.",
+    "No watermark: neither the model nor its codec adds one.",
+    "The first line after a start or a long rest loads the models (a minute or so); on the CPU a line can take a minute."
+  ]
+}

@@ -51,9 +51,9 @@ final class SemanticSearchTests {
 
     /**
      * The semantic search add-on (2026-12-13, owner): one Catalog search by words without an embedder, then a stand-in
-     * embedder (a local model with the role embedder) chosen in Connections → AI agents → Semantic index; everything read
-     * once, search by meaning closest first with close matches marked and the kind of list kept apart, an edit reading only
-     * that item again, a delete dropping it, Rebuild, bad settings refused, a broken embedder falling back to words, and
+     * embedder (a local model with the role embedder) chosen in Site Settings → Semantic index; everything read
+     * once, search by meaning closest first with close matches marked and the kind of list kept apart, an edit waiting in
+     * the to-do list and read by the next search (only that item), a delete dropping it, Rebuild, bad settings refused, a broken embedder falling back to words, and
      * the index kept in user-data/semantic-index, apart from user-data/models.
      */
     static void semanticSearch(TestContext ctx) throws Exception {
@@ -120,14 +120,18 @@ final class SemanticSearchTests {
         check(ids(tagged).isEmpty(), tagged);
 
         // An edit reads only that item again; a delete drops it from the index and the results
+        // (2026-12-29) one edit waits in the to-do list (no model is woken for it) and is read by the next search
         ok("/api/images/" + town.str("id"), JsonValue.obj("description", "a kitten asleep"));
-        JsonValue afterEdit = waitFor(() -> { JsonValue s = Api.get(INDEX); return s.get("last_sync").num("changed") == 1 && s.num("indexed") == s.num("total") ? s : null; }, "the edit to be read", 30);
-        check(afterEdit.get("last_sync").num("added") == 0 && afterEdit.get("last_sync").num("removed") == 0, afterEdit);
+        JsonValue waits = Api.get(INDEX);
+        check(waits.num("waiting") >= 1 && waits.get("sources").byId("images").num("waiting") >= 1, waits);
         check(mine(search("cat", "&by=meaning"), sea, dog, town, storm).equals(List.of(town.str("id"))), "the edited description is what's searched");
+        JsonValue afterEdit = Api.get(INDEX);
+        check(afterEdit.get("last_sync").num("changed") == 1 && afterEdit.get("last_sync").num("added") == 0 && afterEdit.get("last_sync").num("removed") == 0
+                && afterEdit.num("waiting") == 0 && afterEdit.num("indexed") == afterEdit.num("total"), afterEdit);
         Api.delete("/api/images/" + dog.str("id"));
         check(!ids(search("dog", "&by=meaning")).contains(dog.str("id")), "a deleted picture isn't found");
-        JsonValue afterDelete = waitFor(() -> { JsonValue s = Api.get(INDEX); return s.get("last_sync").num("removed") == 1 ? s : null; }, "the delete to be dropped", 30);
-        check(afterDelete.num("indexed") == afterDelete.num("total"), afterDelete);
+        JsonValue afterDelete = Api.get(INDEX);
+        check(afterDelete.get("last_sync").num("removed") == 1 && afterDelete.num("indexed") == afterDelete.num("total"), afterDelete);
 
         choices(sea, town, storm);
 
@@ -184,8 +188,8 @@ final class SemanticSearchTests {
         ok(INDEX, JsonValue.obj("sources", JsonValue.obj("audio", JsonValue.obj("on", false), "instructions", JsonValue.obj("on", false))));
         JsonValue words = search("a storm", "&by=meaning&kind=audio");
         check(words.is("by", "words") && words.is("meaning", "not-indexed"), words);
-        JsonValue dropped = waitFor(() -> { JsonValue s = Api.get(INDEX); return s.get("last_sync").num("removed") >= 2 ? s : null; }, "the sources turned off to be dropped", 30);
-        check(dropped.get("sources").byId("audio").num("indexed") == 0, dropped);
+        JsonValue dropped = Api.get(INDEX);
+        check(dropped.get("sources").byId("audio").num("indexed") == 0 && dropped.get("sources").byId("instructions").num("indexed") == 0, dropped);
         ok(INDEX, JsonValue.obj("sources", JsonValue.obj("audio", JsonValue.obj("on", true))));
         indexed();
         check(mine(search("a storm", "&by=meaning&kind=audio"), sea, town, storm).equals(List.of(storm.str("id"))), "back on, found by meaning again");

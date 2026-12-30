@@ -512,6 +512,25 @@
             "maxLength": 200,
             "description": "who it is and how it sounds (agents read it)"
           },
+          "description": {
+            "type": "string",
+            "maxLength": 300,
+            "description": "(2026-12-29) For a voice model that makes a voice from words (like Qwen3-TTS VoiceDesign): who speaks and how they sound. Sent with every line, with the same seed, so the voice stays one person. Other models leave it out."
+          },
+          "sample": {
+            "type": "string",
+            "description": "(2026-12-29) For a voice model that copies a voice from a recording (like Indic-Mio): a Catalog \u2192 Audios id. Only the owner's own voice, or one used with permission; at most 30 seconds are used, sent only to the voice model on this Mac."
+          },
+          "sample_ok": {
+            "type": "boolean",
+            "description": "(2026-12-29) true: the owner says the sample is their own voice, or used with permission. Without it the sample isn't used."
+          },
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647,
+            "description": "(2026-12-29) The same seed for every line of this voice, for models that take one. Given by the studio when a description or sample is first saved; kept after."
+          },
           "effects": {
             "type": "object",
             "description": "(2026-12-02) The voice studio's settings, put on every voice this card makes, right after it's made (before its words are timed). Only what differs from 'as made' is needed. Light ffmpeg work on this Mac, no AI model.",
@@ -1156,7 +1175,12 @@
           },
           "lines": {
             "type": "array",
-            "description": "\ud83c\udf99 Voice: its narration line by line, [{text, emotion?, intensity?, speed?, pause_after?}] (at most 60)."
+            "description": "\ud83c\udf99 Voice: its narration line by line, [{text, emotion?, intensity?, speed?, pause_after?, direction?}] (at most 60). A line's direction wins over the scene's."
+          },
+          "direction": {
+            "type": "string",
+            "maxLength": 300,
+            "description": "\ud83c\udf99 Voice (2026-12-29): how to say it, in a few words (\"Whisper it, scared\"), for voice models that take written directions; it wins over the emotion for them, and the studio adds no emotion sound of its own. Other models leave it out. Changing it marks the voice Needs remake."
           },
           "edit": {
             "type": "object",

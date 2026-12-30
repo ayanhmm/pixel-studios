@@ -131,15 +131,16 @@ public final class CatalogSearch {
         AddOns.Meaning m = AddOns.meaning();
         if (!by.equals("words") && !q.isBlank()) {
             if (m == null) { if (by.equals("meaning")) note(out, "missing", AddOns.NO_MEANING); }
-            else if (!m.ready()) { if (by.equals("meaning")) note(out, "no-embedder", "Search by meaning has no embedder yet: choose one in Connections → AI agents → Semantic index. Found by words instead."); }
+            else if (!m.ready()) { if (by.equals("meaning")) note(out, "no-embedder", "Search by meaning has no embedder yet: choose one in Site Settings → Semantic index. Found by words instead."); }
             else if (!m.indexed().containsAll(kinds.isEmpty() ? KINDS : kinds)) {   // (2026-12-16) the owner left a list out of the index
                 if (by.equals("meaning")) note(out, "not-indexed", "The semantic index doesn't read " + String.join(", ", (kinds.isEmpty() ? KINDS : kinds).stream().filter(k -> !m.indexed().contains(k)).toList())
-                        + " (Connections → AI agents → Semantic index). Found by words instead.");
+                        + " (Site Settings → Semantic index). Found by words instead.");
             }
             else {
                 try {
                     out.put(Keys.BY, CatalogKeys.MEANING);
                     out.put(Keys.RESULTS, more(byMeaning(m, q, items, tags, most), items, q, f));
+                    if (!m.reading().isEmpty()) out.put(Keys.NOTE, m.reading());   // (2026-12-29) a long list of changes is still being read
                     return out;
                 } catch (IOException | RuntimeException e) {
                     note(out, "failed", "Search by meaning didn't answer (" + (e.getMessage() == null ? e.toString() : e.getMessage()) + "). Found by words instead.");

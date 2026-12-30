@@ -44,6 +44,7 @@ public final class LocalModelsAddOn implements AddOns.Server, AddOns.ModelHost {
     @Override public List<Map<String, Object>> entries() {
         List<Map<String, Object>> out = new ArrayList<>();
         synchronized (Store.LOCK) { for (Map<String, Object> e : LocalModels.ALL.values()) out.add(new LinkedHashMap<>(e)); }
+        for (Map<String, Object> e : out) pixelstudios.addons.localmodels.service.HostNotes.addActing(e);   // (2026-12-29) what each does itself
         return out;
     }
 

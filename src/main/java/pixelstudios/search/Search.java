@@ -47,11 +47,11 @@ public final class Search {
         if (!by.equals(SearchKeys.WORDS) && !q.isBlank() && m != null && m.ready())
             for (IndexSource s : sources) if (m.indexed().contains(s.id())) byMeaning.add(s.id());
         if (by.equals(SearchKeys.MEANING) && byMeaning.size() < sources.size())
-            notes.add(m == null ? AddOns.NO_MEANING : !m.ready() ? "Search by meaning has no embedder yet: choose one in Connections → AI agents → Semantic index."
+            notes.add(m == null ? AddOns.NO_MEANING : !m.ready() ? "Search by meaning has no embedder yet: choose one in Site Settings → Semantic index."
                     : "Not in the semantic index (searched by words): " + String.join(", ", sources.stream().map(IndexSource::id).filter(id -> !byMeaning.contains(id)).toList()) + ".");
         List<Map<String, Object>> results = new ArrayList<>();
         if (!byMeaning.isEmpty()) {
-            try { results.addAll(meaning(m, q, sources, byMeaning, tags, most)); }
+            try { results.addAll(meaning(m, q, sources, byMeaning, tags, most)); if (!m.reading().isEmpty()) notes.add(m.reading()); }
             catch (IOException | RuntimeException e) {
                 notes.add("Search by meaning didn't answer (" + (e.getMessage() == null ? e.toString() : e.getMessage()) + "). Found by words instead.");
                 byMeaning.clear();
@@ -124,6 +124,6 @@ public final class Search {
             out.add(Util.obj(Keys.ID, s.id(), SearchKeys.LABEL, s.label(), SearchKeys.ABOUT, s.about(), SearchKeys.FIELDS, fs, SearchKeys.INDEXED, indexed.contains(s.id())));
         }
         return Util.obj(SearchKeys.SOURCES, out, Keys.NOTE, m == null ? AddOns.NO_MEANING + " Every source is searched by words."
-                : !m.ready() ? "No embedder is chosen (Connections → AI agents → Semantic index): every source is searched by words." : "Sources marked indexed are searched by meaning; the others by words.");
+                : !m.ready() ? "No embedder is chosen (Site Settings → Semantic index): every source is searched by words." : "Sources marked indexed are searched by meaning; the others by words.");
     }
 }

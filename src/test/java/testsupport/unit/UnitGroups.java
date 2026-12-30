@@ -5,6 +5,7 @@ import addontests.autopilot.unit.AutopilotUnitTests;
 import addontests.covermaker.unit.CoverTemplatesTest;
 import addontests.covermaker.unit.CoverValidatorsTest;
 import addontests.drawingdesk.unit.ShapeLibraryTest;
+import addontests.semanticsearch.unit.IndexStoreTest;
 import addontests.devtests.unit.DevTestStudioTest;
 import addontests.studiopacks.unit.StudioPacksTest;
 import addontests.filmeditor.unit.FilmDaoTest;
@@ -38,6 +39,7 @@ import pixelstudios.voices.WordTimingTest;
 import pixelstudios.voices.SmallEchoTest;
 import pixelstudios.util.MacTurnTest;
 import pixelstudios.projects.validation.ProjectValidatorsTest;
+import pixelstudios.store.ChangedItemsTest;
 import pixelstudios.store.dao.DaoPathsTest;
 import pixelstudios.util.ImageToolTest;
 import pixelstudios.util.JsonStreamTest;
@@ -109,6 +111,8 @@ public final class UnitGroups {
             SmallEchoTest.run();
             MacTurnTest.run();   // (2026-12-29) the one turn on this Mac
             CutoutCleanTest.run();   // (2026-12-29) a cut-out's clean-up
+            ChangedItemsTest.run();   // (2026-12-29) the search's to-do list
+            IndexStoreTest.run();   // (2026-12-29) the semantic index in split files
             MemberMomentsTest.run();
         SceneScriptTest.run();
             AutopilotUnitTests.run();

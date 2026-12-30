@@ -234,6 +234,7 @@ public final class BackupRestore {
                 }
                 for (byte[] b : signins.values()) Arrays.fill(b, (byte) 0);
             }
+            pixelstudios.store.ChangedItems.noteEverything();   // files came back around StoreFiles: the search compares everything once
             return Response.ok(Util.obj(Keys.ADDED, Util.obj(Keys.PROJECTS, (long) newProjects.size(), Keys.VIDEOS, (long) newReels.size(),
                     Keys.WATERMARKS, (long) newMarks.size(), Keys.SITES, (long) newSites.size(), Keys.LIBRARY, (long) newLib.size(), Keys.CATALOG, (long) newCatalog.size(), Keys.CONNECTIONS, conns),
                     Keys.SKIPPED, skipped, Keys.UNREADABLE, unreadable));

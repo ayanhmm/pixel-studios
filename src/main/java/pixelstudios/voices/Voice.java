@@ -90,6 +90,8 @@ public final class Voice {
         if (m.get(Keys.INTENSITY) != null && !(m.get(Keys.INTENSITY) instanceof Number n && n.doubleValue() >= 0 && n.doubleValue() <= 1)) return where + "intensity is 0 to 1";
         if (m.get(Keys.SPEED) != null && !(m.get(Keys.SPEED) instanceof Number n && n.doubleValue() >= 0.5 && n.doubleValue() <= 2)) return where + "speed is 0.5 to 2";
         if (m.get(Keys.PAUSE_AFTER) != null && !(m.get(Keys.PAUSE_AFTER) instanceof Number n && n.doubleValue() >= 0 && n.doubleValue() <= 5)) return where + "pause_after is 0 to 5 seconds";
+        // (2026-12-29) how to say it, for voice models that take written directions (others leave it out)
+        if (m.get(Keys.DIRECTION) != null && !(m.get(Keys.DIRECTION) instanceof String s && s.length() <= VoiceActing.MAX_TEXT)) return where + "direction is text of at most " + VoiceActing.MAX_TEXT + " characters";
         return null;
     }
 

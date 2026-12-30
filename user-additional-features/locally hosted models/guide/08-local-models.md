@@ -198,6 +198,22 @@ kill $!; rm test.wav
 
 The model's own `kokoro_generate.py` doesn't run as published (it imports a file that isn't in its repository), so the host does that part itself.
 
+#### Voices that act: Qwen3-TTS (English, port 9108) and Indic-Mio (Indian languages, port 9109)
+
+Two voice hosts that act a line themselves, so the studio adds no speed, pitch, volume or reverb of its own for the emotions they list (pauses, your own speeds and the voice card's effects still apply). Pick one in a voice card's **Model**; the card then shows **Voice description** (Qwen) or **Voice sample** (Indic-Mio), and scenes and lines get a **How to say it** box (directions, Qwen only). Neither puts a watermark on its sound.
+
+- **Qwen3-TTS voice design** (`PowerBeef02/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit`, Apache 2.0, through mlx-audio): Apple silicon only, English only (Devanagari is refused with a pointer to goonj). You describe the voice in words, and each line can carry a direction such as "a frightened whisper". An Indian accent asked for in words is not proven. About 2 GB of model and 1 GB of packages; needs about 3 GB of free memory.
+- **Indic-Mio** (`SPRINGLab/Indic-Mio`, Apache 2.0, with MioCodec and WavLM Base+, MIT): Hindi and 23 more Indian languages plus English, in the voice of a **sample** you give it from the Library (your own voice, or one used with permission; up to 30 seconds and 10 MB are sent). Emotions become the model's own tags (happy, sad, angry, fear, surprise; in English also whisper and confused); emotions it has no honest tag for get the studio's effect. PyTorch on the Mac's GPU, falling back to the CPU. About 2.1 GB of models and 1.5 GB of packages; needs about 4 GB of free memory.
+
+For each (swap `qwen3-tts-voice` for `indic-mio-voice`):
+
+1. Copy its host: `mkdir -p user-data/models/qwen3-tts-voice && cp "user-additional-features/locally hosted models/user-accessible-models/qwen3-tts-voice/"* user-data/models/qwen3-tts-voice/ && cd user-data/models/qwen3-tts-voice`
+2. Install its packages (Python 3.12): `python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt`
+3. Download the model, pinned to one revision, safetensors only: `.venv/bin/python setup.py`. After this it never goes online.
+4. Add it: **Connections → Audio → Locally hosted → ＋**, choose the folder, **Autofill**, **Add**, **Test** (Indic-Mio's test needs a voice card with a sample, so try it from a voice card instead).
+
+To remove one: remove its card in Connections, then delete its folder in `user-data/models/` (that takes the model, the packages and nothing else). The Hugging Face download cache is not used: everything sits in the folder's `weights/`.
+
 #### Word timing: whisper.cpp with the *base* model (port 9102)
 
 Finds when each word is said, for captions and sound cues (ggml-org, MIT). It's built from source for your Mac, with Metal. Its host uses only Python's standard library and ffmpeg, so it needs no packages.

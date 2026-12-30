@@ -194,8 +194,10 @@ public final class VoiceMore {
     public static Response speak(String rid, String cid, Map<String, Object> body) throws IOException, InterruptedException {
         String text = Util.str(body, Keys.TEXT).strip(), lang, voice, model, title, effName;
         double speedX = 1;
-        Map<String, Object> effects = null;
+        Map<String, Object> effects = null, card = null;   // card: its voice card, for a model that acts (2026-12-29)
+        String direction = Util.str(body, Keys.DIRECTION).strip();   // how to say it, for a model that takes directions
         if (text.isEmpty()) return Response.err(400, "Write what it says first.");
+        if (direction.length() > VoiceActing.MAX_TEXT) return Response.err(400, "How to say it is at most " + VoiceActing.MAX_TEXT + " characters.");
         if (text.length() > MAX_TEXT) return Response.err(400, "What it says is at most " + MAX_TEXT + " characters.");
         Map<String, Object> reel;
         int index;
@@ -213,6 +215,7 @@ public final class VoiceMore {
             if (pv != null && pv.get(Keys.SPEED) instanceof Number n) speedX = n.doubleValue();
             if (pv != null && pv.get(Keys.EFFECTS) instanceof Map<?, ?> fx && VoiceEffects.any(Util.map(fx))) effects = new LinkedHashMap<>(Util.map(fx));
             effName = pv == null ? "" : Util.str(pv, Keys.NAME);
+            if (pv != null) card = new LinkedHashMap<>(pv);
             title = Util.str(reel, Keys.TITLE);
             index = Util.maps(reel.get(Keys.CLIPS)).indexOf(clip) + 1;
         }
@@ -222,15 +225,20 @@ public final class VoiceMore {
         if (voice.isBlank() && !Util.list(e.get(Keys.VOICES)).isEmpty()) voice = String.valueOf(Util.list(e.get(Keys.VOICES)).get(0));
         String bad = Models.ensure(Util.str(e, Keys.ID));
         if (bad != null) return Response.err(502, bad);
-        byte[] req = Json.write(Util.obj(Keys.TEXT, text, Keys.LANGUAGE, lang, Keys.VOICE, voice, Keys.SPEED, Util.round3(speedX))).getBytes(StandardCharsets.UTF_8);
+        VoiceActing act = VoiceActing.of(e, lang);   // null: the request as before
+        VoiceLines.Piece pc = new VoiceLines.Piece(text, speedX, 0, 0, 0, 0, "", 1, direction, speedX);
+        Map<String, Object> ask = Util.obj(Keys.TEXT, text, Keys.LANGUAGE, lang, Keys.VOICE, voice, Keys.SPEED, Util.round3(speedX));
+        if (act != null) { try { act.addTo(ask, pc, card, act.sampleFor(card)); } catch (IOException ex) { return Response.err(400, ex.getMessage()); } }
+        byte[] req = Json.write(ask).getBytes(StandardCharsets.UTF_8);
         HttpResponse<byte[]> r = VoiceTiming.post(e, ModelRole.VOICE, req, "application/json", Map.of());
         Models.used(Util.str(e, Keys.ID));
-        if (r.statusCode() != 200) return Response.err(502, Util.str(e, Keys.NAME) + " couldn't speak it: it answered " + r.statusCode() + ".");
+        if (r.statusCode() != 200) return Response.err(502, Util.str(e, Keys.NAME) + " couldn't speak it: it answered " + r.statusCode() + "." + VoiceMaker.said(act, r));
         Files.createDirectories(VoiceEffects.dir());
         Path raw = VoiceEffects.dir().resolve("piece-" + Util.hex(6) + ".audio"), wav = VoiceEffects.dir().resolve("piece-" + Util.hex(6) + ".wav");
         try {
             Files.write(raw, r.body());
-            VoiceEffects.toWav(raw, wav);
+            if (act != null && !act.takesSpeed && Math.abs(speedX - 1) > 0.001) VoiceMaker.shape(raw, wav, pc, speedX);   // a model that takes no speed: the studio's
+            else VoiceEffects.toWav(raw, wav);
             AddOns.VoiceEffects studio = AddOns.as("voice-studio", AddOns.VoiceEffects.class);
             if (effects != null && studio != null) { Path fxd = studio.apply(wav, effects); Files.move(fxd, wav, java.nio.file.StandardCopyOption.REPLACE_EXISTING); }
             if (Probe.duration(wav) <= 0) return Response.err(502, "The voice it made couldn't be read.");
