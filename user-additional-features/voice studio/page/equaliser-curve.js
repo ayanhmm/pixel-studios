@@ -14,6 +14,7 @@ const eqAt = (b, w, h) => [eqX(b.freq, w), eqY(EQ_GAIN.includes(b.type) ? b.gain
 const eqFreqs = (n) => Float32Array.from({ length: n }, (_, i) => eqF(i / (n - 1) * n, n));
 
 function eqDraw(cv, st, hot, spectrum = null) {
+  cv.redrawColours = () => eqDraw(cv, st, hot, spectrum);   // (2026-12-30) drawn again when the studio's colours change
   const dpr = window.devicePixelRatio || 1, w = cv.clientWidth || 600, h = cv.clientHeight || 260;
   if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
   const g = cv.getContext?.("2d"); if (!g) return;

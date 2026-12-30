@@ -17,6 +17,7 @@ function absSnap(P, t, lo) {
   return best == null || P.snap === "off" ? Math.max(lo, Math.round(t * 30) / 30) : best;
 }
 function absDraw(P, cv) {
+  cv.redrawColours = () => absDraw(P, cv);   // (2026-12-30) drawn again when the studio's colours change
   const dpr = window.devicePixelRatio || 1, w = cv.clientWidth || 600, h = cv.clientHeight || 120;
   if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
   const g = cv.getContext("2d");

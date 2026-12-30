@@ -6,6 +6,7 @@ const abColour = (el, name, dflt) => getComputedStyle(el).getPropertyValue(name)
 const abX = (T, t, w) => ((t - T.from) / T.span) * w;
 const abT = (T, x, w) => T.from + (x / w) * T.span;
 function abDraw(T, cv) {
+  cv.redrawColours = () => abDraw(T, cv);   // (2026-12-30) drawn again when the studio's colours change
   const dpr = window.devicePixelRatio || 1, w = cv.clientWidth || 600, h = cv.clientHeight || 140;
   if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
   const g = cv.getContext("2d");
