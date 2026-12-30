@@ -7,7 +7,9 @@ Plain page scripts, loaded in the order `addon.json` lists them. Colours only fr
 - `beat-tool-draw.js`: drawing the wave and the beat lines, and the canvas's mouse and keys.
 - `beat-tool.js`: the beat tool: play with a moving line and clicks, the buttons, its own Undo and Redo.
 - `beats-tab.js`: Library → Audio → Edit → Beats (music only): find, progress and Cancel, then the beat tool.
-- `audio-bridge.js`: the shared calls, and what the add-on gives the studio (`editTabs`, `cardNote`, `beatTool`, `timelineSection`).
+- `audio-bridge.js`: the shared calls, and what the add-on gives the studio (`editTabs`, `cardNote`, `beatTool`, `timelineSection`; `momentGroups` in moments.js).
+- `moments.js`: `momentGroups`: the group "The song's beats" in every moment menu of a scene that has the song's beats
+  (the first 64 listed; none in a template).
 - `strip-draw.js`: the strip's picture (the song's part, its beats, the scenes as blocks) and dragging a scene's end, or moving it
   a beat with the keys.
 - `strip-suggest.js`: Suggest cuts: every 1, 2, 4 or 8 beats, the shortest scene, scenes left alone, Preview, Apply, Cancel.

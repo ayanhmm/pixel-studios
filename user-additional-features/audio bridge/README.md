@@ -18,6 +18,7 @@ page/beat-tool-draw.js         drawing the beat tool, and its mouse and keys
 page/beat-tool.js              the beat tool itself
 page/beats-tab.js              Library → Audio → Edit → Beats
 page/audio-bridge.js           what the add-on offers the studio's page
+page/moments.js                the song's beats in every moment menu of a scene (On a beat in 2D)
 page/strip-draw.js             the strip's picture: the song, its beats, the scenes along it, dragging an end
 page/strip-suggest.js          Suggest cuts: preview, Apply, Cancel
 page/strip.js                  the strip under the Clips editor's timeline
@@ -49,6 +50,11 @@ test/java/                     the audio_bridge and audio_bridge_cuts groups; te
   new ends dashed; **Apply** saves them as one step; **Cancel** leaves things as they are.
 - **When the song's beats change** (found again, or changed in the beat tool), the strip says "This song's beats have changed"
   with **Cut to the new beats**. Reordering scenes or changing a length elsewhere moves the moments with them by themselves.
+- **Put something on a beat:** in a scene of a video cut to a song, every menu of moments (a sound, an action, coming in,
+  going out, moving across, the camera, Smart overlays) has a group **The song's beats**: the scene's first or last beat, each
+  beat, and each strong beat. "plus … s" moves it later, or earlier with a minus (−0.1 s lands just before the beat). The
+  times are the scene's own marks, so the video plays and builds the same without this add-on; a beat the scene no longer has
+  (after the scene got shorter) starts the thing at its own seconds and the video's Alerts name it.
 - **Turn off:** the scenes keep their lengths, the music stays, and the moments stay.
 - **Remove the add-on:** stop the studio, take this folder out, start with `./run.sh`. A music sound's Beats tab stays and says
   that the Audio bridge isn't connected, with who to ask, and so does the strip under the timeline. A video cut to a song keeps

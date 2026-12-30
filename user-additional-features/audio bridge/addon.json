@@ -9,6 +9,7 @@
     "page/beat-tool.js",
     "page/beats-tab.js",
     "page/audio-bridge.js",
+    "page/moments.js",
     "page/strip-draw.js",
     "page/strip-suggest.js",
     "page/strip.js"

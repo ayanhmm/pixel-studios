@@ -23,6 +23,11 @@ export default async function (check) {
     const got = [d.events["mark:beats:last"], d.events["enter:characters.0"], e.events["enter:characters.0"] ?? 0, plain];
     return Math.abs(got[0] - 2.5) < 0.01 && Math.abs(got[1] - 2) < 0.01 && Math.abs(got[2] - got[3]) < 0.01 || JSON.stringify(got);
   });
+  await check("a character comes in a little before a named mark and goes out a little after one (2026-12-30)", () => {
+    const marks = { timeMarks: { beats: { label: "Beats", times: [0.5, 2, 2.5] } } };
+    const d = scene({ characters: [{ enter: { style: "fade", duration: 0.2, when: "mark:beats:1", offset: -0.25 }, exit: { style: "fade", duration: 0.2, when: "mark:beats:last", offset: 0.1 } }] }, marks);
+    return Math.abs(d.events["enter:characters.0"] - 1.75) < 0.01 && Math.abs(d.events["exit:characters.0"] - 2.6) < 0.01 || JSON.stringify(d.events);
+  });
   await check("already there, at a moment: not seen before it", () => {
     const d = scene({ characters: [{ enter: { style: "none", when: "word:1" } }] });
     const got = [1, 2].map((t) => Number(lookAt(d.html, ".c0", t, "opacity")));
