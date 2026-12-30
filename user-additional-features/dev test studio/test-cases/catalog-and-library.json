@@ -237,7 +237,7 @@
         "Press the link in the small box",
         "Go back, open Camera, and do the same beside its blocks",
         "Open Site Settings, Appearance, and hide Catalog buttons",
-        "Hide the ? help buttons and show Catalog buttons"
+        "Hide Help buttons and show Catalog buttons"
       ],
       "expect": "The box names the Motion paths page and its link says Open Arc in the Catalog. It opens in a new tab with the Arc card outlined for a few seconds. Hiding Catalog buttons hides only those, and the ? buttons have their own switch.",
       "clean_up": "Show both kinds of button again. Leave the template without saving.",
@@ -545,6 +545,27 @@
       "covers": [
         "Catalog Audio",
         "Equaliser"
+      ]
+    },
+    {
+      "id": "sound-in-the-voice-studio",
+      "name": "A sound opens in the voice studio from its Edit window",
+      "description": "The button moved off the sound's card into a folded section of its Details.\n\nFrom status.md 2026-12-30.",
+      "folders": [
+        "Catalog and Library"
+      ],
+      "start": "Library → Audios with at least one sound",
+      "steps": [
+        "Look at a sound's card",
+        "Press its ✎ Edit and look at Details",
+        "Open Edit in the voice studio and press Open the voice studio",
+        "Close it, press ✎ Edit again, change the name, and press Open the voice studio"
+      ],
+      "expect": "The card has no microphone button. The section is folded at first. The voice studio opens with the sound in it, named “… (edited)”. With a change not saved, it asks before leaving.",
+      "clean_up": "Close without saving.",
+      "covers": [
+        "Library",
+        "Voice studio"
       ]
     }
   ]

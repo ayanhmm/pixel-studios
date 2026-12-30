@@ -12,6 +12,13 @@ const mediaText = (x) => [x.name, x.description, ...(x.aliases || []), sourceNam
 // (2026-12-26) An add-on adds its own part with editTabs(kind, item) → [{key, icon, label, wide (it takes the whole width), open(host, leave),
 // close()}]: open runs when its tab is pressed (never before, so a 3D place costs nothing until asked for), close when the pop-up goes.
 const addonEditTabs = (kind, x) => Object.values(ADDONS).flatMap((a) => a.editTabs?.(kind, x) || []);
+// (2026-12-30, owner: off the sound's card, a folded section in its Details instead) a sound in the voice studio: always saved as a new one
+const studioFold = (x) => `<details class="ep-sec me-studio"><summary>Edit in the voice studio<span class="ep-hint">trim, clean, pitch, effects, equaliser</span></summary><div class="ep-body">
+    <p class="muted">${x.studio ? "It opens again with its takes and settings." : "Change the sound itself."} It is saved as a new voiceover, and this one stays.</p>
+    <button type="button" class="small me-studio-go">Open the voice studio</button></div></details>`;
+function openInStudio(x) {
+  needAddOn("voice-studio")?.open({ title: `“${short(x.name, 50)}” (a new voiceover; this one stays)`, script: "", target: null, name: `${short(x.name, 60)} (edited)`, start: [{ audio: x.id }], saved: () => refresh(true) });
+}
 // The tab Edit opens on, per kind, so a second Edit opens where you were.
 const ME_TAB = {};
 function mediaEdit(kind, id, tab) {
@@ -44,7 +51,7 @@ function mediaEdit(kind, id, tab) {
       <div class="me-side">${mediaStage(kind, x)}${makers ? `<div class="row me-makers">${makers}</div>` : ""}${mediaFacts(kind, x)}</div>
       <div class="mk-sided me-sided">${tabBar(tabs.map(([k, ic, l]) => [k, sideTab(ic, l) + (k === "alerts" && (x.warnings || []).length ? `<i class="al-dot" aria-label="it has some"></i>` : "")]), on, { attr: "me", cls: "mk-side", label: "Edit", navAttrs: `data-head="${{ picture: "Picture", sound: "Sound", video: "Video" }[what]}"` })}
         <div class="me-panes">${pane("about", about)}${canVar ? pane("variants", variantsPanel(x)) : ""}${canMove ? pane("moves", movesForPanel(x)) : ""}${canCut ? pane("cutout", cutoutPanel(x)) : ""}${extra.map((t) => pane(t.key, `<div class="me-addon" data-nodirty></div>`)).join("")}${pane("alerts", "")}${pane("score", scorePanel(kind, x))}</div></div></div>
-    ${detailsBoard({ name: x.name, tags: (x.tags || []).join(", "), about: words, aboutHint: "what it shows; an accuracy score reads it too",
+    ${detailsBoard({ name: x.name, tags: (x.tags || []).join(", "), about: words, aboutHint: "what it shows; an accuracy score reads it too", extra: kind === "audio" ? studioFold(x) : "",
       note: `<button type="button" class="ghost danger me-del">Delete</button>`, buttons: `<button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save" data-save>Save</button>` })}`,
   async (fd) => {
     const body = { name: String(fd.get("name") || "").trim() || x.name, description: String(fd.get("description") || "") + recipe, sources: String(fd.get("sources") || ""),
@@ -69,8 +76,9 @@ function mediaEdit(kind, id, tab) {
   $(".me-credit", root)?.addEventListener("click", () => copyToast(x.credit, "Credit copied"));
   // (2026-12-12, owner) 3D characters get an Edit like drawings: both open their maker from here. The maker
   // takes the place of this pop-up, so changes not saved here are asked about first, not dropped without a word
-  const leave = () => !MODAL.dirty || confirm("Your changes here aren't saved. Open the maker and leave them?");
+  const leave = (to = "the maker") => !MODAL.dirty || confirm(`Your changes here aren't saved. Open ${to} and leave them?`);
   $(".me-maker", root)?.addEventListener("click", () => { if (!leave()) return; MODAL.dirty = false; m.close(); setTimeout(maker.open, 0); });
+  $(".me-studio-go", root)?.addEventListener("click", () => { if (!addOn("voice-studio")) return needAddOn("voice-studio"); if (!leave("the voice studio")) return; MODAL.dirty = false; m.close(); setTimeout(() => openInStudio(x), 0); });
   $(".me-del", root).onclick = async () => {
     if (!confirm(`Delete “${x.name}”? It moves to Recently deleted (⚙ ▾), where you can restore it.`)) return;
     const r = await fetch(`/api/${kind}/${id}`, { method: "DELETE" }), d = await r.json().catch(() => ({}));

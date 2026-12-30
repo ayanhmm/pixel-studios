@@ -14,7 +14,7 @@ Keep this folder directly at `Pixel Studios/user-additional-features/voice studi
 builds it). It then opens from:
 
 - the Clips editor's **Voice studio** section (under the Template editor) → its **Studio** way, drawn right there (and 🎙 on the scene's voice starts it from that voice; a voice piece's studio is still a pop-up);
-- **Catalog → Audios** → ＋ Add audio → **🎙 Voiceover**, and **🎙 Studio** on any audio;
+- **Catalog → Audios** → ＋ Add audio → **🎙 Voiceover**, and ✎ Edit → **Edit in the voice studio** on any audio;
 - a voice card's **🎛 Effects** (projects and videos): the effects are put on every voice the card makes.
 - **🎚 Equaliser** on the voice studio's page, **🎚** on every card in Catalog → Audios, the studio's **Finish** tab, a voice card's **🎛 Effects**, and a video's (or project's) **Setup → Voice → Equaliser**.
 
@@ -31,7 +31,7 @@ not applied (the build's Sound step says so).
 (Short steps: `user-standalone-launch-instructions.md`.) It runs Pixel Studios on a private data folder (this folder's
 own `user-data/`) and opens just the voice studio's page at <http://127.0.0.1:8791/addon/voice-studio?alone=1>
 (`./start.sh 8800` for another port; `NO_OPEN=1` not to open the browser): 🎙 Record a new voice, and your voices with
-🎙 Edit. What you save goes to that private studio's Catalog → Audios (in `user-data/media/`). There's no separate
+✎ Edit → Edit in the voice studio. What you save goes to that private studio's Catalog → Audios (in `user-data/media/`). There's no separate
 page any more (owner, 2026-12-03: "a completely start.sh based app"). This folder must sit directly in
 `user-additional-features/`.
 
