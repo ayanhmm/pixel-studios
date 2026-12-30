@@ -203,7 +203,7 @@ public final class ModelRunner {
 
     /** Every 15 s: hosts the studio started are stopped after their idle minutes; statuses follow what's answering. */
     public static void startWatching() {
-        Runtime.getRuntime().addShutdownHook(new Thread(() -> { for (String id : new ArrayList<>(LocalModels.RUNNING.keySet())) stop(id); }));   // quitting stops them all
+        Runtime.getRuntime().addShutdownHook(new Thread(() -> { for (String id : new ArrayList<>(LocalModels.RUNNING.keySet())) stop(id); ModelSetup.quit(); }));   // quitting stops them all
         Util.daemon(() -> {
             while (true) {
                 Util.sleep(15);

@@ -7,16 +7,16 @@ Exposes on 127.0.0.1 only:
                  -> image/png with a transparent background; headers X-Subjects, X-Width, X-Height
                  errors as JSON {error} with 400 (bad or empty picture), 422 (no subject found), 413 (too big), 500
 
-Uses only Python's standard library and ./bin/cutout (Swift + Apple's Vision framework, macOS 14 or later,
-no model download: the model is part of macOS and runs on the Neural Engine). Build it with ./build.sh.
+Uses only Python's standard library and bin/cutout in the model's own folder (Swift + Apple's Vision framework, macOS 14 or later,
+no model download: the model is part of macOS and runs on the Neural Engine). The setup builds it.
 Run:  python3 serve.py --port 9105
 """
-import argparse, json, subprocess, tempfile, threading
+import argparse, json, os, subprocess, tempfile, threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse, parse_qs
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(os.environ.get("PS_FOLDER") or Path(__file__).resolve().parent)   # the model's own folder: this program runs from the app
 CLI = HERE / "bin" / "cutout"
 MAX_BYTES = 40 * 1024 * 1024
 LOCK = threading.Lock()   # one picture at a time
@@ -67,7 +67,7 @@ class Handler(BaseHTTPRequestHandler):
         if urlparse(self.path).path == "/health":
             ok = CLI.exists()
             return self.send(200 if ok else 503, {"ok": ok, "role": "cutout", "task": "cutout", "name": "Apple Vision background removal"}
-                             if ok else {"ok": False, "error": "bin/cutout missing: run ./build.sh"})
+                             if ok else {"ok": False, "error": "bin/cutout missing: set this model up again"})
         self.send(404, {"error": "not found"})
 
     def do_POST(self):

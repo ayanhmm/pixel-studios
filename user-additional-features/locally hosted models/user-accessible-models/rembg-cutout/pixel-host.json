@@ -2,8 +2,8 @@
   "name": "rembg background removal",
   "role": "cutout",
   "type": "service",
-  "start": "./.venv/bin/python serve.py --port {port}",
-  "start_windows": ".venv\\Scripts\\python.exe serve.py --port {port}",
+  "start": "{folder}/.venv/bin/python {hosts}/rembg-cutout/serve.py --port {port}",
+  "start_windows": "\"{folder}\\.venv\\Scripts\\python.exe\" \"{hosts}/rembg-cutout/serve.py\" --port {port}",
   "port": 9107,
   "health": "/health",
   "idle_minutes": 10,
@@ -14,5 +14,13 @@
   "usage_notes": [
     "Use it for: cut-outs on a computer without Apple's own tool (Windows, or an older Mac).",
     "Slower than Apple Vision, and it downloads its model first."
-  ]
+  ],
+  "setup": {
+    "version": "rembg 2.0.98 with the IS-Net model isnet-general-use",
+    "licence": "MIT (rembg), Apache 2.0 (the model)",
+    "from": ["pypi.org", "github.com/danielgatis/rembg (the model, about 180 MB, the first time it starts)"],
+    "disk_gb": 0.8,
+    "python": "3.12",
+    "package": "rembg"
+  }
 }

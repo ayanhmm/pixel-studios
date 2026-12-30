@@ -1,5 +1,5 @@
 """Downloads the three models once, each from one exact revision, and only the files needed (safetensors and settings,
-no code and no pickled files).   Run:  .venv/bin/python setup.py      Remove:  delete the weights folder (and .venv)."""
+no code and no pickled files).   Run it in the model's own folder.       Remove:  delete the weights folder (and .venv)."""
 from pathlib import Path
 from huggingface_hub import snapshot_download
 
@@ -14,7 +14,7 @@ DOWNLOADS = [
 ]
 
 if __name__ == "__main__":
-    root = Path(__file__).resolve().parent / "weights"
+    root = Path.cwd() / "weights"
     missing = []
     for repo, rev, files, folder in DOWNLOADS:
         snapshot_download(repo, revision=rev, allow_patterns=files, local_dir=root / folder)

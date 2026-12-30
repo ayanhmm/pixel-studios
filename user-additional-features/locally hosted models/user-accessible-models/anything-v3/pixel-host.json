@@ -2,8 +2,8 @@
   "name": "Anything V3 pictures (anime, Draw Things)",
   "role": "image",
   "type": "service",
-  "start": "python3 serve.py --port {port}",
-  "start_windows": "python serve.py --port {port}",
+  "start": "python3 {hosts}/anything-v3/serve.py --port {port}",
+  "start_windows": "python \"{hosts}/anything-v3/serve.py\" --port {port}",
   "port": 9106,
   "health": "/health",
   "idle_minutes": 10,
@@ -15,5 +15,55 @@
     "Use it for: anime-style characters and backgrounds, private and free.",
     "Write short tags in English, most important first (1girl, red cloak, night market). About 45 seconds a picture; the longest side is 768.",
     "Watch out: not for photos, for words in the picture, or for several people touching. Hands often need a second try. Don't run it with a voice model or a render."
-  ]
+  ],
+  "setup": {
+    "version": "Anything V3 as Draw Things packs it (anything_v3_f16.ckpt), with draw-things-cli 26.1023.0; on Windows stable-diffusion.cpp master-1352-400a530",
+    "licence": "CreativeML OpenRAIL-M (the model), GPL-3.0 (draw-things-cli), MIT (stable-diffusion.cpp)",
+    "from": ["Draw Things' own model downloads"],
+    "disk_gb": 2.2,
+    "memory_gb": 2.3,
+    "needs": [{"os": "mac", "programs": ["draw-things-cli"]}],
+    "files": [
+      {
+        "os": "windows",
+        "from": "https://github.com/leejet/stable-diffusion.cpp/releases/download/master-1352-400a530",
+        "to": "bin",
+        "unpack": "sd-cli.exe",
+        "sha256": {
+          "sd-master-400a530-bin-win-cpu-x64.zip": "3e33a8c40f7527dcf2a9e0942f44df200529badc1ba7e747c3bc023dcd7e4be0"
+        }
+      }
+    ],
+    "run": [
+      {
+        "os": "mac",
+        "what": "downloading the model with draw-things-cli (about 2.1 GB)",
+        "makes": ["anything_v3_f16.ckpt", "anything_v3_clip_vit_l14_f16.ckpt", "anything_v3_vae_f16.ckpt"],
+        "commands": [
+          [
+            "draw-things-cli",
+            "models",
+            "ensure",
+            "--models-dir",
+            "{folder}",
+            "--model",
+            "anything_v3_f16.ckpt"
+          ]
+        ]
+      }
+    ],
+    "checked": {
+      "anything_v3_f16.ckpt": "f4354727512d6b6a2d5e4cf783fdc8475e7981c50b9f387bc93317c22299e505",
+      "anything_v3_clip_vit_l14_f16.ckpt": "5f1311561bdac6d43e4b3bacbee8c257bf788e6c86b3c69c68247a9abab1050d",
+      "anything_v3_vae_f16.ckpt": "3b7d16260a7d211416739285f97d53354b332cfceadb2b7191817f4e1cfb5d57"
+    },
+    "by_hand": {
+      "os": "windows",
+      "files": [
+        "[Aa]nything*.safetensors",
+        "[Aa]nything*.ckpt"
+      ],
+      "what": "put the model file into this folder yourself (anything-v3-fp16-pruned.safetensors; its page asks you to accept its licence). The Mac's anything_v3_f16.ckpt does not work on Windows."
+    }
+  }
 }

@@ -80,6 +80,12 @@ public final class LocalModelServiceImpl implements LocalModelService {
         return Response.ok(Util.obj(Keys.OK, true));   // its model folder is the owner's: left as it is
     }
 
+    @Override public Response setups() { return ModelSetup.list(); }
+
+    @Override public Response setUp(Map<String, Object> body) { return ModelSetup.begin(body); }
+
+    @Override public Response stopSetup() { return ModelSetup.stop(); }
+
     @Override public Response pickFolder(Map<String, Object> body) { return LocalModels.pickFolder(body); }
 
     @Override public Response action(String id, String action, Map<String, Object> body) {

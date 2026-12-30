@@ -9,7 +9,7 @@ Hindi text in Devanagari is read with espeak-ng's Hindi phonemes; English letter
 Mixed (Hinglish) text is read run by run in the same voice.
 Run:  .venv/bin/python serve.py --port 9101
 """
-import argparse, io, json, re, threading
+import argparse, io, json, os, re, threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -17,7 +17,7 @@ import numpy as np
 import soundfile as sf
 from kokoro_onnx import Kokoro
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(os.environ.get("PS_FOLDER") or Path(__file__).resolve().parent)   # the model's own folder: this program runs from the app
 DEVANAGARI = re.compile(r"[ऀ-ॿ]")
 LOCK = threading.Lock()
 

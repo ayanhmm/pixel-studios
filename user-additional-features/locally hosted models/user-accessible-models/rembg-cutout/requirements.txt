@@ -1,3 +1,3 @@
-# Python 3.12 or newer (rembg asks for it)
-rembg[cpu]
-pillow
+# Python 3.12 or newer (rembg asks for it). The two pinned here bring the rest.
+rembg[cpu]==2.0.98
+pillow==13.0.0

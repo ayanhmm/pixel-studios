@@ -16,11 +16,15 @@ public final class LocalModelRoutes {
     /** POST /local-models {id?, name, role, type, folder?, port, start?, health?, page_path?, idle_minutes?,
      *  start_timeout?, languages?, voices?, note?, settings?}; DELETE /local-models/&lt;id&gt;; POST /local-models/read-folder {folder};
      *  GET /local-models/&lt;id&gt;/log (under the lock). GET /local-models/&lt;id&gt;/memory, POST /local-models/pick-folder {folder?} and
-     *  POST /local-models/&lt;id&gt;/start | stop | check | test {text?, language?, voice?} (outside it: they wait). */
+     *  POST /local-models/&lt;id&gt;/start | stop | check | test {text?, language?, voice?} (outside it: they wait).
+     *  GET /local-models/setup, POST /local-models/setup {name, agreed} and POST /local-models/setup/stop: setting up one that comes with the app (2026-12-30). */
     public Response route(Request q) {
         List<String> p = q.parts();
         if (p.isEmpty() || !p.get(0).equals("local-models")) return null;
         if (q.is("POST", "local-models", "pick-folder")) return service.pickFolder(q.body());   // the folder window: waits while it's open
+        if (q.is("GET", "local-models", "setup")) return service.setups();
+        if (q.is("POST", "local-models", "setup")) return service.setUp(q.body());
+        if (q.is("POST", "local-models", "setup", "stop")) return service.stopSetup();
         if (p.size() == 3 && p.get(2).equals("memory") && q.method().equals("GET")) return service.memory(p.get(1));
         synchronized (Store.LOCK) {
             if (q.is("POST", "local-models", "read-folder")) return service.readFolder(q.body());

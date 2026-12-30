@@ -6,19 +6,21 @@ Exposes the Pixel Studios word-timing contract on 127.0.0.1 only:
   POST /timings  raw audio (any format ffmpeg reads); header X-Language: en | hi | hinglish | auto
                  -> {words: [{word, start, end}] (seconds), text, language}
 
-Uses only Python's standard library, ffmpeg (to make 16 kHz mono WAV) and whisper-cli (./build/bin on a Mac, ./bin on Windows).
+Uses only Python's standard library, ffmpeg (to make 16 kHz mono WAV) and whisper-cli (build/bin on a Mac, bin on Windows,
+in the model's own folder).
 Run:  python3 serve.py --port 9102
 """
 import argparse, json, os, shutil, subprocess, tempfile, threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(os.environ.get("PS_FOLDER") or Path(__file__).resolve().parent)   # the model's own folder: this program runs from the app
 # built here on a Mac (build/bin/whisper-cli); on Windows the ready-made one, unpacked into bin/ (or built, in build/bin/Release/)
 EXE = "whisper-cli.exe" if os.name == "nt" else "whisper-cli"
 PLACES = [HERE / "build" / "bin" / EXE, HERE / "bin" / EXE, HERE / "bin" / "Release" / EXE, HERE / "build" / "bin" / "Release" / EXE]
 CLI = next((p for p in PLACES if p.exists()), PLACES[0])
-MODEL = HERE / "models" / "ggml-base.bin"
+SIZE = os.environ.get("PS_SET_MODEL") or "base"   # the card's Model setting: base, or small (better Hindi)
+MODEL = HERE / "models" / f"ggml-{SIZE}.bin"
 FFMPEG = shutil.which("ffmpeg") or "/opt/homebrew/bin/ffmpeg"
 LOCK = threading.Lock()
 
@@ -75,7 +77,7 @@ class Host(BaseHTTPRequestHandler):
             return
         if self.path == "/health":
             ok = CLI.exists() and MODEL.exists()
-            return self.send(200 if ok else 500, {"ok": ok, "role": "timing", "name": "whisper.cpp (base)", "languages": ["auto", "en", "hi", "hinglish"]})
+            return self.send(200 if ok else 500, {"ok": ok, "role": "timing", "name": f"whisper.cpp ({SIZE})", "languages": ["auto", "en", "hi", "hinglish"]})
         self.send(404, {"error": "Not found"})
 
     def do_POST(self):
@@ -98,5 +100,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", type=int, default=9102)
     a = ap.parse_args()
+    if not MODEL.exists():
+        raise SystemExit(f"The {SIZE} model isn't downloaded: {MODEL} is missing. This model's README says how to get it.")
     print(f"[whisper] listening on http://127.0.0.1:{a.port}", flush=True)
     ThreadingHTTPServer(("127.0.0.1", a.port), Host).serve_forever()

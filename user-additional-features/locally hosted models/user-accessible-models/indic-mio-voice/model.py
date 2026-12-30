@@ -1,9 +1,9 @@
 """The model's own calls (PyTorch, on the Mac's GPU through MPS, else the CPU), kept apart so the host can be tested
 without the model. Every weight file is safetensors; no pickled file is loaded and no code from a model repository runs."""
-import base64, hashlib, io
+import base64, hashlib, io, os
 from pathlib import Path
 
-WEIGHTS = Path(__file__).resolve().parent / "weights"
+WEIGHTS = Path(os.environ.get("PS_FOLDER") or Path(__file__).resolve().parent) / "weights"   # this program runs from the app
 SPEECH_OFFSET, SPEECH_CODES = 151669, 12800   # where the model's sound codes start among its tokens, and how many
 
 
@@ -33,7 +33,7 @@ def load():
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
     if not (WEIGHTS / "indic-mio" / "model.safetensors").is_file():
-        raise RuntimeError("The model isn't downloaded: run .venv/bin/python setup.py in this folder first.")
+        raise RuntimeError("The model isn't downloaded: set this model up first (its README).")
     _wavlm_from_safetensors(torch)
     from miocodec import MioCodecModel
     device = "mps" if torch.backends.mps.is_available() else "cpu"

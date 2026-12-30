@@ -5,7 +5,7 @@ The general list for all of the owner's apps is `app creation via claude/pending
 ## Next / open
 - **(2026-12-30) Qwen3-TTS, left:** its Faster setting measured, and young_woman, older_man and calm_teacher judged by ear.
 - **(2026-12-29) Components on a project and on its videos:** being discussed with the owner (the project holds what comes back, the video its extras and changes; one list on the video). Nothing built.
-- **(2026-12-29) Running local models from the locally hosted models add-on:** Qwen3-TTS done (2026-12-30). Next, one at a time: goonj, Kokoro, Indic-Mio and the others. Later: a Set up button that asks before any download.
+- **(2026-12-29) Running local models from the locally hosted models add-on:** all done, with the Set up button (2026-12-30). Left: Indic-Mio and rembg tried for real, one whole setup with its downloads, Whisper's small model, and the old program files in the owner's model folders removed when the owner says so.
 - **(2026-12-26) 3D scenes, not tried:** a chat where a real model makes a scene itself.
 - **(2026-12-24) From the Karna and Shravan videos, not built:** a ground line on place cards, so feet stand on it; the seconds a script will take, said at import; a movement previewed in its scene's framing before it is rendered; ready-made lying and sitting pictures of a character; a worn part that comes off as a movement; mirrored versions of the one-sided movements those sessions made.
 - **(2026-12-25) Windows, the next run on GitHub:** at c4ec2841 the last two Windows failures passed; `backup` failed once, a race in the test on any computer (fixed since, see [history.md](history.md)). A run with every part green is still to be seen.

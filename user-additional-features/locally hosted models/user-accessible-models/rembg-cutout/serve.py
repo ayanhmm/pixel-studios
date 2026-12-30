@@ -8,7 +8,7 @@ The same endpoints as the Apple Vision host, on 127.0.0.1 only:
                  errors as JSON {error} with 400 (bad or empty picture), 422 (no subject found), 413 (too big), 500
 
 rembg (MIT) runs the IS-Net model (Apache 2.0, about 180 MB) on the processor with onnxruntime. The model is downloaded
-once, into ./model, the first time this starts; after that nothing goes online. REMBG_MODEL chooses another of rembg's.
+once, into the model's own folder (model/), the first time this starts; after that nothing goes online. REMBG_MODEL chooses another of rembg's.
 Run:  .venv/bin/python serve.py --port 9107      (Windows: .venv\\Scripts\\python.exe serve.py --port 9107)
 """
 import argparse, io, json, os, threading
@@ -16,7 +16,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse, parse_qs
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(os.environ.get("PS_FOLDER") or Path(__file__).resolve().parent)   # the model's own folder: this program runs from the app
 os.environ["U2NET_HOME"] = str(HERE / "model")   # rembg's older name for the folder; both are read, this one first
 os.environ["REMBG_HOME"] = str(HERE / "model")
 

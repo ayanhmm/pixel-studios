@@ -183,7 +183,7 @@ public final class LocalModels {
     static String startHere(Map<String, Object> e, Path folder, boolean windows) {
         String start = Util.str(e, Keys.START);
         if (!windows || folder == null) return start;
-        Map<String, Object> m = StoreFiles.readJson(folder.resolve("pixel-host.json"));
+        Map<String, Object> m = HostNotes.appHost(e) != null ? HostNotes.description(e) : StoreFiles.readJson(folder.resolve("pixel-host.json"));   // one run from the app has its file there
         return m != null && !Util.str(m, START_WINDOWS).isBlank() && start.equals(Util.str(m, Keys.START).strip()) ? Util.str(m, START_WINDOWS) : start;
     }
 

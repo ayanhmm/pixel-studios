@@ -202,6 +202,26 @@
       "covers": [
         "Connections"
       ]
+    },
+    {
+      "id": "local-model-set-up",
+      "name": "Setting up a model that comes with the app",
+      "description": "The window says the exact version, licence, source, room and memory, and nothing is downloaded before the button is pressed. Apple Vision needs no download; on Windows use a model you agree to download.\n\nFrom history.md 2026-12-30.",
+      "folders": [
+        "Connections"
+      ],
+      "start": "A Mac where Apple Vision background removal is not in Connections and user-data/models/apple-vision-cutout is not there",
+      "steps": [
+        "Open Connections → Image based → Background removal and look under Locally hosted",
+        "Press the rembg card, read the window and close it",
+        "Press the Apple Vision card, then Set up",
+        "When it is done, open its card and press Test"
+      ],
+      "expect": "The rembg window names rembg 2.0.98 and about 0.8 GB, and closing it downloads nothing. Apple Vision shows its step, then is in Connections, and its Test shows a cut-out apple.",
+      "clean_up": "Remove Apple Vision from Connections if it was not there before.",
+      "covers": [
+        "Connections"
+      ]
     }
   ]
 }

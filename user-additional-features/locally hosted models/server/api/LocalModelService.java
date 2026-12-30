@@ -24,6 +24,16 @@ public interface LocalModelService {
     /** The Mac's own "choose a folder" window: {folder?}. Outside the lock (it waits while the window is open). */
     Response pickFolder(Map<String, Object> body);
 
+    /** (2026-12-30) The models that come with the app, what setting each one up needs and whether it is, and the one being set up:
+     *  {models, job}. Outside the lock (it asks a small program). */
+    Response setups();
+
+    /** Sets one up: {name, agreed: true} (agreed: the owner said yes to its download). Outside the lock. */
+    Response setUp(Map<String, Object> body);
+
+    /** Stops the setup that is running; what it downloaded stays. Outside the lock. */
+    Response stopSetup();
+
     /** action: start | stop | check | test {text?, language?, voice?}; null for any other. Outside the lock. */
     Response action(String id, String action, Map<String, Object> body);
 }

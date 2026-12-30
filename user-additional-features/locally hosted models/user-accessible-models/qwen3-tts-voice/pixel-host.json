@@ -38,5 +38,26 @@
     "child: a girl of seven, small, high and bright.",
     "deep_villain: a man in his fifties, very deep, smooth and precise.",
     "calm_teacher: a woman in her late thirties, soft, even and patient (not heard yet)."
-  ]
+  ],
+  "setup": {
+    "version": "Qwen3-TTS 12Hz 1.7B VoiceDesign, 4-bit MLX (PowerBeef02), revision 62f2646e5549, with mlx-audio 0.6.13",
+    "licence": "Apache 2.0",
+    "from": ["huggingface.co/PowerBeef02", "pypi.org"],
+    "disk_gb": 2.5,
+    "only": "apple-silicon",
+    "python": "3.12",
+    "package": "mlx_audio",
+    "run": [
+      {
+        "what": "downloading the model",
+        "makes": ["weights/model.safetensors", "weights/speech_tokenizer/model.safetensors"],
+        "commands": [
+          [
+            "{python}",
+            "{host}/setup.py"
+          ]
+        ]
+      }
+    ]
+  }
 }

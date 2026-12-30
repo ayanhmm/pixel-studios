@@ -2,8 +2,8 @@
   "name": "Kokoro voice (ONNX, light)",
   "role": "voice",
   "type": "service",
-  "start": "./.venv/bin/python serve.py --port {port}",
-  "start_windows": ".venv\\Scripts\\python.exe serve.py --port {port}",
+  "start": "{folder}/.venv/bin/python {hosts}/kokoro-voice/serve.py --port {port}",
+  "start_windows": "\"{folder}\\.venv\\Scripts\\python.exe\" \"{hosts}/kokoro-voice/serve.py\" --port {port}",
   "port": 9101,
   "health": "/health",
   "idle_minutes": 10,
@@ -40,5 +40,24 @@
     "hf_beta: Hindi woman, lower and quicker (185 Hz). Only if goonj isn't there.",
     "hm_omega: Hindi man, the deepest Hindi voice here (130 Hz), with big ups and downs. Only if goonj isn't there.",
     "hm_psi: Hindi man, a little higher (140 Hz). Only if goonj isn't there."
-  ]
+  ],
+  "setup": {
+    "version": "Kokoro-82M v1.0, int8 ONNX (kokoro-onnx release model-files-v1.0), with kokoro-onnx 0.6.1",
+    "licence": "Apache 2.0",
+    "from": ["github.com/thewh1teagle/kokoro-onnx", "pypi.org"],
+    "disk_gb": 0.3,
+    "memory_gb": 0.2,
+    "python": "3.11",
+    "package": "kokoro_onnx",
+    "files": [
+      {
+        "from": "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0",
+        "to": "model",
+        "sha256": {
+          "kokoro-v1.0.int8.onnx": "6e742170d309016e5891a994e1ce1559c702a2ccd0075e67ef7157974f6406cb",
+          "voices-v1.0.bin": "bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d"
+        }
+      }
+    ]
+  }
 }

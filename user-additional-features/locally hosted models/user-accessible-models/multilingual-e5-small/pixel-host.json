@@ -1,0 +1,51 @@
+{
+  "name": "multilingual-e5-small (embedder)",
+  "role": "embedder",
+  "type": "service",
+  "start": "{folder}/venv/bin/python {hosts}/multilingual-e5-small/serve.py --port {port}",
+  "start_windows": "\"{folder}\\venv\\Scripts\\python.exe\" \"{hosts}/multilingual-e5-small/serve.py\" --port {port}",
+  "port": 9110,
+  "health": "/health",
+  "idle_minutes": 10,
+  "start_timeout": 60,
+  "languages": [
+    "auto",
+    "en",
+    "hi",
+    "hinglish"
+  ],
+  "voices": [],
+  "note": "multilingual-e5-small (intfloat, MIT), 8-bit ONNX (Xenova build, 118 MB) on the CPU with onnxruntime. Hindi, English and about 100 other languages; 384-number vectors. For Semantic search.",
+  "usage_notes": [
+    "Use it for: Semantic search (Connections, AI agents, Semantic index): it finds things by what they mean, in Hindi, English and about 100 other languages.",
+    "Scores run high: unrelated texts about 0.78 to 0.80, close ones above 0.85. Set the lowest score near 0.80 and the close-match score near 0.86."
+  ],
+  "setup": {
+    "version": "multilingual-e5-small, 8-bit ONNX (Xenova), revision 761b726dd34f, with onnxruntime 1.32.0",
+    "licence": "MIT",
+    "from": ["huggingface.co/Xenova/multilingual-e5-small", "pypi.org"],
+    "disk_gb": 0.4,
+    "memory_gb": 0.4,
+    "python": "3.11",
+    "venv": "venv",
+    "package": "onnxruntime",
+    "files": [
+      {
+        "from": "https://huggingface.co/Xenova/multilingual-e5-small/resolve/761b726dd34fb83930e26aab4e9ac3899aa1fa78/onnx",
+        "to": "models",
+        "sha256": {
+          "model_quantized.onnx": "f80102d3f2a1229f387d3c81909990d8945513e347b0eab049f7de3c6f98c193"
+        }
+      },
+      {
+        "from": "https://huggingface.co/Xenova/multilingual-e5-small/resolve/761b726dd34fb83930e26aab4e9ac3899aa1fa78",
+        "to": "models",
+        "sha256": {
+          "config.json": "cb99455288675345e1a4f411438d5d0adbba5fbd3a67ea4fb03c015433b996c1",
+          "tokenizer.json": "0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39",
+          "tokenizer_config.json": "a1d6bc8734a6f635dc158508bef000f8e2e5a759c7d92f984b2c86e5ff53425b"
+        }
+      }
+    ]
+  }
+}

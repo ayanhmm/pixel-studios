@@ -2,8 +2,8 @@
   "name": "Indic-Mio voice (Indian languages, copies a voice sample)",
   "role": "voice",
   "type": "service",
-  "start": "./.venv/bin/python serve.py --port {port}",
-  "start_windows": ".venv\\Scripts\\python.exe serve.py --port {port}",
+  "start": "{folder}/.venv/bin/python {hosts}/indic-mio-voice/serve.py --port {port}",
+  "start_windows": "\"{folder}\\.venv\\Scripts\\python.exe\" \"{hosts}/indic-mio-voice/serve.py\" --port {port}",
   "port": 9109,
   "health": "/health",
   "idle_minutes": 10,
@@ -31,5 +31,27 @@
     "The same sample and seed go with every line of a voice card. Change the sample and the scene voices that use it are marked to be made again.",
     "No watermark: neither the model nor its codec adds one.",
     "The first line after a start or a long rest loads the models (a minute or so); on the CPU a line can take a minute."
-  ]
+  ],
+  "setup": {
+    "version": "Indic-Mio, revision 25feace00ca7, with MioCodec 25Hz 24kHz (3a737f0de2c6) and WavLM Base+ (98fd61b9c652)",
+    "licence": "Apache 2.0 (Indic-Mio), MIT (MioCodec, WavLM)",
+    "from": ["huggingface.co/SPRINGLab", "huggingface.co/Aratako", "huggingface.co/microsoft", "github.com/Aratako/MioCodec", "pypi.org"],
+    "disk_gb": 3.6,
+    "memory_gb": 4,
+    "needs": [{"programs": ["git"]}],
+    "python": "3.12",
+    "package": "miocodec",
+    "run": [
+      {
+        "what": "downloading the model",
+        "makes": ["weights/indic-mio/model.safetensors", "weights/miocodec/model.safetensors", "weights/wavlm-base-plus/model.safetensors"],
+        "commands": [
+          [
+            "{python}",
+            "{host}/setup.py"
+          ]
+        ]
+      }
+    ]
+  }
 }

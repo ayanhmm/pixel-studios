@@ -11,7 +11,7 @@ work/           projects/, reels/<title>--<id>/ (reel.json, script.md, clips/, i
 branding/       library (captions, hashtags), watermarks/
 media/          audio/ (+ files/), image-library/ (records), videos/ (records + files/: MP4s and their .jpg stills; Catalog → Videos), images/ (library/, lottie/, project-images/<project>/, thumbs/…),
                 image-index.json (every image, for agents), transparency.json (no-background checks)
-connections/    sites/, site-marks/, site-settings/, site-usage/, site-icons/, local-models/ (+ tests/, logs/)
+connections/    sites/, site-marks/, site-settings/, site-usage/, site-icons/, local-models/ (+ tests/, logs/; logs/setup-<name>.log is the last setup)
 catalog/        templates/, blocks/, deliveries/ (your own dialogue deliveries, `dl-…`), tags.json (your own templates and blocks)
 models/         local models, one folder each (goonj-voice, kokoro-voice, whisper-timing, hyperframes-render, apple-vision-cutout, anything-v3)
 downloads/      where the browser downloads land (per site)

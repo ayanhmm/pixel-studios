@@ -1,5 +1,12 @@
 # Status
 
+## 2026-12-30: every model that comes with the app runs from it, and has a Set up button
+- Built, as the owner asked ("add on connector with model to app go in addon, while the models go in user-data/models"; "specify which exact version of the model is compatible"; "a Set up button that asks before downloading"): all ten programs run from `user-accessible-models/<name>/`; the search model's program (multilingual-e5-small, port 9110 for new ones) is there now too. goonj's fix for an emptied temporary folder, until now only in the owner's copy, is in the app's.
+- `user-accessible-models/setup.py` sets a model up from its `pixel-host.json` → `setup`: one exact version of everything, a checksum for each model file. The button (Connections, under Locally hosted) and the READMEs use it, so the steps are in one place. The studio starts it only with `agreed: true`.
+- Tried for real from the app on the 8 GB M1: goonj, Kokoro, Whisper, Apple cut-out, HyperFrames, Anything V3, the search model (Qwen earlier the same day). The Apple cut-out was set up from nothing with the button. The setup was run on copies of the installed models with no internet: everything there passed its checksum.
+- Not tried: a full download of any model through the setup; rembg and Indic-Mio at all; anything on Windows (`model-check.ps1` now uses the same setup, and GitHub runs it when these files are pushed).
+- Entries added before keep their own old program until **Edit its settings… → Autofill → Save**.
+
 ## 2026-12-30: Qwen3-TTS runs from the app, in less memory, and reads the deliveries
 - Built, as the owner asked ("user should not need to alter the model itself at all, all the alterations should be in the connector addon"): Qwen3-TTS's program runs from the add-on (`{hosts}` in its start command); its folder holds only the download and its packages. It loads at all now (the download's settings name one layer wrongly) and speaks two real lines at a 1.5 GB peak on the 8 GB M1 (4 to 8 s a line). Faster was not measured: it needs about 3 GB free (an estimate) and refused with 2.6 GB free.
 - Any model can list its own settings and memory need in `pixel-host.json` (Qwen: Memory); the card shows them.

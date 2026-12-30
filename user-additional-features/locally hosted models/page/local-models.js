@@ -13,7 +13,8 @@ function localSection(kind) {
       ${help("Tools and models running on your own Mac, at 127.0.0.1. A service (a voice, word timings, a renderer…) answers the studio's endpoints for its role; a page is a tool with its own web page. Put each model in its own folder (user-data/models/<name>/ is the place for them) with a small host and a pixel-host.json, then add it here: the studio starts it when needed, stops it when idle, and Test tries it. How to use → Local models explains it all, with the ones set up on this Mac as examples.")}
       ${guideLink("help-local", "How to set up and add local models")}
       <button type="button" class="icon-only" id="add-local" data-tip="Add a locally hosted tool or model" aria-label="Add a locally hosted tool or model">＋</button></div>
-    ${list.length ? `<div class="site-grid">${list.map(localTile).join("")}</div>` : `<div class="muted" style="font-size:var(--size-small);margin:6px 0 14px">None here yet. Press ＋ to add one (models go in <code>user-data/models/</code>).</div>`}`;
+    ${list.length ? `<div class="site-grid">${list.map(localTile).join("")}</div>` : `<div class="muted" style="font-size:var(--size-small);margin:6px 0 14px">None here yet. Press ＋ to add one (models go in <code>user-data/models/</code>).</div>`}
+    <div id="lm-setups" data-role-kind="${esc(kind)}">${setupTiles(kind)}</div>`;
 }
 // A local model as a card like the sites': its role's icon, name, role and state; a click opens it in a pop-up (localCard).
 function localTile(x) {
@@ -80,6 +81,7 @@ function localCard(x) {
 }
 function wireLocal(kind) {
   $("#add-local")?.addEventListener("click", () => localDialog(null, kind));
+  wireSetups(kind);
   $$("[data-lm-tile]").forEach((b) => b.onclick = () => openLocal(b.dataset.lmTile, kind));
   // the open pop-up drawn again with the page's new state (running, stopped, tested)
   const pop = $("#modal-body .lm-pop"), x = LM_POP && (S.local_models || []).find((y) => y.id === LM_POP);

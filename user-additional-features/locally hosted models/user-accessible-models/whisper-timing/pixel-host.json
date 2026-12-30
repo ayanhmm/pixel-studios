@@ -2,18 +2,112 @@
   "name": "whisper.cpp word timings (base)",
   "role": "timing",
   "type": "service",
-  "start": "python3 serve.py --port {port}",
-  "start_windows": "python serve.py --port {port}",
+  "start": "python3 {hosts}/whisper-timing/serve.py --port {port}",
+  "start_windows": "python \"{hosts}/whisper-timing/serve.py\" --port {port}",
   "port": 9102,
   "health": "/health",
   "idle_minutes": 10,
   "start_timeout": 30,
   "languages": ["auto", "en", "hi", "hinglish"],
   "voices": [],
-  "note": "whisper.cpp (ggml-org, MIT) (built from source with Metal on a Mac; the ready-made whisper-cli.exe on Windows) and the multilingual base model (148 MB). For better Hindi, download ggml-small.bin into models/ and change MODEL in serve.py.",
+  "note": "whisper.cpp (ggml-org, MIT) (built from source with Metal on a Mac; the ready-made whisper-cli.exe on Windows) and the multilingual base model (148 MB). The small model (488 MB) is better at Hindi: its README says how to add it, then pick it in Settings.",
+  "settings": [
+    {"key": "model", "name": "Model", "default": "base",
+     "choices": [{"value": "base", "name": "Base"}, {"value": "small", "name": "Small (better Hindi, slower)"}],
+     "help": "Small has to be downloaded first (488 MB); the model's README has the command. Until then, choosing it stops the model with a message."}
+  ],
   "usage_notes": [
     "Use it for: finding when each word is spoken, for captions, mouths and sound effects that follow a word. It runs by itself after a voice is made.",
     "Good on clear English. Less exact on Hindi and on very short lines: check the captions of a Hindi video, and press Time again if words are off.",
-    "Tip: the larger small model (about 466 MB) is better at Hindi."
-  ]
+    "Tip: the larger small model (488 MB) is better at Hindi; choose it in Settings once it is downloaded."
+  ],
+  "setup": {
+    "version": "whisper.cpp 1.9.6 (commit 79b11911d9d3; on Windows build b5907) with the base model, revision 5359861c739e",
+    "licence": "MIT",
+    "from": ["github.com/ggml-org/whisper.cpp", "huggingface.co/ggerganov/whisper.cpp"],
+    "disk_gb": 0.3,
+    "memory_gb": 0.4,
+    "needs": [{"programs": ["ffmpeg"]}, {"os": "mac", "programs": ["git", "cmake", "swiftc"]}],
+    "files": [
+      {
+        "from": "https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1",
+        "to": "models",
+        "sha256": {
+          "ggml-base.bin": "60ed5bc3dd14eea856493d334349b405782ddcaf0028d4b5df4088345fba2efe"
+        }
+      },
+      {
+        "with": "small",
+        "from": "https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1",
+        "to": "models",
+        "sha256": {
+          "ggml-small.bin": "1be3a9b2063867b937e64e2ec7483364a79917e157fa98c5d94b5c1fffea987b"
+        }
+      },
+      {
+        "os": "windows",
+        "from": "https://github.com/ggml-org/whisper.cpp/releases/download/b5907",
+        "to": "bin",
+        "unpack": "whisper-cli.exe",
+        "sha256": {
+          "whisper-bin-x64.zip": "ecca07b277d943e9b9f4712856a144b857271a6b333104e511e1988e80db582b"
+        }
+      }
+    ],
+    "run": [
+      {
+        "os": "mac",
+        "what": "building whisper-cli (about 3 minutes)",
+        "makes": ["build/bin/whisper-cli"],
+        "commands": [
+          [
+            "git",
+            "init",
+            "-q",
+            "src"
+          ],
+          [
+            "git",
+            "-C",
+            "src",
+            "fetch",
+            "-q",
+            "--depth",
+            "1",
+            "https://github.com/ggml-org/whisper.cpp.git",
+            "79b11911d9d38c4be2fc7dc8b4efeff3324c090f"
+          ],
+          [
+            "git",
+            "-C",
+            "src",
+            "checkout",
+            "-q",
+            "FETCH_HEAD"
+          ],
+          [
+            "cmake",
+            "-S",
+            "src",
+            "-B",
+            "build",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DBUILD_SHARED_LIBS=OFF",
+            "-DCMAKE_CXX_FLAGS=-isystem {sdk}/usr/include/c++/v1"
+          ],
+          [
+            "cmake",
+            "--build",
+            "build",
+            "-j",
+            "4",
+            "--config",
+            "Release",
+            "--target",
+            "whisper-cli"
+          ]
+        ]
+      }
+    ]
+  }
 }

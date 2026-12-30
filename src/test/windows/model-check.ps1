@@ -11,19 +11,6 @@ $port = 9470
 $base = "http://127.0.0.1:$port"
 
 function Must($what) { if ($LASTEXITCODE -ne 0) { throw "$what ended with $LASTEXITCODE" } }
-function Fetch($address, $to) { curl.exe -sSfL --retry 3 -o $to $address; Must "downloading $address" }
-function Venv { python -m venv .venv; Must "venv"; .venv\Scripts\python.exe -m pip install -q -r requirements.txt; Must "pip install" }
-# A program's Windows zip, from the newest release that has one, unpacked flat into bin\
-function Program($repository, $pattern) {
-    $all = Invoke-RestMethod "https://api.github.com/repos/$repository/releases?per_page=20" -Headers @{ Authorization = "Bearer $env:GH_TOKEN" }
-    $file = $all | ForEach-Object { $_.assets } | Where-Object { $_.name -like $pattern } | Select-Object -First 1
-    if (-not $file) { throw "no $pattern in the releases of $repository" }
-    Fetch $file.browser_download_url "program.zip"
-    Expand-Archive program.zip unpacked
-    $exe = Get-ChildItem unpacked -Recurse -Filter *.exe | Where-Object { $_.Name -in "whisper-cli.exe", "sd-cli.exe" } | Select-Object -First 1
-    if (-not $exe) { throw "the program isn't in $($file.name): $((Get-ChildItem unpacked -Recurse -File).Name -join ', ')" }
-    Copy-Item $exe.DirectoryName bin -Recurse
-}
 function Ask($path, $body, $out, $type) {
     if ($body -is [string]) { $body = [Text.Encoding]::UTF8.GetBytes($body) }
     Invoke-WebRequest "$base$path" -Method Post -Body $body -ContentType $type -OutFile $out -TimeoutSec 900 -UseBasicParsing
@@ -37,26 +24,13 @@ function Picture($file, $least) {
 $studio = $null
 try {
     New-Item -ItemType Directory -Force $here | Out-Null
-    Copy-Item "$models/user-accessible-models/$Model/*" $here
     Set-Location $here
-    switch ($Model) {
-        "rembg-cutout" { Venv }
-        "whisper-timing" {
-            Program "ggml-org/whisper.cpp" "whisper-bin-x64.zip"
-            New-Item -ItemType Directory -Force models | Out-Null
-            Fetch "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.bin" "models/ggml-base.bin"
-        }
-        "hyperframes-render" { npm install --no-audit --no-fund; Must "npm install" }
-        "kokoro-voice" {
-            Venv
-            New-Item -ItemType Directory -Force model | Out-Null
-            $from = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0"
-            Fetch "$from/kokoro-v1.0.int8.onnx" "model/kokoro-v1.0.int8.onnx"
-            Fetch "$from/voices-v1.0.bin" "model/voices-v1.0.bin"
-        }
-        "anything-v3" { Program "leejet/stable-diffusion.cpp" "sd-*-bin-win-cpu-x64.zip" }
-        default { throw "no check for $Model" }
-    }
+    # the app's own setup, as the Set up button runs it; only Anything V3 ends early: its model file is put there by a person
+    python "$models/user-accessible-models/setup.py" $Model --to $here
+    if ($Model -ne "anything-v3") { Must "the setup" }
+    # the program runs from the app; this folder holds only the download (ModelRunner sets the same two)
+    $env:PS_FOLDER = $here
+    $env:PS_HOSTS = "$models/user-accessible-models"
     if ($Model -eq "anything-v3") {
         # the model itself needs its licence accepted by a person, so only the program and its options are checked here
         # (redirected inside cmd: PowerShell 5 would turn each line the program writes there into an error of its own)
@@ -67,7 +41,7 @@ try {
         Write-Host "::notice title=anything-v3::sd-cli runs on Windows and knows every option the host uses. No picture was drawn (the model isn't downloaded here)."
         exit 0
     }
-    $start = (Get-Content pixel-host.json -Raw -Encoding UTF8 | ConvertFrom-Json).start_windows.Replace("{port}", "$port")
+    $start = (Get-Content "$models/user-accessible-models/$Model/pixel-host.json" -Raw -Encoding UTF8 | ConvertFrom-Json).start_windows.Replace("{port}", "$port").Replace("{folder}", "%PS_FOLDER%").Replace("{hosts}", "%PS_HOSTS%")
     $studio = Start-Process cmd.exe -ArgumentList "/d /s /c `"$start `"" -PassThru -WindowStyle Hidden -RedirectStandardOutput host.log -RedirectStandardError host.err
     $ready = $false
     for ($i = 0; $i -lt 300 -and -not $ready; $i++) {

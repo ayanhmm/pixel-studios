@@ -14,7 +14,7 @@
 // Run:  node serve.js --port 9104
 const http = require("http"), fs = require("fs"), path = require("path"), { spawn } = require("child_process");
 
-const HERE = __dirname;
+const HERE = process.env.PS_FOLDER || __dirname;   // the model's own folder (node_modules, cache, jobs): this program runs from the app
 const port = Number(process.argv[process.argv.indexOf("--port") + 1]) || 9104;
 const WINDOWS = process.platform === "win32";
 const CHROMES = WINDOWS   // Chrome, else Edge (always on Windows, the same engine)

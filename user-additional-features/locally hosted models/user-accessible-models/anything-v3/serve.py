@@ -2,7 +2,7 @@
 """Pixel Studios host for Anything V3 (role: image).
 
 Draws a picture from a prompt with a program on this computer, using the model
-files in this folder. Python standard library only. Nothing goes online:
+files in the model's own folder. Python standard library only. Nothing goes online:
   on a Mac      draw-things-cli, always called with --local --offline
                 --no-download-missing (never Draw Things' cloud or downloads);
                 model file anything_v3_f16.ckpt (Draw Things' own format)
@@ -28,7 +28,7 @@ import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.environ.get("PS_FOLDER") or os.path.dirname(os.path.abspath(__file__))   # the model's own folder: this program runs from the app
 WINDOWS = os.name == "nt"
 
 

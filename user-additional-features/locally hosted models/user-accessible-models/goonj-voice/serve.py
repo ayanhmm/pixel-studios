@@ -9,11 +9,11 @@ Text: Hindi in Devanagari, English in English letters. Romanised Hindi words tha
 lexicon (model/hinglish_lexicon.py) are read as Hindi; other Latin words as English.
 Run:  .venv/bin/python serve.py --port 9103
 """
-import argparse, io, json, re, sys, threading
+import argparse, io, json, os, re, sys, threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(os.environ.get("PS_FOLDER") or Path(__file__).resolve().parent)   # the model's own folder: this program runs from the app
 MODEL = HERE / "model"
 sys.path.insert(0, str(MODEL))
 
@@ -30,7 +30,7 @@ def espeak_data_short_path():
     """espeak-ng (in phonemizer-fork) silently ignores a data folder whose full path is longer than about 160
     characters, then fails. Inside a deep folder (another Mac, a longer user name), use a copy in the system's
     temporary folder instead: about 19 MB, made once and reused."""
-    import espeakng_loader, hashlib, os, shutil, tempfile
+    import espeakng_loader, hashlib, shutil, tempfile
     src = os.path.realpath(espeakng_loader.get_data_path())
     if len(src) <= 140:
         return src
@@ -38,7 +38,11 @@ def espeak_data_short_path():
     if not os.path.isfile(os.path.join(dst, "phontab")):
         tmp = dst + f".{os.getpid()}"
         shutil.copytree(src, tmp, dirs_exist_ok=True)
-        os.replace(tmp, dst) if not os.path.exists(dst) else shutil.rmtree(tmp, ignore_errors=True)
+        shutil.rmtree(dst, ignore_errors=True)   # macOS clears old files in the temp folder, leaving a half-empty copy (no phontab): replace it
+        try:
+            os.replace(tmp, dst)
+        except OSError:
+            shutil.rmtree(tmp, ignore_errors=True)   # another copy of the host got there first
     return dst
 
 
