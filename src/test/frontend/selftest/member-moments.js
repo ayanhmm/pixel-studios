@@ -19,8 +19,9 @@ export default async function (check) {
     const marks = { timeMarks: { beats: { label: "Beats", times: [0.5, 2, 2.5] } } };
     const d = scene({ characters: [{ enter: { style: "fade", duration: 0.2, when: "mark:beats:1" } }] }, marks);
     const e = scene({ characters: [{ enter: { style: "fade", duration: 0.2, when: "mark:beats:9" } }] }, marks);
-    const got = [d.events["mark:beats:last"], d.events["enter:characters.0"], e.events["enter:characters.0"] ?? 0];
-    return Math.abs(got[0] - 2.5) < 0.01 && Math.abs(got[1] - 2) < 0.01 && got[2] < 0.3 || JSON.stringify(got);
+    const plain = scene({ characters: [{ enter: { style: "fade", duration: 0.2 } }] }, marks).events["enter:characters.0"] ?? 0;   // where it comes in with no moment
+    const got = [d.events["mark:beats:last"], d.events["enter:characters.0"], e.events["enter:characters.0"] ?? 0, plain];
+    return Math.abs(got[0] - 2.5) < 0.01 && Math.abs(got[1] - 2) < 0.01 && Math.abs(got[2] - got[3]) < 0.01 || JSON.stringify(got);
   });
   await check("already there, at a moment: not seen before it", () => {
     const d = scene({ characters: [{ enter: { style: "none", when: "word:1" } }] });
