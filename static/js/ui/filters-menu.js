@@ -301,7 +301,7 @@ function filtersMenu() {
   // every row the same way: a plain outline picture, then its name (tags, accuracy, show hidden, by meaning, show)
   pop.querySelectorAll(".fx-hidden label.check").forEach((l) => { if (!l.querySelector(".fx-ic")) l.insertAdjacentHTML("afterbegin", `<span class="fx-ic">${lineIcon(l.dataset.fxIcon || "eye", 17)}</span>`); });
   pop.querySelectorAll(".f-meaning").forEach((b) => {
-    if (!b.dataset.fxd) { b.dataset.fxd = "1"; b.className = "f-meaning"; b.innerHTML = `<span class="fx-ic">${lineIcon("compass", 17)}</span><span class="fx-lbl">Semantic search</span>${help("Finds things by what they mean, not only by the words in their names or tags: “rain on a roof” finds a sound named “storm patter”. Turn it on, then type in the search box. Needs an embedder chosen in Connections → AI agents → Semantic index.", { inside: true, label: "What is semantic search?", cls: "fx-help" })}<input type="checkbox" role="switch" tabindex="-1" aria-hidden="true" style="pointer-events:none;margin-left:auto">`; }
+    if (!b.dataset.fxd) { b.dataset.fxd = "1"; b.className = "f-meaning"; b.innerHTML = `<span class="fx-ic">${lineIcon("compass", 17)}</span><span class="fx-lbl">Semantic search</span>${help("pages.filters.semantic-search", { inside: true, label: "What is semantic search?", cls: "fx-help" })}<input type="checkbox" role="switch" tabindex="-1" aria-hidden="true" style="pointer-events:none;margin-left:auto">`; }
     const c = b.querySelector("input"); if (c) c.checked = b.getAttribute("aria-pressed") === "true";
   });
   pop.querySelectorAll(".acc-filter > summary").forEach((sm) => {

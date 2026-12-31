@@ -125,7 +125,7 @@ function editProject(p, siteId = "") {
   modal(`
     <h2>${p ? "Edit project" : "New project"}</h2>
     ${p ? "" : importNav("ep-import", "A whole project from JSON: its settings, its images and all its videos with their scenes (made by an AI agent, or written by hand)")}
-    <div class="ep-step"><div class="row" style="gap:6px"><b>${p ? "Task and site" : "1. What will it do?"}</b>${help("One site and one shape per project, so every video in it looks the same. Point at a task or a site to read about it.")}</div>
+    <div class="ep-step"><div class="row" style="gap:6px"><b>${p ? "Task and site" : "1. What will it do?"}</b>${help("pages.new-project.task-and-site")}</div>
       <select id="ep-task" required hidden>
         <option value="" ${kind0 ? "" : "selected"}></option><option value="video" ${kind0 === "video" ? "selected" : ""}>Video generation</option><option value="clipping" ${kind0 === "clipping" ? "selected" : ""}>Video clipping</option></select>
       <div class="ep-tasks">${[["video", "🎬", "Video generation", "AI sites make video from your words: write an idea per clip, the studio copies the prompt and picks up each download."],
@@ -226,8 +226,8 @@ function editProject(p, siteId = "") {
     const tile = (x) => `<button type="button" class="ep-site-b" data-site="${esc(x.id)}" data-tip="${esc([x.plan, x.note, limitOf(x) ? "Limit: " + limitText(x) : ""].filter(Boolean).join(" · "))}">${siteIcon(x, 28)}<span>${esc(x.name)}</span></button>`;
     const online = list.filter((x) => !x.local && siteKind(x) !== "render"), rend = list.filter((x) => !x.local && siteKind(x) === "render"), here = list.filter((x) => x.local);
     $("#ep-sites").innerHTML = online.map(tile).join("")
-      + (task === "video" && rend.length ? `<div class="ep-sites-sub">Renderer websites ${help("Sites that turn a described scene (a template, a JSON timeline, HTML) into a video: Connections → Video based → Renderers.")}</div>${rend.map(tile).join("")}` : "")
-      + (task === "video" ? `<div class="ep-sites-sub">On this Mac ${help("Renderers you added in Connections → Video based → Renderers (locally hosted). A project on one has its videos made by the studio on your Mac instead of on a site.")}</div>
+      + (task === "video" && rend.length ? `<div class="ep-sites-sub">Renderer websites ${help("pages.new-project.renderer-websites")}</div>${rend.map(tile).join("")}` : "")
+      + (task === "video" ? `<div class="ep-sites-sub">On this Mac ${help("pages.new-project.on-this-mac")}</div>
         ${here.length ? here.map(tile).join("") : `<span class="muted ep-sites-none">None yet: add one in Connections → Video based → Renderers.</span>`}` : here.map(tile).join(""));
     $("#ep-rest").hidden = $("#ep-save").hidden = !task;
     showKind();

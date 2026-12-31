@@ -1,0 +1,180 @@
+{
+  "pages.idea-board": {
+    "title": "Idea Board",
+    "where": "Concepts → Idea Board",
+    "short": "Keep anything for later: a title, notes, links and pictures.",
+    "points": [
+      "Pin the important ones: they stay first.",
+      "Turn one into a video when you're ready.",
+      "Ideas are sorted by the project they're for, in the menu on the left; click one to open it."
+    ],
+    "go": { "page": "/ideas", "say": "Concepts → Idea Board" },
+    "words": ["ideas", "notes", "later", "pin", "wishlist"]
+  },
+  "pages.compiling": {
+    "title": "Compiling",
+    "where": "Videos → Compiling",
+    "short": "Videos you pressed Compile on, and scenes made on this Mac, built one at a time.",
+    "points": [
+      "Videos go in the order asked; a scene goes ahead of the waiting videos, never stopping the one building.",
+      "**Cancel** takes a waiting one out of line, or stops the one building; either way its finished video stays as it was.",
+      "Below them: the pictures waiting to be got, in a line for each connection."
+    ],
+    "more": "A scene is made on this Mac by its play button, or by Compile making its scenes. You can keep working while they build.\n\nA video's **Get missing pictures** puts pictures in the lines below.",
+    "go": { "page": "/compiling", "say": "Videos → Compiling" },
+    "words": ["build", "queue", "render", "progress", "cancel"]
+  },
+  "pages.compiling.on-this-mac": {
+    "title": "On this Mac, one at a time",
+    "where": "Videos → Compiling → On this Mac",
+    "short": "Everything made on this Mac takes turns, the most urgent first.",
+    "points": [
+      "The order: voices first, then scenes and video builds, then background removal (and scoring, music and the rest), then painting.",
+      "A picture being painted is always finished; the next one waits while more urgent work is waiting."
+    ],
+    "go": { "page": "/compiling", "say": "Videos → Compiling" },
+    "words": ["queue", "order", "painting", "local", "turn"]
+  },
+  "pages.compiling.online": {
+    "title": "Online, can run at the same time",
+    "where": "Videos → Compiling → Online",
+    "short": "Each online library has a line of its own, so they search at the same time.",
+    "points": [
+      "One library is asked for one picture after another, so its limits on searches are kept."
+    ],
+    "go": { "page": "/compiling", "say": "Videos → Compiling" },
+    "words": ["queue", "online", "library", "limits", "search"]
+  },
+  "pages.all-generations": {
+    "title": "All generations",
+    "where": "Videos → All generations",
+    "short": "Every video from every project, as cards.",
+    "points": [
+      "Click a card to play it in the player on the right.",
+      "On a card, the pencil edits the video, the folder opens its project, and the down arrow exports it as one file.",
+      "Uploading, captions and stats live in Dashboards."
+    ],
+    "more": "The cards come in pages of 20; Filters → Per page changes how many.",
+    "go": { "page": "/all", "say": "Videos → All generations" },
+    "words": ["all videos", "videos", "generations", "player", "every video"]
+  },
+  "pages.global-instructions": {
+    "title": "Global Instructions",
+    "where": "Prompts → Global Instructions",
+    "short": "Your own rules for the AI agents connected to the studio, such as Claude.",
+    "points": [
+      "Write how you like scripts written, projects set up and videos made.",
+      "Turn a card on to make agents follow it, off to set it aside."
+    ],
+    "more": "Agents read the ones that are on from user-data/work/user-instructions.md, before the agents guide's defaults (agents/main.md), and never above its safety rules.",
+    "go": { "page": "/instructions", "say": "Prompts → Global Instructions" },
+    "words": ["rules", "agents", "claude", "instructions", "prompts"]
+  },
+  "pages.guides": {
+    "title": "Guides",
+    "where": "Prompts → Guides",
+    "short": "How-to knowledge for every project, read by agents when a task needs it.",
+    "points": [
+      "For example: how to draw and rig a jointed character, an animal's moving parts, a kind of scene.",
+      "Not rules that always apply (Global Instructions), and not a taste a project picks one of (Creation style).",
+      "Agents improve a guide themselves when they find it wrong, out of date or missing something, and say what they changed."
+    ],
+    "more": "Every project's agents see the list, with when to read each guide, and read a guide's full text when a task needs it (user-data/work/guides.md).\n\nEach card shows when it last changed.",
+    "go": { "page": "/instructions/guides", "say": "Prompts → Guides" },
+    "words": ["how-to", "knowledge", "agents", "skills"]
+  },
+  "pages.creation-style": {
+    "title": "Creation style",
+    "where": "Prompts → Creation style",
+    "short": "Your styles, kept like skills: the ways you like things made, under headers.",
+    "points": [
+      "Headers are kinds of style: visual style, character design, colour, camera, narration and more.",
+      "Each project picks one style per header (its page → Prompts → Creation style).",
+      "AI agents keep to those picks when they write its scripts and make its videos."
+    ],
+    "more": "Agents read a project's picks in user-data/work/project-instructions/ (one file for each project, named by its id), and the whole library in user-data/work/creation-styles.md.",
+    "go": { "page": "/instructions/styles", "say": "Prompts → Creation style" },
+    "words": ["styles", "look", "taste", "agents", "headers"]
+  },
+  "pages.new-project.task-and-site": {
+    "title": "Task and site",
+    "where": "Projects → New project (or Edit project) → Task and site",
+    "short": "One site and one shape per project, so every video in it looks the same.",
+    "points": [
+      "Point at a task or a site to read about it."
+    ],
+    "words": ["new project", "site", "shape", "task"]
+  },
+  "pages.new-project.renderer-websites": {
+    "title": "Renderer websites",
+    "where": "Projects → New project → Task and site → Renderer websites",
+    "short": "Sites that turn a described scene into a video.",
+    "points": [
+      "A described scene is a template, a timeline written out in a file, or a web page.",
+      "Add them in Connections → Video based → Renderers."
+    ],
+    "words": ["renderer", "render", "sites", "template"]
+  },
+  "pages.new-project.on-this-mac": {
+    "title": "On this Mac",
+    "where": "Projects → New project → Task and site → On this Mac",
+    "short": "Renderers you added that run on this Mac instead of on a site.",
+    "points": [
+      "Add them in Connections → Video based → Renderers (locally hosted).",
+      "A project on one has its videos made by the studio on your Mac."
+    ],
+    "words": ["local", "renderer", "locally hosted", "mac"]
+  },
+  "pages.edit-item.drawn-looking": {
+    "title": "Drawn looking",
+    "where": "Library → Images → a picture's edit window → Drawn looking",
+    "short": "Which way the picture itself looks: its face, its front.",
+    "points": [
+      "Then a scene's faces left or right means what it says: one drawn looking left is mirrored to look right.",
+      "Not said counts as right."
+    ],
+    "words": ["facing", "direction", "mirror", "flip", "left", "right"]
+  },
+  "pages.edit-item.trigger-words": {
+    "title": "Trigger words",
+    "where": "Library → Audios → a sound's edit window → Trigger words",
+    "short": "Words that, said in a scene, suggest this sound effect at that word.",
+    "points": [
+      "It shows as a Suggested sound at that word in the scene's Sound effects; English or Hindi, in either script.",
+      "One per line, or separated by commas.",
+      "Left empty, it uses the built-in words for what its name, aliases and tags say."
+    ],
+    "words": ["sound effect", "sfx", "keywords", "suggested sound"]
+  },
+  "pages.edit-item.variant-names": {
+    "title": "Variant names",
+    "where": "Library → a picture's edit window → Variants",
+    "short": "Scripts and agents name a variant by its name.",
+    "points": [
+      "In a card it goes in \"variant\", and in a scene in images.variants (see the video format)."
+    ],
+    "words": ["variant", "outfit", "version", "script"]
+  },
+  "pages.edit-item.variant-movements": {
+    "title": "A variant's movements",
+    "where": "Library → a picture's edit window → Movements → For",
+    "short": "A variant plays the picture's movements, so you set them once.",
+    "points": [
+      "Give one its own only when it needs them, such as armour that's stiffer, or a lamp that flickers when lit.",
+      "Saved here, they're that variant's alone.",
+      "**↺ Use the picture's movements** gives that up."
+    ],
+    "words": ["variant", "movements", "animation", "rig"]
+  },
+  "pages.filters.semantic-search": {
+    "title": "Semantic search",
+    "where": "A list page → Filters → Semantic search",
+    "short": "Finds things by what they mean, not only by the words in their names or tags.",
+    "points": [
+      "For example, \"rain on a roof\" finds a sound named \"storm patter\".",
+      "Turn it on, then type in the search box.",
+      "It needs an embedder chosen in Connections → AI agents → Semantic index."
+    ],
+    "words": ["by meaning", "search", "smart search", "embedder"]
+  }
+}

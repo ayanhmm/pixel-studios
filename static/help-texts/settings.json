@@ -1,0 +1,110 @@
+{
+  "settings.text-boxes": {
+    "title": "Text boxes",
+    "where": "Site Settings → Appearance → Text boxes",
+    "short": "How the boxes you type in look on every page.",
+    "points": [
+      "It covers text boxes, text areas and dropdowns.",
+      "**Quiet mix** is the default; **Classic** is the original look. The three newer looks are smaller and lighter.",
+      "Search boxes never change."
+    ],
+    "words": ["input", "fields", "dropdowns", "look", "style"]
+  },
+  "settings.top-tabs": {
+    "title": "Top tabs",
+    "where": "Site Settings → Appearance → Top tabs",
+    "short": "How the row of tabs under a page's name looks, on every page that has one.",
+    "points": [
+      "The header is the bar at the top of a page: its name, and under it a row of tabs for its sections.",
+      "On a video, for example, the tabs are Clips editor, Setup, Branding, Components and Publish.",
+      "Rest the pointer on an option to read what it does."
+    ],
+    "more": "The header stays in place while you scroll.",
+    "words": ["header", "tabs", "sections", "menu"]
+  },
+  "settings.help-buttons": {
+    "title": "Help buttons",
+    "where": "Site Settings → Appearance → Help buttons",
+    "short": "Like this one: rest the pointer on it to read it, or click to keep it open.",
+    "words": ["question mark", "?", "hide help", "explanations"]
+  },
+  "settings.catalog-buttons": {
+    "title": "Catalog buttons",
+    "where": "Site Settings → Appearance → Catalog buttons",
+    "short": "Like this one: it stands beside a choice whose options are cards in the Catalog.",
+    "points": [
+      "Rest the pointer on it to read which page the cards are on, or click to keep it open.",
+      "Its link opens that page."
+    ],
+    "words": ["card button", "hand of cards", "catalog"]
+  },
+  "settings.colours": {
+    "title": "Colours",
+    "where": "Site Settings → Appearance → Colours",
+    "short": "A colour theme changes the studio's own colours, never what you make.",
+    "points": [
+      "It changes the background, panels, text, lines, and the main colour of buttons and links.",
+      "Each theme has a light side and a dark side, so **Light or dark** above still works.",
+      "**Default** is the studio as it always was."
+    ],
+    "more": "Success, warning and error stay green, amber and red. Your videos and pictures keep their own colours.",
+    "words": ["colour theme", "color", "theme", "palette", "dark mode"]
+  },
+  "settings.menus.filters": {
+    "title": "Filters options",
+    "where": "Site Settings → Page menus → Filters",
+    "short": "Turn each filter on or off in the Filters menu of every page.",
+    "points": [
+      "The filters the menu always had start on; the extra ones start off.",
+      "A filter only shows on a page whose items have what it filters by (a length, tags, a kind and so on)."
+    ],
+    "more": "A filter you turn off stops showing once it isn't filtering. While it is filtering, it stays in the menu so you can turn it off (or use **Remove all filters**).",
+    "words": ["filter menu", "page menus"]
+  },
+  "settings.menus.sort": {
+    "title": "Sort options",
+    "where": "Site Settings → Page menus → Sort",
+    "short": "Turn each order on or off in the Sort menu of every page.",
+    "points": [
+      "The orders pages offer start on; the list fills in as you open pages with a Sort button.",
+      "The extra orders start off, and work on any list whose items have what they sort by.",
+      "The order you picked always stays in its menu."
+    ],
+    "words": ["sort menu", "order", "page menus"]
+  },
+  "settings.menus.contents": {
+    "title": "Contents options",
+    "where": "Site Settings → Page menus → Contents",
+    "short": "Turn each part on or off in the Contents menu of each page.",
+    "points": [
+      "Off takes the part out of the menu; the cards keep showing or hiding it as you last ticked it there.",
+      "The extra parts (id, last change, file size, picture size, number of words) start off.",
+      "An extra part shows on a card only when its item has it."
+    ],
+    "words": ["contents menu", "card parts", "page menus"]
+  },
+  "settings.feature-flags": {
+    "title": "Feature flags",
+    "where": "Site Settings → Developer tools → Feature flags",
+    "short": "Turn add-ons, and the features inside them, on or off.",
+    "points": [
+      "Off works as if the add-on's folder weren't there: its pages and buttons say to contact the administrator, and that you turned it off here.",
+      "Turning off an add-on turns off the features inside it too.",
+      "A change takes effect at once; reload the page (the bar that appears offers it) to see buttons and pages appear or go."
+    ],
+    "more": "Work an add-on already began (a running Auto-pilot chat or workflow, a schedule) is not stopped by turning it off: it goes on until the studio restarts, but nothing new starts.\n\nA switch that can't be moved is off for good here: the add-on isn't installed, or the administrator marked it false in the file configs/features/feature-flags.json (or turned it off in server.json). That file lists every add-on with true or false.\n\nUnder \"Built into the studio\" are parts of the studio itself that the administrator can allow, like Develop app: they stay off unless that file's \"features\" list marks them true.",
+    "words": ["add-ons", "turn off", "disable", "enable", "switches"]
+  },
+  "settings.recently-deleted": {
+    "title": "Recently deleted",
+    "where": "Settings menu → Recently deleted",
+    "short": "What you delete comes here first, with its files, so you can restore it.",
+    "points": [
+      "**Restore** puts it back where it was. **Delete for good** removes its files from this Mac, and can't be undone.",
+      "Nothing leaves here by itself.",
+      "Tick several (Shift-click ticks a run) to restore or delete them together."
+    ],
+    "more": "This holds projects, videos, scenes, images, audio, ideas, instructions, guides, creation styles, watermarks, your templates and blocks, movements, voice samples and more.\n\nThe files are kept in user-data/{folder}/.",
+    "words": ["bin", "trash", "undo delete", "restore", "recycle"]
+  }
+}

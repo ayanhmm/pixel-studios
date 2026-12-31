@@ -2,7 +2,7 @@
 // bar and what it's doing), then each waiting one with its place in line; each with Cancel and a link to its editor.
 // Kept current while it's open (buildsPoll redraws it).
 function renderCompiling() {
-  $("#main").innerHTML = `<div class="card"><div class="row between"><div class="row" style="gap:6px"><h2>Compiling</h2>${help("Videos you pressed Compile on, and scenes made on this Mac (a scene's ▶, or Compile making its scenes): one at a time, while you keep working. Videos go in the order asked; a scene goes ahead of the waiting videos (never stopping the one building). Cancel takes a waiting one out of line, or stops the one building; either way its finished video stays as it was. Below them, the pictures waiting to be got, in a line for each connection (a video's Get missing pictures puts them there).")}</div></div>
+  $("#main").innerHTML = `<div class="card"><div class="row between"><div class="row" style="gap:6px"><h2>Compiling</h2>${help("pages.compiling")}</div></div>
     <div class="sub-tabs" role="tablist" style="margin-top:10px"><button type="button" class="tog small sub-tab" data-cqtab="ongoing" aria-pressed="${COMPILING_TAB === "ongoing"}">Ongoing</button><button type="button" class="tog small sub-tab" data-cqtab="failed" aria-pressed="${COMPILING_TAB === "failed"}">Failed</button></div>
     <div class="cq-list">${compilingPart()}</div></div>`;
   videosTabs();   // (2026-12-24) drawn here too: the Ongoing / Failed tabs and the poll redraw only this page, which took the All videos / Compiling tabs with it
@@ -47,7 +47,7 @@ document.addEventListener("click", async (e) => {   // Cancel (and Resume, for a
 function renderAll() {
   const c = cardControls("all", SORTS, FILTERS, S.reels, titleAndProject, projectPick("all"), { keep: inProject("all"), placeholder: "Search titles…", filterLabel: "Status" }), pg = pageOf("all", c.list), bar = pageBar("all", pg, c.list.length);
   $("#main").innerHTML = `
-    <div class="card"><div class="row" style="gap:6px"><h2>All generations</h2>${help("Every video from every project, as cards in pages of 20. Click a card to play it in the player on the right; ✎ edits the video and 📁 opens its project. Uploading, captions and stats live in Dashboards.")}</div></div>
+    <div class="card"><div class="row" style="gap:6px"><h2>All generations</h2>${help("pages.all-generations")}</div></div>
     <div class="card">${c.html}
     <div class="tp-layout"><div class="tp-list" data-pg-anchor="all">${pg.items.length ? `${bar}<div class="card-grid vcard-grid" data-ct-page="generations">${pg.items.map((r) => videoCard(r, true)).join("")}</div>${bar}` : `<div class="empty">Nothing here.</div>`}</div>
       ${videoPlayer()}</div></div>`;

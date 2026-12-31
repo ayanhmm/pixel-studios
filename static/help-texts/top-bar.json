@@ -1,0 +1,115 @@
+{
+  "top-bar.home": {
+    "title": "Home",
+    "where": "Home",
+    "short": "The front page: your projects and videos counted, and quick ways in.",
+    "points": [
+      "It counts your projects and videos, and how many are built and posted.",
+      "**+ New video** (or **+ New project** when there is none yet), **All generations** and **Idea Board** open from here.",
+      "The menu on the left opens every other part of the studio; **Take the tour** shows the main steps."
+    ],
+    "go": { "page": "/home", "say": "Home" },
+    "words": ["front page", "start", "dashboard", "overview"]
+  },
+  "top-bar.workshop": {
+    "title": "Workshop",
+    "where": "Workshop",
+    "short": "Every tool you make things with, as a card.",
+    "points": [
+      "Press a card to open its tool, or one of its buttons to start that right away.",
+      "The column on the left keeps all the tools one click apart while you work."
+    ],
+    "go": { "page": "/workshop", "say": "Workshop (bottom of the left menu)" },
+    "words": ["tools", "makers", "add-ons"]
+  },
+  "top-bar.projects": {
+    "title": "Projects",
+    "where": "Projects",
+    "short": "Every project, in your own order and folders.",
+    "points": [
+      "A project keeps one site, one shape and one look, so its videos match.",
+      "Click a project to open it; drag it to put it in order or into a folder.",
+      "**New folder** groups projects."
+    ],
+    "go": { "page": "/projects", "say": "Projects (top bar)" },
+    "words": ["folders", "order", "arrange"]
+  },
+  "top-bar.dashboards": {
+    "title": "Dashboards",
+    "where": "Dashboards",
+    "short": "Where finished videos are posted: your Instagram accounts and YouTube channels.",
+    "points": [
+      "Each shows what was posted and how it is doing.",
+      "Click one to open its dashboard."
+    ],
+    "go": { "page": "/dashboards", "say": "Dashboards (top bar)" },
+    "words": ["publish", "post", "upload", "stats"]
+  },
+  "top-bar.dash-instagram": {
+    "title": "Instagram dashboard",
+    "where": "Dashboards → Instagram",
+    "short": "Your Instagram accounts, and the videos posted to them.",
+    "points": [
+      "Add one with **＋ Add account**, then post a finished video from its page.",
+      "What was posted, and how it is doing, shows here."
+    ],
+    "go": { "page": "/dash-instagram", "say": "Dashboards → Instagram" },
+    "words": ["reels", "post", "publish", "account"]
+  },
+  "top-bar.dash-youtube": {
+    "title": "YouTube dashboard",
+    "where": "Dashboards → YouTube",
+    "short": "Your YouTube channels, and the videos posted to them.",
+    "points": [
+      "Add one with **＋ Add channel**, then post a finished video from its page.",
+      "What was posted, and how it is doing, shows here."
+    ],
+    "go": { "page": "/dash-youtube", "say": "Dashboards → YouTube" },
+    "words": ["shorts", "post", "publish", "channel", "upload"]
+  },
+  "top-bar.project": {
+    "title": "A project",
+    "where": "Projects → a project",
+    "short": "One project: its videos, and the settings every video in it shares.",
+    "points": [
+      "The shared settings: the site that makes it, its shape, where it is posted, and the words added to every prompt.",
+      "**Create** makes a new video.",
+      "In **Description**, **Edit project** changes the settings and **Export as one file** backs it up."
+    ],
+    "more": "Its tabs are Description (with its videos under it), Default settings, Branding, Components and Prompts.",
+    "words": ["project settings", "export", "backup"]
+  },
+  "top-bar.video": {
+    "title": "A video",
+    "where": "A project → a video",
+    "short": "One video: its scenes in order, and the finished video once built.",
+    "points": [
+      "Each scene has its idea, prompt, clip or template, words and sound.",
+      "Make or pick each scene, then **Compile** joins them into the video to post.",
+      "Each part's own ? says more."
+    ],
+    "go": { "needs": "video", "say": "Open a video" },
+    "words": ["scenes", "clips", "compile", "build", "video editor"]
+  },
+  "top-bar.template": {
+    "title": "A template",
+    "where": "Catalog → Templates → a template",
+    "short": "How a scene made by the studio looks and moves, block by block.",
+    "points": [
+      "A block for each part (layout, kinetics, characters, title text, captions, cam tracker, transition, sound), each with its own settings.",
+      "A preview with sample pictures shows the result.",
+      "Built-in templates can't be changed: duplicate one to make it yours."
+    ],
+    "words": ["template editor", "blocks", "layout", "duplicate"]
+  },
+  "top-bar.guide": {
+    "title": "How to use",
+    "where": "Any page → ?",
+    "short": "The How to use guide explains every part of the studio, step by step.",
+    "points": [
+      "Open it with **Go to instructions** under each page's ?, or at /help."
+    ],
+    "go": { "page": "/help", "say": "How to use (/help)" },
+    "words": ["guide", "instructions", "manual", "help"]
+  }
+}

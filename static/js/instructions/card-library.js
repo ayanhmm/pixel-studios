@@ -31,7 +31,7 @@ const LIBS = {
     items: () => (S.instructions || []).filter((x) => !x.project), textMax: 0, rows: 6, searchKey: "instructions",
     sorts: { group: ["By topic", () => 0], ...BY_DATE }, filters: { all: ["All", () => true], on: ["On", (x) => x.enabled], off: ["Off", (x) => !x.enabled] }, filterLabel: "Status",
     builtinAdd: false, showEmptyBuiltin: false,   // a built-in topic: no ＋ on it, and hidden while empty
-    help: "Your own instructions for AI agents (Claude and others) connected to the studio: how you like scripts written, projects set up and videos made. Turn a card on to make agents follow it, off to set it aside. Agents read the ones that are on from user-data/work/user-instructions.md, before the agents guide's defaults (agents/main.md) (never above its safety rules).",
+    help: "pages.global-instructions",   // its "?" (static/help-texts/pages.json)
     lead: "Rules every AI agent follows when it writes scripts or makes videos for you. Switch one off to set it aside.",
     count: (all) => `${all.filter((x) => x.enabled).length} of ${all.length} on`, guide: () => guideLink("help-agents", "How agents use them"),
     empty: ["No instructions yet", "Write the first one, for example “Write narration in Hinglish”, or add a Studio pack that has some (Workshop → Studio packs).", "Write an instruction"],
@@ -52,7 +52,7 @@ const LIBS = {
     items: () => S.guides || [], textMax: 0, rows: 14, searchKey: "guides", when: true, noSamples: true,
     sorts: { group: ["By topic", () => 0], ...BY_DATE, title: ["Title A–Z", (a, b) => (a.title || "").localeCompare(b.title || "")] }, filters: { all: ["All", () => true] },
     builtinAdd: true, showEmptyBuiltin: false,
-    help: "How-to knowledge for every project: how to draw and rig a jointed character, an animal's moving parts, a kind of scene… Not rules that always apply (Global Instructions) and not a taste a project picks one of (Creation style): every project's agents see the list, with when to read each, and read a guide's full text when a task needs it (user-data/work/guides.md). Agents also improve a guide themselves when they find it wrong, out of date or missing something that would have helped, and say what they changed in their reply; each card shows when it last changed.",
+    help: "pages.guides",   // its "?" (static/help-texts/pages.json)
     lead: "How-to knowledge. An agent opens a guide only when a task needs it, and improves it when it finds something missing.",
     count: (all) => `${all.length} guide${all.length === 1 ? "" : "s"}`, guide: () => "",
     empty: ["No guides yet", "Write the first one, for example “How to draw a jointed character”.", "Write a guide"],
@@ -73,7 +73,7 @@ const LIBS = {
     sorts: { header: ["By header", () => 0], ...BY_DATE, title: ["Title A–Z", (a, b) => (a.title || "").localeCompare(b.title || "")] },
     filters: { all: ["All", () => true], used: ["Picked by a project", (x) => stUsers(x).length > 0], unused: ["Not picked", (x) => !stUsers(x).length] },
     builtinAdd: true, showEmptyBuiltin: true,
-    help: "Your styles, kept like skills: under each header (visual style, character design, colour, camera, narration…) write the ways you like things made. Each project then picks one style per header (its page → Prompts → Creation style), and AI agents keep to those picks when they write its scripts and make its videos. Agents read the picks in user-data/work/project-instructions/<project id>.md, and the whole library in user-data/work/creation-styles.md.",
+    help: "pages.creation-style",   // its "?" (static/help-texts/pages.json)
     lead: "How you like videos made, written once. Each project picks one style under each header.",
     count: (all) => `${all.length} style${all.length === 1 ? "" : "s"} under ${stHeaders().length} headers`, guide: () => "",
     empty: ["No styles yet", "Write the first one, such as a “Flat cel anime” look or a “Warm storyteller” narration, or add a Studio pack that has some (Workshop → Studio packs).", "Write a style"],
