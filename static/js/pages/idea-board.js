@@ -238,7 +238,7 @@ function viewPictures(idea, start) {
 function ideaToVideo(idea) {
   modal(`
     <h2>Make a video from this idea</h2>
-    <div class="muted">Creates a <b>script-only</b> video: its title is the idea's title and its script is the idea's notes. Nothing is generated until you press <b>Start making clips</b> on it.</div>
+    <div class="muted">Creates a <b>script-only</b> video: its title is the idea's title and its script is the idea's notes. Nothing is generated until you switch it to <b>Produce</b>.</div>
     <label>Project</label>${projectSelect("tv-project", idea.project_id || S.projects[0]?.id, "Choose a project…")}
     <label>Clip ideas, one per line (optional; you can add them later)</label>
     <textarea id="tv-prompts" rows="4"></textarea>

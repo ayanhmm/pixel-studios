@@ -89,7 +89,7 @@ export default async function (check) {
     RE.btab = "scenes"; go(r.project_id, r.id);
     for (let i = 0; i < 30 && !$("#main > nav.re-btabs"); i++) await wait(100);
     const main = $("#main"), first = main.firstElementChild, tools = $(".tl-tools", main);
-    const ok = !!first && first.matches("nav.sub-nav.re-btabs") && !!tools && !!$("#re-warn", tools) && !!($("#build", tools) || $("#start-making", tools));
+    const ok = !!first && first.matches("nav.sub-nav.re-btabs") && !!tools && !!$("#re-warn", tools) && !!($("#build", tools) || $('[data-stage="script"][aria-checked="true"]', main));
     const why = { first: first?.className, tools: !!tools };
     RE.btab = was; go("home"); await wait(200);
     return ok || JSON.stringify(why);

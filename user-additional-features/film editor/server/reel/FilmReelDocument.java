@@ -134,7 +134,7 @@ public final class FilmReelDocument {
         }
         double total = at;
         List<Object> vseen = new ArrayList<>();
-        for (FilmReelVoices.Voc v : FilmReelVoices.voices(ready, parts)) {
+        for (FilmReelVoices.Voc v : AudioMix.scenesSilent(reel) ? List.<FilmReelVoices.Voc>of() : FilmReelVoices.voices(ready, parts)) {
             if (!v.fits()) continue;   // not seen yet: put in once it falls inside its scene
             vseen.add(v.key());
             Double s0 = starts.get(v.cid());

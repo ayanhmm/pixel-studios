@@ -84,7 +84,8 @@ public final class VideoWarnings {
         if (Util.truthy(Util.map(clip.get(Keys.EDIT)), Keys.SKIP)) return;
         String label = Util.truthy(clip, Keys.NAME) ? Util.str(clip, Keys.NAME) : "Clip " + (i + 1), id = Util.str(clip, Keys.ID);
         Map<String, Object> c = Model.clipOut(reel, clip);
-        delivery(reel, clip, label, id, out);
+        boolean heard = !AudioMix.scenesSilent(reel);   // (2026-12-31) a video whose scenes keep silent has nothing to say about their voices
+        if (heard) delivery(reel, clip, label, id, out);
         if (!madeHere(reel, c)) {
             if (!Util.truthy(clip, Keys.ORIGINAL)) {
                 Map<String, Object> s = SiteData.allSites().get(Util.str(Records.project(reel), Keys.SITE));
@@ -96,10 +97,10 @@ public final class VideoWarnings {
         Map<String, Object> t = tpl.isEmpty() ? null : Templates.template(tpl);
         if (t == null) { out.add(warn(label, id, LEFT_OUT, "It has no template, so it can't be made" + (Util.truthy(clip, Keys.ORIGINAL) ? ": Compile uses its last video" : ", so Compile leaves it out") + ".")); return; }
         if (Util.truthy(c, VideoKeys.CAMERA_NOTE)) out.add(warn(label, id, CAMERA, Util.str(c, VideoKeys.CAMERA_NOTE)));
-        if (Util.truthy(c, VideoKeys.VOICE_MISSING)) out.add(warn(label, id, VOICE, "Its voice recording is missing (moved to Recently deleted, or its file is gone): Compile makes it again (a build stops until it's there)."));
+        if (heard && Util.truthy(c, VideoKeys.VOICE_MISSING)) out.add(warn(label, id, VOICE, "Its voice recording is missing (moved to Recently deleted, or its file is gone): Compile makes it again (a build stops until it's there)."));
         if (Util.truthy(c, VideoKeys.FILE_MISSING)) out.add(Util.truthy(clip, Keys.RENDERED) ? buildMakes(warn(label, id, LEFT_OUT, "Its made video is missing: Compile makes the scene again."))
                 : warn(label, id, LEFT_OUT, "Its video file is missing: download or add it again (📎), or it's left out."));
-        if (Util.truthy(c, Keys.VOICE) && Util.truthy(c, VideoKeys.VOICE_STALE) && !Util.truthy(c, Keys.VOICE_REMAKE))
+        if (heard && Util.truthy(c, Keys.VOICE) && Util.truthy(c, VideoKeys.VOICE_STALE) && !Util.truthy(c, Keys.VOICE_REMAKE))
             out.add(warn(label, id, VOICE, "Its words changed since its voice was made, and the voice isn't marked Needs remake, so Compile keeps the old voice. Tick Needs remake in its Voice tab to make it again."));
         pictures(reel, clip, t, label, id, out);
     }

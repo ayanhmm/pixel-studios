@@ -35,30 +35,42 @@ public final class AudioMix {
         return null;
     }
 
-    /** A video's background music: {id: an audio file, volume 0–100 % (low: 12 by default), fade_in, fade_out 0–10 s}, or null. */
+    /**
+     * A video's music (its Video music card): {id: an audio file, volume 0–100 % (low: 12 by default), fade_in, fade_out 0–10 s,
+     * from, to: the part of the song in seconds (to 0 or missing: its end), loop: false plays it once}, or null.
+     */
     public static String backgroundError(Object o) {
         if (o == null) return null;
-        if (!(o instanceof Map)) return "background_music must be {id, volume?, fade_in?, fade_out?} or null";
+        if (!(o instanceof Map)) return "background_music must be {id, volume?, fade_in?, fade_out?, from?, to?, loop?} or null";
         Map<String, Object> b = Util.map(o);
         if (!Store.AUDIO.containsKey(Util.str(b, Keys.ID))) return "there's no audio '" + Util.str(b, Keys.ID) + "' in Connections";
         if (b.get(Keys.VOLUME) != null && (Util.num(b, Keys.VOLUME) < 0 || Util.num(b, Keys.VOLUME) > 100)) return "its volume must be 0 to 100 (%)";
         for (String k : List.of("fade_in", "fade_out")) if (b.get(k) != null && (Util.num(b, k) < 0 || Util.num(b, k) > 10)) return k + " must be 0 to 10 s";
+        for (String k : List.of(Keys.FROM, Keys.TO)) if (b.get(k) != null && !(b.get(k) instanceof Number n && n.doubleValue() >= 0 && n.doubleValue() <= 36000)) return k + " must be seconds into the song";
+        if (Util.num(b, Keys.TO) > 0 && Util.num(b, Keys.TO) < Util.num(b, Keys.FROM) + 0.5) return "to must be after from";
+        if (b.get(Keys.LOOP) != null && !(b.get(Keys.LOOP) instanceof Boolean)) return "loop must be true or false";
         return null;
     }
 
-    /** The video's sound with its background music added: from the start to the end, looped, quietly under everything. */
+    /** The video's sound with its background music added: from the video's start, the part of the song it plays, looped unless it says not or stops, quietly under everything. */
     public static Map<String, Object> withBackground(Map<String, Object> audio, Map<String, Object> reel) {
         Map<String, Object> b = Util.map(reel.get(Keys.BACKGROUND_MUSIC));
         String id = Util.str(b, Keys.ID);
         if (id.isEmpty() || !Store.AUDIO.containsKey(id)) return audio;
         List<Map<String, Object>> tracks = new ArrayList<>(Util.maps(audio == null ? null : audio.get(Keys.TRACKS)));
         for (Map<String, Object> t : tracks) if (Util.str(t, Keys.ID).equals(id)) return audio;   // already one of its sounds
-        tracks.add(Util.obj(Keys.ID, id, Keys.VOLUME, b.get(Keys.VOLUME) == null ? 12.0 : Util.num(b, Keys.VOLUME), Keys.START, 0.0, Keys.OFFSET, 0.0, Keys.LOOP, true,
-                Keys.FADE_IN, b.get(Keys.FADE_IN) == null ? 1.0 : Util.num(b, Keys.FADE_IN), Keys.FADE_OUT, b.get(Keys.FADE_OUT) == null ? 2.0 : Util.num(b, Keys.FADE_OUT), Keys.BACKGROUND, true));
+        double from = Util.num(b, Keys.FROM), to = Util.num(b, Keys.TO);
+        Map<String, Object> track = Util.obj(Keys.ID, id, Keys.VOLUME, b.get(Keys.VOLUME) == null ? 12.0 : Util.num(b, Keys.VOLUME), Keys.START, 0.0, Keys.OFFSET, from, Keys.LOOP, to <= 0 && !Boolean.FALSE.equals(b.get(Keys.LOOP)),
+                Keys.FADE_IN, b.get(Keys.FADE_IN) == null ? 1.0 : Util.num(b, Keys.FADE_IN), Keys.FADE_OUT, b.get(Keys.FADE_OUT) == null ? 2.0 : Util.num(b, Keys.FADE_OUT), Keys.BACKGROUND, true);
+        if (to > 0) track.put(Keys.END, to - from);
+        tracks.add(track);
         Map<String, Object> out = new java.util.LinkedHashMap<>(audio == null ? Util.obj(Keys.CLIP_VOLUME, 100.0) : audio);
         out.put(Keys.TRACKS, tracks);
         return out;
     }
+
+    /** (2026-12-31) Whether the video keeps its scenes' own voices silent (one long voice among its sounds speaks instead). */
+    public static boolean scenesSilent(Map<String, Object> reel) { return Boolean.TRUE.equals(reel.get(VideoKeys.SCENES_SILENT)); }
 
     static final List<String> MODES = List.of("clips", "music", "mix");
 

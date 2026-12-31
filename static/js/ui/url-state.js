@@ -55,6 +55,7 @@ const urlPage = () => { const n = Number(document.querySelector("#main .im-pager
 const SEL_NAME = { final: "full_video", postsaves: "post_production" };
 function urlSelect() {
   if (typeof RE === "undefined" || !view.reelId || typeof reelOf !== "function" || !reelOf(view.reelId) || !RE.sel) return "";
+  if (RE.sel === "final" && RE.ftab === "post") return SEL_NAME.postsaves;   // (2026-12-31) a tab of the Final video
   return SEL_NAME[RE.sel] || encodeURIComponent(RE.sel);
 }
 function urlStateSync() {

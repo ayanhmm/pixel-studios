@@ -27,6 +27,7 @@ public final class VideosGroups {
         groups.put("video_options", VideoOptionsTests::videoOptions);
         groups.put("video_voice_and_layout", VideoOptionsTests::videoVoiceAndLayout);
         groups.put("refused_video_edit", VideoEditTests::refusedVideoEdit);
+        groups.put("scenes_silent", VideoEditTests::scenesSilent);
         groups.put("reprocess_and_thumbnail", VideoEditTests::reprocessAndThumbnail);
     }
 }

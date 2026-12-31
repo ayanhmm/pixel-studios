@@ -34,6 +34,7 @@ final class AutopilotSoundCheck {
         boolean fromProject, cards;
         List<Integer> noSfx = new ArrayList<>(), noVoice = new ArrayList<>();
         int sfxAll = 0;
+        boolean longVoice, silent;
         synchronized (Store.LOCK) {
             Map<String, Object> reel = Store.REELS.get(id);
             if (reel == null) return AutopilotTools.Out.err("No video " + id + ". open_project lists a project's videos.");
@@ -45,7 +46,10 @@ final class AutopilotSoundCheck {
             fromProject = false;
             cards = !SceneMusic.said(reel).isEmpty();   // (2026-12-28) its scenes' Audio cards name tracks, and nothing else plays
             Map<String, Object> mix = AudioMix.audioFor(Records.project(reel), reel);
-            tracks = mix == null ? 0 : Util.maps(mix.get(Keys.TRACKS)).size();
+            List<Map<String, Object>> sounds = mix == null ? List.of() : Util.maps(mix.get(Keys.TRACKS));
+            longVoice = sounds.stream().anyMatch(t -> Util.truthy(t, Keys.VOICE));   // (2026-12-31) one voice over the whole video
+            silent = AudioMix.scenesSilent(reel);
+            tracks = (int) sounds.stream().filter(t -> !Util.truthy(t, Keys.VOICE)).count();
             if (mix != null && Util.truthy(mix, "from_project")) fromProject = true;
             for (Map<String, Object> c : Util.maps(reel.get(Keys.CLIPS))) {
                 scenes++;
@@ -72,7 +76,11 @@ final class AutopilotSoundCheck {
         out.append("- Equaliser: ").append(eq.isBlank() || eq.equals("off") ? "off" : eq).append("; auto-ducking: ").append(duck.equals("on") ? "on" : "off")
                 .append(studio ? "" : " (the voice studio add-on isn't there, so neither works: tell the owner to contact the app administrator if they want them)").append('\n');
         out.append("- Scenes: ").append(scenes).append(", ").append(voiced).append(" with a voice; ").append(sfxAll).append(" sound effect(s) in all\n");
+        if (longVoice) out.append("- One long voice plays over the whole video (audio.tracks, voice: true)\n");
+        if (silent) out.append("- Its scenes' own voices are kept silent (scenes_silent)\n");
         List<String> todo = new ArrayList<>();
+        if (longVoice && !silent && voiced > 0) todo.add("Its scenes are spoken too, over the long voice: set_video_settings {scenes_silent: true} keeps them silent (their words stay for the script and subtitles).");
+        if (silent && !longVoice) todo.add("Its scenes keep silent and it has no long voice, so nobody speaks: add one to audio.tracks with voice: true, or set_video_settings {scenes_silent: false}.");
         if (!music) todo.add("No background music: pick_best_match {source: \"audio\", descriptions: [the mood, the kind of music, the tempo, what the story is about]}, listen to the best by its details, then set_video_settings {video_id, fields: {background_music: {id: the audio's id, volume: 8 to 15}}}; "
                 + "or make one with music_moods, then render_music_bed and save_music_bed (local, no cost).");
         if (music && !cards && voiced > 0 && studio && !duck.equals("on")) todo.add("Music plays under a voice with auto-ducking off: set_video_settings {auto_ducking: \"on\"} so the music drops while someone speaks.");
@@ -81,7 +89,7 @@ final class AutopilotSoundCheck {
         if (voiced > 0 && !loud.equals("normal")) todo.add("Levelling is off: set_video_settings {loudness: \"normal\"} so the finished video is as loud as other videos.");
         if (!noSfx.isEmpty()) todo.add("Scene(s) " + join(noSfx) + " have words but no sound effect: suggest_sound_effects with each scene's words, then add the ones that fit with change_scene (keep effects low under the voice); "
                 + "none in the Catalog: pick_best_match {source: \"audio\"}, or make one (sfx_starters / render_sound_effect / save_sound_effect, or make_sfxr_sound / render_sfxr_sound / save_sfxr_sound).");
-        if (!noVoice.isEmpty() && voiced > 0) todo.add("Scene(s) " + join(noVoice) + " have no voice yet: Compile makes the voices, or the voices tools make one now.");
+        if (!silent && !noVoice.isEmpty() && voiced > 0) todo.add("Scene(s) " + join(noVoice) + " have no voice yet: Compile makes the voices, or the voices tools make one now.");
         out.append(todo.isEmpty() ? "Nothing missing in the sound." : "To do:\n" + String.join("\n", todo.stream().map(t -> "- " + t).toList()));
         out.append("\nAfter the build, check_built_video measures voice over music, dead air and loudness: quote it.");
         return AutopilotTools.Out.ok(out.toString());

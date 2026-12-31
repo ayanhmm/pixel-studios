@@ -6,6 +6,7 @@ import pixelstudios.util.Probe;
 import pixelstudios.catalog.Brand;
 import pixelstudios.store.Store;
 import pixelstudios.store.Records;
+import pixelstudios.videos.AudioMix;
 import pixelstudios.videos.Media;
 import pixelstudios.videos.VideoBuild;
 import pixelstudios.config.Config;
@@ -71,6 +72,7 @@ public final class FilmReelVoices {
      *  opened): put in once, where Compile puts them next to their scene's piece, on a voice track free there. An edit
      *  from before voices_seen counts a voice as in it when its audio is anywhere on the timeline. Under the lock. */
     public static void addVoices(Map<String, Object> doc, Map<String, Object> reel, List<Object> notes) {
+        if (AudioMix.scenesSilent(reel)) return;   // (2026-12-31) not heard in this video: put in once that is switched off
         Map<String, Object> project = Records.project(reel);
         List<Map<String, Object>> ready = FilmReelDocument.ready(reel);
         List<VideoBuild.Part> parts = new ArrayList<>();

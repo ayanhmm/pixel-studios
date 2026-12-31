@@ -54,7 +54,6 @@ html.alone #main { max-width: 1100px; width: 100%; margin: 0 auto; }
 .vo-main .vo-remake-l { margin: 0; font-size: var(--size-small); }
 /* (2026-12-30) what edits the voice, then the ways to replace it */
 .vo-tools { margin-top: 10px; scroll-margin-top: 120px; }
-.vo-tool[aria-pressed="true"] { border-color: var(--accent); background: var(--panel2); }
 .vo-tools-h { display: block; font-size: var(--size-small); margin-bottom: 4px; }
 .vo-tool-row { gap: 6px; flex-wrap: wrap; align-items: center; }
 .vo-every { margin-top: 6px; font-size: var(--size-small); }

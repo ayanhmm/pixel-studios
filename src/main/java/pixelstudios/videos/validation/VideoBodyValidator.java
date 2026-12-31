@@ -47,7 +47,8 @@ public final class VideoBodyValidator {
         String badAudio = AudioMix.audioError(body.get(Keys.AUDIO));
         if (badAudio != null) return "Audio: " + badAudio;
         String badBg = AudioMix.backgroundError(body.get(Keys.BACKGROUND_MUSIC));
-        if (badBg != null) return "Background music: " + badBg;
+        if (badBg != null) return "Video music: " + badBg;
+        if (body.get(VideoKeys.SCENES_SILENT) != null && !(body.get(VideoKeys.SCENES_SILENT) instanceof Boolean)) return "scenes_silent must be true or false";
         String badVideo = Scenes.videoError(body);
         if (badVideo == null) badVideo = SceneListsValidator.error(body, true);
         if (badVideo != null) return badVideo;

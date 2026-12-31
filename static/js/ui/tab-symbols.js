@@ -12,7 +12,7 @@ applyTopTabs(prefs.topTabs);
 const TAB_SYMBOLS = {
   overview: "/catalog",
   // Videos, and a video's own page
-  "all videos": "/all-generations", compiling: "/compiling", "clips editor": "film", script: "script", setup: "sliders", branding: "/branding", components: "puzzle", publish: "plane",
+  "all videos": "/all-generations", compiling: "/compiling", "clips editor": "film", setup: "sliders", branding: "/branding", components: "puzzle", publish: "plane",
   // a project's page
   videos: "/all-generations", description: "about", "default settings": "sliders", prompts: "/user-instructions",
   // Connections
@@ -23,7 +23,7 @@ const TAB_SYMBOLS = {
   "templates desk": "/templates", "drawing desk": "sliders", "svg code": "script", "cover desk": "/thumbnails", "watermark desk": "/watermarks", "film desk": "clapper", "character desk": "person", "props desk": "sword", "movements desk": "runner", characters: "person", props: "sword", movements: "runner", worlds: "blockyworld", "walk around": "compass", "voice desk": "mic", "idea board": "ideas", "voice studio": "mic", "sfx desk": "speaker", "build from skeleton": "person", "draw from scratch": "nib", "make an svg movement": "runner", "paste svg code": "script", "sculta prop maker": "puzzle", "3d prop maker": "sword", "3d movement maker": "runner", "film editor": "clapper", "cover maker": "/thumbnails", "watermark maker": "/watermarks",
   "3d player": "cube", "import a 3d model": "bring", "make a movement": "runner", "make a prop": "sword", "3d words": "letters3d",
   "3d character maker": "person", "build a 3d character": "personadd", "blocky character maker": "blocky", "build a blocky character": "blockyadd",
-  "record a new voice": "mic", "make a music bed": "/audio", "make a sound effect": "speaker", "sound from text": "textsound", equaliser: "equaliser",
+  "record a new voice": "mic", "make a music bed": "/audio", "make a sound effect": "speaker", "sound from text": "textsound", equaliser: "equaliser", "audio bridge": "/audio",
   "make an svg": "nib", showcase: "shop", "create pack": "packadd",
 };
 // For an add-on's own tabs: names → a picture's name

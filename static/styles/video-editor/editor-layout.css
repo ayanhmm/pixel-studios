@@ -70,11 +70,51 @@
 .re-tpl-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .re-tpl-text .muted { font-size: var(--size-small); }
 /* (2026-12-20, owner) the editor itself in the box, under the video and the clip panel, across the page */
-.re-grid > .re-tpl-box, .re-grid > .re-sec-box { grid-column: 1 / -1; }
-/* (2026-12-24, owner) the boxes under the video are sections that fold (Template editor, Voice studio; on the Final video, Film editor) */
-.re-sec-box { margin: 0; }
-.re-sec-box > .re-tpl-box { border: 0; background: none; padding: 8px 0 0; }
-.re-sec-box > summary .ep-hint { margin-left: 8px; }
+.re-grid > .re-tools { grid-column: 1 / -1; min-width: 0; }
+/* (2026-12-31, owner) the scene's tools: a card each, side by side; the open one's content across the page below them (scene-tools.js) */
+.re-tool-cards { display: flex; flex-wrap: wrap; gap: 10px; }
+.re-tool { position: relative; flex: 1 1 210px; min-width: 0; }
+.re-tool-b { width: 100%; height: 100%; display: flex; align-items: center; gap: 12px; padding: 12px 14px; text-align: left; font-weight: 400; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: var(--round-card); }
+.re-tool > .re-tool-b:not(:last-child) { padding-right: 42px; }
+.re-tool > .help-i { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); margin: 0; }
+.re-tool-b:hover { background: var(--panel2); }
+.re-tool-b[aria-expanded="true"] { background: var(--panel2); border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.re-tool-ic { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: var(--round-box); color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.re-tool-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; line-height: 1.3; }
+.re-tool-t > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.re-tool-s { font-size: var(--size-small); color: var(--muted); }
+.re-tool-s.todo { color: var(--warn); }
+.re-tools > .re-sec-box { margin: 10px 0 0; padding: 12px 0; border-left-width: 1px; border-left-color: var(--line); }
+.re-tools > .re-sec-box:not([open]), .re-tools > .re-sec-box > summary { display: none; }
+.re-sec-box > .re-tpl-box { border: 0; background: none; padding: 0; }
+/* (2026-12-31) Video music (videos/video-music.js) */
+.vm-box { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.vm-box > .pd-sec { margin: 0; }
+.vm-box > .pd-sec > summary { gap: 8px; }
+.vm-note { padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--round-control); font-size: var(--size-note); }
+/* each audio of the video in a box of its own, what it is written above it (video-sounds.js) */
+.vm-item { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--round-card); background: var(--panel); }
+.vm-item > .pd-sec { margin: 0; }
+.vm-kind { font-size: var(--size-small); color: var(--muted); }
+.vm-more-audio { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.vm-more-h { gap: 6px; }
+.vm-f select { width: auto; justify-self: start; }
+.vs-silent { font-size: var(--size-note); }
+.vs-warn { color: var(--warn); }
+.vs-sec { gap: 6px; }
+.vs-sec input { width: 90px; }
+.vm-box .vm-row { gap: 10px; flex-wrap: wrap; margin: 0; padding: 0; border: 0; background: none; }
+.vm-name { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; }
+.vm-name .muted { font-size: var(--size-small); }
+.vm-fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding-top: 12px; }
+.vm-f { display: grid; grid-template-columns: 110px minmax(120px, 460px) 60px; align-items: center; gap: 10px; margin: 0; font-size: var(--size-note); }
+.vm-f > span { display: flex; align-items: center; gap: 6px; }
+.vm-f input[type="range"] { width: 100%; padding: 0; accent-color: var(--accent); }
+.vm-f output { font-variant-numeric: tabular-nums; }
+@media (max-width: 720px) {
+  .vm-f { grid-template-columns: minmax(0, 1fr) 56px; gap: 4px 10px; }
+  .vm-f > span { grid-column: 1 / -1; }
+}
 /* the scene's voice: its voices and the way picked on the left, the ways (icon and small text, as the Template editor's parts) in a rail on the right */
 .vo-grid { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 14px; align-items: start; margin-top: 8px; }
 .vo-detail { min-width: 0; }

@@ -1,5 +1,4 @@
-// ---- Music settings: the same fields in Default settings → Sound (prefix pd), a video's sounds (sn) and its background
-// music (bgm): volume, fade in, fade out and, where it can loop, Loop, as rows of a two-column grid (.ss-grid, .sn-grid).
+// ---- Music settings: the same fields in Default settings → Sound (prefix pd), and a video's sounds (sn): volume, fade in, fade out and, where it can loop, Loop, as rows of a two-column grid (.ss-grid, .sn-grid).
 // Each keeps its own volume scale (max): they mean different things. v = what's saved; def = what an unset field shows.
 function musicFields(prefix, v, { max, step = 5, def = {}, fadeMax = 10, loop = "" }) {
   const val = (k) => v?.[k] ?? def[k] ?? 0, vol = val("volume");
@@ -134,7 +133,7 @@ function soundSection(r) {
 }
 function trackRow(t, i) {
   const a = audioOf(t.id), [ic, kn] = a ? audKind(a) : ["🎵", "missing"];
-  return `<div class="au-card sn-track" data-i="${i}"><input type="hidden" class="sn-id" value="${esc(t.id)}">
+  return `<div class="au-card sn-track" data-i="${i}" data-counts="${soundCounts(t)}"><input type="hidden" class="sn-id" value="${esc(t.id)}">
     <div class="au-top"><button type="button" class="au-play sn-play" aria-label="Listen">▶</button>
       <div class="grow" style="min-width:0"><div class="au-title" data-tip="${esc(a?.name || "")}">${esc(a?.name || "(deleted)")}</div><div class="muted au-sub">${ic} ${kn} · ${secs(a?.duration || 0)} s</div></div>
       <button type="button" class="ghost small sn-change" data-tip="Choose another sound">Change</button>
@@ -149,8 +148,8 @@ function trackRow(t, i) {
 function wireSound(r) {
   const box = $("#snd-ed");
   if (!box || !$(".sn-save", box)) return;   // none yet (the clips have no videos): just its note
-  const read = () => ({ clip_volume: Number($(".sn-cv", box).value), tracks: $$(".sn-track", box).map((row) => ({ id: $(".sn-id", row).value, ...readMusic(row, "sn"),
-    start: Number($(".sn-start", row).value) || 0, end: Number($(".sn-end", row).value) || 0, offset: Number($(".sn-off", row).value) || 0 })) });
+  const read = () => ({ clip_volume: Number($(".sn-cv", box).value), tracks: $$(".sn-track", box).map((row) => asSound({ id: $(".sn-id", row).value, ...readMusic(row, "sn"),
+    start: Number($(".sn-start", row).value) || 0, end: Number($(".sn-end", row).value) || 0, offset: Number($(".sn-off", row).value) || 0 }, row.dataset.counts)) });
   const dirty = savedCheck(read, $(".sn-save", box), box);
   box.addEventListener("input", (e) => {
     if (e.target.matches(".sn-cv")) $(".sn-cv-v", box).textContent = e.target.value + "%";
@@ -180,7 +179,7 @@ function wireSound(r) {
     const pickedId = await pickAudio({ title: "Add a sound" });
     if (!pickedId) return;
     const first = audioOf(pickedId);
-    $(".sn-tracks", box).insertAdjacentHTML("beforeend", trackRow({ id: first.id, volume: first.kind === "voice" ? 100 : 35, start: 0, offset: 0, fade_in: 0, fade_out: first.kind === "voice" ? 0 : 1, loop: first.kind !== "voice" }, $$(".sn-track", box).length));
+    $(".sn-tracks", box).insertAdjacentHTML("beforeend", trackRow({ ...newVideoSound(first), loop: first.kind === "music" }, $$(".sn-track", box).length));
     if ($$(".sn-track", box).length >= 8) $(".sn-add", box).hidden = true;
     dirty();
   });

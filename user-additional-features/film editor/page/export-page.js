@@ -22,7 +22,7 @@ async function feExport() {
 // (2026-12-08) 💾 Save: the edit made into a video of its own, kept as a version (the Final video doesn't change)
 function feSaveVersion() {
   if (FE.busy) return;
-  modal(`<h2>💾 Save this edit as a video</h2><div class="muted" style="font-size:var(--size-note)">It's kept as a version of its own: the video's timeline → 🎞 Post production video. The Final video (the one that's posted) doesn't change.</div>
+  modal(`<h2>💾 Save this edit as a video</h2><div class="muted" style="font-size:var(--size-note)">It's kept as a version of its own: the Final video's Post production tab. The Final video (the one that's posted) doesn't change.</div>
     <label>Name<input name="name" maxlength="80" autofocus placeholder="Version ${(FE.saves || []).length + 1}"></label>
     <div class="row window-buttons"><button type="button" class="ghost" value="cancel" formnovalidate>Cancel</button><button>💾 Save</button></div>`,
   (f) => { feSaveVersionRun(String(f.get("name") || "").trim()); }, { nodirty: true });   // the pop-up closes at once: its progress is in the top bar
@@ -40,7 +40,7 @@ async function feSaveVersionRun(name) {
   try {
     const d = await feSend("POST", `${fePath()}/save`, { name });
     FE.saves = d.reel?.post_saves || FE.saves;
-    toast(`Saved “${d.save.name}”: the video's timeline → 🎞 Post production video`);
+    toast(`Saved “${d.save.name}”: it's in the Final video's Post production tab`);
     if (d.warning) errorBox(`⚠ ${d.warning}`);
     refresh(true);
   } catch { /* the error was shown */ }

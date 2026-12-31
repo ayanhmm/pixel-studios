@@ -19,7 +19,7 @@ function reviewsPane(r, clipId) {   // clipId: a scene's id, "" for the whole vi
   const nOpen = every.filter((x) => x.status === "open").length, nPick = every.filter((x) => x.status === "picked").length, nDone = every.filter((x) => x.status === "resolved").length;
   const chip = (k, label, n) => `<button type="button" class="rv-chip ${RV_UI.filter === k ? "on" : ""} ${k}" data-rvf="${k}" aria-pressed="${RV_UI.filter === k}">${label} <b>${n}</b></button>`;
   const versions = rvVersions(r), several = versions.length > 1 && !clipId;   // a version is for the whole video, not for one scene   // post production: which version a review is about
-  const defVer = RV_UI.ver[key] ?? (RE.sel === "postsaves" ? (postSavePick(r)?.id || "") : "");
+  const defVer = RV_UI.ver[key] ?? "";
   const verSel = (cls, cur) => several ? `<select class="${cls}" aria-label="Which version" data-tip="Which version this is about">${optionList(versions, cur)}</select>` : "";
   const card = (x) => {
     const scene = x.clip ? (r.clips || []).findIndex((c) => c.id === x.clip) : -1, st = RV_STATE[x.status] || RV_STATE.open;
@@ -75,7 +75,7 @@ function wireReviews(r) {
     const rid = (e) => e.target.closest(".rv-card")?.dataset.rv;
     $(".rv-new textarea", box).oninput = (e) => { RV_UI.drafts[key] = e.target.value; };
     $(".rv-n-name", box).oninput = (e) => { RV_UI.names[key] = e.target.value; };
-    $(".rv-n-ver", box)?.addEventListener("change", (e) => { RV_UI.ver[key] = e.target.value; });
+    $(".rv-n-ver", box)?.addEventListener("change", (e) => { RV_UI.ver[key] = e.target.value; if (all) render(); });   // the player shows that version
     $(".rv-pin", box).onchange = (e) => { RV_UI.pin[key] = e.target.checked; };
     const tick = () => { const c = $(".rv-clock", box); if (c && document.body.contains(c)) { c.textContent = mmss(rvPlayer()?.currentTime || 0); setTimeout(tick, 400); } };
     tick();
@@ -85,7 +85,7 @@ function wireReviews(r) {
         const text = (RV_UI.drafts[key] || "").trim(); if (!text) { toast("Write the note first"); return; }
         const body = { text, clip: all ? "" : scope }; if (RV_UI.names[key]?.trim()) body.name = RV_UI.names[key].trim();
         if ($(".rv-n-ver", box)) body.version = $(".rv-n-ver", box).value;
-        if (RV_UI.pin[key] !== false && rvPlayer()) body.at = Math.round(rvPlayer().currentTime * 10) / 10;
+        const at = rvPlayer(); if (RV_UI.pin[key] !== false && at) body.at = Math.round(at.currentTime * 10) / 10;
         RV_UI.drafts[key] = ""; RV_UI.names[key] = ""; await send("POST", "", body); return;
       }
       const f = t.closest(".rv-chip"); if (f) { RV_UI.filter = f.dataset.rvf; redraw(); return; }
@@ -114,11 +114,11 @@ function wireReviews(r) {
     box.addEventListener("toggle", (e) => { const el = e.target, id = el.closest?.(".rv-card")?.dataset.rv; if (!id) return; if (el.classList.contains("rv-thread")) RV_UI.open[id] = el.open; else if (el.classList.contains("rv-card")) RV_UI.card[id] = el.open; }, true);
   });
 }
-// The Final video's panel as tabs: the video, and its Reviews.
+// The Final video's panel as tabs: the video, its Post production versions (page/post-saves.js), its Report (builds/video-report.js) and its Reviews.
 function finalTabs(html, r) {
-  const tabs = [["info", "Final video"], ["reviews", reviewsLabel(r, null)]];
+  const tabs = [["info", "Final video"], ...(postTabThere(r) ? [["post", "Post production"]] : []), ["report", "Report"], ["reviews", reviewsLabel(r, null)]];
   if (!tabs.some(([k]) => k === RE.ftab)) RE.ftab = "info";
-  return tabBar(tabs, RE.ftab, { attr: "ftab", cls: "fin-tabs", label: "The final video" }) + `<div class="fin-pane" id="info" ${RE.ftab === "info" ? "" : "hidden"}>${html}</div><div class="fin-pane" id="reviews" ${RE.ftab === "reviews" ? "" : "hidden"}>${reviewsPane(r, null)}</div>`;
+  return tabBar(tabs, RE.ftab, { attr: "ftab", cls: "fin-tabs", label: "The final video" }) + `<div class="fin-pane" id="info" ${RE.ftab === "info" ? "" : "hidden"}>${html}</div><div class="fin-pane" id="post" ${RE.ftab === "post" ? "" : "hidden"}>${postTabThere(r) ? postSavesInfo(r) : ""}</div><div class="fin-pane" id="report" ${RE.ftab === "report" ? "" : "hidden"}>${reportPane(r)}</div><div class="fin-pane" id="reviews" ${RE.ftab === "reviews" ? "" : "hidden"}>${reviewsPane(r, null)}</div>`;
 }
 // The picked clip's panel as tabs along its top: each of its sections (Idea, Scene, Pictures, Voice, Prompt that's
 // copied) becomes a tab, plus Clip details (how it was made and where its video came from). RE.ctab = the one shown.

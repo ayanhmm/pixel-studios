@@ -93,6 +93,10 @@ public final class VideoServiceImpl implements VideoService {
             if (body.get(k) == null) reel.remove(k); else reel.put(k, body.get(k));
             if (Util.truthy(reel, Keys.FINAL)) reel.put(Keys.FINAL_STALE, true);
         }
+        if (body.containsKey(VideoKeys.SCENES_SILENT) && Boolean.TRUE.equals(body.get(VideoKeys.SCENES_SILENT)) != AudioMix.scenesSilent(reel)) {   // (2026-12-31)
+            if (Boolean.TRUE.equals(body.get(VideoKeys.SCENES_SILENT))) reel.put(VideoKeys.SCENES_SILENT, true); else reel.remove(VideoKeys.SCENES_SILENT);
+            if (Util.truthy(reel, Keys.FINAL)) reel.put(Keys.FINAL_STALE, true);
+        }
         StoreSaves.saveReel(reel);
         if (body.containsKey(Keys.SCRIPT)) {
             script.write(reel, body);   // (2026-12-31) and its scenes say what it says

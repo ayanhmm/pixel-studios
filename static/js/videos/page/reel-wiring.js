@@ -5,15 +5,12 @@ function wireReelPage(v) {
   const { r, p, c, lookOn } = v;
   const field = (key, what) => (e) => editStep(`Changed the ${what} of “${short(r.title)}”`, `reels/${r.id}`,
     { [key]: key === "script" ? e.target.value : e.target.value.trim() }, { [key]: r[key] ?? "" }).catch(() => {});
-  $("#r-title").onchange = (e) => editStep(`Renamed “${short(r.title)}” to “${short(e.target.value)}”`, `reels/${r.id}`, { title: e.target.value }, { title: r.title }).catch(() => {});
+  $("#r-title")?.addEventListener("change", (e) => editStep(`Renamed “${short(r.title)}” to “${short(e.target.value)}”`, `reels/${r.id}`, { title: e.target.value }, { title: r.title }).catch(() => {}));
   $("#r-source")?.addEventListener("change", field("source_url", "long video's link"));
   $("#r-credit")?.addEventListener("change", field("credit", "credit line"));
-  $("#r-script").onchange = field("script", "script");
-  $("#start-making")?.addEventListener("click", () => editStep(`Started making “${short(r.title)}”`, `reels/${r.id}`, { stage: "making", script: $("#r-script").value },
-    { stage: "script", script: r.script ?? "" }, pagePath(), false).catch(() => {}));
-  $("#back-to-script")?.addEventListener("click", () => editStep(`Moved “${short(r.title)}” back to script`, `reels/${r.id}`, { stage: "script" }, { stage: r.stage || "making" }, pagePath(), false).catch(() => {}));
+  wireStage(r);   // (2026-12-31) Script | Produce (stage-switch.js)
   $("#open-dl")?.addEventListener("click", () => call("POST", `reels/${r.id}/reveal`, { what: "downloads" }));
-  $("#open-reel").onclick = () => call("POST", `reels/${r.id}/reveal`, { what: "reel" });
+  $("#open-reel")?.addEventListener("click", () => call("POST", `reels/${r.id}/reveal`, { what: "reel" }));
   $("#add-clip").onclick = () => { let cid = ""; act(`Added a clip to “${short(r.title)}”`, async () => { const x = await edit(`reels/${r.id}/clips`, { prompt: "" }); cid = x.id; RE.sel = cid; },
     () => call("DELETE", `reels/${r.id}/clips/${cid}`)).catch(() => {}); };
   $(".re-trim-btn")?.addEventListener("click", () => { RE.trim = !RE.trim; render(); });
@@ -22,7 +19,7 @@ function wireReelPage(v) {
     history.replaceState(null, "", location.pathname);
     setTimeout(() => makeAllScenes(r.id, { build: ask.get("build") === "1", again: ask.get("again") === "1", voices: ask.get("voices") !== "0" }), 0);
   }
-  $("#re-overview")?.addEventListener("click", () => overviewSheet(r)); $("#re-report")?.addEventListener("click", () => videoReport(r));
+  ["#re-overview", "#fin-sheet"].forEach((b) => $(b)?.addEventListener("click", () => overviewSheet(r)));
   $("#build")?.addEventListener("click", (e) => { e.target.disabled = true; e.target.textContent = "Compiling…"; compileVideo(r); });
   $(".re-resume")?.addEventListener("click", (e) => { e.target.disabled = true; compileVideo(r, true); });
   $(".re-cancel-prep")?.addEventListener("click", async (e) => { e.target.disabled = true; e.target.textContent = "Cancelling…"; await call("DELETE", `builds/${r.id}`).catch(() => null); if (COMPILE.rid === r.id) COMPILE.p = { state: "cancelled", now: "Cancelled", steps: [] }; buildsPoll(); refresh(true); render(); });
@@ -33,7 +30,9 @@ function wireReelPage(v) {
   $("#reveal")?.addEventListener("click", () => call("POST", `reels/${r.id}/reveal`, { what: "final" }));
   // (2026-12-24, owner) the film editor (post production) is a section under the Final video, not a button: opened in its box, kept there
   // across the page's redraws (filmEditorInline); first the page tells the studio when each scene's voice pieces start (only it knows)
-  wireAddOnStrips(r);   // (2026-12-30) the add-on sections under the timeline (addon-strips.js)
+  wireSceneTools();   // (2026-12-31) the tools' cards (scene-tools.js)
+  wireVideoMusic(r);
+  wireAddOnStrips(r);   // (2026-12-30) the add-on sections in Video music (addon-strips.js)
   const filmHost = $("#main [data-film-host]");
   if (filmHost) lazySection(filmHost.closest("details"), () => {   // (2026-12-24, owner) a section that folds: drawn once it is open
     if (!(r.clips || []).some((c) => c.status === "ready" && c.file)) filmHost.innerHTML = `<div class="muted" style="padding:10px 0">Make a scene first: post production edits the scenes.</div>`;
@@ -56,9 +55,9 @@ function wireReelPage(v) {
     call("POST", `film-editor/reel/${r.id}/use`, { edited }).then(() => toast(edited ? "The Final video is the edited one" : "The Final video is the compiled one again")).catch(() => {}); });
   $$("[data-export]").forEach((b) => b.onclick = () => exportCopy(r, b.dataset.export, b));
   $$(".ex-speed").forEach((s) => { s.value = String(exportSpeed); });
-  $("#del-reel").onclick = async () => {
+  $("#del-reel")?.addEventListener("click", async () => {
     if (confirm(`Delete "${r.title}"? Its folder and its downloads folder go with it, to Recently deleted (⚙ ▾), where you can restore it. Posts already on Instagram/YouTube stay there.`)) { await call("DELETE", `reels/${r.id}`); go(p.id); }
-  };
+  });
   const eye = $(".re-eye");   // (the Branding tab draws the player only inside the section that is open)
   if (eye) eye.onclick = (e) => {   // what's drawn over the video: on or off (remembered)
     prefs.reBare = !prefs.reBare; savePrefs();
@@ -66,16 +65,11 @@ function wireReelPage(v) {
     e.currentTarget.setAttribute("aria-pressed", String(!prefs.reBare));
     e.currentTarget.dataset.tip = prefs.reBare ? "Show the crop box and watermarks on the video" : "Hide the crop box and watermarks, to see the video as it is";
   };
-  $("#split-script")?.addEventListener("click", () => splitScript(r));
-  $("#script-from-scenes")?.addEventListener("click", () => {   // (2026-12-27) the writing desk may hold words not saved yet: they'd be lost
-    if ($(".wd-inline.dirty")) return toast("Save the script first.");
-    const was = r.script ?? "";
-    act(`Updated the script of “${short(r.title)}” from its scenes`, () => call("POST", `reels/${r.id}/script-from-scenes`, {}), () => call("POST", `reels/${r.id}`, { script: was })).catch(() => {});
-  });
-  const desk = $("#main .wd-inline"); if (desk) writingDesk(r, desk);   // (2026-12-20) the writing desk, on the Script tab itself
+  wireScriptCard(r);   // (2026-12-31) the script's card (script-card.js)
   // tabs and the scene board
   wireTabBar(document, "btab", (k) => { RE.btab = k; render(); });   // the video's tabs below
-  wireTabBar($(".fin-tabs"), "ftab", (k) => { RE.ftab = k; }, { panes: [".re-insp .fin-pane", "id"], panesIn: document });   // the Final video's tabs (2026-12-09)
+  wireTabBar($(".fin-tabs"), "ftab", (k) => { const was = postShown(r); RE.ftab = k; if (k === "report") showReport(r, true); if (k === "post" || was !== postShown(r) || !$("#main .re-stage .final")) render(); }, { panes: [".re-insp .fin-pane", "id"], panesIn: document });   // the Final video's tabs (2026-12-09)
+  if (RE.sel === "final" && RE.ftab === "report") showReport(r, false);
   wireReviews(r);
   wireTabBar($(".cs-tabs"), "ctab", (k) => { RE.ctab = k; }, { panes: [".re-insp .cs-pane", "id"], panesIn: document });   // the clip's tabs: shown at once (what you typed stays)
   const strip = wireSceneStrip(v);
@@ -91,7 +85,7 @@ function wireReelPage(v) {
   // the scene's voice plays with its clip's video (as Build mixes it: 0.15 s after the clip's start), pausing and
   // jumping with it
   VOICE_SYNC.stop();
-  if (c?.voice?.file && c.file && !lookOn) $(".re-stage")?.addEventListener("play", (e) => { if (e.target.tagName === "VIDEO") voiceWith(e.target, c); }, true);
+  if (c?.voice?.file && c.file && !lookOn && !scenesSilent(r)) $(".re-stage")?.addEventListener("play", (e) => { if (e.target.tagName === "VIDEO") voiceWith(e.target, c); }, true);
   wireReelLook(r, p);
   wireReelBoardTabs(v);
   return strip;
@@ -122,7 +116,6 @@ function wireReelBoardTabs(v) {
         { ...Object.fromEntries(SS_KEYS.map((k) => [k, r[k] ?? null])), sound: r.sound ?? null }, pagePath(), false).then(() => toast("Saved")).catch(() => vs.classList.add("dirty")); };
   }
   wireSound(r);
-  wireBgm(r);
   wireCaptions(r);
   wireThumb(r);
   wireCards("images", $("#story-ed"), `reels/${r.id}/images`, r.images || [], `“${short(r.title)}”`);
@@ -183,7 +176,7 @@ function wireReelClip(v, { order, reorder }) {
   const k = { r, c, i, base, el };
   wireClipEdits(k, order, reorder);
   wireClipPictures(k);
-  // (2026-12-24, owner) the scene's voice is a section under the Template editor (#cs-voice), outside the clip panel: wired on its own; the
+  // (2026-12-24, owner) the scene's voice is a tool beside the Template editor (#cs-voice), outside the clip panel: wired on its own; the
   // voice studio in it is drawn once the section is open
   const vsec = $("#cs-voice");
   if (vsec) { wireClipVoice({ ...k, el: vsec }); if ($("[data-vs-host]", vsec)) lazySection(vsec, () => mountVoiceStudio(k, vsec)); }

@@ -148,7 +148,7 @@ final class FinishedMeasure {
             double under = 10 * Math.log10(ve / n) - 10 * Math.log10(Math.max(1e-12, me / n));
             per.add(Util.obj(Keys.ID, Util.str(s, Keys.ID), VideoMeasureKeys.MUSIC_UNDER_DB, FinishedChecks.round(under)));
             if (under < MUSIC_UNDER_DB) found.add(FinishedChecks.finding(s, FinishedChecks.VOICE_MUSIC, String.format(Locale.ROOT,
-                    "While the voice speaks, the music is only %.0f dB under it (keep it %.0f dB or more under, so the words are easy to follow). Lower the music's volume (Components → Audio, or Background music).",
+                    "While the voice speaks, the music is only %.0f dB under it (keep it %.0f dB or more under, so the words are easy to follow). Lower the music's volume (Clips editor → Video music, or Components → Audio).",
                     under, MUSIC_UNDER_DB), a, b));
         }
         m.put(VideoMeasureKeys.SCENES_MUSIC_UNDER, per);

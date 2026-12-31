@@ -14,9 +14,10 @@ function renderReel(light) {
   const ready = r.clips.filter((c) => c.status === "ready" || (!c.edit?.skip && clipMaker(c, site).here && tplOf(c.template_effective))).length;   // Compile can make the studio's own scenes first
   const fmt = r.format;
   clippingView = r.kind === "clipping"; clipReel = r;
-  if (RE.reel !== r.id) Object.assign(RE, { reel: r.id, sel: r.clips[0]?.id || "final", btab: scriptOnly ? "script" : "scenes" });
-  if (RE.sel !== "final" && RE.sel !== "postsaves" && !r.clips.some((c) => c.id === RE.sel)) RE.sel = r.clips[0]?.id || "final";   // (2026-12-08) or its saved post-production videos
-  const tabs = RE_TABS.filter(([k]) => !scriptOnly || ["scenes", "script", "style", "parts"].includes(k));
+  if (RE.reel !== r.id) Object.assign(RE, { reel: r.id, sel: r.clips[0]?.id || "final", btab: "scenes", ftab: "info" }), scriptOnly && KEEP_OPEN.add("re-script-sec");   // (still being written: its script is open)
+  if (RE.sel === "postsaves") { RE.sel = "final"; RE.ftab = "post"; }   // its address (url-state.js): a tab of the Final video since 2026-12-31
+  if (RE.sel === "final" ? scriptOnly : !r.clips.some((c) => c.id === RE.sel)) RE.sel = r.clips[0]?.id || "final";
+  const tabs = RE_TABS.filter(([k]) => !scriptOnly || ["scenes", "style", "parts"].includes(k));
   if (!tabs.some(([k]) => k === RE.btab)) RE.btab = "scenes";
   const ci = r.clips.findIndex((c) => c.id === RE.sel), c = r.clips[ci];
   const total = r.clips.reduce((n, x) => n + (x.file ? editLength(x) : 0), 0);
@@ -59,10 +60,9 @@ function reelLookTab(v) {
 }
 function reelPartsTab(v) {
   const { r, p, scriptOnly } = v;
-  return reelNamesOnly(`<div class="re-sec"><div class="row" style="gap:6px"><h3 class="re-h">Components</h3>${help("What goes into the video besides its clips: the videos they can play behind them (their background), the audio (background music, music and voiceovers mixed in when you compile it), and its images (characters, places and things, from your images or made for it).")}</div>
+  return reelNamesOnly(`<div class="re-sec"><div class="row" style="gap:6px"><h3 class="re-h">Components</h3>${help("What goes into the video besides its clips: the videos they can play behind them (their background), the audio (voiceovers and other sounds at a time you choose, mixed in when you compile it; the song under the whole video is in the Clips editor: Video music), and its images (characters, places and things, from your images or made for it).")}</div>
     <details class="pd-sec" id="cmp-vid"><summary>Videos</summary>${cardsPanel("videos", r.videos || [], { id: "vcards-ed", common: p.videos || [], projectId: p.id, reelId: r.id })}</details>
     ${compElements(r, "reels")}
-    ${scriptOnly ? "" : bgmSection(r)}
     ${scriptOnly ? "" : reelSecOf(soundSection(r), "snd-ed") || `<details class="pd-sec" id="snd-ed"><summary>Audio<span class="ep-hint">once clips have videos</span></summary><div class="muted" style="font-size:var(--size-small)">Audio can be added once clips have videos.</div></details>`}
     <details class="pd-sec" id="cmp-story"><summary>Images</summary>
       <div class="row" style="gap:6px;margin-top:8px"><button type="button" class="ghost small cmp-from-img" data-tip="Add one of your images (Catalog → Images) to this video: a scene's pictures can then use it">＋ From your images</button>
@@ -83,7 +83,7 @@ function reelStyleTab(v) {
       <div class="muted" style="font-size:var(--size-small);margin-top:8px">The templates this video's scenes can use, next to the project's (${esc((p.templates || []).map(tplOf).filter(Boolean).map((t) => t.name).join(", ") || "none")}). A scene's template list shows only these and the project's.</div>
       ${tplChosen("data-vtpl", r.templates || [], "Templates this video uses")}
       <div class="row" style="margin-top:10px"><button type="button" class="cmp-tpl-save" disabled>Save</button></div></div></details>
-  <div class="row" style="margin-top:10px"><button type="button" id="vs-save" data-save disabled>Save</button></div></div>`;
+  <div class="row" style="margin-top:10px"><button type="button" id="vs-save" data-save disabled>Save</button></div></div>${videoDetails(r)}`;
 }
 // the player's own buttons, beside its crop (✂) and export (⬇): build this scene, copy its instructions, import a video, split it, trim, speed & sound
 function reelMonIcons(v) {
@@ -106,30 +106,14 @@ function reelStage(v) {
   if (lookOn) return lookStage(r, p, fmt, c);
   if (c) return c.file && c.status !== "processing" ? clipView(c, p, fmt, monIcons) + trimPanel
     : `<div class="placeholder re-ph" style="aspect-ratio:${fmt === "landscape" ? "16/9" : "9/16"}">${c.status === "waiting" ? `Waiting for a new video in your downloads…${waitedMinutes(c) >= 1 ? ` (${waitedMinutes(c)} min)` : ""}` : c.status === "processing" ? "Reading the video…" : scriptOnly ? "Script only: no video yet" : "No video yet: press “Copy prompt & open”"}</div>` + (monIcons.trim() ? `<div class="clip-crop-bar re-mon-bar"><span></span><span class="row" style="gap:4px">${monIcons}</span></div>` : "");
-  if (RE.sel === "postsaves") { const ps = postSavePick(r);   // (2026-12-08) a saved post-production version
-    return ps ? `<div class="final">${videoBox(`/user-data/${ps.file}?b=${encodeURIComponent(ps.built)}`, fmt === "landscape" ? "aspect-ratio:16/9" : "aspect-ratio:9/16")}</div>`
-      : `<div class="placeholder re-ph" style="aspect-ratio:${fmt === "landscape" ? "16/9" : "9/16"}">No post-production video saved yet: 🎞 Post production → 💾 Save</div>`; }
+  const ps = postShown(r);   // (2026-12-08) a saved post-production version
+  if (ps) return `<div class="final">${videoBox(`/user-data/${ps.file}?b=${encodeURIComponent(ps.built)}`, fmt === "landscape" ? "aspect-ratio:16/9" : "aspect-ratio:9/16")}</div>`;
+  if (RE.ftab === "post") return `<div class="placeholder re-ph" style="aspect-ratio:${fmt === "landscape" ? "16/9" : "9/16"}">No version saved yet</div>`;
   return r.final ? `<div class="final">${videoBox(`/${r.final_file}?b=${r.final_built}`, r.final_format === "landscape" ? "aspect-ratio:16/9" : "aspect-ratio:9/16")}</div>`
     : `<div class="placeholder re-ph" style="aspect-ratio:${fmt === "landscape" ? "16/9" : "9/16"}">Not built yet</div>`;
 }
-// (2026-12-08, owner: "videos saved after post production can be visible on the clips editor > timeline > post production
-// video, after the Final video"; he chose: keep every version, each can be deleted) 💾 Save in the film editor keeps the
-// edit as a video of its own (reel.post_saves, newest first); the Final video doesn't change
-const PS_PICK = {};   // video id → the version shown (not saved)
-const postSavePick = (r) => (r.post_saves || []).find((x) => x.id === PS_PICK[r.id]) || (r.post_saves || [])[0];
-function postSavesInfo(r) {
-  const list = r.post_saves || [], on = postSavePick(r);
-  return `<div class="re-sec"><h3 class="re-h">Post production video ${help("Versions saved from 🎞 Post production with 💾 Save: each is the edit as it was then, kept as a video of its own. The Final video (the one that's posted) doesn't change; ⬇ Export in the editor makes the edit the Final video.")}</h3>
-    ${list.length ? list.map((x) => `<div class="row ps-row" style="gap:6px;margin-top:6px;align-items:center">
-        <button type="button" class="ghost small ps-pick grow" data-ps="${esc(x.id)}" aria-pressed="${x.id === on?.id}" style="text-align:left">🎞 <b>${esc(x.name)}</b> <span class="muted" style="font-size:var(--size-small)">${esc(secs(x.duration || 0))} s · ${esc(fmtDate(x.built))}</span></button>
-        <a class="ghost-btn small icon-only" href="/user-data/${esc(x.file)}" target="_blank" rel="noopener" data-tip="Open it in a new tab" aria-label="Open">↗</a>
-        <button type="button" class="ghost small icon-only ps-reveal" data-ps="${esc(x.id)}" data-tip="Show in Finder" aria-label="Show in Finder">📂</button>
-        <button type="button" class="ghost small icon-only ps-del" data-ps="${esc(x.id)}" data-tip="Delete this version (it goes to Recently deleted)" aria-label="Delete">🗑</button></div>`).join("")
-      : `<div class="muted">Nothing saved yet. Open the Final video (its film editor is under it) and press 💾 Save: each save is kept here as a version.</div>`}
-    </div>`;
-}
 // (2026-12-18, owner) Import and Export: on the right (the clip's inspector), before ← Move earlier and → Move later; on the
-// Final video, in the inspector's own heading (the scene's template moved under the video on 2026-12-19: reelTplBox)
+// Final video, in the inspector's own heading (the scene's template moved under the video on 2026-12-19: reelTplTool)
 function reelDocButtons(scriptOnly, clip) {
   return `<button type="button" class="ghost small icon-only" id="re-import" data-tip="Import: fill this video from JSON (made by an AI agent, or exported from another video), a JSON file, another video or a plain script" aria-label="Import">⤓</button>
     <button type="button" class="ghost small icon-only" id="re-export" data-tip="Export: this whole video as JSON (its setup, images, components and every scene), to keep, share or give an AI agent" aria-label="Export">⤒</button>
@@ -138,41 +122,36 @@ function reelDocButtons(scriptOnly, clip) {
 // (2026-12-19, owner) the scene's template editor has a box of its own under the video (it was the 🧩 among the clip panel's
 // buttons): always there on the Clips editor tab; on the Final video, or before clips are made, it says what it waits for.
 // (2026-12-20, owner) the editor itself is in the box (sceneTplDialog drawn inline, wireReelClip), across the page's width
-function reelTplBox(scriptOnly, c) {
-  // (2026-12-24, owner) the boxes under the video are sections that fold (closed at first, kept open once opened: KEEP_OPEN by id); what is in
+function reelTplTool(scriptOnly, c) {
+  // (2026-12-24, owner) the tools under the video open and close (cards since 2026-12-31: scene-tools.js), closed at first; what is in
   // them is drawn when the section is open (wireReelClip, wireReelPage)
   // on the Final video the box holds the film editor (post production), not a scene's template
   if (RE.sel === "final" && !scriptOnly) {
     const fe = ADDONS["film-editor"];
-    return `<details class="pd-sec re-sec-box re-film-sec" id="re-film-sec"><summary>🎞 Film editor<span class="ep-hint">post production</span></summary>
-      <section class="re-tpl-box re-film-box"><div class="re-tpl-text"><span class="muted">Post production: edit this video on a timeline (its scenes, voices, sound effects and music: trim, split, move, fade, speed). Exporting makes the edit the Final video; the compiled one is kept.</span></div>
-      ${fe ? `<div class="re-film-host" data-film-host></div>` : missingAddOnHtml("Film editor")}</section></details>`;
+    return { id: "re-film-sec", cls: "re-film-sec", icon: "filmstrip", name: "Film editor", state: "Edit the finished video", body: `<section class="re-tpl-box re-film-box"><div class="re-tpl-text"><span class="muted">Post production: edit this video on a timeline (its scenes, voices, sound effects and music: trim, split, move, fade, speed). Exporting makes the edit the Final video; the compiled one is kept.</span></div>
+      ${fe ? `<div class="re-film-host" data-film-host></div>` : missingAddOnHtml("Film editor")}</section>` };
   }
-  const why = scriptOnly ? "Start making clips first: each scene then has a template to edit." : !c ? "Pick a scene in the timeline to edit its template."
+  const why = scriptOnly ? "Switch to Produce first: each scene then has a template to edit." : !c ? "Pick a scene in the timeline to edit its template."
     : !tplOf(c.template_effective) ? "Pick a template for this scene (its Scene tab: Template) to edit it here." : "";
-  const sum = `<summary>🧩 Template editor<span class="ep-hint">${esc(why ? "pick a scene first" : "this scene's, for this scene only")}</span></summary>`;
-  return why ? `<details class="pd-sec re-sec-box" id="re-tpl-sec">${sum}<section class="re-tpl-box"><div class="re-tpl-text"><span class="muted">${esc(why)}</span></div></section></details>`
-    : `<details class="pd-sec re-sec-box" id="re-tpl-sec">${sum}<section class="re-tpl-box stp-inline" data-clip="${esc(c.id)}"><div class="re-tpl-text"><span class="muted">Loading…</span></div></section></details>`;
+  return { id: "re-tpl-sec", icon: "templates", name: "Template editor", state: !c ? "Pick a scene first" : why ? "No template yet" : `${tplOf(c.template_effective).name}${sceneTweaked(c) ? " · changed for this scene" : ""}`, todo: !!why,
+    body: why ? `<section class="re-tpl-box"><div class="re-tpl-text"><span class="muted">${esc(why)}</span></div></section>`
+      : `<section class="re-tpl-box stp-inline" data-clip="${esc(c.id)}"><div class="re-tpl-text"><span class="muted">Loading…</span></div></section>` };
 }
-// (2026-12-24, owner) the scene's voice: a section under the Template editor (it was the clip panel's Voice tab). Its three ways to give a
+// (2026-12-24, owner) the scene's voice: a tool beside the Template editor (it was the clip panel's Voice tab). Its three ways to give a
 // voice (Generate, Upload, Studio) are a rail on its right; the voice studio itself is drawn in it, not in a pop-up (editors/scene-voice.js)
-const reelVoiceBox = (r, c, scriptOnly) => c && !scriptOnly && RE.sel !== "final" && RE.sel !== "postsaves" ? voiceBox(r, c) : "";
-// The Timeline tab's own buttons (2026-12-18, owner): the folders, back to script, how far it is, its warnings and Compile
+const reelVoiceTool = (r, c, scriptOnly) => c && !scriptOnly && RE.sel !== "final" ? voiceBox(r, c) : null;
+// The Timeline tab's own buttons (2026-12-18, owner): how far it is, its warnings and Compile
 function reelTimelineTools(v) {
   const { r, scriptOnly, ready } = v;
-  return `<span class="row tl-tools" style="gap:4px;margin-left:auto">${scriptOnly ? "" : `<button class="ghost small icon-only" id="open-dl" data-tip="Open this video's downloads folder in Finder" aria-label="Downloads folder">📥</button>`}
-      <button class="ghost small icon-only" id="open-reel" data-tip="Open this video's folder in Finder" aria-label="Video folder">📂</button>
-      ${scriptOnly ? "" : `<button class="ghost small icon-only" id="back-to-script" data-tip="Back to script only (nothing is deleted)" aria-label="Back to script only">📝</button>`}
-      ${phaseBadge(r)}
+  return `<span class="row tl-tools" style="gap:4px;margin-left:auto">${phaseBadge(r)}
       <button type="button" class="ghost small re-warn" id="re-warn" aria-label="Alerts about this video">⚠ <span class="rw-n">0</span></button>
-      ${scriptOnly ? "" : `<button type="button" class="ghost small" id="re-overview" data-tip="Four small pictures of every scene, together">Overview</button>`}${!scriptOnly && r.final ? `<button type="button" class="ghost small" id="re-report" data-tip="The finished video measured (loudness, silent gaps, frozen picture) and what it was made with">Report</button>` : ""}
-      ${scriptOnly ? `<button type="button" id="start-making">Start making clips</button>`
-        : `<button type="button" id="build" ${ready ? "" : "disabled"} data-tip="Join the ready scenes, in the board's order, with their voices, music, crop and watermarks, into the finished video${r.final ? " (again)" : ""}. It joins the build queue: one video is built at a time, and you can keep working meanwhile">🎬 Compile</button>`}</span>`;
+      ${scriptOnly ? "" : `<button type="button" class="ghost small" id="re-overview" data-tip="Four small pictures of every scene, together">Overview</button>`}
+      ${scriptOnly ? "" : `<button type="button" id="build" ${ready ? "" : "disabled"} data-tip="Join the ready scenes, in the board's order, with their voices, music, crop and watermarks, into the finished video${r.final ? " (again)" : ""}. It joins the build queue: one video is built at a time, and you can keep working meanwhile">🎬 Compile</button>`}</span>`;
 }
 // The video editor's page (2026-12-18, owner: one row of tabs, pinned under the top bar like the Connections pages'; no second
 // header): the tabs; the Timeline tab holds the scenes and the clips editor (the player and the picked clip's inspector); the
 // Branding tab shows the player too (its crop box, and the finished video for Captions and Thumbnail). The video's name is in
-// the top bar (its project's name there goes back to the project); its title is changed in the Script tab.
+// the top bar (its project's name there goes back to the project); its title is changed in Setup → Details.
 function reelPageHtml(v) {
   const { r, p, site, scriptOnly, fmt, tabs, ci, c, total, lookOn } = v;
   const tl = RE.btab === "scenes", stageOn = tl || RE.btab === "look";
@@ -183,11 +162,11 @@ function reelPageHtml(v) {
         <div class="re-stagecol"><section class="re-stage ${prefs.reBare ? "bare" : ""}">${reelStage(v)}
           <button type="button" class="tog re-eye" aria-pressed="${!prefs.reBare}" data-tip="${prefs.reBare ? "Show the crop box and watermarks on the video" : "Hide the crop box and watermarks, to see the video as it is"}" aria-label="Show or hide the crop and watermarks">👁</button></section></div>
         <section class="re-insp" ${tl ? "" : "hidden"}>
-          <div class="re-insp-h">${c ? `${clippingView ? "Moment" : "Scene"} ${ci + 1} of ${r.clips.length}` : `${RE.sel === "postsaves" ? "Post production video" : "Final video"}<span class="row re-insp-btns">${docBtns}</span>`}</div>
-          <div class="re-body">${c ? clipTabs(clipInspector(r, c, ci, site, scriptOnly, docBtns), r, c) : finalTabs(RE.sel === "postsaves" ? postSavesInfo(r) : finalInfo(r), r)}</div>
+          <div class="re-insp-h">${c ? `${clippingView ? "Moment" : "Scene"} ${ci + 1} of ${r.clips.length}` : `Final video<span class="row re-insp-btns">${docBtns}</span>`}</div>
+          <div class="re-body">${c ? clipTabs(clipInspector(r, c, ci, site, scriptOnly, docBtns), r, c) : finalTabs(finalInfo(r), r)}</div>
         </section>
       </div>
-      ${tl ? reelTplBox(scriptOnly, c) + reelVoiceBox(r, c, scriptOnly) : ""}
+      ${tl ? sceneTools([reelTplTool(scriptOnly, c), reelVoiceTool(r, c, scriptOnly), videoMusicTool(r, scriptOnly), videoScriptTool(r)]) : ""}
     </div>`;
   v.grid = grid;
   return `${tabBar(tabs, RE.btab, { attr: "btab", cls: "re-btabs sub-nav", label: "The video" })}
@@ -199,28 +178,16 @@ function reelPageHtml(v) {
         : b?.state === "preparing" && COMPILE.local !== r.id ? `<div class="muted re-stale re-prep">Another page is getting this video ready for Compile: ${esc(b.now || "")} <button type="button" class="ghost small re-cancel-prep">Cancel it</button></div>` : ""; })()}
     <div class="re-board re-tl" ${tl ? "" : "hidden"}>
       <div class="re-bpane">
-      <div class="re-pane-h">${clippingView ? "Moments" : "Timeline"} <span class="muted">${esc(FORMATS[fmt])}${total ? ` · about ${secs(total)} s` : ""}</span>
+      <div class="re-pane-h">${stageSwitch(r)}${clippingView ? "Moments" : "Timeline"} <span class="muted">${esc(FORMATS[fmt])}${total ? ` · about ${secs(total)} s` : ""}</span>
         ${scriptOnly ? "" : site?.local ? help(`Click a scene to work on it; drag to change the order (the video is joined in this order). This project's scenes are made on this Mac by ${site.name}, so there's no site to paste into: “Copy scene instructions” copies what's needed to make one, and 📎 adds a video you made. A scene can still be made on an online site (Scene → Made → Another video site or model…).`) : help(`Click a scene to work on it; drag to change the order (the video is joined in this order). Press “Copy prompt & open”, paste into ${site?.name || "the site"}, generate${fmt === "landscape" ? " in 16:9" : " in 9:16"}, then download: the studio picks up the new video by itself.`)}
         ${reelTimelineTools(v)}</div>
       <div class="rb-strip">${r.clips.map((x, i) => sceneCard(x, i, r)).join("")}
         <button type="button" class="rb-card rb-add" id="add-clip" data-tip="Add a clip at the end"><span class="rb-empty">＋</span><span class="rb-name">Add clip</span></button>
-        ${scriptOnly ? "" : `<button type="button" class="rb-card rb-final ${RE.sel === "final" ? "on" : ""}" data-pick="final" data-tip="The finished video"><span class="rb-empty">🎬</span><span class="rb-name">Final video</span><span class="rb-sub">${r.final ? `${esc(r.final_duration)} s` : "not built"}</span></button>`}
-        ${scriptOnly || !(ADDONS["film-editor"] || (r.post_saves || []).length) ? "" : `<button type="button" class="rb-card rb-final rb-post ${RE.sel === "postsaves" ? "on" : ""}" data-pick="postsaves" data-tip="Post-production videos saved from 🎞 Post production (💾 Save)"><span class="rb-empty">🎞</span><span class="rb-name">Post production video</span><span class="rb-sub">${(r.post_saves || []).length ? `${r.post_saves.length} saved` : "none saved"}</span></button>`}</div>
-      ${reelAddOnStrips(r, scriptOnly)}
+        ${scriptOnly ? "" : `<button type="button" class="rb-card rb-final ${RE.sel === "final" ? "on" : ""}" data-pick="final" data-tip="The finished video"><span class="rb-empty">🎬</span><span class="rb-name">Final video</span><span class="rb-sub">${r.final ? `${esc(r.final_duration)} s` : "not built"}</span></button>`}</div>
+      ${scriptOnly ? `<div class="row re-next"><span class="muted">Script ready?</span><button type="button" class="ghost small" data-stage="making">Switch to Produce</button></div>` : ""}
       </div>
     </div>
     ${RE.btab === "look" ? "" : grid}
-    <div class="re-board re-script-box" ${RE.btab === "script" ? "" : "hidden"}>
-      <div class="re-bpane re-script">
-        <label class="re-title-l">Title <input id="r-title" class="re-title" value="${esc(r.title)}" aria-label="Title"></label>
-        <div class="re-pane-h">Script ${help("Voiceover, on-screen text and notes, as plain text. Saved as script.md in the video's folder. ⑂ splits it into parts, one clip each. A scene changed in the Clips editor changes its own lines here: what is shown, the on-screen text, the spoken words; so does adding, moving or deleting one. Your notes stay.")}
-          <span class="grow"></span>${r.clips.length ? `<button type="button" class="ghost small" id="script-from-scenes" data-tip="Write every scene into the script as it is now (for scenes changed before the script followed them). Undo takes it back">↻ Update from the scenes</button>` : ""}<button type="button" class="ghost small" id="split-script" data-tip="Split the script into parts, one clip for each">⑂ Split into clips</button></div>
-        ${r.kind === "clipping" ? `<input id="r-source" type="url" value="${esc(r.source_url || "")}" placeholder="Long video to clip: https://…" aria-label="Long video to clip">
-          <input id="r-credit" value="${esc(r.credit || "")}" placeholder="Credit line${reelProject(r)?.credit ? ": " + esc(reelProject(r).credit) : ""}" aria-label="Credit line">` : ""}
-        <div class="wd-inline" role="group" aria-label="Writing desk"></div><textarea id="r-script" hidden aria-label="The script">${esc(r.script)}</textarea>
-        <button class="danger small" id="del-reel" style="margin-top:8px">Delete video</button>
-      </div>
-    </div>
     ${["style", "look", "parts", "publish"].includes(RE.btab) ? `<div class="re-board"><div class="re-bpane re-body re-vbody">${reelTabBody(v)}</div></div>` : ""}
   </div>`;
 }

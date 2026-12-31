@@ -15,7 +15,7 @@ function feLayout() {
       ${feSymBtn("fe-snap", "magnet", "Snap (N): pieces stick to the playhead and to other pieces' edges. Hold ⌘ while dragging to move freely", `aria-pressed="${FE.snap}"`, "tog")}
       <span class="grow"></span>
       ${FE.ctx.reel ? feSymBtn("fe-reset", "restart", "Start over: forget these edits and lay the video out again as Compile joins it (asks first)") : ""}
-      ${FE.ctx.reel ? feSymBtn("fe-savev", "save", "Save the edit as a video of its own, kept as a version (the video's timeline → Post production video). The Final video doesn't change") : ""}
+      ${FE.ctx.reel ? feSymBtn("fe-savev", "save", "Save the edit as a video of its own, kept as a version (the Final video's Post production tab). The Final video doesn't change") : ""}
       ${feSymBtn("fe-export", "export", FE.ctx.reel ? "Export the edited video with ffmpeg: it becomes this video's Final video (the compiled one is kept, to switch back)" : "Export the video as an mp4 (into this project's exports folder, shown in Finder)", "", "")}
     </div>
     <div class="fe-mid">

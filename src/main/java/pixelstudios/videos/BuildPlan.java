@@ -39,7 +39,8 @@ final class BuildPlan {
                     Util.map(c.get(Keys.EDIT))));
         Map<String, Object> eff = Records.effective(project, reel);
         double voiceVol = eff.get(Keys.VOICE_VOLUME) instanceof Number n ? n.doubleValue() : 100;   // (2026-12-02) the video's voice volume
-        Map<String, Object> sound = AudioMix.withSfx(AudioMix.withVoices(AudioMix.audioFor(project, reel), ready, parts, voiceVol), ready, parts);
+        Map<String, Object> own = AudioMix.audioFor(project, reel);
+        Map<String, Object> sound = AudioMix.withSfx(AudioMix.scenesSilent(reel) ? own : AudioMix.withVoices(own, ready, parts, voiceVol), ready, parts);
         sound = AudioMix.withBackground(SceneMusic.withCards(sound, reel, ready, parts, true), reel);   // (2026-12-28) the Audio cards' tracks, unless it has music of its own
         if ("normal".equals(Util.str(eff, Keys.LOUDNESS))) { sound = new LinkedHashMap<>(sound == null ? Util.obj(Keys.CLIP_VOLUME, 100.0) : sound); sound.put(Keys.LOUDNESS, "normal"); }   // music etc., each scene's voice and sound effects at its scene, and the background music
         String eq = equaliser(eff);   // (2026-12-18) the video's equaliser, on the whole mix (the voice studio add-on's)
@@ -92,7 +93,7 @@ final class BuildPlan {
         for (Map<String, Object> c : Util.maps(reel.get(Keys.CLIPS)))
             clips.add(Util.obj(Keys.ID, c.get(Keys.ID), Keys.STATUS, c.get(Keys.STATUS), Keys.ORIGINAL, c.get(Keys.ORIGINAL), Keys.DURATION, c.get(Keys.DURATION), Keys.EDIT, c.get(Keys.EDIT),
                     Keys.CROP, c.get(Keys.CROP), Keys.BRAND, c.get(Keys.BRAND), Keys.VOICE, Util.map(c.get(Keys.VOICE)).get(Keys.FILE), Keys.SFX, c.get(Keys.SFX_TIMES)));
-        Map<String, Object> s = Util.obj(Keys.CLIPS, clips, Keys.CROP, reel.get(Keys.CROP), Keys.BRAND, reel.get(Keys.BRAND), Keys.AUDIO, reel.get(Keys.AUDIO), Keys.BACKGROUND_MUSIC, reel.get(Keys.BACKGROUND_MUSIC),
+        Map<String, Object> s = Util.obj(Keys.CLIPS, clips, Keys.CROP, reel.get(Keys.CROP), Keys.BRAND, reel.get(Keys.BRAND), Keys.AUDIO, reel.get(Keys.AUDIO), Keys.BACKGROUND_MUSIC, reel.get(Keys.BACKGROUND_MUSIC), VideoKeys.SCENES_SILENT, AudioMix.scenesSilent(reel),
                 VideoKeys.P_CROP, project.get(Keys.CROP), VideoKeys.P_CROPS, project.get(Keys.CROPS), VideoKeys.P_BRAND, project.get(Keys.BRAND), VideoKeys.P_FORMAT, project.get(Keys.FORMAT), VideoKeys.P_AUDIO, project.get(Keys.AUDIO),
                 Keys.VOICE_VOLUME, Records.effective(project, reel).get(Keys.VOICE_VOLUME), Keys.LOUDNESS, Records.effective(project, reel).get(Keys.LOUDNESS),   // (2026-12-02)
                 Keys.EQUALISER, equaliser(Records.effective(project, reel)),   // (2026-12-18) its filters, so an edited equaliser builds again

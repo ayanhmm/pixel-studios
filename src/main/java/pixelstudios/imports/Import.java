@@ -30,7 +30,7 @@ public final class Import {
     static final String FORMAT = "pixel-studios-video";
     public static final int VERSION = 1, MAX_CHARS = 2_000_000;
     static final List<String> TOP = List.of("format", "version", "exported", "title", "script", "setup", "templates", "captions", "crop", "brand",
-            "background_music", "audio", "images", "videos", "elements", "voices", "emotions", "scenes");
+            "background_music", "audio", "scenes_silent", "images", "videos", "elements", "voices", "emotions", "scenes");
     static final List<String> SETUP = new ArrayList<>(Records.VIDEO_KEYS);
     static { SETUP.add("sound"); }
     static final List<String> SCENE = new ArrayList<>(List.of("id", "name", "prompt", "description", "template", "overrides", "template_settings",

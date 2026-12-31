@@ -16,7 +16,7 @@ import testsupport.helpers.Http;
 import testsupport.helpers.TestContext;
 import testsupport.helpers.Api;
 
-/** A refused edit changes nothing; reading a clip again and a video's own thumbnail. Test groups: refused_video_edit, reprocess_and_thumbnail. */
+/** A refused edit changes nothing; reading a clip again and a video's own thumbnail. Test groups: refused_video_edit, scenes_silent, reprocess_and_thumbnail. */
 final class VideoEditTests {
     private VideoEditTests() {}
 
@@ -37,6 +37,24 @@ final class VideoEditTests {
             eq(post("/api/projects/layout", JsonValue.obj("folders", JsonValue.arr(), "items", JsonValue.arr(JsonValue.obj("id", p.str("id"), "folder", "TEST rv12 folder"), JsonValue.obj("id", "nope", "folder", "")))), 400);
             JsonValue now = Steps.projectNow(p.str("id"));
             eq(now.has("folder") ? now.get("folder") : JsonValue.of(""), "");
+        } finally {
+            Steps.drop(r, p);
+        }
+    }
+    /** 2026-12-31: a video whose scenes keep silent (one long voice speaks): saved, refused when not yes or no, exported and read back. */
+    static void scenesSilent(TestContext ctx) {
+        JsonValue p = Steps.project("TEST silent");
+        JsonValue r = Api.newReel(p.str("id"), "TEST silent v", List.of("a"));
+        String rid = r.str("id");
+        try {
+            eq(post("/api/reels/" + rid, JsonValue.obj("scenes_silent", "yes")), 400);
+            check(!reel(rid).has("scenes_silent"), "a refused value changes nothing");
+            ok("/api/reels/" + rid, JsonValue.obj("scenes_silent", true));
+            eq(reel(rid).opt("scenes_silent"), JsonValue.of(true));
+            JsonValue doc = Api.get("/api/reels/" + rid + "/export");
+            check(doc.toString().contains("scenes_silent"), "the export says it");
+            ok("/api/reels/" + rid, JsonValue.obj("scenes_silent", false));
+            check(!reel(rid).has("scenes_silent"), "off again: no field left");
         } finally {
             Steps.drop(r, p);
         }

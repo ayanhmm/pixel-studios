@@ -64,7 +64,7 @@ function wireVoiceMore(k) {
   $$(".vm-row:not(.vo-main)", el).forEach((row) => {
     const k0 = Number(row.dataset.k), key = `${c.id}:${k0}`, words = () => $(".vm-text", row)?.value.trim() || "";
     const show = (way) => { VM_WAY[key] = way; KEEP_OPEN.add("cs-voice"); render(); };
-    wireVoiceTools(row, key, studioKey(r, c, k0, true), (on) => show(on ? "edit" : ""));
+    wireVoiceTools(row, studioKey(r, c, k0, true), (on) => show(on ? "edit" : ""));
     $$(".vm-way", row).forEach((b) => b.onclick = () => { if (b.dataset.w === "voiceover" && !leaveStudio(studioKey(r, c, k0))) return; VM_WAY[key] = VM_WAY[key] === b.dataset.w ? "" : b.dataset.w; if (row.dataset.draft) VM_DRAFT[c.id].text = words(); KEEP_OPEN.add("cs-voice"); render(); });
     if (row.dataset.draft) $(".vm-text", row).oninput = (e) => { VM_DRAFT[c.id].text = e.target.value; };
     $(".vm-make", row)?.addEventListener("click", async (e) => {
@@ -144,10 +144,9 @@ function wireClipVoice(k) {
     toast(`${clipLabel(c, i)} speaks with ${f.name}: ${secs(d.clip?.voice?.duration || 0)} s${d.clip?.voice?.words ? `, ${d.clip.voice.words.length} words timed` : ""}${was ? " (the voice before is in Recently deleted)" : ""}`);
     staleReel(r.id); refresh(true);
   });
-  // the voice it has, generated or not, in the studio at one of its tools (editors/voice-tools.js)
+  // the voice it has, generated or not, in the studio (editors/voice-tools.js)
   const main = $(".vo-main", el);
-  if (main) wireVoiceTools(main, c.id, studioKey(r, c, null, true), (on) => { if (on) { VO_KIND[c.id] = "edit"; VO_OPEN.add(c.id); } else VO_OPEN.delete(c.id); KEEP_OPEN.add("cs-voice"); render(); });
-  $(".vo-every", el)?.addEventListener("click", () => { RE.btab = "style"; KEEP_OPEN.add("su-voice"); render(); $("#su-voice")?.scrollIntoView({ block: "start" }); });
+  if (main) wireVoiceTools(main, studioKey(r, c, null, true), (on) => { if (on) { VO_KIND[c.id] = "edit"; VO_OPEN.add(c.id); } else VO_OPEN.delete(c.id); KEEP_OPEN.add("cs-voice"); render(); });
   const owners = [projectOf(r.project_id), r, c].filter(Boolean), picked = $(".vo-dlv", el);
   picked?.addEventListener("click", async () => {   // how the scene is said (Catalog → Audio → Dialogue delivery)
     const f = $(".vo-box [data-sc=emotion]", el), n = await pickDelivery({ owners, cur: f.value });
@@ -219,20 +218,18 @@ function wireClipCrop(k) {
   }
 }
 
-// (2026-12-24, owner) the voice studio drawn in the scene's Voice studio section (Record, or a tool of Edit this voice), not a pop-up: for this scene's narration,
+// (2026-12-24, owner) the voice studio drawn in the scene's Voice studio section (Record, or Edit this voice), not a pop-up: for this scene's narration,
 // saved as this scene's voice. It keeps its takes when the page is drawn again (the add-on remembers them by the scene).
 function mountVoiceStudio(k, sec) {
   const { r, c, i } = k, host = $("[data-vs-host]", sec), vs = ADDONS["voice-studio"];
   if (!host || !vs?.inline) return;
-  const pk = host.dataset.piece, k0 = pk == null ? null : Number(pk), edit = "edit" in host.dataset, id = pk == null ? c.id : `${c.id}:${k0}`, row = host.closest(".vm-row") || $(".vo-main", sec);
-  const at = VO_AT[id]; delete VO_AT[id];
+  const pk = host.dataset.piece, k0 = pk == null ? null : Number(pk), edit = "edit" in host.dataset;
   const audio = (pk == null ? c.voice : c.voice_more?.[k0])?.audio, words = (c.voice_more?.[k0]?.text || VM_DRAFT[c.id]?.text || "").trim();
   const of = pk != null ? { title: `a voice piece of ${clipLabel(c, i)} in “${short(r.title)}”`, script: words, target: null, name: `${short(r.title, 40)} · ${clipLabel(c, i)} voice piece`,   // saved as the audio that piece speaks
       saved: (d) => { if (d?.audio?.id) useVoicePiece(r, c, i, k0, d.audio.id, words); } }
     : { title: `${clipLabel(c, i)} of “${short(r.title)}”`, script: String(c.narration || "").trim() || (c.lines || []).map((x) => x.text || "").join("\n"),
       target: { reel: r.id, clip: c.id }, name: `${short(r.title, 40)} · ${clipLabel(c, i)} voiceover`,
       saved: () => { KEEP_OPEN.add("cs-voice"); VO_OPEN.delete(c.id); staleReel(r.id); refresh(true); } };
-  // Record starts empty; an edit starts from the voice there is, at the tool that was pressed
-  const form = vs.inline(host, { ...of, start: edit && audio ? [{ audio }] : [], at, shown: (tool) => edit && row && markTool(row, tool) }, studioKey(r, c, k0, edit));
-  if (at === "rec") $(".vs-takes-card", form)?.scrollIntoView({ block: "center" }); else if (at) $(".vo-tools", row)?.scrollIntoView({ block: "start" });
+  // Record starts empty; an edit starts from the voice there is
+  vs.inline(host, { ...of, start: edit && audio ? [{ audio }] : [] }, studioKey(r, c, k0, edit));
 }

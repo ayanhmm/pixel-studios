@@ -3,6 +3,7 @@ package pixelstudios.videos;
 import pixelstudios.store.Store;
 import pixelstudios.util.Keys;
 import pixelstudios.util.Util;
+import pixelstudios.videos.api.VideoKeys;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -96,6 +97,7 @@ public final class BuildSignatureTest {
             check(moves(x -> x.put(Keys.BRAND, Util.obj("mark", "wm-abcdef"))), "the video's watermark moves it");
             check(moves(x -> x.put(Keys.AUDIO, Util.obj("music", "a-music1"))), "the video's sound moves it");
             check(moves(x -> x.put(Keys.BACKGROUND_MUSIC, Util.obj(Keys.ID, "a-bed1", Keys.VOLUME, 30))), "the background music moves it");
+            check(moves(x -> x.put(VideoKeys.SCENES_SILENT, true)), "keeping the scenes' own voices silent moves it (2026-12-31)");
 
             // ---- the project's, which the build reads through Records.effective
             check(movesOnProject(x -> x.put(Keys.CROP, Util.obj("bottom", 8.0))), "the project's crop moves it");

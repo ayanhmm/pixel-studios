@@ -22,39 +22,6 @@ function tplSelect(attr, cur, first, preferred = [], onlyPreferred = false, curP
   if (onlyPreferred) return `<select ${attr}><option value="">${esc(first)}</option>${pref.map(opt).join("")}${cur && !preferred.includes(cur) && tplOf(cur) ? opt(tplOf(cur)) : ""}</select>`;
   return `<select ${attr}><option value="">${esc(first)}</option>${pref.length ? `<optgroup label="This project's">${pref.map(opt).join("")}</optgroup><optgroup label="Others">${rest.map(opt).join("")}</optgroup>` : rest.map(opt).join("")}</select>`;
 }
-// Components → Background music: one track that plays through the whole video, quietly under the voices
-// (reel.background_music = {id, volume, fade_in, fade_out}; mixed in at Compile, looped).
-function bgmSection(r) {
-  const b = r.background_music || {}, music = (S.audio || []).filter((a) => (a.kind || "music") === "music");
-  return `<details class="pd-sec" id="cmp-bgm"><summary>Background music</summary>
-    <div class="bgm" data-nodirty>
-      <div class="muted" style="font-size:var(--size-small);margin-top:8px">One track that plays through the whole video, quietly in the background (looped if it's shorter), mixed in when you compile the video. While it's here, the scenes' Audio cards stay silent: only one music plays.</div>
-      <div class="ss-grid" style="margin-top:8px">
-        <label>Track</label><span class="row" style="gap:6px"><select class="bgm-id" style="flex:1"><option value="">None</option>${music.map((a) => `<option value="${esc(a.id)}" ${a.id === b.id ? "selected" : ""}>${esc(a.name)} · ${secs(a.duration)} s</option>`).join("")}</select>
-          <button type="button" class="ghost small icon-only bgm-play" data-tip="Listen" aria-label="Listen">▶</button></span>
-        ${musicFields("bgm", b, { max: 40, step: 1, def: { volume: 12, fade_in: 1, fade_out: 2 } })}
-      </div>
-      ${music.length ? "" : `<div class="muted" style="font-size:var(--size-small)">No music yet: add some in <a href="/library/audios">Catalog → Audios</a> (or find free music with Openverse there).</div>`}
-      <div class="row" style="margin-top:10px"><button type="button" class="bgm-save" disabled>Save</button></div>
-    </div></details>`;
-}
-function wireBgm(r) {
-  const box = $("#cmp-bgm .bgm");
-  if (!box) return;
-  const now = () => { const id = $(".bgm-id", box).value; return id ? { id, ...readMusic(box, "bgm") } : null; };
-  const changed = savedCheck(now, $(".bgm-save", box), box.closest("details"));
-  wireMusic(box, "bgm", changed);
-  box.addEventListener("input", changed); box.addEventListener("change", changed);
-  $(".bgm-play", box).onclick = (e) => {   // listen at the chosen volume (one at a time; let go when stopped)
-    const b = e.currentTarget, a = audioOf($(".bgm-id", box).value);
-    if (!a && !(LISTEN.id === "bgm" && !LISTEN.audio?.paused)) return toast("Pick a track first.");
-    playToggle("bgm", a ? audUrl(a) : "", { btn: b, icon: "⏹", drop: true, volume: Number($(".bgm-vol", box).value) });
-  };
-  $(".bgm-save", box).onclick = () => { box.closest("details").classList.remove("dirty");
-    editStep(`Changed the background music of “${short(r.title)}”`, `reels/${r.id}`, { background_music: now() }, { background_music: r.background_music ?? null }, pagePath(), false)
-      .then(() => { changed.start(); toast(now() ? "Saved: it plays under the whole video when you compile it" : "No background music"); }).catch(() => changed()); };
-  changed.start();
-}
 // A video's template (Setup → Scene Settings): its project's own templates, and under Others only ＋ Add custom
 // template…, which opens a pop-up of every template (pickTemplate). A template chosen there is shown under Others.
 function setupTemplate(r, p) {
@@ -157,7 +124,7 @@ function styleFields(own = {}, above = SS_DEFAULTS, aboveName = "the project", p
   rows.equaliser = vsx?.eqOptions
     ? `<label>Equaliser ${eqHelp}</label><select data-ss="equaliser"><option value="" ${own.equaliser ? "" : "selected"}>${aboveName === null ? "Off (default)" : esc(same("equaliser"))}</option>${vsx.eqOptions(own.equaliser ?? null)}</select>${vsx.eqSuggest && own.id && (own.clips || []).length ? `<span></span><button type="button" class="ghost small ss-eq-suggest" data-video="${esc(own.id)}" data-tip="Compares the equalisers on this video's own voices, and lets you hear them before you choose">Suggest one for these voices</button>` : ""}`
     : `<label>Equaliser ${eqHelp}</label><span class="row" style="gap:6px"><input type="hidden" data-ss="equaliser" value="${esc(own.equaliser ?? "")}"><button type="button" class="ghost small ss-eq-need">🎚 ${own.equaliser && own.equaliser !== "off" ? esc(own.equaliser) : "Choose an equaliser"}</button><span class="muted" style="font-size:var(--size-small)">${own.equaliser && own.equaliser !== "off" ? "kept, not applied: " : ""}the voice studio add-on</span></span>`;
-  const duckHelp = help("Auto-ducking: while a voice speaks, the music (music tracks and background music) drops under it by itself, and comes back up in the pauses. Sound effects and the clips' own sound stay as they are. Done in the sound mix of each Compile, by the voice studio add-on.");
+  const duckHelp = help("Auto-ducking: while a voice speaks, the music (the Video music and music tracks) drops under it by itself, and comes back up in the pauses. Sound effects and the clips' own sound stay as they are. Done in the sound mix of each Compile, by the voice studio add-on.");
   rows.auto_ducking = vsx
     ? `<label>Auto-ducking ${duckHelp}</label><select data-ss="auto_ducking"><option value="">${aboveName === null ? "Off (default)" : esc(same("auto_ducking"))}</option><option value="off" ${own.auto_ducking === "off" ? "selected" : ""}>Off: the music stays as mixed</option><option value="on" ${own.auto_ducking === "on" ? "selected" : ""}>On: the music drops under the voice</option></select>`
     : `<label>Auto-ducking ${duckHelp}</label><span class="row" style="gap:6px"><input type="hidden" data-ss="auto_ducking" value="${esc(own.auto_ducking ?? "")}"><button type="button" class="ghost small ss-eq-need">🔉 ${own.auto_ducking === "on" ? "On" : "Turn on auto-ducking"}</button><span class="muted" style="font-size:var(--size-small)">${own.auto_ducking === "on" ? "kept, not applied: " : ""}the voice studio add-on</span></span>`;

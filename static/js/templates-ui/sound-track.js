@@ -34,7 +34,7 @@ document.addEventListener("click", (e) => {
 document.addEventListener("change", (e) => { const f = e.target.closest?.(".trk-field"), fit = f && $(".trk-fit", f); if (fit) fit.hidden = !!e.target.value; });
 
 // Only one music plays in a video: what it has of its own (r.music_from, worked out by the server) keeps the cards silent.
-const MUSIC_OWN = { background: "has Background music", tracks: "has a music track of its own", project: "gets its music from the project" };
+const MUSIC_OWN = { background: "has Video music", tracks: "has a music track of its own", project: "gets its music from the project" };
 // Under the Audio part's settings: will it be heard?
 function trackHeard(ed, b, values) {
   if (b?.motion !== "music") return "";

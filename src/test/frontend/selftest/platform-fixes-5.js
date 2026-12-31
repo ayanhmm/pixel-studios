@@ -19,9 +19,9 @@ export default async function (check) {
     // (2026-12-20) the box holds the editor itself (.stp-inline) for a scene with a template; otherwise it says what it waits for
     const t0 = TPL().templates[0];
     const sel = RE.sel; RE.sel = "c-x";   // (a video with no clips, opened before, leaves the Final video picked: its box is the film editor)
-    const box = document.createElement("div"); box.innerHTML = reelTplBox(false, { id: "c-x", template_effective: t0?.id });
+    const box = document.createElement("div"); box.innerHTML = sceneTools([reelTplTool(false, { id: "c-x", template_effective: t0?.id })]);
     RE.sel = sel;
-    const off = document.createElement("div"); off.innerHTML = reelTplBox(true, null);
+    const off = document.createElement("div"); off.innerHTML = sceneTools([reelTplTool(true, null)]);
     const inBox = t0 ? !!box.querySelector(".stp-inline[data-clip='c-x']") : !!box.querySelector(".re-tpl-box:not(.stp-inline)");
     const ok = tpl && tpl.hidden && !gone && !words && inBox && off.querySelector(".re-tpl-box:not(.stp-inline)");
     return !!ok || JSON.stringify({ tpl: !!tpl, hidden: tpl?.hidden, gone, words, inBox, off: !!off.querySelector(".re-tpl-box") });

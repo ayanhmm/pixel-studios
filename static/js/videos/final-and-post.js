@@ -12,9 +12,12 @@ function postInfo(r) {
         : !p.use ? `<button type="button" class="ghost small re-post-use" data-edited="1" data-tip="Make the last post-production export the Final video">Use the edited one</button>` : ""}</div>
     ${p.stale ? `<div class="muted" style="font-size:var(--size-small)">${p.use ? "The edit changed since its export: export again from the film editor under the video." : "Compiled again since the edit was exported: export again from the film editor under the video to use it."}</div>` : ""}`;
 }
+// (2026-12-31, owner) the video's two folders, which were icons above the timeline. Compiled: its folder opens with the finished file picked
+const finalFolders = (r) => `<div class="row" style="margin-top:12px;gap:6px"><button type="button" class="ghost small" id="${r.final ? "reveal" : "open-reel"}" data-tip="Open this video's folder in Finder">Video folder</button>
+      <button type="button" class="ghost small" id="open-dl" data-tip="Open this video's downloads folder in Finder">Downloads folder</button></div>`;
 function finalInfoBody(r) {
-  if (!r.final) return `<div class="re-sec muted">Not built yet. Press <b>Build</b> once your clips are ready: they join in the order on the board.${postInfo(r)}</div>`;
-  return `<div class="re-sec"><h3 class="re-h">Final video</h3>
+  if (!r.final) return `<div class="re-sec muted">Not built yet. Press <b>Compile</b> once your clips are ready: they join in the order on the board.${postInfo(r)}${finalFolders(r)}</div>`;
+  return `<div class="re-sec"><div class="row re-final-head"><h3 class="re-h grow">Final video</h3><button type="button" class="ghost small" id="fin-sheet" data-tip="Four moments of every scene, side by side">Overview sheet</button></div>
     <div class="muted">${esc(r.final_duration)} s · ${r.final_format === "landscape" ? "1920×1080" : "1080×1920"} · ${r.post?.use && r.final === r.post.file ? `edited ${esc(fmtDate(r.final_built))}` : `built ${esc(fmtDate(r.final_built))}`}</div>
     ${postInfo(r)}
     ${noMarkNote(r)}
@@ -23,8 +26,8 @@ function finalInfoBody(r) {
         <a href="/${esc(v.file)}?b=${esc(v.built)}" target="_blank" rel="noopener">Open ↗</a>
         ${exportSpeedSel("small")}<button class="ghost small icon-only" data-export="${esc(v.id)}" data-tip="Export a copy to user-data/work/exports/ (shown in Finder), at the speed beside it" aria-label="Export">⬇</button></div>`).join("")}
       ${(r.versions_missing || []).length ? `<div class="muted" style="font-size:var(--size-small);margin-top:4px">Not made yet: ${esc(r.versions_missing.join(", "))}. Press <b>Rebuild</b> to make ${r.versions_missing.length === 1 ? "it" : "them"}.</div>` : ""}` : ""}
-    <div class="row" style="margin-top:12px;gap:6px">${exportSpeedSel()}<button class="ghost icon-only" data-export="final" data-tip="Export a copy without posting it: saved to user-data/work/exports/ and shown in Finder, at the speed beside it" aria-label="Export a copy">⬇</button>
-      <button class="ghost icon-only" id="reveal" data-tip="Show in Finder" aria-label="Show in Finder">📂</button></div></div>`;
+    <div class="row" style="margin-top:12px;gap:6px">${exportSpeedSel()}<button class="ghost icon-only" data-export="final" data-tip="Export a copy without posting it: saved to user-data/work/exports/ and shown in Finder, at the speed beside it" aria-label="Export a copy">⬇</button></div>
+    ${finalFolders(r)}</div>`;
 }
 function publishInfo(r) {
   const byHand = `<div class="re-sec pub-hand"><h3 class="re-h">Posted by hand</h3>${r.posted

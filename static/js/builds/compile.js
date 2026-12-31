@@ -95,7 +95,7 @@ async function compileSteps(r0, resume) {
     if (res.failed) { const g = gsteps[res.failed.n]; g.state = "failed"; g.detail = res.failed.why; COMPILE.p = { ...COMPILE.p, steps: gsteps.map((x) => ({ ...x })) }; await stopPreparing("failed", `Not compiled: generating “${res.failed.name}” failed: ${res.failed.why}`); return; }
     r = await fresh();
   }
-  const site = siteOf(reelProject(r)?.site), canSpeak = (S.local_models || []).some((x) => x.role === "voice");
+  const site = siteOf(reelProject(r)?.site), canSpeak = !scenesSilent(r) && (S.local_models || []).some((x) => x.role === "voice");
   const plan = [];   // (2026-12-01) what it would warn about is the video's ⚠ beside Import and Export, not a question here
   r.clips.forEach((c, i) => {
     if (c.edit?.skip) return;

@@ -10,6 +10,7 @@
 .wd-ol-h { font-size: var(--size-tiny); font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 6px; }
 .wd-ol-i { display: flex; flex-direction: column; align-items: flex-start; width: 100%; text-align: left; padding: 6px 8px; margin-bottom: 4px; background: transparent; color: var(--text); border: 1px solid transparent; border-radius: var(--round-box); font-weight: 400; }
 .wd-ol-i:hover { border-color: var(--accent); filter: none; }
+.wd-ol-i[aria-current] { border-color: var(--accent); background: var(--panel); }
 .wd-ol-i .muted { font-size: var(--size-tiny); }
 @media (max-width: 760px) { .wd-main { grid-template-columns: 1fr; } .wd-outline { max-height: 120px; } }
 

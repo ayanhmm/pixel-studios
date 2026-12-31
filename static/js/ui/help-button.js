@@ -5,6 +5,8 @@
 //   { label: "What is …?", cls: "…" }   what a screen reader says; more classes
 //   { link: ["/guides/…", "Read how"] } a link under the words, to the page that explains it in full (2026-12-26)
 // Hovering shows the words, a click keeps them open. ⌘⇧K hides every "?". layout_guard checks no other file writes one.
+// link: [address, words] opens a new tab; ["go:name", words] does HELP_GO.name() on this page instead (2026-12-31)
+const HELP_GO = {};
 function help(text, { inside = false, label = "How this works", cls = "", link } = {}) {
   const at = `class="help-i${cls ? " " + cls : ""}" data-help="${esc(text)}" aria-label="${esc(label)}"${link ? ` data-go="${esc(link[0])}" data-go-label="${esc(link[1])}"` : ""}`;
   return inside ? `<span role="button" tabindex="0" ${at}>?</span>` : `<button type="button" ${at}>?</button>`;
@@ -19,7 +21,9 @@ function openHelp(b, hover) {
   HELP_POP.dataset.hover = hover ? "1" : ""; HELP_POP.dataset.page = helpPage();
   HELP_POP.textContent = b.dataset.help; HELP_POP.dataset.for = b.dataset.help;
   const link = b.dataset.catalog !== undefined ? catalogLinkOf(b) : b.dataset.go ? [b.dataset.go, b.dataset.goLabel] : null;   // (a "from the Catalog" button: ui/catalog-button.js)
-  if (link) { const a = document.createElement("a"); a.className = "help-go"; a.href = link[0]; a.target = "_blank"; a.textContent = link[1] + " →"; a.onclick = () => { HELP_POP.hidden = true; }; HELP_POP.append(a); }   // (a new tab: what is being made stays open)
+  if (link) { const a = document.createElement("a"); a.className = "help-go"; a.href = link[0]; a.target = "_blank"; a.textContent = link[1] + " →"; a.onclick = () => { HELP_POP.hidden = true; };
+    const here = HELP_GO[link[0].replace(/^go:/, "")]; if (here) { a.href = "#"; a.removeAttribute("target"); a.onclick = (e) => { e.preventDefault(); HELP_POP.hidden = true; here(); }; }
+    HELP_POP.append(a); }   // (a new tab: what is being made stays open)
   const g = b.closest(".tb-title") ? guideFor() : "";
   if (g) { const a = document.createElement("a"); a.className = "help-go"; a.href = "/" + g; a.textContent = "Go to instructions →"; a.onclick = () => { HELP_POP.hidden = true; }; HELP_POP.append(a); }
   if (b.closest(".tb-title")) pageLinks().forEach((l, i) => {

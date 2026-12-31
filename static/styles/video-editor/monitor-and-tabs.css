@@ -40,6 +40,10 @@
    the scenes, their tools and Compile, and the clips editor under them; Branding shows the player alone */
 #main:has(> .reel-ed) > nav.sub-nav:first-child { margin-right: -22px; padding-right: 22px; }
 .re-tl .re-pane-h { flex-wrap: wrap; }
+/* (2026-12-31) Script | Produce at the start of that row, and the next step under a script's scenes (page/stage-switch.js) */
+.re-stage-pick { margin-right: 8px; text-transform: none; letter-spacing: 0; }
+.re-stage-pick .seg-b { font-size: var(--size-small); }
+.re-next { gap: 8px; margin-top: 10px; font-size: var(--size-note); }
 .re-tl .tl-tools { flex-wrap: wrap; justify-content: flex-end; text-transform: none; letter-spacing: 0; font-weight: 500; }
 .re-tl .tl-tools .badge { text-transform: none; letter-spacing: 0; }
 .reel-ed .re-grid.re-solo { grid-template-columns: 1fr; }

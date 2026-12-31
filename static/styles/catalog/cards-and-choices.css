@@ -26,6 +26,8 @@
 .wd-doc .tk-vis { background: color-mix(in srgb, currentColor 18%, transparent); color: #5b7fd6; }
 .wd-doc .dl-vis { color: var(--muted); font-style: italic; }
 .wd-ol-notes { opacity: .6; }
+/* (2026-12-31) under a scene's heading: its time, template, voice and sounds, from the scene itself (never part of the text) */
+.wd-doc .dl-scene[data-facts]::after, .wd-doc .dl[data-facts]::after { content: attr(data-facts); display: block; font-size: var(--size-small); font-weight: 400; line-height: 1.45; color: var(--muted); user-select: none; pointer-events: none; overflow-wrap: anywhere; }
 /* 2026-11-30: sub-tabs as plain tabs (like a project's), image tabs, the Add pop-up, a tag filter's search, What it needs */
 .sub-nav { border: 1px solid var(--line); border-radius: var(--round-card); margin: 0 0 12px; padding: 6px 6px 0; }
 .sub-nav .re-tab { text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }

@@ -13,6 +13,7 @@ import pixelstudios.scenes.SceneElementFields;
 import pixelstudios.scenes.Scenes;
 import pixelstudios.store.Store;
 import pixelstudios.videos.AudioMix;
+import pixelstudios.videos.api.VideoKeys;
 import pixelstudios.util.Json;
 import pixelstudios.util.Util;
 import java.util.ArrayList;
@@ -222,6 +223,11 @@ final class ImportVideoSteps {
 
     /** Its audio: the clips' volume and up to 8 sounds from your audio. */
     static void videoAudio(ImportRun.Run imp, Map<String, Object> b, List<String> changed) {
+        if (imp.doc.containsKey(VideoKeys.SCENES_SILENT)) {   // (2026-12-31) its scenes' own voices kept silent
+            Object s = imp.doc.get(VideoKeys.SCENES_SILENT);
+            if (s != null && !(s instanceof Boolean)) imp.note(VideoKeys.SCENES_SILENT, VideoKeys.SCENES_SILENT, "scenes_silent must be true or false: left out.");
+            else { b.put(VideoKeys.SCENES_SILENT, s); changed.add("whether its scenes keep silent"); }
+        }
         if (!imp.doc.containsKey(Keys.AUDIO)) return;
         Object o = imp.doc.get(Keys.AUDIO);
         if (o == null) { b.put(Keys.AUDIO, null); changed.add("audio"); }

@@ -86,7 +86,7 @@ public final class Builds {
         List<String> mute = new ArrayList<>(), mutePieces = new ArrayList<>();
         for (int i = 0; i < clips.size(); i++) {
             Map<String, Object> c = clips.get(i), v = Util.map(c.get(Keys.VOICE));
-            if (v.isEmpty() || Util.truthy(Util.map(c.get(Keys.EDIT)), Keys.SKIP) || !Util.str(c, Keys.STATUS).equals("ready")) continue;
+            if (AudioMix.scenesSilent(reel) || v.isEmpty() || Util.truthy(Util.map(c.get(Keys.EDIT)), Keys.SKIP) || !Util.str(c, Keys.STATUS).equals("ready")) continue;
             Map<String, Object> a = Store.AUDIO.get(Util.str(v, Keys.AUDIO));
             // (2026-12-08) or one of its voice pieces after the first: named, since making the scene's voice again doesn't bring
             // it back (code review 2026-12-08 #22)

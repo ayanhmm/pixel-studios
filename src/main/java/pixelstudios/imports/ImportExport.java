@@ -20,7 +20,7 @@ public final class ImportExport {
     // ------------------------------------------------------------ export
 
     public static Map<String, Object> export(Map<String, Object> reel) {
-        Map<String, Object> d = Util.obj(Keys.FORMAT, Import.FORMAT, Keys.VERSION, (long) Import.VERSION, ImportKeys.EXPORTED, Util.stamp(), Keys.TITLE, Util.str(reel, Keys.TITLE), Keys.SCRIPT, Util.str(reel, Keys.SCRIPT));
+        Map<String, Object> d = Util.obj(Keys.FORMAT, Import.FORMAT, Keys.VERSION, (long) Import.VERSION, ImportKeys.EXPORTED, Util.stamp(), Keys.TITLE, Util.str(reel, Keys.TITLE), Keys.SCRIPT, pixelstudios.scenes.script.SceneScript.now(reel));
         Map<String, Object> setup = new LinkedHashMap<>();
         for (String k : Import.SETUP) if (reel.get(k) != null && !"".equals(reel.get(k)))
             setup.put(k, k.equals("template") ? ImportRefs.tplName(Util.str(reel, k)) : k.equals("sound") ? ImportRefs.blockName(Util.str(reel, k)) : reel.get(k));
@@ -40,7 +40,7 @@ public final class ImportExport {
         if (!Util.list(reel.get(Keys.ELEMENTS)).isEmpty()) d.put(Keys.ELEMENTS, elementsOut(reel.get(Keys.ELEMENTS)));   // Components → Elements
         if (!Util.list(reel.get(Keys.VOICES)).isEmpty()) d.put(Keys.VOICES, reel.get(Keys.VOICES));   // (2026-12-02) Setup → Voice: its own voice cards, with their effects
         if (!Util.map(reel.get(Keys.EMOTIONS)).isEmpty()) d.put(Keys.EMOTIONS, reel.get(Keys.EMOTIONS));   // its own versions of dialogue deliveries
-        for (String k : List.of("captions", "crop", "brand")) if (reel.get(k) != null) d.put(k, reel.get(k));
+        for (String k : List.of("captions", "crop", "brand", "scenes_silent")) if (reel.get(k) != null) d.put(k, reel.get(k));
         for (String f : AddOnData.videoFields()) if (reel.get(f) != null) { Object o = AddOnData.videoFieldOut(f, reel.get(f), reel); if (o != null) d.put(f, o); }   // (2026-12-09) an add-on's own field (the cover maker's cover)
         Map<String, Object> bg = Util.map(reel.get(Keys.BACKGROUND_MUSIC));
         if (!bg.isEmpty()) { Map<String, Object> b = new LinkedHashMap<>(bg); b.remove(Keys.ID); b.put(Keys.TRACK, ImportRefs.audioRef(Util.str(bg, Keys.ID))); d.put(Keys.BACKGROUND_MUSIC, b); }
