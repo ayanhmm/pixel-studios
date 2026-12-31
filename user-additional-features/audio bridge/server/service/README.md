@@ -7,7 +7,8 @@
   10 minutes.
 - `VideoCuts`: a video cut to a song: the strip's view of it, a cut (snapped, or lengths sent from the page), Suggest cuts,
   Undo, Off, and the moments written again after a reorder. Everything under the studio's lock.
-- `SongMusic`: the song as one of the video's music tracks; the other music it would replace, named.
+- `SongMusic`: the song as the video's music (`background_music`), moved there from an audio track of an older cut; the other music it would replace, named.
+- `PutBack`: the lengths scenes had before the first cut (`was` on the setting), put back when it is turned off that way.
 - `CutSnapshot`: what a cut changes, kept before it changes (lengths, moments, music, the setting) and put back exactly.
 - `Setting`: the add-on's field on a video, checked and cleaned.
 

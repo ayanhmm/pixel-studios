@@ -42,8 +42,10 @@ ADDONS["audio-bridge"] = {
   editTabs: (kind, x) => abEditTabs(kind, x),
   cardNote: (kind, x) => (kind === "audio" && abHasBeats(x.id) ? "beats found" : ""),
   beatTool: (host, o) => abBeatTool(host, o),
+  desk: (id) => abDesk(id), cutDesk: () => abCutDesk(),   // Workshop → Music studio → Audio bridge
   beats: abBeats, find: abFind, cancel: abCancel, keep: abKeep,
 };
-// The strip under the Clips editor's timeline (strip.js; loaded after this file).
-ADDONS["audio-bridge"].timelineSection = { title: "Audio bridge", hint: "Cut the scenes to a song's beats",
-  label: (r) => { absWatch(r); return r.audio_bridge ? "On" : "Off"; }, draw: (host, { reel }) => absShow(host, reel.id) };
+// Its part of the Clips editor's Video music card (strip.js; loaded after this file).
+ADDONS["audio-bridge"].timelineSection = { title: "Change scenes on the beat", hint: "Audio bridge",
+  label: (r) => { absWatch(r); return !r.audio_bridge ? "Off" : r.audio_bridge.audio === videoMusic(r)?.id ? "On" : "Fits an older song"; },
+  draw: (host, { reel }) => { host.closest("details")?.addEventListener("toggle", (e) => { if (!e.target.open) absStop(); }); absShow(host, reel.id); } };   // (closed, it stops playing)

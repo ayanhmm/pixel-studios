@@ -26,7 +26,8 @@ const WS_OVERVIEW = "Overview";
 const WORKSHOP = [
   ["Sound", [   // three tools on the voice studio's one page, each showing its own kind (its `part`)
     { id: "voice-studio", name: "Music studio", pic: "mic", say: "Record voiceovers, take after take, and polish them.",
-      tabs: [{ name: "Voice studio", button: "Record a new voice" }, { name: "Equaliser", button: "Equaliser" }] },
+      tabs: [{ name: "Voice studio", button: "Record a new voice" }, { name: "Equaliser", button: "Equaliser" },
+        { name: "Audio bridge", addon: "audio-bridge", holds: ".ab-desk", ways: [["Find the beats", () => ADDONS["audio-bridge"].desk(), "audio-bridge"], ["Cut a video to a song", () => ADDONS["audio-bridge"].cutDesk(), "audio-bridge"]] }] },
     { id: "music-beds", on: "voice-studio", part: "music", name: "Music beds", pic: "/audio", say: "Quiet music for under a voice, made on this Mac.",
       tabs: [{ name: "Make a music bed", button: "Make a music bed" }] },
     { id: "sound-effects", on: "voice-studio", part: "effects", name: "Sound effects", pic: "speaker", say: "Whooshes, hits, rain and other sounds for a scene.",

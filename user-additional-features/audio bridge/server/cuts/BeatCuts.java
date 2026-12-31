@@ -53,13 +53,16 @@ public final class BeatCuts {
      * Each scene's end moved to the nearest beat (kept scenes keep their length, and the scenes after them move with them).
      * A scene stays at least half a second; one past the last beat keeps its length. Lengths in frames.
      */
-    public static long[] snap(double[] lengths, boolean[] keep, double[] beats) {
+    public static long[] snap(double[] lengths, boolean[] keep, double[] beats) { return snap(lengths, keep, beats, new double[lengths.length]); }
+
+    /** The same, with no scene ending before `least` seconds after it starts (as long as its voice needs): it goes to the next beat instead. */
+    public static long[] snap(double[] lengths, boolean[] keep, double[] beats, double[] least) {
         double[] ends = new double[lengths.length];
         double start = 0;
         for (int i = 0; i < lengths.length; i++) {
-            double end = start + lengths[i];
+            double end = start + (keep[i] ? lengths[i] : Math.max(lengths[i], least[i]));
             if (!keep[i] && beats.length > 0 && end <= beats[beats.length - 1] + lengths[i] / 2) {
-                int b = nearest(beats, end, start + SHORTEST / (double) FPS);
+                int b = nearest(beats, end, start + Math.max(SHORTEST / (double) FPS, least[i]));
                 if (b >= 0) end = beats[b];
             }
             ends[i] = end;
@@ -73,12 +76,15 @@ public final class BeatCuts {
      * fewest that make it at least `shortest` seconds long. Kept scenes keep their length; scenes after the last beat
      * keep theirs. Lengths in frames.
      */
-    public static long[] suggest(double[] lengths, boolean[] keep, double[] beats, int every, double shortest) {
+    public static long[] suggest(double[] lengths, boolean[] keep, double[] beats, int every, double shortest) { return suggest(lengths, keep, beats, every, shortest, new double[lengths.length]); }
+
+    /** The same, with no scene shorter than its own `voice` needs (seconds; 0: no voice). */
+    public static long[] suggest(double[] lengths, boolean[] keep, double[] beats, int every, double shortest, double[] voice) {
         double[] ends = new double[lengths.length];
         double start = 0;
-        double least = Math.max(shortest, SHORTEST / (double) FPS);
         for (int i = 0; i < lengths.length; i++) {
-            double end = start + lengths[i];
+            double least = Math.max(Math.max(shortest, voice[i]), SHORTEST / (double) FPS);
+            double end = start + (keep[i] ? lengths[i] : Math.max(lengths[i], voice[i]));
             if (!keep[i]) {
                 int from = nearest(beats, start, start - ON_BEAT);   // the beat it starts on, or the next one
                 if (from >= 0) {

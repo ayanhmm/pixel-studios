@@ -1,110 +1,104 @@
-// ---- Audio bridge: the strip's picture. The part of the song the video uses, its wave and its beats (strong ones taller),
-// and the video's scenes as blocks along it. A scene's end can be dragged (or moved a beat at a time with the arrow keys);
-// it snaps to a beat, a strong beat or nowhere, as the strip's Snap says. Colours from the studio's variables only.
-const ABS_EDGE = 8;   // how near an edge (px) a press must be to drag it
-// The seconds the picture spans: the video, or the song's part if that is longer.
-const absSpan = (P) => Math.max(1, ...P.scenes.map((s) => s.start + s.length), P.partEnd || 0);
-const absX = (P, t, w) => (t / absSpan(P)) * w;
-const absT = (P, x, w) => (x / w) * absSpan(P);
-// Starts from lengths, rounded to frames as the studio makes scenes (30 a second).
+// ---- Audio bridge: the section's picture. Seconds along the top; the video's scenes as blocks, each with its number, its length
+// and its voice as a bar inside (so what may not be cut is seen); under them the song's wave with its beats (dots; strong
+// beats bigger, with a line); and a line with a handle where each scene ends. Colours from the studio's variables only.
+const ABS_LANES = { ruler: 20, scenes: 58 };   // px; the song has the rest
+// What the picture shows now: the end being dragged, else a choice not saved yet, else the video as saved.
+const absNow = (P) => P.drag || (P.D.before ? null : P.preview) || P.lengths;
 const absFrames = (s) => Math.round(s * 30);
+// Starts from lengths, rounded to frames as the studio makes scenes (30 a second).
 function absStarts(lengths) { let f = 0; return lengths.map((l) => { const s = f / 30; f += absFrames(l); return s; }); }
-// The time an edge goes to: the nearest beat at least half a second after the scene's start (strong beats only, or none).
-function absSnap(P, t, lo) {
-  const list = P.snap === "strong" ? P.strong : P.snap === "all" ? P.beats : [];
-  let best = null;
-  for (const b of list) if (b >= lo - 1e-9 && (best == null || Math.abs(b - t) < Math.abs(best - t))) best = b;
-  return best == null || P.snap === "off" ? Math.max(lo, Math.round(t * 30) / 30) : best;
+const absTotal = (lengths) => lengths.reduce((f, l) => f + absFrames(l), 0) / 30;
+// The part of the video on screen: {from, span} in seconds (the whole video until zoomed).
+function absView(P) {
+  const whole = Math.max(1, absTotal(P.lengths), absTotal(absNow(P))) * 1.02, v = P.D.view;
+  if (!v) return { from: 0, span: whole, whole };
+  const span = Math.min(whole, Math.max(2, v.span));
+  return { from: Math.max(0, Math.min(whole - span, v.from)), span, whole };
 }
-function absDraw(P, cv) {
-  cv.redrawColours = () => absDraw(P, cv);   // (2026-12-30) drawn again when the studio's colours change
-  const dpr = window.devicePixelRatio || 1, w = cv.clientWidth || 600, h = cv.clientHeight || 120;
+const absX = (v, t, w) => ((t - v.from) / v.span) * w;
+const absT = (v, x, w) => v.from + (x / w) * v.span;
+function absZoom(P, by) {
+  const v = absView(P), span = Math.min(v.whole, Math.max(2, v.span * by)), mid = P.D.sel >= 0 ? absStarts(absNow(P))[P.D.sel] : v.from + v.span / 2;
+  P.D.view = span >= v.whole ? null : { span, from: Math.max(0, mid - span / 2) };
+  absDraw(P);
+}
+function absDraw(P) {
+  const cv = P.cv;
+  if (!cv?.isConnected) return;
+  cv.redrawColours = () => absDraw(P);   // drawn again when the studio's colours change
+  const dpr = window.devicePixelRatio || 1, w = cv.clientWidth || 600, h = cv.clientHeight || 190;
   if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
   const g = cv.getContext("2d");
   if (!g) return;
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
   g.clearRect(0, 0, w, h);
-  const c = (n, d) => abColour(cv, n, d);
-  const text = c("--text", "#222"), muted = c("--muted", "#888"), accent = c("--accent", "#36c"), line = c("--line", "#ccc"), warn = c("--warn", "#c80"), panel = c("--panel", "#fff");
-  const band = Math.round(h * 0.38), mid = band + (h - band) / 2;
-  // the song's wave, from the part's start
-  const { peaks = [], rate = 100 } = P.wave || {};
-  g.fillStyle = muted; g.globalAlpha = 0.5;
-  for (let x = 0; x < w; x++) {
-    const a = Math.floor((P.from + absT(P, x, w)) * rate), z = Math.max(a + 1, Math.floor((P.from + absT(P, x + 1, w)) * rate));
-    let p = 0;
-    for (let i = Math.max(0, a); i < Math.min(peaks.length, z); i++) p = Math.max(p, peaks[i]);
-    const ph = (p / 100) * ((h - band) * 0.42);
-    if (ph > 0.5) g.fillRect(x, mid - ph, 1, ph * 2);
-  }
-  g.globalAlpha = 1;
-  const strong = new Set(P.strong.map((s) => s.toFixed(3)));
-  P.beats.forEach((b) => {
-    const x = Math.round(absX(P, b, w)) + 0.5, s = strong.has(b.toFixed(3)), top = s ? band : band + (h - band) * 0.25;
-    g.strokeStyle = s ? text : accent; g.lineWidth = s ? 2 : 1;
-    g.beginPath(); g.moveTo(x, top); g.lineTo(x, s ? h : h - (h - band) * 0.25); g.stroke();
-  });
-  // the scenes: blocks along the top, a preview of suggested cuts drawn dashed over them
-  const lengths = P.drag || P.lengths, starts = absStarts(lengths);
-  g.font = `12px ${getComputedStyle(cv).fontFamily || "sans-serif"}`; g.textBaseline = "middle";
+  const v = absView(P), c = (n, d) => abColour(cv, n, d), font = getComputedStyle(cv).fontFamily || "sans-serif";
+  const col = { text: c("--text", "#222"), muted: c("--muted", "#888"), accent: c("--accent", "#36c"), line: c("--line", "#ccc"), warn: c("--warn", "#c80"), panel: c("--panel", "#fff"), ok: c("--ok", "#2a7") };
+  const top = ABS_LANES.ruler, song = top + ABS_LANES.scenes, lengths = absNow(P), starts = absStarts(lengths);
+  absRuler(g, v, w, col, font);
+  absWave(P, g, v, w, song, h, col);
+  lengths.forEach((l, i) => absScene(P, g, v, w, i, starts[i], absFrames(l) / 30, top, song, col, font));
+  // where each scene ends: one line through the song, with a handle to take hold of
   lengths.forEach((l, i) => {
-    const x0 = absX(P, starts[i], w), x1 = absX(P, starts[i] + absFrames(l) / 30, w), s = P.scenes[i];
-    g.fillStyle = i % 2 ? line : panel; g.fillRect(x0, 2, Math.max(1, x1 - x0 - 1), band - 6);
-    g.strokeStyle = line; g.lineWidth = 1; g.strokeRect(x0 + 0.5, 2.5, Math.max(1, x1 - x0 - 2), band - 7);
-    g.fillStyle = s.fixed ? muted : text;
-    if (x1 - x0 > 30) { g.save(); g.beginPath(); g.rect(x0 + 2, 2, x1 - x0 - 6, band - 6); g.clip(); g.fillText(s.name, x0 + 6, band / 2); g.restore(); }
-    const edge = Math.round(x1) - 0.5;
-    g.strokeStyle = P.sel === i ? accent : s.off_beat && !P.drag ? warn : text; g.lineWidth = P.sel === i ? 3 : 2;
-    g.beginPath(); g.moveTo(edge, 0); g.lineTo(edge, h); g.stroke();
+    const x = Math.round(absX(v, starts[i] + absFrames(l) / 30, w)) + 0.5;
+    if (x < -6 || x > w + 6) return;
+    const on = P.D.sel === i, fixed = P.scenes[i].fixed || P.D.keep.has(P.scenes[i].id);
+    g.strokeStyle = g.fillStyle = fixed ? col.muted : col.accent; g.lineWidth = on ? 3 : 2;
+    g.beginPath(); g.moveTo(x, top); g.lineTo(x, h); g.stroke();
+    if (!fixed) { g.beginPath(); g.roundRect(x - 5, song - 8, 10, 16, 3); g.fill(); }
   });
-  if (P.preview) {
-    const ps = absStarts(P.preview);
-    g.setLineDash([4, 3]); g.strokeStyle = warn; g.lineWidth = 2;
-    P.preview.forEach((l, i) => { const x = Math.round(absX(P, ps[i] + absFrames(l) / 30, w)) - 0.5; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); });
-    g.setLineDash([]);
+  if (P.at != null || P.D.at) {   // where it is playing
+    const x = absX(v, P.at ?? P.D.at, w);
+    g.strokeStyle = col.text; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke();
+    g.fillStyle = col.text; g.beginPath(); g.moveTo(x - 5, 0); g.lineTo(x + 5, 0); g.lineTo(x, 7); g.fill();
+  }
+  const where = P.host.querySelector(".abs-where");
+  if (where) { where.hidden = v.span >= v.whole - 0.01; where.value = String(Math.round((v.from / Math.max(0.001, v.whole - v.span)) * 1000)); }
+}
+function absRuler(g, v, w, col, font) {
+  const every = [0.5, 1, 2, 5, 10, 15, 30, 60, 120].find((s) => (s / v.span) * w > 54) || 300;
+  g.font = `11px ${font}`; g.textBaseline = "middle"; g.textAlign = "left"; g.fillStyle = col.muted; g.strokeStyle = col.line; g.lineWidth = 1;
+  for (let t = Math.ceil(v.from / every) * every; t <= v.from + v.span; t += every) {
+    const x = Math.round(absX(v, t, w)) + 0.5;
+    g.beginPath(); g.moveTo(x, 12); g.lineTo(x, ABS_LANES.ruler); g.stroke();
+    g.fillText(t >= 60 ? `${Math.floor(t / 60)}:${String(Math.round(t % 60)).padStart(2, "0")}` : `${+t.toFixed(1)} s`, x + 4, 9);
   }
 }
-// Dragging and keys on the strip's canvas. done(lengths) saves (after a drag ends, or a moment after the last key).
-function absWire(P, cv, done) {
-  const redraw = () => absDraw(P, cv);
-  const edgeAt = (x) => {
-    const starts = absStarts(P.lengths), w = cv.clientWidth || 600;
-    let best = -1, d = ABS_EDGE;
-    P.lengths.forEach((l, i) => { const e = absX(P, starts[i] + absFrames(l) / 30, w), dd = Math.abs(e - x); if (!P.scenes[i].fixed && dd <= d) { d = dd; best = i; } });
-    return best;
-  };
-  const moveEdge = (i, t) => {
-    const starts = absStarts(P.drag || P.lengths), lo = starts[i] + 0.5, end = absSnap(P, t, lo);
-    const next = (P.drag || P.lengths).slice();
-    next[i] = Math.round((end - starts[i]) * 30) / 30;
-    P.drag = next; redraw();
-  };
-  cv.addEventListener("pointerdown", (e) => {
-    const x = e.offsetX, i = edgeAt(x);
-    if (i < 0) return;
-    P.sel = i; P.drag = P.lengths.slice(); cv.setPointerCapture?.(e.pointerId); redraw();
-    const move = (m) => moveEdge(i, absT(P, m.offsetX, cv.clientWidth || 600));
-    const up = () => { cv.removeEventListener("pointermove", move); cv.removeEventListener("pointerup", up); const d = P.drag; P.drag = null; if (d && d.some((l, k) => Math.abs(l - P.lengths[k]) > 1e-3)) done(d); else redraw(); };
-    cv.addEventListener("pointermove", move); cv.addEventListener("pointerup", up);
+function absWave(P, g, v, w, y, h, col) {
+  const { peaks = [], rate = 100 } = P.wave || {}, dots = y + 20, base = h - 6, tall = base - dots - 10;
+  g.fillStyle = col.muted; g.globalAlpha = 0.45;
+  for (let x = 0; x < w; x++) {
+    const t = absT(v, x, w);
+    if (t < 0 || t > P.partEnd) continue;
+    const a = Math.floor((P.from + t) * rate), z = Math.max(a + 1, Math.floor((P.from + absT(v, x + 1, w)) * rate));
+    let p = 0;
+    for (let i = Math.max(0, a); i < Math.min(peaks.length, z); i++) p = Math.max(p, peaks[i]);
+    const ph = (p / 100) * tall;
+    if (ph > 0.5) g.fillRect(x, base - ph, 1, ph);
+  }
+  g.globalAlpha = 1;
+  const strong = new Set(P.strong.map((s) => s.toFixed(3))), close = (w / v.span) * (P.beats.length > 1 ? P.beats[1] - P.beats[0] : 1) < 7;
+  P.beats.forEach((b) => {
+    const x = absX(v, b, w), s = strong.has(b.toFixed(3));
+    if (x < -4 || x > w + 4 || (close && !s)) return;   // too close together to tell apart: the strong ones only
+    if (s) { g.strokeStyle = col.text; g.globalAlpha = 0.35; g.lineWidth = 1; g.beginPath(); g.moveTo(x, dots); g.lineTo(x, h); g.stroke(); g.globalAlpha = 1; }
+    g.fillStyle = s ? col.text : col.muted; g.beginPath(); g.arc(x, dots, s ? 4 : 2.2, 0, 7); g.fill();
   });
-  cv.addEventListener("pointermove", (e) => { if (!P.drag) cv.style.cursor = edgeAt(e.offsetX) >= 0 ? "ew-resize" : "default"; });
-  let wait = 0;
-  cv.addEventListener("keydown", (e) => {
-    const movable = P.scenes.map((s, i) => (s.fixed ? -1 : i)).filter((i) => i >= 0);
-    if (!movable.length) return;
-    if (e.key === "Tab") return;
-    if (P.sel == null || !movable.includes(P.sel)) P.sel = movable[0];
-    if (e.key === "[" || e.key === "]") { const k = movable.indexOf(P.sel) + (e.key === "]" ? 1 : -1); P.sel = movable[(k + movable.length) % movable.length]; redraw(); e.preventDefault(); return; }
-    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
-    e.preventDefault();
-    const cur = P.drag || P.lengths, starts = absStarts(cur), end = starts[P.sel] + absFrames(cur[P.sel]) / 30;
-    const list = P.snap === "strong" ? P.strong : P.beats, step = P.snap === "off" || !list.length ? (e.key === "ArrowRight" ? 1 / 30 : -1 / 30) : 0;
-    const to = step ? end + step : (e.key === "ArrowRight" ? list.find((b) => b > end + 1 / 60) : [...list].reverse().find((b) => b < end - 1 / 60));
-    if (to == null) return;
-    moveEdge(P.sel, to);
-    clearTimeout(wait);
-    wait = setTimeout(() => { const d = P.drag; P.drag = null; if (d) done(d); }, 700);
-  });
-  new ResizeObserver(redraw).observe(cv);
-  redraw();
+}
+function absScene(P, g, v, w, i, start, len, y, y2, col, font) {
+  const s = P.scenes[i], x0 = absX(v, start, w), x1 = absX(v, start + len, w), wide = x1 - x0, on = P.D.sel === i;
+  if (x1 < 0 || x0 > w) return;
+  const short = s.least > len + 1 / 30, kept = s.fixed || P.D.keep.has(s.id);
+  g.save(); g.beginPath(); g.rect(x0 + 1, y, Math.max(1, wide - 2), y2 - y - 8); g.clip();
+  g.fillStyle = on ? col.accent : i % 2 ? col.line : col.panel; g.globalAlpha = on ? 0.22 : 0.75; g.fillRect(x0, y, wide, y2 - y); g.globalAlpha = 1;
+  g.textBaseline = "middle"; g.textAlign = "left"; g.fillStyle = col.text;
+  const left = Math.max(x0, 0) + 7;
+  if (wide > 16) { g.font = `600 13px ${font}`; g.fillText(`${i + 1}`, left, y + 13); }
+  if (wide > 62) { g.font = `12px ${font}`; g.fillStyle = col.muted; g.textAlign = "right"; g.fillText(`${kept ? "kept · " : ""}${absSecs(len)}`, Math.min(x1, w) - 9, y + 13); }
+  if (s.voice > 0) {   // its voice: from a moment into the scene, for as long as it speaks
+    const a = absX(v, start + s.least - s.voice, w), z = absX(v, start + s.least, w);
+    g.fillStyle = short ? col.warn : col.ok; g.beginPath(); g.roundRect(a, y + 28, Math.max(2, z - a), 10, 4); g.fill();
+  }
+  g.restore();
+  g.strokeStyle = on ? col.accent : short ? col.warn : col.line; g.lineWidth = on || short ? 2 : 1; g.strokeRect(x0 + 1, y + 0.5, Math.max(1, wide - 2), y2 - y - 9);
 }

@@ -20,6 +20,8 @@ public final class AudioBridgeKeys {
      *  of the song it uses (from, to: song seconds), the beats in a bar, how scene edges snap, and which beats it was cut to. */
     public static final String VIDEO_FIELD = "audio_bridge";
     public static final String FROM = "from", TO = "to", SNAP = "snap", BEATS_MADE = "beats_made";
+    /** (2026-12-31) Each scene's length before the video was first cut to a song (0: as long as its voice), so turning it off can put them back. */
+    public static final String WAS = "was";
     /** How a dragged scene edge snaps: not at all, to every beat, to strong beats. */
     public static final String SNAP_OFF = "off", SNAP_ALL = "all", SNAP_STRONG = "strong";
     /** The scenes' named marks it writes: the song's beats and its strong beats, from each scene's start. */

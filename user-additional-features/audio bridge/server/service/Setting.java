@@ -3,6 +3,7 @@ package pixelstudios.addons.audiobridge.service;
 import pixelstudios.addons.audiobridge.api.AudioBridgeKeys;
 import pixelstudios.addons.audiobridge.beats.StrongBeats;
 import pixelstudios.util.Util;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -23,14 +24,24 @@ public final class Setting {
         if (to != 0 && (to < from + 1 || to > AudioBridgeKeys.LONGEST)) return "to is at least a second after from, and at most 600";
         if (m.get(AudioBridgeKeys.BAR) != null && !StrongBeats.allowed((int) Util.num(m, AudioBridgeKeys.BAR))) return "bar is 3, 4, 6, 7 or 8 beats";
         if (m.get(AudioBridgeKeys.SNAP) != null && !SNAPS.contains(Util.str(m, AudioBridgeKeys.SNAP))) return "snap is off, all or strong";
-        return null;
+        return wasError(m.get(AudioBridgeKeys.WAS));
     }
 
     /** Cleaned: only its own keys, rounded. Call after {@link #error} said null. */
     public static Map<String, Object> clean(Map<String, Object> m) {
-        return Util.obj(AudioBridgeKeys.AUDIO, Util.str(m, AudioBridgeKeys.AUDIO), AudioBridgeKeys.FROM, Util.round3(Util.num(m, AudioBridgeKeys.FROM)),
+        Map<String, Object> out = Util.obj(AudioBridgeKeys.AUDIO, Util.str(m, AudioBridgeKeys.AUDIO), AudioBridgeKeys.FROM, Util.round3(Util.num(m, AudioBridgeKeys.FROM)),
                 AudioBridgeKeys.TO, Util.round3(Util.num(m, AudioBridgeKeys.TO)), AudioBridgeKeys.BAR, m.get(AudioBridgeKeys.BAR) == null ? 4 : (int) Util.num(m, AudioBridgeKeys.BAR),
                 AudioBridgeKeys.SNAP, m.get(AudioBridgeKeys.SNAP) == null ? AudioBridgeKeys.SNAP_ALL : Util.str(m, AudioBridgeKeys.SNAP),
                 AudioBridgeKeys.BEATS_MADE, Util.str(m, AudioBridgeKeys.BEATS_MADE));
+        if (m.get(AudioBridgeKeys.WAS) instanceof Map<?, ?> was) out.put(AudioBridgeKeys.WAS, new LinkedHashMap<>(Util.map(was)));
+        return out;
+    }
+
+    /** The lengths before the first cut: {scene: seconds, or 0 for as long as its voice}. */
+    static String wasError(Object o) {
+        if (o == null) return null;
+        if (!(o instanceof Map<?, ?> m)) return "was is {scene: seconds, or 0}";
+        for (Object v : m.values()) if (!(v instanceof Number n) || n.doubleValue() != 0 && (n.doubleValue() < 0.5 || n.doubleValue() > 600)) return "was: a length is 0, or 0.5 to 600 seconds";
+        return null;
     }
 }

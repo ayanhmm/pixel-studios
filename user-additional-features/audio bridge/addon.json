@@ -1,7 +1,7 @@
 {
   "id": "audio-bridge",
   "name": "Audio bridge",
-  "what": "Finds a song's beats, lets you check and change them by ear, and cuts a video's scenes to them. Without this folder the Beats tab and the Audio bridge strip say that it cannot connect; videos already cut to a song keep their scene lengths, music and moments, and play and build exactly the same.",
+  "what": "Finds a song's beats, lets you check and change them by ear, and cuts a video's scenes to them. Without this folder the Beats tab and Change scenes on the beat (Video music) say that it cannot connect; videos already cut to a song keep their scene lengths, music and moments, and play and build exactly the same.",
   "server": "pixelstudios.addons.audiobridge.AudioBridgeAddOn",
   "scripts": [
     "page/beat-tool-edits.js",
@@ -10,11 +10,16 @@
     "page/beats-tab.js",
     "page/audio-bridge.js",
     "page/moments.js",
+    "page/strip.js",
+    "page/strip-view.js",
     "page/strip-draw.js",
-    "page/strip-suggest.js",
-    "page/strip.js"
+    "page/strip-drag.js",
+    "page/strip-play.js",
+    "page/strip-pace.js",
+    "page/strip-problems.js"
   ],
   "styles": [
-    "page/audio-bridge.css"
+    "page/audio-bridge.css",
+    "page/audio-bridge-strip.css"
   ]
 }

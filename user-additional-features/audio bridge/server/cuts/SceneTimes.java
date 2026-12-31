@@ -2,6 +2,7 @@ package pixelstudios.addons.audiobridge.cuts;
 
 import pixelstudios.util.Keys;
 import pixelstudios.util.Util;
+import pixelstudios.videos.AudioMix;
 import pixelstudios.videos.VideoBuild;
 import java.util.ArrayList;
 import java.util.List;
@@ -19,7 +20,13 @@ public final class SceneTimes {
 
     /** One scene: its id, name, length (s), whether it's fixed and why, how long its voice is (0 without one), and the
      *  length of the file it was made as (0: not made yet). */
-    public record Scene(String id, String name, double length, boolean fixed, String why, double voice, double made) {}
+    public record Scene(String id, String name, double length, boolean fixed, String why, double voice, double made) {
+        /** The shortest it can be with its whole voice heard (the voice starts a moment into the scene); 0 without one. */
+        public double least() { return voice > 0 ? voice + VOICE_AT : 0; }
+    }
+
+    /** How far into a scene its voice starts, in seconds. */
+    public static final double VOICE_AT = 0.15;
 
     public static List<Scene> of(Map<String, Object> reel) {
         List<Scene> out = new ArrayList<>();
@@ -33,9 +40,9 @@ public final class SceneTimes {
             boolean ready = "ready".equals(Util.str(c, Keys.STATUS)) && file > 0;
             if (ready && !edit.isEmpty()) {
                 double cut = new VideoBuild.Part(null, null, file, null, edit).length(file);
-                if (Math.abs(cut - file) > BeatCuts.ON_BEAT) { out.add(new Scene(Util.str(c, Keys.ID), name, cut, true, "trimmed in its clip edit", voice(c), cut)); continue; }
+                if (Math.abs(cut - file) > BeatCuts.ON_BEAT) { out.add(new Scene(Util.str(c, Keys.ID), name, cut, true, "trimmed in its clip edit", heard(reel, c), cut)); continue; }
             }
-            out.add(new Scene(Util.str(c, Keys.ID), name, own, false, "", voice(c), ready ? file : 0));
+            out.add(new Scene(Util.str(c, Keys.ID), name, own, false, "", heard(reel, c), ready ? file : 0));
         }
         return out;
     }
@@ -51,6 +58,9 @@ public final class SceneTimes {
         return w > 0 ? Math.min(60, Math.max(3, Math.round((w / 2.5 + 1.2) * 10) / 10.0)) : 5;
     }
 
+    /** The voice a cut may not go into: none in a video whose scenes keep silent (2026-12-31). */
+    private static double heard(Map<String, Object> reel, Map<String, Object> c) { return AudioMix.scenesSilent(reel) ? 0 : voice(c); }
+
     /** How long its voice lasts from the scene's start: the first voice and the pieces after it. */
     static double voice(Map<String, Object> c) {
         double v = Util.num(Util.map(c.get(Keys.VOICE)), Keys.DURATION), more = 0;
@@ -58,5 +68,6 @@ public final class SceneTimes {
         return v + more;
     }
 
+    public static double[] least(List<Scene> s) { return s.stream().mapToDouble(Scene::least).toArray(); }
     public static double[] lengths(List<Scene> s) { return s.stream().mapToDouble(Scene::length).toArray(); }
 }

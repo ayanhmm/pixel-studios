@@ -1,0 +1,61 @@
+/* ---- Audio bridge: its part of the Video music card (2026-12-31). Colours and sizes only from the studio's variables. */
+.abs-box { display: flex; flex-direction: column; gap: 14px; min-width: 0; padding-top: 6px; }
+.abs-box p { margin: 0; }
+.abs-box label { margin: 0; }
+.abs-box .warn { color: var(--warn-ink); }
+.abs-lead { font-size: var(--size-body); }
+.abs-steps { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0; padding: 0; list-style: none; font-size: var(--size-small); color: var(--muted); }
+.abs-steps li { display: flex; align-items: center; gap: 7px; }
+.abs-steps b { display: grid; place-items: center; width: 22px; height: 22px; border-radius: var(--round-full); border: 1px solid var(--line); font-weight: 600; }
+.abs-steps .on { color: var(--text); font-weight: 600; }
+.abs-steps .on b { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.abs-steps .done b { border-color: var(--accent); color: var(--accent); }
+.abs-acts { gap: 8px; flex-wrap: wrap; }
+.abs-ready { display: flex; flex-direction: column; gap: 6px; font-size: var(--size-small); }
+.abs-songs { display: flex; flex-wrap: wrap; gap: 6px; }
+.abs-song { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.abs-stage { display: flex; gap: 12px; align-items: flex-start; min-width: 0; }
+.abs-screen { position: relative; flex: none; height: 246px; aspect-ratio: 9 / 16; overflow: hidden; border: 1px solid var(--line); border-radius: var(--round-control); background: var(--panel2); }
+.reel-ed.wide .abs-screen { height: auto; width: 240px; aspect-ratio: 16 / 9; }
+.abs-screen video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; visibility: hidden; }
+.abs-screen video.on { visibility: visible; }
+.abs-screen-n { position: absolute; left: 6px; bottom: 6px; padding: 2px 8px; border-radius: var(--round-full); background: var(--panel); color: var(--text); font-size: var(--size-tiny); }
+.abs-pic { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.abs-bar { gap: 6px 12px; flex-wrap: wrap; align-items: center; }
+.abs-bar .check, .abs-chosen .check { display: flex; align-items: center; gap: 6px; font-size: var(--size-small); }
+.abs-time { font-size: var(--size-small); font-variant-numeric: tabular-nums; }
+.abs-play { min-width: 92px; }
+.abs-canvas { display: block; width: 100%; height: 180px; background: var(--panel2); border: 1px solid var(--line); border-radius: var(--round-control); touch-action: none; }
+.abs-canvas:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.abs-where { width: 100%; margin: 0; padding: 0; accent-color: var(--accent); }
+.abs-key { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: var(--size-small); color: var(--muted); }
+.abs-key span { display: flex; align-items: center; gap: 6px; }
+.abs-k { display: inline-block; }
+.abs-k.cut { width: 8px; height: 14px; border-radius: var(--round-small); background: var(--accent); }
+.abs-k.beat { width: 5px; height: 5px; border-radius: var(--round-full); background: var(--muted); }
+.abs-k.strong { width: 9px; height: 9px; border-radius: var(--round-full); background: var(--text); }
+.abs-k.voice, .abs-k.short { width: 18px; height: 8px; border-radius: var(--round-full); background: var(--ok); }
+.abs-k.short { background: var(--warn); }
+.abs-chosen { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; min-height: 44px; padding: 8px 12px; border-radius: var(--round-control); background: var(--panel2); font-size: var(--size-small); }
+.abs-problems { display: flex; flex-direction: column; gap: 6px; }
+.abs-problems:empty { display: none; }
+.abs-note { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--round-control); }
+.abs-note.warn { border-color: var(--warn); }
+.abs-h { display: flex; align-items: center; gap: 6px; margin: 4px 0 0; font-size: var(--size-body); }
+.abs-paces { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 8px; }
+.abs-pace { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; align-content: start; padding: 10px 12px; text-align: left; font-weight: 400; border: 1px solid var(--line); border-radius: var(--round-control); background: var(--panel); color: var(--text); }
+.abs-pace:hover { border-color: var(--accent); }
+.abs-pace.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; background: color-mix(in srgb, var(--accent) 10%, var(--panel)); }
+.abs-pace svg { width: 96px; height: 22px; }
+.abs-pace span { font-size: var(--size-small); }
+.abs-apply:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; border: 1px solid var(--accent); border-radius: var(--round-control); }
+.abs-part { display: grid; gap: 10px; padding: 10px 0 2px; }
+.abs-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.abs-part label { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: var(--size-small); }
+.abs-part input[type="number"] { width: 76px; }
+.abs-part select { width: auto; }
+.abs-foot { flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 10px; border-top: 1px solid var(--line); }
+@media (max-width: 720px) {
+  .abs-stage { flex-direction: column; }
+  .abs-screen { height: 180px; }
+}

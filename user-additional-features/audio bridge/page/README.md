@@ -10,9 +10,15 @@ Plain page scripts, loaded in the order `addon.json` lists them. Colours only fr
 - `audio-bridge.js`: the shared calls, and what the add-on gives the studio (`editTabs`, `cardNote`, `beatTool`, `timelineSection`; `momentGroups` in moments.js).
 - `moments.js`: `momentGroups`: the group "The song's beats" in every moment menu of a scene that has the song's beats
   (the first 64 listed; none in a template).
-- `strip-draw.js`: the strip's picture (the song's part, its beats, the scenes as blocks) and dragging a scene's end, or moving it
-  a beat with the keys.
-- `strip-suggest.js`: Suggest cuts: every 1, 2, 4 or 8 beats, the shortest scene, scenes left alone, Preview, Apply, Cancel.
-- `strip.js`: the strip under the Clips editor's timeline: choosing the song and part, cutting, warnings, Turn off, and the
-  moments kept up to date after a reorder. Each change is one ⌘Z step (it puts back what the server answered as `before`).
-- `audio-bridge.css`: the tool's, tab's and strip's look.
+- `strip.js`: the section in the Clips editor's Video music card: what is chosen and not saved (`ABS.ui`), reading the video, and each
+  change as one ⌘Z step (it puts back what the server answered as `before`): Apply, moving a scene's end, stopping. The
+  moments are kept up to date after a reorder. Nothing about the video changes before Apply or a drag.
+- `strip-view.js`: the layout: no music yet, finding the song's beats, and the board (its beat, picture with its key, chosen scene,
+  problems, paces, Apply).
+- `strip-draw.js`: the picture: seconds, scenes with their voices inside, the song with its beats, a handle where each scene ends, zoom.
+- `strip-drag.js`: the mouse and keys on the picture.
+- `strip-play.js`: hearing the cuts: the song, the voices, the scenes' videos on the small screen, a click at each change. While it
+  plays the section has `data-keep-page`, so the page isn't drawn again under it.
+- `strip-pace.js`: how often the scenes change (asked of the server, saved nowhere), and Apply's words.
+- `strip-problems.js`: the chosen scene, and one line with one button for each kind of problem.
+- `audio-bridge.css`: the beat tool's and tab's look; `audio-bridge-strip.css`: the section's.

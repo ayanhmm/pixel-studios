@@ -1,6 +1,6 @@
 // ---- Audio bridge: Library → Audio → Edit → Beats, for music only. Find the song's beats once (they're kept with the
 // sound in the add-on's own data), then check and change them in the beat tool. Nothing here changes a video.
-const AB_TAB_HELP = "The Audio bridge finds where the beats of this song are, so a video's scenes can be cut to them (in the Clips editor, under the timeline). It listens once and keeps the beats with this song. Changing them here never changes a video by itself.";
+const AB_TAB_HELP = "The Audio bridge finds where the beats of this song are, so a video's scenes can be cut to them (in the Clips editor: the Video music card under the video). It listens once and keeps the beats with this song. Changing them here never changes a video by itself.";
 function abEditTabs(kind, x) {
   if (kind !== "audio" || (x.kind || "music") !== "music") return [];
   let tool = null, gone = false;
@@ -55,4 +55,43 @@ function abEditTabs(kind, x) {
       say(`<span class="warn">${esc(e?.message || "Couldn't read the beats")}</span>`);
     }
   } }];
+}
+// ---- Workshop → Music studio → Audio bridge (2026-12-31, owner): its two ways. The first is the Beats tab above for any song of the
+// Library; the second goes to the video's own Video music card, where its scenes are, so there is one board and not two.
+function abDesk(start = "") {
+  const songs = (S.audio || []).filter((a) => !a.hidden && (a.kind || "music") === "music").sort((a, b) => a.name.localeCompare(b.name));
+  const group = (label, xs) => xs.length ? `<optgroup label="${label}">${xs.map((a) => `<option value="${esc(a.id)}">${esc(short(a.name, 70))} · ${secs(a.duration)} s</option>`).join("")}</optgroup>` : "";
+  let tab = null, turn = 0;
+  modal(`<div class="ab-desk"><h2>Find the beats ${help("Choose a song from Library → Audio and find where its beats are. Check them by ear, and put right any that are off. They are kept with the song, so every video can use them, and changing them here never changes a video by itself.")}</h2>
+    ${songs.length ? `<label class="ab-song">Song <select class="ab-pick"><option value="">Choose a song</option>${group("Beats found", songs.filter((a) => abHasBeats(a.id)))}${group("Not listened to yet", songs.filter((a) => !abHasBeats(a.id)))}</select></label><div class="ab-place"></div>`
+      : `<div class="empty">No music yet. Make some in <b>Music beds</b>, or add a song in <a href="/library/audios">Library → Audio</a>.</div>`}</div>`, () => true, { cls: "wide xwide", nodirty: true, onClose: () => tab?.close() });
+  const pick = $("#modal-body .ab-pick"), place = $("#modal-body .ab-place"); if (!pick) return;
+  const show = async () => {
+    tab?.close(); tab = null; place.innerHTML = "";
+    const x = songs.find((a) => a.id === pick.value), mine = ++turn; if (!x) return;
+    const host = place.appendChild(document.createElement("div"));   // its own place: a slow answer for the song before draws nowhere
+    tab = abEditTabs("audio", x)[0]; await tab.open(host);
+    if (mine !== turn) host.remove();
+  };
+  pick.onchange = show;
+  if (start) { pick.value = start; show(); }
+}
+function abCutDesk() {
+  const cuttable = (r) => r.stage !== "script" && r.clips?.length, projects = S.projects.filter((p) => reelsOf(p.id).some(cuttable));
+  modal(`<div class="ab-desk"><h2>Cut a video to a song ${help("Opens the video at its Video music card, on the part Change scenes on the beat. There you choose the song, how often the scenes change, and play it before you press Apply. Opening it changes nothing.")}</h2>
+    ${projects.length ? `<div class="row ab-which"><label>Project <select class="ab-proj">${projects.map((p) => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("")}</select></label>
+      <label>Video <select class="ab-vid"></select></label><button type="button" class="ab-go">Open its music</button></div>`
+      : `<div class="empty">No video with scenes yet. Make one in a project and switch it to <b>Produce</b>.</div>`}</div>`, () => true, { cls: "wide", nodirty: true });
+  const proj = $("#modal-body .ab-proj"), vid = $("#modal-body .ab-vid"); if (!proj) return;
+  const list = () => { vid.innerHTML = reelsOf(proj.value).filter(cuttable).map((r) => `<option value="${esc(r.id)}">${esc(short(r.title || "Untitled", 60))}${r.audio_bridge ? " · on a beat" : ""}</option>`).join(""); };
+  proj.onchange = list; list();
+  $("#modal-body .ab-go").onclick = async () => {
+    const pid = proj.value, rid = vid.value;
+    await closeModal();
+    go(pid, rid);
+    for (let i = 0; i < 80 && !$("#re-music"); i++) await new Promise((r) => setTimeout(r, 100));   // the video may still be loading
+    const card = $("#re-music"), part = $("#re-strip-audio-bridge"); if (!card || view.reelId !== rid) return;
+    card.open = true; if (part) part.open = true;
+    (part || card).scrollIntoView({ block: "start" });
+  };
 }

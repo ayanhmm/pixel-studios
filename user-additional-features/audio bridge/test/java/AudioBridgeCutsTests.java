@@ -51,11 +51,10 @@ final class AudioBridgeCutsTests {
         check(reel(rid).has("background_music"), "nothing changed before the yes");
         JsonValue cut = ok(v + "/cut", JsonValue.obj("audio", song, "from", 0.25, "replace", true));
         JsonValue r = reel(rid);
-        check(!r.has("background_music"), "the song in its place");
-        JsonValue track = r.get("audio").get("tracks").get(0);
-        eq(track.str("id"), song);
-        eq(track.dbl("offset"), 0.25);
-        eq(r.get("audio").get("tracks").size(), 1);
+        JsonValue music = r.get("background_music");   // (2026-12-31) the song is the video's Video music
+        eq(music.str("id"), song);
+        eq(music.dbl("from"), 0.25);
+        check(!music.truthy("loop") && !r.has("audio"), "once, and no track of its own");
         eq(r.get("audio_bridge").str("audio"), song);
 
         // every cut is within a frame of a beat: the song's beats from 0.25 s are every half second from 0 in the video
@@ -108,7 +107,42 @@ final class AudioBridgeCutsTests {
         r = reel(rid);
         check(!r.has("audio_bridge"), "off");
         eq(r.get("clips").get(0).dbl("length"), kept);
-        eq(r.get("audio").get("tracks").get(0).str("id"), song);
+        eq(r.get("background_music").str("id"), song);
+
+        // (2026-12-31) a video cut before the song was its Video music has it as a track: it moves, with its volume, at the next cut
+        ok("/api/reels/" + rid, JsonValue.obj("background_music", null, "audio", JsonValue.obj("clip_volume", 80, "tracks", JsonValue.arr(JsonValue.obj("id", song, "volume", 45, "offset", 0.25, "fade_out", 1)))));
+        ok(v + "/cut", JsonValue.obj("audio", song, "from", 0.25, "to", 40));
+        r = reel(rid);
+        eq(r.get("background_music").dbl("volume"), 45.0);
+        eq(r.get("background_music").dbl("to"), 40.0);
+        eq(r.get("audio").get("tracks").size(), 0);
+        eq(r.get("audio").dbl("clip_volume"), 80.0);
+        ok("/api/reels/" + rid, JsonValue.obj("background_music", JsonValue.obj("id", song, "volume", 30, "from", 0.25)));
+        ok(v + "/cut", JsonValue.obj("audio", song, "from", 0.25));
+        eq(reel(rid).get("background_music").dbl("volume"), 30.0);   // chosen in the card: kept
+        for (JsonValue wrong : List.of(JsonValue.obj("id", song, "from", -1), JsonValue.obj("id", song, "from", 5, "to", 5.2), JsonValue.obj("id", song, "loop", "yes")))
+            eq(Calls.post("/api/reels/" + rid, JsonValue.obj("background_music", wrong)), 400);
+        ok(v + "/off");
+
+        // (2026-12-31) a song not used yet can be looked at first, and turning it off can put the lengths back
+        String c0 = reel(rid).get("clips").get(0).str("id");
+        ok("/api/reels/" + rid + "/clips/" + c0, JsonValue.obj("length", 3.3));
+        double own1 = Api.get(v).get("scenes").get(1).dbl("length");
+        JsonValue look = ok(v + "/suggest", JsonValue.obj("audio", song, "from", 0.25, "every", 0));
+        check(look.get("beats").size() > 100 && look.get("strong").size() > 20, "the song's beats, to draw");
+        check(!reel(rid).has("audio_bridge"), "nothing saved");
+        eq(Calls.post(v + "/suggest", JsonValue.obj("audio", song, "from", -2, "every", 0)), 400);
+        ok(v + "/cut", JsonValue.obj("audio", song, "from", 0.25, "lengths", look.get("lengths"), "replace", true));
+        eq(reel(rid).get("audio_bridge").get("was").dbl(c0), 3.3);
+        ok(v + "/cut", JsonValue.obj("audio", song, "from", 1, "replace", true));
+        eq(reel(rid).get("audio_bridge").get("was").dbl(c0), 3.3);   // still from before the first cut
+        check(!Api.get("/api/reels/" + rid + "/export").get("audio_bridge").has("was"), "scene ids stay here");
+        JsonValue back = ok(v + "/off", JsonValue.obj("put_back", true));
+        eq(reel(rid).get("clips").get(0).dbl("length"), 3.3);
+        eq(Api.get(v).get("scenes").get(1).dbl("length"), own1);
+        ok(v + "/restore", JsonValue.obj("before", back.get("before")));
+        check(reel(rid).has("audio_bridge"), "Undo brings it back");
+        ok(v + "/off");
 
         // refused
         eq(Calls.post("/api/reels/" + rid, JsonValue.obj("audio_bridge", JsonValue.obj("audio", song, "from", -1))), 400);

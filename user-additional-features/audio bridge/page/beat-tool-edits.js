@@ -1,5 +1,5 @@
 // ---- Audio bridge: the beat tool's changes, each a plain function of the beats ([{t: seconds, s: strong}], in order).
-// None of them touches the screen, so the strip under the timeline and the Edit tab change beats the same way.
+// None of them touches the screen, so the Clips editor's strip and the Edit tab change beats the same way.
 const AB_CLOSEST = 0.1;   // two beats at least this far apart (the server keeps the same rule)
 const abSorted = (beats) => beats.slice().sort((a, b) => a.t - b.t);
 const abRound = (t) => Math.round(t * 1000) / 1000;

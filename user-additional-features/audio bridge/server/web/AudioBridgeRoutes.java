@@ -57,7 +57,7 @@ public final class AudioBridgeRoutes {
             case "cut" -> VideoCuts.cut(rid, body);
             case "suggest" -> VideoCuts.suggest(rid, body);
             case "restore" -> VideoCuts.restore(rid, body);
-            case "off" -> VideoCuts.off(rid);
+            case "off" -> VideoCuts.off(rid, body);
             case "marks" -> VideoCuts.marks(rid);
             default -> null;
         };

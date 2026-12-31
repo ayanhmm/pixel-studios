@@ -1,13 +1,27 @@
-// ---- Audio bridge: the strip under the Clips editor's timeline. Pick a song, find its beats, choose the part of the song
-// to use, and press "Use these beats": each scene's Length moves to a beat, the song becomes the video's music, and every
-// scene gets the song's beats as moments of its own. Scene edges can then be dragged along the song. Each change is one
-// step that ↶ takes back. Turning the strip off keeps the cuts. What it saves is ordinary, so a studio without the add-on
-// plays and builds the video the same.
-const ABS_HELP = "Cut this video's scenes to a song. Pick a song (music from your Library), find its beats once, choose the part of the song to use, and press Use these beats. Each scene then ends on a beat, the song plays as the video's music (lowered under the voices when auto-ducking is on), and each scene can start its pictures and words on the song's beats. Drag a scene's end along the song to move it: it snaps to the nearest beat. With the strip focused, [ and ] choose a scene's end and the arrow keys move it a beat. Turning it off keeps the scene lengths and the music.";
-const ABS_SNAPS = [["all", "Every beat"], ["strong", "Strong beats"], ["off", "No snapping"]];
-const ABS = { sig: {}, wait: {}, setup: {} };   // last seen scene order and lengths (for the moments), and the setup being chosen, per video
+// ---- Audio bridge: its part of the Clips editor's Video music card (drawn again 2026-12-31, owner: "very bad ui … very hard to
+// understand what half the things are"). One rule runs through it: nothing about the video changes until Apply (or a scene's
+// end is dragged), and what would change is shown and can be played first. This file: what is chosen, reading the video, and
+// each change as one step ↶ takes back. The other parts: strip-view.js (the layout), strip-draw.js (the picture),
+// strip-drag.js (mouse and keys), strip-play.js (hearing it), strip-pace.js (how often scenes change), strip-problems.js.
+// The song and its part are the video's own music (videos/video-music.js), chosen above it in the same card.
+// What it saves is ordinary, so a studio without the add-on plays and builds the video the same.
+const ABS_HELP = "Makes the scenes of this video change in time with its music. Let the studio find the beats of the song, pick how often the scenes should change, press Play to hear it, then Apply. Each scene then ends on a beat. A scene is never made shorter than its voice. Undo (⌘Z) takes back each change.";
+const ABS = { sig: {}, wait: {}, ui: {}, tall: {} };   // per video: the scenes last seen (for the moments), what is chosen, and the section's height
 const absUrl = (rid, what = "") => `audio-bridge/videos/${encodeURIComponent(rid)}${what ? `/${what}` : ""}`;
 const absName = (n) => esc(short(n || "this scene", 40));
+const absReel = (rid) => reelFull(rid) || reelOf(rid);   // the whole video (the light list has no files or voices)
+const absSecs = (n) => `${(Math.round(n * 10) / 10).toFixed(1)} s`;
+const absMany = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+// What is chosen for a video and not saved: the pace, scenes left alone, and how the picture is seen. The song and its part are the
+// video's music; another song or part starts the choices again.
+function absUi(rid, s, m) {
+  const D = ABS.ui[rid] ||= { audio: "", from: 0, to: 0, pace: "", shortest: 1.5, keep: new Set(), snap: s?.snap || "all",
+    view: null, sel: -1, at: 0, open: new Set(), voices: true, click: false, before: false, quiet: false };
+  if (D.audio !== (m?.id || "")) Object.assign(D, { pace: "", view: null, sel: -1, at: 0, before: false, quiet: false });
+  else if (D.from !== (m?.from || 0) || D.to !== (m?.to || 0)) Object.assign(D, { pace: "", at: 0, before: false, quiet: false });
+  return Object.assign(D, { audio: m?.id || "", from: m?.from || 0, to: m?.to || 0 });
+}
+const absSetting = (D) => ({ audio: D.audio, from: D.from, to: D.to, bar: D.bar || 4, snap: D.pace === "strong" ? "strong" : D.pace ? "all" : D.snap });
 // The moments follow the scenes: after a reorder or a length change elsewhere, the scenes' beat marks are written again
 // from where each scene now starts (a moment later, so many changes make one).
 function absWatch(r) {
@@ -25,95 +39,44 @@ async function absChange(label, rid, what, body) {
     async () => { if (before) await call("POST", absUrl(rid, "restore"), { before }); });
 }
 async function absShow(host, rid) {
-  host.innerHTML = `<p class="muted">Loading…</p>`;
+  absStop();
+  if (ABS.tall[rid]) host.style.minHeight = `${ABS.tall[rid]}px`;   // the page keeps its place while the section is read again
+  if (!host.firstChild) host.innerHTML = `<p class="muted">Loading…</p>`;
   const st = await sendToStudio("GET", absUrl(rid)).catch(() => null);
-  if (!st) { host.innerHTML = `<div class="err">Couldn't read this video's cuts.</div>`; return; }
-  if (!st.audio_bridge || ABS.setup[rid]) return absSetup(host, rid, st);
-  return absOn(host, rid, st);
+  if (!st) { host.innerHTML = `<div class="err">Couldn't read this video's scenes.</div>`; return; }
+  const D = absUi(rid, st.audio_bridge, videoMusic(absReel(rid))), song = D.audio ? audioOf(D.audio) : null;
+  if (!song) absNoSong(host, rid, st, D);
+  else {
+    const kept = await abBeats(song.id).catch(() => null);
+    if (kept) { D.bar = kept.bar; await absBoard(host, rid, st, D, song, kept); } else absFindFirst(host, rid, st, D, song);
+  }
+  host.style.minHeight = "";
+  ABS.tall[rid] = host.offsetHeight;
 }
-// Choosing the song, its part, and how to snap.
-async function absSetup(host, rid, st) {
-  const was = st.audio_bridge || {}, s = (ABS.setup[rid] ||= { audio: was.audio || "", from: was.from || 0, to: was.to || 0, bar: was.bar || 4, snap: was.snap || "all" });
-  const song = s.audio ? audioOf(s.audio) : null, beats = song ? await abBeats(song.id).catch(() => null) : null;
-  host.innerHTML = `<div class="abs-box"><div class="row abs-top"><b>Cut the scenes to a song</b>${help(ABS_HELP)}</div>
-    <div class="abs-line"><span>Song:</span> ${song ? `<b>${esc(song.name)}</b> <span class="muted">· ${secs(song.duration)} s</span>` : `<span class="muted">none chosen</span>`}
-      <button type="button" class="ghost small" data-abs="pick">${song ? "Choose another" : "Choose a song"}</button></div>
-    ${song ? `<div class="abs-line abs-beats">${beats ? `<span>${esc(beats.say || "Check these by ear")} · ${beats.tempo ? `about ${Math.round(beats.tempo)} beats a minute` : `${beats.beats.length} beats`}</span>` : `<span class="muted">Its beats haven't been found yet.</span>`}
-      <button type="button" class="ghost small" data-abs="find">${beats ? "Find again" : "Find beats"}</button></div>` : ""}
-    ${song && beats ? `<details class="abs-more"><summary>Part of the song, bar and snapping</summary><div class="abs-grid">
-      <label>Start at <input type="number" min="0" step="0.1" value="${s.from}" data-abs-in="from" aria-label="Where the part starts, in seconds"> s</label>
-      <label data-tip="Leave at 0 to use the song to its end">End at <input type="number" min="0" step="0.1" value="${s.to}" data-abs-in="to" aria-label="Where the part ends, in seconds (0: the end)"> s</label>
-      <label>Beats in a bar <select data-abs-in="bar">${AB_BARS.map((b) => `<option ${b === s.bar ? "selected" : ""}>${b}</option>`).join("")}</select></label>
-      <label>Scene ends snap to <select data-abs-in="snap">${ABS_SNAPS.map(([k, l]) => `<option value="${k}" ${k === s.snap ? "selected" : ""}>${l}</option>`).join("")}</select></label></div></details>
-      <div class="row abs-acts"><button type="button" class="small" data-abs="use">Use these beats</button>${st.audio_bridge ? `<button type="button" class="ghost small" data-abs="back">Back</button>` : ""}</div>` : ""}
-    <p class="abs-say muted" aria-live="polite"></p></div>`;
-  const say = (t) => { host.querySelector(".abs-say").textContent = t; };
-  host.querySelectorAll("[data-abs-in]").forEach((el) => el.addEventListener("change", () => { const k = el.dataset.absIn; s[k] = k === "snap" ? el.value : Number(el.value) || 0; }));
-  host.onclick = async (e) => {
-    const b = e.target.closest("[data-abs]");
-    if (!b) return;
-    const what = b.dataset.abs;
-    if (what === "pick") { const id = await pickAudio({ title: "Choose the song" }); if (id) { s.audio = id; absSetup(host, rid, st); } return; }
-    if (what === "back") { delete ABS.setup[rid]; return absShow(host, rid); }
-    if (what === "find") {
-      say("Listening for the beat…");
-      b.disabled = true;
-      try { const got = await abFind(song.id, s.bar, (p) => say(`Listening for the beat… ${Math.round(p * 100)} %`)); say(got === "cancelled" ? "Stopped." : got ? "" : "No steady beat found. You can tap the beats in Library → Audio → Edit → Beats."); }
-      catch (err) { say(String(err.message || err)); }
-      return absSetup(host, rid, st);
-    }
-    if (what === "use") {
-      if (s.to && s.to < s.from + 1) return say("The part needs to end at least a second after it starts.");
-      const now = await sendToStudio("GET", absUrl(rid)).catch(() => st);
-      const others = (now.other_music || []).filter(Boolean);
-      const own = now.audio_bridge?.audio === s.audio ? [] : others;
-      let replace = false;
-      if (own.length) {
-        const a = await askLimit({ title: "Use the song in place of this video's music?", text: `This video has music already: ${own.join(", ")}. The song takes its place. ↶ puts it back.`, choices: [{ value: "no", label: "Keep the music" }, { value: "yes", label: "Use the song", primary: true }] });
-        if (a !== "yes") return;
-        replace = true;
-      }
-      b.disabled = true;
-      try { await absChange(`Cut “${short(song.name, 30)}” into the scenes`, rid, "cut", { ...s, replace }); delete ABS.setup[rid]; }
-      catch { b.disabled = false; }
-    }
-  };
+// Saves what the picture shows: the lengths, the song and its part. Asks first when the video has other music.
+async function absApply(P, lengths, label) {
+  const now = await sendToStudio("GET", absUrl(P.rid)).catch(() => P.st), others = now.audio_bridge?.audio === P.D.audio ? [] : absOtherMusic(P);
+  if (others.length) {
+    const a = await askLimit({ title: "Take the other music out?", text: `The video also has other music: ${others.join(", ")}. Two songs at once would hide the beat, so only this song stays. Undo (⌘Z) puts it back.`, choices: [{ value: "no", label: "Cancel" }, { value: "yes", label: "Only this song", primary: true }] });
+    if (a !== "yes") return;
+  }
+  const was = { pace: P.D.pace, keep: P.D.keep, snap: P.D.snap }, body = { ...absSetting(P.D), lengths: absLengths(P, lengths), replace: true };
+  P.D.snap = body.snap; P.D.pace = ""; P.D.before = false;   // drawn again as saved
+  try { await absChange(label, P.rid, "cut", body); } catch { Object.assign(P.D, was); }
 }
-// The strip once a song is in use: the picture, warnings, Suggest cuts, and turning it off.
-async function absOn(host, rid, st) {
-  const s = st.audio_bridge, song = st.song, wave = song ? await abPeaks(song.id).catch(() => null) : null;
-  const P = { rid, from: s.from || 0, snap: s.snap || "all", beats: st.beats || [], strong: st.strong || [], scenes: st.scenes, lengths: st.scenes.map((x) => x.length), wave,
-    partEnd: song ? (s.to || song.duration) - (s.from || 0) : 0 };
-  const warns = [];
-  if (!song) warns.push(`<li class="warn">The song isn't in this studio any more. The scenes keep their lengths.</li>`);
-  if (st.no_beats) warns.push(`<li class="warn">The song's beats aren't kept any more. Find them again in Library → Audio → Edit → Beats.</li>`);
-  st.scenes.forEach((x) => {
-    if (x.off_beat) warns.push(`<li>${absName(x.name)} ends off the beat.</li>`);
-    if (x.voice_too_long) warns.push(`<li class="warn">${absName(x.name)}'s voice needs ${secs(x.voice)} s, but the scene is now ${secs(x.length)} s. Its end needs moving later, or the voice will be cut short.</li>`);
-    if (x.make_again) warns.push(`<li>${absName(x.name)} was made at another length. Making it again matches it to the cut.</li>`);
-    if (x.fixed) warns.push(`<li class="muted">${absName(x.name)} keeps its length (${esc(x.why)}).</li>`);
-  });
-  host.innerHTML = `<div class="abs-box"><div class="row abs-top"><b>${song ? esc(song.name) : "A song that's gone"}</b><span class="muted">${s.from ? `from ${secs(s.from)} s` : "from the start"}${s.to ? ` to ${secs(s.to)} s` : ""}</span>
-      <label class="abs-snap">Snap to <select data-abs-snap aria-label="What a dragged scene end snaps to">${ABS_SNAPS.map(([k, l]) => `<option value="${k}" ${k === P.snap ? "selected" : ""}>${l}</option>`).join("")}</select></label>${help(ABS_HELP)}</div>
-    ${st.changed ? `<div class="abs-changed"><span>This song's beats have changed.</span> <button type="button" class="small" data-abs="again">Cut to the new beats</button></div>` : ""}
-    <canvas class="abs-canvas" tabindex="0" role="img" aria-label="The song with the scenes along it. [ and ] choose a scene's end, the arrow keys move it a beat."></canvas>
-    ${warns.length ? `<ul class="abs-warns">${warns.join("")}</ul>` : ""}
-    <details class="abs-more abs-suggest"><summary>Suggest cuts</summary><div class="abs-suggest-host"></div></details>
-    <div class="row abs-acts"><button type="button" class="ghost small" data-abs="setup">Change the song or part</button><button type="button" class="ghost small" data-abs="off" data-tip="The scenes keep their lengths and the music stays">Turn off</button></div></div>`;
-  const cv = host.querySelector(".abs-canvas");
-  if (song && P.beats.length) absWire(P, cv, (lengths) => absSave(P, s, lengths));
-  else cv.hidden = true;
-  host.querySelector("[data-abs-snap]").onchange = (e) => { P.snap = e.target.value; absChange("Changed what scene ends snap to", rid, "cut", { ...s, snap: P.snap, lengths: absLengths(P, P.lengths) }).catch(() => {}); };
-  lazySection(host.querySelector(".abs-suggest"), () => absSuggest(host.querySelector(".abs-suggest-host"), P, cv, (lengths) => absSave(P, s, lengths, "Applied suggested cuts")));
-  host.onclick = (e) => {
-    const b = e.target.closest("[data-abs]");
-    if (!b) return;
-    if (b.dataset.abs === "setup") { ABS.setup[rid] = { ...s }; return absShow(host, rid); }
-    if (b.dataset.abs === "off") return absChange("Turned the Audio bridge off for this video", rid, "off").catch(() => {});
-    if (b.dataset.abs === "again") return absChange("Cut the scenes to the song's new beats", rid, "cut", { ...s, replace: true }).catch(() => {});
-  };
+// The music heard besides this song: the video's own tracks, or its project's.
+function absOtherMusic(P) {
+  const r = absReel(P.rid);
+  return ((r?.audio || r?.audio_effective)?.tracks || []).filter((t) => t.id !== P.D.audio && !t.voice && !t.sfx && !["effect", "voice"].includes(audioOf(t.id)?.kind)).map((t) => `“${audioOf(t.id)?.name || "a sound that's gone"}”`);
 }
 const absLengths = (P, lengths) => Object.fromEntries(P.scenes.map((x, i) => [x.id, Math.round(lengths[i] * 10000) / 10000]));
-function absSave(P, s, lengths, label = "Moved a scene's end to a beat") {
-  return absChange(label, P.rid, "cut", { ...s, snap: P.snap, lengths: absLengths(P, lengths), replace: true }).catch(() => {});
+// Turning it off: the cuts can stay, or the scenes can have their lengths from before.
+async function absOff(P) {
+  const a = await askLimit({ title: "Stop following the beat?", text: `The song stays as the video's music. ${P.st.audio_bridge?.was ? "The scenes can keep their new lengths, or go back to the lengths they had before." : "The scenes can keep these lengths, or each be as long as its voice again (this video was cut before the studio remembered the earlier lengths)."}`,
+    choices: [{ value: "no", label: "Cancel" }, { value: "back", label: P.st.audio_bridge?.was ? "Put the old lengths back" : "As long as the voices" }, { value: "keep", label: "Keep these lengths", primary: true }] });
+  if (a === "no") return;
+  const ui = ABS.ui[P.rid];
+  delete ABS.ui[P.rid];
+  try { await absChange("Turned the Audio bridge off for this video", P.rid, "off", { put_back: a === "back" }); } catch { ABS.ui[P.rid] = ui; }
 }
+PAGE_LEFT.add(() => absStop());

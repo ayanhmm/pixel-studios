@@ -29,6 +29,7 @@ public final class AudioBridgeCutsTest {
         transitions();
         trimmed();
         marksAndParts();
+        voicesFit();
     }
 
     /** Beats at 140 a minute from 0.11 s. */
@@ -130,5 +131,21 @@ public final class AudioBridgeCutsTest {
         eq(java.util.Arrays.toString(BeatCuts.inside(2.0, 1.0, new double[] {0.999, 1.5, 1.999})), "[0.0]");
         eq(BeatCuts.offBeat(new double[] {1.0, 1.2, 1.0}, new double[] {0, 1, 2, 3}), List.of(1));
         check(Map.of().isEmpty());
+    }
+
+    /** (2026-12-31) No scene ends before its voice does: it goes to the next beat after it, by snapping and by Suggest cuts. */
+    static void voicesFit() {
+        double[] beats = new double[60];
+        for (int i = 0; i < beats.length; i++) beats[i] = i;
+        double[] own = {2.4, 4.4, 1.2, 3.0}, voice = {2.35, 4.2, 0, 3.05};
+        double[] cut = secs(BeatCuts.snap(own, new boolean[4], beats, voice));
+        eq(cut[0], 3.0);   // 2 is nearest, but the voice needs 2.35
+        eq(cut[1], 5.0);
+        eq(cut[2], 1.0);   // no voice: the nearest
+        eq(cut[3], 4.0);
+        double[] fast = secs(BeatCuts.suggest(own, new boolean[4], beats, 1, 0.5, voice));
+        for (int i = 0; i < 4; i++) check(fast[i] >= voice[i], "its voice fits", i, fast[i]);
+        eq(fast[2], 1.0);
+        eq(secs(BeatCuts.snap(own, new boolean[]{true, false, false, false}, beats, voice))[0], 2.4);   // left alone
     }
 }

@@ -42,6 +42,7 @@ public final class AudioBridgeAddOn implements AddOns.Server {
     @Override public Object videoFieldOut(String field, Object v, Map<String, Object> reel) {
         if (!(v instanceof Map<?, ?> m)) return v;
         Map<String, Object> out = new java.util.LinkedHashMap<>(pixelstudios.util.Util.map(m));
+        out.remove(AudioBridgeKeys.WAS);   // by scene id: a copy's scenes have their own
         String id = pixelstudios.util.Util.str(out, AudioBridgeKeys.AUDIO);
         Map<String, Object> a = pixelstudios.store.Store.AUDIO.get(id);
         String name = a == null ? "" : pixelstudios.util.Util.str(a, pixelstudios.util.Keys.NAME);
