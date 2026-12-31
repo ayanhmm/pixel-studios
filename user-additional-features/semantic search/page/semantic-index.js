@@ -25,9 +25,9 @@
   function moreSection(st) {
     return `<details class="si-more" style="margin-top:12px" ${SI.more ? "open" : ""}><summary>How the index is kept</summary>
         <div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:8px">
-          <div><label>Most index files ${help("The index is kept in small files, so one change rewrites only one of them. Their number doubles as the index grows, up to this. Lower it and the files are joined at the next save.")}</label>${pick("si-maxfiles", [64, 256, 1024], st.max_files)}</div>
-          <div><label>Changes read together ${help("Changed items wait in a short list and are read by the next search by meaning. When this many wait, they are read in the background without a search.")}</label>${pick("si-todomax", [10, 25, 50, 100], st.todo_max)}</div></div>
-        <label class="check" style="margin-top:10px"><input type="checkbox" role="switch" id="si-auto" ${st.auto_check === false ? "" : "checked"}> Check everything by itself when needed ${help("A full check compares every item with what was read of it and reads only what differs. It runs by itself when the index is first made, after a backup is brought back, when the embedder changes or the list of changes is lost, and after a studio update (only the lists it ships).")}</label>
+          <div><label>Most index files ${help("semantic-search.settings.most-index-files")}</label>${pick("si-maxfiles", [64, 256, 1024], st.max_files)}</div>
+          <div><label>Changes read together ${help("semantic-search.settings.changes-read-together")}</label>${pick("si-todomax", [10, 25, 50, 100], st.todo_max)}</div></div>
+        <label class="check" style="margin-top:10px"><input type="checkbox" role="switch" id="si-auto" ${st.auto_check === false ? "" : "checked"}> Check everything by itself when needed ${help("semantic-search.settings.auto-check")}</label>
         <div class="row" style="gap:10px;align-items:center;margin-top:10px"><button type="button" class="ghost small" id="si-check" ${st.ready && !st.checking ? "" : "disabled"}>Check everything now</button>
           <span class="muted" style="font-size:var(--size-small)">${st.checking ? "Checking…" : "Reads again only what changed. Rebuild forgets everything and reads it all again."}</span></div></details>`;
   }
@@ -38,9 +38,9 @@
     const st = SI.st, ls = st.last_sync || {}, pct = st.total ? Math.round(100 * st.indexed / st.total) : 100;
     const opts = [`<option value="" ${st.provider ? "" : "selected"}>Off: search by words</option>`, ...(st.embedders || []).map((e) => `<option value="${esc(e.id)}" ${e.id === st.provider ? "selected" : ""}>🧭 ${esc(e.name)} (on this Mac)</option>`)];
     if (st.provider && !st.ready) opts.push(`<option value="${esc(st.provider)}" selected>⚠ an embedder that was removed</option>`);
-    return `<div class="muted">What Catalog's <b>By meaning</b>, Auto-pilot and the AI agents use to find things by what they mean, rather than reading whole lists. ${help("Search the studio by what things mean. The embedder you choose reads the sources you turn on below (the Catalog's pictures, sounds and videos to begin with), and in each only the fields you tick, once, and again only when one changes; a deleted one is dropped. A search's words are read the same way and the closest things come first, with how close they are. Catalog's By meaning, Auto-pilot's searches and the AI agents' searches use it; a source left off is searched by words.")}</div>
+    return `<div class="muted">What Catalog's <b>By meaning</b>, Auto-pilot and the AI agents use to find things by what they mean, rather than reading whole lists. ${help("semantic-search.settings.about")}</div>
         <div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:10px">
-          <div><label>Embedder ${help("The model that reads the Catalog. Add one on this Mac under Locally hosted below (role: Embedder). Online embedders come later. Each embedder keeps its own index, so switching back doesn't read everything again.")}</label><select id="si-provider">${opts.join("")}</select></div>
+          <div><label>Embedder ${help("semantic-search.settings.embedder")}</label><select id="si-provider">${opts.join("")}</select></div>
           <button type="button" class="ghost small" id="si-rebuild" ${st.ready ? "" : "disabled"} data-tip="Forget what was read and read everything again">↻ Rebuild</button></div>
         ${st.check_needed ? `<div class="muted" style="margin-top:8px">${esc(st.check_needed)} Searches still work; use Check everything now when it suits you.</div>` : ""}
         ${st.problem ? `<div class="err" style="margin-top:8px">⚠ The last check didn't work: ${esc(st.problem)}</div>` : ""}
@@ -51,8 +51,8 @@
         <div class="side-title" style="margin-top:14px">What it reads</div><div class="muted" style="font-size:var(--size-small)">${esc(st.reads || "")}</div>
         ${sourcesList(st)}
         <div class="row" style="gap:10px;flex-wrap:wrap;margin-top:10px;align-items:flex-end">
-          <div><label>Lowest match ${help("Matches less alike than this aren't shown (0 to 1).")}</label><input id="si-min" type="number" min="0" max="1" step="0.05" value="${esc(st.min_score)}" style="width:80px"></div>
-          <div><label>Close match ${help("From this score a match is close enough to use as it is: Auto-pilot uses it rather than making a near copy (0 to 1).")}</label><input id="si-close" type="number" min="0" max="1" step="0.05" value="${esc(st.close_score)}" style="width:80px"></div></div>
+          <div><label>Lowest match ${help("semantic-search.settings.lowest-match")}</label><input id="si-min" type="number" min="0" max="1" step="0.05" value="${esc(st.min_score)}" style="width:80px"></div>
+          <div><label>Close match ${help("semantic-search.settings.close-match")}</label><input id="si-close" type="number" min="0" max="1" step="0.05" value="${esc(st.close_score)}" style="width:80px"></div></div>
         ${moreSection(st)}`;
   }
   function wire(box) {

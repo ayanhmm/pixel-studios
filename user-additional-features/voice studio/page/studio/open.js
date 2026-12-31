@@ -75,7 +75,7 @@ function vsHtml(opts, inline = false) {
   const lyr = !opts.target;
   const recHead = (ic, words, more = "") => `<div class="vs-h"><span class="vs-ic">${lineIcon(ic, 18)}</span><b>${words}</b>${more}</div>`;
   return `<div class="vs vs-paged">
-    <div class="vs-head"><div>${inline ? "" : "<h2>Voice studio</h2>"}<div class="muted" style="font-size:var(--size-note)">For ${esc(opts.title)}. Record, trim, clean, shape, then save. ${help("Everything is done on this Mac and kept light: your browser records, and ffmpeg trims, joins and filters (no AI model, nothing uploaded anywhere). Takes you don't save are cleared after a day.")}</div></div>
+    <div class="vs-head"><div>${inline ? "" : "<h2>Voice studio</h2>"}<div class="muted" style="font-size:var(--size-note)">For ${esc(opts.title)}. Record, trim, clean, shape, then save. ${help("voice-studio.studio.about")}</div></div>
       <div class="row" style="gap:4px"><button type="button" class="ghost small icon-only vs-undo" data-tip="Undo in the studio (⌘Z)" aria-label="Undo">${lineIcon("undo", 16)}</button><button type="button" class="ghost small icon-only vs-redo" data-tip="Redo (⇧⌘Z)" aria-label="Redo">${lineIcon("redo", 16)}</button></div></div>
     <div class="mk-sided"><nav class="mk-side vs-pagebar"></nav>
     <div class="vs-page" data-page="rec">
@@ -91,13 +91,13 @@ function vsHtml(opts, inline = false) {
           <label>Count in</label><label class="check" style="margin:0"><input type="checkbox" role="switch" class="vs-countin" checked> 3, 2, 1 before it starts</label>
           <label>Browser cleanup</label><label class="check" style="margin:0"><input type="checkbox" role="switch" class="vs-bns" checked> Less background noise while recording</label></div></details>
         ${vsBackingHtml(opts)}</section>
-      <section class="vs-script card">${recHead("script", lyr ? "Words to read" : "Your words", lyr ? help("Type or paste the words (a song's lyrics, a script) to read while you record: they scroll as you speak. They're saved with the voice, and each word is timed (by the word-timing model when there is one, else spread over where you speak). Edit, then Open the voice studio, opens the voice with them again.") : "")}
+      <section class="vs-script card">${recHead("script", lyr ? "Words to read" : "Your words", lyr ? help("voice-studio.studio.words") : "")}
         ${lyr ? `<textarea class="vs-prompter vs-lyrics" maxlength="4000" aria-label="Lyrics: the words to read while recording" placeholder="Type or paste a script or lyrics here. They scroll while you record, and are saved with the voice.">${esc(opts.script || "")}</textarea>`
           : `<div class="vs-prompter" tabindex="0">${opts.script ? esc(opts.script).replace(/\n/g, "<br>") : `<span class="muted">No words for this one: just speak.</span>`}</div>`}
         <div class="vs-rollrow"><label class="check"><input type="checkbox" role="switch" class="vs-roll" checked> Scroll while recording</label>
           <span class="vs-pace"><span class="muted">slower</span><input type="range" class="vs-wpm" min="80" max="220" step="10" value="140" aria-label="Words a minute" data-tip="How fast the words scroll (words a minute)"><span class="muted">faster</span></span></div></section>
     </div>
-    <section class="card vs-takes-card"><div class="row between" style="flex-wrap:wrap;gap:8px">${recHead("listshow", "Takes and clips", `<span class="muted vs-total"></span>${help("They play one after another, top to bottom. Drag ⠿ to reorder. Set where each starts and ends, a gap after it, and its volume. Click a wave to mark where to split it.")}`)}
+    <section class="card vs-takes-card"><div class="row between" style="flex-wrap:wrap;gap:8px">${recHead("listshow", "Takes and clips", `<span class="muted vs-total"></span>${help("voice-studio.studio.takes")}`)}
         <span class="row" style="gap:6px"><select class="vs-addaud" style="width:auto" aria-label="Add one of your audios from the library" data-tip="Adds one of the library's audios as a clip after your takes"><option value="">＋ Add from library</option>${[...(S.audio || [])].sort((a, b) => String(a.name).localeCompare(String(b.name))).map((a) => `<option value="${esc(a.id)}">${a.kind === "voice" ? "🎙" : a.kind === "effect" ? "🔊" : "🎵"} ${esc(a.name)} (${secs(a.duration)} s)</option>`).join("")}</select>
           <label class="ghost-btn small icon-only" style="cursor:pointer" data-tip="Add an audio file from your Mac (mp3, m4a, wav, aac, ogg or flac) as a clip">⬆<input type="file" class="vs-file" aria-label="Add an audio file from your Mac" hidden accept=".mp3,.m4a,.wav,.aac,.ogg,.flac,audio/*"></label></span></div>
       <div class="vs-takes"></div></section>

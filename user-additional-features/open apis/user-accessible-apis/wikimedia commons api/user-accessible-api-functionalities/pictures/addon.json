@@ -3,5 +3,6 @@
   "name": "Wikimedia Commons pictures",
   "what": "Free pictures and SVG drawings from Wikimedia Commons (no account or key): search and save them with their licence and credit; Generate can fetch them.",
   "server": "pixelstudios.addons.openapis.commons.pictures.CommonsPicturesAddOn",
+  "help_texts": "help-texts.json",
   "scripts": ["page/commons-pictures.js"]
 }

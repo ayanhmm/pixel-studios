@@ -3,5 +3,6 @@
   "name": "NASA pictures",
   "what": "Free pictures from NASA's Image and Video Library (no account or key): search and save them with their credit; Generate can fetch them.",
   "server": "pixelstudios.addons.openapis.nasa.pictures.NasaPicturesAddOn",
+  "help_texts": "help-texts.json",
   "scripts": ["page/nasa-pictures.js"]
 }

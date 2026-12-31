@@ -3,6 +3,7 @@
   "name": "CREMA-D emotion recordings",
   "what": "Short recordings of real actors sounding angry, sad, afraid, happy, disgusted or calm (no account or key): find them by emotion, listen and save them with their licence and credit.",
   "server": "pixelstudios.addons.openapis.cremad.emotions.CremaDEmotionsAddOn",
+  "help_texts": "help-texts.json",
   "scripts": ["page/crema-d-emotions.js"],
   "styles": ["page/crema-d-emotions.css"]
 }

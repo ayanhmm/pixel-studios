@@ -94,7 +94,7 @@ function xbCatalog(main) {
         ${b.sample ? "" : `<div class="tp-needs" data-ct="made">Made on this Mac with Manim (see the guide's Manim clips steps): ✎ Change and try makes one${xbSample(b) ? ", and the newest plays here" : ""}.</div>`}
         <div class="tp-needs" data-ct="needs">Set in: a scene's template editor → Blocks → 📊 Smart overlays</div>${ctWhen(b)}</div></div>`;
   main.innerHTML = `${catalogNav("explainers")}${tplSubNav("explainers")}
-    <div class="card">${pageHead(xbE(title), help("Smart overlays, from the smart overlays add-on. Press a card to play its sample in the play area on the right; its ⋮ lets you change it and try it, or add it to a scene. A scene made from a template takes up to 3 overlays, each coming in at a moment of the scene (its start, a word), set with 📊 Smart overlays… in the scene's Scene tab."),
+    <div class="card">${pageHead(xbE(title), help("explainer-blocks.catalog"),
       addButton({ id: "xb-new", tip: "Add a smart overlay to a scene" }))}</div>
     <div class="tp-layout">${playList("explainers", found, list.map(card))}
     ${playAreaHtml("With a sample scene. Only one plays at a time.")}</div>`;

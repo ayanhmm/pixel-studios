@@ -1,0 +1,20 @@
+{
+  "openverse-sounds.search": {
+    "title": "Openverse: free music and sounds",
+    "where": "Library → Audios → Openverse",
+    "short": "WordPress's free search of over 800,000 openly licensed audio files: music, sound effects, ambience.",
+    "points": [
+      "Press the play button to listen; **Save** puts it in your audio with its licence and credit.",
+      "By default only CC0, Public Domain and CC BY are shown: they allow monetised videos and changes.",
+      "CC BY needs its credit line in your caption or description (kept with the file: **Copy credit**)."
+    ],
+    "more": "No account, and no limit in the studio, though Openverse itself allows a limited number of searches an hour.\n\nOpenverse asks you to double-check each licence on its source page (the arrow link on each card).",
+    "words": [
+      "music",
+      "sound effects",
+      "sfx",
+      "ambience",
+      "free sounds"
+    ]
+  }
+}

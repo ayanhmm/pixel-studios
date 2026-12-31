@@ -1,0 +1,18 @@
+{
+  "basic-world.page": {
+    "title": "World maker",
+    "where": "Workshop → Basic art → Worlds",
+    "short": "Build smooth 3D lands to use as pictures behind a scene.",
+    "points": [
+      "A meadow, a forest, a beach or mountains, with a house, a village, a castle or a city.",
+      "Walk around them in 3D and stand your characters in them.",
+      "Record a camera flight through one as a background video."
+    ],
+    "words": [
+      "world",
+      "land",
+      "background",
+      "camera flight"
+    ]
+  }
+}

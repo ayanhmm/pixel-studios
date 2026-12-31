@@ -2,6 +2,7 @@
   "id": "blocky-characters",
   "name": "Blocky character maker",
   "what": "Build characters of our own design in two styles: blocky-world pixels (a person with 10 looks, a four-legged animal with 4, a stalker with 4) and smooth toy figures (10 looks, drawn faces, 3D hair, hats and clothes). Build them from colours, give a person a skin of your own, or put your own pictures on the clothes and body (custom characters). Each becomes a rigged .glb in Catalog → Images that the 3D player moves, and makes talk and blink, like any 3D character. Made in the page: no Python, no model, no third-party code.",
+  "help_texts": "help-texts.json",
   "scripts": [
     "page/blocky-skin.js",
     "page/blocky-decals.js",

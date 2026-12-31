@@ -4,7 +4,7 @@
 // Surface → Made of lists it under Yours. Searched and saved by the studio (GET ambientcg/materials/search, POST ambientcg/materials/save).
 const AC = { q: "", tags: "", page: 1, pages: 0, count: 0, results: null, busy: false, error: "" };
 function acBox() {
-  return srcFrame("ac", { title: "ambientCG: free surface materials", about: help("ambientCG shares surface materials (wood, stone, metal, fabric, ground…) that anyone may use for anything (CC0, no credit needed). Saving one downloads only that material, at 1K in JPG, and keeps only the maps the 3D player uses: its colour, height, shine, corner shading and metal. Use it in a 3D prop, 3D words or a smooth world: Surface → Made of → Yours."),
+  return srcFrame("ac", { title: "ambientCG: free surface materials", about: help("ambientcg-materials.search"),
     body: `${srcQuery("ac", AC.q, "e.g. wood, brick, rusty metal, moss", "")}
     ${srcTags("ac", AC.tags)}`, results: acResults() });
 }

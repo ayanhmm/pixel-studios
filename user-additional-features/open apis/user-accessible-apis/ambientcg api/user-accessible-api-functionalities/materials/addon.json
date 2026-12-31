@@ -3,5 +3,6 @@
   "name": "ambientCG materials",
   "what": "Free surface materials from ambientCG (CC0, no account or key): search with previews, see a material's download size, and save the one you pick (1K JPG) into Catalog → Images with its source and licence. The 3D player's Surface → Made of lists them under Yours.",
   "server": "pixelstudios.addons.openapis.ambientcg.materials.AmbientCgMaterialsAddOn",
+  "help_texts": "help-texts.json",
   "scripts": ["page/ambientcg-materials.js"]
 }

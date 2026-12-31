@@ -1,0 +1,37 @@
+{
+  "motion-effects.catalog": {
+    "title": "Motion effects",
+    "where": "Catalog → Motion effects",
+    "short": "Press a card to play the effect in the play area on the right.",
+    "points": [
+      "Its **⋮** lets you change it and try it with your own words, or make a title text or captions block of your own with it (**＋** at the top too).",
+      "To use one on a template or a scene, pick **Text** → **Title text** or **Captions** and set the effect in its **Settings** tab.",
+      "Each effect starts as None, so nothing changes until you pick one."
+    ],
+    "more": "Motion paths also add Smooth curve and Turns along the way to a cast member's path.\n\nThey come from the motion effects add-on.",
+    "go": {
+      "say": "Catalog → Motion effects"
+    },
+    "words": [
+      "text effects",
+      "letter by letter",
+      "drawn lines",
+      "morph",
+      "motion paths"
+    ]
+  },
+  "motion-effects.from-catalog": {
+    "title": "From the Catalog",
+    "where": "Title text block → Flies in along",
+    "short": "These choices are cards in the Catalog, on its {page} page.",
+    "points": [
+      "Play each one there, or make a title text block of your own with it."
+    ],
+    "words": [
+      "catalog button",
+      "card button",
+      "cards",
+      "motion effects"
+    ]
+  }
+}

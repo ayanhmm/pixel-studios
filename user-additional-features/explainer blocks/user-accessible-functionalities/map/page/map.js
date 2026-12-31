@@ -101,7 +101,7 @@ xbRegister({
   form(d) {
     const list = XB_GEO.list || [XB_WORLD];
     return `${xbPinsHtml((d.pins || []).slice(0, XB_PINS_MOST))}
-      <label>Outlines ${help("The land under the pins. World is built in; more detailed ones (a country's states) are files you add once: the guide's Map outlines steps.")}</label><span class="row" style="gap:6px"><select class="xbf-outline" style="width:auto"><option value="">None (lines only)</option>${list.map((m) => `<option ${m.name === d.outline ? "selected" : ""}>${xbE(m.name)}</option>`).join("")}${d.outline && !list.some((m) => m.name === d.outline) ? `<option selected>${xbE(d.outline)}</option>` : ""}</select></span>
+      <label>Outlines ${help("explainer-map.outlines")}</label><span class="row" style="gap:6px"><select class="xbf-outline" style="width:auto"><option value="">None (lines only)</option>${list.map((m) => `<option ${m.name === d.outline ? "selected" : ""}>${xbE(m.name)}</option>`).join("")}${d.outline && !list.some((m) => m.name === d.outline) ? `<option selected>${xbE(d.outline)}</option>` : ""}</select></span>
       <label>Borders</label><label class="check" style="margin:0"><input type="checkbox" role="switch" class="xbf-borders" ${d.borders !== false ? "checked" : ""}> lines between countries</label>
       <label>Route</label><label class="check" style="margin:0"><input type="checkbox" role="switch" class="xbf-route" ${d.route ? "checked" : ""}> a line drawn from pin to pin</label>
       <label>Zoom</label><input class="xbf-zoom" type="number" min="0.2" max="5" step="0.1" value="${xbE(d.zoom ?? 1)}" style="width:70px">`;

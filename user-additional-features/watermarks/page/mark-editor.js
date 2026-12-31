@@ -20,7 +20,7 @@ function renderMarkPage(id, host = null) {
   const WAYS = [["creator", "watermark", "Watermark creator", "Make it here: a line of text in a font, colour and style of your choice, or a picture, with a live preview"], ["site", "link", "Create externally", sites.length ? "Describe a logo and an image site from Connections draws it; it arrives here as a picture watermark" : "Describe a logo and an image site draws it. Add an image site in Connections first"]];
   const SEGS = [["what", sideTab("watermark", "What it is")], ["place", sideTab("pin", "Where it sits")]];
   top.innerHTML = `<div class="wm-page ${WMED.dirty ? "dirty" : ""}">
-    ${m ? `<div class="wm-toprow">${host ? "" : `<a href="/watermarks" class="re-back" data-tip="Back to the watermarks">←</a>`}<h2>Edit “${esc(m.name)}”</h2></div>` : host?.closest("#modal") ? "" : `<h2>Make a watermark ${help("Your own mark on your videos: a line of text, a picture, or a logo an image site draws for you. It is kept with your watermarks (Overview here, and Branding, Watermarks); add it to any project, video or clip.")}</h2>`}
+    ${m ? `<div class="wm-toprow">${host ? "" : `<a href="/watermarks" class="re-back" data-tip="Back to the watermarks">←</a>`}<h2>Edit “${esc(m.name)}”</h2></div>` : host?.closest("#modal") ? "" : `<h2>Make a watermark ${help("watermarks.maker")}</h2>`}
     ${ext ? `<div class="wm-ext card"><b style="font-size:var(--size-note)">Create it on an image site</b>
       <label>Describe it</label><textarea class="we-desc" rows="3" maxlength="400" placeholder="e.g. a minimal orange fox head, flat vector style">${esc(WMED.desc || "")}</textarea>
       <label>Site</label><select class="we-site" ${sites.length ? "" : "disabled"}>${sites.length ? byPlace(sites, (x) => `<option value="${esc(x.id)}" ${x.id === WMED.site ? "selected" : ""}>${esc(x.name)}${limitOf(x) ? ` (${esc(limitText(x))})` : ""}</option>`) : `<option>No image site yet (Connections)</option>`}</select>
@@ -45,7 +45,7 @@ function renderMarkPage(id, host = null) {
           </div>
         </div>
         <div class="wm-pane mk-pane card" data-pane="place" ${WMED.seg === "place" ? "" : "hidden"}>
-          <div class="row between"><b class="we-h">Its place</b>${help("Its place on every video it's added to: drag it on the preview or press one of the nine places, then set its size (a picture: % of the width; text: % of the height) and how see-through it is. Pick a shape above the preview to see it there.")}</div>
+          <div class="row between"><b class="we-h">Its place</b>${help("watermarks.maker.place")}</div>
           ${posGrid()}
           <div class="we-rng"><span>Size</span>${rangeBox("we-size", 2, 60, 5, { label: "Size" })}</div>
           <div class="we-rng"><span>Opacity</span>${rangeBox("we-op", 5, 100, 80, { step: 5, label: "Opacity" })}</div>

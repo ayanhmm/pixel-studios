@@ -3,6 +3,7 @@
   "name": "Audio bridge",
   "what": "Finds a song's beats, lets you check and change them by ear, and cuts a video's scenes to them. Without this folder the Beats tab and Change scenes on the beat (Video music) say that it cannot connect; videos already cut to a song keep their scene lengths, music and moments, and play and build exactly the same.",
   "server": "pixelstudios.addons.audiobridge.AudioBridgeAddOn",
+  "help_texts": "help-texts.json",
   "scripts": [
     "page/beat-tool-edits.js",
     "page/beat-tool-draw.js",

@@ -5,7 +5,7 @@ const navSizes = new Map(), navWaiting = [];   // a video's id → {duration, si
 let navAsking = 0;
 const NAV_MOST = 600 * 1024 * 1024;   // what the studio downloads at most (Videos.MAX_DOWNLOAD)
 function nasaVideosBox() {
-  return srcFrame("nav", { title: "NASA: free videos", about: help(`NASA's Image and Video Library: launches, spacewalks, the Earth from space, animations of planets, old missions. No account or key. Each card says how long the video is and how much is downloaded at the quality chosen: NASA keeps smaller copies, so 360p of a video whose original is 4 GB can be a few MB. Saved videos play without sound; NASA's often have music that belongs to someone else, and none of it is kept. ${NASA_ABOUT}`), site: outLink(S.config?.nasa_site), results: navResults(),
+  return srcFrame("nav", { title: "NASA: free videos", about: help("nasa-videos.search"), site: outLink(S.config?.nasa_site), results: navResults(),
     body: `${srcQuery("nav", NAV.q, "e.g. rocket launch, earth from space, spacewalk, mars", nasaFilters("nav", NAV))}
     <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><span class="muted" style="font-size:var(--size-small)">Save at</span>${qualitySelect("nav-quality", VQ.quality, "Its short side at most this: 360 or 480 is plenty for a blurred or dark background. 480p and 720p download the same copy.")}${spanFields("nav")}</div>
     ${nasaYears("nav", NAV)}${srcTags("nav", NAV.tags)}` });

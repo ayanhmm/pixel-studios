@@ -28,15 +28,15 @@ async function musicBed(opts = {}) {
     { k: "length", label: "Length", lo: cat.limits.length[0], hi: cat.limits.length[1], step: 1, unit: "s", scale: "lin", def: 30, ends: ["short", "2 minutes"], tip: "As long as the video, or a little longer: it fades out at the end" }];
   // (2026-12-26, owner: its look "can still be improved") one page, easiest first, like the sound effect maker: a mood, the player, then what
   // plays and how; a tune of your own is folded away
-  modal(`<h2>Make a music bed${opts.title ? ` ${esc(opts.title)}` : ""} ${help("Music made on this Mac: quiet music for under a voice, or a beat to rap over. Pick a mood to start, then change the instruments, the beat or the tune. No download, no AI model, no copyright. The same settings always make the same track. It sounds like a synthesiser, not a recording, and it doesn't sing.")}</h2>
+  modal(`<h2>Make a music bed${opts.title ? ` ${esc(opts.title)}` : ""} ${help("voice-studio.music-bed.about")}</h2>
     <h3 class="sd-h">Pick a mood</h3>
     <div class="mb-moods" data-nodirty>${cat.moods.map((m) => `<button type="button" class="mb-mood" data-m="${esc(m.id)}" aria-pressed="false">${mbPicture(m.id)}<b>${esc(m.name)}</b><span class="muted">${esc(m.about)}</span></button>`).join("")}</div>
     <div class="sd-card" data-nodirty>${sdPlayerHtml("mb-hear")}
       <div class="sx-tools"><button type="button" class="ghost small mb-dice" data-tip="The same mood and settings with other notes">Another tune</button><span class="muted mb-state" role="status"></span></div></div>
     <div class="mb-two">
-      <div class="sd-card"><h3 class="sd-h">Instruments ${help("Which instruments play: at least one, unless there is a beat. A tune of your own is played by the flute or the piano as well.")}</h3>
+      <div class="sd-card"><h3 class="sd-h">Instruments ${help("voice-studio.music-bed.instruments")}</h3>
         <div class="mb-inss">${cat.instruments.map((i) => `<button type="button" class="mb-ins" data-i="${esc(i)}" aria-pressed="false"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${MB_INS[i]?.[2] || '<circle cx="12" cy="12" r="6"/>'}</svg><span><b>${esc(MB_INS[i]?.[0] || i)}</b><small class="muted">${esc(MB_INS[i]?.[1] || "")}</small></span></button>`).join("")}</div></div>
-      <div class="sd-card mb-how"><h3 class="sd-h">Speed, length and key ${help("Picking a mood fills in good ones. The key is the note the music rests on. The track number decides its notes: the same number with the same settings is the same track.")}</h3>
+      <div class="sd-card mb-how"><h3 class="sd-h">Speed, length and key ${help("voice-studio.music-bed.speed-key")}</h3>
         <div class="mb-sls"></div>
         <div class="mb-line"><label>Key <select class="mb-key">${cat.keys.map((k) => `<option>${esc(k)}</option>`).join("")}</select></label><label>Track number <input type="number" class="mb-seed" min="0" max="2147483647"></label></div></div></div>
     ${mbBeatHtml()}

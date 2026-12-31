@@ -1,0 +1,19 @@
+{
+  "blocky-world.page": {
+    "title": "Blocky world maker",
+    "where": "Workshop → Blocky art → Worlds",
+    "short": "Build blocky lands as pictures behind a scene, and blocky props as 3D things.",
+    "points": [
+      "Lands: meadow, forest, desert or snow; day or night; four camera angles.",
+      "Walk around a land in 3D, stand characters in it and record a camera flight as a background video.",
+      "Props: trees, a house, a chest, a campfire and more."
+    ],
+    "words": [
+      "blocky",
+      "world",
+      "land",
+      "props",
+      "background"
+    ]
+  }
+}

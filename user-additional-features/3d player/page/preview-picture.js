@@ -3,9 +3,8 @@
 // used in scenes); its preview is a picture you choose for its card instead: one of your own, or the view on screen. Kept as `preview` on the picture
 // (POST 3d-player/preview); the page gets preview_url. The field goes in a maker's Details section and in ✎ Edit. Names start with p3v.
 
-const P3V_HELP = "The picture its card shows on the overview and in the library, so the studio doesn't draw it in 3D until you open it. Left alone, it is a front view of the model. Choose a picture of your own, or turn the model and press “Use this view”. Scenes still use the model itself.";
 /** The field: what the card shows now, and the ways to change it. x: the saved 3D thing (none for a new one). shot: there is a live view to take it from. */
-const p3vField = (x, { shot = false } = {}) => `<div class="dt-f p3v-field"><label>Preview picture ${help(P3V_HELP)}</label><div class="row" style="gap:10px;flex-wrap:nowrap;align-items:center">
+const p3vField = (x, { shot = false } = {}) => `<div class="dt-f p3v-field"><label>Preview picture ${help("3d-player.preview-picture")}</label><div class="row" style="gap:10px;flex-wrap:nowrap;align-items:center">
   <span class="p3v-pic">${x ? `<img src="/${esc(x.preview_url || x.url)}" alt="Its preview picture now">` : `<span class="muted">Front view</span>`}</span>
   <span class="row" style="gap:6px"><button type="button" class="ghost small p3v-own" data-tip="A picture from your Mac">⬆ Choose a picture</button><input type="file" class="p3v-file" accept="image/*" hidden>
     ${shot ? `<button type="button" class="ghost small p3v-shot" data-tip="The model as it is turned in the preview now">📷 Use this view</button>` : ""}<button type="button" class="ghost small p3v-back" ${x?.preview_url ? "" : "hidden"} data-tip="Its card shows the model's own front view again">↺ Its own view</button></span></div></div>`;

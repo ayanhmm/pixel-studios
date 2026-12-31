@@ -1,0 +1,395 @@
+{
+  "voice-studio.page": {
+    "title": "Voice studio",
+    "where": "Workshop → Music studio",
+    "short": "Record and edit voiceovers, make music beds and sound effects, all on this Mac.",
+    "points": [
+      "Voiceovers: takes, cleaning, voice changes and autotune.",
+      "Music beds and sound effects from recipes.",
+      "Edit any voice, and put a voice card's effects on the voices it makes."
+    ],
+    "go": {
+      "say": "Workshop → Music studio"
+    },
+    "words": [
+      "record",
+      "voiceover",
+      "microphone",
+      "music studio",
+      "sound effects"
+    ]
+  },
+  "voice-studio.studio.about": {
+    "title": "Voice studio",
+    "where": "Voice studio",
+    "short": "Everything is done on this Mac and kept light: nothing is uploaded anywhere.",
+    "points": [
+      "Your browser records, and ffmpeg (a sound tool on this Mac) trims, joins and filters.",
+      "No AI model is used.",
+      "Takes you don't save are cleared after a day."
+    ],
+    "words": [
+      "record",
+      "voiceover",
+      "takes",
+      "offline"
+    ]
+  },
+  "voice-studio.studio.words": {
+    "title": "Words to read",
+    "where": "Voice studio → Words to read",
+    "short": "Type or paste the words (lyrics, a script) to read while you record; they scroll.",
+    "points": [
+      "They're saved with the voice, and each word is timed.",
+      "Timing uses the word-timing model when there is one, else spreads them over where you speak.",
+      "Edit, then **Open the voice studio**, opens the voice with them again."
+    ],
+    "words": [
+      "lyrics",
+      "script",
+      "teleprompter",
+      "prompter"
+    ]
+  },
+  "voice-studio.studio.takes": {
+    "title": "Takes and clips",
+    "where": "Voice studio → Takes and clips",
+    "short": "They play one after another, top to bottom; drag **⠿** to reorder.",
+    "points": [
+      "Set where each starts and ends, a gap after it, and its volume.",
+      "Click a wave to mark where to split it."
+    ],
+    "words": [
+      "takes",
+      "trim",
+      "split",
+      "join",
+      "reorder"
+    ]
+  },
+  "voice-studio.studio.backing-music": {
+    "title": "Music while you record",
+    "where": "Voice studio → Recording → Music",
+    "short": "Music that plays while you record, so you can sing or rap in time.",
+    "points": [
+      "Wear headphones, or the microphone will pick it up too.",
+      "Turn on **Save with the voice** to keep both as one song."
+    ],
+    "words": [
+      "backing music",
+      "backing track",
+      "karaoke",
+      "headphones"
+    ]
+  },
+  "voice-studio.studio.tuning": {
+    "title": "Tuning",
+    "where": "Voice studio → Voice → Tuning",
+    "short": "A tuning is a ready set of the sliders below, such as Deeper or Radio.",
+    "points": [
+      "Yours set the **Clean** tab too.",
+      "They are the cards in Catalog → Audio → Voice tuning.",
+      "Choosing one copies its settings, so changing it later doesn't change takes or voice cards already set."
+    ],
+    "words": [
+      "voice tuning",
+      "preset",
+      "voice preset"
+    ]
+  },
+  "voice-studio.studio.pitch": {
+    "title": "Pitch",
+    "where": "Voice studio → Voice → Pitch",
+    "short": "Higher or deeper, keeping its speed and its own character.",
+    "more": "Its own character stays because the formants (the shape of the voice) are kept.",
+    "words": [
+      "deeper",
+      "higher",
+      "semitones"
+    ]
+  },
+  "voice-studio.studio.speed": {
+    "title": "Speed",
+    "where": "Voice studio → Voice → Speed",
+    "short": "Faster or slower, keeping its pitch.",
+    "words": [
+      "tempo",
+      "faster",
+      "slower"
+    ]
+  },
+  "voice-studio.studio.bass": {
+    "title": "Bass",
+    "where": "Voice studio → Voice → Bass",
+    "short": "Warmth: more or less of the low part of the voice.",
+    "words": [
+      "warm",
+      "low"
+    ]
+  },
+  "voice-studio.studio.treble": {
+    "title": "Treble",
+    "where": "Voice studio → Voice → Treble",
+    "short": "Clarity: more or less of the high part.",
+    "words": [
+      "clear",
+      "high",
+      "crisp"
+    ]
+  },
+  "voice-studio.studio.autotune": {
+    "title": "Autotune",
+    "where": "Voice studio → Voice → Autotune",
+    "short": "Moves the voice onto the notes of a key, the way singers are tuned.",
+    "points": [
+      "**Soft** keeps it natural (it glides and corrects most of the way); **Hard** snaps to each note (the robotic sound).",
+      "**Key: find it** works out the take's key, and whether it's major or minor, from the notes it sings most.",
+      "Or pick the key and scale of the music under it, or **Chromatic (every note)**."
+    ],
+    "more": "The result says which key it found.\n\nIt is light: it finds the pitch every 20 ms and shifts it, with no AI model.",
+    "words": [
+      "pitch correction",
+      "tune",
+      "key",
+      "scale",
+      "singing"
+    ]
+  },
+  "voice-studio.studio.effects-equaliser": {
+    "title": "Equaliser",
+    "where": "Voice card → Effects → Voice → Equaliser",
+    "short": "Puts the voice through one of the equalisers too: a ready-made one or yours.",
+    "points": [
+      "Yours are made in the Equaliser (Catalog → Audio → Equaliser)."
+    ],
+    "words": [
+      "eq",
+      "equalizer",
+      "tone"
+    ]
+  },
+  "voice-studio.studio.gain": {
+    "title": "Louder or softer",
+    "where": "Voice studio → Finish → Louder or softer",
+    "short": "Makes the voice louder or softer, after everything else.",
+    "points": [
+      "A limiter keeps the loudest moments from clipping either way."
+    ],
+    "words": [
+      "volume",
+      "gain",
+      "loudness"
+    ]
+  },
+  "voice-studio.studio.finish-equaliser": {
+    "title": "Equaliser",
+    "where": "Voice studio → Finish → Equaliser",
+    "short": "Puts the whole voice through an equaliser, before **Louder or softer**.",
+    "points": [
+      "Pick a ready-made one or yours, then drag its curve here to change it."
+    ],
+    "words": [
+      "eq",
+      "equalizer",
+      "tone"
+    ]
+  },
+  "voice-studio.effects.about": {
+    "title": "Effects for a voice card",
+    "where": "Voice card → Effects",
+    "short": "For example a narrator who is always a little deeper and warmer, cleaned and levelled.",
+    "points": [
+      "A character who always sounds like an old radio, or a singer autotuned.",
+      "A voice made before keeps how it was: make it again to get them."
+    ],
+    "words": [
+      "voice card",
+      "effects",
+      "always"
+    ]
+  },
+  "voice-studio.music-bed.about": {
+    "title": "Make a music bed",
+    "where": "Workshop → Music studio → Make a music bed",
+    "short": "Music made on this Mac: quiet music under a voice, or a beat to rap over.",
+    "points": [
+      "Pick a mood to start, then change the instruments, the beat or the tune.",
+      "No download, no AI model, no copyright; the same settings always make the same track.",
+      "It sounds like a synthesiser, not a recording, and it doesn't sing."
+    ],
+    "words": [
+      "background music",
+      "music bed",
+      "beat",
+      "mood",
+      "royalty free"
+    ]
+  },
+  "voice-studio.music-bed.instruments": {
+    "title": "Instruments",
+    "where": "Make a music bed → Instruments",
+    "short": "Which instruments play: at least one, unless there is a beat.",
+    "points": [
+      "A tune of your own is played by the flute or the piano as well."
+    ],
+    "words": [
+      "instruments",
+      "piano",
+      "flute"
+    ]
+  },
+  "voice-studio.music-bed.speed-key": {
+    "title": "Speed, length and key",
+    "where": "Make a music bed → Speed, length and key",
+    "short": "Picking a mood fills in good ones.",
+    "points": [
+      "The key is the note the music rests on.",
+      "The track number decides its notes: the same number with the same settings is the same track."
+    ],
+    "words": [
+      "tempo",
+      "bpm",
+      "key",
+      "seed",
+      "length"
+    ]
+  },
+  "voice-studio.music-bed.beat": {
+    "title": "Beat",
+    "where": "Make a music bed → Beat",
+    "short": "Drums made on this Mac: press a step to turn it on.",
+    "points": [
+      "Press again for stronger, softer, then off. The closed hi-hat also rolls.",
+      "Keys: arrows move, Space changes a step, 1 2 3 set how hard, Delete clears it."
+    ],
+    "words": [
+      "drums",
+      "beat grid",
+      "hi-hat",
+      "kick",
+      "snare"
+    ]
+  },
+  "voice-studio.music-bed.volumes": {
+    "title": "Loudness of each part",
+    "where": "Make a music bed → Loudness of each part",
+    "short": "Make one instrument or drum louder or quieter, or mute it.",
+    "points": [
+      "100% is as the mood makes it."
+    ],
+    "words": [
+      "volume",
+      "mix",
+      "mute"
+    ]
+  },
+  "voice-studio.sound-effect.about": {
+    "title": "Make a sound effect",
+    "where": "Workshop → Music studio → Make a sound effect",
+    "short": "A sound is made of up to 8 layers: tones and noises, each with its own settings.",
+    "points": [
+      "Each layer has its own pitch, shape, tone and echo.",
+      "Start from a ready one and change it.",
+      "It is made on this Mac by the studio's own code: the same settings always give the same sound."
+    ],
+    "words": [
+      "sfx",
+      "sound effect",
+      "layers",
+      "recipe"
+    ]
+  },
+  "voice-studio.sfxr.about": {
+    "title": "Sound from text",
+    "where": "Workshop → Music studio → Sound from text",
+    "short": "Retro sound effects (coins, lasers, explosions, power-ups, hits, jumps) written as sfxr text.",
+    "points": [
+      "Paste yours (or ask an AI agent for “jsfxr parameters”), or have a random one drawn.",
+      "It is only a list of named numbers: the studio checks each and makes the sound itself, so nothing can run.",
+      "Bells, whooshes and beds are better in **Make a sound effect**."
+    ],
+    "more": "The text is sfxr or jsfxr text: a small list of named numbers.",
+    "words": [
+      "sfxr",
+      "jsfxr",
+      "retro",
+      "8-bit",
+      "chiptune",
+      "game sounds"
+    ]
+  },
+  "voice-studio.sfxr.text": {
+    "title": "The text",
+    "where": "Sound from text → The text",
+    "short": "The sound as text, to paste, copy or change; the sliders change it for you.",
+    "points": [
+      "wave_type 0 is square, 1 saw, 2 sine, 3 noise.",
+      "The p_… values run 0 to 1 (some -1 to 1).",
+      "Anything you leave out is neutral."
+    ],
+    "words": [
+      "parameters",
+      "wave type"
+    ]
+  },
+  "voice-studio.equaliser.window": {
+    "title": "Equaliser",
+    "where": "Equaliser window",
+    "short": "Every sound is a mix of low and high parts: turn each part down or up.",
+    "points": [
+      "Use **−** and **＋**, or drag a point of the curve: left and right for which part, up and down for how much.",
+      "A cut takes out everything beyond it; a notch takes out one narrow tone, such as mains hum at 50 Hz.",
+      "The wheel over a bell or notch makes it wider or narrower."
+    ],
+    "more": "The sound you start from is never changed.",
+    "words": [
+      "eq",
+      "equalizer",
+      "bass",
+      "treble",
+      "hum",
+      "notch",
+      "frequency"
+    ]
+  },
+  "voice-studio.equaliser.catalog": {
+    "title": "Equaliser",
+    "where": "Catalog → Audio → Equaliser",
+    "short": "An equaliser turns the low, middle and high parts of a sound up or down.",
+    "points": [
+      "For a clearer voice, less rumble, or music that leaves room for the voice.",
+      "Press a card to hear one of your sounds through it on the right.",
+      "A card's **⋮** opens it in the Equaliser, to change it, keep it as your own or save a sound made with it."
+    ],
+    "more": "To use one on a whole video, open the video and pick it in Setup → Voice → Equaliser.",
+    "go": {
+      "say": "Catalog → Audio → Equaliser"
+    },
+    "words": [
+      "eq",
+      "equalizer",
+      "presets"
+    ]
+  },
+  "voice-studio.voice-tuning.catalog": {
+    "title": "Voice tuning",
+    "where": "Catalog → Audio → Voice tuning",
+    "short": "A tuning changes a voice already recorded or made: deeper, higher, like a radio, in a cave.",
+    "points": [
+      "Press a card to hear it on a voice on the right.",
+      "Use one in the Voice studio's **Voice** tab, or on a voice card under **Effects**, where every voice it makes gets it.",
+      "Built-in ones can't be changed: duplicate one to make your own."
+    ],
+    "more": "Choosing one copies its settings, so changing a card later changes nothing that already has them.",
+    "go": {
+      "say": "Catalog → Audio → Voice tuning"
+    },
+    "words": [
+      "voice preset",
+      "preset",
+      "voice effect",
+      "radio",
+      "deeper"
+    ]
+  }
+}

@@ -4,7 +4,7 @@
 // credit. Only licences that allow commercial use and changes are shown unless you tick "all licences".
 const OV = { q: "", category: "", length: "", all: false, page: 1, results: null, busy: false, error: "", count: 0, pages: 0, source: "", exclude: "", ext: "", ltype: false, related: "" };
 function openverseBox() {
-  return srcFrame("ov", { title: "🔎 Openverse: free music &amp; sounds", about: help("Openverse is WordPress's free search of over 800,000 openly licensed audio files: music, sound effects, ambience. No account, no limit in the studio (Openverse itself allows a limited number of searches an hour). Press ▶ to listen; Save puts it in your audio with its licence and credit. By default only CC0, Public Domain and CC BY are shown: they allow monetised videos and changes. CC BY needs its credit line in your caption or description (it's kept with the file: Copy credit). Openverse asks you to double-check each licence on the source page (↗)."), results: ovResults(), body: `<div class="ov-ctl">${ovControls()}</div>` });
+  return srcFrame("ov", { title: "🔎 Openverse: free music &amp; sounds", about: help("openverse-sounds.search"), results: ovResults(), body: `<div class="ov-ctl">${ovControls()}</div>` });
 }
 const ovControls = () => `${srcQuery("ov", OV.q, "e.g. temple bells, calm flute, whoosh", `${srcPick("ov-cat", [["", "Everything"], ["music", "Music"], ["sound_effect", "Sound effects"]], OV.category)}
     ${srcPick("ov-len", [["", "Any length"], ["short", "Short (under 30 s)"], ["medium", "Medium (30 s–2 min)"], ["long", "Long (over 2 min)"]], OV.length)}

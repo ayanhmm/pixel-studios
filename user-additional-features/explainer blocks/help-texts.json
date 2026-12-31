@@ -1,0 +1,52 @@
+{
+  "explainer-blocks.catalog": {
+    "title": "Smart overlays",
+    "where": "Catalog → Smart overlays",
+    "short": "Press a card to play its sample in the play area on the right.",
+    "points": [
+      "Its **⋮** lets you change it and try it, or add it to a scene.",
+      "A scene made from a template takes up to 3 overlays, each coming in at a moment of the scene (its start, a word).",
+      "Set them in the scene's template editor → **Blocks** → **Smart overlays**."
+    ],
+    "more": "They come from the smart overlays add-on.",
+    "go": {
+      "say": "Catalog → Smart overlays"
+    },
+    "words": [
+      "explainer blocks",
+      "quiz",
+      "chart",
+      "timeline",
+      "map",
+      "comic"
+    ]
+  },
+  "explainer-blocks.wait": {
+    "title": "Wait",
+    "where": "Smart overlays → an overlay → Wait",
+    "short": "Seconds after that moment. A number below 0 brings it in earlier.",
+    "words": [
+      "delay",
+      "offset",
+      "start"
+    ]
+  },
+  "explainer-blocks.stays": {
+    "title": "Stays",
+    "where": "Smart overlays → an overlay → Stays",
+    "short": "Seconds it stays on the screen. Empty: to the end of the scene.",
+    "words": [
+      "length",
+      "duration"
+    ]
+  },
+  "explainer-blocks.main-colour": {
+    "title": "Main colour",
+    "where": "Smart overlays → an overlay → Look → Main colour",
+    "short": "Every part without a colour of its own follows it: bars, lines, pins, the right answer.",
+    "words": [
+      "accent",
+      "color"
+    ]
+  }
+}

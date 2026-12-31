@@ -17,13 +17,13 @@ function absNoSong(host, rid, st, D) {
 function absSongRow(beats) {
   const clear = beats.confidence !== "check";
   return `<div class="abs-song"><b>${beats.tempo ? `About ${Math.round(beats.tempo)} beats a minute` : "Its beats are found"}</b>
-    <span class="badge ${clear ? "ready" : "waiting"}">${clear ? "Clear beat" : "Soft beat"}</span>${help(clear ? "Clear beat: the song has a strong, regular beat, so the studio is sure where its beats are." : "Soft beat: the song has no strong drum, so some beats may be in the wrong place. Press Check the beats and listen.")}
-    <span class="grow"></span><button type="button" class="ghost small" data-abs="beats">Check the beats</button>${help("Opens the song and plays it with a click on every beat the studio found. If a click sounds wrong, you can move, add or take away beats there.")}</div>`;
+    <span class="badge ${clear ? "ready" : "waiting"}">${clear ? "Clear beat" : "Soft beat"}</span>${help(clear ? "audio-bridge.strip.clear-beat" : "audio-bridge.strip.soft-beat")}
+    <span class="grow"></span><button type="button" class="ghost small" data-abs="beats">Check the beats</button>${help("audio-bridge.strip.check-beats")}</div>`;
 }
 function absFindFirst(host, rid, st, D, song) {
   host.innerHTML = `<div class="abs-box">${st.audio_bridge ? `<div class="abs-note"><span>The scenes still follow ${absSongWas(st)}. Find this song's beats to make them follow it, or stop.</span><button type="button" class="ghost small" data-abs="off">Stop following it</button></div>` : ""}${absSteps(0)}
     <p class="abs-lead">The studio listens to the song once and marks each beat. It works best with drums or a steady rhythm. ${help(ABS_HELP)}</p>
-    <div class="row abs-acts"><button type="button" data-abs="find">Find beats</button><button type="button" class="ghost" data-abs="beats">Tap them yourself</button>${help("Play the song and tap a key or the button each time you feel the beat. Use it when the studio can't hear a beat.")}</div>
+    <div class="row abs-acts"><button type="button" data-abs="find">Find beats</button><button type="button" class="ghost" data-abs="beats">Tap them yourself</button>${help("audio-bridge.strip.tap-yourself")}</div>
     <p class="abs-say muted" aria-live="polite"></p></div>`;
   const say = (h) => { const p = host.querySelector(".abs-say"); if (p) p.innerHTML = h; };
   host.onclick = async (e) => {
@@ -46,11 +46,11 @@ const ABS_KEY = [["cut", "Scene ends here (drag it)"], ["beat", "Beat"], ["stron
 function absBoardHtml(P) {
   const { D, kept, saved } = P, open = (k) => (D.open.has(k) ? "open" : "");
   return `<div class="abs-box">${saved ? "" : absSteps(1)}${absSongRow(kept)}
-    <h4 class="abs-h">Your scenes along the song ${help("The boxes are your scenes, as wide as they are long. The dots under them are the song's beats, and the big dots are the strong ones (the first beat of each bar). A blue line is where one scene ends and the next begins: it feels right when it stands on a dot. Click a box to choose a scene. Drag a blue handle to end a scene on another beat.")}</h4>
+    <h4 class="abs-h">Your scenes along the song ${help("audio-bridge.strip.scenes-along-song")}</h4>
     <div class="abs-stage"><div class="abs-screen" hidden><video muted playsinline></video><video muted playsinline></video><span class="abs-screen-n"></span></div>
-      <div class="abs-pic"><div class="row abs-bar"><button type="button" class="abs-play" data-abs="play">▶ Play</button>${help("Plays the song, the voices and the scenes with the cuts shown in the picture, before anything is saved. It is a quick listen, not the finished sound.")}
-        <label class="check"><input type="checkbox" role="switch" data-abs-on="voices" ${D.voices ? "checked" : ""}> Hear the voices</label>${help("Off: Play leaves the scenes' voices out, so you can hear the music and the cuts alone. The video itself doesn't change.")}
-        <label class="check"><input type="checkbox" role="switch" data-abs-on="click" ${D.click ? "checked" : ""}> Click when the scene changes</label>${help("On: Play makes a short click each time a scene changes, so you can hear whether it falls on the beat. The click is never in the video.")}
+      <div class="abs-pic"><div class="row abs-bar"><button type="button" class="abs-play" data-abs="play">▶ Play</button>${help("audio-bridge.strip.play")}
+        <label class="check"><input type="checkbox" role="switch" data-abs-on="voices" ${D.voices ? "checked" : ""}> Hear the voices</label>${help("audio-bridge.strip.hear-voices")}
+        <label class="check"><input type="checkbox" role="switch" data-abs-on="click" ${D.click ? "checked" : ""}> Click when the scene changes</label>${help("audio-bridge.strip.click-on-change")}
         <span class="abs-time muted"></span><span class="grow"></span>
         <button type="button" class="ghost small icon-only" data-abs="out" data-tip="See more of the video" aria-label="Zoom out">−</button>
         <button type="button" class="ghost small" data-abs="fit" data-tip="See the whole video">Whole video</button>
@@ -60,11 +60,11 @@ function absBoardHtml(P) {
       <div class="abs-key">${ABS_KEY.map(([k, t]) => `<span><i class="abs-k ${k}"></i>${t}</span>`).join("")}</div></div></div>
     <div class="abs-chosen" aria-live="polite"></div>
     <div class="abs-problems"></div>
-    <h4 class="abs-h">How often should the scenes change? ${help("Close to now: every scene keeps about its length and only moves to the nearest beat. Strong beats: the same, but only on the first beat of a bar, which feels heavier. Fastest, Fast, Steady and Slow: a new scene every 1, 2, 4 or 8 beats, whatever the lengths are now. A scene is never made shorter than its voice, so a long line can hold a scene for more beats. Nothing is saved until you press Apply.")}</h4>
+    <h4 class="abs-h">How often should the scenes change? ${help("audio-bridge.strip.how-often")}</h4>
     <div class="abs-paces" role="group" aria-label="How often the scenes change">${absPaces(P)}</div>
     <div class="abs-apply" aria-live="polite"></div>
     <details class="abs-more" data-abs-fold="part" ${open("part")}><summary>More choices</summary>${absPartHtml(P)}</details>
-    ${P.st.audio_bridge ? `<div class="row abs-foot"><span class="grow"></span><button type="button" class="ghost small" data-abs="off">Stop following the beat</button>${help("The scenes no longer follow the song. The music stays. You can keep the scenes' lengths as they are now, or put back the ones from before.")}</div>` : ""}</div>`;
+    ${P.st.audio_bridge ? `<div class="row abs-foot"><span class="grow"></span><button type="button" class="ghost small" data-abs="off">Stop following the beat</button>${help("audio-bridge.strip.stop-following")}</div>` : ""}</div>`;
 }
 // Everything the board needs, then its parts wired together. P.lengths: as saved; P.preview: a choice being looked at, not saved.
 async function absBoard(host, rid, st, D, song, kept) {

@@ -75,7 +75,7 @@
           <button type="button" class="ghost small icon-only" data-wf-copy ${WF.on ? "" : "disabled"} aria-label="Copy ${esc(w.name)}" data-tip="Copy: a new workflow of your own with the same steps">⧉</button>
           ${w.built_in ? "" : `<button type="button" class="ghost small icon-only" data-wf-del aria-label="Delete ${esc(w.name)}" data-tip="Delete (its runs stay in the history)">🗑</button>`}</div></div>`;
     $("#main").innerHTML = `${apSections("workflows")}<div class="card nofold" id="wf-lib">
-      <div class="row between"><h3>Workflows ${help("A workflow chains Auto-pilot steps: each step is a chat of its own with only the tools, models and guides you give it, and it hands a checked output (the fields you list) to the steps after it. Steps can branch on a condition, run side by side, send work back to an earlier step a set number of times, and wait for your OK. Make one with ＋, or copy “Make a video”. Each card has its own address; Run starts it, and its runs are under the editor's Chats tab. Alerts say what to fix: a red one stops a run.")}</h3>
+      <div class="row between"><h3>Workflows ${help("agent-autopilot.workflows")}</h3>
         <span class="row" style="gap:8px"><span class="muted" style="font-size:var(--size-small)" data-tip="${all.length} workflow${all.length === 1 ? "" : "s"}">${resultsCount(list.length)}</span>
           <button type="button" class="small" id="wf-new" ${WF.on ? "" : "disabled"} data-tip="New workflow: a name, a description and tags; then the editor">＋ New workflow</button></span></div>
       ${WF.on ? "" : `<div class="card wf-off"><b>Workflows are off.</b> <span class="muted">Turn them on to make, change and run workflows. Until then you can look at them here.</span>
@@ -175,8 +175,8 @@
   // (2026-12-19) off by default (a big feature is opt-in): the switch, and how many steps of one run may work at once
   function wfSettingsHtml() {
     const s = AP.st.settings;
-    return `<label class="ap-switch"><input type="checkbox" role="switch" id="wf-set-on" ${s.workflows ? "checked" : ""}> Workflows ${help("Chains of Auto-pilot steps you make on the Auto-pilot page's Workflows section: each step a chat with its own tools, models and guides, handing a checked output to the next. Off: the section shows the workflows but can't change or run them, and Auto-pilot's workflow tools say they're off. ⌘⇧U turns it on or off.")}</label>
-      <div class="ap-kv" style="margin-top:10px"><span>Steps at once ${help("How many steps of one run may work at the same time when the diagram runs them side by side (1–4). More is faster but uses more of your models' limits.")}</span><input type="number" id="wf-set-par" min="1" max="4" value="${s.workflow_steps_at_once || 2}" style="width:70px" ${s.workflows ? "" : "disabled"}></div>
+    return `<label class="ap-switch"><input type="checkbox" role="switch" id="wf-set-on" ${s.workflows ? "checked" : ""}> Workflows ${help("agent-autopilot.settings.workflows")}</label>
+      <div class="ap-kv" style="margin-top:10px"><span>Steps at once ${help("agent-autopilot.settings.steps-at-once")}</span><input type="number" id="wf-set-par" min="1" max="4" value="${s.workflow_steps_at_once || 2}" style="width:70px" ${s.workflows ? "" : "disabled"}></div>
       <button type="button" class="ghost small" id="wf-set-open" style="margin-top:10px">Open Workflows</button>`;
   }
   function wfSettingsWire(box) {

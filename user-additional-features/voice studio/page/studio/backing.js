@@ -13,7 +13,7 @@ function vsBackingHtml(opts) {
   const songs = vsBkMusic();
   return `<details class="vs-backing"><summary>Backing music <span class="vs-bk-say muted">None</span></summary>
     <div class="ss-grid" style="margin-top:6px">
-      <label>Music ${help("Music that plays while you record, so you can sing or rap in time. Wear headphones, or the microphone will pick it up too. Turn on Save with the voice to keep both as one song.")}</label>
+      <label>Music ${help("voice-studio.studio.backing-music")}</label>
       <select class="vs-bk-audio" aria-label="Backing music"><option value="">None</option>${songs.map((a) => `<option value="${esc(a.id)}">${esc(a.name)}</option>`).join("")}</select>
       <label>Start from</label><span class="row" style="gap:6px"><input type="number" class="vs-bk-from" min="0" max="600" step="0.1" style="width:6em" aria-label="Start the music from, in seconds" data-tip="Where in the music to start (seconds)"><button type="button" class="ghost small vs-bk-hear" data-tip="Plays the music from there">▶ Hear it</button></span>
       <label>Loudness while recording</label><input type="range" class="vs-bk-listen" min="0" max="100" step="5" aria-label="Loudness of the music while recording" data-tip="How loud the music is in your headphones while you record">

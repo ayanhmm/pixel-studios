@@ -2,7 +2,7 @@
 // play with a moving line (and a click on each beat), drag a line, add or delete one, make one strong or not, double or
 // halve them all, move them all a little, tap along, find them again; its own Undo and Redo. abBeatTool(host, {audio,
 // beats (as kept), bar, findAgain(), changed(kept)}) → {get(), set(kept), stop()}.
-const AB_HELP = "Each line is a beat. The taller lines are strong beats, the first beat of each bar. Press Play, with Click on each beat turned on, to hear whether they land in time. Drag a line to move it, double-click to add one, or choose one and press Delete. S makes the chosen beat strong or not. While it plays, press Tap along (or the T key) in time with the music at least four times, and the beats follow your taps.";
+const AB_HELP = "audio-bridge.beat-tool";   // its "?" (help-texts.json)
 function abBeatTool(host, o) {
   const dur = Math.max(1, Number(o.audio.duration) || 1);
   const T = { beats: abFromKept(o.beats), bar: o.beats?.bar || o.bar || 4, from: 0, span: Math.min(dur, 12), sel: -1, at: null, wave: null };

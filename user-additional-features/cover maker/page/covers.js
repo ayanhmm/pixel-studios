@@ -61,7 +61,7 @@ function drawCoverDesk(main) {
   const mine = typeof S !== "undefined" ? S.images || [] : [], ways = CVM_WAYS.filter(([k]) => k === "layout" || k === "upload" || (k === "image" && mine.length));
   let way = "layout", pic = null, curSeg = "tpl";
   const inStudio = !document.documentElement.classList.contains("alone");   // on its own there is no library to save to
-  main.innerHTML = `<h2>Make a cover ${help(`A YouTube thumbnail, a Shorts or Instagram cover, or any size: a background, up to three characters and a title.${inStudio ? " For a cover made from a video's own frames and characters, open that video's Branding, YouTube thumbnail." : ""}`)}</h2>
+  main.innerHTML = `<h2>Make a cover ${help(inStudio ? "cover-maker.make-cover" : "cover-maker.make-cover-alone")}</h2>
     <div class="cvm-grid"><div class="cvm-left mk-sided">
       ${segBar(SEGS, "tpl")}
       <div class="cvm-card cvm-pane mk-pane" data-pane="tpl"><div class="cvm-sec"><h3>Cover template</h3><div class="cvm-tpls">${tplCards()}</div></div></div>

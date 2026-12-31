@@ -1,0 +1,20 @@
+{
+  "ambientcg-materials.search": {
+    "title": "ambientCG: free surface materials",
+    "where": "Library → Images → ambientCG",
+    "short": "Surface materials (wood, stone, metal, fabric, ground…) anyone may use for anything.",
+    "points": [
+      "Saving one downloads only that material, at 1K, with only what the 3D player uses: its colour, height, shine, corner shading and metal.",
+      "Use it in a 3D prop, 3D words or a smooth world: **Surface** → **Made of** → **Yours**."
+    ],
+    "more": "The licence is CC0: no credit needed. The material is saved as JPG pictures.",
+    "words": [
+      "materials",
+      "textures",
+      "wood",
+      "stone",
+      "cc0",
+      "surface"
+    ]
+  }
+}

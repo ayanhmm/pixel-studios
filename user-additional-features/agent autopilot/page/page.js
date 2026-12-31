@@ -49,7 +49,7 @@
     const sel = hadFocus && "selectionStart" in active ? [active.selectionStart, active.selectionEnd] : null;
     $("#main").innerHTML = `${apSections("chat")}<div class="ap-page">
       <div class="ap-head tb-moved" aria-hidden="false"><div class="row" style="gap:8px">${appIcon(AP_ICON, 26)}<h2>Auto-pilot</h2>
-        ${help("Tell an AI model what you want and it makes it in the studio: it reads your projects and guides, writes video documents, makes videos and builds them, with the tools you allow (Site Settings → Auto-pilot → Permissions). Connect models under Connections → AI agents; Site Settings → Auto-pilot → Jobs says which model does what, and when one runs out it switches to the next and says so here. Your keys stay on this Mac; chats are kept in the add-on's user-data.")}</div>
+        ${help("agent-autopilot.page")}</div>
         </div></div>
       ${ready ? "" : `<div class="card ap-empty"><b>Connect a model first.</b> <span class="muted">Open Connections → AI agents, add a provider (free ones: Groq, Google AI Studio (Gemini), OpenRouter… or a model on this Mac like Ollama), paste its key and press Test.</span>
         <div style="margin-top:8px"><a href="/connections/agents/providers" class="btn-link">Open AI agents</a></div></div>`}

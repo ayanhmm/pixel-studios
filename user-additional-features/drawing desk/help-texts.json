@@ -1,0 +1,155 @@
+{
+  "drawing-desk.page": {
+    "title": "SVG art",
+    "where": "Workshop → SVG art",
+    "short": "Draw and change SVG pictures layer by layer: characters, objects and scenes.",
+    "points": [
+      "Characters can have moving parts: build them from skeletons, and add expressions.",
+      "Draw variants of a picture you already have."
+    ],
+    "go": { "say": "Workshop → SVG art" },
+    "words": ["drawing desk", "svg", "draw", "picture", "character", "variant"]
+  },
+  "drawing-desk.desk": {
+    "title": "The drawing desk",
+    "where": "SVG art → Drawing desk",
+    "short": "Draw a picture out of shapes, ready-made or your own, each on a layer.",
+    "points": [
+      "On a character the layers are its parts (head, arms, legs, eyes, mouth), so once saved it talks, blinks, waves and walks in your scenes.",
+      "**Movements** sets how its parts move, and **Preview** plays it in a scene.",
+      "**Details** at the bottom holds its name, tags and description."
+    ],
+    "link": { "href": "/help-drawing-desk", "label": "Read the full how-to" },
+    "go": { "say": "Workshop → SVG art → Drawing desk" },
+    "words": ["draw", "shapes", "layers", "svg"]
+  },
+  "drawing-desk.edit-selected-layer": {
+    "title": "Edit selected layer",
+    "where": "Drawing desk → Edit selected layer",
+    "short": "Only the shapes on the layer you draw on can be picked, moved or changed.",
+    "points": [
+      "The other layers can't be touched.",
+      "Pick another layer in **Layer you draw on** to work there."
+    ],
+    "words": ["lock", "solo", "only this layer"]
+  },
+  "drawing-desk.ready-made-shapes": {
+    "title": "Ready-made shapes",
+    "where": "Drawing desk → Ready-made shapes (Add items when building a scene)",
+    "short": "To get more ready-made shapes, contact the app administrator.",
+    "points": [
+      "**Your SVGs**, at the bottom of this list, lets you reuse your own pictures."
+    ],
+    "words": ["presets", "more shapes", "packs"]
+  },
+  "drawing-desk.layer.character": {
+    "title": "Layer you draw on",
+    "where": "Drawing desk, a character → Layer you draw on",
+    "short": "Draw each part of the character on its own layer.",
+    "points": [
+      "Arms hang down from the shoulder, legs from the hip, and the head sits on the neck.",
+      "The open mouth is hidden except while talking: pick its layer to see it."
+    ],
+    "words": ["parts", "layers", "rig"]
+  },
+  "drawing-desk.layer.scene": {
+    "title": "Layer you draw on",
+    "where": "Drawing desk, a scene → Layer you draw on",
+    "short": "A 9:16 place to stand characters in front of, used as a scene's background.",
+    "points": [
+      "Sky at the back, things further away on the layers below it, then the ground, then anything in front."
+    ],
+    "more": "It is used as a scene's place picture.",
+    "words": ["place", "background", "layers"]
+  },
+  "drawing-desk.layer.object": {
+    "title": "Layer you draw on",
+    "where": "Drawing desk, an object → Layer you draw on",
+    "short": "A thing for scenes: keep it centred with a little room around it.",
+    "points": [
+      "It can be a prop at the bottom corners, or anything in **Pictures in this scene**."
+    ],
+    "words": ["thing", "prop", "object", "layers"]
+  },
+  "drawing-desk.movable-part": {
+    "title": "A movable part",
+    "where": "Drawing desk → Layer you draw on → A movable part",
+    "short": "A layer that moves in scenes as a named part, such as a tail, wings or ears.",
+    "points": [
+      "Only parts in **Catalog → Rigging → Movable aspects** with the tag “{kind}” can be added here.",
+      "To add a new kind of part, add it there first.",
+      "**Movements** (the next tab) then moves them."
+    ],
+    "words": ["tail", "wings", "ears", "movable aspects"]
+  },
+  "drawing-desk.character.moves-in-wind": {
+    "title": "Moves in the wind",
+    "where": "Build a character → Moves in the wind",
+    "short": "Leaves, a scarf or a cape as a part of its own that stirs by itself.",
+    "points": [
+      "**Edit → Movements → Wind** blows it. Long hair and a braid move too.",
+      "A scarf or cape takes the trim colour."
+    ],
+    "words": ["wind", "scarf", "cape", "leaves", "hair"]
+  },
+  "drawing-desk.character.bent-joints": {
+    "title": "Elbows and knees bent",
+    "where": "Build a jointed character → Elbows bent, Knees bent",
+    "short": "How bent its elbows and knees are when it stands still.",
+    "points": ["Movements turn them from there."],
+    "more": "In a movement, these are the steps on forearm-l, forearm-r, shin-l and shin-r. A knee a quarter behind its thigh is phase 0.25.",
+    "words": ["elbow", "knee", "pose", "joints"]
+  },
+  "drawing-desk.character.talking-simple": {
+    "title": "Talking, as in a scene",
+    "where": "Build a simple character → Talking, as in a scene",
+    "short": "It is rigged: it talks, blinks, nods, waves and walks.",
+    "points": [
+      "Its parts include what its hands hold (the parts held and held-l).",
+      "Its face has expressions a movement can show: try **Laugh (face)** or **Angry (face)** in Movements.",
+      "You can change it later as SVG code (its file is in your images)."
+    ],
+    "more": "Its expressions: eyebrows (raised, angry, worried), eyes (wide, narrowed, happy, closed, looking left or right) and mouths (smile, grin, laugh, angry, shout, surprised, frown).\n\nFor lip sync, add the nine mouth shapes (ps-mouth-a to ps-mouth-h, and ps-mouth-x) in its SVG code: see the guide, Drawing a character that speaks.",
+    "words": ["rigged", "talk", "lip sync", "expressions", "mouth shapes"]
+  },
+  "drawing-desk.character.talking-jointed": {
+    "title": "Talking, as in a scene",
+    "where": "Build a jointed character → Talking, as in a scene",
+    "short": "It is rigged: it talks, blinks, nods, waves and walks.",
+    "points": [
+      "Its parts: arm, forearm, leg and shin on each side, the head, eyes and mouth, and what its hands hold (held and held-l).",
+      "Its face has expressions a movement can show: try **Laugh (face)** or **Angry (face)** in Movements.",
+      "You can change it later as SVG code (its file is in your images)."
+    ],
+    "more": "Its expressions: eyebrows (raised, angry, worried), eyes (wide, narrowed, happy, closed, looking left or right) and mouths (smile, grin, laugh, angry, shout, surprised, frown).\n\nFor lip sync, add the nine mouth shapes (ps-mouth-a to ps-mouth-h, and ps-mouth-x) in its SVG code: see the guide, Drawing a character that speaks.",
+    "words": ["rigged", "talk", "lip sync", "expressions", "mouth shapes", "jointed"]
+  },
+  "drawing-desk.svg-code": {
+    "title": "Add SVG code",
+    "where": "SVG art → Add SVG code",
+    "short": "A drawing as code: from a design app (Export → SVG), an AI agent, or by hand.",
+    "points": ["Scripts and outside links are taken out."],
+    "words": ["paste", "svg file", "import a drawing"]
+  },
+  "drawing-desk.movement.sliders": {
+    "title": "Make a movement with sliders",
+    "where": "SVG art → Make a movement with sliders",
+    "short": "Switch on the parts that move, and set where each is at start, middle and end.",
+    "points": ["The character on the right does it as you change it."],
+    "words": ["animation", "move", "skeleton"]
+  },
+  "drawing-desk.movement.poses": {
+    "title": "Make a movement from poses",
+    "where": "SVG art → Make a movement from poses",
+    "short": "Press poses in the order they should happen.",
+    "points": ["The movement goes smoothly from one to the next, spread evenly over its length."],
+    "words": ["animation", "poses", "keyframes"]
+  },
+  "drawing-desk.movement.import": {
+    "title": "Import a movement file",
+    "where": "SVG art → Import a movement file",
+    "short": "A movement saved as a .json file, by another studio, an AI agent or by hand.",
+    "points": ["The studio checks every step when it saves."],
+    "words": ["import", "movement file", "upload"]
+  }
+}

@@ -15,8 +15,8 @@ async function absSuggested(P) {
 }
 function absPartHtml(P) {
   const { D } = P;
-  return `<div class="abs-part"><div class="abs-line"><label>No scene shorter than <input type="number" min="0.5" max="60" step="0.5" value="${D.shortest}" data-abs-shortest aria-label="The shortest a scene may be, in seconds"> s</label>${help("Used by Fastest, Fast, Steady and Slow: with a quick song, a scene every beat could be too short to see. Scenes stay at least this long.")}</div>
-    <div class="abs-line"><label>When I drag a scene's end, it lands on <select data-abs-snap>${[["all", "any beat"], ["strong", "strong beats only"], ["off", "exactly where I let go"]].map(([k, l]) => `<option value="${k}" ${k === D.snap ? "selected" : ""}>${l}</option>`).join("")}</select></label>${help("Any beat is the usual choice. Strong beats only makes every cut land on the first beat of a bar. Exactly where I let go ignores the beat, for a cut that must fall on something in the picture.")}</div></div>`;
+  return `<div class="abs-part"><div class="abs-line"><label>No scene shorter than <input type="number" min="0.5" max="60" step="0.5" value="${D.shortest}" data-abs-shortest aria-label="The shortest a scene may be, in seconds"> s</label>${help("audio-bridge.strip.shortest")}</div>
+    <div class="abs-line"><label>When I drag a scene's end, it lands on <select data-abs-snap>${[["all", "any beat"], ["strong", "strong beats only"], ["off", "exactly where I let go"]].map(([k, l]) => `<option value="${k}" ${k === D.snap ? "selected" : ""}>${l}</option>`).join("")}</select></label>${help("audio-bridge.strip.snap")}</div></div>`;
 }
 // A choice made: look at it (the section is drawn again only when the song's part changed).
 async function absLook(P, pace) {
@@ -50,6 +50,6 @@ function absApplyRow(P) {
   box.innerHTML = same ? `<span>The scenes already end where this would put them.</span><span class="grow"></span><button type="button" class="ghost small" data-abs="cancel">Close</button>`
     : `<div class="abs-would"><b>Not saved yet.</b> ${longer || shorter ? [longer && `${absMany(longer, "scene")} get${longer === 1 ? "s" : ""} longer`, shorter && `${absMany(shorter, "scene")} get${shorter === 1 ? "s" : ""} shorter`].filter(Boolean).join(", ") : "The scenes keep their lengths"}. ${absSecs(was) === absSecs(now) ? `The video stays ${absSecs(now)} long.` : `The video goes from ${absSecs(was)} to ${absSecs(now)}.`}
         ${cut ? `<span class="warn">${absMany(cut, "voice")} would be cut short.</span>` : P.scenes.some((x) => x.voice) ? "Every voice fits." : ""}</div>
-      <span class="grow"></span><button type="button" class="ghost small" data-abs="before" aria-pressed="${!!P.D.before}">${P.D.before ? "Show the new cuts" : "Show the cuts as they are now"}</button>${help("Switches the picture and Play between the cuts you have now and the new ones, to compare them. It saves nothing.")}
+      <span class="grow"></span><button type="button" class="ghost small" data-abs="before" aria-pressed="${!!P.D.before}">${P.D.before ? "Show the new cuts" : "Show the cuts as they are now"}</button>${help("audio-bridge.strip.compare")}
       <button type="button" class="ghost small" data-abs="cancel">Cancel</button><button type="button" data-abs="apply">Apply</button>`;
 }

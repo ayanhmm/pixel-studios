@@ -1,0 +1,182 @@
+{
+  "audio-bridge.beats-tab": {
+    "title": "Beats of this song",
+    "where": "Library → Audio → Edit → Beats",
+    "short": "Finds where this song's beats are, so a video's scenes can be cut to them.",
+    "points": [
+      "It listens once and keeps the beats with this song.",
+      "Changing them here never changes a video by itself.",
+      "Videos are cut to the beat in the Clips editor, in the **Video music** card under the video."
+    ],
+    "words": ["beat", "tempo", "rhythm", "song", "music"]
+  },
+  "audio-bridge.beat-tool": {
+    "title": "Beats",
+    "where": "Library → Audio → Edit → Beats",
+    "short": "Each line is a beat; the taller lines are strong beats, the first of each bar.",
+    "points": [
+      "Press **Play** with **Click on each beat** on, to hear whether they land in time.",
+      "Drag a line to move it, double-click to add one, or choose one and press Delete.",
+      "**S** makes the chosen beat strong or not."
+    ],
+    "more": "While it plays, press **Tap along** (or the T key) in time with the music at least four times, and the beats follow your taps.",
+    "words": ["beat", "strong beat", "bar", "tap", "click track"]
+  },
+  "audio-bridge.desk.find-beats": {
+    "title": "Find the beats",
+    "where": "Workshop → Music studio → Audio bridge → Find the beats",
+    "short": "Choose a song from Library → Audio and find where its beats are.",
+    "points": [
+      "Check them by ear, and put right any that are off.",
+      "They are kept with the song, so every video can use them.",
+      "Changing them here never changes a video by itself."
+    ],
+    "words": ["beat", "tempo", "song"]
+  },
+  "audio-bridge.desk.cut-video": {
+    "title": "Cut a video to a song",
+    "where": "Workshop → Music studio → Audio bridge → Cut a video to a song",
+    "short": "Opens the video at its Video music card, on Change scenes on the beat.",
+    "points": [
+      "There you choose the song and how often the scenes change.",
+      "Play it before you press **Apply**.",
+      "Opening it changes nothing."
+    ],
+    "words": ["beat", "cuts", "sync", "music"]
+  },
+  "audio-bridge.strip.about": {
+    "title": "Change scenes on the beat",
+    "where": "Video → Video music → Change scenes on the beat",
+    "short": "Makes the scenes of this video change in time with its music.",
+    "points": [
+      "Let the studio find the song's beats, pick how often the scenes change, press **Play**, then **Apply**.",
+      "Each scene then ends on a beat, but is never made shorter than its voice.",
+      "Undo (⌘Z) takes back each change."
+    ],
+    "go": { "needs": "video", "say": "Open a video → Video music → Change scenes on the beat" },
+    "words": ["beat", "sync", "cuts", "music", "rhythm"]
+  },
+  "audio-bridge.strip.clear-beat": {
+    "title": "Clear beat",
+    "where": "Video → Video music → Change scenes on the beat",
+    "short": "The song has a strong, regular beat, so the studio is sure where its beats are.",
+    "go": { "needs": "video", "say": "Open a video → Video music → Change scenes on the beat" }
+  },
+  "audio-bridge.strip.soft-beat": {
+    "title": "Soft beat",
+    "where": "Video → Video music → Change scenes on the beat",
+    "short": "The song has no strong drum, so some beats may be in the wrong place.",
+    "points": ["Press **Check the beats** and listen."],
+    "go": { "needs": "video", "say": "Open a video → Video music → Change scenes on the beat" }
+  },
+  "audio-bridge.strip.check-beats": {
+    "title": "Check the beats",
+    "where": "Video → Video music → Change scenes on the beat",
+    "short": "Opens the song and plays it with a click on every beat the studio found.",
+    "points": ["If a click sounds wrong, you can move, add or take away beats there."],
+    "go": { "needs": "video", "say": "Open a video → Video music → Change scenes on the beat" }
+  },
+  "audio-bridge.strip.tap-yourself": {
+    "title": "Tap them yourself",
+    "where": "Video → Video music → Change scenes on the beat",
+    "short": "Play the song and tap a key or the button each time you feel the beat.",
+    "points": ["Use it when the studio can't hear a beat."],
+    "go": { "needs": "video", "say": "Open a video → Video music → Change scenes on the beat" },
+    "words": ["tap tempo", "tap"]
+  },
+  "audio-bridge.strip.scenes-along-song": {
+    "title": "Your scenes along the song",
+    "where": "Video → Video music → Change scenes on the beat",
+    "short": "The boxes are your scenes, as wide as they are long; the dots are the beats.",
+    "points": [
+      "Big dots are strong beats (the first beat of each bar).",
+      "A blue line is where one scene ends and the next begins: it feels right on a dot.",
+      "Click a box to choose a scene; drag a blue handle to end it on another beat."
+    ],
+    "go": { "needs": "video", "say": "Open a video → Video music → Change scenes on the beat" }
+  },
+  "audio-bridge.strip.play": {
+    "title": "Play",
+    "where": "Video → Video music → Change scenes on the beat",
+    "short": "Plays the song, the voices and the scenes with the cuts shown, before anything is saved.",
+    "points": ["It is a quick listen, not the finished sound."],
+    "go": { "needs": "video", "say": "Open a video → Video music → Change scenes on the beat" }
+  },
+  "audio-bridge.strip.hear-voices": {
+    "title": "Hear the voices",
+    "where": "Video → Video music → Change scenes on the beat",
+    "short": "Off: Play leaves the scenes' voices out, so you hear the music and cuts alone.",
+    "points": ["The video itself doesn't change."],
+    "go": { "needs": "video", "say": "Open a video → Video music → Change scenes on the beat" }
+  },
+  "audio-bridge.strip.click-on-change": {
+    "title": "Click when the scene changes",
+    "where": "Video → Video music → Change scenes on the beat",
+    "short": "On: Play clicks each time a scene changes, so you hear whether it falls on the beat.",
+    "points": ["The click is never in the video."],
+    "go": { "needs": "video", "say": "Open a video → Video music → Change scenes on the beat" }
+  },
+  "audio-bridge.strip.how-often": {
+    "title": "How often should the scenes change?",
+    "where": "Video → Video music → Change scenes on the beat",
+    "short": "Pick how the scenes line up with the beat; nothing is saved until you press **Apply**.",
+    "points": [
+      "**Close to now**: every scene keeps about its length and moves to the nearest beat.",
+      "**Strong beats**: the same, but only on the first beat of a bar, which feels heavier.",
+      "**Fastest**, **Fast**, **Steady** and **Slow**: a new scene every 1, 2, 4 or 8 beats."
+    ],
+    "more": "Fastest, Fast, Steady and Slow ignore how long the scenes are now.\n\nA scene is never made shorter than its voice, so a long line can hold a scene for more beats.",
+    "go": { "needs": "video", "say": "Open a video → Video music → Change scenes on the beat" },
+    "words": ["pace", "tempo", "cut speed", "suggest cuts"]
+  },
+  "audio-bridge.strip.shortest": {
+    "title": "No scene shorter than",
+    "where": "Video → Video music → Change scenes on the beat",
+    "short": "Scenes stay at least this long, so a quick song can't make them too short to see.",
+    "points": ["Used by **Fastest**, **Fast**, **Steady** and **Slow**."],
+    "go": { "needs": "video", "say": "Open a video → Video music → Change scenes on the beat" },
+    "words": ["minimum length", "shortest scene"]
+  },
+  "audio-bridge.strip.snap": {
+    "title": "Where a dragged scene end lands",
+    "where": "Video → Video music → Change scenes on the beat",
+    "short": "Choose where a scene's end lands when you drag it.",
+    "points": [
+      "**any beat** is the usual choice.",
+      "**strong beats only** makes every cut land on the first beat of a bar.",
+      "**exactly where I let go** ignores the beat, for a cut that must fall on something in the picture."
+    ],
+    "go": { "needs": "video", "say": "Open a video → Video music → Change scenes on the beat" },
+    "words": ["snap", "magnet"]
+  },
+  "audio-bridge.strip.compare": {
+    "title": "Compare the cuts",
+    "where": "Video → Video music → Change scenes on the beat",
+    "short": "Switches the picture and Play between the cuts you have now and the new ones.",
+    "points": ["It saves nothing."],
+    "go": { "needs": "video", "say": "Open a video → Video music → Change scenes on the beat" },
+    "words": ["before and after", "compare"]
+  },
+  "audio-bridge.strip.beat-shorter-longer": {
+    "title": "A beat shorter or longer",
+    "where": "Video → Video music → Change scenes on the beat → the chosen scene",
+    "short": "Moves the end of this scene to the beat before or after; later scenes move along.",
+    "points": ["It is saved at once, and Undo takes it back."],
+    "go": { "needs": "video", "say": "Open a video → Video music → Change scenes on the beat" }
+  },
+  "audio-bridge.strip.leave-alone": {
+    "title": "Leave this scene alone",
+    "where": "Video → Video music → Change scenes on the beat → the chosen scene",
+    "short": "On: this scene keeps its length when you pick how often the scenes change.",
+    "points": ["Use it for a scene that is already right."],
+    "go": { "needs": "video", "say": "Open a video → Video music → Change scenes on the beat" },
+    "words": ["lock", "keep length"]
+  },
+  "audio-bridge.strip.stop-following": {
+    "title": "Stop following the beat",
+    "where": "Video → Video music → Change scenes on the beat",
+    "short": "The scenes no longer follow the song; the music stays.",
+    "points": ["You can keep the scenes' lengths as they are now, or put back the ones from before."],
+    "go": { "needs": "video", "say": "Open a video → Video music → Change scenes on the beat" }
+  }
+}

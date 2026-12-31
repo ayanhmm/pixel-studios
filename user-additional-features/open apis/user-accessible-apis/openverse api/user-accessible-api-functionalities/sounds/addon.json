@@ -3,6 +3,7 @@
   "name": "Openverse sounds",
   "what": "Openly licensed music, sound effects and ambience from Openverse (no account or key): search, listen and save them with their licence and credit.",
   "server": "pixelstudios.addons.openapis.openverse.sounds.OpenverseSoundsAddOn",
+  "help_texts": "help-texts.json",
   "scripts": ["page/openverse-sounds.js"],
   "styles": ["page/openverse-sounds.css"]
 }

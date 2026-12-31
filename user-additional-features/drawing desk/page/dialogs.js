@@ -30,14 +30,14 @@ function characterBuilder(jointed = false) {
         <div><label>Hair</label><select name="hair_style">${optionList(CB_HAIR, st.hair_style)}</select></div>${col("hair", "Hair colour")}</div>
       <div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end">
         <div><label>Clothes</label><select name="outfit">${optionList(CB_OUTFIT, st.outfit)}</select></div>
-        <div><label>Moves in the wind ${help("Leaves, a scarf or a cape as a part of its own: it stirs by itself, and Edit → Movements → Wind blows it. Long hair and a braid move too. A scarf or cape takes the trim colour.")}</label><select name="loose">${optionList(CB_LOOSE, st.loose)}</select></div>
+        <div><label>Moves in the wind ${help("drawing-desk.character.moves-in-wind")}</label><select name="loose">${optionList(CB_LOOSE, st.loose)}</select></div>
         ${col("top", "Top")}${col("extra", "Trim, vest, drape or scarf")}${col("bottom", "Trousers")}${col("shoes", "Shoes")}</div>
       <div class="row" style="gap:12px;flex-wrap:wrap;margin-top:8px">${chk("shorts", "Shorts")}${chk("glasses", "Glasses")}${chk("bindi", "Bindi")}${chk("mustache", "Moustache")}${chk("beard", "Beard")}${chk("thick_brows", "Thick eyebrows")}</div>
       ${jointed ? `<div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:8px"><label class="cb-col">Elbows bent <input type="range" name="elbow" min="0" max="60" step="1" value="${st.elbow}"></label><label class="cb-col">Knees bent <input type="range" name="knee" min="0" max="40" step="1" value="${st.knee}"></label>
-        ${help("How bent its elbows and knees are when it stands still. Movements turn them from there: keys steps on forearm-l/-r and shin-l/-r (a knee a quarter behind its thigh: phase 0.25).")}</div>` : ""}
+        ${help("drawing-desk.character.bent-joints")}</div>` : ""}
       ${heldFields(st)}
     </div>
-    <div><label>Talking, as in a scene</label>${previewBox("tp-mid")}<div class="muted" style="font-size:var(--size-small);margin-top:6px">It talks, blinks, nods, waves and walks. ${help(`Rigged: talks, blinks, nods, waves and walks${jointed ? "; its parts: arm, forearm, leg and shin on each side, the head, eyes and mouth" : ""}${" and what its hands hold (parts held and held-l)"}. Its face has expressions a movement can show: eyebrows (raised, angry, worried), eyes (wide, narrowed, happy, closed, looking left or right) and mouths (smile, grin, laugh, angry, shout, surprised, frown): try Laugh (face) or Angry (face) in Movements. For lip sync, add the nine mouth shapes (ps-mouth-a … ps-mouth-h, ps-mouth-x) in its SVG code: see the guide, Drawing a character that speaks. You can change it later as SVG code (its file is in your images).`)}</div></div></div>
+    <div><label>Talking, as in a scene</label>${previewBox("tp-mid")}<div class="muted" style="font-size:var(--size-small);margin-top:6px">It talks, blinks, nods, waves and walks. ${help(jointed ? "drawing-desk.character.talking-jointed" : "drawing-desk.character.talking-simple")}</div></div></div>
     ${detailsBoard({ name: "", namePlaceholder: "e.g. Rohan, boy in a green t-shirt", tags: "", own: ["2d", "drawn", ...st.tags.split(", ")], about: "", buttons: `<button value="cancel" class="ghost" formnovalidate>Close</button><button value="save" data-tip="Keeps it with your pictures in the library">Save to library</button>` })}`,
   async () => {
     const o = read(), det = detailsOf(root);
@@ -118,7 +118,7 @@ function rigNamesTable() {
 // ＋ SVG code: paste a drawing made in code (or a rigged character); it's cleaned of anything that could run.
 function svgCodeDialog() {
   let layers = [];   // the pasted SVG's layers (ids and groups), for the rig step
-  modal(`<h2>Add SVG code ${help("A drawing as code: from a design app (Export → SVG), written by an AI agent, or by hand. Scripts and outside links are taken out.")}</h2>
+  modal(`<h2>Add SVG code ${help("drawing-desk.svg-code")}</h2>
     <div class="sg-two sg-svg"><div>
       <div class="sg-codehead"><h3 class="sg-h">The code <span class="muted">paste it, or open a file</span></h3><span class="row" style="gap:6px"><label class="ghost-btn sg-open" data-tip="Open an .svg file from your Mac">Open an SVG file<input type="file" class="sg-file" accept=".svg,image/svg+xml" hidden></label><button type="button" class="ghost small sg-clear">Clear</button></span></div>
       <textarea name="svg" class="sg-code" rows="16" spellcheck="false" aria-label="SVG code" placeholder="<svg viewBox=&quot;0 0 200 400&quot; …>…</svg>"></textarea></div>

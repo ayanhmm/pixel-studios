@@ -7,7 +7,7 @@ const MB_ROWS = { kick: ["Kick", "the deep thump"], snare: ["Snare", "the crack 
 const MB_STRENGTH = { "1": "soft", "2": "normal", "3": "strong", r: "a roll of two", t: "a roll of three" };
 const mbNextStep = (row, c) => (row === "hat" ? { ".": "2", "2": "3", "3": "1", "1": "r", r: "t", t: "." } : { ".": "2", "2": "3", "3": "1", "1": "." })[c] || ".";
 const mbCopy = (v) => v == null ? v : JSON.parse(JSON.stringify(v));
-const mbBeatHtml = () => `<details class="sd-card mb-beat" data-nodirty><summary>Beat <span class="muted mb-beat-say"></span> ${help("Drums made on this Mac. Press a step to turn it on; press again for stronger, softer, then off. The closed hi-hat also rolls. Arrow keys move, Space changes a step, 1 2 3 set how hard, Delete clears it.")}</summary>
+const mbBeatHtml = () => `<details class="sd-card mb-beat" data-nodirty><summary>Beat <span class="muted mb-beat-say"></span> ${help("voice-studio.music-bed.beat")}</summary>
   <div class="mb-beatb"><div class="mb-pats" role="group" aria-label="Ready beats"></div>
     <div class="mb-line mb-beat-tools"><label>Bars <select class="mb-bars">${[1, 2, 3, 4].map((n) => `<option>${n}</option>`).join("")}</select></label>
       <label data-tip="Plays every second step a little late, for a bouncy feel">Swing <input type="range" class="mb-swing" min="0" max="50" step="1"><span class="mb-swing-v muted"></span></label>
@@ -77,7 +77,7 @@ function mbBeatWire(root, st, cat, changed, player) {
 
 // ---- Each part's loudness: a slider (0–200%) and a mute button for every instrument that plays and every drum that has steps.
 // st.volumes keeps only the ones that aren't 100 (left out: as before).
-const mbVolumesHtml = () => `<details class="sd-card mb-vols" data-nodirty><summary>Loudness of each part ${help("Make one instrument or drum louder or quieter, or mute it. 100% is as the mood makes it.")}</summary><div class="mb-volsb"></div></details>`;
+const mbVolumesHtml = () => `<details class="sd-card mb-vols" data-nodirty><summary>Loudness of each part ${help("voice-studio.music-bed.volumes")}</summary><div class="mb-volsb"></div></details>`;
 function mbVolumesWire(root, st, changed) {
   const host = root.querySelector(".mb-volsb"), before = {};
   const level = (n) => st.volumes?.[n] ?? 100;

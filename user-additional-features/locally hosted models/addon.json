@@ -3,6 +3,7 @@
   "name": "Locally hosted models",
   "what": "Tools and models running on this Mac (voices, word timing, a scene renderer, picture makers, scorers, background removers): their cards in Connections → Locally hosted, starting, stopping and testing them, and the hosts that come with the app, each set up with a button that asks before it downloads. Without this folder the studio has no local models: Connections says that locally hosted models cannot connect, and making a voice, timing words, rendering a scene or using a model on this Mac stops with the same message; saved entries and model folders stay as they are.",
   "server": "pixelstudios.addons.localmodels.LocalModelsAddOn",
+  "help_texts": "help-texts.json",
   "scripts": ["page/local-models.js", "page/model-setup.js"],
   "styles": ["page/local-models.css"]
 }

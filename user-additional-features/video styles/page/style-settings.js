@@ -43,7 +43,7 @@ function vstEditorPane(host, o) {
   let set = { ...(o.own.video_style_settings || {}) };
   const opts = list.map((s) => `<option value="${esc(s.id)}" ${s.id === cur ? "selected" : ""}>${esc(s.name)}</option>`).join("");
   host.innerHTML = `<div class="muted" style="font-size:var(--size-small);margin:6px 0">A whole look for ${o.scene ? "this scene" : "this template's scenes"}: how the pictures look, and whether the movement jumps in whole frames like hand-made animation. The captions stay clear. Catalog → Templates → Video styles shows each one moving.</div>
-    <div class="ss-grid"><label>Video style ${help("Empty follows the level above (a scene: its template, then its video, then its project). None turns styles off here.")} ${fromCatalog("video-styles", { what: "Each one plays a sample there." })}</label>
+    <div class="ss-grid"><label>Video style ${help("video-styles.video-style")} ${fromCatalog("video-styles", { what: "catalog.from-catalog.samples" })}</label>
       <select class="vst-pick"${o.ro ? " disabled" : ""}><option value="" ${cur ? "" : "selected"}>${esc(vstAboveText(o.above || [], o.scene))}</option><option value="none" ${cur === "none" ? "selected" : ""}>None</option>${opts}${missing ? `<option value="${esc(cur)}" selected>${esc(cur)} (not here: kept, not applied)</option>` : ""}</select></div>
     <div class="vst-what muted" style="font-size:var(--size-small);margin:8px 0 4px"></div>
     <div class="ss-grid vst-controls"></div>

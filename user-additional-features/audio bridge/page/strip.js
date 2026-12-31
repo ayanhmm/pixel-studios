@@ -5,7 +5,7 @@
 // strip-drag.js (mouse and keys), strip-play.js (hearing it), strip-pace.js (how often scenes change), strip-problems.js.
 // The song and its part are the video's own music (videos/video-music.js), chosen above it in the same card.
 // What it saves is ordinary, so a studio without the add-on plays and builds the video the same.
-const ABS_HELP = "Makes the scenes of this video change in time with its music. Let the studio find the beats of the song, pick how often the scenes should change, press Play to hear it, then Apply. Each scene then ends on a beat. A scene is never made shorter than its voice. Undo (⌘Z) takes back each change.";
+const ABS_HELP = "audio-bridge.strip.about";   // its "?" (help-texts.json)
 const ABS = { sig: {}, wait: {}, ui: {}, tall: {} };   // per video: the scenes last seen (for the moments), what is chosen, and the section's height
 const absUrl = (rid, what = "") => `audio-bridge/videos/${encodeURIComponent(rid)}${what ? `/${what}` : ""}`;
 const absName = (n) => esc(short(n || "this scene", 40));

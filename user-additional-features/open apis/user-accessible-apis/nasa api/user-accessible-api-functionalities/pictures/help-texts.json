@@ -1,0 +1,19 @@
+{
+  "nasa-pictures.search": {
+    "title": "NASA: free pictures",
+    "where": "Library → Images → NASA",
+    "short": "NASA's Image and Video Library: planets, nebulae, rockets, astronauts, the Earth from space.",
+    "points": [
+      "Old missions too. No account or key needed.",
+      "The copy downloaded is the smallest that still fills a screen, so a huge original is never fetched when a ready one will do.",
+      "NASA asks to be named as the source: the credit line is kept for you."
+    ],
+    "more": "Its material is generally free of copyright, but some items belong to someone else: those whose own description says so are left out unless you ask for them, and saving one asks first. That check reads words, so look at the item's page when it matters.\n\nNASA's logos aren't free to use, people who can be recognised have rights of their own, and nothing you make may look as if NASA approved it.",
+    "words": [
+      "space",
+      "planets",
+      "nasa",
+      "astronomy"
+    ]
+  }
+}

@@ -9,7 +9,7 @@ function xbLookHtml(b, d, look = {}, open = []) {
   const lk = b ? xbLook(b, d, look) : null, n = (o) => Object.keys(o || {}).length, said = (o) => (n(o) ? `${n(o)} changed` : "as usual");
   const fold = (id, name, o, body) => `<details class="xb-more" data-more="${id}" ${open.includes(id) ? "open" : ""}><summary>${name} <span class="muted">${said(o)}</span></summary><div class="xb-parts">${body}</div></details>`;
   return `<div class="ss-grid"><label>Panel</label><select class="xb-theme" aria-label="Panel">${optionList([["dark", "Dark panel"], ["light", "Light panel"], ["none", "No panel"]], look.theme || "dark")}</select>
-      <label>Main colour ${help("Every part you haven't given a colour of its own follows it: bars, lines, pins, the right answer.")}</label><span><input type="color" class="xb-accent" value="${xbE(xbColour(look.accent, "#ffc83d"))}" aria-label="Main colour"></span></div>
+      <label>Main colour ${help("explainer-blocks.main-colour")}</label><span><input type="color" class="xb-accent" value="${xbE(xbColour(look.accent, "#ffc83d"))}" aria-label="Main colour"></span></div>
     ${!lk ? "" : fold("colours", "Colour of each part", look.colours, lk.colours.map(([k, name, css]) => { const on = lk.changed(k);
       return `<div class="xb-one" data-k="${xbE(k)}"><input type="color" data-col="${xbE(k)}" ${on ? 'data-set="1"' : ""} value="${xbHexIn(lk, on ? lk.col(k) : css)}" aria-label="${xbE(name)}"><span class="xb-name" title="${xbE(name)}">${xbE(name)}</span>${xbBackBtn("colour", on)}</div>`; }).join(""))
     + fold("sizes", "Size of each part", look.sizes, lk.sizes.map(([k, name, lo, hi, , unit = "%"]) => { const v = lk.raw(k);

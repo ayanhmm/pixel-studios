@@ -1,0 +1,19 @@
+{
+  "wikimedia-commons-videos.search": {
+    "title": "Wikimedia Commons: free videos",
+    "where": "Library → Videos → Wikimedia Commons",
+    "short": "Free videos from Wikimedia Commons: time-lapses, clouds, the sea, space, cities, old films.",
+    "points": [
+      "Only free-to-use licences are shown (CC0, public domain, CC BY; share-alike when you choose it, and saving one asks first).",
+      "Each is saved at the quality chosen: Commons' own smaller copy when it's enough, so a 480p background never downloads a 4K file.",
+      "Saved with its licence, author and credit line, tagged “wikimedia commons”; it plays without sound."
+    ],
+    "words": [
+      "wikipedia",
+      "commons",
+      "timelapse",
+      "background video",
+      "free videos"
+    ]
+  }
+}
