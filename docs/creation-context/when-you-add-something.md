@@ -79,7 +79,7 @@ The owner: whenever something is touched, the test studio is updated too. The bu
 - **An event the browser also sends from inside** (`cancel` and `close` of a dialog, `toggle` of a details): check `e.target` before acting. A file chooser's Cancel sends `cancel` too, and it travels up (case `cancel-file-chooser`).
 - **A picture of an exact size** isn't refused when it is another size: `await pictureFit(file, { title, why, sizes, sharp })` (`dialogs/picture-fit.js`) crops and resizes it and answers a canvas, or null for Cancel.
 - Saves to the library with `keepDetails`; its cards on the tool's Overview with `workshopCards`.
-- A "?" (`help(…)`) that says what it is for and links to a how-to.
+- A "?" drawn with `help("<id>")`, its entry in the area's file (`static/help-texts/<area>.json`) or the add-on's `help-texts.json`: what it is for, and a link to a how-to ([how-to-write-a-question-mark.md](how-to-write-a-question-mark.md)).
 - A test case: make one, save it, open it again (above).
 - Can Auto-pilot make the same thing? Give it a tool. Can a pack hold it? See below.
 
@@ -95,7 +95,7 @@ The owner: whenever something is touched, the test studio is updated too. The bu
 ## Something on the page
 | Adding | Update |
 |---|---|
-| A page | `PAGES` and the router; its title, its "?" (`page-help.js`), ⌘K; a test case. *Every page opens without an error* finds it through the menu |
+| A page | `PAGES` and the router; its title, its "?" (`page-help.js`, an entry in `static/help-texts/pages.json`), ⌘K; a test case. *Every page opens without an error* finds it through the menu |
 | A kind of section or card | the lists in `static/styles/shell/section-shading.css`, so it is shaded like the rest; when it is a grid, `cards-keep-their-width.css` too, so nothing in it hangs over its edge (an add-on's card says `grid-template-columns: minmax(0, 1fr)` itself) |
 | A colour or shade | a variable in `themes-and-basics.css` (**a name that isn't there fails**; write `var(--warn)`, with no spare colour after a comma), in the dark **and both light blocks, which must be equal** |
 | An icon | `static/js/ui/line-icons.js`; no emoji in names |
@@ -149,6 +149,7 @@ Look here before you write something that may exist. If you need it slightly dif
 | A new kind of image | one line in `IMG_SHELVES` and a case in `imgShelf` (`catalog/media-tabs.js`), the same in `MediaFindText.shelf`, its name in `MediaFindValidator`, a symbol in `IMG_SHELF_PIC`: the Library's row and every picker follow (2026-12-29) |
 | Anything that is only on or off | a slider: `<input type="checkbox" role="switch">` (or `<button class="ui-switch" role="switch" aria-checked>`); its look, and the looks to pick from, are in `static/styles/shell/ticks-and-sliders.css`. Its words say "turn on", not "tick". In Site Settings options `1` and `0` get one by themselves; mark a checkbox `data-onoff` to stand it at the end of its row. Picking from a list, agreeing, or choosing what goes into a file stays a plain checkbox: write no style of its own |
 | Line icons; the "?" button; what folds | `line-icons.js`, `help-button.js`, `folding.js` (all in `static/js/ui/`) |
+| The words of every "?" | `static/help-texts/<area>.json` (core) and each add-on's `help-texts.json` (named in `addon.json` as `"help_texts"`), loaded by `ui/help-texts.js`, searched by ⌘K (`ui/help-search.js`); never words in `help()` ([how-to-write-a-question-mark.md](how-to-write-a-question-mark.md)) |
 | Shades of sections; colours of the themes | `section-shading.css`, `themes-and-basics.css` (both in `static/styles/shell/`) |
 | Both kinds of 3D world: builder, walk, flights, preview, saving | `3d player/page/worlds/` |
 | Writing a `.glb`; movements from key moments; a prop's live preview; a movement tried on a character | `glb-file.js`, `key-moments.js`, `prop-preview.js` in `3d player/page/` |

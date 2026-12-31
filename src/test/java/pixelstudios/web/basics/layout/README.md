@@ -10,6 +10,7 @@ Reads the source files so the `layout_guard` group can check the code's shape.
 - `AddOnIndependence`: finds an add-on's code naming a sibling add-on's folder, Java package or served files, or an `addon.json` that requires something (add-ons stay independent; only an add-on's own inner folders may need it).
 - `FixedColours` (2026-12-30): counts the colours written by hand (a hex colour, an rgb() or rgba()) in each folder of the page scripts and styles, and in each add-on's style sheets; none may have more than it had after the colour themes' step 8.
 - `CardColumns`: finds a card that is a grid but doesn't say how wide its column is, so its contents would hang over its edge (2026-12-30)
+- `HelpTexts` (2026-12-31): reads every help-texts file and the page code: an id used with no entry, an entry used nowhere, an id twice or not starting with its file's area, a named blank not filled, a first line over 18 words, more than three points, HTML, and plain words in `help()` outside the list `PLAIN_WORDS`. Also used by `HelpTextsTests`.
 - `PageNames`: finds two page scripts giving one name to different things, and an add-on calling a function only another add-on has (2026-12-26: what two add-ons need lives in `static/js`).
 
 ## Depends on

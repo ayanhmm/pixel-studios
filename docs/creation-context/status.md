@@ -1,5 +1,12 @@
 # Status
 
+## 2026-12-31: the "?" words in help-texts files, and ⌘K Help (one draft PR)
+- Every "?" takes its words from a help-texts file: `static/help-texts/<area>.json` for the studio, each add-on's own `help-texts.json` (named in its `addon.json` as `"help_texts"`). All of them follow one shape: bold first line, up to three points, **More**, a guide link. Page code draws `help("<id>")`. How to write one: [how-to-write-a-question-mark.md](how-to-write-a-question-mark.md).
+- The studio sends them all in `/help-texts.js` (`HelpTextFiles.java`) before the first draw. One shared "?" button (`ui/help-button.js`): hover opens, click keeps, Esc or a click elsewhere closes, More by keyboard, the box stays on screen and stays while the pointer is in it.
+- ⌘K has a **Help** group (last, once something is typed): the answer opens in the ⌘K box with Back, **Take me there** and **Read the guide** (`ui/help-search.js`). Plain words, no network, nothing kept.
+- The proofreading script (`src/main/tools/help-proof/`) writes `user-data/help-proof.html`. Checks: `layout_guard` (`layout/HelpTexts.java`), test group `help_texts`, page checks `selftest/help-texts.js`. **Needs a restart** (Java).
+- Testing: only GitHub's runs. Not merged.
+
 ## 2026-12-31: one Edit this voice button, several audios, the script as a card
 - **Clip voice**: one **Edit this voice** button opens the voice studio; its "?" says what is in there and links to Setup → Voice for the same effects on every scene (`help(…, { link: ["go:name", words] })` does `HELP_GO.name()` on the page instead of opening a new tab).
 - **Audio bridge has a tab in Workshop → Music studio** (2026-12-31): Find the beats, Cut a video to a song. **Overview sheet** moved from Report to the Final video heading. Page files only.

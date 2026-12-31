@@ -10,6 +10,7 @@ One JSON list for each area; the folders a case shows in are its own `folders`, 
 | `clips-editor.json` | Clips editor |
 | `compile-and-build.json` | Compile and build |
 | `film-editor.json` | Film editor |
+| `help.json` | The "?" boxes and ⌘K Help |
 | `phone-keyboard-safari.json` | Phone, keyboard and Safari |
 | `projects-and-connections.json` | Projects and Connections |
 | `templates.json` | Templates |

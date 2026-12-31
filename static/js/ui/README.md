@@ -8,12 +8,14 @@
 - `alerts.js`: error boxes
 - `rich-text.js`: fonts in notes
 - `page-access.js`: the skip link, a name for every open pop-up, the tab's title
-- `help-button.js`: `help()`, the one source of every ? button, and the pop-up it opens; never write a ? by hand (2026-12-24)
-- `page-help.js`: what the top bar's ? says on pages with no ? of their own (2026-12-17)
+- `help-button.js`: `help("<id>", { vals })`, the one source of every ? button, and the box it opens: bold first line, points, More; hover opens, click keeps open, Esc or a click elsewhere closes and the focus goes back; the box stays on screen and while the pointer is inside it. Never write a ? by hand (2026-12-24; 2026-12-31)
+- `help-texts.js`: loads the help texts the studio sends in `/help-texts.js` (from `static/help-texts/` and each add-on's `help-texts.json`), checks their shape and fills named blanks, escaped (2026-12-31)
+- `help-search.js`: ⌘K's Help group: plain word search of every help text, the answer inside the ⌘K box with Back, Take me there and Read the guide; no network, nothing kept (2026-12-31)
+- `page-help.js`: what the top bar's ? says on pages with no ? of their own; its words are in `static/help-texts/top-bar.json` (a Connections page: `connections.json`; an add-on page: its own file) (2026-12-17; 2026-12-31)
 - `card-contents.js`: the Contents menu beside Filters and Sort: which fields a page's cards show (`prefs.cardFields`; the name always shows) (2026-12-18)
 - `long-lists.js`: lists that can grow show 10 rows at a time with a thin scroll bar: boxes marked `.cap-list`, and any on-screen box of more than 10 stacked rows you act on; `listSearch()` puts a search box above a list (2026-12-21)
 - `menu-options.js`: which options Filters, Sort and Contents show (`prefs.menuShow`), and the extra filters, orders and card parts that start hidden; applied in `pageOf`, `sortList` and `cardControls` (2026-12-21)
-- `command-palette.js`: ⌘K (Ctrl+K) opens a box to jump to any page, project, video or action; lists what the rail, its menus and the shortcuts offer (2026-12-18)
+- `command-palette.js`: ⌘K (Ctrl+K) opens a box to jump to any page, project, video or action; lists what the rail, its menus and the shortcuts offer (2026-12-18); once something is typed, help answers show last (`help-search.js`, 2026-12-31)
 - `workshop-menu.js`: the one list of the Workshop's tools (`WORKSHOP`), the second side column that shows it, and `openWorkshopTool(id, words)`; a new tool is one line there (2026-12-25)
 - `catalog-button.js`: `fromCatalog()`, the round button beside a choice of Catalog cards, its link to the card and its switch (2026-12-27)
 - `catalog-menu.js`: the Catalog's groups in its side column, their pages as tabs, and Browse all (`catalogGroups`, `catalogPages`, an add-on's own through `pages`), which one is open, drawn with `sideColumn` of `workshop-menu.js` (2026-12-27)

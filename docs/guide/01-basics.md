@@ -86,6 +86,10 @@ Point at anything in this menu to read what it does.
 
 **⌘K** (Ctrl+K off a Mac; 2026-12-18), or **Settings → Go to…**, opens a box to jump anywhere: type a few letters of a page (Global instructions, Voice studio, Audio connections…), a project, a video or an action (Site Settings, Recently deleted, Create on this page, any shortcut's action), then ↑ ↓ and Enter. A Workshop add-on that isn't installed is listed too and says to contact the administrator. Its keys can be changed in Site Settings → Shortcuts. (2026-12-21) Clicking a section's name folds it open or shut (kept in this browser), and the ☆ on a row (or Alt+P on the lit row) pins it: pinned rows come first, in **Pinned**, every time the box opens. Typing still searches every section, folded or not.
 
+**⌘K finds help answers too** (2026-12-31). Once you type something, a **Help** group shows last: the five "?" answers that match best, then **Show all N help answers**. Pick one and the answer opens inside the ⌘K box. **Back** goes back to the list with your words still typed. **Take me there** opens the place and lights up its **?**; for a place inside a video it uses the video you have open, and with none open it says in words where to go. **Read the guide** opens the part of this guide it comes from. The search is plain words, needs no network and keeps nothing; Help rows are never pinned.
+
+**The ? box** (2026-12-31). Every **?** on the site opens the same kind of box: a **bold first line** that says what the thing is or does, up to three short points, and **More** (closed until you press it) with the rest, sometimes with a link to the guide. Point at a **?** to open it, click to keep it open, and press Esc or click elsewhere to close it (the focus goes back to the **?**). You can move the pointer into the box to read it or press **More**, and it stays; with the keyboard, Tab to **More** and press Enter. The box always stays on the screen, and a long one scrolls.
+
 **⌘⇧E** closes every section on the page you're on (cards, clips, guide parts); when everything is closed it opens them all. A note says which it did. The left menu isn't touched.
 
 ### Undo and redo

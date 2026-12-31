@@ -51,9 +51,9 @@ user-additional-features/<name>/
 { "id": "cover-maker", "name": "Cover maker", "what": "One or two plain sentences.",
   "server": "pixelstudios.addons.covermaker.CoverMakerAddOn",
   "scripts": ["page/layout.js", "page/covers.js"], "styles": ["page/cover-maker.css"],
-  "standalone": "start.sh", "holds": "user-accessible-features" }
+  "standalone": "start.sh", "holds": "user-accessible-features", "help_texts": "help-texts.json" }
 ```
-"holds" only when it has parts. `what` is the text the user sees, so write it for them.
+"holds" only when it has parts. `what` is the text the user sees, so write it for them. `"help_texts"` (2026-12-31) names the file with the words of its "?" buttons; the area of their ids is the add-on's id ([how-to-write-a-question-mark.md](../how-to-write-a-question-mark.md)).
 
 ## How it plugs in
 - **Server:** the core knows interfaces only (`src/main/java/pixelstudios/addons/AddOns.java`): routes, a voice maker, a search source, a step in the build. It compiles and starts with no add-ons.

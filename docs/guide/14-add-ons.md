@@ -103,7 +103,7 @@ one functionality and its card under **Online libraries**, its **Generate** choi
 files already saved from it stay (saved animations still play). A folder only loads from its proper place; put
 elsewhere it's ignored. See `open apis/README.md`.
 
-Each folder has its own `README.md`, an `addon.json` (its id, name, server class, page scripts and styles), its page
+Each folder has its own `README.md`, an `addon.json` (its id, name, server class, page scripts and styles, and since 2026-12-31 `help_texts`: the file with the words of its "?" buttons), its page
 files (`page/`), and its server code (`server/`, built with the studio). An add-on's page can also
 open inside the studio at `/addon/<id>`. What an add-on keeps when used on its own is in that add-on's own **`user-data/`**
 folder (like the studio's): yours, and not part of the project's history. It keeps only what that tool uses (settings, and the
