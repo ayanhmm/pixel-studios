@@ -44,6 +44,7 @@
     "from": ["Draw Things' own model downloads"],
     "disk_gb": 2.2,
     "memory_gb": 2.3,
+    "only": "mac-or-windows",
     "needs": [{"os": "mac", "programs": ["draw-things-cli"]}],
     "files": [
       {

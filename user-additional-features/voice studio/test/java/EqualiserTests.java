@@ -143,7 +143,7 @@ final class EqualiserTests {
             for (String part : List.of("function equaliserDialog(", "voice-studio/eq/presets", "voice-studio/eq/save", "eq: equaliserDialog", "vsp-eq", "getFrequencyResponse"))
                 check(vs.contains(part), part);
             String app = Api.pageSource();
-            check(app.contains("au-eq") && app.contains("eqOptions") && app.contains("ss-eq-need"), "the audio cards and the video's settings (the contact-admin box without the add-on)");
+            check(app.contains("me-eq-go") && app.contains("openInEqualiser") && app.contains("eqOptions") && app.contains("ss-eq-need"), "a sound's Edit window and the video's settings (the contact-admin box without the add-on)");
             check(app.contains("rows.auto_ducking") && app.contains("Turn on auto-ducking"), "the video's Auto-ducking row (the contact-admin box without the add-on)");
             String ap = Text.read(TestEnvironment.ROOT.resolve("user-additional-features/agent autopilot/user-accessible-functionalities/sounds and music/server/AutopilotSoundTools.java"));
             for (String tool : List.of("\"equalisers\"", "\"try_equaliser\"", "\"equalise_audio\"", "\"save_equaliser\"", "\"suggest_equaliser\""))

@@ -97,6 +97,8 @@ def cannot(s):
     only = s.get("only")
     if only == "mac" and OS != "mac":
         return "It runs on a Mac only."
+    if only == "mac-or-windows" and OS not in ("mac", "windows"):
+        return "It runs on a Mac or on Windows only."
     if only == "apple-silicon" and (OS != "mac" or platform.machine() != "arm64"):
         return "It runs on a Mac with Apple silicon only (M1 or newer)."
     return ""
