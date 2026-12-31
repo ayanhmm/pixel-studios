@@ -36,16 +36,16 @@ export default async function (check) {
     const back = keep(), b = (TPL().templates || []).find((x) => x.id === "two-characters") || TPL().templates[0];
     const frame = () => { const d = sceneDoc({ ...b.slots }, JSON.parse(JSON.stringify(b.settings || {})), { place: SAMPLE.place, chars: [], things: [], text: "Hello there", narration: "one two" }, { duration: 3, preview: true });
       // In a stage, as a still or the preview shows it. A colour counts where it is drawn: text colour only on an element with
-      // text of its own (a box with no text only passes it on), a border only where it has width.
+      // text of its own (a box with no text only passes it on), a border only where it has width; a part not drawn (a <style>) has none.
       const s = document.createElement("div"); s.className = "tp-stage"; s.style.cssText = "position:fixed;left:-9999px;top:0;width:360px;height:640px;aspect-ratio:auto"; s.innerHTML = d.html; document.body.append(s);
       const id = s.firstElementChild?.id || "-", same = (t) => String(t).split(id).join("#scene");   // each draw gets its own random id
-      try { return [same(d.html), ...[...s.querySelectorAll("*")].map((el, i) => { const c = getComputedStyle(el), txt = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+      try { return [same(d.html), ...[...s.querySelectorAll("*")].map((el, i) => { const c = getComputedStyle(el); if (c.display === "none") return `${i}:${el.tagName} not drawn`; const txt = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
         return `${i}:${el.tagName}.${el.getAttribute("class") || ""} ${txt ? c.color : ""} ${c.backgroundColor} ${parseFloat(c.borderTopWidth) ? c.borderTopColor : ""} ${c.fill} ${c.stroke}`; }).map(same)]; } finally { s.remove(); } };
     try {
       prefs.colours = { pick: "default", own: [] }; ctApply(); const a = frame();
       prefs.colours = { pick: "sunset", own: [] }; ctApply(); const c = frame();
-      const diff = a.findIndex((x, i) => x !== c[i]);
-      return diff < 0 && a.length === c.length || `the frame changed with the theme at ${String(a[diff]).slice(0, 160)} → ${String(c[diff]).slice(0, 160)}`;
+      const diffs = a.map((x, i) => x === c[i] ? "" : `${String(x).slice(0, 120)} → ${String(c[i]).slice(0, 120)}`).filter(Boolean);
+      return !diffs.length && a.length === c.length || `the frame changed with the theme (${diffs.length}): ${diffs.slice(0, 3).join(" | ")}`;
     } finally { back(); }
   });
   await check("a damaged theme falls back to Default, and damaged kept colours are left off the page (2026-12-30)", () => {
