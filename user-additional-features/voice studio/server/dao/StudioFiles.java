@@ -1,5 +1,6 @@
 package pixelstudios.addons.voicestudio.dao;
 
+import pixelstudios.catalog.VoiceSamples;
 import pixelstudios.config.Config;
 import pixelstudios.store.Store;
 import pixelstudios.store.dao.UserData;
@@ -43,6 +44,14 @@ public final class StudioFiles {
             if (!id.matches("(piece|kept)-[0-9a-f]{12}")) throw new IllegalArgumentException("No such piece: " + id);
             Path f = (id.startsWith("kept-") ? keptDir() : dir()).resolve(id + ".wav");
             if (!Files.isRegularFile(f)) throw new IllegalArgumentException("A take is gone (the studio keeps them a day): record it again.");
+            return f;
+        }
+        String named = Util.str(x, Keys.AUDIO);
+        if (VoiceSamples.names(named)) {   // (2026-12-31) a tuning heard on a voice sample
+            Map<String, Object> s;
+            synchronized (Store.LOCK) { s = VoiceSamples.get(named); }
+            Path f = s == null ? null : VoiceSamples.recording(s, "");
+            if (f == null) throw new IllegalArgumentException("There's no voice sample '" + named + "' in the Catalog.");
             return f;
         }
         Map<String, Object> a;

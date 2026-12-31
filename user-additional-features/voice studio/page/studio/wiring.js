@@ -52,6 +52,7 @@ function wireVoiceStudio(root) {
     if (cur && t.closest(".vs-autoclean")) { vsSnap(); vsLeave(cur, true); Object.assign(cur.clean, { trim_silence: true, rumble: true, denoise: "light", deess: true, compress: true, normalize: true }); return vsChanged(root); }
     const dn = t.closest(".vs-dn"); if (cur && dn) { vsSnap(); vsLeave(cur, true); cur.clean.denoise = dn.dataset.dn; return vsChanged(root); }
     const at = t.closest(".vs-at"); if (cur && at) { vsSnap(); vsLeave(cur); cur.voice.autotune = at.dataset.at; cur.preset = ""; return vsChanged(root); }
+    if (cur && t.closest(".vs-tune")) { const id = await pickTuning(cur.preset); if (id && root.isConnected) tuneSet(root, id); return; }
     const mb = t.closest(".vs-mine-new, .vs-mine-upd, .vs-mine-ren, .vs-mine-del, .vs-mine-ok, .vs-mine-no"); if (cur && mb) return vsMineDo(root, mb.className.match(/vs-mine-(\w+)/)[1]);
     if (t.closest(".vs-sadd")) { vsSnap(); const a = sfxAudio().find((x) => x.kind === "effect") || sfxAudio()[0]; st().sfx.push({ audio: a.id, at: 0, volume: 70 }); return vsChanged(root, "polish"); }
     const sr = t.closest(".vs-sfx-row");
@@ -71,14 +72,6 @@ function wireVoiceStudio(root) {
     if (t.matches(".vs-fxeq")) { const c1 = st().pieces[st().sel]; if (c1) { if (t.value === "off") delete c1.eq; else c1.eq = t.value; } vsDirty(); return; }
     if (t.matches(".vs-forsel")) { st().sel = Number(t.value); vsTakes(root); vsPolish(root); return; }
     if (t.matches(".vs-mine-in")) return;   // a name being typed
-    if (t.matches(".vs-preset")) {   // a voice picked: its settings copied onto the take (yours: its Clean ones too)
-      const c0 = st().pieces[st().sel]; if (!c0 || !t.value) return;
-      vsSnap(); snapFor = null;
-      const pr = VS_PRESETS.find(([k]) => k === t.value), my = vsMineOf(t.value);
-      if (pr) { c0.voice = { ...VS_VOICE0, ...pr[2] }; c0.preset = pr[0]; }
-      else if (my) { c0.voice = { ...VS_VOICE0, ...(my.voice || {}) }; c0.clean = { ...VS_CLEAN0, ...(my.clean || {}) }; c0.preset = c0.mine = my.id; }
-      return vsChanged(root);
-    }
     if (snapFor !== t) { vsSnap(); snapFor = t; }
     const n = (min, max) => Math.min(max, Math.max(min, Number(t.value) || 0));
     if (p) {
@@ -107,8 +100,7 @@ function wireVoiceStudio(root) {
     const sr = t.closest(".vs-sfx-row");
     if (sr) { const x = st().sfx[Number(sr.dataset.i)]; if (t.matches(".vs-sa")) x.audio = t.value; if (t.matches(".vs-sat")) x.at = n(0, 600); if (t.matches(".vs-svol")) x.volume = n(0, 300); }
     show();
-    const ps = $(".vs-preset", root);
-    if (ps && cur && ps.value !== (cur.preset || "")) { if (!cur.preset && !ps.querySelector('option[value=""]')) ps.insertAdjacentHTML("afterbegin", `<option value="">Your own settings (not saved as a voice)</option>`); ps.value = cur.preset || ""; }
+    const tune = $(".vs-tune b", root); if (tune && cur) tune.textContent = vsTuneName(cur);
     if (cur && t.closest(".vs-pbody") && !t.closest(".vs-sfx-row")) { const sb = $(`.vs-take[data-i="${st().sel}"] .vs-tset`, root); if (sb) sb.textContent = vsSummary(cur); }
     vsDirty(); vsResultNote(root); vsUndoBtns(root);
   });

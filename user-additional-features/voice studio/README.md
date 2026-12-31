@@ -5,7 +5,7 @@ de-ess, compression, loudness); change the voice (pitch, speed, bass, treble, ec
 with key detection); add fades and sound effects. Light ffmpeg work on this Mac, no AI model.
 
 **New on 2026-12-08:** the 🎭 Voice tab picks a voice from a **dropdown** (the ready-made ones, then your own with ★).
-**＋ Save as my voice** keeps a take's Voice and Clean settings under your name for it; **💾 Update it**, **✎ Rename** and **🗑 Delete** change it (they're kept in `user-data/settings/voice-studio-voices.json`). And when it isn't recording a scene's voice, its
+**Tuning** in a take's Voice tab opens the voice tunings as cards; **＋ Save as new** keeps the take's Voice and Clean settings as one of yours; **💾 Update it**, **✎ Rename** and **🗑 Delete** change it, there or in Catalog → Audio → **Voice tuning** (they're kept in `user-data/settings/voice-studio-voices.json`). And when it isn't recording a scene's voice, its
 **📜 Lyrics** box takes your words (they scroll while you record) and saves them with the voice, each word timed.
 
 ## In Pixel Studios
@@ -14,9 +14,9 @@ Keep this folder directly at `Pixel Studios/user-additional-features/voice studi
 builds it). It then opens from:
 
 - the Clips editor's **Voice studio** section (under the Template editor) → its **Studio** way, drawn right there (and 🎙 on the scene's voice starts it from that voice; a voice piece's studio is still a pop-up);
-- **Catalog → Audios** → ＋ Add audio → **🎙 Voiceover**, and ✎ Edit → **Edit in the voice studio** on any audio;
+- **Catalog → Audios** → ＋ Add audio → **🎙 Voiceover**, and ✎ Edit → **Edit the sound** on any audio;
 - a voice card's **🎛 Effects** (projects and videos): the effects are put on every voice the card makes.
-- **🎚 Equaliser** on the voice studio's page, **🎚** on every card in Catalog → Audios, the studio's **Finish** tab, a voice card's **🎛 Effects**, and a video's (or project's) **Setup → Voice → Equaliser**.
+- **🎚 Equaliser** on the voice studio's page, **Open the Equaliser** in any sound's ✎ Edit → **Edit the sound**, the studio's **Finish** tab, a voice card's **🎛 Effects**, and a video's (or project's) **Setup → Voice → Equaliser**.
 
 Without this folder, those buttons say "Contact the app administrator to get it." A voice card keeps its effects but doesn't apply them (the card
 and the scene's voice say so); everything else works. A video's equaliser setting stays in its Setup as a button that says the same; a value chosen earlier is kept and
@@ -31,7 +31,7 @@ not applied (the build's Sound step says so).
 (Short steps: `user-standalone-launch-instructions.md`.) It runs Pixel Studios on a private data folder (this folder's
 own `user-data/`) and opens just the voice studio's page at <http://127.0.0.1:8791/addon/voice-studio?alone=1>
 (`./start.sh 8800` for another port; `NO_OPEN=1` not to open the browser): 🎙 Record a new voice, and your voices with
-✎ Edit → Edit in the voice studio. What you save goes to that private studio's Catalog → Audios (in `user-data/media/`). There's no separate
+✎ Edit → Edit the sound. What you save goes to that private studio's Catalog → Audios (in `user-data/media/`). There's no separate
 page any more (owner, 2026-12-03: "a completely start.sh based app"). This folder must sit directly in
 `user-additional-features/`.
 

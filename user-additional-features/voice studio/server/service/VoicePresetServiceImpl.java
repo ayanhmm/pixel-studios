@@ -3,6 +3,7 @@ package pixelstudios.addons.voicestudio.service;
 import pixelstudios.addons.voicestudio.api.VoicePresetService;
 import pixelstudios.addons.voicestudio.dao.VoicePresetDao;
 import pixelstudios.addons.voicestudio.validation.VoicePresetValidator;
+import pixelstudios.catalog.MediaDetails;
 import pixelstudios.http.Response;
 import pixelstudios.store.Bin;
 import pixelstudios.store.Store;
@@ -12,7 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-/** The owner's own named voices. */
+/** The owner's own voice tunings (called voices until 2026-12-31): Catalog → Audio → Voice tuning. */
 public final class VoicePresetServiceImpl implements VoicePresetService {
     // ---- (2026-12-08, owner: "allow user to add/rename custom voices with his own sliding settings") the owner's own
     // voices: named settings of the Voice and Clean tabs, listed with the ready-made ones in the Voice tab's dropdown.
@@ -45,7 +46,7 @@ public final class VoicePresetServiceImpl implements VoicePresetService {
             String name = b.containsKey(Keys.NAME) ? Util.str(b, Keys.NAME).strip() : Util.str(was, Keys.NAME);
             String badName = VoicePresetValidator.nameError(name);
             if (badName != null) return Response.err(400, badName);
-            if (all.stream().anyMatch(v -> v != was && Util.str(v, Keys.NAME).equalsIgnoreCase(name))) return Response.err(409, "You already have a voice called “" + name + "”.");
+            if (all.stream().anyMatch(v -> v != was && Util.str(v, Keys.NAME).equalsIgnoreCase(name))) return Response.err(409, "You already have a voice tuning called “" + name + "”.");
             Map<String, Object> clean = b.containsKey(Keys.CLEAN) ? Util.map(b.get(Keys.CLEAN)) : Util.map(was == null ? null : was.get(Keys.CLEAN)),
                     voice = b.containsKey(Keys.VOICE) ? Util.map(b.get(Keys.VOICE)) : Util.map(was == null ? null : was.get(Keys.VOICE));
             String bad = VoicePresetValidator.settingsError(clean, voice);
@@ -55,6 +56,8 @@ public final class VoicePresetServiceImpl implements VoicePresetService {
             Map<String, Object> v = new java.util.LinkedHashMap<>();
             v.put(Keys.ID, was == null ? Util.newId("vv") : id);
             v.put(Keys.NAME, name);
+            v.put(Keys.DESCRIPTION, b.containsKey(Keys.DESCRIPTION) ? Util.str(b, Keys.DESCRIPTION).strip() : was == null ? "" : Util.str(was, Keys.DESCRIPTION));   // (2026-12-31) its card in Catalog → Audio → Voice tuning
+            v.put(Keys.TAGS, b.containsKey(Keys.TAGS) ? MediaDetails.tags(b.get(Keys.TAGS)) : Util.list(was == null ? null : was.get(Keys.TAGS)));
             v.put(Keys.CLEAN, new java.util.LinkedHashMap<>(clean));
             v.put(Keys.VOICE, new java.util.LinkedHashMap<>(voice));
             if (was == null) all.add(v); else all.set(all.indexOf(was), v);

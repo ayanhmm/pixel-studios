@@ -27,13 +27,21 @@ const vsNewSettings = () => { const s0 = VS.st?.pieces[VS.st.sel]; return s0 ? {
 const VS_REC = { stream: null, rec: null, chunks: [], t0: 0, tick: 0, raf: 0, an: null, paused: false, pausedAt: 0, pausedFor: 0, scroll: 0 };
 let VS_AC = null;
 const vsAc = () => (VS_AC ||= new (window.AudioContext || window.webkitAudioContext)());
-const VS_PEAKS = {};   // url → peaks (a waveform's bars), or a promise of them
 const VS_CLEAN0 = { trim_silence: false, denoise: "off", rumble: false, gate: false, deess: false, compress: false, normalize: false };
 const VS_VOICE0 = { pitch: 0, speed: 1, echo: "none", look: "none", bass: 0, treble: 0, autotune: "off", key: "auto", scale: "auto" };   // (2026-12-02) autotune finds the key itself unless one is picked
 const VS_KEYS = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
-const VS_PRESETS = [["natural", "🙂 Natural", {}], ["deeper", "🐻 Deeper", { pitch: -3, bass: 3 }], ["higher", "🐦 Higher", { pitch: 3, treble: 2 }],
-  ["narrator", "🎙 Narrator", { pitch: -1, bass: 2, treble: 1 }], ["giant", "👹 Giant", { pitch: -7, bass: 4, echo: "hall" }], ["chipmunk", "🐿 Chipmunk", { pitch: 7, speed: 1.1 }],
-  ["radio", "📻 Radio", { look: "radio" }], ["telephone", "☎ Telephone", { look: "telephone" }], ["robot", "🤖 Robot", { look: "robot" }], ["cave", "🕳 Cave", { echo: "cave" }], ["autotune", "🎵 Autotune", { autotune: "hard" }]];
+// the ready-made tunings: [id, name, the settings that differ, what it does, tags] (their cards: ../voice-tuning.js)
+const VS_PRESETS = [["natural", "🙂 Natural", {}, "The voice as it was recorded or made, with nothing changed.", ["plain"]],
+  ["deeper", "🐻 Deeper", { pitch: -3, bass: 3 }, "A lower, fuller voice. Good for a grown-up, a villain or a voice that sounds too thin.", ["character"]],
+  ["higher", "🐦 Higher", { pitch: 3, treble: 2 }, "A lighter, brighter voice. Good for a younger character.", ["character"]],
+  ["narrator", "🎙 Narrator", { pitch: -1, bass: 2, treble: 1 }, "A little lower, warmer and clearer, as storytellers sound. Good for a whole video.", ["story"]],
+  ["giant", "👹 Giant", { pitch: -7, bass: 4, echo: "hall" }, "Very deep, with a big hall around it. For giants, demons and gods.", ["character", "story"]],
+  ["chipmunk", "🐿 Chipmunk", { pitch: 7, speed: 1.1 }, "Very high and a little fast. For small animals and jokes.", ["character", "funny"]],
+  ["radio", "📻 Radio", { look: "radio" }, "Thin and a little rough, as if from an old radio. For news, history and memories.", ["device"]],
+  ["telephone", "☎ Telephone", { look: "telephone" }, "As if on the other end of a phone call.", ["device"]],
+  ["robot", "🤖 Robot", { look: "robot" }, "A metal, machine-like voice.", ["character", "device"]],
+  ["cave", "🕳 Cave", { echo: "cave" }, "Long echoes, as if in a cave or an empty temple. Good for slow, short lines.", ["place"]],
+  ["autotune", "🎵 Autotune", { autotune: "hard" }, "Snaps a sung voice onto the notes of its key, for the robotic pop sound.", ["singing"]]];
 const VS_CLEAN_ROWS = [["trim_silence", "Cut the silence at the start and end", "The quiet before you start speaking and after you stop is cut away."],
   ["rumble", "Remove rumble", "Cuts the low hum of fans, traffic and desk knocks (below 80 Hz): your voice stays as it is."],
   ["gate", "Noise gate", "Silences the quiet hiss between your words."],
@@ -83,7 +91,7 @@ function vsHtml(opts, inline = false) {
           <label>Count in</label><label class="check" style="margin:0"><input type="checkbox" role="switch" class="vs-countin" checked> 3, 2, 1 before it starts</label>
           <label>Browser cleanup</label><label class="check" style="margin:0"><input type="checkbox" role="switch" class="vs-bns" checked> Less background noise while recording</label></div></details>
         ${vsBackingHtml(opts)}</section>
-      <section class="vs-script card">${recHead("script", lyr ? "Words to read" : "Your words", lyr ? help("Type or paste the words (a song's lyrics, a script) to read while you record: they scroll as you speak. They're saved with the voice, and each word is timed (by the word-timing model when there is one, else spread over where you speak). Edit in the voice studio opens the voice with them again.") : "")}
+      <section class="vs-script card">${recHead("script", lyr ? "Words to read" : "Your words", lyr ? help("Type or paste the words (a song's lyrics, a script) to read while you record: they scroll as you speak. They're saved with the voice, and each word is timed (by the word-timing model when there is one, else spread over where you speak). Edit, then Open the voice studio, opens the voice with them again.") : "")}
         ${lyr ? `<textarea class="vs-prompter vs-lyrics" maxlength="4000" aria-label="Lyrics: the words to read while recording" placeholder="Type or paste a script or lyrics here. They scroll while you record, and are saved with the voice.">${esc(opts.script || "")}</textarea>`
           : `<div class="vs-prompter" tabindex="0">${opts.script ? esc(opts.script).replace(/\n/g, "<br>") : `<span class="muted">No words for this one: just speak.</span>`}</div>`}
         <div class="vs-rollrow"><label class="check"><input type="checkbox" role="switch" class="vs-roll" checked> Scroll while recording</label>

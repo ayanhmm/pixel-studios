@@ -21,7 +21,7 @@ function vsPolish(root) {
   const c = cur?.clean || VS_CLEAN0, v = cur?.voice || VS_VOICE0, f = st.finish, sfxA = sfxAudio().filter((a) => a.kind === "effect" || a.kind !== "voice");
   // a slider: its name and number on top, the words of its two ends below
   const sl = (cls, label, min, max, step, val, unit, tip, ends) => `<div class="vs-sl"><div class="vs-sl-top"><label>${label}${tip ? ` ${help(tip)}` : ""}</label></div><input type="range" class="${cls}" min="${min}" max="${max}" step="${step}" value="${val}" aria-label="${label}"><span class="vs-v">${val}${unit}</span>${ends ? `<div class="vs-ends"><span>${ends[0]}</span><span>${ends[1]}</span></div>` : ""}</div>`;
-  const forTake = ["clean", "voice"].includes(t), whose = VS.fxOnly ? `<div class="vs-for"><span class="muted" style="font-size:var(--size-small)">Put on every voice made with “${esc(cur?.name || "")}”, after it's made.</span></div>` : forTake ? (cur ? `<div class="vs-for"><span>Settings for</span><select class="vs-forsel" aria-label="Which take">${st.pieces.map((p, i) => `<option value="${i}" ${i === st.sel ? "selected" : ""}>${esc(p.name || `Take ${i + 1}`)}</option>`).join("")}</select>
+  const forTake = ["clean", "voice"].includes(t), whose = VS.tuning ? "" : VS.fxOnly ? `<div class="vs-for"><span class="muted" style="font-size:var(--size-small)">Put on every voice made with “${esc(cur?.name || "")}”, after it's made.</span></div>` : forTake ? (cur ? `<div class="vs-for"><span>Settings for</span><select class="vs-forsel" aria-label="Which take">${st.pieces.map((p, i) => `<option value="${i}" ${i === st.sel ? "selected" : ""}>${esc(p.name || `Take ${i + 1}`)}</option>`).join("")}</select>
       ${st.pieces.length > 1 ? `<button type="button" class="ghost small vs-same" data-tip="Give every take this one's cleaning and voice">⧉ Same for every take</button>` : ""}<span class="muted" style="font-size:var(--size-small)">each take has its own cleaning and voice</span></div>` : `<div class="vs-empty"><span class="vs-empty-ic">${lineIcon("sound", 26)}</span><b>Record a take first</b><span>Each take has its own cleaning and voice.</span></div>`)
     : `<div class="vs-for"><span class="muted" style="font-size:var(--size-small)">For the whole voice (all the takes together).</span></div>`;
   $(".vs-pbody", root).innerHTML = whose + (forTake && !cur ? "" : t === "clean" ? `<div class="vs-oneclick"><div><b>Clean it in one press</b><span class="muted">Turns on the usual ones for a voice recorded at a desk.</span></div><button type="button" class="vs-autoclean">Make it clean</button></div>
@@ -37,7 +37,7 @@ function vsPolish(root) {
           <select class="vs-key" aria-label="Key" style="width:auto" ${(v.autotune || "off") === "off" || v.scale === "chromatic" ? "disabled" : ""}><option value="auto" ${(v.key || "auto") === "auto" ? "selected" : ""}>Key: find it</option>${VS_KEYS.map((k) => `<option ${v.key === k ? "selected" : ""}>${k}</option>`).join("")}</select>
           <select class="vs-scale" aria-label="Scale" style="width:auto" ${(v.autotune || "off") === "off" ? "disabled" : ""}>${optionList([["auto", "Major or minor: find it"], ["major", "Major"], ["minor", "Minor"], ["chromatic", "Chromatic (every note)"]], v.scale || "auto")}</select></span>
         <label>Sounds like</label><select class="vs-look">${optionList([["none", "Itself"], ["radio", "An old radio"], ["telephone", "A telephone"], ["robot", "A robot"]], v.look)}</select>
-        ${VS.fxOnly ? `<label>Equaliser ${help("(2026-12-18) The voice through one of the equalisers too: a ready-made one or yours (made in Voice studio → 🎚 Equaliser).")}</label><select class="vs-fxeq">${eqOptions(cur?.eq)}</select>` : ""}</div>`
+        ${VS.fxOnly && !VS.tuning ? `<label>Equaliser ${help("(2026-12-18) The voice through one of the equalisers too: a ready-made one or yours (made in Voice studio → 🎚 Equaliser).")}</label><select class="vs-fxeq">${eqOptions(cur?.eq)}</select>` : ""}</div>`
     : t === "sfx" ? `<div class="muted" style="font-size:var(--size-small);margin-bottom:6px">Sound effects from Library → Audios, each at a moment of the voice (seconds from its start).</div>
       <div class="vs-sfx">${st.sfx.map((x, i) => `<div class="vs-sfx-row" data-i="${i}"><select class="vs-sa">${sfxA.map((a) => `<option value="${esc(a.id)}" ${a.id === x.audio ? "selected" : ""}>${a.kind === "effect" ? "🔊" : "🎵"} ${esc(a.name)}</option>`).join("")}</select>
           <label>At <input type="number" class="vs-sat" min="0" max="600" step="any" value="${x.at ?? 0}"> s</label><label>Volume <input type="number" class="vs-svol" min="0" max="300" step="any" value="${x.volume ?? 70}"> %</label>
@@ -77,18 +77,17 @@ function vsEqMount(root) {
   };
 }
 
-// (2026-12-08, owner) the Voice tab's voices as a dropdown (the ready-made ones, then yours; searchable when long, like
-// the site's other dropdowns), and saving the take's settings as a voice of your own, renaming, updating or deleting it
+// (2026-12-08, owner) the Voice tab's voices as a button that opens the tuning cards (2026-12-31; a dropdown until then), and saving the take's settings as a voice of your own, renaming, updating or deleting it
+const vsTuneName = (cur) => tuneOf(cur?.preset)?.name || "Your own settings";
 function vsVoicePick(cur) {
-  const mine = vsMineOf(cur?.mine) || vsMineOf(cur?.preset), nm = VS.naming, my = [...VS.mine].sort((a, b) => a.name.localeCompare(b.name));
-  return `<div class="vs-vpick"><div class="ss-grid"><label>Voice ${help("A ready-made voice sets the Voice tab's settings below. Yours (★) are your own: set the sliders and switches, then ＋ Save as my voice; one of yours sets the Clean tab too. Picking one copies its settings onto this take, so changing it later doesn't change takes or voice cards already set.")}</label>
-      <select class="vs-preset" aria-label="Voice">${cur?.preset ? "" : `<option value="" selected>Your own settings (not saved as a voice)</option>`}
-        <optgroup label="Ready-made">${optionList(VS_PRESETS, cur?.preset)}</optgroup>
-        ${my.length ? `<optgroup label="Yours">${my.map((v) => `<option value="${esc(v.id)}" ${cur?.preset === v.id ? "selected" : ""}>★ ${esc(v.name)}</option>`).join("")}</optgroup>` : ""}</select></div>
+  const mine = vsMineOf(cur?.mine) || vsMineOf(cur?.preset), nm = VS.naming;
+  if (VS.tuning) return "";   // the window that makes a tuning: these sliders are the tuning
+  return `<div class="vs-vpick"><div class="ss-grid"><label>Tuning ${help("A tuning is a ready set of the sliders below, such as Deeper or Radio. Yours set the Clean tab too. They are the cards in Catalog → Audio → Voice tuning. Choosing one copies its settings, so changing it later doesn't change takes or voice cards already set.")}</label>
+      <button type="button" class="ghost small vs-tune" data-tip="Choose a voice tuning"><b>${esc(vsTuneName(cur))}</b> <span aria-hidden="true">▾</span></button></div>
     <div class="row vs-mine-btns" style="gap:6px;flex-wrap:wrap;margin-top:6px">
-      <button type="button" class="ghost small vs-mine-new" data-tip="Keep this take's Voice and Clean settings as a voice of your own, in this list">＋ Save as my voice</button>
+      <button type="button" class="ghost small vs-mine-new" data-tip="Keep these Voice and Clean settings as a tuning card of your own">＋ Save as new</button>
       ${mine ? `<span class="muted" style="font-size:var(--size-small)">★ ${esc(mine.name)}:</span><button type="button" class="ghost small vs-mine-upd" data-tip="Give “${esc(mine.name)}” this take's settings as they are now">💾 Update it</button><button type="button" class="ghost small vs-mine-ren">✎ Rename</button><button type="button" class="ghost small vs-mine-del" aria-label="Delete ${esc(mine.name)}">🗑 Delete</button>` : ""}</div>
-    ${nm ? `<div class="row vs-mine-name" style="gap:6px;margin-top:6px"><input class="vs-mine-in" maxlength="40" placeholder="Its name, e.g. My narrator" aria-label="The voice's name" value="${esc(nm.mode === "rename" ? vsMineOf(nm.id)?.name || "" : "")}" style="flex:1">
+    ${nm ? `<div class="row vs-mine-name" style="gap:6px;margin-top:6px"><input class="vs-mine-in" maxlength="40" placeholder="Its name, e.g. My narrator" aria-label="The tuning's name" value="${esc(nm.mode === "rename" ? vsMineOf(nm.id)?.name || "" : "")}" style="flex:1">
       <button type="button" class="small vs-mine-ok">${nm.mode === "rename" ? "✎ Rename" : "＋ Save"}</button><button type="button" class="ghost small vs-mine-no">Cancel</button></div>` : ""}</div>`;
 }
 const vsMineBody = (cur) => { const fx = tidyEffects({ clean: cur.clean, voice: cur.voice }) || {}; return { clean: fx.clean || {}, voice: fx.voice || {} }; };
@@ -103,14 +102,14 @@ async function vsMineDo(root, what) {
     d = await call("POST", "voice-studio/voices", VS.naming?.mode === "rename" ? { id: VS.naming.id, name } : { name, ...vsMineBody(cur) }).catch(() => null);
     if (!d) return;
     if (VS.naming?.mode !== "rename") { cur.mine = cur.preset = d.voice.id; vsDirty(); }
-    toast(VS.naming?.mode === "rename" ? `Renamed: “${name}”` : `“${name}” is one of your voices now`);
+    toast(VS.naming?.mode === "rename" ? `Renamed: “${name}”` : `“${name}” is one of your voice tunings now`);
     VS.naming = null;
   } else if (what === "upd" && mine) {
     d = await call("POST", "voice-studio/voices", { id: mine.id, ...vsMineBody(cur) }).catch(() => null);
     if (!d) return;
     cur.preset = mine.id; toast(`“${mine.name}” has these settings now`);
   } else if (what === "del" && mine) {
-    if (!confirm(`Delete your voice “${mine.name}”? Takes and voice cards that use its settings keep them.`)) return;
+    if (!confirm(`Delete your tuning “${mine.name}”? Takes and voice cards that use its settings keep them.`)) return;
     d = await call("DELETE", `voice-studio/voices/${encodeURIComponent(mine.id)}`).catch(() => null);
     if (!d) return;
     VS.st.pieces.forEach((p) => { if (p.preset === mine.id) p.preset = ""; if (p.mine === mine.id) p.mine = null; });

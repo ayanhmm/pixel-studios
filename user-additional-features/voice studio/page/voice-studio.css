@@ -44,6 +44,10 @@
 
 /* (2026-12-08) lyrics typed on the studio on its own; the Voice tab's dropdown and your own voices */
 .vs-vpick { padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+/* (2026-12-31) voice tunings: the button that opens their cards, hearing one in its window, and the Catalog page's Original / Tuned */
+.vs-tune { justify-self: start; }
+.tune-try { gap: 10px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.tune-ab { margin-bottom: 8px; }
 
 /* (2026-12-24, owner) the studio in sections, a side menu (.mk-side): Recording, Clean, Voice, Sound effects, Finish, Voice details */
 .vs .mk-sided { margin-top: 14px; }

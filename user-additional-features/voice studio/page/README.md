@@ -18,6 +18,8 @@ Loaded in the order `../addon.json` lists them (one shared global scope).
 - `equaliser-window.js`: the 🎚 Equaliser window
 - `equaliser-suggest.js`: which equaliser suits these voices: measured side by side, each with a play button
 - `equaliser-catalog.js`: Catalog → Audio → Equaliser: the equalisers as cards, heard on your own sounds (2026-12-29)
+- `voice-tuning.js`: the voice tunings: the list, hearing one on a sound, the picker and the window
+- `voice-tuning-catalog.js`: Catalog → Audio → Voice tuning: the tunings as cards (2026-12-31)
 - `sound-layers.js`: a sound effect's layers: their pictures and sliders
 - `sound-recipes.js`: the Make a sound effect window
 - `sound-tools.css`: the looks of both windows

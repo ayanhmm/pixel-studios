@@ -16,6 +16,7 @@ async function soundPeaks(url, n = 240) {
 }
 // from–to: the part that is kept, bright; at: where it is playing; cut: a marked place. All from 0 to 1.
 function drawWave(cv, peaks, from = 0, to = 1, at = -1, cut = -1) {
+  cv.redrawColours = () => drawWave(cv, peaks, from, to, at, cut);   // (2026-12-30) drawn again when the studio's colours change
   const dpr = window.devicePixelRatio || 1, w = cv.clientWidth || 400, h = cv.clientHeight || 48;
   cv.width = w * dpr; cv.height = h * dpr;
   const g = cv.getContext("2d"); g.scale(dpr, dpr); g.clearRect(0, 0, w, h);

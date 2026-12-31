@@ -53,12 +53,14 @@ public final class VoiceStudioValidatorsTest {
 
         eq(SoundNameValidator.error("A bell"), null);
         eq(SoundNameValidator.error(""), "Give it a name of at most 80 characters.");
-        eq(VoicePresetValidator.fieldsError(Util.obj("pitch", 1L)), "A voice has id, name, clean and voice, not pitch");
-        eq(VoicePresetValidator.nameError("x".repeat(41)), "Give the voice a name of 1 to 40 characters.");
+        eq(VoicePresetValidator.fieldsError(Util.obj("pitch", 1L)), "A voice tuning has id, name, description, tags, clean and voice, not pitch");
+        eq(VoicePresetValidator.fieldsError(Util.obj("description", "Low.", "tags", List.of("soft"))), null);
+        check(VoicePresetValidator.fieldsError(Util.obj("description", "x".repeat(301))).contains("300"));
+        eq(VoicePresetValidator.nameError("x".repeat(41)), "Give the tuning a name of 1 to 40 characters.");
         eq(VoicePresetValidator.settingsError(Util.obj(), Util.obj("pitch", 2L)), null);
         check(VoicePresetValidator.settingsError(Util.obj(), Util.obj("pitch", 99L)).startsWith("the voice's settings"));
         eq(VoicePresetValidator.roomError(59), null);
-        eq(VoicePresetValidator.roomError(60), "You can keep at most 60 voices: delete one first.");
+        eq(VoicePresetValidator.roomError(60), "You can keep at most 60 voice tunings: delete one first.");
 
         // (2026-12-18) the equaliser: each band checked, filled in, and turned into ffmpeg's filters (lower-case text only)
         Map<String, Object> e = EqualiserValidator.eq(Util.obj("bands", List.of(Util.obj("type", "low_cut", "freq", 80L, "slope", 24L), Util.obj("type", "bell", "freq", 3000L, "gain", 2.5),
