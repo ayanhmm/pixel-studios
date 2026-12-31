@@ -6,6 +6,9 @@
 - **Test** on a scorer's card scores a sample (the apple picture, or the hello recording for a voice scorer).
 - **Not tried here:** none of the seven ran for real and no memory figure was measured; both wait for the owner's Mac. Tests run each host's own program with stand-ins.
 
+## 2026-12-31: how to test in depth is written down
+- [in-depth-testing.md](in-depth-testing.md): what a full round covers, for any session asked for one. The last pushed changes (voice samples, voice tuning, one ＋ Create, the pull request with Audio bridge and colour themes, and the seven local model connectors) **have not had such a round yet**.
+
 ## 2026-12-31: voice samples and voice tuning in Catalog → Audio
 - **Voice samples**: a recording of one person cut from a Library sound, a description, and variants linked to dialogue deliveries (`catalog/VoiceSamples`, `voices/VoiceSampleSaving`, `/api/voice-samples`). A voice card's `sample` names one (or a Library sound, as before). A model that copies a voice gets the recording, one that makes a voice from words gets the description.
 - **Voice tuning** (voice studio add-on): the Voice dropdown's settings as cards with a description and tags; the dropdown is a **Tuning** button that opens them. Kept where they were (`voice-studio-voices.json`).

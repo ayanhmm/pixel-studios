@@ -1,5 +1,7 @@
 # Testing and running
 
+Asked to test **in depth**? Follow [in-depth-testing.md](in-depth-testing.md); this page has the commands and the traps.
+
 ## Running
 - `./run.sh` in the Pixel Studios folder (or double-click `start.command`): rebuilds changed Java into `build/` (into a temp folder, then swapped in: 2026-12-08), serves <http://pixelstudios.localhost:8765/>. Only one copy can hold the port.
 - **Who runs it now (2026-12-09):** started detached by the Auto-pilot session on the owner's word (`nohup ./run.sh > build/studio-run.log`), so it keeps running after any session ends. To restart: check nothing renders (below), `./run.sh --build-only`, stop the java on 8765, start it the same way. A studio started from a session's own shell stops when that session ends.

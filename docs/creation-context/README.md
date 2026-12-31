@@ -26,6 +26,7 @@
 | [data-and-names.md](data-and-names.md) | Anything stored in `user-data/`, field names, site kinds, `settings.txt` lines, migrations. |
 | [features.md](features.md) | Working on a feature: where it lives, how it works, why it was built that way. |
 | [testing-and-running.md](testing-and-running.md) | Running, restarting, testing, checking in the browser on a scratch copy; gotchas. |
+| **[in-depth-testing.md](in-depth-testing.md)** | **The owner asks for in-depth testing**, or a big batch is about to be pushed: everything such a round covers, step by step, and how to report it. |
 | [guides-and-writing.md](guides-and-writing.md) | Writing a script or a guide: the story, dialogue, narration and picture guides (ids), the owner's cards, the Kurukshetra example. |
 | [voice-and-sound.md](voice-and-sound.md) | Voices, Goonj findings, voice level, the synthesised sound-effects library, how effects are mixed and measured. |
 | [pr-self-review.md](pr-self-review.md) | Reviewing a pull request (merged or open), or your own work before a commit: what to check, shared code, what had to change with it (docs, how-tos, Auto-pilot, MCP), how to run, report and post it. |
