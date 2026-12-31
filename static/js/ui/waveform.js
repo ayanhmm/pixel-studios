@@ -20,11 +20,11 @@ function drawWave(cv, peaks, from = 0, to = 1, at = -1, cut = -1) {
   const dpr = window.devicePixelRatio || 1, w = cv.clientWidth || 400, h = cv.clientHeight || 48;
   cv.width = w * dpr; cv.height = h * dpr;
   const g = cv.getContext("2d"); g.scale(dpr, dpr); g.clearRect(0, 0, w, h);
-  const css = getComputedStyle(document.documentElement), on = css.getPropertyValue("--accent").trim() || "#6aa8ff", off = css.getPropertyValue("--muted").trim() || "#888";
+  const css = getComputedStyle(document.documentElement), on = css.getPropertyValue("--accent").trim(), off = css.getPropertyValue("--muted").trim();
   const bw = w / Math.max(1, peaks.length);
   peaks.forEach((p, i) => { const x = i * bw, f = (i + 0.5) / peaks.length, bh = Math.max(1.5, p * (h - 6));
     g.fillStyle = f >= from && f <= to ? on : off; g.globalAlpha = f >= from && f <= to ? 0.95 : 0.3; g.fillRect(x + 0.5, (h - bh) / 2, Math.max(1, bw - 1), bh); });
   g.globalAlpha = 1;
-  if (cut >= 0) { g.fillStyle = css.getPropertyValue("--warn").trim() || "#e8a33d"; g.fillRect(cut * w - 1, 0, 2, h); g.beginPath(); g.moveTo(cut * w - 5, 0); g.lineTo(cut * w + 5, 0); g.lineTo(cut * w, 6); g.fill(); }
-  if (at >= 0) { g.fillStyle = css.getPropertyValue("--text").trim() || "#fff"; g.fillRect(at * w, 0, 1.5, h); }
+  if (cut >= 0) { g.fillStyle = css.getPropertyValue("--warn").trim(); g.fillRect(cut * w - 1, 0, 2, h); g.beginPath(); g.moveTo(cut * w - 5, 0); g.lineTo(cut * w + 5, 0); g.lineTo(cut * w, 6); g.fill(); }
+  if (at >= 0) { g.fillStyle = css.getPropertyValue("--text").trim(); g.fillRect(at * w, 0, 1.5, h); }
 }
