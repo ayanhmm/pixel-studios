@@ -329,12 +329,35 @@
       "steps": [
         "In the Clips editor, change a scene's narration and idea",
         "In its template editor, Text, Title text, Wording, change the words and save",
-        "Open the Script tab",
-        "Undo until the scene is as it was and look at the Script tab again",
+        "Press Script under the video",
+        "Undo until the scene is as it was and look at the Script card again",
         "Move the scene one place later and look again"
       ],
       "expect": "Only that scene's Visual, On-screen and VO lines changed; the headings, the other scenes and the note are the same. After the undo the script is exactly as before. After the move its block moved too and the scenes are numbered in order.",
       "clean_up": "Move the scene back.",
+      "covers": [
+        "Script",
+        "Clips editor"
+      ]
+    },
+    {
+      "id": "script-changes-scenes",
+      "name": "A script changed in the Script card changes its scenes",
+      "description": "The link was one way: words changed in the script never reached the scenes.\n\nFrom history.md 2026-12-31.",
+      "folders": [
+        "Videos/Clips editor"
+      ],
+      "start": "A TEST video with three scenes, each with an idea and narration",
+      "steps": [
+        "In the Script card, change one scene's Visual, On-screen and VO lines, add a delivery such as (sad 0.6) to the VO line, and save",
+        "Open the Clips editor and look at that scene",
+        "Undo and look at both tabs",
+        "Add a Scene heading with a VO line at the end and save",
+        "Cut a whole scene's block and save; choose Keep writing, then save again and choose Remove the scene",
+        "Look at the small line under each heading, then change a scene's template or length in the Clips editor and look again"
+      ],
+      "expect": "The scene has the new idea, on-screen text, narration and delivery, and the other scenes are the same. Undo takes it back in both places. The new heading is a new scene. Keep writing loses no words and removes nothing; Remove the scene puts it in Recently deleted. The line under each heading (time, template, voice, sounds) is always what the scene has.",
+      "clean_up": "Delete the TEST video.",
       "covers": [
         "Script",
         "Clips editor"
@@ -353,7 +376,7 @@
         "On Wording, press Change the narration",
         "Pick Custom and say No to the question, then pick it again and say Yes",
         "Type other words, play the scene, then Save for this scene",
-        "Look at the Scene tab and the Script tab, and play the scene",
+        "Look at the Scene tab and the Script card, and play the scene",
         "Pick Video narration and save"
       ],
       "expect": "The ? explains captions. Change the narration goes to the Scene tab's Narration box. No leaves everything as it was. With Custom the captions show the typed words, the narration and its line in the script are empty, no voice speaks and a warning says so. With Video narration the words, the voice and the script's line are back as they were.",
@@ -365,28 +388,81 @@
       ]
     },
     {
+      "id": "video-music-card",
+      "name": "One song under the whole video",
+      "description": "The song is chosen in the Video music card, without the Audio bridge; Components has no Background music.\n\nFrom the owner's request of 2026-12-31.",
+      "folders": [
+        "Videos/Clips editor"
+      ],
+      "start": "A scratch video with two scenes that have clips, on its Clips editor",
+      "steps": [
+        "Press Video music, then Choose music, and pick a song",
+        "Press the play button beside its name, then move Volume",
+        "Open Part of the song, fades and repeat; set Starts at and Stops at, then listen again",
+        "Press Undo twice, then Redo twice",
+        "Compile the video and listen",
+        "Turn the Audio bridge off in the add-ons, open the card again and change the song",
+        "Press Remove"
+      ],
+      "expect": "The card names the song. Listening plays the chosen part. Each change is one step for Undo. The compiled video plays only that part, quietly under the voices. Without the Audio bridge everything but Change scenes on the beat works, and that part says who to ask.",
+      "clean_up": "Delete the scratch video.",
+      "covers": [
+        "Clips editor",
+        "Compiling"
+      ]
+    },
+    {
+      "id": "scene-tools-cards",
+      "name": "The scene's tools open one at a time",
+      "description": "Template editor, Clip voice, Video music and Script are cards under the video; nothing in them touches or spills.\n\nFrom the owner's request of 2026-12-31.",
+      "folders": [
+        "Videos/Clips editor",
+        "Audio bridge"
+      ],
+      "start": "A scratch video with two scenes, one with a voice, on its Clips editor",
+      "steps": [
+        "Look at the cards under the video in light and dark, and with the window narrow",
+        "Press Template editor, then Clip voice",
+        "Pick the other scene",
+        "Press the open card again",
+        "Pick the Final video"
+      ],
+      "expect": "One tool is open at a time across the page; it stays open on the other scene; a second press closes it; the Final video shows Film editor, Video music and Script.",
+      "clean_up": "Delete the scratch video.",
+      "covers": [
+        "Audio bridge",
+        "Voice studio",
+        "Clips editor"
+      ]
+    },
+    {
       "id": "audio-bridge-cut-to-song",
-      "name": "Cut a video's scenes to a song",
-      "description": "A video's scenes end on the song's beats; nothing else of the video changes, and Turn off keeps the lengths.\n\nFrom the owner's spec of 2026-12-30 (Audio bridge, music bed, backing music and colour themes).",
+      "name": "Make a video's scenes follow a song",
+      "description": "The scenes change on the song's beats, shown and played before anything is saved; no scene is made shorter than its voice.\n\nFrom the owner's spec of 2026-12-30, drawn again 2026-12-31 (the owner found the first one very hard to understand).",
       "folders": [
         "Videos/Clips editor",
         "Audio bridge",
         "Before a push"
       ],
-      "start": "A scratch video's Clips editor",
+      "start": "A scratch video of a few scenes with voices, on its Clips editor",
       "steps": [
-        "Open Audio bridge under the timeline and choose the song whose beats you found",
-        "Pick its part and press Use these beats",
-        "Drag one scene's end to another beat with the mouse, then with the arrow keys",
-        "Open Suggest cuts, pick every 2 beats, Preview, then Apply",
-        "Press Undo twice",
-        "Press Turn off"
+        "Press Video music under the video, choose a song, open Change scenes on the beat and press Find beats",
+        "Pick Steady, then Fast, and read the line above Apply each time",
+        "Press Play: listen for the voices, and watch the line and the small screen change with the scenes",
+        "Press Show the cuts as they are now, then Show the new cuts",
+        "Press Apply",
+        "Click a scene and press A beat longer, then drag its end inside its voice",
+        "Press Make room for the voices, then Apply",
+        "Zoom in with ＋ and move along; press Whole video",
+        "Press Undo until the video is as it was, then follow the song again",
+        "Change the song in Video music: the scenes stay, and the card says they fit an older song; press Undo",
+        "Press Stop following the beat and choose Put the old lengths back"
       ],
-      "expect": "Each scene ends on a beat, the song becomes the video's music (it asks first when there is other music), Undo puts each change back, and after Turn off the scenes keep their lengths and the music stays.",
+      "expect": "Nothing about the video changes before Apply. Every pace says how many scenes change and that every voice fits. A voice that doesn't fit is orange, with one line and a button that puts it right. Other music is asked about first. Each Undo is one step, and stopping puts back the lengths from before the song.",
       "clean_up": "Delete the scratch video.",
       "covers": [
-        "Audio bridge strip",
-        "Suggest cuts",
+        "Audio bridge",
+        "How often should the scenes change",
         "Clips editor"
       ]
     },
@@ -412,6 +488,97 @@
       "covers": [
         "The song's beats",
         "On a beat"
+      ]
+    },
+    {
+      "id": "script-opens-at-scene",
+      "name": "Script opens at the picked scene",
+      "description": "The writing desk opened at the top whatever scene was picked. The Script tab became a card beside Video music.\n\nFrom the owner's request of 2026-12-31.",
+      "folders": [
+        "Videos/Clips editor"
+      ],
+      "start": "A video with at least 5 written scenes, on its Clips editor",
+      "steps": [
+        "Pick the fourth scene in the timeline and press Script under the video",
+        "With the card open, pick the second scene in the timeline",
+        "Scroll the text by hand, change a word and press Save",
+        "Open Setup, then Details",
+        "In a new video, add two clips and write nothing in them, then open Script. Write a Visual line under Scene 1, add a Scene 3 heading and press Save"
+      ],
+      "expect": "The desk opens at the fourth scene, marked in its Scenes list, then goes to the second. After Save the text stays where it was scrolled and the page doesn't jump. There is no Script tab; Details has the title and Delete video. The two empty clips are listed as Scene 1 and Scene 2; saving fills the first, adds a third scene and doesn't ask to remove any.",
+      "clean_up": "Undo the changed word.",
+      "covers": [
+        "Script",
+        "Setup"
+      ]
+    },
+    {
+      "id": "several-audios",
+      "name": "A long voice and music on one video",
+      "description": "A video could show only one audio in its Video music card, so one long voice and music had no place together.\n\nFrom the owner's request of 2026-12-31.",
+      "folders": [
+        "Videos/Clips editor"
+      ],
+      "start": "A video whose scenes have videos and no words, with a voice and a song in Library, Audio",
+      "steps": [
+        "Press Video music, choose the song, then Add audio and pick the voice",
+        "Open When it plays, fades and repeat on the voice, set Starts at 1 and check Counts as",
+        "Open Components, Audio, change the clips' own sound and save, then look at the voice in Video music again",
+        "In Setup, Voice, turn Auto-ducking on, then Compile and listen",
+        "Give one scene a voice of its own, turn on Keep the scenes' own voices silent, compile again and listen",
+        "Remove the voice and press Undo"
+      ],
+      "expect": "Both are listed, each with its own volume, times and fades. The voice counts as Voice, also after saving in Components. The compiled video has the voice from 1 s, with the music lower while it speaks. With the switch on, the scene's own voice is not heard, no scene voice is made, and Clip voice says it is kept silent. Undo brings the voice back.",
+      "clean_up": "Remove both audios and turn Auto-ducking back.",
+      "covers": [
+        "Video music",
+        "Components"
+      ]
+    },
+    {
+      "id": "final-video-tabs",
+      "name": "Final video's tabs, and Script | Produce",
+      "description": "The folders, saved post production versions and the Report moved into the Final video's panel, and the stage became one switch.\n\nFrom the owner's requests of 2026-12-31.",
+      "folders": [
+        "Videos/Clips editor"
+      ],
+      "start": "A compiled video with at least one version saved in the Film editor, on its Clips editor",
+      "steps": [
+        "Pick the Final video in the timeline and press Video folder, then Downloads folder",
+        "Press Overview sheet beside the Final video heading, then close it",
+        "Open its Post production tab and pick another version",
+        "Open Report, wait for it, then press the name of a scene in it if there is one",
+        "Pick the Final video again, change its volume in Video music and look at Report",
+        "Press Script at the start of the timeline, change a word in the writing desk without saving, and press Produce",
+        "Press Undo"
+      ],
+      "expect": "The Overview sheet opens, and Report has no button for it. Both folders open. The player shows the picked version, and the Final video again on the other tabs. Report measures once, opens the scene, and then says the video changed after this Compile without measuring again. The timeline has no Post production card, folder icons or Report button. Produce keeps the word that was typed; Undo goes back to Script with the word as it was.",
+      "clean_up": "Undo the volume, and leave the video in the stage it was in.",
+      "covers": [
+        "Script",
+        "Setup"
+      ]
+    },
+    {
+      "id": "audio-bridge-in-music-studio",
+      "name": "Audio bridge in Music studio",
+      "description": "A tab beside the Equaliser with the Audio bridge's two ways.\n\nFrom the owner's request of 2026-12-31.",
+      "folders": [
+        "Videos/Clips editor"
+      ],
+      "start": "At least two songs in Library → Audio, one with its beats found, and a video with scenes in Produce",
+      "steps": [
+        "Open Workshop, Music studio, Audio bridge",
+        "Choose the song with beats, press Play, then choose the other song while it plays",
+        "Press Find beats",
+        "Press Cut a video to a song, choose a project and a video, and press Open its music",
+        "Go Back, then reload the page"
+      ],
+      "expect": "The first song shows its beats and plays with clicks; choosing another stops it. Finding shows progress, then the beats. Open its music goes to that video with Video music and Change scenes on the beat open, and changes nothing. Back returns to the Audio bridge tab, also after a reload.",
+      "clean_up": "Nothing to undo; the beats found stay with the song.",
+      "covers": [
+        "Script",
+        "Setup"
       ]
     }
   ]

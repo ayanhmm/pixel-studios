@@ -1,5 +1,39 @@
 # Status
 
+## 2026-12-31: one Edit this voice button, several audios, the script as a card
+- **Clip voice**: one **Edit this voice** button opens the voice studio; its "?" says what is in there and links to Setup → Voice for the same effects on every scene (`help(…, { link: ["go:name", words] })` does `HELP_GO.name()` on the page instead of opening a new tab).
+- **Audio bridge has a tab in Workshop → Music studio** (2026-12-31): Find the beats, Cut a video to a song. **Overview sheet** moved from Report to the Final video heading. Page files only.
+- **Clips editor tidied (2026-12-31)**: the folder buttons are in the Final video's details; Post production (the saved versions) and Report are tabs of the Final video's panel; **Script | Produce** is one switch. Page files only.
+- **Video music** also lists **Other audio**: one long voice, more music or a sound (`video-sounds.js`). It is `audio.tracks`, the list Components → Audio already had; both keep whether a track is a voice or an effect (Components dropped that at Save before). The script lists every scene, also ones that say nothing yet (`SceneScript.shown`: a heading each; `now`, for search and `{script}` in a post, stays blank then). **Keep the scenes' own voices silent** (`scenes_silent`) appears with a long voice: `AudioMix.scenesSilent` decides it for the mix, the build check, warnings, the film editor (a new edit) and the Audio bridge; `scenesSilent(r)` for Compile, the player and alerts. Compiled with it on and off and measured. Subtitles follow the scenes' words and lengths, not the long voice. **Needs a restart.**
+- The **Script** tab is a card beside Video music. The desk opens at the scene picked in the timeline. The title and Delete video are in Setup → Details.
+- Looked at wide and narrow on a scratch studio; a video compiled with a voice and music together; tests of videos, voices, imports, the Audio bridge, scripts, card music and layout pass. The full tests wait for the next push.
+
+## 2026-12-31: the script and the scenes are always the same, both ways
+- The scenes are the one source. The script is worked out from them each time it is read, so no way of changing a scene can leave it behind; a changed script changes its scenes. Also the narration and the voice lines of a scene.
+- The Script (a tab until later that day) shows each scene's time, template, voice and sounds under its heading, from the scene. **↻ Update from the scenes** is gone (nothing to update).
+- Tried read-only on the owner's 89 videos with scenes: 74 scripts differed from their scenes and are now right; reading one back changes nothing. Where only the script had a scene's name (99) or idea (12), it shows, and goes to the scene at the next script save.
+- A few old scenes have voice lines but no (or another) Narration; the script shows the lines, which is what is heard. The two agree after the next edit of either.
+- Tests of scripts, videos, scenes, imports, ideas, voices, layout and units pass; looked at wide and narrow on a scratch studio. The full tests wait for the next push. **Needs a restart.**
+
+## 2026-12-31: Video music and Clip voice
+- The cards under a video are now **Template editor**, **Clip voice** (was Voice studio) and **Video music** (was Audio bridge). Video music is the studio's own: it chooses the one song under the whole video, its volume, part, fades and repeat, and works without any add-on. Components → **Background music** is gone; its songs show in the card.
+- The Audio bridge is a folded part of that card, **Change scenes on the beat**. It uses the video's music and no longer picks or keeps a song of its own. A video cut to a song before this plays as it did; its song moves to Video music, with its volume and fades, at the first change.
+- A "?" beside every option of the Audio bridge.
+- Checked on a scratch studio: choosing, changing and removing a song, Undo and Redo, an old video, a phone-sized window, and compiled videos measured for the part, once and repeated. **Needs a restart.** The full tests wait for the next push.
+
+## 2026-12-31: the Clips editor's tools are cards
+- (Renamed the same day, above.) **Template editor**, **Voice studio** and **Audio bridge** were three cards side by side under the video, each with a picture and what the scene has now; the open one is drawn across the page below. One is open at a time. On the Final video: **Film editor** and **Audio bridge**. The Audio bridge is no longer under the timeline.
+- Looked at on a scratch studio: wide, narrow and phone-sized, light and dark, a scene, the Final video, and without the Audio bridge add-on.
+
+## 2026-12-31: CREMA-D, an open API of actors' emotion recordings
+- Search by emotion, listen and save, in Catalog → Audios → ＋ Add → Online libraries; its card is in Connections → Audio → Generation. Not a voice generator: no voice model in the studio takes an emotion recording yet (see [pending.md](pending.md)).
+- A saved sound's card now names where it came from; it said "Openverse, no credit needed" for any licence.
+
+## 2026-12-31: the Audio bridge's section in the Clips editor drawn again
+- The owner found it very hard to understand. It now shows and plays what would change before anything is saved, has a key, puts each kind of problem on one line with its button, and never makes a scene shorter than its voice. The add-on's [README](../../user-additional-features/audio%20bridge/README.md) has all of it.
+- **Videos cut before this** may have scenes shorter than their voices: the section says so, with **Make room for the voices**.
+- Tried on a scratch studio in light and dark: finding beats, each pace, playing, dragging, keys, Undo, zoom, the song's part, volume, stopping. It fits a phone-sized window. Not tried: **Make them again** (it renders scenes).
+
 ## 2026-12-31: seven more local models, and settings for every local model (one draft PR)
 - **Seven connectors** in the locally hosted models add-on (ports 9111–9117): two small Qwen3-TTS voices (nine ready voices; the voice of a sample), BiRefNet lite cut-outs, a CLIP match scorer, a DNSMOS voice scorer, the EmbeddingGemma 300M embedder and DreamShaper 8 pictures (Mac). Seventeen models come with the app now. Connectors only: nothing is downloaded until the owner sets one up.
 - **Settings** on every local model where one changes something: Memory (Automatic, Low memory, Faster), Processor use (goonj), Texts at a time (the two embedders), Video frames looked at (CLIP), Largest side of a picture (Anything V3, DreamShaper), and HyperFrames' Memory. With none set, each model works exactly as before. The guide's "Settings of each model" lists them all.

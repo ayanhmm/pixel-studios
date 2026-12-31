@@ -313,6 +313,26 @@
       ]
     },
     {
+      "id": "crema-d-save-emotion",
+      "name": "Find an actor's sad recording and save it",
+      "description": "New on 2026-12-31 (owner: \"add the open api connection\"). CREMA-D's recordings are found by emotion through a free search that sleeps when nobody uses it.\n\nFrom history.md 2026-12-31.",
+      "folders": [
+        "Catalog"
+      ],
+      "start": "Library, Audio, ＋ Create, Online libraries, CREMA-D",
+      "steps": [
+        "Pick Sad and Women, and press Search",
+        "Press ▶ on the first two results, one after the other",
+        "Press Save on one, then close the window",
+        "Search again and look at the same recording"
+      ],
+      "expect": "The clearest come first. If the search is asleep it says so in plain words. Only one recording plays at a time. The saved sound is in the list with its licence, the name CREMA-D and the tags emotion recording, sad and woman, and the search shows it as saved.",
+      "clean_up": "Delete the saved recording.",
+      "covers": [
+        "Online libraries"
+      ]
+    },
+    {
       "id": "nasa-video",
       "name": "A NASA video says its size, then saves small",
       "description": "NASA's originals can be 4 GB, and its search doesn't say how big anything is.\n\nFrom history.md 2026-12-27. Needs the internet.",
@@ -391,9 +411,9 @@
         "Press ▶ on the preview and move the Volume",
         "Name the card TEST calm and press Make my block, then press the card",
         "In a TEST video with no music of its own, open a scene's template, choose Audio, pick TEST calm, save, and compile the video",
-        "Add Background music to the video and open the scene's Audio settings again"
+        "Choose a song in the video's Video music card and open the scene's Audio settings again"
       ],
-      "expect": "No track is chosen until Use is pressed. The preview and the play area play the track, and it gets louder with the Volume. The card shows the track's name; cards without one say no track. The compiled video has the music only under that scene, quieter while the voice speaks. With Background music the settings say Silent here and why.",
+      "expect": "No track is chosen until Use is pressed. The preview and the play area play the track, and it gets louder with the Volume. The card shows the track's name; cards without one say no track. The compiled video has the music only under that scene, quieter while the voice speaks. With Video music the settings say Silent here and why.",
       "clean_up": "Delete the TEST card and the TEST video.",
       "covers": [
         "Catalog",

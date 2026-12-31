@@ -11,6 +11,7 @@ Personal preference app making skill, Personal pref Before models created, code 
 - **3d characters session**: the session that writes studio and add-on code. **agent autopilot session**: works on Auto-pilot. **script generation session**: scripts, guides, sounds, Auto-pilot supervision.
 - **baseline audio**: the Audio card (Catalog → Audio) a video's or project's scenes play when they have none of their own (`sound`). Was: Music (sound).
 - **dialog delivery / Dialogue delivery**: a way of saying a line (Catalog → Audio); a scene's or line's `emotion` holds its name; **Delivery settings**: that delivery changed for one scene (the scene's `emotions`). Was: emotion, the emotion table.
+- **in tally / in sync** (script and Clips editor): the same words, order and names in both, whichever is changed.
 - **voice sample**: a recording of one person with a description (Catalog → Audio), for voice models to copy or read. Its **variants** are that person in one dialogue delivery each.
 - **voice tuning**: the voice studio's Voice and Clean settings under a name (Catalog → Audio). Was: voice preset, "my voice", the Voice dropdown.
 - **addons / add-ons**: the folders in `user-additional-features/`. **user-accessible-…**: tool groups inside an add-on.
@@ -67,7 +68,11 @@ Personal preference app making skill, Personal pref Before models created, code 
 - **audio section / Images section**: Library → Audios, Images. **openverse**, **wikimedia commons**, **NASA library**: free sources.
 - **idea board**, **captions and hashtags**, **AI scripts**, **resources**, **templates** (blocks: backgrounds, characters, title text).
 
-- **Audio bridge** (2026-12-30): the add-on that finds a song's **beats** (and **strong beats**, the first of each bar) and cuts a video's scenes to them. **On a beat**: a sound, action or camera move that starts on one of them. **Suggest cuts**: lengths on every 1, 2, 4 or 8 beats.
+- **the scene's tools / the cards under the video** (2026-12-31): Template editor, **Clip voice** (a scene's voice; the Workshop maker is still Voice studio) and **Video music** (the song under the whole video, was Background music; with the Audio bridge's **Change scenes on the beat** in it) (on the Final video: Film editor and Video music), side by side, one open at a time.
+- **Script button / Script card** (2026-12-31): the writing desk, a card beside Video music; the Script tab is gone.
+- **multiple audios / Other audio** (2026-12-31): the list under the background music in the Video music card.
+- **the scenes' own voices silent** (2026-12-31): the switch under a long voice there (`scenes_silent`).
+- **Audio bridge** (2026-12-30): the add-on that finds a song's **beats** (and **strong beats**, the first of each bar) and cuts a video's scenes to them. **On a beat**: a sound, action or camera move that starts on one of them. **How often should the scenes change?** (was Suggest cuts, until 2026-12-31): *Close to now*, *Strong beats*, *Fastest*, *Fast*, *Steady*, *Slow*.
 - **music bed** (voice studio): music made from a mood; its **beat grid** and **note grid** since 2026-12-30. **backing music**: a song played in the headphones while a voice is recorded over it.
 - **colour themes** (2026-12-30): Site Settings → Appearance → **Colours**; **Default** is the original look.
 
@@ -88,8 +93,9 @@ Personal preference app making skill, Personal pref Before models created, code 
 - **… desk** (2026-12-25): his word for the tab where a thing is made: Drawing, Cover, Watermark, Film, Character, World, Props and Movements desk. One Props desk holds both prop makers.
 - **source of truth** (2026-12-26): the one place a shared thing is written; listed in [when-you-add-something.md](when-you-add-something.md). **section shading**: the slight gradient that sets sections apart. **camera flight preview**: playing a flight in the world maker before saving.
 - **3D scene** (2026-12-26): a town with characters acting in it and camera shots, used as a scene's background. Its parts are called **Town**, **Characters** and **Camera**; a **shot** is one camera view, and going to the next is a **cut**. Not a “scene” of a video (that is a clip).
+- **Script / Produce switch** (2026-12-31): a video's stage, (saved as `stage`: `script` or `making`; the owner chose the word Produce: "making is a bad name"), at the start of the timeline's row (`page/stage-switch.js`). **Final video's side tabs**: Final video (with Overview sheet), Post production, Report, Reviews. **Music studio's tabs**: Overview, Voice studio, Equaliser, Audio bridge.
 - **Things** (2026-12-26): the 3D props of a 3D scene that people pick up, give and drop. **Pictures on it**: 2D pictures on a 3D character, prop or world. **Overview sheet** and **Report**: the two ways to look a finished video over.
 - **3D text / 3D words** (2026-12-26): solid letters that stand in a 3D world, not flat text pressed onto something (that is **text on it**).
 - **video style** (2026-12-27): a whole look for scenes (Silent Film, Pixel Art, Whiteboard Explainer…), picked in the template editor, Camera → Video style, for a template or one scene; stored as `video_style`. Not the same as a **Creation style** (words for agents) or a **voice style**.
 - **Dev test studio** (2026-12-27): the page of test cases for the studio itself. A **test case** is one check with steps; its **folder** is any way of sorting them; **Blocked** means a step couldn't be done.
-- **Edit this voice** / **Replace it** (2026-12-30): the two halves of a scene's Voice studio. Edit = the voice studio's tools on the voice there is, however it was made; Replace = Generate, Upload or Record (Record was Studio, first Voiceover).
+- **Edit this voice** / **Replace it** (2026-12-30): the two halves of a scene's Voice studio. Edit = the voice studio on the voice there is, however it was made (one button since 2026-12-31); Replace = Generate, Upload or Record (Record was Studio, first Voiceover).

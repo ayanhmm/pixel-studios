@@ -75,7 +75,7 @@ Add `data-pivot="x y"` (in the SVG's own units) to turn a part around another po
 
 1. Pick a project → **＋** (beside **Edit project**) for a **New video**. Type a title, an optional **script** (voiceover, on-screen text, notes), and one clip idea per line (most videos are 3–6 clips of 5 seconds). Then either:
    - **Create & start making clips**, or
-   - **Save script for later**: keeps the title, script and clip ideas and starts nothing. Open it any time and press **Start making clips** (or **Back to script only** to park it again).
+   - **Save script for later**: keeps the title, script and clip ideas and starts nothing. Open it any time and switch it to **Produce** at the start of its timeline (or back to **Script** to park it again).
 2. On a clip, click **Copy prompt & open Kling** (or whichever site). The site opens in a new tab with the full prompt on your clipboard.
 3. On the site: paste (`⌘V`), choose the project's shape (9:16 or 16:9) if it has the option, generate, then **download** the video.
 4. Back in the studio, the clip changes from *waiting* → *processing* → *ready* on its own.

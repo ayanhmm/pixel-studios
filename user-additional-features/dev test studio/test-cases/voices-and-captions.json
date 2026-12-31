@@ -397,14 +397,15 @@
       ],
       "start": "A scene with a voice made by a voice model (or uploaded)",
       "steps": [
-        "Open its Voice studio and look at Edit this voice",
-        "Press Clean, then Make it clean",
-        "Press Change the voice",
+        "Open its Clip voice, press the ? beside Edit this voice and follow its link, then come back",
+        "Press Edit this voice",
+        "In the studio press Clean, then Make it clean",
+        "In the studio press Voice",
         "Press Record, and answer that you don't want to leave the changes",
         "Press Save as this scene's voice",
         "Press Make it again, and cancel"
       ],
-      "expect": "Each button opens the studio at that tool with the voice in it, and is the pressed one. The cleaning is kept between tools. Leaving unsaved changes and making an edited voice again both ask first.",
+      "expect": "The ? leads to Setup, Voice, opened. The one button opens the studio under it with the voice in it, and then closes it. The cleaning is kept between tools. Leaving unsaved changes and making an edited voice again both ask first.",
       "clean_up": "Undo, or restore the voice before from Recently deleted.",
       "covers": [
         "Voice studio"

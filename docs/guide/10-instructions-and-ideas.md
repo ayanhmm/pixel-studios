@@ -39,7 +39,7 @@ It has two tabs (2026-11-30): **🧭 Global Instructions** (the rules below, eac
 - **Each idea is a card** showing its pictures (click one to see it large, with ← →), its notes, its project and date. **☆/★ pins** it to the top.
 - **Tags** (2026-12-26): an idea has tags, in the **Details** section under its notes with the title, colour and project. The search finds an idea by its tags too.
 - **Edit** changes the title, tags, notes, colour, project and pin, adds pictures, gives them captions or removes them.
-- **Make a video** creates a **script-only** video in a project you pick: the idea's title becomes the video's title and its notes become the script. You can add clip ideas there too. Nothing is generated until you press **Start making clips** on the video. The card then links to the videos made from it.
+- **Make a video** creates a **script-only** video in a project you pick: the idea's title becomes the video's title and its notes become the script. You can add clip ideas there too. Nothing is generated until you switch the video to **Produce**. The card then links to the videos made from it.
 - **Find ideas** with the search box (titles, notes, tags and captions), the filters (Pinned, With pictures, Made into videos, Not used yet), a project, and the sort (recently changed, newest, oldest, title).
 
 Pictures are shrunk to at most 1600 px (never enlarged) and kept in `user-data/media/images/ideas/`. HEIC from an iPhone works too. Deleting an idea deletes its pictures; videos made from it stay.

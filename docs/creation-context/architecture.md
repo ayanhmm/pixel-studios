@@ -104,8 +104,8 @@ byte for byte what it was.
 without the add-on that wrote them; a missing one falls back like a missing word and the video's Alerts name it
 (`sceneMissingMarks`). Every menu of moments (sounds, actions, coming in, going out, moving across, camera, Smart overlays)
 adds the groups `ADDONS[id].momentGroups(marks)` offers (marks `null` in a template: only general choices; `{}` for a scene
-without marks). `ADDONS[id].timelineSection = {title, hint, label(r), draw(host, {reel})}` puts one folded section under the
-Clips editor's timeline (`videos/page/addon-strips.js`); `ADDON_INFO[id].timeline` keeps it, with the contact-admin note,
+without marks). `ADDONS[id].timelineSection = {title, hint, label(r), draw(host, {reel})}` gives it a folded section in the Clips
+editor's Video music card (`videos/video-music.js`, `videos/page/addon-strips.js`; under the timeline until 2026-12-31); `ADDON_INFO[id].timeline` keeps it, with the contact-admin note,
 when the add-on isn't installed. A sound may carry `rhythm: {tempo, first, bar}` (`catalog/AudioRhythm`, saved with
 `POST /api/audio/<id>`); the audio Edit window's add-on tabs are `editTabs(kind, item)` (`dialogs/edit-item.js`). Add-ons
 share these only through the core: none imports another.
