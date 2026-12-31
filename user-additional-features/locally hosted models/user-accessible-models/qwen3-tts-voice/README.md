@@ -23,7 +23,7 @@ Tried on an 8 GB M1 on 2026-12-30: 4 to 8 s a line, 1.5 GB at most, in low memor
 
 ## Set it up
 
-**In the studio:** Connections → Audio, under Locally hosted: press its card. It says what will be downloaded, does nothing until you agree, and adds the model when it is done. Then press **Test** on its card.
+**In the studio:** Connections → Audio → ＋ Create → Quick setup: press it. It says what will be downloaded, does nothing until you agree, and adds the model when it is done. Then press **Test** on its card.
 
 **Or in a terminal**, from the Pixel Studios folder:
 

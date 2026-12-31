@@ -20,9 +20,19 @@
 .lm-pop .lm-head { padding-right: 36px; }
 .lm-tabs { margin: 12px 0 10px; border-radius: var(--round-box) var(--round-box) 0 0; }
 
-/* Models that come with the app and aren't set up yet, and the window that sets one up (2026-12-30) */
-.lm-setups-title { font-size: var(--size-small); margin: 6px 0; }
-.lm-new { border-style: dashed; }
+/* Connections → ＋ Create (2026-12-30): Quick setup, the models that come with the app, and your own model's form (its boxes are the studio's, cn-…) */
+.lm-qs { display: grid; gap: 8px; }
+.lm-q { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; padding: 12px 14px; background: var(--panel2); border: 1px solid var(--line); border-radius: var(--round-card); }
+.lm-q-ic { display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--round-box); background: var(--panel); color: var(--accent); }
+.lm-q-text { display: grid; gap: 3px; min-width: 0; }
+.lm-q-facts { font-size: var(--size-small); }
+.lm-one { display: flex; align-items: center; gap: 10px; margin: 14px 0 4px; font-size: var(--size-title); }
+.lm-sort { margin: 0 0 10px; }
+.lm-now { display: block; width: 100%; text-align: left; margin: 8px 0 14px; }
+.lm-read-note { font-size: var(--size-small); margin-top: 5px; }
+.lm-folder-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.lm-folder-row input { flex: 1 1 240px; }
+.lm-trust { display: flex; align-items: center; gap: 6px; margin-top: 12px; font-size: var(--size-small); color: var(--warn); }
 .lm-facts { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 12px 0; font-size: var(--size-note); }
 .lm-facts dt { color: var(--muted); }
 .lm-facts dd { margin: 0; overflow-wrap: anywhere; }

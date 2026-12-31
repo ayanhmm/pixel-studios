@@ -14,6 +14,7 @@ so a new rule goes in the file that already styles that thing; a new file gets i
 - `writing/`: The writing desk and the cards for models on this Mac.
 - `building/`: Compiling a video, the build queue, and import checks.
 - `guides/`: The guide pages.
+- `connections/`: Connections → ＋ Create and its forms.
 - `popups/`: Pop-ups shared by several pages.
 - `reviews/`: Review notes on a video.
 

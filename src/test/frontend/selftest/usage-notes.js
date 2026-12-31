@@ -37,4 +37,25 @@ export default async function (check) {
       return ($(".un-text", host).value.includes("deep") && !$(".un-save", host).disabled) || "lost what was typed";
     } finally { host.remove(); }
   });
+
+  await check("locally hosted: the page lists only models in use; ＋ Create has Website, Open API, Quick setup and Your own model, and only the open tab's boxes count (2026-12-30)", async () => {
+    if (typeof LM_SETUPS === "undefined") return true;   // (the add-on may not be installed)
+    const bad = [], was = LM_SETUPS, real = window.readSetups, q = (s) => $("#modal-body " + s); window.readSetups = async () => {};
+    const m = (name, more) => ({ name, title: name, use: "For trying", role: "voice", show_in: "audio", version: "1", licence: "MIT", from: ["example.org"], disk_gb: 1, free_gb: 9, needs_gb: 1, folder: "x", there: false, missing: [], cannot: "", added: false, ...more });
+    try {
+      LM_SETUPS = { models: [m("t-new"), m("t-used", { added: true }), m("t-other", { role: "render", show_in: "render" })], job: null };
+      const page = document.createElement("div"); page.innerHTML = localSection("audio"); if (/t-new|not in use/.test(page.textContent)) bad.push("the page lists what is not in use");
+      addConnection("audio"); const rows = (at) => $$(at + " > .lm-q b", $("#modal-body")).map((b) => b.textContent).join(), tab = (k) => q(`[data-cnadd="${k}"]`).click(), seen = () => $$(".cn-pane:not([hidden]):not(:disabled)", $("#modal-body")).map((x) => x.dataset.cn).join();
+      if ($$(".cn-tabs .re-tab").map((x) => x.dataset.cnadd).join() !== "website,api,quick,own" || seen() !== "site") bad.push("tabs: " + seen());
+      q('[data-cn="site"] [name=name]').value = "Kept"; tab("api"); if (q('[data-cn="site"] [name=name]').value !== "Kept" || q(".api-only").hidden || q("[name=type]").value !== "api") bad.push("Open API");
+      tab("quick"); if (seen() !== "quick" || /user-data|nothing is downloaded/i.test(q('[data-cn="quick"]').textContent)) bad.push("Quick setup: " + seen());
+      if (rows(".lm-setup > .lm-qs") !== "t-new" || rows(".lm-others > .lm-qs") !== "t-other" || q(".lm-others").open) bad.push(`list: ${rows(".lm-setup > .lm-qs")} / ${rows(".lm-others > .lm-qs")}`);
+      q('[data-lm-setup="t-new"]').click(); if (!/example.org/.test(q(".lm-exact")?.textContent) || !q(".lm-setup-go")) bad.push("what it needs isn't shown");
+      q(".lm-all").click(); if (!q(".lm-qs")) bad.push("no way back to the list");
+      tab("own"); if (seen() !== "own") bad.push("Your own model: " + seen());
+      q('[data-cn="own"] [name=name]').value = "TEST"; q("[name=port]").value = "9999"; q("[name=idle_minutes]").value = "-1"; q('[data-cn="own"] button[value=save]').click(); await wait(40);
+      if (!$("#modal").open || !q('[data-cn="own"] .cn-more').open) bad.push("a wrong box in the fold isn't shown");
+      return !bad.length || bad.join("; ");
+    } finally { window.readSetups = real; LM_SETUPS = was; await shut(); }
+  });
 }

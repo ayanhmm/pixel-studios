@@ -23,7 +23,7 @@ This is the version the program here was written for. The setup fetches exactly 
 
 ## Set it up
 
-**In the studio:** Connections → Audio, under Locally hosted: press its card. It says what will be downloaded, does nothing until you agree, and adds the model when it is done. Then press **Test** on its card.
+**In the studio:** Connections → Audio → ＋ Create → Quick setup: press it. It says what will be downloaded, does nothing until you agree, and adds the model when it is done. Then press **Test** on its card.
 
 **Or in a terminal**, from the Pixel Studios folder:
 

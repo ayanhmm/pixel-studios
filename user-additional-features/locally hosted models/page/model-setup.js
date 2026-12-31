@@ -1,66 +1,86 @@
-// ---- Setting up a model that comes with the app (2026-12-30): under a Connections page's Locally hosted cards, the ones that
-// aren't in Connections yet, each with what it is and a pop-up that says exactly what would be downloaded before anything is.
+// ---- Quick setup (2026-12-30): the models that come with the app and aren't in Connections yet, on the Quick setup tab of
+// Connections → ＋ Create (owner: "add a separate tab in this pop up … for them here 'quick setup'"). A list first; pressing one says
+// exactly what would be downloaded before anything is, in the same window, with a way back to the list.
 // The studio runs the app's own setup program (user-accessible-models/setup.py) and adds the model when it is done.
 let LM_SETUPS = null;   // {models, job} as last read
-let LM_SETUP_POP = "";   // the one whose pop-up is open
+let LM_SETUP_POP = "";   // the one whose page is open in the window ("" = the list)
 let LM_SETUP_TIMER = 0;
-const setupsFor = (kind) => (LM_SETUPS?.models || []).filter((m) => !m.added && m.show_in === kind && (!CONN_MEDIUM || CONN_MEDIUM === "image" || !["score", "cutout"].includes(m.role)));
+const LM_PIC = { voice: "mic", timing: "captions", render: "clip", image: "photo", music: "music", score: "target", cutout: "scissors", embedder: "compass", other: "chip" };
+const setupHere = (m, kind) => m.show_in === kind && (!CONN_MEDIUM || CONN_MEDIUM === "image" || !["score", "cutout"].includes(m.role));
+const setupsLeft = (kind) => (LM_SETUPS?.models || []).filter((m) => !m.added && setupHere(m, kind));
 const setupWorking = (name) => LM_SETUPS?.job?.name === name && LM_SETUPS.job.state === "working";
-function setupTiles(kind) {
-  const list = setupsFor(kind);
-  if (!list.length) return "";
-  return `<div class="muted lm-setups-title">Comes with the app, not in use yet</div>
-    <div class="site-grid">${list.map((m) => { const [ic, role] = LM_ROLES[m.role] || LM_ROLES.other; return `<button type="button" class="site-tile lm-tile lm-new" data-lm-setup="${esc(m.name)}">
-      <span class="lm-tile-ic" aria-hidden="true">${ic}</span><span class="st-name">${esc(m.title)}</span>
-      <span class="badge ${setupWorking(m.name) ? "waiting" : ""}">${setupWorking(m.name) ? "setting up…" : m.cannot ? "not on this computer" : m.there ? "ready to add" : "Set up"}</span>
-      <span class="st-used">${esc(role)}${m.there || !m.from.length ? "" : ` · about ${m.disk_gb} GB`}</span></button>`; }).join("")}</div>`;
+// "goonj voice (Hindi, Indian English, Hinglish)" → its name, and what is in the brackets as a line under it
+const setupName = (m) => { const at = m.title.indexOf(" ("); return at < 0 ? [m.title, ""] : [m.title.slice(0, at), m.title.slice(at + 2).replace(/\)$/, "")]; };
+function setupRow(m) {
+  const role = (LM_ROLES[m.role] || LM_ROLES.other)[1], size = m.there ? "already in its folder" : m.from.length ? `${m.disk_gb} GB` : "nothing to download", [name, sort] = setupName(m);
+  const state = setupWorking(m.name) ? "Setting up…" : m.cannot ? "Not on this computer" : m.there ? "Add" : "Set up";
+  return `<div class="lm-q"><span class="lm-q-ic" aria-hidden="true">${lineIcon(LM_PIC[m.role] || LM_PIC.other, 24)}</span>
+    <span class="lm-q-text"><span><b>${esc(name)}</b> ${help(m.use, { label: `About ${name}` })}</span><span class="lm-q-facts muted">${esc([sort || role, size].join(" · "))}</span></span>
+    <button type="button" class="small ${m.cannot ? "ghost" : ""}" data-lm-setup="${esc(m.name)}" aria-label="${state} ${esc(name)}">${state}</button></div>`;
+}
+function setupList(kind) {
+  if (!LM_SETUPS) return `<p class="muted">Loading…</p>`;
+  const here = setupsLeft(kind), others = LM_SETUPS.models.filter((m) => !m.added && !here.includes(m));
+  return `${here.length ? `<div class="lm-qs">${here.map(setupRow).join("")}</div>` : `<p class="muted lm-none">Every model for this page is already set up.</p>`}
+    ${others.length ? `<details class="ep-sec cn-more lm-others"><summary>For other pages</summary><div class="ep-body lm-qs">${others.map(setupRow).join("")}</div></details>` : ""}
+    <div class="row window-buttons"><button value="cancel" class="ghost" formnovalidate>Close</button></div>`;
+}
+// On the page only while one is being set up, so closing the window doesn't lose sight of it
+function setupNow() {
+  const j = LM_SETUPS?.job, m = j?.state === "working" && LM_SETUPS.models.find((x) => x.name === j.name);
+  return m ? `<button type="button" class="ghost lm-now" data-lm-now="${esc(m.name)}"><b>Setting up “${esc(m.title)}”</b> <span class="muted">${esc(j.step || "Starting…")}</span></button>` : "";
 }
 async function readSetups() {
   const d = await fetch("/api/local-models/setup").then((r) => r.ok ? r.json() : null).catch(() => null);
   if (!d) return;
   const was = LM_SETUPS?.job?.state;
   LM_SETUPS = d;
-  const spot = $("#lm-setups");
-  if (spot) { spot.innerHTML = setupTiles(spot.dataset.roleKind); wireSetupTiles(); }
-  drawSetup();
+  drawSetupNow(); drawSetup();
   clearTimeout(LM_SETUP_TIMER);
   if (d.job?.state === "working") LM_SETUP_TIMER = setTimeout(readSetups, 1500);
   else if (was === "working" && d.job?.state === "done") { toast(d.job.said || "Set up and added: press Test on its card to try it"); refresh(true); }
 }
-function wireSetupTiles() { $$("[data-lm-setup]").forEach((b) => { b.onclick = () => openSetup(b.dataset.lmSetup); }); }
+function drawSetupNow() {
+  const spot = $("#lm-setups"); if (!spot) return;
+  spot.innerHTML = setupNow();
+  const b = $("[data-lm-now]", spot); if (b) b.onclick = () => { addConnection(spot.dataset.roleKind, CONN_MEDIUM, "quick"); LM_SETUP_POP = b.dataset.lmNow; drawSetup(); };
+}
 function wireSetups() {
-  wireSetupTiles();
+  drawSetupNow();
   if (!LM_SETUPS || Date.now() - (wireSetups.at || 0) > 20000) { wireSetups.at = Date.now(); readSetups(); }
 }
-function openSetup(name) {
-  LM_SETUP_POP = name;
-  modal(`<div class="lm-setup"></div>`, () => {}, { cls: "wide", nodirty: true, onClose: () => { LM_SETUP_POP = ""; } });
-  drawSetup();
-}
-function setupFacts(m) {
+// What it needs, in view; the exact version, licence and where it comes from, folded
+function setupFacts(m, open) {
   const row = (k, v) => v ? `<dt>${k}</dt><dd>${v}</dd>` : "";
-  return `<dl class="lm-facts">${row("Exact version", esc(m.version))}${row("Licence", esc(m.licence))}
-    ${row("Downloaded from", m.there ? "Nothing: it is already in its folder" : m.from.length ? esc(m.from.join(", ")) : "Nothing to download")}
-    ${row("Room on the disk", `About ${m.disk_gb} GB. ${m.free_gb} GB is free.`)}${row("Memory while it works", m.needs_gb ? `About ${m.needs_gb} GB` : "")}
-    ${row("Goes into", `<code>${esc(m.folder)}</code>`)}</dl>`;
+  return `<dl class="lm-facts">${row("Download", m.there ? "None: it is already in its folder" : m.from.length ? `About ${m.disk_gb} GB (${m.free_gb} GB free)` : "None")}${row("Memory while it works", m.needs_gb ? `About ${m.needs_gb} GB` : "")}</dl>
+    <details class="ep-sec cn-more lm-exact" ${open ? "open" : ""}><summary>Version, licence and source</summary><div class="ep-body"><dl class="lm-facts">${row("Exact version", esc(m.version))}${row("Licence", esc(m.licence))}
+    ${row("Downloaded from", m.from.length ? esc(m.from.join(", ")) : "")}${row("Goes into", `<code>${esc(m.folder)}</code>`)}</dl></div></details>`;
 }
 function drawSetup() {
   const root = $("#modal-body .lm-setup"), m = LM_SETUP_POP && (LM_SETUPS?.models || []).find((x) => x.name === LM_SETUP_POP);
-  if (!root || !m) return;
+  if (!root) return;
+  if (!m) {
+    const open = $(".lm-others", root)?.open;
+    root.innerHTML = setupList(root.dataset.kind); if (open) $(".lm-others", root).open = true;
+    $$("[data-lm-setup]", root).forEach((b) => { b.onclick = () => { LM_SETUP_POP = b.dataset.lmSetup; drawSetup(); $("#modal").scrollTop = 0; }; });
+    return;
+  }
   const j = LM_SETUPS.job?.name === m.name ? LM_SETUPS.job : null, working = j?.state === "working", done = m.added;
   const stop = m.cannot || (m.missing.length ? "" : !m.there && m.free_gb < m.disk_gb + 1 ? "There isn't enough room on the disk: it needs 1 GB more than the model itself." : "");
-  const yes = m.there ? "Add to Connections" : m.from.length ? "Download and set up" : "Set up";
-  const logOpen = $("details", root)?.open;
-  root.innerHTML = `<h2>${working ? "Setting up" : "Set up"} “${esc(m.title)}”</h2>
-    <p class="muted">${esc(m.use)}</p>${setupFacts(m)}
+  const yes = m.there ? "Add to Connections" : m.from.length ? `Download ${m.disk_gb} GB and set up` : "Set up";
+  const logOpen = $(".lm-did", root)?.open, exactOpen = $(".lm-exact", root)?.open;
+  root.innerHTML = `<button type="button" class="ghost small lm-all">‹ All models</button>
+    <h3 class="lm-one">${lineIcon(LM_PIC[m.role] || LM_PIC.other, 24)} ${esc(setupName(m)[0])} ${help(m.use, { label: "About it" })}</h3>
+    ${setupName(m)[1] ? `<p class="muted lm-sort">${esc(setupName(m)[1])}</p>` : ""}${setupFacts(m, exactOpen)}
     ${m.missing.length ? `<div class="alert warn">Install this first, then open this again:<ul>${m.missing.map((x) => `<li>${esc(x.name)}: <code>${esc(x.how)}</code></li>`).join("")}</ul></div>` : ""}
     ${stop ? `<div class="alert warn">${esc(stop)}</div>` : ""}
     ${j ? `<div class="lm-setup-now" aria-live="polite">${working ? `<b>${esc(j.step || "Starting…")}</b><div class="muted">You can close this window: it goes on by itself.</div>`
       : j.state === "done" ? esc(j.said || "It is set up and in Connections.") : j.state === "stopped" ? "Stopped. What was downloaded is kept, and setting it up again goes on from there." : `<span class="err">It didn't finish. The last lines below say why; what was downloaded is kept.</span>`}</div>
-      <details ${logOpen || j.state === "failed" ? "open" : ""}><summary>${working ? "What it is doing" : "What it did"}</summary><pre class="tp-instr lm-setup-log">${esc(j.log)}</pre></details>` : ""}
+      <details class="lm-did" ${logOpen || j.state === "failed" ? "open" : ""}><summary>${working ? "What it is doing" : "What it did"}</summary><pre class="tp-instr lm-setup-log">${esc(j.log)}</pre></details>` : ""}
     <div class="row window-buttons"><button value="cancel" class="ghost" formnovalidate>Close</button>
       ${working ? `<button type="button" class="ghost lm-setup-stop">Stop</button>` : done ? "" : `<button type="button" class="lm-setup-go" ${stop || m.missing.length ? "disabled" : ""}>${yes}</button>`}</div>`;
   const log = $(".lm-setup-log", root); if (log) log.scrollTop = log.scrollHeight;
+  $(".lm-all", root).onclick = () => { LM_SETUP_POP = ""; drawSetup(); };
   const send = async (path, body, e) => { e.target.disabled = true; await call("POST", path, body).catch(() => null); readSetups(); };
   $(".lm-setup-go", root)?.addEventListener("click", (e) => send("local-models/setup", { name: m.name, agreed: true }, e));
   $(".lm-setup-stop", root)?.addEventListener("click", (e) => send("local-models/setup/stop", {}, e));

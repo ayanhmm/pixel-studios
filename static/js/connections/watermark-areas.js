@@ -132,18 +132,18 @@ function renderSites(kind = "video", medium = "") {
   const from = `<span style="text-transform:none;letter-spacing:0">(from its config file)</span>`;
   $("#main").innerHTML = `
     <div class="card">
-      <div class="row between"><h2>${KIND_INFO[kind][0]}${medium ? `: ${MEDIUM_WORD[medium]}` : ""}</h2><span class="row" style="gap:8px">${guideLink("help-catalog", "How Connections works")}<button type="button" class="icon-only" id="add-site" data-tip="Add your own website or open API" aria-label="Add your own website or open API">＋</button></span></div>
+      <div class="row between"><h2>${KIND_INFO[kind][0]}${medium ? `: ${MEDIUM_WORD[medium]}` : ""}</h2><span class="row" style="gap:8px">${guideLink("help-catalog", "How Connections works")}<button type="button" class="icon-only" id="add-site" data-tip="Add a connection" aria-label="Add a connection">＋</button></span></div>
       <div class="muted">${KIND_INFO[kind][1]}${["video", "clipping", "captions"].includes(kind) ? " Each download is matched to its site by where your Mac says it came from." : ""}</div>
     </div>
     ${mine.length ? `<div class="side-title">Your websites</div><div class="site-grid">${mine.map(siteCard).join("")}</div>` : ""}
     ${builtIn.length ? `<div class="side-title">Built-in websites ${from}</div>
     <div class="site-grid">${builtIn.map(siteCard).join("")}</div>` : ""}
-    <div class="side-title row" style="gap:8px;align-items:center">Open APIs ${help("Free services the studio (or you, or an AI agent) can ask directly, with no account or key: built-in ones that come with the studio, and yours (＋ → Open API). Where the studio already uses one, its note says where (for example Catalog → Images → Openverse).")}${helpMore(MORE_APIS)}</div>
-    ${apis.length ? `<div class="site-grid">${apis.map(siteCard).join("")}</div>` : `<div class="muted" style="font-size:var(--size-small);margin:6px 0 14px">None here yet. Press ＋ and choose Open API to add one.</div>`}
-    ${connLocalSection(kind)}`;
+    <div class="side-title row" style="gap:8px;align-items:center">Open APIs ${help("Free services the studio (or you, or an AI agent) can ask directly, with no account or key: built-in ones that come with the studio, and yours (＋ Create → Open API). Where the studio already uses one, its note says where (for example Catalog → Images → Openverse).")}${helpMore(MORE_APIS)}</div>
+    ${apis.length ? `<div class="site-grid">${apis.map(siteCard).join("")}</div>` : `<div class="muted" style="font-size:var(--size-small);margin:6px 0 14px">None here yet. ＋ Create → Open API adds one.</div>`}
+    ${connLocalSection(kind, false)}`;
   pageTabs();
   connWireLocal(kind);
-  $("#add-site").onclick = () => editSite(null, kind, medium);
+  $("#add-site").onclick = () => addConnection(kind, medium);
   $$("[data-site-tile]").forEach((b) => b.onclick = () => siteModal(siteOf(b.dataset.siteTile)));
 }
 

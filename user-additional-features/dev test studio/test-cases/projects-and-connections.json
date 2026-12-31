@@ -212,12 +212,13 @@
       ],
       "start": "A Mac where Apple Vision background removal is not in Connections and user-data/models/apple-vision-cutout is not there",
       "steps": [
-        "Open Connections → Image based → Background removal and look under Locally hosted",
-        "Press the rembg card, read the window and close it",
-        "Press the Apple Vision card, then Set up",
-        "When it is done, open its card and press Test"
+        "Open Connections → Image based → Background removal, look under Locally hosted, then press ＋ Create",
+        "On Website type a name, press Open API, then Quick setup; press Set up beside rembg, open Version, licence and source, and press All models",
+        "Press Set up beside Apple Vision, then Set up",
+        "When it is done, close the window, open its card and press Test",
+        "Press ＋ Create again, open Your own model, and press Add with only a name"
       ],
-      "expect": "The rembg window names rembg 2.0.98 and about 0.8 GB, and closing it downloads nothing. Apple Vision shows its step, then is in Connections, and its Test shows a cut-out apple.",
+      "expect": "The page lists only models in use and has one ＋. The name typed on Website is still there on Open API. Longer explanations are behind the ? buttons. rembg says 2.0.98 and about 0.8 GB, and going back downloads nothing. Apple Vision shows its step, then is in Connections, and its Test shows a cut-out apple. Your own model asks for the port and adds nothing.",
       "clean_up": "Remove Apple Vision from Connections if it was not there before.",
       "covers": [
         "Connections"
