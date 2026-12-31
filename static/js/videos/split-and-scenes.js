@@ -46,7 +46,7 @@ function splitScript(r) {
   const parts = r.clips.length ? hs.flatMap((h, i) => (r.script_scenes?.[i] ? [] : [block(h, i)])) : hs.length ? hs.map(block) : scriptParts(t), filled = r.clips.filter((c) => (c.prompt || "").trim()).length;
   modal(`<h2>Split the script into clips</h2>
     <div class="row" style="gap:6px"><span class="muted">Each part becomes one clip: its Visual, On-screen and VO lines go where they belong, and a part without them is the clip's idea. Put a line with only <b>---</b> where you want a split.</span>
-      ${help("It starts split at blank lines (or, with one paragraph, at each sentence). Move or add --- lines to change it. The script then says what the clips say.")}</div>
+      ${help("clips-editor.split-script")}</div>
     <textarea name="parts" rows="12" class="split-parts" placeholder="Every scene of the script is a clip already. Write or paste more here.">${esc(parts.join("\n---\n"))}</textarea>
     <div class="muted split-count" style="font-size:var(--size-small)"></div>
     <div style="display:grid;gap:4px;margin-top:8px">
@@ -83,7 +83,7 @@ function duplicateClip(r, c, i) {
 function splitClip(r, c, i) {
   const t = c.prompt || "", at = splitPoint(t);
   modal(`<h2>Split “${esc(clipLabel(c, i))}” into 2 clips</h2>
-    <div class="row" style="gap:6px"><span class="muted">Change where it splits by moving text between the boxes.</span>${help("The first box stays in this clip; the second becomes a new clip right after it. Its video (if any) stays with the first clip; make the second one on the site. The characters ticked for this scene are ticked on both.")}</div>
+    <div class="row" style="gap:6px"><span class="muted">Change where it splits by moving text between the boxes.</span>${help("clips-editor.split-clip")}</div>
     <label>${clippingView ? "Moment" : "Idea"}: first clip</label><textarea name="a" rows="4">${esc(t.slice(0, at).trim())}</textarea>
     <input name="na" value="${esc(c.description || "")}" placeholder="Note for the first clip">
     <label>${clippingView ? "Moment" : "Idea"}: second clip (new)</label><textarea name="b" rows="4">${esc(t.slice(at).trim())}</textarea>

@@ -1,0 +1,134 @@
+{
+  "project.default-settings": {
+    "title": "Default settings",
+    "where": "Project page → Default settings",
+    "short": "Every new video in this project starts with these settings.",
+    "points": ["Each video, and each clip, can still change its own on its page."],
+    "go": { "say": "Open a project → Default settings" },
+    "words": ["defaults", "project settings", "new videos"]
+  },
+  "project.sound.tracks-in-turn": {
+    "title": "Tracks, in turn",
+    "where": "Project page → Default settings → Sound → Tracks, in turn",
+    "short": "Tracks are given out in turn to new videos: the 1st video gets the 1st, and so on.",
+    "go": { "say": "Open a project → Default settings → Sound" },
+    "words": ["round robin", "music pool", "rotate", "playlist"]
+  },
+  "project.captions.word-timing": {
+    "title": "Word timing for subtitles",
+    "where": "Project page → Default settings → Captions → Word timing for subtitles",
+    "short": "Makes the subtitles and the characters' mouths follow each word as the voice says it.",
+    "points": [
+      "A word-timing model on this Mac (Whisper, in Connections → Audio based → Captions) listens to each new voice and times its words.",
+      "Without one, the words are spread evenly over the voice.",
+      "It's used when a scene's voice is made: remake a voice to time it with another model."
+    ],
+    "more": "This is for the studio's own subtitles (Default settings → Style → Subtitles).",
+    "go": { "say": "Open a project → Default settings → Captions" },
+    "words": ["whisper", "lip sync", "mouth", "karaoke", "word timing"]
+  },
+  "project.voice": {
+    "title": "Voice and style defaults",
+    "where": "Project page → Default settings → Voice",
+    "short": "Defaults for the videos the studio makes itself, from narration to how scenes are made.",
+    "points": [
+      "The language and voice of the narration, the words on the video, and the template.",
+      "The baseline audio: the Audio card its scenes play.",
+      "How scenes are made (on the video site, from a template, or a custom scene by Claude) and their camera move."
+    ],
+    "more": "The camera move also goes into prompts copied to video sites.",
+    "go": { "say": "Open a project → Default settings → Voice" },
+    "words": ["narration", "language", "camera", "maker", "baseline audio"]
+  },
+  "project.voices": {
+    "title": "Voices of this project",
+    "where": "Project page → Default settings → Voice → Voices of this project",
+    "short": "Named voices, each a voice model with its own voice, way of speaking, speed and language.",
+    "points": [
+      "A scene picks one in its Voice tab, or the same as the scene before.",
+      "Scenes with no pick speak with the **★** default.",
+      "With no voices here, the voice settings above are used."
+    ],
+    "go": { "say": "Open a project → Default settings → Voice" },
+    "words": ["narrator", "speaker", "character voice", "default voice"]
+  },
+  "project.voice.description": {
+    "title": "Voice description",
+    "where": "Voices of a project or video → a voice → Description",
+    "short": "This model makes a voice from words: who speaks and how they sound.",
+    "points": [
+      "For example: A warm, slow old woman's voice.",
+      "Every line of this voice uses the same description, so it stays one person."
+    ],
+    "go": { "say": "Open a project → Default settings → Voice → a voice" },
+    "words": ["describe voice", "voice design", "prompt"]
+  },
+  "project.voice.sample-copies": {
+    "title": "Voice sample",
+    "where": "Voices of a project or video → a voice → Voice sample",
+    "short": "A person's voice from Catalog → Audio → Voice samples, which this model copies.",
+    "points": [
+      "It copies the voice from its recording (up to 30 seconds), and uses a line's delivery variant when there is one.",
+      "Your own sound from the Library works too: only your own voice, or one you have permission to use.",
+      "It is sent only to the voice model on this Mac."
+    ],
+    "go": { "say": "Open a project → Default settings → Voice → a voice" },
+    "words": ["clone", "copy voice", "recording", "permission", "variant"]
+  },
+  "project.voice.sample-description": {
+    "title": "Voice sample",
+    "where": "Voices of a project or video → a voice → Voice sample",
+    "short": "A person's voice from Catalog → Audio → Voice samples.",
+    "points": ["This model can't copy a recording: it is given the sample's description, unless you write one above."],
+    "go": { "say": "Open a project → Default settings → Voice → a voice" },
+    "words": ["voice sample", "description"]
+  },
+  "project.templates-used": {
+    "title": "Templates this project uses",
+    "where": "Project page → Default settings → Style → Templates this project uses",
+    "short": "These are offered first in the project's videos and scenes, so it keeps one look.",
+    "points": [
+      "The default template (above) is always one of them.",
+      "All templates are in Catalog → Templates."
+    ],
+    "go": { "say": "Open a project → Default settings → Style" },
+    "words": ["look", "templates", "style"]
+  },
+  "project.components.bg-elements": {
+    "title": "BG Elements",
+    "where": "Project page or video editor → Components → BG Elements",
+    "short": "Each is a picture with an action from Catalog → Ambient motion, its settings and a name.",
+    "points": [
+      "They aren't shown by themselves: a scene adds one in its template pop-up → Backdrop → Ambient motion.",
+      "A scene made at a site adds one in its BG tab.",
+      "For different pictures in one sky (a crow and a sparrow), copy one with **⧉** and change the copy's picture."
+    ],
+    "go": { "say": "Open a project or a video → Components → BG Elements" },
+    "words": ["background elements", "ambient motion", "birds", "stars", "moving"]
+  },
+  "project.prompts": {
+    "title": "Prompts for this project",
+    "where": "Project page → Prompts",
+    "short": "Rules for AI agents that apply to this project only, on top of your own.",
+    "points": [
+      "Your own rules are in Prompts → Global instructions.",
+      "Where the two differ, this project's rule wins for this project."
+    ],
+    "more": "Agents read them from the project's own file in user-data/work/project-instructions/ (named after the project's id), next to user-instructions.md.",
+    "go": { "say": "Open a project → Prompts" },
+    "words": ["instructions", "rules", "agents", "project rules"]
+  },
+  "project.creation-style": {
+    "title": "Creation style",
+    "where": "Project page → Prompts → Creation style",
+    "short": "Pick one of your styles under each header: AI agents keep to them for this project.",
+    "points": [
+      "Agents follow them when they write this project's scripts and make its videos.",
+      "Leave a header on None to let the agent choose.",
+      "Write and change styles in Prompts → Creation style."
+    ],
+    "more": "Agents read them in the project's own file in user-data/work/project-instructions/ (named after the project's id).",
+    "go": { "say": "Open a project → Prompts → Creation style" },
+    "words": ["styles", "agents", "script style", "tone"]
+  }
+}

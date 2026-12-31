@@ -8,7 +8,7 @@ const postTabThere = (r) => !!(ADDONS["film-editor"] || (r.post_saves || []).len
 const postShown = (r) => RE.ftab === "post" ? postSavePick(r) : RE.ftab === "reviews" ? (r.post_saves || []).find((x) => x.id === RV_UI.ver[""]) : null;
 function postSavesInfo(r) {
   const list = r.post_saves || [], on = postSavePick(r);
-  return `<div class="re-sec"><h3 class="re-h">Post production ${help("Versions saved from the Film editor under the video with Save: each is the edit as it was then, kept as a video of its own. The Final video (the one that's posted) doesn't change; Export in the editor makes the edit the Final video.")}</h3>
+  return `<div class="re-sec"><h3 class="re-h">Post production ${help("video-setup.post-production")}</h3>
     ${list.length ? list.map((x) => `<div class="row ps-row" style="gap:6px;margin-top:6px;align-items:center">
         <button type="button" class="ghost small ps-pick grow" data-ps="${esc(x.id)}" aria-pressed="${x.id === on?.id}" style="text-align:left">🎞 <b>${esc(x.name)}</b> <span class="muted" style="font-size:var(--size-small)">${esc(secs(x.duration || 0))} s · ${esc(fmtDate(x.built))}</span></button>
         <a class="ghost-btn small icon-only" href="/user-data/${esc(x.file)}" target="_blank" rel="noopener" data-tip="Open it in a new tab" aria-label="Open">↗</a>

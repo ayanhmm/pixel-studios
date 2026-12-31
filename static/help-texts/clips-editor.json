@@ -1,0 +1,702 @@
+{
+  "clips-editor.timeline": {
+    "title": "Timeline",
+    "where": "Clips editor → Timeline",
+    "short": "Click a scene to work on it; drag scenes to change their order.",
+    "points": [
+      "The video is joined in this order.",
+      "Press **Copy prompt & open {site}**, paste into {site} and generate in {shape}.",
+      "Then download it: the studio picks up the new video by itself."
+    ],
+    "go": {
+      "needs": "video",
+      "say": "Open a video → Clips editor → Timeline"
+    },
+    "words": [
+      "order",
+      "arrange",
+      "scenes",
+      "clips",
+      "reorder"
+    ]
+  },
+  "clips-editor.timeline-on-this-mac": {
+    "title": "Timeline",
+    "where": "Clips editor → Timeline",
+    "short": "Click a scene to work on it; drag scenes to change their order.",
+    "points": [
+      "The video is joined in this order.",
+      "Scenes are made on this Mac by {maker}, so there is no site to paste into.",
+      "**Copy scene instructions** copies what is needed to make one; **Import a video file** adds a video you made."
+    ],
+    "more": "A scene can still be made on an online site: the scene's Scene tab → **Made** → **Another video site or model…**.",
+    "go": {
+      "needs": "video",
+      "say": "Open a video → Clips editor → Timeline"
+    },
+    "words": [
+      "order",
+      "arrange",
+      "scenes",
+      "clips",
+      "reorder"
+    ]
+  },
+  "clips-editor.scene.camera": {
+    "title": "Camera",
+    "where": "Clips editor → a scene → Scene → Camera",
+    "short": "How the camera moves in this scene.",
+    "points": [
+      "It is the same setting as the template editor's **Camera** → **Cam tracker**: change one and the other shows it.",
+      "For a scene made on a video site, the move is written into its prompt."
+    ],
+    "go": {
+      "needs": "video",
+      "say": "Open a video → Clips editor → a scene → Scene → Camera"
+    },
+    "words": [
+      "camera move",
+      "pan",
+      "zoom",
+      "push in"
+    ]
+  },
+  "clips-editor.scene.extra-camera-words": {
+    "title": "Extra camera words",
+    "where": "Clips editor → a scene → Scene → Extra camera words",
+    "short": "Only for scenes made on a video site: a move the studio can't make itself.",
+    "points": [
+      "It is added to the prompt after the camera move above.",
+      "A scene made on this Mac doesn't use them."
+    ],
+    "go": {
+      "needs": "video",
+      "say": "Open a video → Clips editor → a scene → Scene → Extra camera words"
+    }
+  },
+  "clips-editor.scene.images": {
+    "title": "Images",
+    "where": "Clips editor → a scene → Images",
+    "short": "Pick this scene's characters and things from this video's and its project's cards.",
+    "points": [
+      "The cards are in **Components** → **Images**, or on the project's page; their descriptions also go into the scene's prompt.",
+      "A card can be picked before it has a picture: **Compile** makes it first (**Generate** on the card).",
+      "A rigged SVG character talks, blinks and moves."
+    ],
+    "more": "The scene's background (its place) is in the BG tab.",
+    "go": {
+      "needs": "video",
+      "say": "Open a video → Clips editor → a scene → Images"
+    },
+    "words": [
+      "characters",
+      "things",
+      "cast",
+      "pictures"
+    ]
+  },
+  "clips-editor.scene.images.whole-scene": {
+    "title": "The whole scene",
+    "where": "Clips editor → a scene → Images → The whole scene",
+    "short": "Switches everything in this scene with a variant of that name at once.",
+    "points": [
+      "Each place, character and thing changes; ones without that variant stay as they are.",
+      "For example night falls, or everyone is in armour."
+    ],
+    "go": {
+      "needs": "video",
+      "say": "Open a video → Clips editor → a scene → Images"
+    },
+    "words": [
+      "variant",
+      "night",
+      "day",
+      "outfit"
+    ]
+  },
+  "clips-editor.scene.images.picture": {
+    "title": "Picture",
+    "where": "Clips editor → a scene → Images → Picture",
+    "short": "Only this video's and its project's images are offered here.",
+    "points": [
+      "For more, add them first: this video's **Components** → **Images** (**＋ From your images**), or the project's page → **Images**."
+    ],
+    "go": {
+      "needs": "video",
+      "say": "Open a video → Clips editor → a scene → Images"
+    }
+  },
+  "clips-editor.scene.images.carry-on": {
+    "title": "Carrying moves on at the cut",
+    "where": "Clips editor → a scene → Images → a character",
+    "short": "Only the picture's own loops and moves both scenes give it go on.",
+    "points": [
+      "A move only this scene gives it starts at the cut.",
+      "A character with no way in (**Comes in**: **Already there**) starts its loops at once, even when nothing is carried on."
+    ],
+    "go": {
+      "needs": "video",
+      "say": "Open a video → Clips editor → a scene → Images"
+    }
+  },
+  "clips-editor.layers.watermark": {
+    "title": "Place: watermark",
+    "where": "Template editor → Staging → Layers → watermark",
+    "short": "Where this template draws the video's own watermarks, shown with your first watermark.",
+    "points": [
+      "**auto** is each watermark's own place and size.",
+      "Once anything here is set, the watermarks are drawn into the scene as it is made, so they can sit behind a character.",
+      "Left untouched, they are stamped on top at Build, as before."
+    ],
+    "more": "The watermarks are set on the project's or the video's **Branding** → **Watermarks**.\n\nAfter changing a watermark, **Compile** makes those scenes again.",
+    "words": [
+      "logo",
+      "watermark",
+      "layer"
+    ]
+  },
+  "clips-editor.layers.text": {
+    "title": "Place: words",
+    "where": "Template editor → Staging → Layers → Title text or Captions",
+    "short": "**auto** is where its block puts it (**Text** → **Title text** or **Captions**).",
+    "points": [
+      "Without a place in the order, it is in front of every picture.",
+      "Put behind a picture, it is drawn with the pictures, so it moves with the camera too."
+    ],
+    "words": [
+      "title",
+      "captions",
+      "layer",
+      "order"
+    ]
+  },
+  "clips-editor.scene.downloaded-video": {
+    "title": "Its video as downloaded",
+    "where": "Clips editor → a scene → Scene",
+    "short": "The video as it was downloaded, kept at {file}.",
+    "go": {
+      "needs": "video",
+      "say": "Open a video → Clips editor → a scene"
+    }
+  },
+  "clips-editor.scene.background": {
+    "title": "BG",
+    "where": "Clips editor → a scene → BG",
+    "short": "This scene's background: a picture (its place) or a video.",
+    "points": [
+      "Only this video's and its project's images and videos are offered: add more in **Components** → **Images** or **Videos**, or on the project's page.",
+      "A video plays muted and loops for the scene's length.",
+      "Its morph darkens or softens a video just like a picture."
+    ],
+    "go": {
+      "needs": "video",
+      "say": "Open a video → Clips editor → a scene → BG"
+    },
+    "words": [
+      "background",
+      "backdrop",
+      "place",
+      "BG"
+    ]
+  },
+  "clips-editor.scene.background.atmosphere": {
+    "title": "Atmosphere",
+    "where": "Clips editor → a scene → BG → Atmosphere",
+    "short": "Subtle movement drawn over the picture, with nothing to download.",
+    "points": [
+      "It is part of the template: the template editor → **Backdrop** → **Atmosphere**.",
+      "**Change** opens this scene's template pop-up there, to change it for this scene only."
+    ],
+    "go": {
+      "needs": "video",
+      "say": "Open a video → Clips editor → a scene → BG"
+    },
+    "words": [
+      "particles",
+      "clouds",
+      "light",
+      "motion on top"
+    ]
+  },
+  "clips-editor.scene.background.ambient-motion": {
+    "title": "Elements (Ambient motion)",
+    "where": "Clips editor → a scene → BG → Elements",
+    "short": "Things moving in the background: birds flying across, stars twinkling, the sun shining.",
+    "points": [
+      "Only the ready ones of this video and its project are offered (**Components** → **BG Elements**).",
+      "To change what one does or its picture, change the template for this scene only → **Backdrop** → **Ambient motion**."
+    ],
+    "go": {
+      "needs": "video",
+      "say": "Open a video → Clips editor → a scene → BG"
+    },
+    "words": [
+      "elements",
+      "birds",
+      "stars",
+      "ambient motion"
+    ]
+  },
+  "clips-editor.scene.voice.who-speaks": {
+    "title": "Who speaks",
+    "where": "Clips editor → a scene → Clip voice → Who speaks",
+    "short": "One of this video's voices (Setup → Voice) or its project's (Default settings → Voice).",
+    "points": [
+      "**Same as the scene before** follows the scene before's voice, so a run of scenes keeps one voice and changes together.",
+      "Without a pick, the video's default (marked with a star) speaks, else the project's.",
+      "Change it, then make the voice again."
+    ],
+    "go": {
+      "needs": "video",
+      "say": "Open a video → Clips editor → a scene → Clip voice"
+    },
+    "words": [
+      "speaker",
+      "narrator",
+      "voice"
+    ]
+  },
+  "clips-editor.scene.voice.needs-remake": {
+    "title": "Needs remake",
+    "where": "Clips editor → a scene → Clip voice → Needs remake",
+    "short": "When on, the voice is made again at Compile, even if the scene has one.",
+    "points": [
+      "Off, a scene that already has a voice keeps it at Compile (and when every scene is made).",
+      "It turns on by itself when what the scene says changes: its words, lines, emotion, speed, pause or voice.",
+      "It turns off once the voice is made again, whichever way. Untick it to keep the old voice."
+    ],
+    "go": {
+      "needs": "video",
+      "say": "Open a video → Clips editor → a scene → Clip voice"
+    },
+    "words": [
+      "remake",
+      "redo",
+      "again"
+    ]
+  },
+  "clips-editor.scene.voice.how-it-is-said": {
+    "title": "How it is said",
+    "where": "Clips editor → a scene → Clip voice → How it is said",
+    "short": "How this scene's words are said: whisper, angry, mysterious…",
+    "points": [
+      "Each is a dialogue delivery made in Catalog → Audio → **Dialogue delivery**, with a description and its sound.",
+      "A line can have its own (above)."
+    ],
+    "go": {
+      "needs": "video",
+      "say": "Open a video → Clips editor → a scene → Clip voice"
+    },
+    "words": [
+      "emotion",
+      "delivery",
+      "tone",
+      "mood"
+    ]
+  },
+  "clips-editor.scene.voice.how-to-say-it": {
+    "title": "How to say it",
+    "where": "Clips editor → a scene → Clip voice → How to say it",
+    "short": "A few words on how to say this scene, like “Whisper it, scared”.",
+    "points": [
+      "Only for voice models that take written directions (like Qwen3-TTS); other models leave it out.",
+      "It is used in place of the delivery's description.",
+      "A line can have its own (above)."
+    ],
+    "go": {
+      "needs": "video",
+      "say": "Open a video → Clips editor → a scene → Clip voice"
+    },
+    "words": [
+      "direction",
+      "instruction"
+    ]
+  },
+  "clips-editor.scene.voice.delivery-settings": {
+    "title": "Delivery settings",
+    "where": "Clips editor → a scene → Delivery settings",
+    "short": "The chosen delivery's settings, changed for this scene only.",
+    "points": [
+      "The card in the Catalog stays as it is, and so do your other scenes.",
+      "Lines of this scene said the same way follow them too.",
+      "Make the voice again to hear them in the scene."
+    ],
+    "go": {
+      "needs": "video",
+      "say": "Open a video → Clips editor → a scene → Delivery settings"
+    },
+    "words": [
+      "emotion",
+      "delivery"
+    ]
+  },
+  "clips-editor.scene.clip-voice": {
+    "title": "Clip voice",
+    "where": "Clips editor → a scene → Clip voice",
+    "short": "Speaks this scene's narration with a voice model on this Mac.",
+    "points": [
+      "Voice models are in Connections → Audio → Locally hosted; the voice is kept in Catalog → Audios under its video.",
+      "With a word-timing model too, the talking character's mouth follows the words.",
+      "Voice 1 is the scene's own; the ones after it are more voice pieces."
+    ],
+    "more": "**Plain** reads the narration in one go. **Expressive** speaks it line by line with emotions and pauses; new projects start with it.\n\nChoose between them in **Voice made**: the project's Default settings → Voice, or this video's Setup → Voice.",
+    "go": {
+      "needs": "video",
+      "say": "Open a video → Clips editor → a scene → Clip voice"
+    },
+    "words": [
+      "narration",
+      "voiceover",
+      "speak",
+      "TTS"
+    ]
+  },
+  "clips-editor.scene.voice.more-pieces": {
+    "title": "Another voice piece",
+    "where": "Clips editor → a scene → Clip voice → Another voice piece",
+    "short": "Other audios played after the scene's voice, mixed in when you compile the video.",
+    "points": [
+      "Each is one of your audios (Catalog → Audios, voiceovers first).",
+      "It starts when the one before ends (plus a gap), or at a moment of the scene (a word, someone coming in, an action ending…, plus seconds).",
+      "The scene grows to fit them, unless you set its Length."
+    ],
+    "more": "Write what it says and its words are timed once (by the project's word-timing model, else spread over where it speaks), so the captions show it and the talking character's mouth follows it.\n\nWith nothing written, only the mouth moves.",
+    "go": {
+      "needs": "video",
+      "say": "Open a video → Clips editor → a scene → Clip voice"
+    },
+    "words": [
+      "voice piece",
+      "extra audio",
+      "second voice"
+    ]
+  },
+  "clips-editor.scene.voice.edit-this-voice": {
+    "title": "Edit this voice",
+    "where": "Clips editor → a scene → Clip voice → Edit this voice",
+    "short": "Opens the voice studio here to trim, split, clean, fade and level this voice.",
+    "points": [
+      "You can also change how it sounds and add sound effects. It works on any voice: made by a voice model, uploaded or recorded.",
+      "Saving makes the result this voice; the one before goes to Recently deleted.",
+      "Making the voice again starts from a fresh one, without your edits."
+    ],
+    "more": "Want the same effects on every scene? Set them once, on the voice card this video speaks with.",
+    "go": {
+      "needs": "video",
+      "say": "Open a video → Clips editor → a scene → Clip voice"
+    },
+    "words": [
+      "voice studio",
+      "trim",
+      "effects",
+      "clean"
+    ]
+  },
+  "clips-editor.script": {
+    "title": "Script",
+    "where": "Clips editor → Script",
+    "short": "Voiceover, on-screen text and notes of the whole video, as plain text.",
+    "points": [
+      "It opens at the scene picked in the timeline.",
+      "The script and the scenes always match: change one and the other changes too.",
+      "It is saved as script.md in the video's folder."
+    ],
+    "more": "Visual is what is shown, On-screen the big words, VO what is spoken, with its delivery and pauses.\n\nA new heading adds a scene, moving a block moves its scene, and taking one out asks first.\n\nThe small line under a heading (when it plays, its template, voice and sounds) is read from the scene and isn't part of the text.",
+    "go": {
+      "needs": "video",
+      "say": "Open a video → Clips editor → Script"
+    },
+    "words": [
+      "writing desk",
+      "script",
+      "voiceover",
+      "VO"
+    ]
+  },
+  "clips-editor.reviews": {
+    "title": "Reviews",
+    "where": "Clips editor → Reviews",
+    "short": "Leave notes on this video: what is wrong, and where.",
+    "points": [
+      "Name a note, and pin it to a time (“hand floats here at 0:12”) with the pin button. With post production, say which version it is about.",
+      "Tell Auto-pilot “fix the open reviews”: it fixes each red one, writes what it changed and marks it **picked by agent** (yellow).",
+      "You check it and tick **resolved** (green); it never picks that one again."
+    ],
+    "more": "Not right yet? Add a comment in the same thread: it goes back to the agent.\n\nOn a scene, you see that scene's notes; on the Final video, all of them.",
+    "go": {
+      "needs": "video",
+      "say": "Open a video → Clips editor → Reviews"
+    },
+    "words": [
+      "notes",
+      "feedback",
+      "comments",
+      "fix"
+    ]
+  },
+  "clips-editor.split-script": {
+    "title": "Split the script into clips",
+    "where": "Clips editor → Split the script into clips",
+    "short": "It starts split at blank lines, or at each sentence for one paragraph.",
+    "points": [
+      "Move or add --- lines to change it.",
+      "The script then says what the clips say."
+    ],
+    "go": {
+      "needs": "video",
+      "say": "Open a video → Clips editor"
+    },
+    "words": [
+      "split",
+      "clips",
+      "parts"
+    ]
+  },
+  "clips-editor.split-clip": {
+    "title": "Split into 2 clips",
+    "where": "Clips editor → a scene → Split",
+    "short": "The first box stays in this clip; the second becomes a new clip right after.",
+    "points": [
+      "Its video (if any) stays with the first clip; make the second one on the site.",
+      "The characters ticked for this scene are ticked on both."
+    ],
+    "go": {
+      "needs": "video",
+      "say": "Open a video → Clips editor → a scene"
+    },
+    "words": [
+      "split",
+      "cut",
+      "divide"
+    ]
+  },
+  "clips-editor.setup": {
+    "title": "Setup",
+    "where": "Video editor → Setup",
+    "short": "How the studio makes this video, and the defaults for its scenes.",
+    "points": [
+      "The narration's language and voice, words on the video, the template (and the templates its scenes can use), how scenes are made and their camera move, and the music.",
+      "Empty means the project's (its page → Default settings).",
+      "A scene can still choose its own maker and camera (the scene's Scene tab)."
+    ],
+    "go": {
+      "needs": "video",
+      "say": "Open a video → Setup"
+    },
+    "words": [
+      "settings",
+      "voice",
+      "style",
+      "template"
+    ]
+  },
+  "clips-editor.camera-default": {
+    "title": "Camera for new scenes",
+    "where": "Video editor → Setup → Camera",
+    "short": "The camera move new scenes start with.",
+    "points": [
+      "Scenes you already have keep theirs: change one in its template editor → **Camera** → **Cam tracker**."
+    ],
+    "go": {
+      "needs": "video",
+      "say": "Open a video → Setup"
+    },
+    "words": [
+      "camera move",
+      "default"
+    ]
+  },
+  "clips-editor.branding": {
+    "title": "Branding",
+    "where": "Video editor → Branding",
+    "short": "How the finished video looks to viewers.",
+    "points": [
+      "What is cut off and trimmed (**Crops & trims**), the watermarks stamped on, the captioned version and the thumbnail.",
+      "Pick one: the video shows inside it. It shows the crop box while Crops & trims or Watermarks is open.",
+      "Captions and Thumbnail are about the finished video, so opening them shows it."
+    ],
+    "go": {
+      "needs": "video",
+      "say": "Open a video → Branding"
+    },
+    "words": [
+      "crop",
+      "watermark",
+      "captions",
+      "thumbnail"
+    ]
+  },
+  "clips-editor.crop-box": {
+    "title": "The box is what's kept",
+    "where": "Video editor → Branding → Crops & trims",
+    "short": "Drag the box so the watermark falls in the red part; everything red is cut off.",
+    "points": [
+      "Turn on **Lock shape** to frame exactly what you'll post.",
+      "Press **+ Add another version** for each other shape you plan to post (for example square for the feed, 16:9 for YouTube).",
+      "Every clip and the finished video are also made in each version."
+    ],
+    "go": {
+      "needs": "video",
+      "say": "Open a video → Branding → Crops & trims"
+    },
+    "words": [
+      "crop",
+      "cut off",
+      "shape",
+      "aspect ratio",
+      "watermark"
+    ]
+  },
+  "clips-editor.components": {
+    "title": "Components",
+    "where": "Video editor → Components",
+    "short": "What goes into the video besides its clips.",
+    "points": [
+      "The videos the clips can play behind them (their background), and the images: characters, places and things.",
+      "The audio: voiceovers and other sounds at a time you choose, mixed in when you compile it.",
+      "The song under the whole video is in the Clips editor: **Video music**."
+    ],
+    "go": {
+      "needs": "video",
+      "say": "Open a video → Components"
+    },
+    "words": [
+      "images",
+      "videos",
+      "audio",
+      "parts"
+    ]
+  },
+  "clips-editor.cards.video-images": {
+    "title": "Characters, places & things",
+    "where": "Video editor → Components → Images",
+    "short": "Keep how characters, places and things look the same in every clip.",
+    "points": [
+      "Give each a picture and a short description (hair, clothes, colours, the look of a place).",
+      "Pick them on a clip: its template pop-up → **Staging** → **Element-wise** → **Picture**, and **Backdrop** → **Background** for a place; a clip made at a site uses its Images and BG tabs.",
+      "Their descriptions go into the clip's prompt."
+    ],
+    "more": "The **Make on an image website** button makes the picture on an image website from Connections: the prompt is copied, the site opens, and the next picture you download from it is used.",
+    "go": {
+      "needs": "video",
+      "say": "Open a video → Components → Images"
+    },
+    "words": [
+      "characters",
+      "places",
+      "things",
+      "story",
+      "look"
+    ]
+  },
+  "clips-editor.cards.project-images": {
+    "title": "Common to every video in this project",
+    "where": "Project page → Components → Images",
+    "short": "Characters, places and things used in many videos of this project.",
+    "points": [
+      "Every video here can tick them on its clips, next to its own.",
+      "Give each a picture and a short description of how it looks.",
+      "The **Make on an image website** button makes the picture on an image website."
+    ],
+    "words": [
+      "characters",
+      "places",
+      "things",
+      "shared"
+    ]
+  },
+  "clips-editor.cards.videos": {
+    "title": "Videos",
+    "where": "Video editor → Components → Videos",
+    "short": "Videos the scenes can play behind them.",
+    "points": [
+      "A scene's background → Video names a card (its template pop-up → **Backdrop** → **Background**).",
+      "Each card has a name, a description and its video: one from Catalog → Videos (**Link a video**), or generated from a prompt (**Generate**).",
+      "A scene can name a card before it has its video: **Compile** generates it first."
+    ],
+    "more": "A generated video comes from a search such as Wikimedia Commons videos, kept small and short.",
+    "go": {
+      "needs": "video",
+      "say": "Open a video → Components → Videos"
+    },
+    "words": [
+      "background video",
+      "clips",
+      "footage"
+    ]
+  },
+  "clips-editor.build-queue": {
+    "title": "Build queue",
+    "where": "Left menu → Build queue",
+    "short": "One video, or one scene made on this Mac, is built at a time.",
+    "points": [
+      "Videos go in the order asked; scenes go ahead of waiting videos.",
+      "You can keep working meanwhile.",
+      "**Cancel** takes one out of line, or stops the one building (its video stays as it was)."
+    ],
+    "words": [
+      "compile",
+      "queue",
+      "building",
+      "waiting"
+    ]
+  },
+  "clips-editor.generate-tries": {
+    "title": "Tries",
+    "where": "A card → Generate → Tries",
+    "short": "How many to try when one doesn't pass its score, or its background can't be removed.",
+    "points": [
+      "A search tries its next result; a model on this Mac makes another.",
+      "2 to start, at most 5."
+    ],
+    "words": [
+      "attempts",
+      "retries",
+      "score"
+    ]
+  },
+  "clips-editor.catalog-videos": {
+    "title": "Videos",
+    "where": "Catalog → Videos",
+    "short": "Short videos to play behind a scene (a scene's background → Video).",
+    "points": [
+      "Uploaded, or free ones from **Online libraries**. Each is kept at the quality you choose, without sound, only the part you keep.",
+      "A project or video picks the ones it uses: the project's page → **Components** → **Videos**, a video's **Components** → **Videos**.",
+      "A scene offers only those."
+    ],
+    "words": [
+      "library",
+      "background video",
+      "footage"
+    ]
+  },
+  "clips-editor.catalog-audios": {
+    "title": "Audios",
+    "where": "Catalog → Audios",
+    "short": "Your music, sound effects and voiceovers.",
+    "points": [
+      "The sites and models that make audio are in Connections → Audio.",
+      "A template's Sound block can play one of them (its Track setting); otherwise one is picked by its mood.",
+      "Find free ones with **Create** → **Online libraries** (Openverse)."
+    ],
+    "words": [
+      "music",
+      "sound effects",
+      "voiceovers",
+      "library"
+    ]
+  },
+  "clips-editor.catalog-images": {
+    "title": "Images",
+    "where": "Catalog → Images",
+    "short": "Your pictures: the same as Catalog → Images, so adding one here adds it there too.",
+    "points": [
+      "A template's background block can show one of them (its Picture setting) instead of the scene's place, for example a logo backdrop for a title card."
+    ],
+    "words": [
+      "pictures",
+      "library",
+      "backdrop"
+    ]
+  }
+}

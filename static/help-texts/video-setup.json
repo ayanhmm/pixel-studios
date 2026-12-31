@@ -1,0 +1,289 @@
+{
+  "video-setup.voice-volume": {
+    "title": "Voice volume",
+    "where": "Video editor → Setup → Voice → Voice volume",
+    "short": "How loud the scenes' voices are in the finished video.",
+    "points": [
+      "100 % is the voice as it was made; set it from 50 % to 300 %.",
+      "Sound effects and music keep their own volumes.",
+      "A limiter stops the loudest moments from clipping."
+    ],
+    "go": { "needs": "video", "say": "Open a video → Setup → Voice → Voice volume" },
+    "words": ["loud", "louder", "quiet", "narration volume", "gain"]
+  },
+  "video-setup.equaliser": {
+    "title": "Equaliser",
+    "where": "Video editor → Setup → Voice → Equaliser",
+    "short": "Shapes the tone of the whole finished sound: voices, music and effects together.",
+    "points": [
+      "Pick Voice clarity, Podcast, Remove mud, Under a voice (for music), or one of your own.",
+      "It works before the sound is levelled.",
+      "Make and try equalisers in Workshop → Music studio → **Equaliser**."
+    ],
+    "go": { "needs": "video", "say": "Open a video → Setup → Voice → Equaliser" },
+    "words": ["eq", "tone", "bass", "treble", "clarity"]
+  },
+  "video-setup.auto-ducking": {
+    "title": "Auto-ducking",
+    "where": "Video editor → Setup → Voice → Auto-ducking",
+    "short": "While a voice speaks, the music drops under it and comes back up in the pauses.",
+    "points": [
+      "It lowers the Video music and the music tracks.",
+      "Sound effects and the clips' own sound stay as they are."
+    ],
+    "more": "Done in the sound mix of each Compile, by the voice studio add-on.",
+    "go": { "needs": "video", "say": "Open a video → Setup → Voice → Auto-ducking" },
+    "words": ["duck", "ducking", "music under voice", "lower music", "sidechain"]
+  },
+  "video-setup.check-the-video": {
+    "title": "Check the video",
+    "where": "Video editor → Setup → Style → Check the video",
+    "short": "After each Compile, the studio looks over the finished video for common problems.",
+    "points": [
+      "It checks loudness, voice against music, silence, black or still picture, and words cut off, too small or over a face.",
+      "What it finds is listed only in the video editor's **Alerts about this video**.",
+      "Off by default."
+    ],
+    "more": "It needs no model: the studio measures the video itself.",
+    "go": { "needs": "video", "say": "Open a video → Setup → Style → Check the video" },
+    "words": ["quality check", "alerts", "warnings", "problems"]
+  },
+  "video-setup.voices": {
+    "title": "Voices of this video",
+    "where": "Video editor → Setup → Voice → Voices of this video",
+    "short": "This video's own named voices, each a voice model with its own voice and way of speaking.",
+    "points": [
+      "Each also has its own speed and language.",
+      "Its scenes pick one in their Voice tab, from these and the project's (below).",
+      "A scene with no pick speaks with this video's **★** default, else the project's."
+    ],
+    "more": "With no voices here or on the project, the voice settings above are used.",
+    "go": { "needs": "video", "say": "Open a video → Setup → Voice → Voices of this video" },
+    "words": ["narrator", "speaker", "character voice", "default voice"]
+  },
+  "video-setup.crops-and-trims": {
+    "title": "Crops & trims for this video",
+    "where": "Video editor → Branding → Crops & trims",
+    "short": "Drag the box on the video: everything outside it, shown in red, is cut off.",
+    "points": [
+      "One crop here cuts every clip of this video the same way, or keep the project's.",
+      "Trims cut a clip's start, end or parts of it."
+    ],
+    "more": "What the project cuts from every new clip is on its page → Branding → Crops & trims.",
+    "go": { "needs": "video", "say": "Open a video → Branding → Crops & trims" },
+    "words": ["crop", "trim", "cut", "frame", "border"]
+  },
+  "video-setup.captions-choice": {
+    "title": "Captions",
+    "where": "Video editor → Branding → Captions",
+    "short": "No captions means the plain video is posted, even if a captioned version was made.",
+    "more": "The project's default is on its page → Default settings → Captions.",
+    "go": { "needs": "video", "say": "Open a video → Branding → Captions" },
+    "words": ["subtitles", "caption site", "captioned version"]
+  },
+  "video-setup.captions-export": {
+    "title": "Caption it on a site",
+    "where": "Video editor → Branding → Captions → Export & open the site",
+    "short": "Saves a copy of the finished video and opens the caption site for you.",
+    "points": [
+      "The copy is shown in Finder: upload it to the site and add captions there.",
+      "Download the result: the studio picks it up by itself.",
+      "The captioned version is then the one posted."
+    ],
+    "go": { "needs": "video", "say": "Open a video → Branding → Captions" },
+    "words": ["caption site", "export", "upload", "captioned video"]
+  },
+  "video-setup.thumbnail-frame": {
+    "title": "Thumbnail",
+    "where": "Video editor → Branding → Thumbnail",
+    "short": "Load the video above to see the frame while you slide.",
+    "go": { "needs": "video", "say": "Open a video → Branding → Thumbnail" },
+    "words": ["cover", "frame", "picture"]
+  },
+  "video-setup.audio": {
+    "title": "Audio",
+    "where": "Video editor → Components → Audio",
+    "short": "These sounds are mixed in at the next Compile; the whole sound fades out over the last second.",
+    "points": [
+      "Each sound plays from its start to its end time; empty means to the end of the video.",
+      "Each has its own fades."
+    ],
+    "go": { "needs": "video", "say": "Open a video → Components → Audio" },
+    "words": ["sound", "music", "voiceover", "tracks", "mix"]
+  },
+  "video-setup.video-music": {
+    "title": "Video music",
+    "where": "Video editor → Video music (under the video)",
+    "short": "The audio over this whole video: one song or tune under every scene, and more.",
+    "points": [
+      "Add other audio too, such as one long voice that tells the whole story.",
+      "All of it is mixed in when you Compile the video.",
+      "The scenes can also be made to change on the song's beat."
+    ],
+    "go": { "needs": "video", "say": "Open a video → Video music" },
+    "words": ["background music", "song", "soundtrack", "tune", "beat"]
+  },
+  "video-setup.video-music.starts-at": {
+    "title": "Starts at",
+    "where": "Video editor → Video music → Part of the song, fades and repeat → Starts at",
+    "short": "Where in the song the video begins: skip a slow start and use its best part.",
+    "go": { "needs": "video", "say": "Open a video → Video music → Part of the song, fades and repeat" },
+    "words": ["offset", "begin", "skip intro"]
+  },
+  "video-setup.video-music.stops-at": {
+    "title": "Stops at",
+    "where": "Video editor → Video music → Part of the song, fades and repeat → Stops at",
+    "short": "Where in the song the music ends; after that the video has no music.",
+    "points": ["Leave it at the far right to play to the song's end."],
+    "go": { "needs": "video", "say": "Open a video → Video music → Part of the song, fades and repeat" },
+    "words": ["end", "cut off", "stop"]
+  },
+  "video-setup.video-music.fade-in": {
+    "title": "Fade in",
+    "where": "Video editor → Video music → Part of the song, fades and repeat → Fade in",
+    "short": "How many seconds the music takes to rise from silence at the start of the video.",
+    "go": { "needs": "video", "say": "Open a video → Video music → Part of the song, fades and repeat" },
+    "words": ["fade", "rise"]
+  },
+  "video-setup.video-music.fade-out": {
+    "title": "Fade out",
+    "where": "Video editor → Video music → Part of the song, fades and repeat → Fade out",
+    "short": "How many seconds the music takes to sink to silence at the end.",
+    "go": { "needs": "video", "say": "Open a video → Video music → Part of the song, fades and repeat" },
+    "words": ["fade", "sink"]
+  },
+  "video-setup.video-music.repeat": {
+    "title": "Repeat the song",
+    "where": "Video editor → Video music → Part of the song, fades and repeat → Repeat",
+    "short": "When the video is longer than the song, the song plays again from its beginning.",
+    "points": [
+      "It does not repeat when **Stops at** is set.",
+      "While the scenes follow the song's beat, it plays once."
+    ],
+    "go": { "needs": "video", "say": "Open a video → Video music → Part of the song, fades and repeat" },
+    "words": ["loop", "again"]
+  },
+  "video-setup.other-audio": {
+    "title": "Other audio",
+    "where": "Video editor → Video music → Other audio",
+    "short": "Anything else heard over the whole video: a long voice, more music, or a sound.",
+    "points": [
+      "Each has its own volume, times and fades.",
+      "It is the same list as Components → Audio."
+    ],
+    "go": { "needs": "video", "say": "Open a video → Video music → Other audio" },
+    "words": ["multiple audios", "voiceover", "long voice", "sound"]
+  },
+  "video-setup.other-audio.scenes-silent": {
+    "title": "Keep the scenes' own voices silent",
+    "where": "Video editor → Video music → Other audio → Keep the scenes' own voices silent",
+    "short": "For a video told by one long voice: the scenes' own voices are not heard.",
+    "points": [
+      "Compile doesn't make voices for the scenes.",
+      "Their words stay for the script and the subtitles.",
+      "Their voices are kept for when you turn this off."
+    ],
+    "go": { "needs": "video", "say": "Open a video → Video music → Other audio" },
+    "words": ["mute", "silent", "narrator", "one voice"]
+  },
+  "video-setup.other-audio.counts-as": {
+    "title": "Counts as",
+    "where": "Video editor → Video music → Other audio → When it plays, fades and repeat → Counts as",
+    "short": "What the studio treats this audio as: Voice, Music or Sound effect.",
+    "points": [
+      "With Auto-ducking on (Setup → Voice), the music drops while a Voice speaks and comes back in its pauses.",
+      "A Sound effect is left as loud as it is."
+    ],
+    "go": { "needs": "video", "say": "Open a video → Video music → Other audio" },
+    "words": ["kind", "type", "voice", "sound effect", "ducking"]
+  },
+  "video-setup.other-audio.starts-at": {
+    "title": "Starts at",
+    "where": "Video editor → Video music → Other audio → When it plays, fades and repeat → Starts at",
+    "short": "When this audio begins in the video.",
+    "go": { "needs": "video", "say": "Open a video → Video music → Other audio" },
+    "words": ["start", "begin"]
+  },
+  "video-setup.other-audio.stops-at": {
+    "title": "Stops at",
+    "where": "Video editor → Video music → Other audio → When it plays, fades and repeat → Stops at",
+    "short": "When this audio stops in the video; empty means when it ends, or with the video.",
+    "go": { "needs": "video", "say": "Open a video → Video music → Other audio" },
+    "words": ["end", "stop"]
+  },
+  "video-setup.other-audio.skip-first": {
+    "title": "Skip first",
+    "where": "Video editor → Video music → Other audio → When it plays, fades and repeat → Skip first",
+    "short": "How much of the audio's own beginning to leave out.",
+    "go": { "needs": "video", "say": "Open a video → Video music → Other audio" },
+    "words": ["offset", "skip", "trim start"]
+  },
+  "video-setup.other-audio.repeat": {
+    "title": "Repeat it",
+    "where": "Video editor → Video music → Other audio → When it plays, fades and repeat → Repeat",
+    "short": "Plays it again from its beginning until it should stop.",
+    "go": { "needs": "video", "say": "Open a video → Video music → Other audio" },
+    "words": ["loop", "again"]
+  },
+  "video-setup.scene.length": {
+    "title": "Scene length",
+    "where": "Video editor → a scene's settings → Length",
+    "short": "In seconds; leave it empty and the scene is as long as its narration.",
+    "go": { "needs": "video", "say": "Open a video → a scene → Length" },
+    "words": ["duration", "seconds", "how long"]
+  },
+  "video-setup.scene.template-custom": {
+    "title": "Custom template",
+    "where": "Video editor → a scene's settings → Template",
+    "short": "Custom template means this scene changed its template for itself, in the Template editor.",
+    "points": [
+      "The template stays as it is; the menu still picks the template the scene starts from.",
+      "**Save as a template** in the Template editor keeps this scene's version as a template of its own.",
+      "Only this video's and its project's templates are listed."
+    ],
+    "more": "To list more, add them in this video's Setup → Templates, or on the project's page → Default settings → Templates.",
+    "go": { "needs": "video", "say": "Open a video → a scene → Template" },
+    "words": ["template editor", "changed template", "own version"]
+  },
+  "video-setup.scene.template": {
+    "title": "Scene template",
+    "where": "Video editor → a scene's settings → Template",
+    "short": "Only this video's and its project's templates are listed here.",
+    "points": ["For more, add them first in this video's Setup → Templates, or on the project's page → Default settings → Templates."],
+    "go": { "needs": "video", "say": "Open a video → a scene → Template" },
+    "words": ["look", "layout", "more templates"]
+  },
+  "video-setup.post-production": {
+    "title": "Post production",
+    "where": "Video editor → Final video → Post production",
+    "short": "Versions saved with **Save** in the Film editor under the video, each kept as its own video.",
+    "points": [
+      "Each is the edit as it was when saved.",
+      "The Final video, the one that's posted, doesn't change.",
+      "**Export** in the Film editor makes the edit the Final video."
+    ],
+    "go": { "needs": "video", "say": "Open a video → Final video → Post production" },
+    "words": ["film editor", "versions", "saves", "edit"]
+  },
+  "video-setup.hashtags-library": {
+    "title": "Hashtags",
+    "where": "Branding → Hashtags",
+    "short": "Hashtag sets you use again and again.",
+    "points": [
+      "Every caption, description and tags box has **＃ Insert ▾** to add one where the cursor is.",
+      "In a tags box it goes in as plain tags with commas between them."
+    ],
+    "more": "They are kept in the studio's folder user-data/branding/library/.",
+    "go": { "say": "Left menu → Branding → Hashtags" },
+    "words": ["tags", "hashtag sets", "insert"]
+  },
+  "video-setup.captions-library": {
+    "title": "Captions",
+    "where": "Branding → Captions",
+    "short": "Captions and lines you use again: sign-offs, calls to follow, whole captions.",
+    "points": ["Every caption and description box has **＃ Insert ▾** to add one where the cursor is."],
+    "more": "They are kept in the studio's folder user-data/branding/library/.",
+    "go": { "say": "Left menu → Branding → Captions" },
+    "words": ["sign-off", "call to follow", "description", "insert"]
+  }
+}

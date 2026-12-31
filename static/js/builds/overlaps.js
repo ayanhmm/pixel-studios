@@ -202,7 +202,7 @@ async function buildsPoll() {
   }
 }
 $("#btn-builds").addEventListener("click", () => {   // (2026-12-27) its rows are the Compiling page's (compilingList): one look, one Cancel
-  modal(`<div class="row bq-head"><h2>Build queue</h2>${help("One video, or one scene made on this Mac, at a time: videos in the order asked, scenes ahead of waiting videos. You can keep working meanwhile. Cancel takes one out of line, or stops the one building (its video stays as it was).")}</div>
+  modal(`<div class="row bq-head"><h2>Build queue</h2>${help("clips-editor.build-queue")}</div>
     <div class="cq-list bq-list">${compilingList()}</div><div class="row window-buttons"><button type="button" class="ghost bq-all">Open the Compiling page</button><button value="cancel" formnovalidate>Close</button></div>`, () => {}, { nodirty: true });
   $("#modal-body .bq-all").onclick = () => { $("#modal").close(); go("compiling"); };
   $("#modal-body .bq-list").addEventListener("click", (e) => { if (e.target.closest("a, .cq-resume")) $("#modal").close(); });   // it goes to that video's page

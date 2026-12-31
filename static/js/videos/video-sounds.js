@@ -24,10 +24,10 @@ const newVideoSound = (a) => asSound({ id: a.id, volume: a.kind === "voice" || a
 
 function soundsList(r, music) {
   const list = videoSounds(r), voices = list.some((t) => t.voice), silent = scenesSilent(r), own = r.clips.some((c) => c.voice?.audio || (c.narration || "").trim() || (c.lines || []).length);
-  return `<section class="vm-more-audio" aria-label="Other audio"><div class="row vm-more-h"><b>Other audio</b>${help("Anything else heard over the whole video: one long voice that tells the story, more music, or a sound. Each has its own volume, times and fades. It is the same list as Components → Audio.")}</div>
+  return `<section class="vm-more-audio" aria-label="Other audio"><div class="row vm-more-h"><b>Other audio</b>${help("video-setup.other-audio")}</div>
     ${!r.audio && list.length ? `<div class="vm-note">From this video's project. Changing anything here gives this video audio of its own.</div>` : ""}
     ${list.map((t) => soundItem(t, r)).join("")}
-    ${voices || silent ? `<div class="vm-item vs-silent"><div class="row"><label class="check" style="margin:0"><input type="checkbox" role="switch" data-vs-silent ${silent ? "checked" : ""}> Keep the scenes' own voices silent</label>${help("For a video told by one long voice. Compile doesn't make voices for the scenes, and any they have are not heard. Their words stay for the script and the subtitles, and their voices are kept for when you turn this off.")}</div>
+    ${voices || silent ? `<div class="vm-item vs-silent"><div class="row"><label class="check" style="margin:0"><input type="checkbox" role="switch" data-vs-silent ${silent ? "checked" : ""}> Keep the scenes' own voices silent</label>${help("video-setup.other-audio.scenes-silent")}</div>
       ${silent && !voices ? `<span class="vs-warn">There is no long voice here, so nobody speaks in this video.</span>` : !silent && own ? `<span class="muted">The scenes are spoken too, so both would be heard at once.</span>` : ""}</div>` : ""}
     ${list.length < VS_MOST ? `<div class="row vm-row"><button type="button" class="ghost" data-vs-add>＋ Add audio</button>${list.length ? "" : `<span class="muted">Such as one long voice for the whole video.</span>`}</div>` : `<div class="muted">A video can have ${VS_MOST} of these.</div>`}</section>`;
 }
@@ -41,12 +41,12 @@ function soundItem(t, r) {
       <button type="button" class="ghost small" data-vs-do="change">Change</button><button type="button" class="ghost small" data-vs-do="remove">Remove</button></div>
     ${a ? `<label class="vm-f"><span>Volume</span>${range("volume", 0, 300, 5, t.volume ?? 100, `${t.volume ?? 100}%`)}</label>
     <details class="pd-sec vm-more" id="${key}"><summary>When it plays, fades and repeat</summary><div class="vm-fields">
-      <div class="vm-f"><span>Counts as ${help("What the studio treats it as. With Auto-ducking on (Setup → Voice), the music drops while a Voice speaks and comes back in its pauses. A Sound effect is left as loud as it is.")}</span><select data-vs-kind aria-label="Counts as">${VS_KINDS.map(([k, l]) => `<option value="${k}" ${soundCounts(t) === k ? "selected" : ""}>${l}</option>`).join("")}</select></div>
-      <div class="vm-f"><span>Starts at ${help("When it begins in the video.")}</span>${secs1("start", t.start || 0)}</div>
-      <div class="vm-f"><span>Stops at ${help("When it stops in the video. Empty: when it ends, or with the video.")}</span>${secs1("end", t.end || "", "end")}</div>
-      <div class="vm-f"><span>Skip first ${help("How much of the audio's own beginning to leave out.")}</span>${secs1("offset", t.offset || 0)}</div>
+      <div class="vm-f"><span>Counts as ${help("video-setup.other-audio.counts-as")}</span><select data-vs-kind aria-label="Counts as">${VS_KINDS.map(([k, l]) => `<option value="${k}" ${soundCounts(t) === k ? "selected" : ""}>${l}</option>`).join("")}</select></div>
+      <div class="vm-f"><span>Starts at ${help("video-setup.other-audio.starts-at")}</span>${secs1("start", t.start || 0)}</div>
+      <div class="vm-f"><span>Stops at ${help("video-setup.other-audio.stops-at")}</span>${secs1("end", t.end || "", "end")}</div>
+      <div class="vm-f"><span>Skip first ${help("video-setup.other-audio.skip-first")}</span>${secs1("offset", t.offset || 0)}</div>
       <div class="vm-f"><span>Fade in</span>${secs1("fade_in", t.fade_in || 0)}</div><div class="vm-f"><span>Fade out</span>${secs1("fade_out", t.fade_out || 0)}</div>
-      <div class="vm-f"><span>Repeat ${help("Play it again from its beginning until it should stop.")}</span><input type="checkbox" role="switch" data-vs-loop aria-label="Repeat it" ${t.loop ? "checked" : ""}></div></div></details>` : ""}</div>`;
+      <div class="vm-f"><span>Repeat ${help("video-setup.other-audio.repeat")}</span><input type="checkbox" role="switch" data-vs-loop aria-label="Repeat it" ${t.loop ? "checked" : ""}></div></div></details>` : ""}</div>`;
 }
 function wireSounds(r, box) {
   $("[data-vs-silent]", box)?.addEventListener("change", (e) => { KEEP_OPEN.add("re-music");

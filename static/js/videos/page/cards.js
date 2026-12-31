@@ -86,7 +86,7 @@ function renderTemplateMedia(tab) {
     $("#main").innerHTML = `
     ${catalogNav(tab)}
     <div class="card"><div class="row" style="gap:6px"><h2>Videos</h2>
-      ${help("Short videos to play behind a scene (a scene's background → Video): uploaded, or free ones from Online libraries. Each is kept at the quality you choose, without sound, only the part you keep. A project or video picks the ones it uses (the project's Default settings → Videos, a video's Components → Videos); a scene offers only those.")}</div></div>
+      ${help("clips-editor.catalog-videos")}</div></div>
     ${videoLibrary()}`;
     wireVideoLibrary(); foldCards(); lazyMedia();
     return;
@@ -94,8 +94,7 @@ function renderTemplateMedia(tab) {
   $("#main").innerHTML = `
     ${catalogNav(tab)}${audio ? "" : imgShelfBar()}
     <div class="card"><div class="row between"><div class="row" style="gap:6px"><h2>${audio ? "Audios" : "Images"}</h2>
-      ${help(audio ? "Your music, sound effects and voiceovers (the sites and models that make audio are in Connections → Audio). A template's Sound block can play one of them (its Track setting); otherwise one is picked by its mood. Find free ones with Openverse below."
-        : "Your pictures: the same as Catalog → Images (adding one here adds it there too). A template's background block can show one of them (its Picture setting) instead of the scene's place, e.g. a logo backdrop for a title card.")}</div></div></div>
+      ${help(audio ? "clips-editor.catalog-audios" : "clips-editor.catalog-images")}</div></div></div>
     ${audio ? audioLibrary() : imageLibrary()}`;
   if (audio) wireAudioLibrary(); else wireImageLibrary();
   foldCards(); lazyMedia();

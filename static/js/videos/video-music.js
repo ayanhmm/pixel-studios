@@ -32,7 +32,7 @@ function videoMusicTool(r, scriptOnly) {
   const m = videoMusic(r), song = m && audioOf(m.id), others = videoSounds(r).length;
   return { id: "re-music", cls: "re-music", icon: "music", name: "Video music", todo: !!m && !song,
     state: m && !song ? "Its song is gone" : [m && `${song.name}${r.audio_bridge?.audio === m.id ? " · scenes on its beat" : ""}`, others && (m ? "and more audio" : r.audio ? "Other audio, no music" : "The project's audio")].filter(Boolean).join(" · ") || "No music yet",
-    help: help("The audio over this whole video: one song or tune under every scene, and any other audio you add, such as one long voice that tells the whole story. All of it is mixed in when you compile the video. The scenes can also be made to change on the song's beat."),
+    help: help("video-setup.video-music"),
     body: `<div class="vm-box" data-nodirty>
       <section class="vm-item" aria-label="Background music"><div class="vm-kind">Background music</div>${m ? vmSong(m, song) : `<div class="row vm-row"><button type="button" class="ghost" data-vm="pick">Choose music</button><span class="muted">One song or tune, quietly under the whole video.</span></div>`}
       ${m && song ? reelAddOnStrips(r) : ""}</section>
@@ -46,11 +46,11 @@ function vmSong(m, song) {
       <button type="button" class="ghost small" data-vm="pick">Change</button><button type="button" class="ghost small" data-vm="none">Remove</button></div>
     ${song ? `<label class="vm-f"><span>Volume</span>${range("volume", 0, 100, 1, v.volume, `${v.volume}%`)}</label>
     <details class="pd-sec vm-more" id="re-music-more"><summary>Part of the song, fades and repeat</summary><div class="vm-fields">
-      <div class="vm-f"><span>Starts at ${help("Where in the song the video begins. Move it to skip a slow beginning and use the song's best part.")}</span>${range("from", 0, max - 1, 0.1, v.from, vmSecs(v.from))}</div>
-      <div class="vm-f"><span>Stops at ${help("Where in the song the music ends. After that the video has no music. Leave it at the far right to play to the song's end.")}</span>${range("to", 1, max, 0.1, v.to || max, v.to ? vmSecs(v.to) : "its end")}</div>
-      <div class="vm-f"><span>Fade in ${help("How many seconds the music takes to rise from silence at the start of the video.")}</span>${range("fade_in", 0, 10, 0.5, v.fade_in, vmSecs(v.fade_in))}</div>
-      <div class="vm-f"><span>Fade out ${help("How many seconds the music takes to sink to silence at the end.")}</span>${range("fade_out", 0, 10, 0.5, v.fade_out, vmSecs(v.fade_out))}</div>
-      <div class="vm-f"><span>Repeat ${help("When the video is longer than the song, the song plays again from its beginning. It does not repeat when Stops at is set. While the scenes follow the song's beat it plays once.")}</span><input type="checkbox" role="switch" data-vm-loop aria-label="Repeat the song" ${v.loop !== false && !v.to ? "checked" : ""} ${v.to ? "disabled" : ""}></div></div></details>` : ""}`;
+      <div class="vm-f"><span>Starts at ${help("video-setup.video-music.starts-at")}</span>${range("from", 0, max - 1, 0.1, v.from, vmSecs(v.from))}</div>
+      <div class="vm-f"><span>Stops at ${help("video-setup.video-music.stops-at")}</span>${range("to", 1, max, 0.1, v.to || max, v.to ? vmSecs(v.to) : "its end")}</div>
+      <div class="vm-f"><span>Fade in ${help("video-setup.video-music.fade-in")}</span>${range("fade_in", 0, 10, 0.5, v.fade_in, vmSecs(v.fade_in))}</div>
+      <div class="vm-f"><span>Fade out ${help("video-setup.video-music.fade-out")}</span>${range("fade_out", 0, 10, 0.5, v.fade_out, vmSecs(v.fade_out))}</div>
+      <div class="vm-f"><span>Repeat ${help("video-setup.video-music.repeat")}</span><input type="checkbox" role="switch" data-vm-loop aria-label="Repeat the song" ${v.loop !== false && !v.to ? "checked" : ""} ${v.to ? "disabled" : ""}></div></div></details>` : ""}`;
 }
 function wireVideoMusic(r) {
   const box = $("#re-music .vm-box");

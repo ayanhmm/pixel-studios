@@ -54,7 +54,7 @@ const trimsSummary = (r) => { const n = (r.clips || []).filter((c) => c.file && 
 function reelLookCard(r, p, fmt) {
   const own = !!r.crop, c = cropOf(p, r, null), times = projectTimes(p), clips = (r.clips || []).filter((x) => x.file);
   return `<div class="re-sec lk" id="reel-look"><div class="lk-top">
-    <div class="row between"><span class="row" style="gap:6px"><h3 class="re-h">Crops &amp; trims for this video</h3>${help("Drag the box on the video: everything outside it (red) is cut off. Set one crop here and every clip of this video is cut the same way, or keep the project's. Trims cut a clip's start, end or parts of it; what the project cuts from every new clip is in its Branding → Crops & trims.")}</span></div>
+    <div class="row between"><span class="row" style="gap:6px"><h3 class="re-h">Crops &amp; trims for this video</h3>${help("video-setup.crops-and-trims")}</span></div>
     <div class="muted crop-sum" style="font-size:var(--size-small)">${own ? "its own crop" : "project's crop"} · ${esc(trimsSummary(r))}</div>
     <section class="lk-card"><h4>✂ Crop</h4>
       <div class="lk-seg" role="radiogroup" aria-label="Which crop">
