@@ -6,13 +6,7 @@
 // an add-on that isn't installed, one marked false in configs/features/feature-flags.json, and one turned off in
 // server.json's "addons". The person's own switches are kept in user-data/settings/feature-flags.json (web/FeatureFlagRoutes).
 const FF = { rows: null, features: [], restart: false, failed: "", open: new Set() };   // open: the add-ons whose features are showing (2026-12-24: each add-on folds)
-const FF_HELP = "Feature flags turn add-ons, and the features inside them, on or off. Off works as if the add-on's folder weren't there: "
-  + "its pages and buttons say to contact the administrator, and mention that you turned it off here. Turning off an add-on turns off "
-  + "the features inside it too. Work an add-on already began (a running Auto-pilot chat or workflow, a schedule) is not stopped by turning it off: it goes on until the studio restarts, but nothing new starts. A change takes effect at once; reload the page (the bar that appears offers it) to see the buttons and pages appear or disappear. "
-  + "A switch that can't be moved is off for good here: the add-on isn't installed, or the administrator marked it false in the "
-  + "file configs/features/feature-flags.json (or turned it off in server.json). That file lists every add-on with true or false. "
-  + "Under \"Built into the studio\" are parts of the studio itself that the administrator can allow, like Develop app: "
-  + "they stay off unless that file's \"features\" list marks them true.";
+const FF_HELP = "settings.feature-flags";   // its "?" (static/help-texts/settings.json)
 async function ffLoad() {
   try { const got = await call("GET", "feature-flags"); FF.rows = got.addons || []; FF.features = got.features || []; FF.restart = !!got.restart; FF.failed = ""; }
   catch (e) { FF.rows = []; FF.features = []; FF.failed = e.message || "Couldn't read the feature flags."; }

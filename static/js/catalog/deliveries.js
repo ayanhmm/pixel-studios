@@ -44,9 +44,9 @@ async function dlvHear(btn, name, values = {}, where = {}, text = "") {
 
 // ---- Its settings as fields: how it is said, and its sound. Used by its window, the play area (catalog/deliveries-page.js) and a scene's
 // Voice studio (editors/scene-delivery.js).
-const dlvFields = (v, { rows = 4 } = {}) => `<div class="dl-l">How it is said ${help("The feeling first, then pitch, pace and loudness in concrete words, such as low, slow, soft. Two or three short sentences work best. Voice models that take written directions follow this. Leave out the speaker's age and gender: the voice card says those. It is used for any line, so don't name particular words.")}</div>
+const dlvFields = (v, { rows = 4 } = {}) => `<div class="dl-l">How it is said ${help("library.delivery.how-it-is-said")}</div>
       <textarea class="dl-about" rows="${rows}" maxlength="300" aria-label="How it is said" placeholder="Uneasy, as if sharing a secret. Low, hushed voice, slow pace, soft volume, with short pauses between phrases.">${esc(v.description || "")}</textarea>
-      <div class="dl-l">Sound ${help("For the other voice models, the studio changes the voice itself. The pause is used for all of them.")}</div>
+      <div class="dl-l">Sound ${help("library.delivery.sound")}</div>
       ${DLV_SOUND.map(([k, l, lo, hi, st, say, what]) => `<label class="dl-row"><span data-tip="${esc(what)}">${l}</span><input type="range" data-dl="${k}" min="${lo}" max="${hi}" step="${st}" value="${v[k] ?? DLV_PLAIN[k]}" aria-label="${l}"><output>${say(Number(v[k] ?? DLV_PLAIN[k]))}</output></label>`).join("")}`;
 const dlvRead = (root) => ({ description: $(".dl-about", root).value.trim(), ...Object.fromEntries($$("[data-dl]", root).map((f) => [f.dataset.dl, Number(f.value)])) });
 /** What of these values differs from under: {} when nothing does. */

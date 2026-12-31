@@ -31,7 +31,7 @@ function phaseMomentRead(box, cls, was) {
 /** The Parts section: each row a part that goes, or appears, at a moment. */
 function partTimesPart(o, parts, groups, d, ro) {
   const list = o.part_times || [], all = [...new Set([...parts, ...list.map((x) => x.part)])];
-  return `<div class="muted" style="font-size:var(--size-small);margin-bottom:6px">Parts of its picture that go, or appear, at a moment: a bow that is dropped, armour taken off. ${help("To hand a thing over: the giver's held part goes on a word, a thing with a path comes in on the same word and moves across, and the other one's held part appears when that path ends.")}</div>
+  return `<div class="muted" style="font-size:var(--size-small);margin-bottom:6px">Parts of its picture that go, or appear, at a moment: a bow that is dropped, armour taken off. ${help("template-editor.moves.hand-over")}</div>
     ${list.map((x, k) => `<div class="act-row" data-k="${k}"><select class="pt-part" ${d} aria-label="Part">${all.map((p) => `<option ${p === x.part ? "selected" : ""}>${esc(p)}</option>`).join("")}</select>
       <select class="pt-show" ${d} aria-label="Goes or appears"><option value="" ${x.show ? "" : "selected"}>goes</option><option value="1" ${x.show ? "selected" : ""}>appears</option></select>
       <label class="act-l">at <select class="pt-when" ${d} aria-label="When">${momentOptions(groups, x.when)}</select></label>

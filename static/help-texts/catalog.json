@@ -1,0 +1,312 @@
+{
+  "catalog.templates-page": {
+    "title": "Templates",
+    "where": "Catalog → Templates",
+    "short": "A template is how a scene made by the studio looks and moves.",
+    "points": [
+      "It holds one block of each kind, each with its own settings.",
+      "Click a card to play it in the play area on the right; its **⋮** opens it to see or change it.",
+      "Built-in templates can't be changed: duplicate one to make it yours."
+    ],
+    "more": "The kinds: layout, kinetics, characters, things, title text, captions, cam tracker, transition and audio.\n\nEvery project can use any template: a project picks the ones it uses and its default, a video and a scene can choose another, and a scene can change one part.\n\nThe pictures come from the scene's characters, places and things.",
+    "go": {
+      "page": "/catalog",
+      "say": "Catalog → Templates"
+    },
+    "words": [
+      "template",
+      "scene look",
+      "blocks",
+      "duplicate"
+    ]
+  },
+  "catalog.audio-page": {
+    "title": "Audio cards",
+    "where": "Catalog → Audio",
+    "short": "These cards are instructions, not sounds: what music plays under the voice, and how loud.",
+    "points": [
+      "The music itself is in Library → Audios: give your own card, or one scene, a track from there.",
+      "A card without a track plays nothing. A video's own Video music wins: only one music plays at a time.",
+      "Built-in cards can't be changed: duplicate one to make your own."
+    ],
+    "more": "A card can also say to play no music.\n\nThe track plays when the video is compiled.\n\nIn the play area you can try a card with any sound of yours, change its settings while it plays, and save them. Click a card to see it in a sample scene, in the play area on the right; its **⋮** opens it.",
+    "go": {
+      "page": "/catalog/sound",
+      "say": "Catalog → Audio"
+    },
+    "words": [
+      "music",
+      "baseline audio",
+      "background music",
+      "volume",
+      "track"
+    ]
+  },
+  "catalog.block-page": {
+    "title": "Blocks",
+    "where": "Catalog → a page of blocks",
+    "short": "These cards are building blocks of templates, one page for each kind.",
+    "points": [
+      "{note}",
+      "Blocks are styles and moves, never pictures.",
+      "Built-in ones can't be changed: duplicate one to make your own, with its own settings."
+    ],
+    "more": "Click a card to play it in a sample scene, in the play area on the right; its **⋮** opens it.",
+    "words": [
+      "block",
+      "kind",
+      "duplicate",
+      "style"
+    ]
+  },
+  "catalog.movements-page": {
+    "title": "Movements",
+    "where": "Catalog → Rigging → Movements",
+    "short": "One shared set of movements for drawings with named parts, like ps-head or ps-tail.",
+    "points": [
+      "Six are done by the studio itself: talking with the words, blinking, nodding, waving, walking in, and idle loops.",
+      "The rest are made of steps: a named part and a move. Several steps make a complex movement.",
+      "A picture's **✎ Edit** → Movements picks from here only."
+    ],
+    "more": "The moves a step can make: swing, nod, bob, pulse, spin, blink, glow, shake, your own keys, or show one of the part's positions. One part can do two moves at once.\n\nThe idle loops are those of tails and wings.\n\nThe drawings are SVG pictures whose parts are named groups: ps-head, ps-arm-l, ps-tail and so on.\n\nAuto-pilot's agents read each movement's description.",
+    "go": {
+      "page": "/catalog/movements",
+      "say": "Catalog → Rigging → Movements"
+    },
+    "words": [
+      "rig",
+      "rigged",
+      "animation",
+      "steps",
+      "nod",
+      "wave"
+    ]
+  },
+  "catalog.movement.ways-for-kinds": {
+    "title": "Ways for kinds of picture",
+    "where": "Catalog → Rigging → Movements → a movement → Ways for kinds of picture",
+    "short": "A movement done one way by default, and its own way by some kinds of picture.",
+    "points": [
+      "A kind is a tag on the picture, for example animal or bird.",
+      "A picture's **✎ Edit** → Movements can still do it its own way, and that wins over these."
+    ],
+    "more": "Like a parent and its kinds.",
+    "words": [
+      "kinds",
+      "animal",
+      "bird",
+      "override"
+    ]
+  },
+  "catalog.movement.plays": {
+    "title": "Plays",
+    "where": "Catalog → Rigging → Movements → a movement → Plays",
+    "short": "Over and over loops it; Once plays each step one cycle, then rests.",
+    "points": [
+      "Over and over: it loops as long as it plays (all through the scene, while talking, while coming in).",
+      "Once: each step plays one cycle from its start, then the part is back at rest, like a strike or a bow.",
+      "To play it at a chosen moment, use a template cast member's **Actions**."
+    ],
+    "words": [
+      "loop",
+      "once",
+      "repeat",
+      "cycle"
+    ]
+  },
+  "catalog.movement.show-step": {
+    "title": "Show a position",
+    "where": "Catalog → Rigging → Movements → a movement → a Show step",
+    "short": "Shows one of the part's positions, its other positions hidden, for this long.",
+    "points": [
+      "Positions are in Catalog → Rigging → Movable aspects: the mouth's laugh, the eyes' happy, the brows' angry.",
+      "All the time in a movement that's always on; once in an action.",
+      "The drawing needs that position's layer, like ps-mouth-laugh; one without it just keeps its face."
+    ],
+    "more": "The layer's name is ps-, the part, a dash, then the position.",
+    "words": [
+      "face",
+      "expression",
+      "smile",
+      "laugh",
+      "position"
+    ]
+  },
+  "catalog.movement.keys-step": {
+    "title": "Keys",
+    "where": "Catalog → Rigging → Movements → a movement → a Keys step",
+    "short": "Your own beats: each key says where the part is at one point of its cycle.",
+    "points": [
+      "A key's place: turned some degrees, moved across x and down y, in % of the part's own size.",
+      "**at** is the point of the cycle, 0 to 1, and each key says how it gets to the next.",
+      "Part whole moves the whole picture, like a dip on each step. Amount scales the keys."
+    ],
+    "more": "A strike, for example: hold, wind back slowly, hit fast, settle.",
+    "words": [
+      "keyframes",
+      "keys",
+      "strike",
+      "beats",
+      "timing"
+    ]
+  },
+  "catalog.movement.turn": {
+    "title": "Axis",
+    "where": "Catalog → Rigging → Movements → a movement → Axis",
+    "short": "The whole character turns about an axis: round, forward or back, or sideways.",
+    "points": [
+      "Round: a 3D character turns round (90 faces right); a drawn one does a coin turn.",
+      "Forward / back: it tips towards you or away (3D only). Sideways: it tips over to a side.",
+      "As before: turns round on body for 3D, in the screen's plane on a drawing."
+    ],
+    "more": "A coin turn squashes the drawing to its edge, then mirrors it, showing its variants named Side and Back at the quarter turns when it has them.\n\nSideways is a drawn picture's plain turn.\n\nWith keys, turn sets the angle; slow it down with a long cycle.",
+    "words": [
+      "rotate",
+      "spin",
+      "turn around",
+      "coin turn",
+      "axis"
+    ]
+  },
+  "catalog.movement.sounds": {
+    "title": "Sounds of a movement",
+    "where": "Catalog → Rigging → Movements → a movement → Sounds",
+    "short": "Sounds this movement makes in scenes: when it starts, each repeat, or when it ends.",
+    "points": [
+      "A footstep on each step, a flap on each wingbeat; every 2nd or 3rd time if that's too many.",
+      "**After** moves it a little later, or earlier below 0.",
+      "A scene plays at most {most} of these sounds."
+    ],
+    "words": [
+      "footstep",
+      "sound effect",
+      "sfx",
+      "flap"
+    ]
+  },
+  "catalog.poses-page": {
+    "title": "Poses",
+    "where": "Catalog → Rigging → Poses",
+    "short": "Ready poses for jointed characters: only the angles their arms, legs, head and body hold.",
+    "points": [
+      "One pose fits every character with those parts: 2D drawings with ps-arm-l, ps-forearm-r and so on, or 3D characters.",
+      "Pick one in a picture's **✎ Edit** → Movements (**Pose**), or for a character in a template or scene.",
+      "Its movements still play over it; parts a picture hasn't got stay as drawn."
+    ],
+    "go": {
+      "page": "/catalog/poses",
+      "say": "Catalog → Rigging → Poses"
+    },
+    "words": [
+      "pose",
+      "stance",
+      "joints",
+      "angles"
+    ]
+  },
+  "catalog.pose.joints-3d": {
+    "title": "Joints",
+    "where": "Catalog → Rigging → Poses → a pose → Joints (3D)",
+    "short": "How far each part is turned and moved in this pose.",
+    "points": [
+      "deg turns the part in the picture's plane: arm-l + lifts it to the screen's left, arm-r − to the right; on body it turns round.",
+      "swing turns it forward (−) or back (+); twist turns it about its own length.",
+      "x and y move it, in % of the part; on body, y + is down."
+    ],
+    "words": [
+      "angle",
+      "rotate",
+      "degrees",
+      "swing",
+      "twist"
+    ]
+  },
+  "catalog.pose.joints-2d": {
+    "title": "Joints",
+    "where": "Catalog → Rigging → Poses → a pose → Joints (2D)",
+    "short": "How far each part is turned and moved in this pose.",
+    "points": [
+      "deg turns the part about its joint: arm-l + lifts it to the screen's left, arm-r − to the right.",
+      "A forearm bends inside its arm.",
+      "x and y move it, in % of the part's own box; whole moves the whole picture, and y + is down."
+    ],
+    "words": [
+      "angle",
+      "rotate",
+      "degrees",
+      "bend"
+    ]
+  },
+  "catalog.movable-aspects-page": {
+    "title": "Movable aspects",
+    "where": "Catalog → Rigging → Movable aspects",
+    "short": "The parts of a drawing that can move: a head, eyes, a mouth, arms, a tail, wings.",
+    "points": [
+      "Each has an id: in the drawing it's the group named ps- and the id, like ps-head.",
+      "Its tags say which kind of drawing can have it: character, place or thing.",
+      "Its pivot is where a swing or nod turns it from."
+    ],
+    "more": "A part with positions has one group for each position: ps-mouth-open, ps-mouth-closed.\n\nThe drawing desk (Library → Images → **＋ Add images** → **Make an SVG**) offers a part as a layer only when it's listed here with that kind's tag, so drawings and movements always use the same names.\n\nMovements (Catalog → Rigging → Movements) move these parts. Places don't move in scenes yet: their parts are kept for later.",
+    "go": {
+      "page": "/catalog/aspects",
+      "say": "Catalog → Rigging → Movable aspects"
+    },
+    "words": [
+      "parts",
+      "rig",
+      "layers",
+      "pivot",
+      "svg groups",
+      "legs",
+      "arms"
+    ]
+  },
+  "catalog.movable-aspect.position-id": {
+    "title": "Position id",
+    "where": "Catalog → Rigging → Movable aspects → a part → Positions → Id",
+    "short": "The position's name in the drawing, in lower-case letters.",
+    "points": [
+      "Its layer is ps-, the part, a dash, then this id: ps-mouth-open."
+    ],
+    "words": [
+      "layer name",
+      "id"
+    ]
+  },
+  "catalog.movable-aspect.position-name": {
+    "title": "Position name",
+    "where": "Catalog → Rigging → Movable aspects → a part → Positions → Name",
+    "short": "What the position is called on screen, for example Open.",
+    "words": [
+      "label"
+    ]
+  },
+  "catalog.from-catalog": {
+    "title": "From the Catalog",
+    "where": "Beside a choice whose options are Catalog cards",
+    "short": "These choices are cards in the Catalog, on its {page} page.",
+    "points": [
+      "Make a new card there and it joins them here."
+    ],
+    "words": [
+      "catalog button",
+      "card button",
+      "cards",
+      "where do these come from"
+    ]
+  },
+  "catalog.from-catalog.samples": {
+    "title": "From the Catalog",
+    "where": "Beside a choice whose options are Catalog cards",
+    "short": "These choices are cards in the Catalog, on its {page} page.",
+    "points": [
+      "Each one plays a sample there."
+    ],
+    "words": [
+      "catalog button",
+      "card button",
+      "cards",
+      "sample"
+    ]
+  }
+}

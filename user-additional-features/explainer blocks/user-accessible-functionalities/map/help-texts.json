@@ -1,0 +1,16 @@
+{
+  "explainer-map.outlines": {
+    "title": "Outlines",
+    "where": "Smart overlays → Map → Outlines",
+    "short": "The land under the pins. World is built in.",
+    "points": [
+      "More detailed ones (a country's states) are files you add once: see the guide's Map outlines steps."
+    ],
+    "words": [
+      "map",
+      "countries",
+      "states",
+      "borders"
+    ]
+  }
+}

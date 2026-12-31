@@ -14,8 +14,6 @@ const dcNeck = `<rect x="92" y="124" width="16" height="30" rx="6" fill="${SKIN1
 // is a folder (pack.json, then one file per shape with its SVG and description; an old one-file <pack>.json still reads), read each time the desk opens (GET /api/drawing-desk/packs). DESK_PRE[mode] = the shape lists as the
 // board uses them: [category, [[shape name, [[layer ("" = the one you're on), markup]], its own viewBox?]], viewBox].
 const DESK_PRE = { character: [], scene: [], object: [] };
-// (2026-12-03, owner) the ? beside Ready-made shapes: who to ask for more (no folders or files named, as for a missing add-on)
-const DESK_MORE_SHAPES = "To get more ready-made shapes, contact the app administrator. ★ Your SVGs, at the bottom of this list, also lets you reuse your own pictures.";
 async function deskPacks() {
   const d = await fetch("/api/drawing-desk/packs", { cache: "no-store" }).then((r) => r.ok ? r.json() : null).catch(() => null);
   if (!d) { toast("The ready-made shapes couldn't be read (user-readymade-shapes): the desk opens without them."); return; }
@@ -36,15 +34,15 @@ const DC_MODES = {
   character: { title: "Draw a character", w: 200, h: 400, layer: "head", tags: "character, rigged",
     layers: [["hair-back", "Hair (behind)", "", "Hair"], ["leg-l", "Leg, left", "leg-l"], ["leg-r", "Leg, right", "leg-r"], ["body", "Body", ""], ["arm-l", "Arm, left", "arm-l"], ["held-l", "Held item, left hand (moves with the left arm)", "held-l"], ["arm-r", "Arm, right", "arm-r"], ["held", "Held item, right hand (moves with the right arm)", "held"],
       ["head", "Head and hair", "head"], ["face", "Face details (brows, nose, glasses)", "head"], ["eyes", "Eyes (blink)", "eyes"], ["mouth-closed", "Mouth, closed", "mouth-closed"], ["mouth-open", "Mouth, open (while talking)", "mouth-open"]],
-    note: "Draw each part on its own layer: arms hang down from the shoulder, legs from the hip, the head sits on the neck. The open mouth is hidden except while talking (pick its layer to see it).",
+    note: "drawing-desk.layer.character",   // the ? beside Layer you draw on (help-texts.json)
     guide: `<circle cx="100" cy="92" r="46" fill="none" stroke="#88a" stroke-dasharray="3 3"/><rect x="62" y="148" width="76" height="108" rx="24" fill="none" stroke="#88a" stroke-dasharray="3 3"/><rect x="46" y="156" width="17" height="100" rx="8" fill="none" stroke="#88a" stroke-dasharray="3 3"/><rect x="137" y="156" width="17" height="100" rx="8" fill="none" stroke="#88a" stroke-dasharray="3 3"/><rect x="79" y="248" width="20" height="132" rx="9" fill="none" stroke="#88a" stroke-dasharray="3 3"/><rect x="101" y="248" width="20" height="132" rx="9" fill="none" stroke="#88a" stroke-dasharray="3 3"/><path d="M0 380 H200" stroke="#88a"/>` },
   scene: { title: "Draw a scene (a place)", w: 540, h: 960, layer: "middle", tags: "place, background",
     layers: [["sky", "Sky (and walls)", ""], ["far", "Far away", ""], ["middle", "Middle", ""], ["ground", "Ground and water", ""], ["front", "In front", ""]],
-    note: "A 9:16 place to stand characters in front of: sky at the back, things further away on the layers below it, the ground, then anything in front. It's used as a scene's place picture (background).",
+    note: "drawing-desk.layer.scene",
     guide: `<g fill="none" stroke="#88a" stroke-dasharray="6 6"><path d="M180 0 V960 M360 0 V960 M0 320 H540 M0 640 H540"/><rect x="0" y="0" width="540" height="960"/></g>` },
   object: { title: "Draw an object (a thing)", w: 200, h: 200, layer: "main", tags: "thing",
     layers: [["back", "Behind", ""], ["main", "Main", ""], ["details", "Details", ""], ["front", "In front", ""]],
-    note: "A thing for scenes (a prop at the bottom corners, or anything in Pictures in this scene). Keep it centred with a little room around it.",
+    note: "drawing-desk.layer.object",
     guide: `<g fill="none" stroke="#88a" stroke-dasharray="4 4"><rect x="10" y="10" width="180" height="180"/><path d="M100 0 V200 M0 100 H200"/></g>` },
 };
 const DC_MIRROR = { "leg-l": "leg-r", "leg-r": "leg-l", "arm-l": "arm-r", "arm-r": "arm-l" };
@@ -106,11 +104,10 @@ function dcState(mode) {
   return { mode, M, W, H, LAYERS, PRE, KIND_TAG, st, layerBtn, thumb, ASPECT_LAYER, keepPivot };
 }
 // The drawing desk's window: Drawing desk, Movements and Preview tabs, and at the bottom what it is called (Details; 2026-12-26, owner: a section, not a tab)
-const DESK_HELP = "Draw a picture out of shapes: pick ready-made ones or draw your own, and put each on a layer. On a character the layers are its parts (head, arms, legs, eyes, mouth), so once saved it talks, blinks, waves and walks in your scenes. Movements sets how its parts move, Preview plays it in a scene, and Details at the bottom holds its name, tags and description.";
 function dcBoardHtml(b) {
   const { mode, M, W, H, LAYERS, PRE, KIND_TAG, st, layerBtn } = b;
   const ci = (n) => PRE.findIndex(([c]) => c === n), opts = (n) => (PRE[ci(n)]?.[1] || []).map(([nm], i) => `<option value="${i}">${esc(nm)}</option>`).join("");
-  return `<h2>${b.variant ? (b.variant.id ? `Change the variant “${esc(b.variant.name)}” of “${esc(b.variant.of)}”` : `A new variant of “${esc(b.variant.of)}”`) : b.edit ? `Change “${esc(b.edit.name)}”` : b.build ? "Build a scene" : esc(M.title)} ${help(DESK_HELP, { label: "What the drawing desk is", link: ["/help-drawing-desk", "Read the full how-to"] })}</h2>
+  return `<h2>${b.variant ? (b.variant.id ? `Change the variant “${esc(b.variant.name)}” of “${esc(b.variant.of)}”` : `A new variant of “${esc(b.variant.of)}”`) : b.edit ? `Change “${esc(b.edit.name)}”` : b.build ? "Build a scene" : esc(M.title)} ${help("drawing-desk.desk", { label: "What the drawing desk is", link: ["/help-drawing-desk", "Read the full how-to"] })}</h2>
     ${tabBar([["desk", b.build ? "Scene" : "Drawing desk"], ["moves", "Movements"], ["see", "Preview"]], "desk", { attr: "dct", cls: "imp-tabs dc-tabs", label: "Making it" })}
     <div class="dc-pane" data-dcp="desk"><div class="dc-wrap">
       <div class="dc-rail" role="group" aria-label="Tools">${DC_TOOLS.filter(([k]) => !b.build || k === "select" || k === "fill").map(([k, ic, tip, l]) => `<button type="button" class="dc-tool" data-tool="${k}" aria-pressed="${k === st.tool}" data-tip="${esc(tip)}">${dcIcon(ic)}<span>${l}</span></button>`).join("")}</div>
@@ -125,20 +122,20 @@ function dcBoardHtml(b) {
       <div class="dc-board"><svg class="dc-svg mode-${mode}" tabindex="0" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
         <g class="dc-guide" pointer-events="none" opacity=".6">${M.guide}</g>${LAYERS.map(([k]) => `<g data-layer="${k}"></g>`).join("")}</svg></div>
       <div class="dc-view"><label class="check"><input type="checkbox" role="switch" class="dc-guide-on" checked> Show the guide</label>
-        <label class="check"><input type="checkbox" role="switch" class="dc-solo"> Edit selected layer ${help("Only the shapes on the layer you draw on can be picked, moved or changed; the other layers can't be touched. Pick another layer in Layer you draw on to work there.")}</label>
+        <label class="check"><input type="checkbox" role="switch" class="dc-solo"> Edit selected layer ${help("drawing-desk.edit-selected-layer")}</label>
         <label class="dc-othl">Other layers <select class="dc-others" aria-label="Other layers"><option value="show">Show</option><option value="dim">Dim</option><option value="hide">Hide</option></select></label><span class="grow"></span>
         ${mode === "character" ? `<button type="button" class="ghost small dc-start" data-tip="Start from a built character (its shapes go on the right layers), to change it">Start from a built character</button>` : ""}
         <button type="button" class="ghost small dc-clear">Clear all</button></div></div>
     <div class="dc-right">
       ${b.build ? `<section class="dc-sec"><h3>Sky and ground</h3><div class="ss-grid"><label>Sky</label><select class="sb-sky">${opts("Skies")}</select><label>Ground</label><select class="sb-ground">${opts("Ground and water")}</select></div></section>` : ""}
-      <section class="dc-sec dc-shapes"><h3>${b.build ? "Add items" : "Ready-made shapes"} ${help(DESK_MORE_SHAPES)}</h3>
+      <section class="dc-sec dc-shapes"><h3>${b.build ? "Add items" : "Ready-made shapes"} ${help("drawing-desk.ready-made-shapes")}</h3>
         <select class="dc-cats" aria-label="Which ready-made shapes">${PRE.map(([c], i) => `<option value="${i}" ${i === 0 ? "selected" : ""}>${esc(c)}</option>`).join("")}<option value="mine">★ Your SVGs (your own SVG images, to reuse)</option></select>
         <input type="search" class="dc-mine-q" placeholder="Search your SVGs…" hidden style="margin-top:6px">
         <div class="dc-presets"></div>
         <div class="muted dc-tipline">${b.build ? "Press one to add it, then drag it into place. − and ＋ resize the one picked. ★ Your own pictures bring their movements with them." : "Press one to add it, then move, resize or recolour it."}</div></section>
       <section class="dc-sec"><h3>Layer you draw on ${help(M.note)}</h3><select class="dc-layers" aria-label="Layer you draw on">${LAYERS.map(layerBtn).join("")}</select>
         <div class="muted dc-layer-n"></div>
-        <div class="row" style="gap:6px;margin-top:8px"><button type="button" class="ghost small dc-addpart" data-tip="Add a part that moves (a tail, wings, ears…) as a layer of its own">＋ A movable part</button>${help(`A movable part is a layer that moves in scenes as a named part. Only parts listed in Catalog → Templates → Movable aspects with the tag “${KIND_TAG}” can be added here; add new kinds of part there first. Movements (the next tab) then move them.`)}</div>
+        <div class="row" style="gap:6px;margin-top:8px"><button type="button" class="ghost small dc-addpart" data-tip="Add a part that moves (a tail, wings, ears…) as a layer of its own">＋ A movable part</button>${help("drawing-desk.movable-part", { vals: { kind: KIND_TAG } })}</div>
         <details class="dc-order"><summary>Reorder layers</summary><div class="muted" style="font-size:var(--size-small);margin:4px 0 6px">Drag a layer up to bring it to the front, down to send it back.${mode === "character" ? " The saved character keeps this order. Held items stay in their arm and face parts (eyes, mouths, brows) in the head, so they move with them: their order counts among themselves." : ""}</div><div class="dc-order-list"></div></details></section>
       ${mode === "character" ? `<section class="dc-sec"><details class="dc-mouths"><summary>Mouth shapes (for lip sync)</summary>
         <div class="muted" style="font-size:var(--size-small);margin:4px 0 6px">The nine mouth shapes (A to H, and X at rest) show while the character talks with Lip sync on. Make them from the character's mouth, or add ready-made ones from Ready-made shapes → Mouth shapes.</div>

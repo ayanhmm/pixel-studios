@@ -4,13 +4,14 @@
 // picture, the twin of the "?" (ui/help-button.js opens both). fromCatalog(page) goes beside a choice whose options are cards of a
 // Catalog page: resting on it says so, and its link opens that page in a new tab, at the card picked now. Site Settings shows or hides them all.
 const catalogPageOf = (page) => { const all = catalogPages(); return all.find((p) => p.id === page) || all.find((p) => p.id === page.split("/")[0] || (page && p.id.startsWith(page + "/"))); };
-/** page: a Catalog page's id ("" Templates, a block kind, "movements", "motion-effects/motion-paths"…). card: the picked card's id or name (left out: read from the menu beside it). cards: the names of the cards there, when not every choice has one. what: more to say. "" where that page isn't installed. */
+/** page: a Catalog page's id ("" Templates, a block kind, "movements", "motion-effects/motion-paths"…). card: the picked card's id or name (left out: read from the menu beside it). cards: the names of the cards there, when not every choice has one. what: the help-text id that says more (left out: catalog.from-catalog). "" where that page isn't installed. */
 function fromCatalog(page, { card = "", what = "", name = "", cards = null } = {}) {
   const p = catalogPageOf(page);
   if (!p) return "";
-  const say = `These choices are cards in the Catalog, on its ${name || p.name} page. ${what || "Make a new card there and it joins them here."}`;
+  // what: a help-text id of the "catalog" area (catalog.from-catalog.samples…); plain words from an add-on outside this repository still work
+  const shown = name || p.name, say = !what ? "catalog.from-catalog" : isHelpId(what) ? what : `These choices are cards in the Catalog, on its ${shown} page. ${what}`;
   const at = `data-catalog="${esc(page.startsWith(p.id) ? page : p.id)}" data-card="${esc(card)}" ${cards ? `data-cards="${esc(cards.join("|"))}" ` : ""}data-page-name="${esc(name || p.name)}"`;
-  return help(say, { label: `From the Catalog: ${name || p.name}`, cls: "cat-i" }).replace("<button ", () => `<button ${at} `).replace(">?<", () => `>${lineIcon("cards", 11)}<`);
+  return help(say, { label: `From the Catalog: ${shown}`, cls: "cat-i", ...(isHelpId(say) ? { vals: { page: shown } } : {}) }).replace("<button ", () => `<button ${at} `).replace(">?<", () => `>${lineIcon("cards", 11)}<`);
 }
 /** A block setting whose options are an add-on's Catalog cards (the motion effects' "Flies in along"): the add-on says which page. */
 function settingFromCatalog(s) {

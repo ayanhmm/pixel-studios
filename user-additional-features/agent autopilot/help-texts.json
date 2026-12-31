@@ -1,0 +1,597 @@
+{
+  "agent-autopilot.page": {
+    "title": "Auto-pilot",
+    "where": "Auto-pilot",
+    "short": "Tell an AI model what you want, and it makes it in the studio.",
+    "points": [
+      "It reads your projects and guides, writes video documents, makes videos and builds them.",
+      "It only uses the tools you allow in Site Settings → Auto-pilot → Permissions.",
+      "Connect models under Connections → AI agents first."
+    ],
+    "more": "Site Settings → Auto-pilot → Jobs says which model does what. When one model runs out, it switches to the next and says so in the chat.\n\nYour keys stay on this Mac, and chats are kept in the add-on's user-data folder.",
+    "go": { "page": "/autopilot", "say": "Open Auto-pilot" },
+    "words": ["agent", "chat", "ai", "assistant", "auto pilot", "autopilot"]
+  },
+  "agent-autopilot.step-values": {
+    "title": "What it will run with",
+    "where": "Auto-pilot → a chat → a step that asks first",
+    "short": "Change any value before you allow it; the tool runs with your values.",
+    "points": [
+      "Auto-pilot is told what you changed."
+    ],
+    "go": { "page": "/autopilot", "say": "Open Auto-pilot → a chat → a step that asks first" },
+    "words": ["arguments", "values", "allow", "ask me", "edit"]
+  },
+  "agent-autopilot.ai-scripts": {
+    "title": "AI Scripts",
+    "where": "Concepts → AI Scripts",
+    "short": "Video scripts your AI agents (Claude Code and others) write for you land here.",
+    "points": [
+      "Open one, change what you like, pick a project, then make it a video.",
+      "Nothing is made until you press a **Create** button."
+    ],
+    "more": "The scripts are kept in the studio's user-data folder, under work/agent-scripts.",
+    "go": { "page": "/inbox", "say": "Open Concepts → AI Scripts" },
+    "words": ["script inbox", "inbox", "agent scripts", "claude code"]
+  },
+  "agent-autopilot.ai-agents": {
+    "title": "AI agents",
+    "where": "Connections → AI agents",
+    "short": "The AI models Auto-pilot talks to: add a provider, paste its key, press Test.",
+    "points": [
+      "Pick its models after you add it.",
+      "Then the Jobs settings (Site Settings → Auto-pilot → Jobs) say which model does what.",
+      "Free providers have daily limits; when one runs out, Auto-pilot switches to the next."
+    ],
+    "more": "A key stays on this Mac, in the add-on's user-data folder, and is never shown again.",
+    "go": { "page": "/connections/agents/providers", "say": "Open Connections → AI agents" },
+    "words": ["provider", "models", "key", "connect", "groq", "gemini", "openrouter", "ollama"]
+  },
+  "agent-autopilot.provider.style": {
+    "title": "API style",
+    "where": "Connections → AI agents → a provider → Details",
+    "short": "Which kind of service this is, so Auto-pilot talks to it the right way.",
+    "points": [
+      "**openai**: most providers and servers on this Mac (Groq, OpenRouter, Mistral, Cerebras, OpenAI, FreeLLMAPI, Ollama, LM Studio).",
+      "**anthropic**: Claude.",
+      "**gemini**: Google Gemini."
+    ],
+    "go": { "page": "/connections/agents/providers", "say": "Open Connections → AI agents → a provider → Details" },
+    "words": ["style", "openai", "anthropic", "gemini", "claude", "kind of provider"]
+  },
+  "agent-autopilot.provider.plan": {
+    "title": "Plan",
+    "where": "Connections → AI agents → a provider → Details",
+    "short": "Whether this provider costs money.",
+    "points": [
+      "**free**: costs nothing (with limits). **paid**: you pay for what you use.",
+      "**free + paid**: some models are free; mark the paid ones under **Models**.",
+      "Addresses on this Mac are always local and never paid."
+    ],
+    "go": { "page": "/connections/agents/providers", "say": "Open Connections → AI agents → a provider → Details" },
+    "words": ["free", "paid", "cost", "price", "money"]
+  },
+  "agent-autopilot.provider.memory": {
+    "title": "Memory",
+    "where": "Connections → AI agents → a provider → Details",
+    "short": "How this provider remembers a chat, so it isn't sent everything again each step.",
+    "points": [
+      "**none**: everything is sent every time (use it for FreeLLMAPI, and whenever unsure).",
+      "**prefix**: the provider keeps the unchanged start of the prompt by itself (Gemini, OpenAI and Anthropic do).",
+      "**explicit** (Gemini only): Auto-pilot saves the chat's fixed part once with Google."
+    ],
+    "more": "With prefix, Auto-pilot keeps the start of the prompt the same, and the chat shows how much the provider had kept.\n\nWith explicit, Auto-pilot saves the chat's fixed instructions and tools once with Google and then sends only a pointer to them plus the chat so far. It is free of charge on Gemini 3 Flash Preview and Gemini 3.6 Flash, and not offered on some other models (there it just sends everything).\n\nMemory belongs to one model: when a chat moves to another model, one full prompt is sent (shortened to the summary and the last steps) and the new model remembers from then on. A saved copy that has run out is replaced without a word.\n\nOn Google's free tier, prompts may be used to improve Google's products.",
+    "go": { "page": "/connections/agents/providers", "say": "Open Connections → AI agents → a provider → Details" },
+    "words": ["cache", "cached tokens", "model memory", "prefix", "explicit", "remember"]
+  },
+  "agent-autopilot.provider.key": {
+    "title": "Key",
+    "where": "Connections → AI agents → a provider → Details",
+    "short": "Paste the provider's key here; it is kept on this Mac and sent only there.",
+    "points": [
+      "It is kept in the add-on's user-data folder, readable by you alone.",
+      "It is never shown again, and never sent to the page, the chats or the logs."
+    ],
+    "go": { "page": "/connections/agents/providers", "say": "Open Connections → AI agents → a provider → Details" },
+    "words": ["api key", "password", "secret", "token"]
+  },
+  "agent-autopilot.provider.keys-saved": {
+    "title": "Several keys",
+    "where": "Connections → AI agents → a provider → Details",
+    "short": "Several keys share the load: each is used until its limit, then the next.",
+    "points": [
+      "Paste another key and press **Save** to add it.",
+      "Keys are never shown again."
+    ],
+    "go": { "page": "/connections/agents/providers", "say": "Open Connections → AI agents → a provider → Details" },
+    "words": ["more keys", "second key", "limit", "share"]
+  },
+  "agent-autopilot.provider.model-id": {
+    "title": "Model id",
+    "where": "Connections → AI agents → a provider → Models",
+    "short": "The name the provider knows the model by; it must match exactly.",
+    "points": [
+      "It is sent with every request."
+    ],
+    "go": { "page": "/connections/agents/providers", "say": "Open Connections → AI agents → a provider → Models" },
+    "words": ["model name", "id"]
+  },
+  "agent-autopilot.provider.shown-as": {
+    "title": "Shown as",
+    "where": "Connections → AI agents → a provider → Models",
+    "short": "Your own short name for the model in Jobs and in chats; empty uses its id.",
+    "go": { "page": "/connections/agents/providers", "say": "Open Connections → AI agents → a provider → Models" },
+    "words": ["label", "name", "nickname"]
+  },
+  "agent-autopilot.provider.tools": {
+    "title": "Tools",
+    "where": "Connections → AI agents → a provider → Models",
+    "short": "The model can use tools; Talking and planning needs this.",
+    "points": [
+      "The chat makes things in the studio through tools.",
+      "Untick it for a model that can't, or its answers fail."
+    ],
+    "go": { "page": "/connections/agents/providers", "say": "Open Connections → AI agents → a provider → Models" },
+    "words": ["tool use", "function calling", "talking and planning"]
+  },
+  "agent-autopilot.provider.sees": {
+    "title": "Sees",
+    "where": "Connections → AI agents → a provider → Models",
+    "short": "The model can look at pictures; only these do Looking at pictures.",
+    "points": [
+      "Looking at pictures is checking drawings and frames."
+    ],
+    "go": { "page": "/connections/agents/providers", "say": "Open Connections → AI agents → a provider → Models" },
+    "words": ["vision", "pictures", "images", "see"]
+  },
+  "agent-autopilot.provider.context": {
+    "title": "Context",
+    "where": "Connections → AI agents → a provider → Models",
+    "short": "How much text the model can read at once, in tokens (pieces of words).",
+    "points": [
+      "A long chat is summarised to fit.",
+      "Empty: not known."
+    ],
+    "more": "This is what providers call the model's context window.",
+    "go": { "page": "/connections/agents/providers", "say": "Open Connections → AI agents → a provider → Models" },
+    "words": ["context window", "tokens", "length", "how much it reads"]
+  },
+  "agent-autopilot.provider.per-day": {
+    "title": "Per day",
+    "where": "Connections → AI agents → a provider → Models",
+    "short": "How many requests a day the provider allows you for this model.",
+    "points": [
+      "Auto-pilot counts them and moves to the next model before it runs out.",
+      "Empty: not known (it learns from the provider's answers when a limit is reached)."
+    ],
+    "go": { "page": "/connections/agents/providers", "say": "Open Connections → AI agents → a provider → Models" },
+    "words": ["requests per day", "daily limit", "rate limit", "quota"]
+  },
+  "agent-autopilot.provider.price-in": {
+    "title": "Price in",
+    "where": "Connections → AI agents → a provider → Models",
+    "short": "Price per million tokens sent to the model; any price makes it a paid model.",
+    "points": [
+      "In your currency sign (Site Settings → Auto-pilot → Caps)."
+    ],
+    "go": { "page": "/connections/agents/providers", "say": "Open Connections → AI agents → a provider → Models" },
+    "words": ["price", "cost", "money", "input tokens"]
+  },
+  "agent-autopilot.provider.price-out": {
+    "title": "Price out",
+    "where": "Connections → AI agents → a provider → Models",
+    "short": "Price per million tokens the model writes back; any price makes it a paid model.",
+    "points": [
+      "In your currency sign (Site Settings → Auto-pilot → Caps)."
+    ],
+    "go": { "page": "/connections/agents/providers", "say": "Open Connections → AI agents → a provider → Models" },
+    "words": ["price", "cost", "money", "output tokens"]
+  },
+  "agent-autopilot.provider.model-memory": {
+    "title": "Memory of one model",
+    "where": "Connections → AI agents → a provider → Models",
+    "short": "This model's own memory setting; it wins over the provider's.",
+    "points": [
+      "**as provider** (empty) uses the provider's Memory, under **Details**.",
+      "**none**: send everything. **prefix**: the provider keeps the unchanged start.",
+      "**explicit**: a saved copy with Google (Gemini only)."
+    ],
+    "more": "Explicit is free of charge on Gemini 3 Flash Preview and 3.6 Flash, and not offered on some other models, such as the Flash-Lite ones and 3.1 Pro Preview: there everything is sent.",
+    "go": { "page": "/connections/agents/providers", "say": "Open Connections → AI agents → a provider → Models" },
+    "words": ["cache", "model memory", "prefix", "explicit"]
+  },
+  "agent-autopilot.provider.paid": {
+    "title": "Paid",
+    "where": "Connections → AI agents → a provider → Models",
+    "short": "This model costs money.",
+    "points": [
+      "Paid models follow Site Settings → Auto-pilot → Permissions → **Paid models** (Ask me or Never).",
+      "Models on this Mac are never paid."
+    ],
+    "go": { "page": "/connections/agents/providers", "say": "Open Connections → AI agents → a provider → Models" },
+    "words": ["cost", "money", "price"]
+  },
+  "agent-autopilot.provider.off": {
+    "title": "Off",
+    "where": "Connections → AI agents → a provider → Models",
+    "short": "Kept in the list but not used by Auto-pilot.",
+    "go": { "page": "/connections/agents/providers", "say": "Open Connections → AI agents → a provider → Models" },
+    "words": ["disable", "turn off", "skip"]
+  },
+  "agent-autopilot.settings.pause": {
+    "title": "Pause Auto-pilot",
+    "where": "Site Settings → Auto-pilot → General",
+    "short": "While paused, no tool runs in any chat; models can still talk.",
+    "points": [
+      "Every tool answers that Auto-pilot is paused."
+    ],
+    "words": ["pause", "stop", "halt"]
+  },
+  "agent-autopilot.settings.steps-per-message": {
+    "title": "Steps per message",
+    "where": "Site Settings → Auto-pilot → General",
+    "short": "At most this many model calls for one message, then it stops.",
+    "points": [
+      "Press **Continue** in the chat to go on."
+    ],
+    "words": ["limit", "steps", "max steps"]
+  },
+  "agent-autopilot.settings.switches-per-call": {
+    "title": "Switches per call",
+    "where": "Site Settings → Auto-pilot → General",
+    "short": "How many models one call may try before it gives up.",
+    "words": ["fallback", "switch model", "retries"]
+  },
+  "agent-autopilot.settings.reviews": {
+    "title": "Reviews after a Compile",
+    "where": "Site Settings → Auto-pilot → General",
+    "short": "How many times Auto-pilot watches a video it compiled, fixes it and compiles again.",
+    "points": [
+      "This many times for one message. 0: it doesn't, unless you ask."
+    ],
+    "more": "It runs the studio's checks (loudness, voice over music, dead air, black or still picture, words cut off or too small, captions over faces) and looks at pictures of each scene against its script.",
+    "words": ["review", "check", "compile", "quality", "fix"]
+  },
+  "agent-autopilot.settings.accuracy": {
+    "title": "Use accuracy scores when picking Catalog items",
+    "where": "Site Settings → Auto-pilot → General",
+    "short": "Lets an item's accuracy score decide: use it, look at it first, or make a new one.",
+    "points": [
+      "Accuracy is 0 to 100, from the item's scores in **✎ Edit** → **Accuracy score**.",
+      "Off: Auto-pilot sees the accuracy but decides itself."
+    ],
+    "words": ["accuracy", "score", "catalog", "quality"]
+  },
+  "agent-autopilot.settings.accuracy-use": {
+    "title": "Use as it is from",
+    "where": "Site Settings → Auto-pilot → General",
+    "short": "Items with at least this accuracy are used as they are.",
+    "words": ["accuracy", "threshold"]
+  },
+  "agent-autopilot.settings.accuracy-review": {
+    "title": "Look at it first from",
+    "where": "Site Settings → Auto-pilot → General",
+    "short": "Items with at least this accuracy, or no score, are looked at before use.",
+    "points": [
+      "Below it, Auto-pilot doesn't get them, and makes a new one when nothing else fits."
+    ],
+    "words": ["accuracy", "threshold", "review"]
+  },
+  "agent-autopilot.settings.accuracy-formula": {
+    "title": "Formula",
+    "where": "Site Settings → Auto-pilot → General",
+    "short": "How an item's accuracy is worked out; empty is the average of its scores.",
+    "more": "You can also use: min, max, latest, user (your own scores), scorers (everyone else's), by(\"Scorer name\"), either(user, avg), numbers, + - * / and brackets.",
+    "words": ["accuracy", "average", "formula", "min", "max"]
+  },
+  "agent-autopilot.settings.jobs": {
+    "title": "Jobs",
+    "where": "Site Settings → Auto-pilot → Jobs",
+    "short": "Each job is one kind of work, and needs a model that can do it.",
+    "points": [
+      "**Talking and planning**: the chat itself and its tools; it needs a model that uses tools.",
+      "**Writing video documents**: writes the video documents the studio imports.",
+      "**Looking at pictures**: needs a model that can see."
+    ],
+    "more": "Reading and checking answers questions about the guides. Summarising shortens long chats.",
+    "words": ["jobs", "models", "order", "talking and planning", "summarising"]
+  },
+  "agent-autopilot.settings.recent-success": {
+    "title": "Order by recent success",
+    "where": "Site Settings → Auto-pilot → Jobs",
+    "short": "Asks first the models that worked most often for this job lately.",
+    "points": [
+      "Off: your order is used as it is.",
+      "Reaching a limit or resting doesn't count against a model."
+    ],
+    "more": "It looks at each model's last 20 answers for the job. A model with fewer than 3 counts as middling, so new ones get a turn.",
+    "words": ["auto routing", "rank", "learned model capabilities", "best model"]
+  },
+  "agent-autopilot.settings.hidden-page": {
+    "title": "Open a hidden page by itself",
+    "where": "Site Settings → Auto-pilot → Jobs",
+    "short": "Builds videos and saves 3D characters even when no Auto-pilot tab is open.",
+    "points": [
+      "These are done by a studio page: the studio opens Google Chrome by itself, hidden.",
+      "It closes two minutes after the last one.",
+      "Off: they wait for an open Auto-pilot tab."
+    ],
+    "words": ["hidden page", "chrome", "background", "build"]
+  },
+  "agent-autopilot.settings.paid-models": {
+    "title": "Paid models",
+    "where": "Site Settings → Auto-pilot → Permissions",
+    "short": "Whether Auto-pilot may use models that cost money.",
+    "points": [
+      "A model costs money when its provider's plan is paid or it has a price.",
+      "**Ask me**: a card asks before the first paid answer (once, or for the whole chat).",
+      "**Never**: only free models and models on this Mac are used."
+    ],
+    "words": ["paid", "money", "cost", "price"]
+  },
+  "agent-autopilot.settings.what-it-may-do": {
+    "title": "What it may do",
+    "where": "Site Settings → Auto-pilot → Permissions",
+    "short": "Set each group of tools to Allowed, Ask me or Never.",
+    "points": [
+      "**Allowed**: it just does it. **Ask me**: a card asks you first.",
+      "**Never**: Auto-pilot isn't even offered it.",
+      "Open a group to set one of its tools on its own."
+    ],
+    "more": "**As its group** means that tool follows the group's setting, and changes when the group does.",
+    "words": ["permissions", "allowed", "ask me", "never", "tools"]
+  },
+  "agent-autopilot.settings.not-available": {
+    "title": "Not available",
+    "where": "Site Settings → Auto-pilot → Permissions",
+    "short": "These groups of tools aren't installed in this studio, so Auto-pilot can't use them.",
+    "points": [
+      "Each is a folder of the agent autopilot add-on.",
+      "Some work through another add-on, named beside them."
+    ],
+    "words": ["missing", "not installed", "add-on"]
+  },
+  "agent-autopilot.settings.writer-guides": {
+    "title": "Always give the writer these guides",
+    "where": "Site Settings → Auto-pilot → Rules & prompts",
+    "short": "The model that writes whole video documents gets these guides with its first request.",
+    "points": [
+      "So it never has to ask for them. Guides a chat read are given too.",
+      "At most 5 guides in all, each cut at about 30,000 characters."
+    ],
+    "words": ["guides", "writer", "video documents"]
+  },
+  "agent-autopilot.settings.rules": {
+    "title": "Rules for every chat",
+    "where": "Site Settings → Auto-pilot → Rules & prompts",
+    "short": "Told to every model in every chat, and to the one writing video documents.",
+    "points": [
+      "For example: length, voices, views, what never to do.",
+      "Your studio's own Instructions are told too; these are for Auto-pilot only."
+    ],
+    "more": "They are kept in the add-on's user-data folder as rules.md.",
+    "words": ["rules", "instructions", "always", "system prompt"]
+  },
+  "agent-autopilot.settings.saved-prompt-text": {
+    "title": "Text of a saved prompt",
+    "where": "Site Settings → Auto-pilot → Rules & prompts → Saved prompts",
+    "short": "A word in curly brackets, like {word}, is a fill-in.",
+    "points": [
+      "It is asked for when you use the prompt, or given as word=value after the name."
+    ],
+    "words": ["fill-in", "placeholder", "saved prompt", "template"]
+  },
+  "agent-autopilot.settings.caps": {
+    "title": "Caps",
+    "where": "Site Settings → Auto-pilot → Caps",
+    "short": "The most a chat or a day may use; 0 means no cap.",
+    "points": [
+      "A token cap stops the chat and says which cap it hit.",
+      "A money cap leaves paid models out: free models and models on this Mac go on.",
+      "The chat stops only when none of them can answer."
+    ],
+    "words": ["limit", "budget", "money", "tokens", "spend"]
+  },
+  "agent-autopilot.workflows": {
+    "title": "Workflows",
+    "where": "Auto-pilot → Workflows",
+    "short": "A workflow chains Auto-pilot steps, each a chat with only the tools you give it.",
+    "points": [
+      "Each step hands a checked output (the fields you list) to the steps after it.",
+      "Make one with **＋ New workflow**, or copy the starter \"Make a video\".",
+      "**Run** starts it; its runs are under the editor's **Chats** tab."
+    ],
+    "more": "Each step has only the tools, models and guides you give it. Steps can branch on a condition, run side by side, send work back to an earlier step a set number of times, and wait for your OK.\n\nEach workflow has its own address. Alerts say what to fix: a red one stops a run.",
+    "go": { "page": "/autopilot/workflows", "say": "Open Auto-pilot → Workflows" },
+    "words": ["agent workflows", "chain", "pipeline", "steps", "automation"]
+  },
+  "agent-autopilot.workflow.diagram": {
+    "title": "Workflow diagram",
+    "where": "Auto-pilot → Workflows → a workflow → Diagram",
+    "short": "Add steps and conditions, link them, and click one to set it up on the right.",
+    "points": [
+      "Add a step or a condition with the **＋** after the last node (or after the node you picked).",
+      "Drag a node's ● handle onto another node to link them.",
+      "**Chats**: every run, its steps' chats, and one combined chat of them all."
+    ],
+    "more": "A step is an Auto-pilot chat with only its tool groups, models and guides. It takes inputs from any earlier step and hands over the output fields you list, checked before the next step starts.\n\nA condition reads one earlier output and goes the yes or the no way. A send-back link goes to an earlier step, at most the times you set. **Wait for my OK before it starts**: the run waits for your OK.\n\nCopy and paste nodes with ⌘C and ⌘V (also into another workflow). ⌘D duplicates, Delete removes.",
+    "go": { "page": "/autopilot/workflows", "say": "Open Auto-pilot → Workflows → a workflow → Diagram" },
+    "words": ["diagram box", "node", "link", "step", "condition", "copy", "paste"]
+  },
+  "agent-autopilot.workflow.runs": {
+    "title": "Runs",
+    "where": "Auto-pilot → Workflows → a workflow → Chats",
+    "short": "Every run of this workflow, newest first.",
+    "points": [
+      "A run keeps a copy of the workflow as it was when it started.",
+      "So changing the diagram doesn't change a run that's going on."
+    ],
+    "go": { "page": "/autopilot/workflows", "say": "Open Auto-pilot → Workflows → a workflow → Chats" },
+    "words": ["run", "history", "agent workflow run"]
+  },
+  "agent-autopilot.workflow.send-back": {
+    "title": "Send back",
+    "where": "Auto-pilot → Workflows → a workflow → a link",
+    "short": "Sends work back to an earlier step to do it again, like Review to Write.",
+    "points": [
+      "It's taken at most the times you set, so it can't loop for ever.",
+      "After that the run stops and says so, or goes on with the last try if you choose that.",
+      "Only a condition can send back: put one (such as \"approved is no\") before it."
+    ],
+    "go": { "page": "/autopilot/workflows", "say": "Open Auto-pilot → Workflows → a workflow → click a link" },
+    "words": ["loop", "retry", "send back", "review"]
+  },
+  "agent-autopilot.workflow.run-inputs": {
+    "title": "Run inputs",
+    "where": "Auto-pilot → Workflows → a workflow → Start",
+    "short": "What you're asked for when you press Run, such as the video's topic.",
+    "points": [
+      "Any step can read them: pick **Start** in its inputs."
+    ],
+    "go": { "page": "/autopilot/workflows", "say": "Open Auto-pilot → Workflows → a workflow → click Start" },
+    "words": ["inputs", "topic", "start", "ask"]
+  },
+  "agent-autopilot.workflow.check": {
+    "title": "Check",
+    "where": "Auto-pilot → Workflows → a workflow → a condition → Check",
+    "short": "Reads one field of an earlier step's output and goes the yes or no way.",
+    "points": [
+      "It can also read a run input from Start.",
+      "Link the yes way first: drag the ● to a node, then again for the no way."
+    ],
+    "go": { "page": "/autopilot/workflows", "say": "Open Auto-pilot → Workflows → a workflow → click a condition" },
+    "words": ["condition", "if", "branch", "yes", "no"]
+  },
+  "agent-autopilot.workflow.instruction": {
+    "title": "Instruction",
+    "where": "Auto-pilot → Workflows → a workflow → a step → Setup",
+    "short": "What this step does, in your words.",
+    "points": [
+      "The step's chat gets it with its inputs and the output it must hand over."
+    ],
+    "go": { "page": "/autopilot/workflows", "say": "Open Auto-pilot → Workflows → a workflow → click a step → Setup" },
+    "words": ["instruction", "task", "prompt"]
+  },
+  "agent-autopilot.workflow.wait-for-ok": {
+    "title": "Wait for my OK before it starts",
+    "where": "Auto-pilot → Workflows → a workflow → a step → Setup",
+    "short": "The run waits at this step until you press OK under Chats.",
+    "points": [
+      "It turns on by itself when you tick the building videos or deleting tool group."
+    ],
+    "go": { "page": "/autopilot/workflows", "say": "Open Auto-pilot → Workflows → a workflow → click a step → Setup" },
+    "words": ["pause", "approve", "ok", "wait"]
+  },
+  "agent-autopilot.workflow.most-tool-calls": {
+    "title": "Most tool calls",
+    "where": "Auto-pilot → Workflows → a workflow → a step → Setup",
+    "short": "Empty: Auto-pilot's usual limit (Site Settings → Auto-pilot → General → Steps per message).",
+    "go": { "page": "/autopilot/workflows", "say": "Open Auto-pilot → Workflows → a workflow → click a step → Setup" },
+    "words": ["limit", "steps", "max steps"]
+  },
+  "agent-autopilot.workflow.fresh-eyes": {
+    "title": "Fresh eyes",
+    "where": "Auto-pilot → Workflows → a workflow → a step → Setup",
+    "short": "For a step that judges something as a stranger would; it sees only its inputs.",
+    "points": [
+      "Its chat isn't told your instructions, the brief, or that an earlier try was sent back.",
+      "When a send-back runs it again, a new reader starts from nothing.",
+      "Leave its tool groups unticked, so it can't look anything up."
+    ],
+    "go": { "page": "/autopilot/workflows", "say": "Open Auto-pilot → Workflows → a workflow → click a step → Setup" },
+    "words": ["stranger", "review", "judge", "unbiased"]
+  },
+  "agent-autopilot.workflow.line-by-line": {
+    "title": "Reads line by line",
+    "where": "Auto-pilot → Workflows → a workflow → a step → Setup",
+    "short": "Shows one of its inputs one line at a time, so it can't peek at the ending.",
+    "points": [
+      "Before each next line it must say whether it would swipe away, and what it expects next.",
+      "What it said at each line goes on with its output."
+    ],
+    "go": { "page": "/autopilot/workflows", "say": "Open Auto-pilot → Workflows → a workflow → click a step → Setup" },
+    "words": ["swipe", "hook", "retention", "one by one"]
+  },
+  "agent-autopilot.workflow.prompts": {
+    "title": "Prompts, in order",
+    "where": "Auto-pilot → Workflows → a workflow → a step → Prompts",
+    "short": "Optional: break the step into prompts it does one after another, in this order.",
+    "points": [
+      "They come after the instruction under **Setup** (such as \"Write the outline\", then \"Write the script from it\").",
+      "A step with prompts doesn't need an instruction."
+    ],
+    "go": { "page": "/autopilot/workflows", "say": "Open Auto-pilot → Workflows → a workflow → click a step → Prompts" },
+    "words": ["prompts", "steps", "order", "sequence"]
+  },
+  "agent-autopilot.workflow.inputs": {
+    "title": "Inputs",
+    "where": "Auto-pilot → Workflows → a workflow → a step → Data",
+    "short": "What this step reads: fields of earlier steps, a whole output, or a run input.",
+    "points": [
+      "**All of it** reads a step's whole output; a run input comes from Start.",
+      "**optional**: the step starts without it.",
+      "An optional input may come from a later step that sends work back (such as a Review step's notes)."
+    ],
+    "go": { "page": "/autopilot/workflows", "say": "Open Auto-pilot → Workflows → a workflow → click a step → Data" },
+    "words": ["inputs", "read", "from", "optional"]
+  },
+  "agent-autopilot.workflow.output": {
+    "title": "Output",
+    "where": "Auto-pilot → Workflows → a workflow → a step → Data",
+    "short": "The fields this step must hand over; the steps after it read them.",
+    "points": [
+      "Its chat ends with them, and they're checked (their type, and that needed ones are there).",
+      "A step that can't give them is nudged once, then the run stops there."
+    ],
+    "go": { "page": "/autopilot/workflows", "say": "Open Auto-pilot → Workflows → a workflow → click a step → Data" },
+    "words": ["output", "fields", "hand over", "result"]
+  },
+  "agent-autopilot.workflow.tool-groups": {
+    "title": "Tool groups",
+    "where": "Auto-pilot → Workflows → a workflow → a step → Tools",
+    "short": "What this step's chat may do; it can't use any other tool.",
+    "points": [
+      "Groups you set to Never or Ask me under Permissions stay that way."
+    ],
+    "go": { "page": "/autopilot/workflows", "say": "Open Auto-pilot → Workflows → a workflow → click a step → Tools" },
+    "words": ["tools", "permissions", "groups"]
+  },
+  "agent-autopilot.workflow.models": {
+    "title": "Models",
+    "where": "Auto-pilot → Workflows → a workflow → a step → Tools",
+    "short": "Up to 5 models, tried in this order for this step.",
+    "points": [
+      "None picked: Auto-pilot's own lists (Site Settings → Auto-pilot → Jobs)."
+    ],
+    "go": { "page": "/autopilot/workflows", "say": "Open Auto-pilot → Workflows → a workflow → click a step → Tools" },
+    "words": ["models", "order", "ai"]
+  },
+  "agent-autopilot.workflow.guides": {
+    "title": "Guides",
+    "where": "Auto-pilot → Workflows → a workflow → a step → Tools",
+    "short": "Up to 5 of your guides, read by this step's chat before it starts.",
+    "go": { "page": "/autopilot/workflows", "say": "Open Auto-pilot → Workflows → a workflow → click a step → Tools" },
+    "words": ["guides", "instructions", "read"]
+  },
+  "agent-autopilot.settings.workflows": {
+    "title": "Workflows switch",
+    "where": "Site Settings → Auto-pilot → Workflows",
+    "short": "Turns Workflows on: chains of Auto-pilot steps on the Auto-pilot page's Workflows section.",
+    "points": [
+      "Each step is a chat with its own tools, models and guides, handing a checked output to the next.",
+      "Off: the section shows the workflows but can't change or run them, and Auto-pilot's workflow tools say they're off.",
+      "⌘⇧U turns it on or off."
+    ],
+    "words": ["workflows", "turn on", "enable", "opt in"]
+  },
+  "agent-autopilot.settings.steps-at-once": {
+    "title": "Steps at once",
+    "where": "Site Settings → Auto-pilot → Workflows",
+    "short": "How many steps of one run may work at the same time (1 to 4).",
+    "points": [
+      "This counts when the diagram runs steps side by side.",
+      "More is faster, but uses more of your models' limits."
+    ],
+    "words": ["parallel", "side by side", "at the same time"]
+  }
+}

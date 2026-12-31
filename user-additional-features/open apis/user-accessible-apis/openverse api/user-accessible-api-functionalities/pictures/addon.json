@@ -3,5 +3,6 @@
   "name": "Openverse pictures",
   "what": "Openly licensed pictures from Openverse (no account or key): search and save them with their licence and credit; Generate can fetch them.",
   "server": "pixelstudios.addons.openapis.openverse.pictures.OpenversePicturesAddOn",
+  "help_texts": "help-texts.json",
   "scripts": ["page/openverse-pictures.js"]
 }

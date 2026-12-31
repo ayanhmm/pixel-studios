@@ -14,7 +14,7 @@ function renderEqCatalog() {
       <span class="eqc-pic">${eqPicture(e)}</span><div class="muted tp-note">${esc(e.about || "One of yours.")}</div>
       <div class="row" style="gap:4px;margin-top:auto"><span class="badge ${e.built_in ? "" : "ready"}">${e.built_in ? "built in" : "yours"}</span></div></div></div>`;
   $("#main").innerHTML = `${catalogNav("motion")}${tplSubNav("equalisers")}
-    <div class="card">${pageHead("Equaliser", help("An equaliser turns the low, middle and high parts of a sound up or down: a clearer voice, less rumble, music that leaves room for the voice. Press a card to hear one of your sounds through it on the right. To use one on a whole video, open the video and pick it in Setup → Voice → Equaliser. A card's ⋮ opens it in the Equaliser, where you can change it, keep it as your own or save a sound made with it."),
+    <div class="card">${pageHead("Equaliser", help("voice-studio.equaliser.catalog"),
       addButton({ id: "eqc-new", tip: "Make an equaliser of your own", label: "New equaliser" }))}</div>
     <div class="tp-layout">${playList("equalisers", found, found.list.map(card))}
     <div class="tp-play card eqc-side" role="region" aria-label="Play area"><b class="tp-play-name eqc-name"></b><div class="eqc-big"></div>

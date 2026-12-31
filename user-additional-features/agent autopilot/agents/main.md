@@ -68,6 +68,9 @@ Group "Testing the studio" (needs the Dev test studio add-on): `list_test_cases 
 - Searches in lists start with Enter. A step that is unclear is a fault of the case: change it.
 - **Whenever the studio itself is changed, its cases change with it:** a new thing gets a case, a renamed button gets new words in the steps, a fault that was seen gets a case with the date and what went wrong, a thing taken away takes its cases along. The rows are in `docs/creation-context/when-you-add-something.md`, *Test cases*.
 
+## The "?" boxes and ⌘K Help (2026-12-31)
+Every "?" on the site opens the same box: a bold first line, up to three points, and **More** (closed until pressed), sometimes with a link to the guide. Their words are in help-texts files, not in page code: the studio's in `static/help-texts/<area>.json`, an add-on's in its own `help-texts.json` (named in its `addon.json` as `"help_texts"`). The page gets them all from `/help-texts.js`. When the owner asks where something is or what it does, the matching "?" text is a good answer: its `where` says the path on screen in the owner's words. In the browser, ⌘K also finds these answers once something is typed (the **Help** group, last), with **Take me there** and **Read the guide**. Changing a "?" text means changing its file, the way `docs/creation-context/how-to-write-a-question-mark.md` says; never put words in `help()`.
+
 ## Step by step (2026-12-17)
 
 A long video, or one you build scene by scene, doesn't need this whole guide at once. **`GET /api/docs/agents/steps`** lists four stages, and **`GET /api/docs/agents/steps/<stage>?video=<rid>`** (or `?project=<pid>` before the video exists) answers with that stage's rules only, plus what the video has so far, one line each: its cards (with or without a picture), voices, scenes, warnings (`must_fix` counted) and, from the scenes stage on, the story so far (the last scenes' narration). The files are in `agents/steps/`.

@@ -1,0 +1,39 @@
+{
+  "blocky-characters.page": {
+    "title": "Blocky character maker",
+    "where": "Workshop → Blocky art → Characters",
+    "short": "Build blocky characters and smooth toy-style people, and keep each as a 3D model.",
+    "points": [
+      "Blocky ones are a person, a four-legged animal or a stalker, from colours or a skin of your own.",
+      "Toy-style people have drawn faces, 3D hair, hats and clothes.",
+      "Put your own pictures on their clothes and body (custom characters); the 3D player plays them all."
+    ],
+    "go": {
+      "say": "Workshop → Blocky art → Characters"
+    },
+    "words": [
+      "blocky",
+      "toy",
+      "character",
+      "skin",
+      "custom character"
+    ]
+  },
+  "blocky-characters.movements": {
+    "title": "Blocky movements",
+    "where": "Workshop → Blocky art → Movements",
+    "short": "Pick a kind of movement, set its sliders and watch it on a blocky character.",
+    "points": [
+      "**Save as a movement** keeps it in **Catalog → Rigging → Movements**, for scenes and templates.",
+      "Drag the picture to turn the character."
+    ],
+    "more": "The movements are made for blocky bodies: the arms and legs swing from the shoulder and hip, and bend at the elbow and knee.",
+    "words": [
+      "animation",
+      "walk",
+      "wave",
+      "fight",
+      "movement"
+    ]
+  }
+}

@@ -85,7 +85,7 @@ function marksPanel(b, inheritLabel = "") {
   const mode = (b === undefined || b === null) && inheritLabel ? "inherit" : b?.off ? "off" : "own";
   return `<div class="brand-panel">
     <div class="row" style="gap:8px;align-items:center"><b style="font-size:var(--size-note)">Your watermarks</b>
-      ${help("Watermarks you made in Resources → Watermarks, stamped on at Build, in this order. Add several if you like. Each starts at its own place for this shape (set in Resources → Watermarks); drag it on the picture, use the arrows, or change its size and opacity to place it differently here. ↺ puts it back at its own place.")}
+      ${help("watermarks.panel")}
       ${inheritLabel ? `<select class="b-mode" aria-label="Whose watermarks"><option value="inherit" ${mode === "inherit" ? "selected" : ""}>${esc(inheritLabel)}</option>
         <option value="own" ${mode === "own" ? "selected" : ""}>Its own</option><option value="off" ${mode === "off" ? "selected" : ""}>None</option></select>` : ""}</div>
     <div class="b-list"></div>

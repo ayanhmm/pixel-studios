@@ -18,7 +18,7 @@ function captionSection(r) {
       <option value="" ${own ? "" : "selected"}>Same as the project (${projOff ? "no captions" : "caption it on a site"})</option>
       <option value="none" ${own === "none" ? "selected" : ""}>No captions</option>
       <option value="site" ${own === "site" ? "selected" : ""}>Caption it on a site</option></select></label>
-      ${help("No captions: the plain video is posted, even if a captioned version was made. The project's default is in its page → Default settings → Captions.")}</div>`;
+      ${help("video-setup.captions-choice")}</div>`;
   if (r.captions_off) return `<details class="join-ed" id="cap-ed"><summary>Captions<span class="ep-hint">no captions</span></summary><div class="snd-body">${choice}
     <div class="muted" style="font-size:var(--size-small)">The plain video is posted.</div></div></details>`;
   if (!r.final) return `<details class="join-ed" id="cap-ed"><summary>Captions<span class="ep-hint">build first</span></summary><div class="snd-body">${choice}
@@ -35,7 +35,7 @@ function captionSection(r) {
           <span><button type="button" class="ghost small" id="cap-del">Remove it</button></span></div></div>` : ""}
       ${sites.length ? `<div class="row" style="gap:8px"><select id="cap-site">${byPlace(sites, (x) => `<option value="${esc(x.id)}" ${x.id === (c.site || reelProject(r)?.caption_site) ? "selected" : ""}>${esc(x.name)} · ${esc(x.plan || "")}</option>`)}</select>
         <button type="button" class="small" id="cap-go" data-tip="Saves a copy of the finished video (shown in Finder), opens the site, and waits for the captioned video in your downloads">Export &amp; open the site</button>
-        ${help("Export & open saves a copy of the finished video (shown in Finder) and opens the site. Upload the copy there, add captions, and download the result: it's picked up by itself. The captioned version is then the one posted.")}</div>${c.status === "waiting" ? `<span class="badge waiting">waiting for it</span>` : ""}`
+        ${help("video-setup.captions-export")}</div>${c.status === "waiting" ? `<span class="badge waiting">waiting for it</span>` : ""}`
         : `<div class="muted" style="font-size:var(--size-small)">Add caption sites in <a href="/cap-sites">Connections → Captions</a>.</div>`}
       <label class="small" style="margin:0;cursor:pointer;color:var(--accent)">or add the captioned file yourself…<input type="file" id="cap-file" accept="video/*" hidden></label>
     </div></details>`;
@@ -77,7 +77,7 @@ function thumbSection(r, p) {
       ${t ? `<img class="thumb-pre" src="/user-data/${esc(t.file)}?m=${esc(t.made || "")}" alt="The thumbnail">` : `<div class="thumb-pre empty">No thumbnail chosen</div>`}
       <div class="grow" style="display:grid;gap:6px;align-content:start">
         <b style="font-size:var(--size-note)">The thumbnail</b>
-        <div class="row" style="gap:8px;flex-wrap:wrap">${t ? `<button type="button" class="ghost small" id="th-keep" data-tip="Save this thumbnail in Catalog → Images, to use again later">Keep in Images</button><button type="button" class="ghost small" id="th-del">Remove</button>` : `<span class="muted" style="font-size:var(--size-small)">${cm ? "Make one below, with the cover maker." : "Make one below, one way at a time."}</span>`}${help(yt ? yt.thumbHelp : "Load the video above to see the frame while you slide.")}</div>
+        <div class="row" style="gap:8px;flex-wrap:wrap">${t ? `<button type="button" class="ghost small" id="th-keep" data-tip="Save this thumbnail in Catalog → Images, to use again later">Keep in Images</button><button type="button" class="ghost small" id="th-del">Remove</button>` : `<span class="muted" style="font-size:var(--size-small)">${cm ? "Make one below, with the cover maker." : "Make one below, one way at a time."}</span>`}${help(yt ? yt.thumbHelp : "video-setup.thumbnail-frame")}</div>
         ${pubThere("youtube") ? "" : noPublish()}
         ${!t && reelProject(r)?.thumb_mode === "pool" && r.thumb_pick ? `<div class="muted" style="font-size:var(--size-small)">From the project: <b>${esc(imageOf(r.thumb_pick)?.name || "a picture")}</b> (given in turn) is used at upload, unless you choose another here.</div>` : ""}
       </div></div>

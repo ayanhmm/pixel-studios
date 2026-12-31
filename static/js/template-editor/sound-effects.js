@@ -40,7 +40,7 @@ function visRow(box, key, st, ro, needs, ui, onChange) {
   const nameOf = (p) => (S.aspects || []).find((a) => a.id === p)?.name || EXTRA[p] || p;
   const parts = () => [...new Set([...(own || kindParts), ...(member().hide || [])])];
   const label = () => { const n = parts().length, h = (member().hide || []).length; return n ? (h ? `Shows ${n - h} of ${n} parts` : `Shows all ${n} parts`) : "No named parts"; };
-  box.insertAdjacentHTML("beforeend", `<div class="ss-grid vis-line" style="margin-top:10px"><label>Visibility ${help(`${own ? "The parts of its picture in this scene" : "The parts a " + tag + "'s picture can have"}: untick one to hide it here, whatever its movements do (a part inside it goes too: an arm takes its hand). Hidden only here: the picture itself stays whole. A rider in a chariot without legs, a character behind a desk without its lower half.`)}</label>
+  box.insertAdjacentHTML("beforeend", `<div class="ss-grid vis-line" style="margin-top:10px"><label>Visibility ${help(own ? "template-editor.visibility.scene" : tag === "character" ? "template-editor.visibility.character" : "template-editor.visibility.thing")}</label>
     <button type="button" class="ghost small vis-btn" ${parts().length ? "" : "disabled"} aria-haspopup="dialog">${label()} ▾</button></div>`);
   const btn = $(".vis-btn", box);
   const write = (p, show) => {
@@ -86,7 +86,7 @@ function sfxPanel(ed, needs) {
     <div class="sfx-list">${list.map(row).join("") || `<div class="empty" style="margin:6px 0">No sounds yet.</div>`}</div>
     ${ro || list.length >= 12 ? "" : `<button type="button" class="ghost small sfx-add" ${auds.length ? "" : `disabled data-tip="Add sounds in Catalog → Audios first"`}>＋ A sound</button>`}
     ${ed.mode === "scene" && !ro && !sameJson(st.sfx || [], ed.base.sfx || []) ? `<button type="button" class="ghost small sfx-reset" style="margin-left:6px">↺ The template's sounds</button>` : ""}
-    ${ed.mode === "scene" && !ro && (ed.spoken || []).length ? `<div class="sfx-sug"><div class="sfx-sug-head">Suggested sounds ${help("Sound effects whose trigger words this scene says (in English or Hindi), at the word, when the timing model has timed its voice. Nothing is added until you press ＋ Add. Each effect's trigger words are in Catalog → Audios → ✎ Edit.")}</div><div class="sfx-sug-list muted">Looking at its words…</div></div>` : ""}</div>`;
+    ${ed.mode === "scene" && !ro && (ed.spoken || []).length ? `<div class="sfx-sug"><div class="sfx-sug-head">Suggested sounds ${help("template-editor.sfx.suggested-sounds")}</div><div class="sfx-sug-list muted">Looking at its words…</div></div>` : ""}</div>`;
 }
 // (2026-12-11, owner) Suggested sounds: the effects this scene's spoken words name, offered at the word; added only on a click.
 const SFX_ASKED = { key: "", answer: null };   // the last question and its answer

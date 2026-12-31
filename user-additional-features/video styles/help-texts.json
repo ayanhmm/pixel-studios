@@ -1,0 +1,36 @@
+{
+  "video-styles.catalog": {
+    "title": "Video styles",
+    "where": "Catalog → Camera → Video style",
+    "short": "Whole looks for a video. Press a card to play a sample scene in that style.",
+    "points": [
+      "Its **⋮** lets you change its settings and try them, or add its Creation style card, which tells AI agents how to write scenes that suit it.",
+      "To use a style, pick it in the template editor under **Camera** → **Video style**, for a template or for one scene. Everything starts at None.",
+      "**Works on any scene** styles change any pictures; **Needs its own artwork** styles look right only with pictures made for them."
+    ],
+    "more": "**For 3D scenes** styles change only a scene with a 3D scene behind it.\n\nNothing changes until you pick a style. They come from the video styles add-on.",
+    "go": {
+      "say": "Catalog → Camera → Video style"
+    },
+    "words": [
+      "look",
+      "silent film",
+      "pixel art",
+      "whiteboard",
+      "style"
+    ]
+  },
+  "video-styles.video-style": {
+    "title": "Video style",
+    "where": "Template editor → Camera → Video style",
+    "short": "Empty follows the level above. None turns styles off here.",
+    "points": [
+      "For a scene, the level above is its template, then its video, then its project."
+    ],
+    "words": [
+      "look",
+      "inherit",
+      "style"
+    ]
+  }
+}

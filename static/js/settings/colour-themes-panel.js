@@ -3,9 +3,7 @@
 // side being edited, "More colours" folded, the checks that say what reads badly with a button for the nearest readable colour, a live
 // preview, and Save, Duplicate, Delete and Back to default. The sums and the keeping are in colour-themes.js.
 const CTP = { edit: null, side: "dark", open: false };   // edit: the theme being made or changed (a copy, until Save)
-const CTP_HELP = "A colour theme changes the studio's own colours: the background, panels, text, lines and the main colour of buttons and links. "
-  + "Each theme has a light side and a dark side, so Light or dark above still works. Default is the studio as it always was. "
-  + "Success, warning and error stay green, amber and red. Your videos and pictures keep their own colours: a theme never changes what you make.";
+const CTP_HELP = "settings.colours";   // its "?" (static/help-texts/settings.json)
 const CTP_NAMES = { main: "Main colour", bg: "Background", text: "Text", panel: "Panels", line: "Lines", muted: "Quiet text", two: "Second colour" };
 
 /** A small picture of a theme: its light side on the left, its dark side on the right. */

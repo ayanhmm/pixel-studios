@@ -1,7 +1,7 @@
 // ---- ⚙ ▾ → Site Settings (2026-12-18, owner): categories on the left, that category's settings on the right, a search box on top.
 // Everything on it comes from ONE list, SITE_SETTINGS. To add a switch, push one entry (an add-on can too):
 //   { id, group: "saving", title, tip, key: "⌘⇧L" (its shortcut, shown), options: [[value, label, tip], …],
-//     help: "words behind a ? beside the title" (optional), get: () => current value, set: (value) => …, when: () => show it? (optional) }
+//     help: "settings.…" (the id of the text behind a ? beside the title, static/help-texts/settings.json; optional), get: () => current value, set: (value) => …, when: () => show it? (optional) }
 // or a button: { id, group, title, tip, button: "Open Storage…", run: () => … },
 // or a whole panel an add-on draws: { id, group, sub: "Jobs", panel: { load: async () => …, render: () => html, wire: (box) => … }, when }.
 // An entry with `sub` sits in a sub-section of its category, listed under it (Auto-pilot: Chat box, Jobs, Permissions…); `say`: the line under
@@ -25,7 +25,7 @@ const SITE_SETTINGS = [
   { id: "theme", group: "appearance", title: "Light or dark", tip: "Light, dark, or the same as your Mac.", dataAttr: "data-theme-set",
     options: [["auto", "Auto", "The same as your Mac (changes with it)"], ["light", "Light", "Always light"], ["dark", "Dark", "Always dark"]],
     get: () => prefs.theme || "auto", set: (v) => { prefs.theme = v; savePrefs(); applyTheme(v); } },
-  { id: "boxes", group: "appearance", title: "Text boxes", help: "How boxes you type in (text, text areas, dropdowns) look on every page. Quiet mix is the default; Classic is the original one. The three new looks are smaller and lighter. Search boxes never change.",
+  { id: "boxes", group: "appearance", title: "Text boxes", help: "settings.text-boxes",
     tip: "How the boxes you type in look: Quiet mix, two other light looks, or the original Classic. Search boxes stay as they are.", dataAttr: "data-boxes-set",
     options: [["quiet", "Quiet mix", "The default. Dropdowns have a faint fill; text boxes have a dotted underline. A box shows when you point at it or click"],
       ["classic", "Classic", "The original look: every box has a border and a fill"],
@@ -33,7 +33,7 @@ const SITE_SETTINGS = [
       ["bar", "Side bar", "No box. A thin bar on the left shows when you point at one and turns blue while you type"]],
     get: () => prefs.boxes || BOX_DEFAULT, set: (v) => { prefs.boxes = v; savePrefs(); applyBoxes(prefs.boxes); } },
   { id: "toptabs", group: "appearance", title: "Top tabs", dataAttr: "data-toptabs-set",
-    help: "The header is the bar at the top of a page: the page's name and, under it, a row of tabs that opens each of its sections (Script, Setup and Publish on a video, for example). It stays in place while you scroll. This picks how that row looks on every page that has one. Rest the pointer on an option to read what it does.",
+    help: "settings.top-tabs",
     tip: "How the row of tabs under a page's name looks: opening symbols, symbols with names, or names only.",
     options: [["open", "Opening symbols", "The default. Round coloured symbols: point at one and it slides open to show its name. The tab you are on stays open. Takes the least room"],
       ["named", "Symbols with names", "Each coloured symbol has its name under it all the time, like the left menu. Nothing to point at, but the row is taller"],
@@ -48,11 +48,11 @@ const SITE_SETTINGS = [
   { id: "tplaces", group: "appearance", dataAttr: "data-tplaces", title: "Time precision", tip: "How many decimals the time boxes (start, end, cuts) show and step by.",
     options: [[1, "0.1 s", "Times like 12.3 s"], [2, "0.01 s", "Times like 12.34 s"], [3, "0.001 s", "Times like 12.345 s, to the millisecond"]],
     get: () => Number(prefs.timePlaces || 1), set: (v) => { prefs.timePlaces = Number(v); savePrefs(); tplacesNow(); render(); toast(`Times now to ${tstep()} s`); } },
-  { id: "helpbtn", group: "appearance", title: "Help buttons", help: "Like this one. Rest the pointer on it to read it, or click to keep it open.", tip: "The small ? buttons that explain things.", key: "⌘⇧K",
+  { id: "helpbtn", group: "appearance", title: "Help buttons", help: "settings.help-buttons", tip: "The small ? buttons that explain things.", key: "⌘⇧K",
     options: [[1, "Show", "Show the ? buttons everywhere"], [0, "Hide", "Hide them everywhere"]],
     get: () => (document.documentElement.classList.contains("hide-help") ? 0 : 1), set: (v) => setHelpHidden(Number(v) === 0) },
   { id: "catalogbtn", group: "appearance", title: "Catalog buttons", like: "cards",
-    help: "Like this one. It stands beside a choice whose options are cards in the Catalog. Rest the pointer on it to read which page they are on, or click to keep it open; its link opens that page.", tip: "The small round buttons with a hand of cards, beside choices that are cards in the Catalog.",
+    help: "settings.catalog-buttons", tip: "The small round buttons with a hand of cards, beside choices that are cards in the Catalog.",
     options: [[1, "Show", "Show them beside every choice that comes from the Catalog"], [0, "Hide", "Hide them everywhere"]],
     get: () => (catalogButtonsHidden() ? 0 : 1), set: (v) => setCatalogButtons(Number(v) === 1) },
   { id: "hovertips", group: "appearance", title: "Hover labels", tip: "The small labels that appear when you rest the pointer on an icon.", key: "⌘⇧L",

@@ -12,11 +12,11 @@ function addGo(key) { $("#modal").close(); ADD_GO[key]?.(); }
 // [{kind: images | audio | videos, key, order, icon, name, what, box(), wire()}].
 const libraries = (kind) => Object.values(ADDONS).flatMap((a) => a.libraries || []).filter((l) => l.kind === kind).sort((a, b) => a.order - b.order);
 const ADD_ON = {}, ADD_LIB = {};   // the tab last open, and the library last open in Online libraries (per kind)
-const MORE_APIS = "If you want to add internally pre-installed open APIs, contact the administrator.";   // (2026-12-03, owner) the + beside the ?
+const MORE_APIS = "connections.more-open-apis";   // (2026-12-03, owner) the + beside the ? (its words: static/help-texts/connections.json)
 function freeLibCards(kind) {
   const libs = libraries(kind);
   return `<div class="row" style="gap:8px;align-items:flex-start"><div class="muted grow" style="font-size:var(--size-note)">Free files from open libraries on the web: pick one to search it, then save what you like into your ${kind === "audio" ? "audio" : kind}. Check each file's licence before posting.</div>
-      ${help("Each card is a free online library (an open API: no account or key). Search it, then save what you like into your files, with its licence and credit kept beside it.")}${helpMore(MORE_APIS)}</div>
+      ${help("library.add.online-libraries")}${helpMore(MORE_APIS)}</div>
     ${libs.length ? `<div class="choices lib-choices">${libs.map((l) => `<button type="button" class="choice lib-choice" data-freelib="${esc(l.key)}"><span class="lib-ic" aria-hidden="true">${l.icon}</span><b>${esc(l.name)}</b><span class="muted">${esc(l.what)}</span></button>`).join("")}</div>` : emptyBox("No online libraries yet.")}`;
 }
 const addNav = (kind, on) => tabBar(ADD_TABS[kind].map(([k, l]) => [k, esc(l)]), on, { attr: "addtab", cls: "imp-tabs add-tabs", label: "Ways to add" });
@@ -26,7 +26,7 @@ function addUploadBox(kind) {
       <input type="file" class="add-file" multiple hidden accept="${kind === "images" ? "image/*,.heic,.heif,.svg" : kind === "audio" ? ".mp3,.m4a,.wav,.aac,.ogg,.flac,audio/*" : "video/mp4,video/quicktime,video/webm,.m4v"}"></label>
     ${kind === "audio" ? `<div class="row" style="gap:8px;margin-top:10px"><span class="muted" style="font-size:var(--size-small)">They are</span><select class="add-akind" style="width:auto" aria-label="What these audio files are"><option value="music">Music</option><option value="effect">Sound effects</option><option value="voice">Voiceovers</option></select></div>` : ""}
     ${kind === "videos" ? `<div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><span class="muted" style="font-size:var(--size-small)">They come in at</span>${qualitySelect("vq-q", VQ.quality, "Its short side at most this. A background that's darkened or blurred needs only 480 or 720, and takes far less space.")}${spanFields("vq")}
-      ${help("Videos are kept without sound (backgrounds play muted) as MP4, at the quality chosen here. Lower is smaller on disk and quicker to render. Only the part you keep (From, keep … s) is saved.")}</div>` : ""}
+      <span class="help-warn">Kept without sound.</span>${help("library.add.video-quality")}</div>` : ""}
     ${tag ? `<div class="muted" style="font-size:var(--size-small);margin-top:8px">They're tagged “${esc(tag)}” (the tags you're filtering by).</div>` : ""}
     ${kind === "images" ? `<label class="add-drop add-3d" style="margin-top:10px">Choose 3D models (.glb files)…<input type="file" class="add-3d-file" accept=".glb,.gltf,model/gltf-binary" multiple hidden></label>` : ""}
     <div class="muted add-note" style="font-size:var(--size-small);margin-top:8px"></div></div>`;
@@ -159,4 +159,4 @@ function imageLibrary() {
 }
 // (2026-12-19, owner) Filters → Hide faulty: leaves out the pictures that have a warning (⚠ on their card); kept in prefs.imgHideFaulty
 const imgFaulty = (x) => (x.warnings || []).length > 0;
-const IMG_FAULTY_HELP = "Hides the images that have alerts (⚠ on their card): a rigged character with no eyes or mouth, a variant missing parts, a picture whose file is gone, an alert of your own. One you turned off in Edit → Alerts does not count. Turn it off to see them again.";
+const IMG_FAULTY_HELP = "library.images.hide-faulty";   // its words: static/help-texts/library.json

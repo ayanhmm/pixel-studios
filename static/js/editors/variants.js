@@ -101,7 +101,7 @@ function genFields(s, medium, prop) {
   return `<label>Prompt <span class="muted" style="font-weight:400">what to get; it becomes the file's description</span></label><textarea class="gen-prompt" rows="2" maxlength="500">${esc(s.prompt || "")}</textarea>
     <div class="gen-grid">
       <div><label>Get it with</label><select class="gen-via" data-about="gen-via-about"><option value="">Choose…</option>${opt(gens, s.via)}</select></div>
-      <div><label>Tries ${help("How many to try when one doesn't pass its score (or its background can't be removed): a search tries its next result, a model on this Mac makes another. 2 to start, at most 5.")}</label><input type="number" class="gen-tries" min="1" max="5" value="${s.tries || 2}" style="width:70px"></div>
+      <div><label>Tries ${help("clips-editor.generate-tries")}</label><input type="number" class="gen-tries" min="1" max="5" value="${s.tries || 2}" style="width:70px"></div>
       <div><label>If none passes</label><select class="gen-fail"><option value="last" ${s.on_fail !== "fail" ? "selected" : ""}>Use the last one</option><option value="fail" ${s.on_fail === "fail" ? "selected" : ""}>Stop the compile</option></select></div></div>
     <div class="gen-opts">${genOptions(s.via, s.options)}</div>
     <div class="gen-via-about">${s.via ? connInfo(s.via) : ""}</div>

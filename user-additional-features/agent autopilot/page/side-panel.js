@@ -95,15 +95,15 @@
   function sideJobs() {
     const st = AP.st, models = st.models || [];
     if (!models.length) return `<div class="muted" style="font-size:var(--size-small)">No models yet: add a provider under <a href="/connections/agents/providers" onclick="document.getElementById('modal').close()">AI agents</a>.</div>`;
-    return `<div class="muted" style="font-size:var(--size-small);margin-bottom:6px">Which models do each job, in order. When one is out of requests or tokens, the next takes over (the chat says so). Empty: uses Talking and planning's list, else models on this Mac, then free, then paid. ${help("Talking and planning: the chat itself and its tools. Writing video documents: writes the JSON the importer takes. Reading and checking: answers questions about the guides. Looking at pictures: needs a model that can see. Summarising: shortens long chats. A model without tool use can't talk and plan; one without pictures can't look.")}</div>
+    return `<div class="muted" style="font-size:var(--size-small);margin-bottom:6px">Which models do each job, in order. When one is out of requests or tokens, the next takes over (the chat says so). Empty: uses Talking and planning's list, else models on this Mac, then free, then paid. ${help("agent-autopilot.settings.jobs")}</div>
       ${st.jobs.map((j) => { const list = st.settings.jobs[j.id] || []; return `<details class="ap-job" data-job="${esc(j.id)}"><summary><b>${esc(j.name)}</b> <span class="muted">${list.length ? esc(modelLabel(list[0])) : "default order"}</span></summary>
         <ol class="ap-order">${list.map((pm, i) => { const m = models.find((x) => x.pm === pm); return `<li draggable="true" data-li="${i}"><span class="ap-grip" aria-hidden="true" data-tip="Drag to change the order">⠿</span><span class="grow">${esc(modelLabel(pm))}${m?.paid ? ` <span class="badge waiting">paid</span>` : ""}${m && !m.ready ? ` <span class="badge error" data-tip="No key yet">no key</span>` : ""}${!m ? ` <span class="badge error">gone</span>` : ""}</span>
           <button type="button" class="ghost icon-btn small" data-mv="-1" data-i="${i}" aria-label="Move up" ${i ? "" : "disabled"}>↑</button><button type="button" class="ghost icon-btn small" data-mv="1" data-i="${i}" aria-label="Move down" ${i < list.length - 1 ? "" : "disabled"}>↓</button><button type="button" class="ghost icon-btn small" data-rm="${i}" aria-label="Take off the list">×</button></li>`; }).join("")}</ol>
         <select class="ap-add" aria-label="Add a model to ${esc(j.name)}"><option value="">＋ Add a model…</option>${models.filter((m) => !list.includes(m.pm)).map((m) => `<option value="${esc(m.pm)}">${esc(m.label)}${m.paid ? " (paid)" : m.local ? " (this Mac)" : ""}</option>`).join("")}</select></details>`; }).join("")}
       <label class="row" style="gap:8px;margin-top:10px;align-items:flex-start"><input type="checkbox" id="ap-auto-rank" data-onoff style="width:auto;margin-top:3px" ${st.settings.auto_rank ? "checked" : ""}>
-        <span>Order by recent success ${help("Instead of always asking the models in the order above, ask first the ones that worked most often for this job lately (their last 20 answers; a model with fewer than 3 counts as middling, so new ones get a turn). Limits and rests don't count against a model. Off: your order is used as it is.")}</span></label>
+        <span>Order by recent success ${help("agent-autopilot.settings.recent-success")}</span></label>
       <label class="row ap-hidden-page" style="gap:8px;margin-top:10px;align-items:flex-start"><input type="checkbox" id="ap-hidden-page" data-onoff style="width:auto;margin-top:3px" ${st.settings.hidden_page === false ? "" : "checked"}>
-        <span>Open a hidden page by itself ${help("Building a video and saving a 3D character are done by a studio page. When one waits and no Auto-pilot tab is open, the studio opens Google Chrome by itself, hidden, does it, and closes it two minutes after the last one. Off: they wait for an open Auto-pilot tab.")}
+        <span>Open a hidden page by itself ${help("agent-autopilot.settings.hidden-page")}
         <span class="muted" style="font-size:var(--size-small);display:block">${st.hidden_page?.open ? "Open now (it closes two minutes after its last job)." : st.hidden_page?.chrome === false ? "Google Chrome isn't installed, so jobs wait for an open tab." : esc(st.hidden_page?.problem || "")}</span></span></label>`;
   }
   function wireJobs(box) {
@@ -157,24 +157,24 @@
   // (2026-12-18, owner) General: what is not a permission (pause, limits of one message, reviews, accuracy scores)
   function sideGeneral() {
     const st = AP.st;
-    return `<label class="ap-switch"><input type="checkbox" role="switch" id="ap-pause" ${st.settings.paused ? "checked" : ""}> Pause Auto-pilot ${help("While paused no tool runs in any chat: models can still talk, but every tool answers that Auto-pilot is paused.")}</label>
-      <div class="ap-kv" style="margin-top:10px"><span>Steps per message ${help("At most this many model calls for one message; then it stops and you can press Continue.")}</span><input type="number" id="ap-steps" min="1" max="200" value="${st.settings.max_steps}" style="width:70px"></div>
-      <div class="ap-kv"><span>Switches per call ${help("How many models one call may try before it gives up.")}</span><input type="number" id="ap-switches" min="1" max="200" value="${st.settings.max_switches}" style="width:70px"></div>
-      <div class="ap-kv"><span>Reviews after a Compile ${help("After it compiles a video, Auto-pilot watches it: the studio's checks (loudness, voice over music, dead air, black or still picture, words cut off or too small, captions over faces) and pictures of each scene against its script. It fixes what it finds and compiles again, this many times for one message. 0: it doesn't, unless you ask.")}</span><input type="number" id="ap-review" min="0" max="3" value="${st.settings.review_rounds ?? 0}" style="width:70px"></div>
-      ${(() => { const ca = st.settings.catalog_accuracy || {}; return `<label class="ap-switch" style="margin-top:10px"><input type="checkbox" role="switch" id="ap-acc-on" ${ca.on ? "checked" : ""}> Use accuracy scores when picking Catalog items ${help("When Auto-pilot searches the Catalog, each item's accuracy (0 to 100, from its scores in ✎ Edit → Accuracy score) says what to do with it: use it as it is, look at it first, or make a new one. Off: it sees the accuracy but decides itself.")}</label>
-      <div class="ap-acc" ${ca.on ? "" : "hidden"}><div class="ap-kv"><span>Use as it is from ${help("Items with at least this accuracy are used as they are.")}</span><input type="number" id="ap-acc-use" min="0" max="100" value="${ca.use_at ?? 80}" style="width:70px"></div>
-        <div class="ap-kv"><span>Look at it first from ${help("Items with at least this accuracy (and items with no score) are looked at before they are used. Below it, Auto-pilot doesn't get them and makes a new one when nothing else fits.")}</span><input type="number" id="ap-acc-review" min="0" max="100" value="${ca.review_at ?? 50}" style="width:70px"></div>
-        <div class="ap-kv"><span>Formula ${help("How an item's accuracy is worked out. Empty: the average of its scores. Also: min, max, latest, user (your own scores), scorers (everyone else's), by(\"Scorer name\"), either(user, avg), numbers, + - * / and brackets.")}</span><input type="text" id="ap-acc-formula" value="${esc(ca.formula || "")}" placeholder="avg" style="width:160px"></div></div>`; })()}`;
+    return `<label class="ap-switch"><input type="checkbox" role="switch" id="ap-pause" ${st.settings.paused ? "checked" : ""}> Pause Auto-pilot ${help("agent-autopilot.settings.pause")}</label>
+      <div class="ap-kv" style="margin-top:10px"><span>Steps per message ${help("agent-autopilot.settings.steps-per-message")}</span><input type="number" id="ap-steps" min="1" max="200" value="${st.settings.max_steps}" style="width:70px"></div>
+      <div class="ap-kv"><span>Switches per call ${help("agent-autopilot.settings.switches-per-call")}</span><input type="number" id="ap-switches" min="1" max="200" value="${st.settings.max_switches}" style="width:70px"></div>
+      <div class="ap-kv"><span>Reviews after a Compile ${help("agent-autopilot.settings.reviews")}</span><input type="number" id="ap-review" min="0" max="3" value="${st.settings.review_rounds ?? 0}" style="width:70px"></div>
+      ${(() => { const ca = st.settings.catalog_accuracy || {}; return `<label class="ap-switch" style="margin-top:10px"><input type="checkbox" role="switch" id="ap-acc-on" ${ca.on ? "checked" : ""}> Use accuracy scores when picking Catalog items ${help("agent-autopilot.settings.accuracy")}</label>
+      <div class="ap-acc" ${ca.on ? "" : "hidden"}><div class="ap-kv"><span>Use as it is from ${help("agent-autopilot.settings.accuracy-use")}</span><input type="number" id="ap-acc-use" min="0" max="100" value="${ca.use_at ?? 80}" style="width:70px"></div>
+        <div class="ap-kv"><span>Look at it first from ${help("agent-autopilot.settings.accuracy-review")}</span><input type="number" id="ap-acc-review" min="0" max="100" value="${ca.review_at ?? 50}" style="width:70px"></div>
+        <div class="ap-kv"><span>Formula ${help("agent-autopilot.settings.accuracy-formula")}</span><input type="text" id="ap-acc-formula" value="${esc(ca.formula || "")}" placeholder="avg" style="width:160px"></div></div>`; })()}`;
   }
   function sidePerm() {
     const st = AP.st, perm = st.settings.permissions || {};
     const seg = (key, val, withGroup = false) => `<select class="ap-mode" data-perm="${esc(key)}" aria-label="${esc(key)}">${withGroup ? `<option value="" ${val ? "" : "selected"}>As its group</option>` : ""}${optionList(MODES, val)}</select>`;
-    return `<div class="ap-kv" style="margin-top:8px"><span>Paid models ${help("A model costs money when its provider's plan is paid or it has a price. Ask me: a card asks before the first paid answer (once, or for the whole chat). Never: only free and local models are used.")}</span>
+    return `<div class="ap-kv" style="margin-top:8px"><span>Paid models ${help("agent-autopilot.settings.paid-models")}</span>
         <select id="ap-paid">${optionList(MODES, st.settings.paid)}</select></div>
-      <div class="side-title">What it may do ${help("Each group: Allowed (it just does it), Ask me (a card asks you first) or Never (Auto-pilot isn't even offered it). Open a group to set one of its tools on its own; “As its group” means that tool follows the group's setting, and changes when the group does.")}</div>
+      <div class="side-title">What it may do ${help("agent-autopilot.settings.what-it-may-do")}</div>
       ${st.groups.filter((g) => g.installed !== false).map((g) => { const tools = st.tools.filter((t) => t.group === g.id); return `<details class="ap-perm" data-group="${esc(g.id)}" ${AP.permOpen.has(g.id) ? "open" : ""}><summary><span class="grow">${esc(g.name)} ${g.what ? help(g.what) : ""}</span>${seg(g.id, perm[g.id] || g.default)}</summary>
         ${tools.map((t) => `<div class="ap-tool"><span class="grow">${esc(t.name.replace(/_/g, " "))} ${help(t.description)}</span>${seg("tool:" + t.name, perm["tool:" + t.name] || "", true)}</div>`).join("")}</details>`; }).join("")}
-      ${st.groups.some((g) => g.installed === false) ? `<div class="side-title">Not available ${help("These groups of tools aren't installed in this studio (each is a folder of the agent autopilot add-on, and some work through another add-on, named beside them), so Auto-pilot can't do them. " + ADDON_ASK)}</div>` : ""}
+      ${st.groups.some((g) => g.installed === false) ? `<div class="side-title">Not available ${help("agent-autopilot.settings.not-available")}</div>` : ""}
       ${st.groups.filter((g) => g.installed === false).map((g) => `<div class="ap-perm ap-notyet"><span class="grow">${esc(g.name)} ${g.what ? help(g.what) : ""}</span><span class="muted" style="font-size:var(--size-small)">${g.needs ? esc("Needs " + g.needs + ". ") : ""}${esc(ADDON_ASK)}</span></div>`).join("")}`;
   }
   async function saveSettings(body) {
@@ -221,10 +221,10 @@
   function sideRules() {
     const st = AP.st, prompts = st.settings.prompts || [], wg = st.settings.writer_guides || [];
     return `<details class="ap-perm" data-rules="writer" ${AP.rulesOpen.has("writer") ? "open" : ""}><summary><span class="grow">Always give the writer these guides</span><span class="muted" style="font-size:var(--size-small)">${wg.length ? "" : "none"}</span></summary>
-        <div class="muted" style="font-size:var(--size-small);margin:6px 0">${help("The model that writes whole video documents gets these with its first request, so it never has to ask for them. Guides a chat read are given too. At most 5 guides in all, each cut at about 30,000 characters.")} Pick up to 5 of your guides.</div>
+        <div class="muted" style="font-size:var(--size-small);margin:6px 0">${help("agent-autopilot.settings.writer-guides")} Pick up to 5 of your guides.</div>
         ${writerGuidesBox()}</details>`
       + `<details class="ap-perm" data-rules="rules" ${AP.rulesOpen.has("rules") ? "open" : ""}><summary><span class="grow">Rules for every chat</span><span class="muted" style="font-size:var(--size-small)">${st.rules ? "set" : "none"}</span></summary>
-        <div class="muted" style="font-size:var(--size-small);margin:6px 0">${help("Told to every model in every chat, and to the one writing video documents: length, voices, views, what never to do. Your studio's own instructions (Instructions) are told too; these are for Auto-pilot only. Kept in the add-on's user-data as rules.md.")} For example: “Videos are 30 seconds. Front views. Never delete anything.”</div>
+        <div class="muted" style="font-size:var(--size-small);margin:6px 0">${help("agent-autopilot.settings.rules")} For example: “Videos are 30 seconds. Front views. Never delete anything.”</div>
         <textarea id="ap-rules" rows="8" maxlength="20000" aria-label="Rules for every chat">${esc(st.rules || "")}</textarea>
         <div class="row" style="justify-content:flex-end;margin-top:6px"><button type="button" class="small" id="ap-rules-save">Save rules</button></div></details>
       <details class="ap-perm" data-rules="prompts" ${AP.rulesOpen.has("prompts") ? "open" : ""}><summary><span class="grow">Saved prompts</span></summary>
@@ -246,7 +246,7 @@
       const p = i >= 0 ? prompts()[i] : { name: "", text: "" };
       modal(`<h2>${i >= 0 ? "Change" : "New"} saved prompt</h2>
         <label for="ap-pn">Name (you type /name)</label><input id="ap-pn" name="name" value="${esc(p.name)}" maxlength="30" pattern="[a-z0-9][a-z0-9\-]{0,29}" required placeholder="short">
-        <label for="ap-pt">Text ${help("{word} in braces is a fill-in: asked for when you use it, or given as word=value after the name.")}</label><textarea id="ap-pt" name="text" rows="6" maxlength="4000" required placeholder="Write a 30-second video about {topic} for {project}, then build it.">${esc(p.text)}</textarea>
+        <label for="ap-pt">Text ${help("agent-autopilot.settings.saved-prompt-text", { vals: { word: "{word}" } })}</label><textarea id="ap-pt" name="text" rows="6" maxlength="4000" required placeholder="Write a 30-second video about {topic} for {project}, then build it.">${esc(p.text)}</textarea>
         <div class="row window-buttons"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="ok">Save</button></div>`, async (fd) => {
         const list = prompts(), item = { name: String(fd.get("name")).trim().toLowerCase(), text: String(fd.get("text")).trim() };
         if (i >= 0) list[i] = item; else list.push(item);
@@ -275,7 +275,7 @@
   }
   function sideLimits() {
     const st = AP.st, caps = st.settings.caps || {};
-    return `<div class="side-title">Caps ${help("0 = no cap. A token cap stops the chat and says which one. A money cap leaves paid models out: free models and ones on this Mac go on, and the chat stops only when none of them can answer.")}</div>
+    return `<div class="side-title">Caps ${help("agent-autopilot.settings.caps")}</div>
       <div class="ap-caps"><label>Tokens per chat<input type="number" min="0" data-cap="chat_tokens" value="${caps.chat_tokens || 0}"></label>
         <label>Tokens per day<input type="number" min="0" data-cap="day_tokens" value="${caps.day_tokens || 0}"></label>
         <label>Money per chat<input type="number" min="0" step="0.01" data-cap="chat_money" value="${caps.chat_money || 0}"></label>

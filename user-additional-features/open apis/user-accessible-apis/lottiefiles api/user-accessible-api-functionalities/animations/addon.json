@@ -3,5 +3,6 @@
   "name": "LottieFiles animations",
   "what": "Free animations from LottieFiles (no account or key): search and save them as pictures that move in scenes; Generate can fetch them. Saved ones play without this folder.",
   "server": "pixelstudios.addons.openapis.lottiefiles.animations.LottieAddOn",
+  "help_texts": "help-texts.json",
   "scripts": ["page/lottiefiles-animations.js"]
 }

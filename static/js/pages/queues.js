@@ -37,8 +37,8 @@ function ongoingList() {
   const mac = QUEUES.queues.filter((l) => l.where !== "online"), online = QUEUES.queues.filter((l) => l.where === "online");
   const group = (title, tip, ls) => ls.length ? `<div class="q-group"><div class="row" style="gap:6px"><h3 class="q-group-h">${title}</h3>${help(tip)}</div>${ls.map(queueBox).join("")}</div>` : "";
   return (BUILDS.jobs.length ? compilingList() : "")
-    + group("On this Mac, one at a time", "Pictures painted on this Mac wait their turn with everything else made here: voices first, then scenes and video builds, then background removal, then painting. A picture being painted is always finished; the next one waits while more urgent work is waiting.", mac)
-    + group("Online, can run at the same time", "Each online library has a line of its own, so they search at the same time. One library is asked one picture after another, so its limits on searches are kept.", online);
+    + group("On this Mac, one at a time", "pages.compiling.on-this-mac", mac)
+    + group("Online, can run at the same time", "pages.compiling.online", online);
 }
 function queueBox(l) {
   const running = l.jobs.find((j) => j.state === "running"), waiting = l.jobs.find((j) => j.state === "waiting");

@@ -58,7 +58,7 @@ function wordingPane({ st, ro }) {
     ${off ? `<div class="tp-check" style="margin-top:8px">⚠ This scene's Title text block shows nothing: pick another one in Block to see these words.</div>` : ""}`;
 }
 // the "?" beside a part's name at the top of its box, where the name alone doesn't say enough
-const PART_HELP = { [TPE_XB]: "Quizzes, timelines, charts, comic panels, maps and Manim clips drawn over this scene, up to 3. Each comes in at a moment of the scene: its start, a word… Which is in front: Staging → Layers.", captions: "Captions are the words of the scene shown on the video as they're spoken, a few at a time, usually near the bottom. Title text is different: big words that stand on their own. Wording says what they say (the narration, or words of your own), Block picks how they move (word by word, karaoke, subtitles), and Settings holds their font, size, colour and place. Setup → Subtitles turns them off for the whole video." };
+const PART_HELP = { [TPE_XB]: "template-editor.smart-overlays", captions: "template-editor.captions" };   // help-text ids (static/help-texts/template-editor.json)
 // Two tabs, Block and Instruction, over what has no block of its own to set up here (Background, Atmosphere, Ambient motion, Video style,
 // Smart overlays). part: which instruction it is (instructions.js)
 function withInstruction(ed, part, label, html) {
@@ -76,7 +76,7 @@ function layoutPane(ed, needs) {
 function camWhenFields(ed, needs) {
   const v = ed.st.settings.camera || {}, w = v.when || "", d = ed.ro ? "disabled" : "", groups = sfxMoments(ed.st, needs, ed.words || ed.ui?.words || [], ed.ui?.varMoments || [], ed.ui?.marks);
   const known = new Set(groups.flatMap(([, xs]) => xs.map(([k]) => k)));
-  return `<div class="ss-grid" style="margin-top:8px"><label>Starts ${help("At its seconds (Delay above), or at a moment of the scene: a word, a character's action (its hit is a little after it starts: add seconds), a path's end… It then follows the real voice, so it lands on the word even when the voice is slower or faster than guessed. If the moment isn't in the scene (no word 7, an action taken out), it uses its seconds and the scene's page says so.")}</label>
+  return `<div class="ss-grid" style="margin-top:8px"><label>Starts ${help("template-editor.camera.starts")}</label>
     <select class="cam-when" ${d} aria-label="When the camera starts"><option value="" ${w ? "" : "selected"}>At its seconds</option>${w && !known.has(w) ? `<option value="${esc(w)}" selected>${esc(w)}</option>` : ""}${groups.map(([g, xs]) => `<optgroup label="${esc(g)}">${optionList(xs, w)}</optgroup>`).join("")}</select>
     <label>After the moment</label><span class="row" style="gap:6px"><input type="number" class="cam-off" min="-5" max="30" step="0.05" value="${v.offset ?? ""}" placeholder="0" ${w ? "" : "disabled"} ${d} style="width:90px" title="Seconds after that moment (before it: negative)"> s</span></div>`;
 }

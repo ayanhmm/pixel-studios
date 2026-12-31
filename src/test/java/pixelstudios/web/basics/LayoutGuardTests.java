@@ -6,9 +6,12 @@ import pixelstudios.web.basics.layout.PageNames;
 import pixelstudios.web.basics.layout.SharedState;
 import pixelstudios.web.basics.layout.FeatureData;
 import pixelstudios.web.basics.layout.FixedColours;
+import pixelstudios.web.basics.layout.HelpTexts;
 import pixelstudios.web.basics.layout.Sources;
 import pixelstudios.web.basics.layout.Sources.Source;
+import testsupport.helpers.JsonValue;
 import testsupport.helpers.TestContext;
+import testsupport.helpers.TestEnvironment;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -154,7 +157,37 @@ final class LayoutGuardTests {
         Sources.live().forEach((path, lines) -> {
             if (lines > MOST_LINES) problems.add(path + " is " + lines + " lines; split it (at most " + MOST_LINES + ")");
         });
+        helpTexts(problems);
         check(problems.isEmpty(), "the layout rules are broken:\n  " + String.join("\n  ", problems.subList(0, Math.min(25, problems.size()))));
+    }
+
+    /** (2026-12-31) the "?" texts: the guard finds each kind of mistake in a made-up file, then looks at the real ones. */
+    private static void helpTexts(List<String> problems) {
+        JsonValue ok = JsonValue.obj("title", "Timeline", "where", "Clips editor → Timeline", "short", "Drag clips here to set their order.");
+        List<HelpTexts.HelpFile> made = List.of(new HelpTexts.HelpFile("static/help-texts/clips-editor.json", "clips-editor", JsonValue.obj(
+                "clips-editor.timeline", ok,
+                "clips-editor.site", ok.copy().put("short", "Made on {site}."),
+                "clips-editor.unused", ok,
+                "library.wrong-area", ok,
+                "clips-editor.Bad_Id", ok,
+                "clips-editor.long", ok.copy().put("short", "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen"),
+                "clips-editor.points", ok.copy().put("points", JsonValue.arr("a", "b", "c", "d")),
+                "clips-editor.markup", ok.copy().put("more", "Press <b>Split</b>.")
+        )), new HelpTexts.HelpFile("user-additional-features/x/help-texts.json", "x", JsonValue.obj("clips-editor.timeline", ok)));
+        Map<String, String> code = Map.of(
+                "static/js/a.js", "help(\"clips-editor.timeline\")\n\n\n\nhelp(\"clips-editor.site\")\n\n\n\nhelp(\"clips-editor.site\", { vals: { site: s.name } })\n\n\n\nhelp(\"clips-editor.gone\")",
+                "static/js/b.js", "help(\"Some plain words\")\n// help(\"clips-editor.unused\") in a comment doesn't count\nhelp(\"library.wrong-area\") + help(\"clips-editor.Bad_Id\") + help(\"clips-editor.long\") + help(\"clips-editor.points\") + help(\"clips-editor.markup\")");
+        List<String> found = new ArrayList<>(HelpTexts.entryProblems(made));
+        found.addAll(HelpTexts.codeProblems(made, code));
+        for (String kind : List.of("not a readable id", "doesn't start with its file's area", "the same id is in", "18 at most", "one to three lines", "holds HTML",
+                "which no help-texts file has", "clips-editor.unused: used nowhere", "gives it no value", "passes plain words"))
+            check(found.stream().anyMatch(p -> p.contains(kind)), "the help-texts guard doesn't see: " + kind, found);
+        eq(found.stream().filter(p -> p.contains("gives it no value")).count(), 1L, found);   // the use with vals is fine
+        // …and the real files
+        List<HelpTexts.HelpFile> files = HelpTexts.files(TestEnvironment.ROOT);
+        check(files.size() > 20 && files.stream().anyMatch(f -> f.shown().equals("static/help-texts/clips-editor.json")), "the help-texts files weren't found", files.size());
+        problems.addAll(HelpTexts.entryProblems(files));
+        problems.addAll(HelpTexts.codeProblems(files, HelpTexts.code(TestEnvironment.ROOT)));
     }
 
     private static boolean isApi(String pkg) { return pkg.equals("api") || pkg.endsWith(".api"); }

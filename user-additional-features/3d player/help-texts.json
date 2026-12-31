@@ -1,0 +1,69 @@
+{
+  "3d-player.page": {
+    "title": "3D player (Basic art)",
+    "where": "Workshop → Basic art",
+    "short": "Play 3D characters and things (.glb files) in your scenes.",
+    "points": [
+      "Add a model as a picture, then place and time it.",
+      "Move it with the studio's movements, and make it talk and blink."
+    ],
+    "more": "3D characters and things (.glb) play in scenes like drawn ones (**View angle** chooses the side they're seen from): placed, sized and timed the same way, and moved by the same movements when the player knows their skeleton (head, arms, forearms, legs, shins). Each is also a picture in Library → Images (its poster).",
+    "go": {
+      "say": "Workshop → Basic art"
+    },
+    "words": [
+      "3d",
+      "glb",
+      "gltf",
+      "model",
+      "import"
+    ]
+  },
+  "3d-player.preview-picture": {
+    "title": "Preview picture",
+    "where": "A 3D thing → Details or Edit → Preview picture",
+    "short": "The picture its card shows on the overview and in the library, instead of 3D.",
+    "points": [
+      "The studio draws it in 3D only when you open it; scenes still use the model itself.",
+      "Left alone, it is a front view of the model.",
+      "Choose a picture of your own, or turn the model and press **Use this view**."
+    ],
+    "words": [
+      "thumbnail",
+      "poster",
+      "card picture"
+    ]
+  },
+  "3d-player.turn-the-view": {
+    "title": "Turning a 3D view",
+    "where": "Any 3D view",
+    "short": "Drag to turn it, pinch to zoom, and double-click to put it back as it was.",
+    "points": [
+      "Lean it over: hold Option (Alt) and drag across.",
+      "Move it: swipe with two fingers, or hold Shift and drag with one.",
+      "Zoom: pinch, or a mouse's scroll wheel."
+    ],
+    "more": "Turn it: drag with one finger. Across turns it; up or down shows it from above or below.",
+    "words": [
+      "rotate",
+      "zoom",
+      "orbit",
+      "pan",
+      "tilt"
+    ]
+  },
+  "3d-player.world.record-flight": {
+    "title": "Record it too when I save",
+    "where": "World maker → A camera flight",
+    "short": "Saving then also makes the flight as a video, in Library → Videos.",
+    "points": [
+      "It takes about as long as the flight.",
+      "Use it as a scene's background: the scene's template editor → **Backdrop** → **Background**."
+    ],
+    "words": [
+      "camera flight",
+      "fly through",
+      "background video"
+    ]
+  }
+}

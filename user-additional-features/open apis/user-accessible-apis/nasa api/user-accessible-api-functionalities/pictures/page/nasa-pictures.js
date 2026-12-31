@@ -1,7 +1,7 @@
 // NASA pictures: the search box under ＋ Add → Online libraries (an open API of its own, 2026-12-27).
 const NAP = { q: "", shape: "any", rights: "nasa", from: "", to: "", tags: "", page: 1, pages: 0, count: 0, hidden: 0, results: null, busy: false, error: "" };
 function nasaPicturesBox() {
-  return srcFrame("nap", { title: "NASA: free pictures", about: help(`NASA's Image and Video Library: planets, nebulae, rockets, astronauts, the Earth from space, old missions. No account or key. The copy downloaded is the smallest that still fills a screen, so a huge original is never fetched when a ready one will do. ${NASA_ABOUT}`), site: outLink(S.config?.nasa_site), results: napResults(),
+  return srcFrame("nap", { title: "NASA: free pictures", about: help("nasa-pictures.search"), site: outLink(S.config?.nasa_site), results: napResults(),
     body: `${srcQuery("nap", NAP.q, "e.g. nebula, moon landing, saturn, earth at night", nasaFilters("nap", NAP))}${nasaYears("nap", NAP)}${srcTags("nap", NAP.tags)}` });
 }
 function napResults() {

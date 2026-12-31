@@ -39,7 +39,7 @@ function timingName(p) {
 }
 function timingPick(p) {
   const ms = timingModels(), v = p.timing_model || "";
-  return `<label class="b-range" style="margin-top:8px">Word timing for subtitles ${help("The studio's own subtitles (Style → Subtitles) and the characters' mouths follow each word as the voice says it. A word-timing model on this Mac (Whisper, in Connections → Audio based → Captions) listens to each new voice and times its words; without one the words are spread evenly over the voice. It's used when a scene's voice is made: remake a voice to time it with another model.")}
+  return `<label class="b-range" style="margin-top:8px">Word timing for subtitles ${help("project.captions.word-timing")}
     <select class="pd-timing" ${ms.length ? "" : "disabled"}>${ms.length ? `<option value="" ${v ? "" : "selected"}>The first one (${esc(ms[0].name)})</option>${optionList(ms, v)}<option value="none" ${v === "none" ? "selected" : ""}>None: spread the words evenly</option>`
       : `<option>None on this Mac</option>`}</select></label>
     ${ms.length ? "" : `<div class="muted" style="font-size:var(--size-small);margin-top:4px">No word-timing model yet: add one (Whisper) in <a href="/cap-sites">Connections → Audio based → Captions</a>.</div>`}`;
@@ -49,14 +49,14 @@ function defaultsCard(p) {
   const a = p.audio || {}, mode = a.mode || "clips", mine = p.audios || [], aud = [...(S.audio || [])].sort((x, y) => (mine.includes(y.id) ? 1 : 0) - (mine.includes(x.id) ? 1 : 0)), imgs = S.images || [];   // Components → Audio first
   const pdf = styleFields(p, SS_DEFAULTS, null, p.templates || [], true);   // its settings' rows, for the Voice and Style sections
   return `<div class="card" id="proj-defaults">
-    <div class="row between"><h3>Default settings</h3>${help("Every new video in this project starts with these. Each video (and each clip) can still change its own on its page.")}</div>
+    <div class="row between"><h3>Default settings</h3>${help("project.default-settings")}</div>
     <!-- (2026-12-25, owner) Cuts moved to Branding → Crops & trims: pages/project.js -->
     <details class="pd-sec" id="pd-sound"><summary>Sound<span class="ep-hint">${esc(mode === "clips" ? "the clips' own sound" : "tracks in turn")}</span></summary>
       <div class="pd-modes">
         ${[["clips", "🎬", "The clips' own sound only"], ["music", "🎵", "Music instead (new clips start muted)"], ["mix", "🎶", "Music over the clips' sound"]].map(([k, ic, l]) =>
           `<label class="check" style="margin:0"><input type="radio" name="pd-mode" value="${k}" ${mode === k ? "checked" : ""}> ${ic} ${l}</label>`).join("")}</div>
       <div class="pd-music" ${mode === "clips" ? "hidden" : ""}>
-        <div class="row" style="gap:6px"><span class="muted" style="font-size:var(--size-small)">Tracks, in turn</span>${help("Tracks given out in turn to new videos (round robin): the 1st video gets the 1st, the 2nd the 2nd, and so on.")}</div>
+        <div class="row" style="gap:6px"><span class="muted" style="font-size:var(--size-small)">Tracks, in turn</span>${help("project.sound.tracks-in-turn")}</div>
         <div class="pd-pool">${aud.length ? aud.map((x) => `<label class="check" style="margin:0"><input type="checkbox" class="pd-aud" value="${esc(x.id)}" ${(a.pool || []).includes(x.id) ? "checked" : ""}> ${x.kind === "voice" ? "🎙" : x.kind === "effect" ? "🔊" : "🎵"} ${esc(x.name)} <span class="muted">${secs(x.duration)} s</span></label>`).join("")
           : `<span class="muted" style="font-size:var(--size-small)">No audio yet: add some in <a href="/library/audios">Catalog → Audios</a>.</span>`}</div>
         <div class="ss-grid">${musicFields("pd", a, { max: 200, def: { volume: mode === "mix" ? 35 : 100, fade_in: 0, fade_out: 1, loop: true }, loop: "Loop music shorter than the video" })}</div>
@@ -67,12 +67,12 @@ function defaultsCard(p) {
       ${timingPick(p)}</details>
     <details class="pd-sec" id="pd-voice"><summary>Voice<span class="ep-hint">${esc([langName(p.language), p.voice, p.voice_style === "expressive" ? "expressive" : ""].filter(Boolean).join(" · ") || "the studio's")}</span></summary>
       <div class="row" style="gap:6px;margin-top:6px"><span class="muted" style="font-size:var(--size-small)">Every video starts with these; each video (and each scene's maker and camera) can change its own.</span>
-        ${help("For videos the studio makes itself: the language and voice of the narration, words on the video, the template, the baseline audio (the music card its scenes play), and how scenes are made (on the video site, from a template, or a custom scene by Claude) with their camera move. The camera also goes into prompts copied to video sites.")}</div>
+        ${help("project.voice")}</div>
       <div class="ss-grid">${pdf.language}${pdf.voice}${pdf.voice_style}${pdf.voice_model}${pdf.voice_volume}${pdf.loudness}${pdf.equaliser}${pdf.auto_ducking}</div>
       ${projectVoices(p)}</details>
     <details class="pd-sec" id="pd-style"><summary>Style<span class="ep-hint">${esc([tplOf(p.template)?.name, blockOf(p.sound)?.name].filter(Boolean).join(" · ") || "how its scenes look")}</span></summary>
       <div class="ss-grid">${pdf.subtitles}${pdf.template}${pdf.camera}${pdf.maker}${baselineAudioPick(p.sound, "Each template's")}${pdf.video_checks}</div>
-      <div class="row" style="gap:6px;margin-top:10px"><b style="font-size:var(--size-note)">Templates this project uses</b>${help("They're offered first in its videos and scenes, so the project keeps one look; the default (above) is always one of them. All templates are in Resources → Templates.")}</div>
+      <div class="row" style="gap:6px;margin-top:10px"><b style="font-size:var(--size-note)">Templates this project uses</b>${help("project.templates-used")}</div>
       ${tplChosen("data-ptpl", p.templates || [])}</details>
     <!-- (2026-12-21, owner) Thumbnails moved to the Branding tab: pages/project-thumbs.js -->
     <div class="row" style="margin-top:10px"><button type="button" id="pd-save" data-save disabled>Save defaults</button><span class="muted" style="font-size:var(--size-small)">New videos use them; videos already made keep what they have unless they follow the project (sound does).</span></div>
@@ -128,7 +128,7 @@ function soundSection(r) {
       <div class="sn-tracks card-grid au-grid">${tracks.map((t, i) => trackRow(t, i)).join("")}</div>
       ${lib.length ? `<button type="button" class="ghost small sn-add" ${tracks.length >= 8 ? "hidden" : ""}>+ Add a sound</button>`
         : `<div class="muted" style="font-size:var(--size-small)">Add music or voiceovers in <a href="/library/audios">Catalog → Audios</a> first.</div>`}
-      <div class="row" style="gap:8px"><button type="button" class="small sn-save" disabled>Save</button>${help("Mixed in at the next Build; the whole sound fades out over the last second. Each sound plays from its start to its end time (empty = to the end of the video), with its own fades.")}</div>
+      <div class="row" style="gap:8px"><button type="button" class="small sn-save" disabled>Save</button>${help("video-setup.audio")}</div>
     </div></details>`;
 }
 function trackRow(t, i) {

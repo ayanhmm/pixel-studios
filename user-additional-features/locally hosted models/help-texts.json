@@ -1,0 +1,28 @@
+{
+  "locally-hosted-models.section": {
+    "title": "Locally hosted",
+    "where": "Connections → Locally hosted (on this Mac)",
+    "short": "Tools and models running on your own Mac, which the studio starts and stops for you.",
+    "points": [
+      "A service (a voice, word timings, a renderer…) does one job for the studio; a page is a tool with its own web page.",
+      "Put each model in its own folder with a small host and a pixel-host.json, then add it here.",
+      "The studio starts it when needed, stops it when idle, and **Test** tries it."
+    ],
+    "more": "They run on this Mac only, at the address 127.0.0.1.\n\nuser-data/models/ is the place for the model folders, one folder for each.\n\nHow to use → Local models explains it all, with the ones set up on this Mac as examples.",
+    "link": { "href": "/help-local", "label": "Local models guide" },
+    "words": ["local models", "offline", "on this Mac", "self hosted", "host"]
+  },
+  "locally-hosted-models.form.folder": {
+    "title": "Its folder",
+    "where": "Connections → Locally hosted → Create → Its folder",
+    "short": "A folder with a pixel-host.json fills in everything below by itself.",
+    "points": ["A name alone means a folder in user-data/models/."],
+    "words": ["folder", "path", "pixel-host.json"]
+  },
+  "locally-hosted-models.form.works-on": {
+    "title": "Works on",
+    "where": "Connections → Locally hosted → Create → About it → Works on",
+    "short": "What it scores or removes the background of: it's offered for those files.",
+    "words": ["media", "pictures", "videos", "audio"]
+  }
+}

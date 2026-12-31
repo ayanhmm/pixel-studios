@@ -1,0 +1,20 @@
+{
+  "wikimedia-commons-pictures.search": {
+    "title": "Wikimedia Commons: free pictures and SVG drawings",
+    "where": "Library → Images → Wikimedia Commons",
+    "short": "The free media library behind Wikipedia: over 100 million pictures, photos and SVG drawings.",
+    "points": [
+      "Save what you need into your images, with its licence, author and credit line kept beside it; it is tagged “wikimedia commons”.",
+      "Only free-to-use licences are shown: CC0 and public domain (no credit needed) and CC BY (credit the author; the credit line is kept).",
+      "SVGs are saved as their code, so they stay sharp, can be tagged as characters, places or things, and a drawn character can be rigged."
+    ],
+    "more": "The licence list narrows it (no credit needed, CC0 only, CC BY only…).\n\nShare-alike (CC BY-SA) and files that look like a brand's logo (**Logos too**) show only when you choose them, and saving one asks first.",
+    "words": [
+      "wikipedia",
+      "commons",
+      "svg",
+      "free pictures",
+      "drawings"
+    ]
+  }
+}

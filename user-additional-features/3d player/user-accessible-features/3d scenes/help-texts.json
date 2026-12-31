@@ -1,0 +1,18 @@
+{
+  "3d-scenes.page": {
+    "title": "3D scene maker",
+    "where": "Workshop → 3D scenes",
+    "short": "Stand your 3D characters in a town and give them steps, like walk, talk or wave.",
+    "points": [
+      "Set the camera's shots and the cuts between them.",
+      "Use it all as a scene's background."
+    ],
+    "words": [
+      "3d scene",
+      "town",
+      "camera",
+      "shots",
+      "cuts"
+    ]
+  }
+}

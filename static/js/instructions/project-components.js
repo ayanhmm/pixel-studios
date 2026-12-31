@@ -1,7 +1,7 @@
 // A project's creation style: one style per header (or none), saved at once.
 function projectStyles(p) {
   const picks = p.styles || {}, all = S.styles || [], n = Object.keys(picks).length;
-  return `<div class="row between"><div class="row" style="gap:6px"><h3>Creation style</h3>${help("Pick one of your styles under each header: AI agents keep to them when they write this project's scripts and make its videos (they read them in user-data/work/project-instructions/<project id>.md). Leave a header on None to let the agent choose. Write and change styles in User's instructions → Creation style.")}</div>
+  return `<div class="row between"><div class="row" style="gap:6px"><h3>Creation style</h3>${help("project.creation-style")}</div>
       <span class="row" style="gap:8px"><span class="muted" style="font-size:var(--size-small)">${n} of ${stHeaders().length} picked</span><a href="${addr("instructions", "styles")}" class="small pst-all">Your styles ↗</a></span></div>
     <div class="pst-grid">${stHeaders().map((h) => { const xs = all.filter((x) => x.header === h), cur = xs.find((x) => x.id === picks[h]);
       return `<div class="pst-row" data-header="${esc(h)}"><label>${stylePic(h)} ${esc(h)}</label>
@@ -38,7 +38,7 @@ function compElements(owner, kind) {
   return `<details class="pd-sec" id="${kind === "reels" ? "cmp-els" : "pj-els"}"><summary>BG Elements<span class="ep-hint">${els.length ? "" : "none yet"}</span></summary>
     <div class="cel" data-cel="${esc(owner.id)}">
       <div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap"><button type="button" class="ghost small cel-new" ${els.length >= MAX_COMP_ELEMENTS ? "disabled" : ""}>＋ New element</button>
-        <span class="muted" style="font-size:var(--size-small)">Things moving in the background (birds, stars, the sun). Scenes add them in their template pop-up → Backdrop → Ambient motion. ${help("Each is a picture with an action from Catalog → Ambient motion, its settings and a name. They aren't shown by themselves: a scene adds one in its ✎ template pop-up → Backdrop → Ambient motion (a scene made at a site: its BG tab). For different pictures in one sky (a crow and a sparrow), ⧉ copy one and change the copy's picture.")}</span></div>
+        <span class="muted" style="font-size:var(--size-small)">Things moving in the background (birds, stars, the sun). Scenes add them in their template pop-up → Backdrop → Ambient motion. ${help("project.components.bg-elements")}</span></div>
       ${els.length ? `<div class="cel-cards">${els.map((x, k) => celCard(x, k, true, kind === "reels" ? owner.id : "")).join("")}</div>` : `<div class="empty" style="margin-top:8px">No elements yet: press ＋ New element.</div>`}
       ${pels.length ? `<div class="re-pane-h" style="margin-top:14px">From the project <span class="muted" style="font-weight:normal">(change them on its page → Components → BG Elements)</span></div><div class="cel-cards">${pels.map((x, k) => celCard(x, k, false)).join("")}</div>` : ""}
     </div></details>`;

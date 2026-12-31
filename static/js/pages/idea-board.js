@@ -71,7 +71,7 @@ function renderIdeas() {
   const shelf = sideFolders({ key: "ideas", page: "ideas", label: "Projects", all: { name: "All ideas", icon: "bulb", lead: "Notes, links and pictures for later. Turn one into a video when you're ready." }, ...projectFoldersOf(shown, (i) => i.project_id, "For any project", "bulb"), items: shown, card: ideaCard,
     none: `<div class="empty">No ideas match.</div>` });
   $("#main").innerHTML = `
-    <div class="card">${pageHead("Idea Board", help("Keep anything for later: a title, notes, links and pictures. Pin the important ones (they stay first), and turn one into a video when you're ready. Ideas are sorted by the project they're for, in the menu on the left; click one to open it."), addButton({ id: "ni-open", tip: "New idea" }))}</div>
+    <div class="card">${pageHead("Idea Board", help("pages.idea-board"), addButton({ id: "ni-open", tip: "New idea" }))}</div>
     <template id="ni-tpl">
       <div class="new-idea" id="new-idea">
         ${richEditor("ni-text", ideaDraft.html || plainToHtml(ideaDraft.text), "Write the idea… (you can paste or drop pictures here too)")}

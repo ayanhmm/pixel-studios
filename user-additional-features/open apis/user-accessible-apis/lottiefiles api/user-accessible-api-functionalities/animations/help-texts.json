@@ -1,0 +1,19 @@
+{
+  "lottiefiles-animations.search": {
+    "title": "LottieFiles: free animations",
+    "where": "Library → Images → LottieFiles",
+    "short": "Thousands of small animations by real animators: a walking elephant, a spinning planet, a rocket.",
+    "points": [
+      "Save what you need into your images: a picture (its still) plus its animation, which plays as a scene's thing in previews and in videos made on this Mac.",
+      "Free ones may be used commercially and changed, credit not required (a credit line is kept anyway); the animation itself can't be resold.",
+      "Search is fuzzy: only the first results are usually on-topic."
+    ],
+    "more": "They are small vector animations. Free ones use the Lottie Simple License.\n\nHidden unless you ask: user-interface animations (loaders, buttons…) and ones that look like a brand, logo or famous character, since a file is only as safe as whoever uploaded it. Saving one of those asks first.\n\nEverything you save is tagged “lottiefiles” and “animated”.",
+    "words": [
+      "lottie",
+      "animation",
+      "animated",
+      "moving picture"
+    ]
+  }
+}

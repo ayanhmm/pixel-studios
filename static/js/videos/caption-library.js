@@ -15,7 +15,7 @@ function renderLibrary(kind = "hashtags") {
     <div class="lib-text" data-ct="text">${esc(x.text)}</div><div class="ct-wrap" data-ct="tags">${tagLine(x)}</div>${ctWhen(x)}
     </div>`;
   $("#main").innerHTML = `
-    <div class="card"><div class="row between"><div class="row" style="gap:6px"><h2>${kind === "hashtags" ? "Hashtags" : "Captions"}</h2>${help(kind === "hashtags" ? "Hashtag sets you reuse. Every caption, description and tags box in the studio has ＃ Insert ▾ to add one where the cursor is (in a tags box, as plain comma-separated tags). Kept in user-data/branding/library/." : "Captions and lines you reuse: sign-offs, calls to follow, whole captions. Every caption and description box in the studio has ＃ Insert ▾ to add one where the cursor is. Kept in user-data/branding/library/.")}</div>
+    <div class="card"><div class="row between"><div class="row" style="gap:6px"><h2>${kind === "hashtags" ? "Hashtags" : "Captions"}</h2>${help(kind === "hashtags" ? "video-setup.hashtags-library" : "video-setup.captions-library")}</div>
       <span class="row" style="gap:6px">${demos.length && kind !== "caption" ? `<button type="button" class="ghost small" id="l-undemo" data-tip="Remove the ${demos.length} example ${word}s the studio started with">Remove examples</button>` : ""}
         <button type="button" class="icon-only" id="l-new" data-tip="Add a ${word}" aria-label="Add a ${word}">＋</button></span></div></div>
     ${items.length ? (tf.html || `<details class="im-filter"><summary>🏷 Filter by tag: <b>All</b></summary><div class="muted" style="font-size:var(--size-small);padding:6px 10px">No tags yet: give a ${word} tags with ✎ Edit (its ⋮ menu), then pick one here.</div></details>`) + ctl.html : ""}

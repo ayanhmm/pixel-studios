@@ -8,7 +8,7 @@ function voiceToolsRow({ has, open }) {
   if (!ADDONS["voice-studio"]) return "";
   return `<div class="vo-tools"><div class="row vo-tool-row">
       <button type="button" class="${open ? "ghost " : ""}small vo-edit" aria-expanded="${!!open}" ${has ? "" : "disabled"}>${open ? "Close the voice studio" : "Edit this voice"}</button>
-      ${help("Opens the voice studio here with this voice in it: trim or split it, clean it, change how it sounds, add sound effects, fade and level it. It works on any voice: made by a voice model, uploaded or recorded. Saving makes the result this voice; the one before goes to Recently deleted. Making the voice again starts from a fresh one, without your edits.\n\nWant the same effects on every scene? Set them once, on the voice card this video speaks with. ", { label: "About editing this voice", link: ["go:voice-effects", "Setup → Voice"] })}</div>
+      ${help("clips-editor.scene.voice.edit-this-voice", { label: "About editing this voice", link: ["go:voice-effects", "Setup → Voice"] })}</div>
     ${has ? "" : `<div class="muted" style="font-size:var(--size-small)">Make, upload or record a voice first.</div>`}</div>`;
 }
 // opening the studio on something else drops takes that aren't saved: ask first

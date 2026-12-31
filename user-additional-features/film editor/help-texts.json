@@ -1,0 +1,20 @@
+{
+  "film-editor.page": {
+    "title": "Film editor",
+    "where": "Workshop → Film editor",
+    "short": "Edit a finished video on a timeline, then export it as the Final video.",
+    "points": [
+      "Trim, split, move, fade and speed up its scenes, voices, sound effects and music."
+    ],
+    "go": {
+      "say": "Workshop → Film editor"
+    },
+    "words": [
+      "post production",
+      "timeline",
+      "edit video",
+      "trim",
+      "cut"
+    ]
+  }
+}

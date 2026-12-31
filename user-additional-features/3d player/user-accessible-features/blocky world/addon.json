@@ -2,6 +2,7 @@
   "id": "blocky-world",
   "name": "Blocky world maker",
   "what": "Build blocky-world style lands of our own design as pictures to use behind a scene (twelve lands, water, a house or a village or a castle and more, six times of day, weather, eight camera angles, things scattered about), keeps each world as a real 3D place you can walk around, stand characters in, save views of and record camera flights through as background videos, and blocky props as 3D things for the 3D player (more than 60 recipes with sliders: trees, houses, towers, furniture, boats, a rainbow…, or built block by block in a grid). Made in the page: no Python, no model, no third-party code.",
+  "help_texts": "help-texts.json",
   "scripts": [
     "page/world-tiles.js",
     "page/world-blocks.js",

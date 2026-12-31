@@ -7,7 +7,7 @@ function videoScriptTool(r) {
   const written = scriptWritten(r);
   return { id: "re-script-sec", cls: "re-script-sec", icon: "script", name: "Script", todo: !written,
     state: !written ? "Nothing written yet" : r.clips.length ? "Every scene's words" : "Written, no scenes yet",
-    help: help("Voiceover, on-screen text and notes of the whole video, as plain text. It opens at the scene picked in the timeline. The script and the scenes are always the same: change a scene and its lines change here; change a line here and its scene changes (Visual is what is shown, On-screen the big words, VO what is spoken, with its delivery and pauses). A new heading adds a scene, moving a block moves its scene, and taking one out asks first. The small line under a heading (when it plays, its template, voice and sounds) is read from the scene and isn't part of the text. It is saved as script.md in the video's folder."),
+    help: help("clips-editor.script"),
     body: `<div class="re-script" data-nodirty>
       ${r.kind === "clipping" ? `<input id="r-source" type="url" value="${esc(r.source_url || "")}" placeholder="Long video to clip: https://…" aria-label="Long video to clip">
         <input id="r-credit" value="${esc(r.credit || "")}" placeholder="Credit line${reelProject(r)?.credit ? ": " + esc(reelProject(r).credit) : ""}" aria-label="Credit line">` : ""}

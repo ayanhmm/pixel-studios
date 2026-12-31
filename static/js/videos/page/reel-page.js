@@ -52,7 +52,7 @@ function reelLookTab(v) {
   const { r, p, fmt, lookOn, grid } = v;
   const host = ["br-look", "br-wm", "cap-ed", "thumb-ed"].find((id) => KEEP_OPEN.has(id) && (id !== "thumb-ed" || r.final)) || "";
   const at = (id, html) => host === id ? stageIn(html, id, grid) : html;
-  return `<div class="re-sec"><div class="row" style="gap:6px"><h3 class="re-h">Branding</h3>${help("How the finished video looks to viewers: what's cut off and trimmed (Crops & trims), the watermarks stamped on, (the video shows the crop box while either is open), the captioned version, and the thumbnail. Pick one: the video shows inside it. Captions and Thumbnail are about the finished video, so opening them shows it.")}</div>
+  return `<div class="re-sec"><div class="row" style="gap:6px"><h3 class="re-h">Branding</h3>${help("clips-editor.branding")}</div>
     <details class="pd-sec" id="br-look"><summary>Crops &amp; trims<span class="ep-hint">${r.crop ? "its own crop" : "the project's crop"} · ${esc(trimsSummary(r))}</span></summary>${lookOn ? `<div class="lk-wrap">${host === "br-look" ? grid : ""}${reelLookCard(r, p, fmt)}</div>` : ""}</details>
     <details class="pd-sec" id="br-wm"><summary>Watermarks<span class="ep-hint">${esc(r.brand ? brandSummary(r.brand) : "the project's watermark")}</span></summary>${lookOn ? `<div class="lk-wrap">${host === "br-wm" ? grid : ""}${reelWatermarkCard(r, p)}</div>` : ""}</details>
     ${at("cap-ed", reelSecOf(captionSection(r), "cap-ed"))}
@@ -60,7 +60,7 @@ function reelLookTab(v) {
 }
 function reelPartsTab(v) {
   const { r, p, scriptOnly } = v;
-  return reelNamesOnly(`<div class="re-sec"><div class="row" style="gap:6px"><h3 class="re-h">Components</h3>${help("What goes into the video besides its clips: the videos they can play behind them (their background), the audio (voiceovers and other sounds at a time you choose, mixed in when you compile it; the song under the whole video is in the Clips editor: Video music), and its images (characters, places and things, from your images or made for it).")}</div>
+  return reelNamesOnly(`<div class="re-sec"><div class="row" style="gap:6px"><h3 class="re-h">Components</h3>${help("clips-editor.components")}</div>
     <details class="pd-sec" id="cmp-vid"><summary>Videos</summary>${cardsPanel("videos", r.videos || [], { id: "vcards-ed", common: p.videos || [], projectId: p.id, reelId: r.id })}</details>
     ${compElements(r, "reels")}
     ${scriptOnly ? "" : reelSecOf(soundSection(r), "snd-ed") || `<details class="pd-sec" id="snd-ed"><summary>Audio<span class="ep-hint">once clips have videos</span></summary><div class="muted" style="font-size:var(--size-small)">Audio can be added once clips have videos.</div></details>`}
@@ -75,7 +75,7 @@ function reelStyleTab(v) {
   const { r, p } = v;
   const f = styleFields(r, projectSS(p), "the project", [...(p.templates || []), ...(r.templates || [])], true);
   const own = (ks) => ks.filter((k) => r[k] != null && r[k] !== "").length, hint = (ks) => own(ks) ? `${own(ks)} of its own` : "the project's";
-  return `<div class="re-sec" id="video-style"><div class="row" style="gap:6px"><h3 class="re-h">Setup</h3>${help("How the studio makes this video: the narration's language and voice, words on the video, the template (and the templates its scenes can use), how its scenes are made and their camera move, and the music. Empty = the project's (its page → Default settings → Voice & style). A scene can still choose its own maker and camera (Clip tab → Scene).")}</div>
+  return `<div class="re-sec" id="video-style"><div class="row" style="gap:6px"><h3 class="re-h">Setup</h3>${help("clips-editor.setup")}</div>
   <details class="pd-sec" id="su-voice"><summary>Voice<span class="ep-hint">${hint(["language", "voice", "voice_style", "voice_model", "voice_volume", "loudness", "equaliser", "auto_ducking"])}</span></summary><div class="ss-grid">${f.language}${f.voice}${f.voice_style}${f.voice_model}${f.voice_volume}${f.loudness}${f.equaliser}${f.auto_ducking}</div>${projectVoices(r, { kind: "reels", project: p })}</details>
   <details class="pd-sec" id="su-words"><summary>Subtitles<span class="ep-hint">${hint(["subtitles"])}</span></summary><div class="ss-grid">${f.subtitles}</div></details>
   <details class="pd-sec" id="su-scenes"><summary>Visuals<span class="ep-hint">${hint(["template", "camera", "maker", "sound"])}</span></summary><div class="ss-grid">${setupTemplate(r, p)}${f.camera}${f.maker}${baselineAudioPick(r.sound, p.sound ? `Same as the project (${blockOf(p.sound)?.name || p.sound})` : "The template's")}</div></details>
@@ -179,7 +179,7 @@ function reelPageHtml(v) {
     <div class="re-board re-tl" ${tl ? "" : "hidden"}>
       <div class="re-bpane">
       <div class="re-pane-h">${stageSwitch(r)}${clippingView ? "Moments" : "Timeline"} <span class="muted">${esc(FORMATS[fmt])}${total ? ` · about ${secs(total)} s` : ""}</span>
-        ${scriptOnly ? "" : site?.local ? help(`Click a scene to work on it; drag to change the order (the video is joined in this order). This project's scenes are made on this Mac by ${site.name}, so there's no site to paste into: “Copy scene instructions” copies what's needed to make one, and 📎 adds a video you made. A scene can still be made on an online site (Scene → Made → Another video site or model…).`) : help(`Click a scene to work on it; drag to change the order (the video is joined in this order). Press “Copy prompt & open”, paste into ${site?.name || "the site"}, generate${fmt === "landscape" ? " in 16:9" : " in 9:16"}, then download: the studio picks up the new video by itself.`)}
+        ${scriptOnly ? "" : site?.local ? help("clips-editor.timeline-on-this-mac", { vals: { maker: site.name } }) : help("clips-editor.timeline", { vals: { site: site?.name || "the site", shape: fmt === "landscape" ? "16:9" : "9:16" } })}
         ${reelTimelineTools(v)}</div>
       <div class="rb-strip">${r.clips.map((x, i) => sceneCard(x, i, r)).join("")}
         <button type="button" class="rb-card rb-add" id="add-clip" data-tip="Add a clip at the end"><span class="rb-empty">＋</span><span class="rb-name">Add clip</span></button>

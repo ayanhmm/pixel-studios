@@ -92,7 +92,7 @@
     p.innerHTML = wfHead("link", `${wfName(l.from)} → ${wfName(l.to)}`, l.back ? "Send-back link" : cond ? `Link · the ${l.when || "yes"} way` : "Link",
       dis ? "" : `<button type="button" class="ghost small icon-only" id="wfp-del" aria-label="Delete this link" data-tip="Delete (Delete key)">🗑</button>`)
       + wfSec("", `${cond ? `<label>Taken when the condition is</label><select data-l="when" ${dis}>${wfOpts([["yes", "Yes"], ["no", "No"]], l.when || "yes")}</select>` : ""}
-      <label class="check" style="margin-top:10px"><input type="checkbox" role="switch" data-l="back" ${l.back ? "checked" : ""} ${dis || (cond || l.back ? "" : "disabled")}> Send back ${help("A send-back link goes to an earlier step to do its work again (such as Review sending a draft back to Write). It's taken at most the times you set; after that the run stops and says so, or goes on with the last try if you choose that, so it can't loop for ever. Only a condition can send back, so the run knows when to: put a condition (such as “approved is no”) before it.")}</label>
+      <label class="check" style="margin-top:10px"><input type="checkbox" role="switch" data-l="back" ${l.back ? "checked" : ""} ${dis || (cond || l.back ? "" : "disabled")}> Send back ${help("agent-autopilot.workflow.send-back")}</label>
       ${!cond && !l.back ? `<div class="muted small">Only a condition can send back: put one before this link.</div>` : ""}
       ${l.back ? `<label>At most this many times</label><input type="number" min="1" max="5" data-l="max" value="${esc(l.max || 2)}" style="width:80px" ${dis}>
         <label>After the last time</label><select data-l="at_limit" ${dis}>${wfOpts([["", "Stop and tell me"], ["go on", "Go on with the last try"]], l.at_limit || "")}</select>` : ""}`);
@@ -121,7 +121,7 @@
       ${dis ? "" : `<button type="button" class="ghost small" data-add="${key}">＋ ${what}</button>`}</div>`;
   }
   function wfStartBody(dis) {
-    return wfSec("Run inputs", wfFieldRows(WF.cur.inputs || [], "inputs", dis, "Input"), "What you're asked for when you press Run (such as the video's topic). Any step can read them: pick Start in its inputs.");
+    return wfSec("Run inputs", wfFieldRows(WF.cur.inputs || [], "inputs", dis, "Input"), "agent-autopilot.workflow.run-inputs");
   }
   function wfCondBody(n, dis) {
     const from = wfEarlier(n.id), src = wfNode(n.from), fields = wfFieldsOf(src);
@@ -129,7 +129,7 @@
       <label>Field</label><select data-f="field" ${dis}><option value="">Pick a field…</option>${wfOpts(fields.map((f) => [f.name, f.name]), n.field)}</select>
       <div class="row" style="gap:6px;margin-top:8px"><select data-f="op" aria-label="Comparison" ${dis}>${wfOpts(Object.entries(OP_TEXT), n.op || "is")}</select>
         ${/empty/.test(n.op) ? "" : `<input data-f="value" value="${esc(n.value || "")}" placeholder="true, 3, done…" aria-label="Value" class="grow" ${dis}>`}</div>`,
-      "Reads one field of an earlier step's output (or a run input from Start) and goes the yes way or the no way. Link the yes way first: drag the ● to a node, then again for the no way.");
+      "agent-autopilot.workflow.check");
   }
   function wfCondWays(n) {
     const ways = (WF.cur.links || []).filter((l) => l.from === n.id);
@@ -139,11 +139,11 @@
   }
   function wfStepSetup(n, dis) {
     return wfSec("Instruction", `<textarea data-f="instruction" rows="7" maxlength="8000" placeholder="Plan the video: a title, the outline and the project it goes in." ${dis}>${esc(n.instruction || "")}</textarea>`,
-      "What this step does, in your words. The step's chat gets it with its inputs and the output it must hand over.")
-      + wfSec("How it runs", `<label class="check"><input type="checkbox" role="switch" data-f="pause_before" ${n.pause_before ? "checked" : ""} ${dis}> ⏸ Wait for my OK before it starts ${help("The run waits at this step until you press OK under Chats. On by default for steps that may build or delete.")}</label>
-      <div class="ap-kv"><span>Most tool calls ${help("Empty: Auto-pilot's usual limit (Site Settings → Auto-pilot → Limits).")}</span><input type="number" min="1" max="200" data-f="max_steps" value="${esc(n.max_steps || "")}" style="width:80px" ${dis}></div>
-      <label class="check"><input type="checkbox" role="switch" data-f="fresh" ${n.fresh ? "checked" : ""} ${dis}> Fresh eyes ${help("For a step that judges something as a stranger would. Its chat isn't told your instructions, the brief, or that an earlier try was sent back; it sees only its own inputs. When a send-back runs it again, a new reader starts from nothing. Leave its tool groups unticked, so it can't look anything up.")}</label>
-      <div class="ap-kv"><span>Reads line by line ${help("One of its inputs is shown one line at a time. Before each next line it must say whether it would swipe away and what it expects next, so it can't peek at the ending. What it said at each line goes on with its output.")}</span><select data-f="one_by_one" aria-label="Reads line by line" ${dis}>${wfOpts([["", "No"], ...[...new Set([...(n.inputs || []).map((i) => i.field).filter((f) => f && f !== "*"), ...(n.one_by_one ? [n.one_by_one] : [])])].map((f) => [f, f])], n.one_by_one || "")}</select></div>`);
+      "agent-autopilot.workflow.instruction")
+      + wfSec("How it runs", `<label class="check"><input type="checkbox" role="switch" data-f="pause_before" ${n.pause_before ? "checked" : ""} ${dis}> ⏸ Wait for my OK before it starts ${help("agent-autopilot.workflow.wait-for-ok")}</label>
+      <div class="ap-kv"><span>Most tool calls ${help("agent-autopilot.workflow.most-tool-calls")}</span><input type="number" min="1" max="200" data-f="max_steps" value="${esc(n.max_steps || "")}" style="width:80px" ${dis}></div>
+      <label class="check"><input type="checkbox" role="switch" data-f="fresh" ${n.fresh ? "checked" : ""} ${dis}> Fresh eyes ${help("agent-autopilot.workflow.fresh-eyes")}</label>
+      <div class="ap-kv"><span>Reads line by line ${help("agent-autopilot.workflow.line-by-line")}</span><select data-f="one_by_one" aria-label="Reads line by line" ${dis}>${wfOpts([["", "No"], ...[...new Set([...(n.inputs || []).map((i) => i.field).filter((f) => f && f !== "*"), ...(n.one_by_one ? [n.one_by_one] : [])])].map((f) => [f, f])], n.one_by_one || "")}</select></div>`);
   }
   // (2026-12-20, owner: "in workflow builder right tab, also add a 'prompts tab' - to allow user to also add step wise prompts")
   // prompts the step does one after another, after its instruction; the server puts them in the step's brief as a numbered list
@@ -155,7 +155,7 @@
         ${dis ? "" : `<span class="wf-pacts"><button type="button" class="ghost small icon-only" data-pc="up" aria-label="Move prompt ${i + 1} up" ${i ? "" : "disabled"}>↑</button><button type="button" class="ghost small icon-only" data-pc="down" aria-label="Move prompt ${i + 1} down" ${i < last ? "" : "disabled"}>↓</button><button type="button" class="ghost small icon-only" data-pc="x" aria-label="Remove prompt ${i + 1}">✕</button></span>`}</div>`).join("")}
       ${list.length ? "" : `<div class="muted" style="font-size:var(--size-small)">No prompts: the step does its instruction in one go.</div>`}
       ${dis ? "" : `<button type="button" class="ghost small" id="wfp-padd">＋ Prompt</button>`}</div>`,
-      "Optional. Break the step into prompts it does one after another, in this order, after the instruction under Setup (such as “Write the outline”, then “Write the script from it”). A step with prompts doesn't need an instruction.");
+      "agent-autopilot.workflow.prompts");
   }
   function wfStepData(n, dis) {
     const earlier = wfEarlier(n.id);
@@ -168,8 +168,8 @@
           <label class="check"><input type="checkbox" data-c="optional" ${inp.optional ? "checked" : ""} ${dis}> optional</label>
           ${dis ? "" : `<button type="button" class="ghost small icon-only" data-c="x" aria-label="Remove this input">✕</button>`}</div>`).join("")}
         ${dis ? "" : earlier.length ? `<button type="button" class="ghost small" data-add="step-inputs">＋ Input</button>` : `<div class="muted" style="font-size:var(--size-small)">Link a step before this one to read its output.</div>`}</div>`,
-      "What this step reads: any field of any step that runs before it, its whole output (All of it), or a run input from Start. Optional: the step starts without it, and it may come from a later step that sends work back (for example a Review step's notes).")
-      + wfSec("Output", wfFieldRows(n.output || [], "output", dis, "Field"), "The fields this step must hand over. Its chat ends with them, they're checked (type, and needed ones there) and a step that can't give them is nudged once, then the run stops at that gate. Steps after it read them.");
+      "agent-autopilot.workflow.inputs")
+      + wfSec("Output", wfFieldRows(n.output || [], "output", dis, "Field"), "agent-autopilot.workflow.output");
   }
   function wfStepTools(n, dis) {
     const st = AP.st || {}, groups = st.groups || [], models = st.models || [], guides = S.guides || [];
@@ -178,12 +178,12 @@
     return wfSec("Tool groups", `${find("groups", "tool groups")}<div class="wf-checks" data-finds="groups">${groups.map((g) => g.installed === false
         ? `<button type="button" class="ghost small wf-notyet" data-need="${esc(g.id)}" data-tip="${esc((g.needs ? "Needs " + g.needs + ". " : "") + ADDON_ASK)}">${esc(g.name)} · not installed</button>`
         : `<label class="check"><input type="checkbox" data-arr="groups" value="${esc(g.id)}" ${(n.groups || []).includes(g.id) ? "checked" : ""} ${dis}> ${esc(g.name)}</label>`).join("")}</div>`,
-      "What this step's chat may do; it can't use any other tool. Groups you set to Never or Ask me under Permissions stay that way.")
+      "agent-autopilot.workflow.tool-groups")
       + wfSec("Models", `${find("models", "models")}<div class="wf-checks" data-finds="models">${models.length ? models.map((m) => `<label class="check"><input type="checkbox" data-arr="models" data-most="5" value="${esc(m.pm)}" ${(n.models || []).includes(m.pm) ? "checked" : ""} ${dis}> ${esc(m.label)}${m.ready === false ? ` <span class="badge error">no key</span>` : ""}</label>`).join("") : `<span class="muted" style="font-size:var(--size-small)">No models yet: add one under Connections → AI agents.</span>`}
         ${(n.models || []).filter((pm) => !models.some((m) => m.pm === pm)).map((pm) => `<label class="check"><input type="checkbox" data-arr="models" value="${esc(pm)}" checked ${dis}> ${esc(pm)} <span class="badge error">gone</span></label>`).join("")}</div>`,
-      "Up to 5, tried in this order for this step. None picked: Auto-pilot's own lists (Site Settings → Auto-pilot → Models).")
+      "agent-autopilot.workflow.models")
       + wfSec("Guides", `<div class="wf-checks wf-scroll">${guides.length ? guides.map((g) => `<label class="check"><input type="checkbox" data-arr="guides" data-most="5" value="${esc(g.id)}" ${(n.guides || []).includes(g.id) ? "checked" : ""} ${dis}> ${esc(g.title || g.id)}</label>`).join("") : `<span class="muted" style="font-size:var(--size-small)">No guides yet (Instructions → Guides).</span>`}${(n.guides || []).filter((id) => !guides.some((g) => g.id === id)).map((id) => `<label class="check"><input type="checkbox" data-arr="guides" value="${esc(id)}" checked ${dis}> ${esc(id)} <span class="muted">(not in your Guides)</span></label>`).join("")}</div>`,
-      "Up to 5 of your guides, read by this step's chat before it starts.");
+      "agent-autopilot.workflow.guides");
   }
 
   // ---------------------------------------------------------------- wiring

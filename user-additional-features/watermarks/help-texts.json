@@ -1,0 +1,62 @@
+{
+  "watermarks.page": {
+    "title": "Watermarks",
+    "where": "Workshop → Watermark desk",
+    "short": "Make watermarks from a picture or a line of text, and put them on videos.",
+    "points": [
+      "Text comes in your font and colour.",
+      "Videos get them with the crop box.",
+      "The watermark maker is also a tab of the film editor."
+    ],
+    "go": { "say": "Workshop → Watermark desk" },
+    "words": ["logo", "brand", "stamp", "mark"]
+  },
+  "watermarks.list": {
+    "title": "Watermarks",
+    "where": "Branding → Watermarks",
+    "short": "Make your watermarks here, from a picture or a line of text, with a live preview.",
+    "points": [
+      "A picture works best as a PNG with a see-through background; text takes a font, colour and style.",
+      "Set where each sits for every video shape.",
+      "Projects, videos and clips then add them in their **Watermarks** section, several at once if you like."
+    ],
+    "more": "Watermark pictures are kept apart from Catalog → Images, in user-data/branding/watermarks/pictures/.",
+    "go": { "say": "Branding → Watermarks" },
+    "words": ["logo", "brand", "stamp", "mark", "overlay"]
+  },
+  "watermarks.maker": {
+    "title": "Make a watermark",
+    "where": "Workshop → Watermark desk",
+    "short": "Your own mark on videos: a line of text, a picture, or a logo from an image site.",
+    "points": [
+      "It is kept with your watermarks (Overview here, and Branding → Watermarks).",
+      "Add it to any project, video or clip."
+    ],
+    "go": { "say": "Workshop → Watermark desk" },
+    "words": ["logo", "new watermark", "create"]
+  },
+  "watermarks.maker.place": {
+    "title": "Its place",
+    "where": "Workshop → Watermark desk → Its place",
+    "short": "Where it sits on every video it's added to: drag it on the preview or press a place.",
+    "points": [
+      "There are nine places to press.",
+      "Then set its size (a picture: % of the width; text: % of the height) and how see-through it is.",
+      "Pick a shape above the preview to see it there."
+    ],
+    "go": { "say": "Workshop → Watermark desk → Its place" },
+    "words": ["position", "size", "opacity", "corner"]
+  },
+  "watermarks.panel": {
+    "title": "Your watermarks",
+    "where": "Project, video or clip → Watermarks",
+    "short": "Watermarks you made in Branding → Watermarks, stamped on at Build, in this order.",
+    "points": [
+      "Add several if you like.",
+      "Each starts at its own place for this shape; drag it, use the arrows, or change its size and opacity here.",
+      "**↺** puts it back at its own place."
+    ],
+    "more": "Its own place for each shape is set in Branding → Watermarks.",
+    "words": ["logo", "brand", "stamp", "position", "opacity"]
+  }
+}

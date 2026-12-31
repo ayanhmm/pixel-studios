@@ -172,7 +172,7 @@ function editor(root, opts) {
   return ed;
 }
 const stageHtml = (z) => `<div class="cvm-table"><div class="cvm-stagebox"><canvas class="cvm-canvas" width="${z.w}" height="${z.h}" aria-label="The cover"></canvas><div class="cvm-ov" aria-label="The cover's parts"></div></div></div>
-  <div class="row cvm-under"><button type="button" class="ghost small cvm-undo" disabled data-tip="Undo the last move, resize or size change (⌘Z)">${lineIcon("undo", 16)} Undo</button><span class="muted">Drag any part to move it, its corner to resize it.</span>${help("The background, the characters and the title can each be dragged on the cover; the corner of each resizes it. With the keyboard: Tab picks a part, the arrows move it (hold Shift for bigger steps), + and − resize it.")}</div>`;
+  <div class="row cvm-under"><button type="button" class="ghost small cvm-undo" disabled data-tip="Undo the last move, resize or size change (⌘Z)">${lineIcon("undo", 16)} Undo</button><span class="muted">Drag any part to move it, its corner to resize it.</span>${help("cover-maker.drag-parts")}</div>`;
 // (2026-12-09, owner: "change them into choose dropdown then settings appear form, like templates editor > staging") one
 // character's settings at a time: pick which in a menu, its form shows below.
 const charRow = (i, html) => `<div class="cvm-charrow" data-i="${i}">${html}</div>`;

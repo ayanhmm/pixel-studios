@@ -77,7 +77,7 @@ function svgSkeletonMoveDialog() {
   const pos = (k, l, lo, hi, field) => `<div class="svgm-p"><span>${l}</span><span><input type="number" class="svgm-${k}" min="${lo}" max="${hi}" step="1" value="0" aria-label="${l}"> ${field === "deg" ? "°" : "%"}</span><input type="range" data-for="${k}" min="${lo}" max="${hi}" step="1" value="0" aria-label="${l}"></div>`;
   const row = ([id, label, field, [lo, hi]]) => `<div class="svgm-row" data-part="${id}"><label class="check"><input type="checkbox" class="svgm-on"> ${esc(label)}</label>
       <div class="svgm-pos">${pos("start", "Start", lo, hi, field)}${pos("middle", "Middle", lo, hi, field)}${pos("end", "End", lo, hi, field)}</div></div>`;
-  modal(`<h2>Make a movement with sliders ${help("Switch on the parts that move and say where each is at the start, in the middle and at the end. The character on the right does it as you change it.")}</h2>
+  modal(`<h2>Make a movement with sliders ${help("drawing-desk.movement.sliders")}</h2>
     <div class="sg-two"><div>
       <div class="sg-set"><label>Plays ${svgWhenSelect()}</label><label>Takes <input type="number" name="seconds" min="0.1" max="20" step="0.1" value="1.2"> seconds</label><label class="check"><input type="checkbox" role="switch" name="loop" checked> Goes round and round</label></div>
       ${SVG_MOVE_GROUPS.map(([g, ids]) => `<div class="svgm-group"><h4>${g}</h4><div class="svgm-rows">${ids.map((id) => row(SVG_MOVE_JOINTS.find((j) => j[0] === id))).join("")}</div></div>`).join("")}</div>
@@ -117,7 +117,7 @@ function svgPoseMoveDialog() {
   let poses = [], picks = [];
   const poseOfId = (id) => poses.find((x) => x.id === id), seconds = () => Number($("[name=seconds]", $("#modal-body")).value);
   const steps = (s) => { const times = svgPoseTimes(picks.length); return svgPoseSteps(picks.map((id, i) => ({ at: times[i], joints: poseOfId(id)?.joints || [] })), s); };
-  modal(`<h2>Make a movement from poses ${help("Press poses in the order they should happen. The movement goes smoothly from one to the next, spread evenly over its length.")}</h2>
+  modal(`<h2>Make a movement from poses ${help("drawing-desk.movement.poses")}</h2>
     <div class="sg-two"><div>
       <div class="sg-set"><label>Plays ${svgWhenSelect()}</label><label>Takes <input type="number" name="seconds" min="0.1" max="20" step="0.1" value="1.5"> seconds</label></div>
       <h3 class="sg-h">The order <span class="muted svgm-count"></span></h3><div class="svgm-seq"></div>
@@ -162,7 +162,7 @@ const SVG_MOVE_EXAMPLE = `{
 }`;
 function svgImportMoveDialog() {
   let move = null;
-  modal(`<h2>Import a movement file ${help("A movement saved as a .json file, by another studio, an AI agent or by hand. The studio checks every step when it saves.")}</h2>
+  modal(`<h2>Import a movement file ${help("drawing-desk.movement.import")}</h2>
     <div class="sg-two"><div>
       <label class="sg-drop"><b>Choose a movement file</b><span>or drop it here (.json)</span><input type="file" name="file" accept=".json,application/json" hidden></label>
       <div class="svgm-preview muted" role="status" style="font-size:var(--size-small);margin-top:10px"></div>

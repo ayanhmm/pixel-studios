@@ -5,7 +5,7 @@
 // ⬆ Import a 3D model (2026-12-19): its own window (a section of the page), with the file chooser; what it brings in is listed on the page
 function p3ImportDialog() {
   modal(`<h2>⬆ Import a 3D model</h2>
-    <div class="muted" style="font-size:var(--size-note);margin-bottom:10px">${esc(P3_HELP)}</div>
+    <div class="muted" style="font-size:var(--size-note);margin-bottom:10px">${esc(helpPlainLine(helpEntry("3d-player.page")?.more || ""))}</div>
     <label>3D files (.glb or .gltf: one file with the body, its bones and its look)<input type="file" name="glb" class="p3-file" accept=".glb,.gltf,model/gltf-binary" multiple></label>
     <div class="row window-buttons"><button type="button" class="ghost" value="cancel" formnovalidate>Cancel</button><button>⬆ Import</button></div>`,
   async (f) => {
@@ -15,8 +15,8 @@ function p3ImportDialog() {
     refresh(true);
   }, { nodirty: true });
 }
-// What the page's "?" says (it was the line under the page's buttons, owner 2026-12-19)
-const P3_HELP = "3D characters and things (.glb) play in scenes like drawn ones (🧊 View angle chooses the side they're seen from): placed, sized and timed the same way, and moved by the same movements when the player knows their skeleton (head, arms, forearms, legs, shins). Each is also a picture in Library → Images (its poster).";
+// What the page's "?" says (it was the line under the page's buttons, owner 2026-12-19) is 3d-player.page in this add-on's help-texts.json;
+// the import window shows its More as a line.
 
 const P3_OPEN = { id: "", close: () => {} };   // the card that is open in 3D
 /** What it can do, in a video maker's words. */

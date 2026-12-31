@@ -10,7 +10,7 @@ const localList = (kind) => (S.local_models || []).filter((x) => x.show_in === k
 function localSection(kind, plus = "") {
   const list = localList(kind);
   return `<div class="side-title row" style="gap:8px;align-items:center">Locally hosted <span style="text-transform:none;letter-spacing:0">(on this Mac)</span>
-      ${help("Tools and models running on your own Mac, at 127.0.0.1. A service (a voice, word timings, a renderer…) answers the studio's endpoints for its role; a page is a tool with its own web page. Put each model in its own folder (user-data/models/<name>/ is the place for them) with a small host and a pixel-host.json, then add it here: the studio starts it when needed, stops it when idle, and Test tries it. How to use → Local models explains it all, with the ones set up on this Mac as examples.")}
+      ${help("locally-hosted-models.section")}
       ${guideLink("help-local", "How to set up and add local models")} ${plus}</div>
     ${list.length ? `<div class="site-grid">${list.map(localTile).join("")}</div>` : `<div class="muted" style="font-size:var(--size-small);margin:6px 0 14px">None here yet. ${plus ? "＋" : "＋ Create"} → Quick setup adds one.</div>`}
     <div id="lm-setups" data-role-kind="${esc(kind)}">${setupNow()}</div>`;
@@ -132,13 +132,13 @@ function voiceTestDialog(x, go) {
 function localForm(st, x) {
   const inp = (name, label, more = "") => `<input name="${name}" aria-label="${label}" value="${esc(Array.isArray(st[name]) ? st[name].join(", ") : st[name] ?? "")}" ${more}>`;
   const speaks = ["voice", "timing"].includes(st.role), works = ["score", "cutout"].includes(st.role);
-  return `<div class="cn-sec"><h3>Its folder ${help("A folder with a pixel-host.json fills in everything below by itself. A name alone means a folder in user-data/models/.", { label: "About its folder" })}</h3>
+  return `<div class="cn-sec"><h3>Its folder ${help("locally-hosted-models.form.folder", { label: "About its folder" })}</h3>
       <div class="lm-folder-row">${inp("folder", "Folder", `placeholder="Choose a folder, or type its path"`)}<button type="button" class="small lm-pick">Choose folder…</button><button type="button" class="ghost small lm-read" data-tip="Read pixel-host.json in this folder and fill in everything below">Fill in</button></div>
       <div class="muted lm-read-note" aria-live="polite"></div></div>
     <div class="cn-sec"><h3>About it</h3><div class="cn-two">
       ${cnField("Name", inp("name", "Name", `maxlength="60" required`))}
       ${cnField("What it does", `<select name="role" aria-label="What it does">${Object.entries(LM_ROLES).map(([k, [, l]]) => `<option value="${k}" ${k === st.role ? "selected" : ""}>${l} · in ${esc(KIND_INFO[LM_SECTION(k)][0])}</option>`).join("")}</select>`, "It also decides which Connections page it is on.")}
-      <div class="lm-media cn-f" ${works ? "" : "hidden"}><label>Works on ${help("What it scores or removes the background of: it's offered for those files.", { label: "About Works on" })}</label><select name="media" aria-label="Works on">${Object.entries(MEDIUM_WORD).map(([k, l]) => `<option value="${k}" ${((st.media || [])[0] || (works ? CONN_MEDIUM || "image" : "image")) === k ? "selected" : ""}>${l[0].toUpperCase() + l.slice(1)}</option>`).join("")}</select></div>
+      <div class="lm-media cn-f" ${works ? "" : "hidden"}><label>Works on ${help("locally-hosted-models.form.works-on", { label: "About Works on" })}</label><select name="media" aria-label="Works on">${Object.entries(MEDIUM_WORD).map(([k, l]) => `<option value="${k}" ${((st.media || [])[0] || (works ? CONN_MEDIUM || "image" : "image")) === k ? "selected" : ""}>${l[0].toUpperCase() + l.slice(1)}</option>`).join("")}</select></div>
       <div class="lm-speaks cn-f" ${speaks ? "" : "hidden"}><label>Languages</label>${inp("languages", "Languages", `placeholder="hi, en, hinglish"`)}</div>
       <div class="lm-speaks cn-f" ${speaks ? "" : "hidden"}><label>Voices</label>${inp("voices", "Voices", `placeholder="hi_meera, en_priya"`)}</div>
       ${cnField("Note", inp("note", "Note", `maxlength="500"`))}</div></div>

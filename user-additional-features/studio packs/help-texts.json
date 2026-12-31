@@ -1,0 +1,21 @@
+{
+  "studio-packs.page": {
+    "title": "Studio packs",
+    "where": "Workshop → Studio packs",
+    "short": "Packs of guides, creation styles and agent instructions, imported into your cards in one click.",
+    "points": [
+      "They are made by the studio's authors.",
+      "**Create a pack** turns your own cards into a pack."
+    ],
+    "go": {
+      "say": "Workshop → Studio packs"
+    },
+    "words": [
+      "packs",
+      "import",
+      "guides",
+      "creation styles",
+      "share"
+    ]
+  }
+}

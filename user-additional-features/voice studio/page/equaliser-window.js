@@ -8,7 +8,7 @@ async function equaliserDialog(opts = {}) {
   const groups = [["Voices", (a) => a.kind === "voice"], ["Sound effects", (a) => a.kind === "effect"], ["Music and others", (a) => a.kind !== "voice" && a.kind !== "effect"]];
   let cur = typeof opts.start === "string" ? opts.start : opts.start ? "custom" : "voice_clarity", from = cur === "custom" ? "" : cur, bypass = false;
   const picked = opts.audio || newest?.id || "";
-  modal(`<h2>Equaliser ${help("Every sound is a mix of low and high parts. Turn a part down or up with − and ＋, or drag a point of the curve: left and right for which part, up and down for how much. A cut takes out everything beyond it; a notch takes out one narrow tone, such as mains hum at 50 Hz. The wheel over a bell or notch makes it wider or narrower. The sound you start from is never changed.")}</h2>
+  modal(`<h2>Equaliser ${help("voice-studio.equaliser.window")}</h2>
     <div class="sd-card eq-top" data-nodirty><div class="eq-pickrow"><label class="eq-pickl">Sound <select class="eq-aud">${auds.length ? "" : `<option value="">No sounds in Library → Audios yet</option>`}${groups.map(([l, keep]) => { const xs = auds.filter(keep); return xs.length ? `<optgroup label="${l}">${xs.map((a) => `<option value="${esc(a.id)}" ${a.id === picked ? "selected" : ""}>${esc(short(a.name, 60))}</option>`).join("")}</optgroup>` : ""; }).join("")}</select></label>
         <div class="seg eq-ab" role="group" aria-label="What you hear"><button type="button" class="seg-b" data-by="1" aria-pressed="false">Original</button><button type="button" class="seg-b on" data-by="0" aria-pressed="true">Equalised</button></div></div>
       ${sdPlayerHtml()}</div>

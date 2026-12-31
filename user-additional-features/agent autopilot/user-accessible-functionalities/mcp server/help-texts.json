@@ -1,0 +1,53 @@
+{
+  "autopilot-mcp-server.switch": {
+    "title": "Let AI assistants on this computer use the studio",
+    "where": "Site Settings → Auto-pilot → MCP server",
+    "short": "Turns the MCP server on; only this computer can reach it.",
+    "points": [
+      "Other computers and web pages can't reach it.",
+      "It stays on when the studio starts again, until you turn it off."
+    ],
+    "more": "It listens on this computer's own address only (127.0.0.1).",
+    "words": ["mcp", "claude code", "claude desktop", "assistant", "server", "connect"]
+  },
+  "autopilot-mcp-server.port": {
+    "title": "Port",
+    "where": "Site Settings → Auto-pilot → MCP server",
+    "short": "Where the MCP server listens; pick another number if this one is taken.",
+    "points": [
+      "The studio itself is on its own port."
+    ],
+    "words": ["port", "address", "8766"]
+  },
+  "autopilot-mcp-server.groups": {
+    "title": "What assistants may use",
+    "where": "Site Settings → Auto-pilot → MCP server",
+    "short": "The groups of tools assistants may use, such as reading the studio and making videos.",
+    "points": [
+      "Turn a group's switch off here to keep it from assistants.",
+      "Each group also follows its setting in Permissions: only Allowed tools are offered.",
+      "Ask me and Never tools are not offered."
+    ],
+    "words": ["tools", "permissions", "groups", "allowed"]
+  },
+  "autopilot-mcp-server.add": {
+    "title": "Add it to an assistant",
+    "where": "Site Settings → Auto-pilot → MCP server",
+    "short": "Copy the command or the settings below into your assistant to connect it.",
+    "points": [
+      "Claude Code connects to the address: **Copy command** gives the line to run.",
+      "Claude Desktop starts a small program that passes its messages on: paste **Copy settings** into its claude_desktop_config.json.",
+      "Either way the studio must be running, with the switch above on."
+    ],
+    "words": ["claude code", "claude desktop", "config", "connect", "setup"]
+  },
+  "autopilot-mcp-server.recent-calls": {
+    "title": "Recent calls",
+    "where": "Site Settings → Auto-pilot → MCP server",
+    "short": "The last calls assistants made: which tool, whether it worked, how long it took.",
+    "points": [
+      "What they sent with each call isn't kept."
+    ],
+    "words": ["log", "history", "calls"]
+  }
+}

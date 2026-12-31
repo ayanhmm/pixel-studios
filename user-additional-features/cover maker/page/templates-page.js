@@ -25,7 +25,7 @@ async function thumbs(main) {
         ${kebab(t.builtin ? [["open", "👁 Open"], ["dup", "⧉ Duplicate to change"]] : [["open", "✎ Edit"], ["dup", "⧉ Duplicate"], ["del", "🗑 Delete", "danger"]])}</div>
         <div class="muted tp-note" data-ct="desc">${esc(t.description || "")}</div>
         <div class="row" data-ct="details" style="gap:4px;margin-top:auto;flex-wrap:wrap"><span class="badge ${t.builtin ? "" : "ready"}">${t.builtin ? "built in" : "yours"}</span><span class="badge">${esc(sizeName(z))} · ${z.w}×${z.h}</span>${(t.layout.chars || []).length ? `<span class="badge">${t.layout.chars.length} character${t.layout.chars.length === 1 ? "" : "s"}</span>` : ""}</div>${ctWhen(t)}</div></div>`; };
-  main.innerHTML = `<div class="card">${pageHead("Thumbnails", help("Cover templates: where a video's cover puts its background (a frame of the video or a scene's place), up to three characters (each may hold a pose) and its title, how the title looks, and the cover's size (a YouTube thumbnail, a Shorts or Reels cover, an Instagram or Pinterest post, or your own). A video's 🎨 Cover maker (Branding → YouTube thumbnail) lays its cover out by one. Built-in ones are duplicated to change. Drawn here with sample pictures."),
+  main.innerHTML = `<div class="card">${pageHead("Thumbnails", help("cover-maker.templates"),
       addButton({ cls: "cvt-new", tip: "New thumbnail template" }))}
     ${found.bar}
     <div class="card-grid tp-grid cvt-grid" data-ct-page="thumbnails">${list.map(card).join("") || emptyBox(CVM.tpls.length ? "No thumbnail template matches." : "No thumbnail templates.")}</div></div>`;

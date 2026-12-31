@@ -56,7 +56,7 @@ function reviewsPane(r, clipId) {   // clipId: a scene's id, "" for the whole vi
         <div class="rv-reply"><textarea rows="2" maxlength="2000" placeholder="Add to this thread (the agent picks it up again)…" aria-label="Add a comment"></textarea><button type="button" class="small rv-addc">Add comment</button></div></details></details>`;
   };
   return `<div class="rv-box" data-scope="${esc(scope)}" data-all="${clipId === null ? 1 : 0}">
-    <div class="rv-top"><h3 class="re-h" style="margin:0">Reviews ${help("Leave notes on this video: what is wrong, where. Name a note, and pin it to a time ('hand floats here at 0:12') with 📍. With post production, say which version it is about. Tell Auto-pilot 'fix the open reviews': it fixes each red one, writes what it changed, and marks it picked by agent (yellow). You check it and tick resolved (green), and it never picks that one again. Not right yet? Add a comment in the same thread: it goes back to the agent. On a scene, you see that scene's notes; on the Final video, all of them.")}</h3>
+    <div class="rv-top"><h3 class="re-h" style="margin:0">Reviews ${help("clips-editor.reviews")}</h3>
       <span class="grow"></span><span class="rv-chips" role="group" aria-label="Show">${chip("all", "All", every.length)}${chip("open", "To do", nOpen)}${chip("picked", "Picked", nPick)}${chip("resolved", "Resolved", nDone)}</span></div>
     <div class="rv-new"><input class="rv-n-name" maxlength="60" placeholder="Name (optional)" value="${esc(nameDraft)}" aria-label="Name of the review">
       <textarea rows="2" maxlength="2000" placeholder="${clipId ? "A note about this scene…" : "A note about the whole video…"}" aria-label="New review">${esc(draft)}</textarea>

@@ -69,7 +69,7 @@ function renderMotionEffects() {
   $("#main").innerHTML = `
     ${catalogNav("motion")}
     ${tplSubNav("motion-effects")}
-    <div class="card">${pageHead("Motion effects", help("A motion effect, from the motion effects add-on. Press a card to play it in the play area on the right; its ⋮ lets you change it and try it with your own words, or make a title text or captions block of your own with it (＋ at the top too). To use an effect on a template or a scene, pick Text → Title text or Captions and set the effect in its Settings tab (each effect starts as None, so nothing changes until you pick one). Motion paths also add Smooth curve and Turns along the way to a cast member's path."),
+    <div class="card">${pageHead("Motion effects", help("motion-effects.catalog"),
       addButton({ id: "mfx-new", tip: "A new block of your own with a motion effect", label: "New block with a motion effect" }))}</div>
     <div class="tp-layout">${playList("motion-effects", found, looks.map(card))}
     ${playAreaHtml("With a sample scene. Only one plays at a time.")}</div>`;

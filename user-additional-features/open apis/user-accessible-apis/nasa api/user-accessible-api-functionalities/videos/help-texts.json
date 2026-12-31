@@ -1,0 +1,19 @@
+{
+  "nasa-videos.search": {
+    "title": "NASA: free videos",
+    "where": "Library → Videos → NASA",
+    "short": "NASA's Image and Video Library: launches, spacewalks, the Earth from space, planets, old missions.",
+    "points": [
+      "No account or key needed. Each card says how long the video is and how much is downloaded at the quality chosen.",
+      "Saved videos play without sound: NASA's often have music that belongs to someone else, and none of it is kept.",
+      "NASA asks to be named as the source: the credit line is kept for you."
+    ],
+    "more": "The planets are animations. NASA keeps smaller copies, so 360p of a video whose original is 4 GB can be a few MB.\n\nIts material is generally free of copyright, but some items belong to someone else: those whose own description says so are left out unless you ask for them, and saving one asks first. That check reads words, so look at the item's page when it matters.\n\nNASA's logos aren't free to use, people who can be recognised have rights of their own, and nothing you make may look as if NASA approved it.",
+    "words": [
+      "space",
+      "rocket",
+      "launch",
+      "nasa"
+    ]
+  }
+}

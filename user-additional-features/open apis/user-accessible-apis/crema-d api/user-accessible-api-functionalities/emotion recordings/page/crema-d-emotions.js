@@ -4,7 +4,7 @@
 const CR = { q: "angry", words: "", gender: "", strength: "30", page: 1, results: null, busy: false, error: "", count: 0, pages: 0 };
 const CR_EMOTIONS = [["angry", "Angry"], ["sad", "Sad"], ["fear", "Afraid"], ["happy", "Happy"], ["disgust", "Disgusted"], ["neutral", "Calm"]];
 function cremaDBox() {
-  return srcFrame("cremad", { title: "🎭 CREMA-D: actors' emotions", about: help("Short recordings of 91 actors, each saying a plain sentence with an emotion. Use one to show a voice model how a line should feel. Don't use one as a voice sample: nothing found says the actors agreed to have their voices copied. Free, no account; the licence allows monetised videos and asks for credit (kept with the file: Copy credit). The first search after a quiet time can take half a minute."),
+  return srcFrame("cremad", { title: "🎭 CREMA-D: actors' emotions", about: help("cremad-emotions.search"),
     results: cremaDResults(), body: srcQuery("cremad", CR.words, "words they say (optional), e.g. eleven o'clock", `${srcPick("cremad-emotion", CR_EMOTIONS, CR.q, "The emotion to look for")}
       ${srcPick("cremad-gender", [["", "Women and men"], ["female", "Women"], ["male", "Men"]], CR.gender)}
       ${srcPick("cremad-strength", [["30", "Any strength"], ["60", "Clear"], ["80", "Very clear"]], CR.strength, "How clearly listeners heard this emotion")}`) });

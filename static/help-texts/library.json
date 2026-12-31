@@ -1,0 +1,161 @@
+{
+  "library.add.online-libraries": {
+    "title": "Online libraries",
+    "where": "Library → Images, Audios or Videos → Add → Online libraries",
+    "short": "Each card is a free library on the web, with no account or key needed.",
+    "points": [
+      "Pick one to search it, then save what you like into your files.",
+      "Each file's licence and credit are kept beside it."
+    ],
+    "words": [
+      "open API",
+      "free files",
+      "Openverse",
+      "Wikimedia Commons",
+      "licence",
+      "credit"
+    ]
+  },
+  "library.add.video-quality": {
+    "title": "Quality of uploaded videos",
+    "where": "Library → Videos → Add videos → Upload files",
+    "short": "Uploaded videos are kept as MP4 without sound, at the quality chosen here.",
+    "points": [
+      "Backgrounds play muted, so their sound is not needed.",
+      "Lower quality is smaller on disk and quicker to turn into videos.",
+      "Only the part you keep (**From**, **keep … s**) is saved."
+    ],
+    "words": [
+      "resolution",
+      "480",
+      "720",
+      "size",
+      "mute",
+      "trim"
+    ]
+  },
+  "library.images.hide-faulty": {
+    "title": "Hide faulty",
+    "where": "Library → Images → Filters → Hide faulty",
+    "short": "Hides the images that have alerts, shown by the warning sign on their card.",
+    "points": [
+      "An alert can be a rigged character with no eyes or mouth, a variant missing parts, a picture whose file is gone, or one of your own.",
+      "An alert you turned off in **Edit** → **Alerts** does not count.",
+      "Turn this off to see them again."
+    ],
+    "words": [
+      "warning",
+      "broken",
+      "missing",
+      "alert"
+    ]
+  },
+  "library.accuracy-formula": {
+    "title": "Accuracy score",
+    "where": "Library → Filters → Accuracy",
+    "short": "{scored} of {total} have an accuracy score, from 0 to 100.",
+    "points": [
+      "Give scores in **✎ Edit** → **Accuracy score**.",
+      "With no formula, accuracy is the average of an item's scores."
+    ],
+    "more": "A formula can use: avg (the average of its scores), min, max, latest, count (how many scores), user (your own scores), scorers (everyone else's), by(\"Scorer name\"), either(user, avg) (the first one that has a value), numbers, + - * / and brackets.",
+    "words": [
+      "formula",
+      "score",
+      "rating",
+      "filter",
+      "quality"
+    ]
+  },
+  "library.dialogue-delivery": {
+    "title": "Dialogue delivery",
+    "where": "Catalog → Audio → Dialogue delivery",
+    "short": "A delivery is a way of saying a line, such as whisper, angry or mysterious.",
+    "points": [
+      "Pick one for a whole scene or for each line, in the scene's **Clip voice**.",
+      "It is used when the voice is made **Expressive**.",
+      "Click a card to hear it and try its settings in the play area on the right."
+    ],
+    "more": "Its description tells a voice model that takes written directions how to act it. For the other models, the studio changes the sound itself: speed, pitch, volume, echo and the pause after.\n\nBuilt-in ones can't be changed: duplicate one to make your own.",
+    "words": [
+      "emotion",
+      "tone",
+      "whisper",
+      "angry",
+      "expressive",
+      "acting"
+    ]
+  },
+  "library.delivery.how-it-is-said": {
+    "title": "How it is said",
+    "where": "Catalog → Audio → Dialogue delivery → a delivery → How it is said",
+    "short": "Describe the feeling first, then pitch, pace and loudness in plain words.",
+    "points": [
+      "Use concrete words such as low, slow, soft; two or three short sentences work best.",
+      "Voice models that take written directions follow this.",
+      "Leave out the speaker's age and gender: the voice card says those."
+    ],
+    "more": "It is used for any line, so don't name particular words.",
+    "words": [
+      "description",
+      "direction",
+      "emotion"
+    ]
+  },
+  "library.delivery.sound": {
+    "title": "Sound of a delivery",
+    "where": "Catalog → Audio → Dialogue delivery → a delivery → Sound",
+    "short": "For the other voice models, the studio changes the voice itself.",
+    "points": [
+      "The pause is used for all of them."
+    ],
+    "words": [
+      "speed",
+      "pitch",
+      "volume",
+      "echo",
+      "pause"
+    ]
+  },
+  "library.voice-samples": {
+    "title": "Voice samples",
+    "where": "Catalog → Audio → Voice samples",
+    "short": "A voice sample is one person's voice: who speaks, how they sound, and a short recording.",
+    "points": [
+      "Pick one on a voice card: **Default settings** → **Voice**, or a video's **Setup** → **Voice**.",
+      "A voice model that copies a voice uses the recording; one that makes a voice from words uses the description.",
+      "Use only your own voice, or one you have permission to use."
+    ],
+    "more": "Variants are the same person in one dialogue delivery each, such as whisper: a line said that way uses that recording.",
+    "words": [
+      "voice clone",
+      "copy a voice",
+      "speaker",
+      "variant"
+    ]
+  },
+  "library.voice-sample.recording": {
+    "title": "The recording",
+    "where": "Catalog → Audio → Voice samples → New voice sample → The recording",
+    "short": "One person speaking clearly, without music or noise.",
+    "points": [
+      "5 to 15 seconds work best; 30 is the most.",
+      "The studio keeps its own copy of the part you choose."
+    ],
+    "words": [
+      "length",
+      "seconds",
+      "clip"
+    ]
+  },
+  "library.voice-sample.words": {
+    "title": "What it says",
+    "where": "Catalog → Audio → Voice samples → New voice sample → What it says",
+    "short": "The exact words, when you know them: some voice models copy a voice better with them.",
+    "words": [
+      "transcript",
+      "words",
+      "text"
+    ]
+  }
+}

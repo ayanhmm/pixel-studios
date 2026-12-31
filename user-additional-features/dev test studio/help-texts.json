@@ -1,0 +1,20 @@
+{
+  "dev-test-studio.page": {
+    "title": "Dev test studio",
+    "where": "Site Settings → Developer tools → Dev test studio",
+    "short": "Test cases for the studio itself: short steps that check a part still works.",
+    "points": [
+      "Give a folder or one case to an AI agent with **Copy for an agent**, or follow the steps yourself and press **Record a result**.",
+      "Cases are kept in folders, with the results of every run."
+    ],
+    "go": {
+      "say": "Site Settings → Developer tools → Dev test studio"
+    },
+    "words": [
+      "tests",
+      "test cases",
+      "qa",
+      "check"
+    ]
+  }
+}

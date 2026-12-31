@@ -1,0 +1,83 @@
+{
+  "cover-maker.page": {
+    "title": "Cover maker",
+    "where": "Workshop → Cover maker",
+    "short": "Make a video's thumbnail from its own frames, characters and title.",
+    "points": [
+      "Cover templates lay it out, built in or your own.",
+      "Save it as the video's thumbnail; undo brings the old one back."
+    ],
+    "go": {
+      "say": "Workshop → Cover maker"
+    },
+    "words": [
+      "thumbnail",
+      "cover",
+      "youtube thumbnail"
+    ]
+  },
+  "cover-maker.make-cover": {
+    "title": "Make a cover",
+    "where": "Cover maker → Cover desk",
+    "short": "A YouTube thumbnail, a Shorts or Instagram cover, or any size.",
+    "points": [
+      "It has a background, up to three characters and a title.",
+      "For a cover made from a video's own frames and characters, open that video's **Branding** → **YouTube thumbnail**."
+    ],
+    "words": [
+      "thumbnail",
+      "cover",
+      "shorts",
+      "instagram"
+    ]
+  },
+  "cover-maker.make-cover-alone": {
+    "title": "Make a cover",
+    "where": "Cover maker, on its own",
+    "short": "A YouTube thumbnail, a Shorts or Instagram cover, or any size.",
+    "points": [
+      "It has a background, up to three characters and a title."
+    ],
+    "words": [
+      "thumbnail",
+      "cover",
+      "shorts",
+      "instagram"
+    ]
+  },
+  "cover-maker.drag-parts": {
+    "title": "Moving the parts of a cover",
+    "where": "Cover maker → the cover",
+    "short": "With the keyboard: Tab picks a part and the arrows move it.",
+    "points": [
+      "Hold Shift for bigger steps.",
+      "**+** and **−** resize it."
+    ],
+    "more": "The background, the characters and the title can each be dragged on the cover; the corner of each resizes it.",
+    "words": [
+      "move",
+      "resize",
+      "keyboard",
+      "drag"
+    ]
+  },
+  "cover-maker.templates": {
+    "title": "Thumbnails",
+    "where": "Branding → Thumbnails",
+    "short": "Cover templates: how a video's cover is laid out, and its size.",
+    "points": [
+      "Where it puts the background (a frame of the video or a scene's place), up to three characters (each may hold a pose) and the title, and how the title looks.",
+      "A video's **Cover maker** (**Branding** → **YouTube thumbnail**) lays its cover out by one.",
+      "Built-in ones are duplicated to change. They are drawn here with sample pictures."
+    ],
+    "more": "Sizes: a YouTube thumbnail, a Shorts or Reels cover, an Instagram or Pinterest post, or your own.",
+    "go": {
+      "say": "Left menu → Branding → Thumbnails"
+    },
+    "words": [
+      "cover templates",
+      "thumbnail templates",
+      "layout"
+    ]
+  }
+}

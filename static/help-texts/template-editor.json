@@ -1,0 +1,421 @@
+{
+  "template-editor.atmosphere": {
+    "title": "Atmosphere",
+    "where": "Template editor → Backdrop → Atmosphere",
+    "short": "Gentle movement drawn over the place picture, such as snow, mist or fireflies.",
+    "points": [
+      "Several can be on at once.",
+      "Shown over a picture only, not over a background video or a colour."
+    ],
+    "more": "The kinds: light particles, clouds, snow, rain, fireflies, bokeh, stars, dust in a beam, sun rays, mist, leaves, bubbles, sparkles, a warm light leak, or a parallax drift (the picture drifts while the people and things move a little the other way).",
+    "words": [
+      "snow",
+      "rain",
+      "mist",
+      "particles",
+      "parallax",
+      "weather",
+      "bg motion",
+      "motion on top"
+    ]
+  },
+  "template-editor.ambient-motion.across-cuts": {
+    "title": "Across cuts",
+    "where": "Template editor → Backdrop → Ambient motion → Across cuts",
+    "short": "Lets this element carry on from the scene before instead of starting again.",
+    "points": [
+      "It carries on when the scene before has an element with the same picture and action.",
+      "Clouds keep drifting, birds keep flying, lights keep their timing.",
+      "An element only this scene has starts at the cut."
+    ],
+    "words": [
+      "carry",
+      "continue",
+      "next scene",
+      "cut"
+    ]
+  },
+  "template-editor.ambient-motion.with-the-place": {
+    "title": "With the place",
+    "where": "Template editor → Backdrop → Ambient motion → With the place",
+    "short": "Shows this element only while the scene's place shows one variant.",
+    "points": [
+      "Birds by Day, stars at Night.",
+      "When the place changes variant at a moment, the element comes and goes with it."
+    ],
+    "more": "A place changes variant at a moment from its **Variant** tab: **＋ Change at a moment**.",
+    "words": [
+      "variant",
+      "day",
+      "night"
+    ]
+  },
+  "template-editor.ambient-motion.actions": {
+    "title": "Ambient motion actions",
+    "where": "Template editor → Backdrop → Ambient motion → What it does",
+    "short": "The actions are cards in Catalog → Backdrop → Ambient motion.",
+    "points": [
+      "To keep settings you like, make your own card there with **⧉ Duplicate**."
+    ],
+    "go": {
+      "page": "/catalog/bg_element",
+      "say": "Catalog → Backdrop → Ambient motion"
+    },
+    "words": [
+      "elements",
+      "action",
+      "birds",
+      "stars"
+    ]
+  },
+  "template-editor.camera.starts": {
+    "title": "When the camera starts",
+    "where": "Template editor → Camera → Settings → Starts",
+    "short": "Starts the camera move at its seconds, or at a moment of the scene.",
+    "points": [
+      "A moment can be a word, a character's action or the end of a path.",
+      "It follows the real voice, so it lands on the word even when the voice is slower or faster.",
+      "If that moment isn't in the scene, it starts at its seconds and the scene's page says so."
+    ],
+    "more": "At its seconds means the Delay above.\n\nA character's action hits a little after it starts, so add a few seconds after that moment.\n\nA moment can go missing when the scene has no word 7, or when an action was taken out.",
+    "words": [
+      "delay",
+      "moment",
+      "word",
+      "camera move",
+      "when"
+    ]
+  },
+  "template-editor.captions": {
+    "title": "Captions",
+    "where": "Template editor → Text → Captions",
+    "short": "The scene's words shown on the video as they're spoken, a few at a time.",
+    "points": [
+      "**Wording** says what they say, **Block** picks how they move, **Settings** holds their font, size, colour and place.",
+      "Title text is different: big words that stand on their own.",
+      "Setup → Subtitles turns captions off for the whole video."
+    ],
+    "more": "Captions usually sit near the bottom. Wording is the narration or words of your own; a block shows them word by word, karaoke style or as subtitles.",
+    "words": [
+      "subtitles",
+      "karaoke",
+      "words on screen",
+      "narration"
+    ]
+  },
+  "template-editor.sfx.suggested-sounds": {
+    "title": "Suggested sounds",
+    "where": "Template editor → Audio → SFX → Suggested sounds",
+    "short": "Sound effects whose trigger words this scene says, placed at that word.",
+    "points": [
+      "Nothing is added until you press **＋ Add**.",
+      "Words count in English or Hindi, once the scene's voice has been timed.",
+      "A sound's trigger words are in Library → Audios → **✎ Edit**."
+    ],
+    "go": {
+      "needs": "video",
+      "say": "Open a video → a scene's Template editor → Audio → SFX"
+    },
+    "words": [
+      "sound effects",
+      "sfx",
+      "trigger words",
+      "suggest"
+    ]
+  },
+  "template-editor.smart-overlays": {
+    "title": "Smart overlays",
+    "where": "Template editor → Smart overlays",
+    "short": "Quizzes, timelines, charts, comic panels, maps and Manim maths clips drawn over this scene.",
+    "points": [
+      "Up to 3 in one scene.",
+      "Each comes in at a moment of the scene: its start, a word and so on.",
+      "Which one is in front: Staging → Layers."
+    ],
+    "words": [
+      "explainer blocks",
+      "quiz",
+      "chart",
+      "map",
+      "timeline",
+      "comic",
+      "manim"
+    ]
+  },
+  "template-editor.staging": {
+    "title": "Staging",
+    "where": "Template editor → Staging",
+    "short": "Who is in a scene made with this template, and how each one is staged.",
+    "points": [
+      "**Layouts**: which layout the scene uses. **Cast**: how many characters and things.",
+      "**Layers**: where each one ends up, which is in front, and which of its parts show.",
+      "**Element-wise**: one character or thing at a time."
+    ],
+    "more": "In Layers you drag them on the screen.\n\nElement-wise sets how one comes in, moves across and goes out (Motion), and what its body does (Moves).",
+    "words": [
+      "cast",
+      "layers",
+      "layouts",
+      "element-wise",
+      "characters",
+      "things"
+    ]
+  },
+  "template-editor.layers.scene": {
+    "title": "Layers",
+    "where": "Template editor → Staging → Layers (a scene)",
+    "short": "Where this scene's characters, things, words and smart overlays end up, and which is in front.",
+    "points": [
+      "Drag one on the screen, or pick it here; arrow keys nudge it, Shift nudges more.",
+      "Turn it, size it, make it see-through, hide it here, or hide some of its parts (**Visibility**).",
+      "**Delete** takes a character or thing out of this scene; it asks first."
+    ],
+    "more": "After a delete, the ones after it move up, and what started at its moments starts when the scene starts. **↶ Undo** brings it back until you save.",
+    "go": {
+      "needs": "video",
+      "say": "Open a video → a scene's Template editor → Staging → Layers"
+    },
+    "words": [
+      "position",
+      "order",
+      "front",
+      "behind",
+      "move",
+      "nudge",
+      "delete"
+    ]
+  },
+  "template-editor.layers.template": {
+    "title": "Layers",
+    "where": "Template editor → Staging → Layers (a template)",
+    "short": "Where each character and thing ends up in this template's scenes, and which is in front.",
+    "points": [
+      "Drag one on the screen, or pick it here; arrow keys nudge it, Shift nudges more.",
+      "Pick one to set which of its parts show (**Visibility**).",
+      "A scene can still change its own: its template pop-up → Staging → Layers."
+    ],
+    "more": "**Delete** takes a character or thing out; it asks first. The ones after it move up, and what started at its moments starts when the scene starts. **↶ Undo** brings it back until you save.",
+    "words": [
+      "position",
+      "order",
+      "front",
+      "behind",
+      "move",
+      "nudge",
+      "delete"
+    ]
+  },
+  "template-editor.visibility.scene": {
+    "title": "Visibility",
+    "where": "Template editor → Staging → Layers → Visibility",
+    "short": "The parts of its picture in this scene: untick one to hide it here.",
+    "points": [
+      "A part stays hidden whatever its movements do, and a part inside it goes too: an arm takes its hand.",
+      "Hidden only here: the picture itself stays whole.",
+      "A rider in a chariot without legs, a character behind a desk without its lower half."
+    ],
+    "words": [
+      "hide",
+      "parts",
+      "show",
+      "legs"
+    ]
+  },
+  "template-editor.visibility.character": {
+    "title": "Visibility",
+    "where": "Template editor → Staging → Layers → Visibility",
+    "short": "The parts a character's picture can have: untick one to hide it here.",
+    "points": [
+      "A part stays hidden whatever its movements do, and a part inside it goes too: an arm takes its hand.",
+      "Hidden only here: the picture itself stays whole.",
+      "A rider in a chariot without legs, a character behind a desk without its lower half."
+    ],
+    "words": [
+      "hide",
+      "parts",
+      "show",
+      "legs"
+    ]
+  },
+  "template-editor.visibility.thing": {
+    "title": "Visibility",
+    "where": "Template editor → Staging → Layers → Visibility",
+    "short": "The parts a thing's picture can have: untick one to hide it here.",
+    "points": [
+      "A part stays hidden whatever its movements do, and a part inside it goes too.",
+      "Hidden only here: the picture itself stays whole."
+    ],
+    "words": [
+      "hide",
+      "parts",
+      "show"
+    ]
+  },
+  "template-editor.cast.things-not-placed": {
+    "title": "Things not placed",
+    "where": "Template editor → Staging → Cast → Things not placed",
+    "short": "Where a thing goes until you place it yourself in Staging → Layers.",
+    "points": [
+      "In the corners, beside the character, one big in the middle, in a row, or spread out."
+    ],
+    "words": [
+      "things",
+      "props",
+      "place",
+      "position"
+    ]
+  },
+  "template-editor.motion.path-character": {
+    "title": "Path",
+    "where": "Template editor → Staging → Element-wise → Motion → Path",
+    "short": "A path the character moves along while the scene plays.",
+    "points": [
+      "Points across (x) and raised (y), in % of the frame.",
+      "**Once** stays at the end; over and over glides back from the last point to the first; or there and back."
+    ],
+    "words": [
+      "path",
+      "points",
+      "move across",
+      "route"
+    ]
+  },
+  "template-editor.motion.path-thing": {
+    "title": "Path",
+    "where": "Template editor → Staging → Element-wise → Motion → Path",
+    "short": "A path the thing moves along while the scene plays.",
+    "points": [
+      "Points across (x) and down (y), in % of the frame.",
+      "**Once** stays at the end; over and over glides back from the last point to the first; or there and back."
+    ],
+    "words": [
+      "path",
+      "points",
+      "move across",
+      "route"
+    ]
+  },
+  "template-editor.character.faces": {
+    "title": "Faces",
+    "where": "Template editor → Staging → Element-wise → Faces",
+    "short": "Which way the character looks on screen: left, right, or as it's drawn.",
+    "points": [
+      "Left or right holds whatever its place: a picture drawn looking left is mirrored to look right.",
+      "Nothing is turned by itself.",
+      "A scene's own pictures can say otherwise for that scene."
+    ],
+    "words": [
+      "mirror",
+      "flip",
+      "direction",
+      "look left",
+      "look right"
+    ]
+  },
+  "template-editor.character.talks": {
+    "title": "Talks",
+    "where": "Template editor → Staging → Element-wise → Talks",
+    "short": "Its mouth moves with the words when this is set to Yes.",
+    "points": [
+      "Only a character set to Yes talks: the one speaking in the scene.",
+      "A narrator's voice alone moves no mouth."
+    ],
+    "words": [
+      "mouth",
+      "speak",
+      "talking",
+      "narrator"
+    ]
+  },
+  "template-editor.character.lip-sync": {
+    "title": "Lip sync",
+    "where": "Template editor → Staging → Element-wise → Lip sync",
+    "short": "On, the default, shapes its mouth to each sound; off only opens and closes it.",
+    "points": [
+      "A drawing uses its mouth's lip-sync positions (Movable aspects: Lip sync A to X).",
+      "A drawing without them gets shapes made from its own open and closed mouth.",
+      "A 3D character uses its face's mouth shapes, or its jaw."
+    ],
+    "words": [
+      "mouth shapes",
+      "visemes",
+      "lips",
+      "talking"
+    ]
+  },
+  "template-editor.character.comes-in": {
+    "title": "How it moves once in",
+    "where": "Template editor → Staging → Element-wise → Moves",
+    "short": "A way in set in Motion (Comes in) wins over a block that walks it in.",
+    "words": [
+      "comes in",
+      "walk in",
+      "entrance"
+    ]
+  },
+  "template-editor.moves.during": {
+    "title": "Movements while moving",
+    "where": "Template editor → Staging → Element-wise → Moves → Movements only while it comes in, goes out or moves across",
+    "short": "Movements from Catalog → Rigging → Movements, played only during one part of its motion.",
+    "points": [
+      "They move only the parts its drawing has.",
+      "How it comes in, goes out and moves across is set in Motion."
+    ],
+    "more": "These are the movements made of steps.",
+    "words": [
+      "walk",
+      "legs",
+      "wings",
+      "flap",
+      "during"
+    ]
+  },
+  "template-editor.moves.actions": {
+    "title": "Actions",
+    "where": "Template editor → Staging → Element-wise → Moves → Actions",
+    "short": "Each action plays its movement once, starting at a moment you pick.",
+    "points": [
+      "A moment of this one, of the scene (its start, a word), or of another character or thing.",
+      "Plus seconds moves it later; minus moves it earlier.",
+      "A sound can follow an action too: Audio → SFX."
+    ],
+    "more": "A keys movement, like a strike, suits an action best.\n\nThis one's own moments: its previous action ends, it's fully in, and so on. Another one's moments, for a reaction: it comes in, its action starts or ends.",
+    "words": [
+      "action",
+      "once",
+      "strike",
+      "reaction",
+      "moment"
+    ]
+  },
+  "template-editor.moves.hand-over": {
+    "title": "Handing a thing over",
+    "where": "Template editor → Staging → Element-wise → Moves → Parts that go or appear at a moment",
+    "short": "To hand a thing over, time three parts to the same word.",
+    "points": [
+      "The giver's held part goes on a word.",
+      "A thing with a path comes in on that word and moves across.",
+      "The other one's held part appears when that path ends."
+    ],
+    "words": [
+      "give",
+      "hand over",
+      "pass",
+      "held item"
+    ]
+  },
+  "template-editor.save-as.use-it": {
+    "title": "Use it for this scene",
+    "where": "Template editor → Save as a new template → Use it for this scene from now on",
+    "short": "The scene's template becomes the new one, and the scene's own changes are cleared.",
+    "points": [
+      "Nothing is lost: those changes are in the new template now.",
+      "The new template is added to this video's templates (Setup → Templates)."
+    ],
+    "words": [
+      "save as",
+      "new template",
+      "switch template"
+    ]
+  }
+}

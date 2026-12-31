@@ -16,7 +16,7 @@ function renderVoiceTuning() {
         <div class="muted tp-note" data-ct="desc">${esc(x.description || "No description yet.")}</div><div class="muted dl-sound" data-ct="sound">${esc(tuneSays(x))}</div><div class="ct-wrap" data-ct="tags">${tagLine(x)}</div>
         <div class="row" style="gap:4px;margin-top:auto"><span class="badge ${x.builtin ? "" : "ready"}" data-ct="creator">${x.builtin ? "built in" : "yours"}</span></div>${typeof ctWhen === "function" ? ctWhen(x) : ""}</div></div>`;
   $("#main").innerHTML = `${catalogNav("voice-tuning")}${tplSubNav("voice-tuning")}
-    <div class="card">${pageHead("Voice tuning", help("A tuning changes a voice that is already recorded or made: deeper, higher, like a radio, in a cave. Press a card to hear it on a voice on the right. Use one in the Voice studio's Voice tab, or on a voice card under Effects, where every voice it makes gets it. Choosing one copies its settings, so changing a card later changes nothing that already has them. Built-in ones can't be changed: duplicate one to make your own."),
+    <div class="card">${pageHead("Voice tuning", help("voice-studio.voice-tuning.catalog"),
       addButton({ cls: "tune-new", tip: "New voice tuning" }))}</div>
     <div class="tp-layout"><div class="tp-list">${found.bar}<div data-pg-anchor="${sk}"></div>${bar}
     <div class="card-grid tp-grid" data-ct-page="voice-tuning">${pg.items.map(card).join("") || emptyBox()}</div>${bar}</div>

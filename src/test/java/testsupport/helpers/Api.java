@@ -152,14 +152,21 @@ public final class Api {
     }
 
     public static String pageSource() {
-        return String.join("\n", pageScripts().stream().map(p -> Text.read(TestEnvironment.ROOT.resolve("static" + p))).toList());
+        // (2026-12-31) /help-texts.js is made by the studio from static/help-texts/, not a file. The "?" words that were in
+        // the page code are in those files now, so they come with it (a check that looks for a sentence still finds it).
+        List<String> parts = new java.util.ArrayList<>(pageScripts().stream().filter(p -> !p.equals("/help-texts.js")).map(p -> Text.read(TestEnvironment.ROOT.resolve("static" + p))).toList());
+        try (java.util.stream.Stream<Path> s = java.nio.file.Files.list(TestEnvironment.ROOT.resolve("static/help-texts"))) {
+            s.filter(p -> p.toString().endsWith(".json")).sorted().forEach(p -> parts.add(Text.read(p)));
+        } catch (java.io.IOException e) { throw new java.io.UncheckedIOException(e); }
+        return String.join("\n", parts);
     }
 
-    /** An add-on's page code: the scripts its addon.json lists, in order. */
+    /** An add-on's page code: the scripts its addon.json lists, in order, then its "?" words (its help_texts file). */
     public static String addonSource(String folder) {
         Path f = TestEnvironment.ROOT.resolve("user-additional-features").resolve(folder);
         JsonValue meta = JsonValue.parse(Text.read(f.resolve("addon.json")));
-        return String.join("\n", meta.get("scripts").map(p -> Text.read(f.resolve(p.str()))));
+        String code = String.join("\n", meta.get("scripts").map(p -> Text.read(f.resolve(p.str()))));
+        return meta.opt("help_texts").isString() ? code + "\n" + Text.read(f.resolve(meta.str("help_texts"))) : code;
     }
 
     public static boolean addonThere(String id) {

@@ -35,7 +35,7 @@ async function binDialog(keep = {}) {
   if (!d) return;
   const kinds = [...new Set(d.items.map((x) => x.kind))], picked = new Set((keep.picked || []).filter((id) => d.items.some((x) => x.id === id)));
   let kind = kinds.includes(keep.kind) ? keep.kind : "", q = keep.q || "", last = null;
-  modal(`<div class="row between"><div class="row" style="gap:6px"><h2 style="margin:0">🗑 Recently deleted</h2>${help(`What you delete in the studio (projects, videos, scenes, images, audio, ideas, instructions, watermarks, your templates and blocks) comes here first, with its files, instead of being removed from your Mac. Restore puts it back where it was. Delete for good removes its files from this Mac, and can't be undone. Nothing leaves here by itself. Tick several (Shift-click ticks a run) to restore or delete them together. The files are kept in user-data/${d.folder}/.`)}</div>
+  modal(`<div class="row between"><div class="row" style="gap:6px"><h2 style="margin:0">🗑 Recently deleted</h2>${help("settings.recently-deleted", { vals: { folder: d.folder } })}</div>
       <span class="muted" style="font-size:var(--size-small)">${d.items.length} item${d.items.length === 1 ? "" : "s"} · ${fmtBytes(d.bytes)}</span></div>
     ${d.items.length ? `<div class="row bin-bar">
       <label class="check" style="margin:0"><input type="checkbox" class="bin-all"> All</label>

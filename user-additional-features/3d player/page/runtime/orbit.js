@@ -23,7 +23,7 @@
     el.querySelector(":scope > .ps3d-help")?.remove();
     if (typeof help === "function") {   // (the studio's own ? button)
       if (getComputedStyle(el).position === "static") el.style.position = "relative";
-      el.insertAdjacentHTML("beforeend", help(PS3D.ORBIT_HELP));
+      el.insertAdjacentHTML("beforeend", help("3d-player.turn-the-view"));
       el.lastElementChild.classList.add("ps3d-help");
     }
     let bar = null;
@@ -75,7 +75,6 @@
       if (e.target.closest?.(".ps3d-help")) return; view.yaw = 0; view.lift = 0; view.roll = 0; view.zoom = 1; view.panX = 0; view.panY = 0; draw(); };
     return sync;
   };
-  PS3D.ORBIT_HELP = "Rotate: drag with one finger (across turns it, up or down shows it from above or below). Lean it over: hold Option (Alt) and drag across. Move: swipe with two fingers, or hold Shift and drag with one. Zoom: pinch, or a mouse's scroll wheel. Double-click: as it was.";
 
   /** A box over a scene's poster that takes the poster's own look: how it is turned, filtered and animated. */
 })();

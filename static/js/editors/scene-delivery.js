@@ -7,7 +7,7 @@ function sceneDeliveryBox(r, c) {
   const table = emotionsOf(projectOf(r.project_id), r, c), all = dlvUsed(c).filter((n) => table[n]);
   if (!all.length) return "";
   const name = all.includes(DLV_AT[c.id]) ? DLV_AT[c.id] : all[0], own = !!c.emotions?.[name];
-  return `<details class="pd-sec dl-scene" id="cs-dlv" data-name="${esc(name)}"><summary>Delivery settings <span class="ep-hint">${own ? "changed for this scene" : "as in the card"}</span> ${help("The chosen delivery's settings, changed for this scene only: the card in the Catalog stays as it is, and so do your other scenes. Lines of this scene said the same way follow them too. Make the voice again to hear them in the scene.")}</summary>
+  return `<details class="pd-sec dl-scene" id="cs-dlv" data-name="${esc(name)}"><summary>Delivery settings <span class="ep-hint">${own ? "changed for this scene" : "as in the card"}</span> ${help("clips-editor.scene.voice.delivery-settings")}</summary>
       ${all.length > 1 ? `<div class="row dl-names" role="group" aria-label="Which delivery" style="gap:6px;flex-wrap:wrap;margin-top:8px">${all.map((n) => `<button type="button" class="tog small" data-dn="${esc(n)}" aria-pressed="${n === name}">${esc(n)}</button>`).join("")}</div>` : ""}
       <div>${dlvFields(table[name], { rows: 3 })}</div>
       <div class="row" style="gap:8px;margin-top:10px">${dlvPlay(name)}<span class="muted grow" style="font-size:var(--size-small)">Hear a line with these settings</span><button type="button" class="ghost small dl-undo" ${own ? "" : "hidden"}>Back to the card's settings</button></div></details>`;

@@ -1,0 +1,20 @@
+{
+  "cremad-emotions.search": {
+    "title": "CREMA-D: actors' emotions",
+    "where": "Library → Audios → CREMA-D",
+    "short": "Short recordings of 91 actors, each saying a plain sentence with an emotion.",
+    "points": [
+      "Use one to show a voice model how a line should feel.",
+      "Don't use one as a voice sample: nothing found says the actors agreed to have their voices copied.",
+      "Free, no account; monetised videos are allowed, and credit is asked for (kept with the file: **Copy credit**)."
+    ],
+    "more": "The first search after a quiet time can take half a minute.",
+    "words": [
+      "emotion",
+      "acting",
+      "voice",
+      "feeling",
+      "delivery"
+    ]
+  }
+}

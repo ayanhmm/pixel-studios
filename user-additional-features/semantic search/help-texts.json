@@ -1,0 +1,67 @@
+{
+  "semantic-search.settings.about": {
+    "title": "Semantic index",
+    "where": "Site Settings → Semantic index",
+    "short": "Search the studio by what things mean, not only by the words in their names.",
+    "points": [
+      "The embedder you choose reads the sources you turn on, and only the fields you tick.",
+      "It reads each item once, and again only when it changes; a deleted one is dropped.",
+      "Catalog's **By meaning**, Auto-pilot's searches and the AI agents' searches use it."
+    ],
+    "more": "To begin with, the sources are the Catalog's pictures, sounds and videos.\n\nA search's words are read the same way, and the closest things come first, with how close they are.\n\nA source left off is searched by words.",
+    "go": { "say": "Site Settings → Semantic index" },
+    "words": ["semantic search", "search by meaning", "embedder", "similar", "meaning"]
+  },
+  "semantic-search.settings.embedder": {
+    "title": "Embedder",
+    "where": "Site Settings → Semantic index",
+    "short": "The model that reads the Catalog so it can be searched by meaning.",
+    "points": [
+      "Add one on this Mac in Connections → AI agents → Semantic index, under Locally hosted (role: Embedder).",
+      "Each embedder keeps its own index, so switching back doesn't read everything again.",
+      "Online embedders come later."
+    ],
+    "go": { "say": "Site Settings → Semantic index" },
+    "words": ["model", "provider", "embedding"]
+  },
+  "semantic-search.settings.lowest-match": {
+    "title": "Lowest match",
+    "where": "Site Settings → Semantic index",
+    "short": "Matches less alike than this aren't shown (0 to 1).",
+    "go": { "say": "Site Settings → Semantic index" },
+    "words": ["minimum score", "threshold"]
+  },
+  "semantic-search.settings.close-match": {
+    "title": "Close match",
+    "where": "Site Settings → Semantic index",
+    "short": "From this score a match is close enough to use as it is (0 to 1).",
+    "points": ["Auto-pilot then uses it rather than making a near copy."],
+    "go": { "say": "Site Settings → Semantic index" },
+    "words": ["threshold", "duplicate", "near copy"]
+  },
+  "semantic-search.settings.most-index-files": {
+    "title": "Most index files",
+    "where": "Site Settings → Semantic index → How the index is kept",
+    "short": "The index is kept in small files, so one change rewrites only one of them.",
+    "points": [
+      "Their number doubles as the index grows, up to this.",
+      "Lower it and the files are joined at the next save."
+    ],
+    "go": { "say": "Site Settings → Semantic index → How the index is kept" }
+  },
+  "semantic-search.settings.changes-read-together": {
+    "title": "Changes read together",
+    "where": "Site Settings → Semantic index → How the index is kept",
+    "short": "Changed items wait in a short list and are read by the next search by meaning.",
+    "points": ["When this many wait, they are read in the background without a search."],
+    "go": { "say": "Site Settings → Semantic index → How the index is kept" }
+  },
+  "semantic-search.settings.auto-check": {
+    "title": "Check everything by itself when needed",
+    "where": "Site Settings → Semantic index → How the index is kept",
+    "short": "A full check compares every item with what was read and reads only what differs.",
+    "more": "It runs by itself when the index is first made, after a backup is brought back, when the embedder changes or the list of changes is lost, and after a studio update (only the lists it ships).",
+    "go": { "say": "Site Settings → Semantic index → How the index is kept" },
+    "words": ["full check", "sync", "repair"]
+  }
+}

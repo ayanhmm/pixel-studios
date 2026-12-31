@@ -97,7 +97,7 @@
       if (typeof v === "string") return `<div class="ap-f">${lab}${v.length > 60 || v.includes("\n") ? `<textarea id="${esc(id)}" rows="${Math.min(8, 2 + Math.floor(v.length / 80))}" data-k="${esc(k)}" data-t="str">${esc(cur)}</textarea>` : `<input id="${esc(id)}" data-k="${esc(k)}" data-t="str" value="${esc(cur)}">`}</div>`;
       return `<div class="ap-f">${lab}<textarea id="${esc(id)}" rows="4" class="mono" data-k="${esc(k)}" data-t="json">${esc(typeof cur === "string" ? cur : JSON.stringify(cur, null, 2))}</textarea></div>`;
     };
-    return `<details class="ap-args" ${Object.keys(ed).length || AP.openSteps.has(a.id) ? "open" : ""} data-args="${esc(a.id)}"><summary>What it will run with ${help("Change any value before you allow it; the tool runs with your values and Auto-pilot is told what you changed.")}</summary>
+    return `<details class="ap-args" ${Object.keys(ed).length || AP.openSteps.has(a.id) ? "open" : ""} data-args="${esc(a.id)}"><summary>What it will run with ${help("agent-autopilot.step-values")}</summary>
       <div class="ap-fields">${Object.entries(a.args).map(([k, v]) => field(k, v)).join("")}</div></details>`;
   }
   // The values as the owner left them, or null when nothing changed (or a JSON field isn't JSON: then it says so).

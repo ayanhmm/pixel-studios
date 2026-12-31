@@ -1,0 +1,99 @@
+{
+  "cases": [
+    {
+      "id": "help-box-shape-and-closing",
+      "name": "A ? box opens on hover, stays on a click, and Esc gives the focus back",
+      "description": "Every ? now takes its words from a help-texts file and shows them in one shape: a bold first line, up to three points, and More closed. Pointing opens it, a click keeps it, and Esc or a click elsewhere closes it.\n\nFrom the help texts pull request, 2026-12-31.",
+      "folders": [
+        "Whole website",
+        "Before a push"
+      ],
+      "start": "Site Settings is open on Appearance; the ? buttons are not hidden",
+      "steps": [
+        "Point at the ? beside Top tabs and wait a moment, without clicking",
+        "Read the box: its first line, the points under it, and More",
+        "Move the pointer into the box and keep it there for a few seconds",
+        "Move the pointer away from the box and the ?",
+        "Click the ? beside Top tabs, then move the pointer away",
+        "Press Esc"
+      ],
+      "expect": "Pointing opens the box. Its first line is in bold, up to three short points follow, and More is closed. The box stays while the pointer is inside it and closes when the pointer leaves both. After the click it stays open with the pointer away. Esc closes it and the focus ring is back on the ?. The box is never cut off by the edge of the window.",
+      "clean_up": "",
+      "covers": [
+        "Help",
+        "Site Settings"
+      ]
+    },
+    {
+      "id": "help-box-more-by-keyboard",
+      "name": "More in a ? box opens with the keyboard, and the box stays",
+      "description": "More holds the rest of a ? text, closed until pressed. It must work without a mouse, and opening it must not close the box.\n\nFrom the help texts pull request, 2026-12-31.",
+      "folders": [
+        "Whole website",
+        "Phone, keyboard and Safari"
+      ],
+      "start": "Site Settings is open on Appearance; the ? buttons are not hidden",
+      "steps": [
+        "Press Tab until the ? beside Top tabs has the focus ring",
+        "Press Enter",
+        "Press Tab until More has the focus ring, then press Enter",
+        "Read what More shows",
+        "Press Esc"
+      ],
+      "expect": "Enter on the ? opens its box. Tab reaches More, and Enter opens it: a line about the header staying in place shows under the points. The box stays open and on screen (it scrolls when long). Esc closes it and the focus goes back to the ?.",
+      "clean_up": "",
+      "covers": [
+        "Help",
+        "Accessibility"
+      ]
+    },
+    {
+      "id": "command-palette-help-group",
+      "name": "⌘K finds help answers, last, and Back keeps the typed words",
+      "description": "⌘K now also searches every ? text, by plain words, with no network. The Help group shows only once something is typed, below every other group, and an answer opens inside the ⌘K box.\n\nFrom the help texts pull request, 2026-12-31.",
+      "folders": [
+        "Whole website",
+        "Before a push"
+      ],
+      "start": "Home, with the drawing desk add-on on",
+      "steps": [
+        "Press ⌘K (Ctrl+K off a Mac) and look at the list before typing",
+        "Type drawing desk",
+        "Look at the last group of the list",
+        "Choose The drawing desk in the Help group",
+        "Press ← Back",
+        "Choose The drawing desk in the Help group again and press Read the guide"
+      ],
+      "expect": "Before typing there is no Help group. After typing, Help is the last group, with five rows at most (and Show all N help answers when there are more), and none of its rows has a pin. The answer opens inside the ⌘K box: where it is, the bold first line and the points. Back shows the list again with drawing desk still typed. Read the guide closes the box and opens the drawing desk's how-to.",
+      "clean_up": "Close the ⌘K box.",
+      "covers": [
+        "Help",
+        "Search"
+      ]
+    },
+    {
+      "id": "command-palette-help-take-me-there",
+      "name": "⌘K help: Take me there uses the open video, and says where with none open",
+      "description": "A help answer about a place inside a video must use the video that is open, never pick another one, and with none open say in words where to go.\n\nFrom the help texts pull request, 2026-12-31.",
+      "folders": [
+        "Whole website",
+        "Videos/Clips editor"
+      ],
+      "start": "Home, with no video open; a project with at least one video",
+      "steps": [
+        "Press ⌘K (Ctrl+K off a Mac), type reorder scenes and choose Timeline in the Help group",
+        "Read the bottom of the answer",
+        "Close the ⌘K box, open a video and its Clips editor tab",
+        "Press ⌘K, type reorder scenes and choose Timeline in the Help group",
+        "Press Take me there"
+      ],
+      "expect": "With no video open there is no Take me there button: the answer says in words where it is (Open a video → Clips editor → Timeline). With the video open, Take me there closes the box, stays on that same video, and the timeline's ? is lit up for a moment. Nothing in the video changes.",
+      "clean_up": "",
+      "covers": [
+        "Help",
+        "Search",
+        "Clips editor"
+      ]
+    }
+  ]
+}

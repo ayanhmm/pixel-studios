@@ -26,7 +26,7 @@ async function soundMaker(opts = {}) {
   if (!opts.start) st.seed = Math.floor(Math.random() * 1e9);
   let base = structuredClone(st), whole = { pitch: 0, tail: 1 }, sel = 0, last = JSON.stringify(st), made = "", asked = 0, timer = 0;
   const undo = [];
-  modal(`<h2>${opts.title ? `Sound effect ${esc(opts.title)}` : "Make a sound effect"} ${help("A sound is made of up to 8 layers: tones and noises, each with its own pitch, shape, tone and echo. Start from a ready one and change it. It is made on this Mac by the studio's own code: the same settings always give the same sound.")}</h2>
+  modal(`<h2>${opts.title ? `Sound effect ${esc(opts.title)}` : "Make a sound effect"} ${help("voice-studio.sound-effect.about")}</h2>
     <h3 class="sd-h">Start from a ready sound</h3>
     <div class="sx-starts" data-nodirty>${cat.starters.map((x) => `<button type="button" class="sx-start" data-s="${esc(x.id)}" aria-pressed="false" data-tip="${esc(x.about)}">${sxPicture(x.recipe)}<b>${esc(x.name)}</b></button>`).join("")}</div>
     <div class="sd-card" data-nodirty>${sdPlayerHtml("sx-hear")}

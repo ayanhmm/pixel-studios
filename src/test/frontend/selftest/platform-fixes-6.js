@@ -87,12 +87,14 @@ export default async function (check) {
     return /Auto-pilot · Agent Chat/.test(chat) && /Auto-pilot · Agent Workflows/.test(flows) && (!label || label === "Create: New workflow") || JSON.stringify({ chat, flows, label });
   });
 
-  await check("Filters: a \"?\" pop-up opened by hovering lets clicks through, and the Filters pop-up does not open by itself on the next page (2026-12-20)", async () => {
+  // (2026-12-31, the owner: the box opened by hovering "stays while the pointer is inside it", so it takes the pointer now;
+  // before, from 2026-12-20, it let clicks through)
+  await check("Filters: a \"?\" pop-up opened by hovering stays while the pointer is in it, and the Filters pop-up does not open by itself on the next page", async () => {
     const pop = document.getElementById("help-pop");
     if (!pop || typeof fxClearAll !== "function") return true;
     const keep = { hidden: pop.hidden, hover: pop.dataset.hover };
     pop.dataset.hover = "1"; pop.hidden = false;
-    const through = getComputedStyle(pop).pointerEvents === "none";
+    const through = getComputedStyle(pop).pointerEvents !== "none";   // (named for what it checked before)
     pop.dataset.hover = ""; const clickable = getComputedStyle(pop).pointerEvents !== "none";
     pop.hidden = keep.hidden; pop.dataset.hover = keep.hover || "";
     // open the pop-up on All generations, then go to another page that has one

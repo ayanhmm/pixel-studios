@@ -1,0 +1,18 @@
+{
+  "openverse-pictures.search": {
+    "title": "Openverse: free photos and illustrations",
+    "where": "Library → Images → Openverse",
+    "short": "Openverse (by WordPress) searches hundreds of millions of openly licensed pictures.",
+    "points": [
+      "From Flickr, museums, Wikimedia and more.",
+      "By default only CC0, Public Domain and CC BY are shown: free for monetised videos; CC BY needs its credit, which is kept.",
+      "**Save** puts one in your images with its licence, credit and tags."
+    ],
+    "words": [
+      "photos",
+      "illustrations",
+      "artwork",
+      "free pictures"
+    ]
+  }
+}

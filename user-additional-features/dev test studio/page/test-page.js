@@ -106,4 +106,4 @@ function dtsGoneList() {
   };
 }
 
-ADDONS[DTS_ID] = { page: dtsPage, help: "Give a folder or one case to an AI agent with “Copy for an agent”, or follow the steps yourself and press Record a result." };
+ADDONS[DTS_ID] = { page: dtsPage };   // (its top bar "?": dev-test-studio.page in help-texts.json)
