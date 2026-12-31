@@ -72,15 +72,17 @@ final class ActingVoicesTests {
                 "directions", true, "voice_description", true, "seed", true, "takes_speed", false)));
         Host tags = host(ctx, "av-tags", JsonValue.obj("name", "tags", "acting", JsonValue.obj("emotions", JsonValue.arr("sad"),
                 "emotions_by_language", JsonValue.obj("hi", JsonValue.arr("calm")), "seed", true, "takes_speed", false)));
+        Host copy = host(ctx, "av-copy", JsonValue.obj("name", "copy", "acting", JsonValue.obj("voice_sample", true)));
         List<JsonValue> made = new ArrayList<>();
         try {
             oldRequest(plain, made);
             acted(act, made);
             unacted(tags, made);
             described(act, made);
+            copied(ctx, copy, act, made);
         } finally {
             for (JsonValue r : made) Steps.drop(r, Api.state().get("projects").byId(r.str("project")));
-            for (Host h : List.of(plain, act, tags)) { ok("/api/local-models/" + h.m().str("id") + "/stop"); Api.delete("/api/local-models/" + h.m().str("id")); }
+            for (Host h : List.of(plain, act, tags, copy)) { ok("/api/local-models/" + h.m().str("id") + "/stop"); Api.delete("/api/local-models/" + h.m().str("id")); }
         }
     }
 
@@ -168,6 +170,21 @@ final class ActingVoicesTests {
         h.forget();
         ok("/api/deliveries/sample", JsonValue.obj("name", "sad", "values", JsonValue.obj("description", "Tired and low."), "project", v[0]));
         check(h.requests().get(0).is("direction", "Tired and low.") && h.requests().get(0).dbl("speed") == 1, h.requests());
+    }
+
+    /** (2026-12-31) A model that copies a voice hears a voice sample's recording: a line's variant, when it has one. The other kind reads its description. */
+    private static void copied(TestContext ctx, Host h, Host words, List<JsonValue> made) {
+        String a = Steps.upload("/api/audio/upload?kind=voice&name=TEST%20copy", Steps.sine(ctx.tmp().resolve("copy.mp3"), "sine=f=330:duration=6"), "copy.mp3").str("id");
+        ok("/api/voice-samples", JsonValue.obj("name", "TEST copied", "description", "An old man.", "audio", a, "sample_ok", true,
+                "variants", JsonValue.arr(JsonValue.obj("delivery", "whisper", "audio", a, "from", 0, "to", 2))));
+        String id = Api.state().get("voice_samples").list().stream().filter(x -> x.is("name", "TEST copied")).findFirst().orElseThrow().str("id");
+        String[] v = video(h, JsonValue.obj("name", "Old", "sample", id), made), w = video(words, JsonValue.obj("name", "Old", "sample", id), made);
+        words.forget();
+        JsonValue lines = JsonValue.obj("lines", JsonValue.arr(line("One"), line("Two", "emotion", "whisper")));
+        for (String[] x : List.of(v, w)) { ok(x[2], lines); ok(x[2] + "/voice", JsonValue.obj()); }
+        List<JsonValue> q = h.requests();
+        check(q.size() == 2 && q.get(0).dbl("voice_sample") > 2.5 * q.get(1).dbl("voice_sample") && q.get(1).dbl("voice_sample") > 0, q);
+        check(words.requests().stream().allMatch(x -> x.is("voice_description", "An old man.") && !x.has("voice_sample")), words.requests());
     }
 
     /** A model that acts some emotions only: the others keep the studio's sound (here its tempo, as the model takes no speed). */

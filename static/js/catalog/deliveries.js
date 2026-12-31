@@ -62,11 +62,11 @@ function dlvWire(root, changed = () => {}) {
 // table before) is marked, with ↺ back to the Catalog's. → its name, or null
 const dlvKind = (o) => o.clips ? "video" : String(o.id).startsWith("c-") ? "scene" : "project";
 const dlvOwnOf = (owners, name) => owners.filter((o) => Object.keys(o?.emotions?.[name] || {}).length).at(-1);
-function pickDelivery({ title = "How is it said?", owners = [], cur = "" } = {}) {
+function pickDelivery({ title = "How is it said?", owners = [], cur = "", over = false } = {}) {
   const reel = owners.find((o) => o.clips), where = reel ? { video: reel.id } : owners[0] ? { project: owners[0].id } : {}, scene = owners.find((o) => dlvKind(o) === "scene");
   const mark = (x) => { const o = dlvOwnOf(owners, x.name); return o ? `This ${dlvKind(o)}'s version` : ""; };
   const acts = (x) => dlvOwnOf(owners, x.name) && S.voice_emotions?.[x.name] ? `<button type="button" class="ghost small icon-only dl-back" data-tip="Take this version away, and use the one it came from" aria-label="Take this version away">↺</button>` : "";
-  return pickDialog({ title, items: dlvSort(emotionsOf(...owners)), text: (x) => [x.name, x.description, ...(x.tags || [])].join(" "), key: "dlv",
+  return pickDialog({ title, over, items: dlvSort(emotionsOf(...owners)), text: (x) => [x.name, x.description, ...(x.tags || [])].join(" "), key: "dlv",
     draw: (xs) => `<div class="dl-grid">${xs.map((x) => dlvCard(x, { pick: true, on: x.name === (cur || "neutral"), mark: mark(x), acts: acts(x) })).join("")}</div>`,
     body: (list) => `<div class="row" style="gap:8px;margin-top:6px"><input data-pk-q type="search" placeholder="Search…" style="flex:1">${fromCatalog("deliveries")}</div><div style="margin-top:8px" data-pk-list>${list}</div>`,
     foot: `<div class="row window-buttons"><button value="cancel" class="ghost" formnovalidate>Close</button></div>`,

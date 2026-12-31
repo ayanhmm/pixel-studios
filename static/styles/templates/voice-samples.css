@@ -1,0 +1,15 @@
+/* Catalog → Audio → Voice samples: the recording and its trimming, and the variants (2026-12-31). The cards and the picker are the dialogue deliveries' (.dl-…). */
+.vsm-form { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+.vsm-rec { display: flex; flex-direction: column; gap: 6px; }
+.vsm-line { gap: 10px; flex-wrap: wrap; }
+.vsm-line:first-child { flex-wrap: nowrap; }
+.vsm-line label { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: var(--size-small); }
+.vsm-line input[type="number"] { width: 80px; }
+.vsm-wave { flex: 1; min-width: 0; height: 52px; border-radius: var(--round-box); background: var(--panel2); }
+.vsm-wave.trims { cursor: ew-resize; touch-action: none; }
+.vsm-say { flex: 1; min-width: 0; font-size: var(--size-small); overflow-wrap: anywhere; }
+.vsm-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin: 8px 0; }
+.vsm-list:empty { display: none; }
+.vsm-item { display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 1px solid var(--line); border-radius: var(--round-box); min-width: 0; }
+.vsm-variant { gap: 8px; margin: 6px 0; }
+.vsm-dlv { text-transform: capitalize; }

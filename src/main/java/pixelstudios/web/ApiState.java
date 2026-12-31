@@ -18,6 +18,7 @@ import pixelstudios.catalog.MediaDetails;
 import pixelstudios.catalog.MediaStore;
 import pixelstudios.catalog.Movements;
 import pixelstudios.catalog.Deliveries;
+import pixelstudios.catalog.VoiceSamples;
 import pixelstudios.catalog.Poses;
 import pixelstudios.store.Accounts;
 import pixelstudios.connections.Sites;
@@ -177,6 +178,7 @@ public final class ApiState {
         st.put("addons_off_by_you", FeatureFlagRoutes.offByYou());
         st.put("tag_ids", pixelstudios.catalog.TagIds.all());   // (2026-12-21) tag words → id: addresses filter by tag ids   // (2026-12-21) left out by the person's own switch in Site Settings → Feature flags
         st.put(Keys.VOICE_EMOTIONS, Deliveries.byName());   // the dialogue deliveries, by name (Catalog → Audio → Dialogue delivery)
+        st.put(Keys.VOICE_SAMPLES, VoiceSamples.list());   // (2026-12-31) Catalog → Audio → Voice samples
         st.put(Keys.TEMPLATES, Templates.out());
         st.put(Keys.LOCAL_MODELS, Models.list());   // none without the locally hosted models add-on
         st.put(Keys.INSTRUCTIONS, Instructions.list());   // Concepts → User's instructions

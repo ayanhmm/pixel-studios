@@ -1,5 +1,6 @@
 package pixelstudios.voices;
 
+import pixelstudios.catalog.VoiceSamples;
 import pixelstudios.util.Keys;
 import pixelstudios.store.Records;
 import pixelstudios.ai.ModelRole;
@@ -150,7 +151,7 @@ public final class ProjectVoices {
             String mid = Util.truthy(v, Keys.MODEL) ? Util.str(v, Keys.MODEL) : Util.str(target, Keys.VOICE_MODEL);   // no model of its own: the one it speaks with
             VoiceActing act = VoiceActing.of(mid.isBlank() ? Models.first(ModelRole.VOICE) : Models.entry(mid, ModelRole.VOICE));
             if (act == null) continue;
-            boolean heard = (act.usesDescription() && !Util.str(old, Keys.DESCRIPTION).equals(Util.str(v, Keys.DESCRIPTION)))
+            boolean heard = (act.usesDescription() && !VoiceSamples.described(old).equals(VoiceSamples.described(v)))
                     || (act.usesSample() && !Util.str(old, Keys.SAMPLE).equals(Util.str(v, Keys.SAMPLE)));
             if (heard) changed.add(Util.str(v, Keys.ID));
         }

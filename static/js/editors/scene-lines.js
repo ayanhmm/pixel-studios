@@ -13,7 +13,7 @@ const lineFollows = (c) => !c.lines?.length || c.lines.some((l) => !l.emotion);
 function lineRow(l, c, table, directed) {
   const name = (l.emotion || c.emotion || "neutral").toLowerCase(), k = l.intensity ?? c.intensity ?? 1;
   return `<div class="vl-row"><textarea class="vl-say" rows="1" maxlength="1000" aria-label="What this line says" placeholder="What this line says">${esc(l.text || "")}</textarea>
-      <div class="row vl-how"><button type="button" class="ghost small vl-dlv" data-tip="Choose how this line is said"><b>${esc(name)}</b>${l.emotion ? "" : `<span class="muted">as the scene</span>`}</button>
+      <div class="row vl-how"><span class="row vl-dlv-l"><span class="muted">Dialogue delivery</span><button type="button" class="ghost small vl-dlv" data-tip="Choose how this line is said" aria-label="Dialogue delivery: ${esc(name)}. Choose another"><b>${esc(name)}</b>${l.emotion ? "" : `<span class="muted">as the scene</span>`}<span aria-hidden="true">▾</span></button></span>
         <label class="muted">Strength <input type="range" class="vl-int" min="0" max="1" step="0.1" value="${k}" data-was="${k}"><span class="vl-intv">${Math.round(k * 100)}%</span></label>
         <label class="muted">Pause after <input type="number" class="vl-pause" min="0" max="5" step="0.05" value="${l.pause_after ?? ""}" placeholder="${table[name]?.pause ?? 0}"> s</label>
         ${l.speed != null ? `<label class="muted">Speed <input type="number" class="vl-speed" min="0.5" max="2" step="0.05" value="${l.speed}"> ×</label>` : ""}

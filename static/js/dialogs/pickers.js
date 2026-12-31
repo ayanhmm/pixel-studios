@@ -12,11 +12,12 @@
 // newer ask came first, null when the studio can't be reached: then the page's own match is used, and a calm line says so).
 // (2026-12-29) tabs: {attr, match(x, tab)}: a row of tabs in body (tabBar with that attr, the first one "": all); the open one is find's fourth value.
 const PICK_WAIT = 200;
-function pickDialog({ title, body, foot, items = [], text = () => "", draw = null, empty = "", filter = null, tabs = null, key = "", pick = null, multi = null, onChange = null, onDone = null, per = 0, find = null }) {
+function pickDialog({ title, body, foot, items = [], text = () => "", draw = null, empty = "", filter = null, tabs = null, key = "", pick = null, multi = null, onChange = null, onDone = null, per = 0, find = null, over = false }) {
   return new Promise((resolve) => {
     let done = false, q = "", f = "", tab = "", result = null;
     let m = $("#modal"); const chosen = multi ? new Set(multi) : null;
-    const finish = (v) => { if (done) return; done = true; onDone?.(); resolve(v); if (m.open) m.close(); };
+    // over: (2026-12-31) asked from inside a window: it opens above that window, which is there as it was when this has closed
+    const finish = (v) => { if (done) return; done = true; onDone?.(); if (over) { if (m.open) m.close(); setTimeout(() => resolve(v)); return; } resolve(v); if (m.open) m.close(); };
     // answered once the pop-up has closed (e.g. its picture without its background, made first): got() resolves the answer
     const later = (got) => { done = true; m.addEventListener("close", () => got().then(resolve), { once: true }); m.close(); };
     const ctx = { finish, later, chosen };
@@ -30,7 +31,7 @@ function pickDialog({ title, body, foot, items = [], text = () => "", draw = nul
     };
     modal(`<h2>${esc(title)}</h2>${body(per ? "" : list())}${foot}`,
       multi ? () => { result = items.map((x) => x.id).filter((id) => chosen.has(id)); return true; } : () => {},
-      { cls: "wide", nodirty: true, onClose: () => finish(result) });
+      { cls: "wide", nodirty: true, popup: over, onClose: () => finish(result) });
     m = $("#modal");   // (its own frame, when it opened above another window)
     const root = $("#modal-body"), box = $("[data-pk-list]", root);
     let seen = null, typing = 0;   // seen: Show more, drawn into view as the list scrolls
@@ -108,9 +109,9 @@ function pickImage({ title = "Choose one of your images", kind = "", noneLabel =
     pick: (id, e, ctx) => $("#ip-nobg").checked ? ctx.later(() => noBgOf(id)) : ctx.finish(id) });
 }
 // pickAudio: your audio as cards (▶ to listen first), filter by kind. Resolves with the id, or null.
-function pickAudio({ title = "Choose a sound" } = {}) {
+function pickAudio({ title = "Choose a sound", over = false } = {}) {
   const all = (S.audio || []).filter((a) => !a.hidden);
-  return pickDialog({ title, items: all, text: audSearchText, filter: { attr: "apk", match: (a, k) => (a.kind || "music") === k }, key: "ap", per: PICK_PER,
+  return pickDialog({ title, over, items: all, text: audSearchText, filter: { attr: "apk", match: (a, k) => (a.kind || "music") === k }, key: "ap", per: PICK_PER,
     find: (q, kind, page) => mediaFind("audio", { q, kind, page, per: PICK_PER }, "pick"),
     draw: (ok) => ok.length ? `<div class="card-grid au-grid">${ok.map((a) => { const [ic, kn] = audKind(a); return `<div class="au-card ap-card" data-ap="${esc(a.id)}">
           <div class="au-top"><button type="button" class="au-play ap-play" aria-label="Listen">▶</button>

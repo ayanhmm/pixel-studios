@@ -30,7 +30,7 @@ media/image-library/<id>.json   (Catalog → Images)
 media/images/projects/ (project pictures), media/images/ideas/, media/images/thumbs/, media/images/library/, media/images/project-images/<project-id>/ (a project's common images), media/images/lottie/ (animation files of saved LottieFiles animations)
 connections/sites/<site-id>.json   (the owner's own websites and open APIs)   connections/site-marks/<site-id>.json (where a site puts its watermark)   connections/site-settings/, connections/site-usage/, connections/site-icons/
 connections/local-models/<id>.json, connections/local-models/logs/, connections/local-models/tests/   (Connections → Locally hosted entries, what their hosts printed, Test results)
-catalog/blocks/<kind>/<id>.json, catalog/templates/<id>.json, catalog/deliveries/<id>.json (dialogue deliveries), catalog/tags.json   (Catalog → Templates and the block pages: the owner's own blocks, templates and tags; built-in ones are in the app's src/main/resources/templates/ folder, one file each)
+catalog/blocks/<kind>/<id>.json, catalog/templates/<id>.json, catalog/deliveries/<id>.json (dialogue deliveries), catalog/voice-samples/<id>.json with files/ (voice samples), catalog/tags.json   (Catalog → Templates and the block pages: the owner's own blocks, templates and tags; built-in ones are in the app's src/main/resources/templates/ folder, one file each)
 models/<name>/   (the owner's local models, one folder each: model files, own packages, host, pixel-host.json; never write here unless asked)
 downloads/ (inbox: the browser saves here)   downloads/<site-id>/<title>--<id>/<video title> - clip <n>.<ext>   (the clip's source_name keeps the site's file name)
 versions/<path>/<time>.json   (last 20 earlier versions of each file)

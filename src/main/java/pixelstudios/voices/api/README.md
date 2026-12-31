@@ -6,6 +6,7 @@ The interface the voice package owns and another feature answers, so voices neve
 
 - `ClipViews`: a scene as the page is told about it, for the voice routes that answer with one. `videos.ClipViewsImpl` answers it; `app.Main` sets it through `voices.VoicesNeeds`.
 - `DeliverySampler`: speaks a sample of a dialogue delivery. `voices.DeliverySample` answers it; `web.DeliveryRoutes` calls it.
+- `VoiceSampleService`: saves and deletes voice samples. `voices.VoiceSampleSaving` answers it; `web.VoiceSampleRoutes` calls it.
 
 ## Depends on
 

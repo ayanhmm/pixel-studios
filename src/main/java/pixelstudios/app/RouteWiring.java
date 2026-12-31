@@ -126,7 +126,9 @@ import pixelstudios.web.MediaFindRoutes;
 import pixelstudios.web.MediaRoutes;
 import pixelstudios.web.MovementRoutes;
 import pixelstudios.voices.DeliverySample;
+import pixelstudios.voices.VoiceSampleSaving;
 import pixelstudios.web.DeliveryRoutes;
+import pixelstudios.web.VoiceSampleRoutes;
 import pixelstudios.web.PoseRoutes;
 import pixelstudios.web.ProjectRoutes;
 import pixelstudios.web.ReelRoutes;
@@ -192,6 +194,7 @@ final class RouteWiring {
         CardRoutes.use(lazy(VideoCardService.class, VideoCardServiceImpl::new));
         CatalogVideoRoutes.use(lazy(CatalogVideoService.class, CatalogVideoServiceImpl::new));
         DeliveryRoutes.use(lazy(DeliveryService.class, DeliveryServiceImpl::new), new DeliverySample());
+        VoiceSampleRoutes.use(new VoiceSampleSaving());
         PoseRoutes.use(lazy(PoseService.class, PoseServiceImpl::new));
         AspectRoutes.use(lazy(AspectService.class, AspectServiceImpl::new));
         InstructionRoutes.use(lazy(InstructionService.class, InstructionServiceImpl::new),

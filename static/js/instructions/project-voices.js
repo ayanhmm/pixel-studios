@@ -36,10 +36,12 @@ function projectVoices(p, o = {}) {
 // pixel-host.json). The sample is audio from the Library, used only with the owner's own voice or with permission,
 // and sent only to the voice model on this Mac.
 function actingRows(v, m) {
-  const a = m?.acting || {}, au = v.sample ? (S.audio || []).find((x) => x.id === v.sample) : null;
-  return (a.voice_description ? `<label>Description ${help("This model makes a voice from words: who speaks and how they sound, like “A warm, slow old woman's voice”. Every line of this voice uses the same description, so it stays one person.")}</label><textarea class="pv-desc" rows="2" maxlength="300" placeholder="Who speaks and how they sound">${esc(v.description || "")}</textarea>` : "")
-    + (a.voice_sample ? `<label>Voice sample ${help("This model copies a voice from a short recording (up to 30 seconds are used). Use only your own voice, or one you have permission to use. It is sent only to the voice model on this Mac.")}</label><span class="row" style="gap:6px;flex-wrap:wrap"><button type="button" class="ghost small pv-sample">${au ? esc(au.name) : v.sample ? "Not in the Library any more" : "Choose from the Library…"}</button>${v.sample ? `<button type="button" class="mini-btn pv-sample-x" aria-label="Take the sample away">${ICON.cross}</button>` : ""}</span>
-      <span></span><label class="check" style="margin:0"><input type="checkbox" class="pv-sample-ok" ${v.sample_ok ? "checked" : ""}> It's my own voice, or I have permission to use it</label>` : "");
+  const a = m?.acting || {}, vsm = vsmOf(v.sample), au = v.sample && !vsm ? (S.audio || []).find((x) => x.id === v.sample) : null;
+  return (a.voice_description ? `<label>Description ${help("This model makes a voice from words: who speaks and how they sound, like “A warm, slow old woman's voice”. Every line of this voice uses the same description, so it stays one person.")}</label><textarea class="pv-desc" rows="2" maxlength="300" placeholder="${esc(vsm?.description ? `As the voice sample: ${vsm.description}` : "Who speaks and how they sound")}">${esc(v.description || "")}</textarea>` : "")
+    // (2026-12-31, owner) a voice of the Catalog (Audio → Voice samples): copied by a model that copies, its description read by one that makes a voice from words
+    + (a.voice_sample || a.voice_description ? `<label>Voice sample ${help(`A person's voice from Catalog → Audio → Voice samples. ${a.voice_sample ? "This model copies the voice from its recording (up to 30 seconds), and uses the variant of a line's delivery when it has one. Your own sound from the Library works too: only your own voice, or one you have permission to use. It is sent only to the voice model on this Mac." : "This model can't copy a recording: it is given the sample's description, unless you write one above."}`)}</label>
+      <span class="row" style="gap:6px;flex-wrap:wrap"><button type="button" class="ghost small pv-vsm">${vsm ? esc(vsm.name) : VSM_ID.test(v.sample || "") ? "Not in the Catalog any more" : "Choose a voice…"}</button>${a.voice_sample ? `<button type="button" class="ghost small pv-sample">${au ? esc(au.name) : v.sample && !VSM_ID.test(v.sample) ? "Not in the Library any more" : "From the Library…"}</button>` : ""}${v.sample ? `<button type="button" class="mini-btn pv-sample-x" data-tip="Take the sample away" aria-label="Take the sample away">${ICON.cross}</button>` : ""}</span>
+      ${a.voice_sample && v.sample && !VSM_ID.test(v.sample) ? `<span></span><label class="check" style="margin:0"><input type="checkbox" class="pv-sample-ok" ${v.sample_ok ? "checked" : ""}> It's my own voice, or I have permission to use it</label>` : ""}` : "");
 }
 // (2026-12-02, owner) a voice card's studio effects, in a few words: the voice studio's own words when it's installed
 // (2026-12-03: an add-on); without it they're kept on the card but not put on its voices, and the card says so
@@ -92,6 +94,11 @@ function wireProjectVoices(p, o = {}) {
     if (e.target.closest(".pv-sample") && c) {   // (2026-12-29) a voice sample from the Library
       const id = await pickAudio({ title: "Choose a voice sample (your own voice, or one you may use)" });
       if (id) { vs[Number(c.dataset.pv)].sample = id; return redraw(); }
+      return;
+    }
+    if (e.target.closest(".pv-vsm") && c) {   // (2026-12-31) a voice of the Catalog
+      const x = vs[Number(c.dataset.pv)], id = await pickVoiceSample({ cur: x.sample });
+      if (id) { x.sample = id; delete x.sample_ok; return redraw(); }
       return;
     }
     if (e.target.closest(".pv-sample-x") && c) { delete vs[Number(c.dataset.pv)].sample; delete vs[Number(c.dataset.pv)].sample_ok; return redraw(); }

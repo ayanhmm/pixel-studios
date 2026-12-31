@@ -3,6 +3,9 @@
 - `audios.js`: Catalog → Audios
 - `deliveries.js`: Catalog → Audio → Dialogue delivery: what applies where, its settings as fields, the picker
 - `deliveries-page.js`: that page: the cards, the play area and the window; `deliveries.js` keeps the values, the fields and the picker
+- `voice-samples.js`: Catalog → Audio → Voice samples: reading them, playing them, the picker
+- `voice-samples-page.js`: that page: the cards, the play area and the window
+- `voice-sample-recording.js`: a recording in that window: choosing the sound, its wave and the part to keep
 - `picture-trim.js`: auto-trim
 - `tags-and-pages.js`: tag filters, your own tags, lists in pages
 - `library-lists.js`: what the Image and the Video library list: a 3D scene is stored as a picture and shown with the videos (2026-12-27)

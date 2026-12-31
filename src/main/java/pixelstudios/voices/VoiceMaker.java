@@ -112,8 +112,8 @@ public final class VoiceMaker {
         VoiceActing act = VoiceActing.of(e, lang);   // null for a model that declares no acting: the request and sound as before
         Path work = null;
         try {
-            String sample;
-            try { sample = act == null ? null : act.sampleFor(card); } catch (IOException ex) { return Response.err(400, ex.getMessage()); }
+            Map<String, String> samples;   // by delivery: a voice sample can have a recording for each
+            try { samples = act == null ? Map.of() : act.samplesFor(card, pcs); } catch (IOException ex) { return Response.err(400, ex.getMessage()); }
             work = Files.createTempDirectory("pixel-voice-");
             StringBuilder list = new StringBuilder();
             int n = 0;
@@ -123,7 +123,7 @@ public final class VoiceMaker {
                 double sx = body.get(Keys.SPEED_X) instanceof Number nx ? nx.doubleValue() : 1;   // the project voice's own speed
                 VoiceLines.Piece sp = act == null ? pc : act.shaped(pc);   // an acted piece: no emotion sound from the studio
                 Map<String, Object> ask = Util.obj(Keys.TEXT, pc.text(), Keys.LANGUAGE, lang, Keys.VOICE, voice, Keys.SPEED, Util.round3(sp.speed() * sx));
-                if (act != null) act.addTo(ask, pc, card, sample);
+                if (act != null) act.addTo(ask, pc, card, samples.get(pc.emotion()));
                 byte[] req = Json.write(ask).getBytes(StandardCharsets.UTF_8);
                 HttpResponse<byte[]> r = VoiceTiming.post(e, ModelRole.VOICE, req, "application/json", Map.of());
                 Models.used(Util.str(e, Keys.ID));

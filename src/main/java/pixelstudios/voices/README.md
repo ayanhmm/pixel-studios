@@ -7,6 +7,7 @@ Makes the spoken voice of a scene on this Mac, or takes the owner's own recordin
 - `Voice`: the way in.
 - `VoiceMaker`: makes a scene's voice.
 - `DeliverySample`: a short line spoken in one dialogue delivery, to hear it; nothing is kept.
+- `VoiceSampleSaving`, `VoiceSampleValidator`: making a voice sample from a Library sound (its part is cut out and kept), and what is wrong with one as sent.
 - `VoiceLines`: the lines to speak.
 - `VoiceMore`: several voice pieces in one scene.
 - `VoiceTiming`, `VoiceRetime`, `SpeechAlign`: word timings, timing again and uploads, matching words to speech.

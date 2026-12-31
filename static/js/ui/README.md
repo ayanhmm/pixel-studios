@@ -19,6 +19,7 @@
 - `catalog-menu.js`: the Catalog's groups in its side column, their pages as tabs, and Browse all (`catalogGroups`, `catalogPages`, an add-on's own through `pages`), which one is open, drawn with `sideColumn` of `workshop-menu.js` (2026-12-27)
 - `workshop-sections.js`: on a tool's page, windows show in a section of the page (`#ws-pane`, with ‹ Back) instead of as pop-ups (`modal()` asks `workshopInline()`) (2026-12-18; 2026-12-25: a row of tabs only for a tool with `tabs` in `WORKSHOP`)
 - `searched-list.js`: (2026-12-26) the search box, Sort and tag filter over a page's cards, and the list they leave (Templates, blocks, Movements, Poses, Movable aspects, Motion effects, Smart overlays, Thumbnails).
+- `waveform.js`: a sound's wave as bars (voice samples, the voice studio).
 - `workshop-cards.js`: (2026-12-19) a Workshop page's list of what you made as cards, like the Catalog: a search box, a Show menu when the list holds kinds, Sort (newest, oldest, name) and its own Contents list (preview, created time). The add-on draws each card; `workshopCards(key, items, {card, fields, filters, wide})` adds the bar and the grid.
 
 `maker-parts.js` (2026-12-26): what every maker uses: `canvasPng`, `saveFile`, `saveImage`, `rangeBox` / `setRange` (a slider with its number). Use these rather than writing them again. Also a name that fills itself (`suggestName`), `whenGone`, `offScreen`, `oneAtATime`, `besidePreview`.

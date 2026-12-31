@@ -120,5 +120,5 @@ public final class Keys {
     public static final String ACTING = "acting", DIRECTION = "direction", DIRECTIONS = "directions", SAMPLE = "sample", SAMPLE_OK = "sample_ok";
     public static final String SEED = "seed", TAKES_SPEED = "takes_speed", VOICE_DESCRIPTION = "voice_description", VOICE_SAMPLE = "voice_sample";
     // (2026-12-29) ways of saying a line: Catalog → Audio → Dialogue delivery
-    public static final String DELIVERY = "delivery", DELIVERIES = "deliveries";
+    public static final String DELIVERY = "delivery", DELIVERIES = "deliveries", VOICE_SAMPLES = "voice_samples";   // (2026-12-31) voice_samples: Catalog → Audio → Voice samples
 }

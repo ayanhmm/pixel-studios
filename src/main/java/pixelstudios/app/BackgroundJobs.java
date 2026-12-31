@@ -4,6 +4,7 @@ import pixelstudios.catalog.Aspects;
 import pixelstudios.catalog.MediaStore;
 import pixelstudios.catalog.Movements;
 import pixelstudios.catalog.Deliveries;
+import pixelstudios.catalog.VoiceSamples;
 import pixelstudios.catalog.Poses;
 import pixelstudios.catalog.Transparency;
 import pixelstudios.config.Config;
@@ -32,7 +33,7 @@ final class BackgroundJobs {
         Posts.markInterrupted();
         Sites.startClock();
         synchronized (Store.LOCK) { MediaStore.writeIndex(); }   // user-data/media/image-index.json, up to date from the start
-        synchronized (Store.LOCK) { Instructions.load(); Styles.load(); Guides.load(); Movements.load(); Aspects.load(); Poses.load(); Deliveries.load(); }   // and user-data/work/user-instructions.md, up to date
+        synchronized (Store.LOCK) { Instructions.load(); Styles.load(); Guides.load(); Movements.load(); Aspects.load(); Poses.load(); Deliveries.load(); VoiceSamples.load(); }   // and user-data/work/user-instructions.md, up to date
         synchronized (Store.LOCK) { Movements.splitTypes(); }   // (once, 2026-12-03) 2D and 3D movements part ways
         Posts.startClock();   // scheduled posts: sent by the publishing add-on, or marked failed without it
         Watcher.start();
@@ -44,7 +45,7 @@ final class BackgroundJobs {
 
     /** (2026-12-03) One tool on its own: what it uses, nothing written at start. */
     private static void toolOnly() {
-        synchronized (Store.LOCK) { Movements.load(); Aspects.load(); Poses.load(); Deliveries.load(); }
+        synchronized (Store.LOCK) { Movements.load(); Aspects.load(); Poses.load(); Deliveries.load(); VoiceSamples.load(); }
         if (Config.toolName().equals("drawing-desk")) Transparency.start();
         Log.info("Only " + Config.toolName() + " (its own user-data/ keeps only what it uses)");
     }

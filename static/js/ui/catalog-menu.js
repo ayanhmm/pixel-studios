@@ -10,7 +10,7 @@ const CATALOG_KIND_NAME = { sound: "Baseline audio" };
 const catalogKind = (k) => ({ id: k, name: CATALOG_KIND_NAME[k] || kindName(k), pic: CATALOG_KIND_PIC[k] });
 const catalogTabPages = (key, tab) => (tab?.pages?.() || []).map(([id, name, pic]) => ({ id: `${key}/${id}`, name, pic: pic || tab.line || "effects" }));
 const CATALOG_IN_CAMERA = "video-styles";   // (the add-on's page that stands in Camera, as it does in the template editor)
-const CATALOG_IN_AUDIO = "equalisers";   // (the voice studio's page that stands in Audio)
+const CATALOG_IN_AUDIO = ["voice-tuning", "equalisers"];   // (the voice studio's pages that stand in Audio)
 // (2026-12-27, owner: "single pages from the left tab and then upper tabs inside them") The column's entries are these groups; the pages of
 // one are the row of tabs at its top (catalogTabs), and Browse all is the page with every group as a card, as the Workshop's All tools.
 // A group: {section, id, name, pic, say (one plain line for its card), pages}.
@@ -28,9 +28,9 @@ function catalogGroups() {
     group("Text", "motion-effects", "Motion effects", "effects", "Letters, lines, shapes and paths that make words move.", effects ? [{ id: "motion-effects", name: "All effects", pic: "effects" }, ...catalogTabPages("motion-effects", effects)] : []),
     group("Text", "typography", "Typography", "letter", "How the big words and the captions look.", ["big_text", "captions"].map(catalogKind)),
     group("Camera and sound", "camera", "Camera", "clip", "Camera moves, the cut to the next scene, and whole video looks.", [...["camera", "transition"].map(catalogKind), tab(CATALOG_IN_CAMERA)]),
-    group("Camera and sound", "audio", "Audio", "music", "How a scene uses music and sound, and how its lines are said.", [catalogKind("sound"), { id: "deliveries", name: "Dialogue delivery", pic: "mic" }, tab(CATALOG_IN_AUDIO)]),
+    group("Camera and sound", "audio", "Audio", "music", "How a scene uses music and sound, who speaks, and how its lines are said.", [catalogKind("sound"), { id: "deliveries", name: "Dialogue delivery", pic: "mic" }, { id: "voice-samples", name: "Voice samples", pic: "person" }, ...CATALOG_IN_AUDIO.map(tab)]),
     // another add-on's tab: a group of its own
-    ...Object.entries(TPL_ADDON_TABS).filter(([k]) => ![CATALOG_IN_CAMERA, CATALOG_IN_AUDIO, "motion-effects"].includes(k)).map(([k, x]) => group("More", k, x.label, x.line || "effects", x.say || "", x.pages ? catalogTabPages(k, x) : [tab(k)])),
+    ...Object.entries(TPL_ADDON_TABS).filter(([k]) => ![CATALOG_IN_CAMERA, ...CATALOG_IN_AUDIO, "motion-effects"].includes(k)).map(([k, x]) => group("More", k, x.label, x.line || "effects", x.say || "", x.pages ? catalogTabPages(k, x) : [tab(k)])),
   ].filter((g) => g.pages.length);
 }
 /** [[a section, its groups]], in order. */

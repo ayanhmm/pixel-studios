@@ -1,5 +1,6 @@
 package pixelstudios.voices;
 
+import pixelstudios.catalog.VoiceSamples;
 import pixelstudios.config.Config;
 import pixelstudios.store.Store;
 import pixelstudios.store.StoreFiles;
@@ -101,7 +102,7 @@ public final class VoiceActing {
         if (!pc.emotion().isBlank() && emotions.contains(pc.emotion())) { req.put(Keys.EMOTION, pc.emotion()); req.put(Keys.INTENSITY, Util.round3(pc.intensity())); }
         String d = directionFor(pc);
         if (!d.isBlank()) req.put(Keys.DIRECTION, d);
-        if (description && card != null && !Util.str(card, Keys.DESCRIPTION).isBlank()) req.put(Keys.VOICE_DESCRIPTION, Util.str(card, Keys.DESCRIPTION));
+        if (description && !VoiceSamples.described(card).isBlank()) req.put(Keys.VOICE_DESCRIPTION, VoiceSamples.described(card));   // its own, else its voice sample's
         if (sample && sampleB64 != null) req.put(Keys.VOICE_SAMPLE, sampleB64);
         if (seed) req.put(Keys.SEED, seedOf(card));
     }
@@ -130,15 +131,42 @@ public final class VoiceActing {
     // ------------------------------------------------------------ the voice sample
     /** A voice card's sample, as base64 WAV (mono, 24 kHz, at most 30 s), for a model that copies a voice; null when this
      *  model doesn't use one. Read outside the lock. Sent only to the model on this computer, never anywhere else. */
-    String sampleFor(Map<String, Object> card) throws IOException, InterruptedException {
-        if (!sample) return null;
-        if (card == null || Util.str(card, Keys.SAMPLE).isBlank()) throw new IOException("This voice model speaks in a voice copied from a sample: give the voice card a voice sample from the Library.");
+    String sampleFor(Map<String, Object> card, String delivery) throws IOException, InterruptedException {
+        return sample ? wav(recordingOf(card, delivery)) : null;
+    }
+
+    /** The samples of a voice's pieces, by delivery: each recording is read once. */
+    Map<String, String> samplesFor(Map<String, Object> card, List<VoiceLines.Piece> pieces) throws IOException, InterruptedException {
+        Map<String, String> out = new LinkedHashMap<>();
+        Map<Path, String> read = new LinkedHashMap<>();
+        if (sample) for (VoiceLines.Piece pc : pieces) if (!out.containsKey(pc.emotion())) {
+            Path src = recordingOf(card, pc.emotion());
+            if (!read.containsKey(src)) read.put(src, wav(src));
+            out.put(pc.emotion(), read.get(src));
+        }
+        return out;
+    }
+
+    /** The file a voice card's sample is: a voice sample's (Catalog), in the line's delivery when it has that variant, or a Library sound. */
+    private static Path recordingOf(Map<String, Object> card, String delivery) throws IOException {
+        if (card == null || Util.str(card, Keys.SAMPLE).isBlank()) throw new IOException("This voice model speaks in a voice copied from a sample: give the voice card a voice sample from the Catalog, or a sound from the Library.");
+        String id = Util.str(card, Keys.SAMPLE);
+        if (VoiceSamples.names(id)) {   // (2026-12-31) said to be allowed when it was added
+            Path f;
+            synchronized (Store.LOCK) { Map<String, Object> x = VoiceSamples.get(id); f = x == null ? null : VoiceSamples.recording(x, delivery); }
+            if (f == null || !Files.isRegularFile(f)) throw new IOException("The voice card's voice sample isn't in the Catalog any more: choose another.");
+            return f;
+        }
         if (!Util.truthy(card, Keys.SAMPLE_OK)) throw new IOException("Tick that the voice sample is your own voice, or used with permission, before it is used.");
         Map<String, Object> a;
-        synchronized (Store.LOCK) { a = Store.AUDIO.get(Util.str(card, Keys.SAMPLE)); }
+        synchronized (Store.LOCK) { a = Store.AUDIO.get(id); }
         if (a == null) throw new IOException("The voice card's sample isn't in the Library any more.");
         Path src = Bin.ud(Util.str(a, Keys.FILE));
         if (src == null || !Files.isRegularFile(src)) throw new IOException("The voice card's sample file is missing.");
+        return src;
+    }
+
+    private static String wav(Path src) throws IOException, InterruptedException {
         Path tmp = Files.createTempFile("pixel-sample-", ".wav");
         try {
             VoiceTiming.ffmpeg(List.of("-i", src.toString(), "-t", String.valueOf(SAMPLE_SECONDS), "-ac", "1", "-ar", String.valueOf(Voice.SR), "-c:a", "pcm_s16le", tmp.toString()));
@@ -150,7 +178,7 @@ public final class VoiceActing {
     /** A voice card's description and sample: null when fine, else why not. */
     static String cardError(Map<String, Object> x) {
         if (x.get(Keys.DESCRIPTION) != null && !(x.get(Keys.DESCRIPTION) instanceof String s && s.length() <= MAX_TEXT)) return "a voice's description is text of at most " + MAX_TEXT + " characters";
-        if (x.get(Keys.SAMPLE) != null && !(x.get(Keys.SAMPLE) instanceof String s && s.length() <= 80)) return "a voice's sample is the id of audio in the Library";
+        if (x.get(Keys.SAMPLE) != null && !(x.get(Keys.SAMPLE) instanceof String s && s.length() <= 80)) return "a voice's sample is the id of a voice sample in the Catalog, or of a sound in the Library";
         if (x.get(Keys.SAMPLE_OK) != null && !(x.get(Keys.SAMPLE_OK) instanceof Boolean)) return "a voice's sample_ok is true or false";
         if (x.get(Keys.SEED) != null && !(x.get(Keys.SEED) instanceof Number n && n.doubleValue() >= 0 && n.doubleValue() <= 2_147_483_647d && n.doubleValue() == Math.floor(n.doubleValue()))) return "a voice's seed is a whole number from 0 to 2147483647";
         return null;

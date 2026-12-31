@@ -7,6 +7,7 @@ What videos are made from: pictures, sounds, videos, cards, movements, poses and
 - Pictures: `Images`, `Variants` (versions of one picture), `VariantParts` (the moving parts a variant lacks, in words: it is saved with this warning, 2026-12-29), `VariantsFromCutouts` (turns old cut-outs into variants, once), `Transparency` (does a picture have a background).
 - Sounds and videos: `Library` (the owner's audio, and what is added to a finished video), `MediaStore` (saving files, where they are used), `MediaDetails` (tabs, descriptions, edits), `Videos`, `SoundMoments`, `SoundTriggers` (sound effects' trigger words, and the effects a scene's spoken words suggest).
 - Ways of saying a line: `Deliveries` (Catalog → Audio → Dialogue delivery: the built-in ones, the owner's own, and what a project or video changes).
+- `VoiceSamples`: Catalog → Audio → Voice samples: recordings of one person with a description, their variants, and what a voice card takes from them (2026-12-31).
 - Cards: `Cards`, `CardNames` (a card's name read as its id in a scene's Images, and the "use s-xxx" hint), `CardLibrary` (cards in named folders), `Story` (a story's characters, places and things), `CatalogFill` (what a card takes from a Catalog item: Add from catalog).
 - Moving drawings: `LibraryRigs`, `Movements`, `BuiltinMovements`, `Poses`, `Aspects` (the named parts a drawing can have), `SavedAnimations`.
 - `Brand`: the owner's own watermarks.

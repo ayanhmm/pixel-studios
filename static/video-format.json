@@ -530,11 +530,11 @@
           },
           "sample": {
             "type": "string",
-            "description": "(2026-12-29) For a voice model that copies a voice from a recording (like Indic-Mio): a Catalog \u2192 Audios id. Only the owner's own voice, or one used with permission; at most 30 seconds are used, sent only to the voice model on this Mac."
+            "description": "(2026-12-29) For a voice model that copies a voice from a recording (like Indic-Mio): a voice sample's id (vs-\u2026, Catalog \u2192 Audio \u2192 Voice samples; its description also serves models that make a voice from words) or a Library sound's id. Only the owner's own voice, or one used with permission; at most 30 seconds are used, sent only to the voice model on this Mac."
           },
           "sample_ok": {
             "type": "boolean",
-            "description": "(2026-12-29) true: the owner says the sample is their own voice, or used with permission. Without it the sample isn't used."
+            "description": "(2026-12-29) true: the owner says the sample is their own voice, or used with permission. Without it a Library sound isn't used; a voice sample says it itself."
           },
           "seed": {
             "type": "integer",

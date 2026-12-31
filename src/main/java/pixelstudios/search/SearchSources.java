@@ -8,6 +8,7 @@ import pixelstudios.catalog.Aspects;
 import pixelstudios.catalog.CatalogSearch;
 import pixelstudios.catalog.Movements;
 import pixelstudios.catalog.Deliveries;
+import pixelstudios.catalog.VoiceSamples;
 import pixelstudios.catalog.Poses;
 import pixelstudios.instructions.Guides;
 import pixelstudios.instructions.Instructions;
@@ -75,6 +76,7 @@ public final class SearchSources {
         out.add(listed("movements", "Movements", "Catalog → Templates → Movements; GET /api/movements", () -> Movements.list(), x -> "movement (" + Movements.typeOf(x) + ")"));
         out.add(listed("poses", "Poses", "Catalog → Templates → Poses; GET /api/poses", () -> Poses.list(), x -> "pose"));
         out.add(listed("deliveries", "Dialogue deliveries", "Catalog → Audio → Dialogue delivery (ways of saying a line); GET /api/deliveries", () -> Deliveries.list(), x -> "dialogue delivery"));
+        out.add(listed("voice-samples", "Voice samples", "Catalog → Audio → Voice samples (a person's voice: how it sounds, and a recording); GET /api/voice-samples", () -> VoiceSamples.list(), x -> "voice sample"));
         out.add(listed("aspects", "Movable aspects", "Catalog → Templates → Movable aspects; GET /api/aspects", () -> Aspects.list(), x -> "movable aspect"));
         Field note = new Field(Keys.NOTE, "Note", ""), instruction = new Field(SearchKeys.INSTRUCTION, "Instruction", "");
         out.add(new IndexSource("templates", "Templates", "Catalog → Templates; GET /api/templates", List.of(NAME, note),

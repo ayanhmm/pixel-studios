@@ -32,6 +32,7 @@ Takes each request, finds the route for it, and replies. A request goes `HttpDoo
 | `CatalogSearchRoutes` | One search of the Catalog, by meaning or by words (`GET /catalog/search`, outside the lock). |
 | `MediaFindRoutes` | One paged search of pictures or sounds (`GET`/`POST /api/images/find`, `/api/audio/find`). |
 | `DeliveryRoutes` | Dialogue deliveries: list, save, delete, hear a sample. |
+| `VoiceSampleRoutes` | Voice samples: list, save, delete. |
 | `FeatureFlagRoutes` | Site Settings → Feature flags: every add-on's switch, now and at the next start (`GET`/`POST /feature-flags`, outside the lock). |
 | `SceneRoutes`, `LocalModelRoutes` | Making a scene and its voice; locally hosted models. |
 | `RateLimit` | How often one caller may ask, per minute (limits in `server.json`). |
