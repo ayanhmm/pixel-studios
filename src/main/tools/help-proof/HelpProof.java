@@ -44,11 +44,11 @@ public final class HelpProof {
                 }
             }
         }
-        Path out = root.resolve("user-data/help-proof.html");
+        Path out = args.length > 1 ? Path.of(args[1]).toAbsolutePath() : root.resolve("user-data/help-proof.html");   // a second argument: write it there instead (the tests do)
         Files.createDirectories(out.getParent());
         Files.writeString(out, page(areas, problems), StandardCharsets.UTF_8);
         int n = areas.values().stream().mapToInt(List::size).sum();
-        System.out.println("Wrote " + n + " help texts in " + areas.size() + " areas to " + root.relativize(out).toString().replace('\\', '/'));
+        System.out.println("Wrote " + n + " help texts in " + areas.size() + " areas to " + (out.startsWith(root) ? root.relativize(out) : out).toString().replace('\\', '/'));
         for (String p : problems) System.out.println("Problem: " + p);
     }
 

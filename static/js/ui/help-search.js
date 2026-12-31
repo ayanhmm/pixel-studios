@@ -26,20 +26,24 @@ function helpSearch(q) {
 // Where "Take me there" goes. go.needs "video": the place is inside a video, and only the video on screen is used (one is
 // never chosen for you). Returns { run } when it can go, { say } when it can only tell you where, or null.
 function helpGoTo(e) {
-  const g = e.go || {}, here = () => $(`.help-i[data-help-id="${CSS.escape(e.id)}"]`);
-  if (g.needs === "video" && !(view && reelOf(view.reelId))) return g.say ? { say: g.say } : null;
-  if (g.page) return { run: () => helpOpenPlace(g.page, e.id) };
+  const g = e.go || {}, here = () => $(`.help-i[data-help-id="${CSS.escape(e.id)}"]`), r = view && reelOf(view.reelId);
+  if (g.needs === "video") {   // the video that is open, never another: with none open, it says where in words
+    if (!r) return g.say ? { say: g.say } : null;
+    return { run: () => { if (view.page !== r.project_id || view.reelId !== r.id) go(r.project_id, r.id); helpShowQuestionMark(e.id, 20, g.say); } };
+  }
+  if (g.page) return { run: () => helpOpenPlace(g.page, e.id, g.say) };
   if (here()) return { run: () => helpShowQuestionMark(e.id) };
   return g.say ? { say: g.say } : null;
 }
-function helpOpenPlace(page, id) {
+function helpOpenPlace(page, id, say) {
   if (location.pathname !== page) { const [, a = "", ...rest] = page.split("/"); go(decodeURIComponent(a), rest.map(decodeURIComponent).join("/")); }
-  helpShowQuestionMark(id);
+  helpShowQuestionMark(id, 20, say);
 }
-// Scrolls to the "?" of that text on the page and lights it up for a moment (still, with Reduce motion on).
-function helpShowQuestionMark(id, tries = 20) {
+// Scrolls to the "?" of that text on the page and lights it up for a moment (still, with Reduce motion on). When the "?" is
+// further in (a tab or a scene that isn't open), it says where in words instead.
+function helpShowQuestionMark(id, tries = 20, say = "") {
   const b = $(`.help-i[data-help-id="${CSS.escape(id)}"]`);
-  if (!b) { if (tries > 0) setTimeout(() => helpShowQuestionMark(id, tries - 1), 100); return; }
+  if (!b) { if (tries > 0) setTimeout(() => helpShowQuestionMark(id, tries - 1, say), 100); else if (say) toast("It's here: " + say.replace(/^Open a video → /, "")); return; }
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   b.scrollIntoView({ block: "center", behavior: still ? "auto" : "smooth" });
   b.classList.add("help-here"); b.focus({ preventScroll: true });
