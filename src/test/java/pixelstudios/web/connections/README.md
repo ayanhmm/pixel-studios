@@ -8,8 +8,10 @@ Tests outside sites and locally hosted models.
 - `SitesTests`, `SiteUsageTests`: groups `sites`, `site_usage`.
 - `UsageNotesTests`: group `usage_notes`: built-in notes everywhere, the owner's own, and the built-in ones back.
 - `ModelQueueTests`: group `model_queue_threads`.
+- `ModelHostTests`: group `model_hosts`: the BiRefNet lite, CLIP, DNSMOS, EmbeddingGemma and DreamShaper hosts' own
+  `serve.py` with a stand-in model, their Memory and other settings, and every local model's settings.
 - `LocalModelsTests`: group `local_models`. Its parts:
-  - `LocalEntriesTests`: renderer, background remover and web page entries, idle stop, entries as sites.
+  - `LocalEntriesTests`: renderer, background remover, scorer and web page entries, idle stop, entries as sites.
   - `LocalScenesTests`: scenes made by the local renderer.
   - `LocalVoiceTests`, `LocalMixTests`: voices from the voice model, and how they sound in built videos.
   - `LocalHeardTests`: word timing and voice effects.

@@ -1,0 +1,80 @@
+{
+  "name": "DreamShaper 8 pictures (painted, Draw Things)",
+  "role": "image",
+  "type": "service",
+  "start": "python3 {hosts}/dreamshaper-v8/serve.py --port {port}",
+  "port": 9117,
+  "health": "/health",
+  "idle_minutes": 10,
+  "start_timeout": 60,
+  "languages": [],
+  "voices": [],
+  "needs_gb": 2.3,
+  "settings": [
+    {
+      "key": "size",
+      "name": "Largest side of a picture",
+      "default": "768",
+      "choices": [
+        {
+          "value": "512",
+          "name": "512 (least memory)"
+        },
+        {
+          "value": "640",
+          "name": "640"
+        },
+        {
+          "value": "768",
+          "name": "768"
+        }
+      ],
+      "help": "The longest side a picture may have, in pixels. Smaller pictures take less memory and time and show less detail; a picture asked for bigger keeps its shape and is made smaller."
+    }
+  ],
+  "note": "DreamShaper 8 (Stable Diffusion 1.5, CreativeML OpenRAIL-M) run offline with draw-things-cli on a Mac. POST /generate {prompt, width, height}; optional negative, seed, steps, cfg. Sizes rounded to 64, max side 768. DPM++ 2M Karras, 25 steps, CFG 7, clip skip 1, one picture at a time. Python standard library only.",
+  "usage_notes": [
+    "Use it for: painted and half-real pictures, scenes and characters, private and free. For anime, use Anything V3.",
+    "Write a short description in English, most important first. The longest side is 768 unless the card's setting lowers it.",
+    "Watch out: not for words in the picture or several people touching; hands often need a second try. Don't run it with a voice model or a render.",
+    "Not tried on the owner's Mac yet."
+  ],
+  "setup": {
+    "version": "DreamShaper 8 as Draw Things packs it (dreamshaper_v8_f16.ckpt), with draw-things-cli 26.1023.0",
+    "licence": "CreativeML OpenRAIL-M (the model), GPL-3.0 (draw-things-cli)",
+    "from": [
+      "Draw Things' own model downloads"
+    ],
+    "disk_gb": 2.2,
+    "memory_gb": 2.3,
+    "only": "mac",
+    "needs": [
+      {
+        "os": "mac",
+        "programs": [
+          "draw-things-cli"
+        ]
+      }
+    ],
+    "run": [
+      {
+        "os": "mac",
+        "what": "downloading the model with draw-things-cli (about 2.1 GB)",
+        "makes": [
+          "dreamshaper_v8_f16.ckpt"
+        ],
+        "commands": [
+          [
+            "draw-things-cli",
+            "models",
+            "ensure",
+            "--models-dir",
+            "{folder}",
+            "--model",
+            "dreamshaper_v8_f16.ckpt"
+          ]
+        ]
+      }
+    ]
+  }
+}

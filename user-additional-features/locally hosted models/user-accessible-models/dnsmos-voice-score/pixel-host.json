@@ -1,0 +1,73 @@
+{
+  "name": "DNSMOS voice quality score",
+  "role": "score",
+  "type": "service",
+  "start": "{folder}/.venv/bin/python {hosts}/dnsmos-voice-score/serve.py --port {port}",
+  "start_windows": "\"{folder}\\.venv\\Scripts\\python.exe\" \"{hosts}/dnsmos-voice-score/serve.py\" --port {port}",
+  "port": 9115,
+  "health": "/health",
+  "idle_minutes": 10,
+  "start_timeout": 60,
+  "languages": [],
+  "voices": [],
+  "media": [
+    "audio"
+  ],
+  "needs_gb": 0.3,
+  "settings": [
+    {
+      "key": "memory",
+      "name": "Memory",
+      "default": "auto",
+      "choices": [
+        {
+          "value": "auto",
+          "name": "Automatic"
+        },
+        {
+          "value": "low",
+          "name": "Low memory (slower)"
+        },
+        {
+          "value": "fast",
+          "name": "Faster"
+        }
+      ],
+      "help": "Automatic loads the model for the first request and lets it go after 10 minutes with nothing to do. Low memory lets it go after every request and runs it with one thread and no spare memory kept, so each request takes longer. Faster keeps it loaded until the card's own idle time stops the host, so requests after the first start at once. Not measured on the owner's Mac yet."
+    }
+  ],
+  "note": "Scores how clean a voice recording sounds, from 1 to 5, with details for the speech and the background. DNSMOS sig_bak_ovr model (Microsoft, CC BY 4.0, about 1 MB) on the processor with onnxruntime; sound read with ffmpeg. Memory use is an estimate, not measured yet.",
+  "usage_notes": [
+    "Use it for: checking that a voice line or recording is clean: no noise, hum or crackle, and the voice clear (Scoring).",
+    "It does not judge acting, emotion or whether the words are right, and it is not for music.",
+    "It hears the first 2 minutes at most.",
+    "Not tried on the owner's Mac yet."
+  ],
+  "setup": {
+    "version": "DNSMOS sig_bak_ovr.onnx from microsoft/DNS-Challenge, commit 785ab12275d5, with onnxruntime 1.32.0",
+    "licence": "CC BY 4.0 (Microsoft)",
+    "from": [
+      "github.com/microsoft/DNS-Challenge",
+      "pypi.org"
+    ],
+    "disk_gb": 0.2,
+    "python": "3.12",
+    "package": "onnxruntime",
+    "needs": [
+      {
+        "programs": [
+          "ffmpeg"
+        ]
+      }
+    ],
+    "files": [
+      {
+        "from": "https://raw.githubusercontent.com/microsoft/DNS-Challenge/785ab12275d5cf9341c5e946b0eee9f8825ece3b/DNSMOS/DNSMOS",
+        "to": "model",
+        "sha256": {
+          "sig_bak_ovr.onnx": "269fbebdb513aa23cddfbb593542ecc540284a91849ac50516870e1ac78f6edd"
+        }
+      }
+    ]
+  }
+}

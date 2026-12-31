@@ -1,0 +1,80 @@
+{
+  "name": "Qwen3-TTS small, voice of a sample (English)",
+  "role": "voice",
+  "type": "service",
+  "start": "{folder}/.venv/bin/python {hosts}/qwen3-tts-small-copy/serve.py --port {port}",
+  "port": 9112,
+  "health": "/health",
+  "idle_minutes": 10,
+  "start_timeout": 60,
+  "languages": [
+    "en"
+  ],
+  "voices": [
+    "sample"
+  ],
+  "acting": {
+    "voice_sample": true,
+    "seed": true,
+    "takes_speed": false
+  },
+  "needs_gb": 1.3,
+  "settings": [
+    {
+      "key": "memory",
+      "name": "Memory",
+      "default": "auto",
+      "choices": [
+        {
+          "value": "auto",
+          "name": "Automatic"
+        },
+        {
+          "value": "low",
+          "name": "Low memory (slower)"
+        },
+        {
+          "value": "fast",
+          "name": "Faster"
+        }
+      ],
+      "help": "Low memory loads the part that talks and the part that makes the sound one after the other, so each line takes longer to start. Faster keeps both loaded and needs more free memory. Automatic picks Faster when at least 4 GB is free as the model loads. Memory figures for this model are estimates, not measured on the owner's Mac yet."
+    }
+  ],
+  "note": "Qwen3-TTS 12Hz 0.6B Base, 8-bit for MLX (Apache 2.0), run through mlx-audio. Apple silicon Macs only. About 2 GB to download. Speaks in the voice of a voice sample. Memory figures are estimates, not measured yet.",
+  "usage_notes": [
+    "Use it for: English lines in the voice of a voice sample.",
+    "It needs a voice sample on the voice card: 5 to 30 seconds of one person speaking clearly, from the Library. Use only your own voice, or a voice you have permission to use. The sample is sent only to this model on this computer.",
+    "No transcript of the sample is needed. It takes no direction and no description.",
+    "English only: it refuses text in Devanagari and names goonj for Hindi. For Indian languages in a sampled voice, use Indic-Mio.",
+    "Speed: the model takes none, so the studio changes the pace itself.",
+    "The first line after a start or a long rest loads the model; not tried on the owner's Mac yet."
+  ],
+  "setup": {
+    "version": "Qwen3-TTS 12Hz 0.6B Base, 8-bit MLX (mlx-community), revision 50f45ef0047c, with mlx-audio 0.6.13",
+    "licence": "Apache 2.0",
+    "from": [
+      "huggingface.co/mlx-community",
+      "pypi.org"
+    ],
+    "disk_gb": 2.7,
+    "only": "apple-silicon",
+    "python": "3.12",
+    "package": "mlx_audio",
+    "run": [
+      {
+        "what": "downloading the model",
+        "makes": [
+          "weights/model.safetensors",
+          "weights/speech_tokenizer/model.safetensors"
+        ],
+        "commands": [
+          [
+            "{python}",
+            "{host}/setup.py"
+          ]
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,104 @@
+{
+  "name": "CLIP match score (pictures and videos)",
+  "role": "score",
+  "type": "service",
+  "start": "{folder}/.venv/bin/python {hosts}/clip-match-score/serve.py --port {port}",
+  "start_windows": "\"{folder}\\.venv\\Scripts\\python.exe\" \"{hosts}/clip-match-score/serve.py\" --port {port}",
+  "port": 9114,
+  "health": "/health",
+  "idle_minutes": 10,
+  "start_timeout": 60,
+  "languages": [
+    "en"
+  ],
+  "voices": [],
+  "media": [
+    "image",
+    "video"
+  ],
+  "needs_gb": 0.6,
+  "settings": [
+    {
+      "key": "memory",
+      "name": "Memory",
+      "default": "auto",
+      "choices": [
+        {
+          "value": "auto",
+          "name": "Automatic"
+        },
+        {
+          "value": "low",
+          "name": "Low memory (slower)"
+        },
+        {
+          "value": "fast",
+          "name": "Faster"
+        }
+      ],
+      "help": "Automatic loads the model for the first request and lets it go after 10 minutes with nothing to do. Low memory lets it go after every request and runs it with one thread and no spare memory kept, so each request takes longer. Faster keeps it loaded until the card's own idle time stops the host, so requests after the first start at once. Not measured on the owner's Mac yet."
+    },
+    {
+      "key": "frames",
+      "name": "Video frames looked at",
+      "default": "5",
+      "choices": [
+        {
+          "value": "3",
+          "name": "3 (quicker)"
+        },
+        {
+          "value": "5",
+          "name": "5"
+        },
+        {
+          "value": "9",
+          "name": "9 (closer look, slower)"
+        }
+      ],
+      "help": "How many pictures from a video are scored and averaged. More frames notice more of what happens in a long video but take longer; fewer are quicker and can miss parts. Pictures are always scored once."
+    }
+  ],
+  "note": "Scores how well a picture or video matches its English description, from 0 to 1. CLIP ViT-B/32 (MIT), 8-bit ONNX (Xenova build, about 0.1 GB), on the processor with onnxruntime; videos read with ffmpeg. Memory use is an estimate, not measured yet.",
+  "usage_notes": [
+    "Use it for: checking that a picture or video shows what its description says (Scoring).",
+    "It matches the English description, not beauty or quality: a dull picture of the right thing scores well.",
+    "Videos: it looks at a few still frames, so it can't judge movement, timing or sound.",
+    "Sound: it refuses it; use dnsmos-voice-score for voice recordings.",
+    "Not tried on the owner's Mac yet."
+  ],
+  "setup": {
+    "version": "CLIP ViT-B/32, 8-bit ONNX (Xenova), revision 6b7c523703ae, with onnxruntime 1.32.0",
+    "licence": "MIT",
+    "from": [
+      "huggingface.co/Xenova/clip-vit-base-patch32",
+      "pypi.org"
+    ],
+    "disk_gb": 0.5,
+    "python": "3.12",
+    "package": "onnxruntime",
+    "needs": [
+      {
+        "programs": [
+          "ffmpeg"
+        ]
+      }
+    ],
+    "files": [
+      {
+        "from": "https://huggingface.co/Xenova/clip-vit-base-patch32/resolve/6b7c523703ae26e39be4b03774966f8571c7f523/onnx",
+        "to": "model",
+        "sha256": {
+          "model_quantized.onnx": "0898a3facfdb27f0a041e57649b4989cfd094e4a0040d6ae75ed69917dfc7328"
+        }
+      },
+      {
+        "from": "https://huggingface.co/Xenova/clip-vit-base-patch32/resolve/6b7c523703ae26e39be4b03774966f8571c7f523",
+        "to": "model",
+        "sha256": {
+          "tokenizer.json": "f7f3b7af117d467b58374797691a6438d3e6b9e9cef800dfd5dced7f697a90cd"
+        }
+      }
+    ]
+  }
+}

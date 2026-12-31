@@ -8,3 +8,8 @@ so they come out close; a text with `FAIL` in it gets a 500. The semantic search
 `recording_voice_host.py`: a stand-in voice host that writes down each `/speak` request in `requests.jsonl` in its folder
 (the acting voices tests read it). `stand_in_voice_model.py`: takes the place of an expressive voice host's `model.py`,
 so its real `serve.py` and `engine.py` are tested with no model: it writes each call in `calls.jsonl`.
+
+`stand_in_onnx_model.py`: takes the place of the `model.py` of the onnxruntime hosts (BiRefNet lite, CLIP, DNSMOS,
+EmbeddingGemma), so their real `serve.py` is tested with no model: it writes each call in `calls.jsonl` and answers fixed
+numbers. `stand_in_draw_things.py`: a stand-in `draw-things-cli` for the DreamShaper host: it writes its arguments in
+`cli.jsonl` and makes a small picture.
