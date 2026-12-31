@@ -1,0 +1,345 @@
+{
+  "connections.kind.video": {
+    "title": "Video sites",
+    "where": "Connections → Video based → Generation",
+    "short": "AI sites that make video from your words.",
+    "points": [
+      "Free plans change often, so check each one.",
+      "Each download is matched to its site by where your Mac says it came from."
+    ],
+    "words": [
+      "generator",
+      "text to video"
+    ]
+  },
+  "connections.kind.render": {
+    "title": "Renderers",
+    "where": "Connections → Video based → Renderers",
+    "short": "Tools that turn a described scene into a finished video, rather than making it from words.",
+    "points": [
+      "A described scene can be a template, a timeline file, a web page or code.",
+      "Renderer websites and open APIs, and renderers on this Mac (HyperFrames draws the studio's own scenes).",
+      "A project can be made on one. Free plans change often, so check each one."
+    ],
+    "words": [
+      "render",
+      "HyperFrames",
+      "JSON",
+      "HTML"
+    ]
+  },
+  "connections.kind.clipping": {
+    "title": "Clipping",
+    "where": "Connections → Video based → Clipping",
+    "short": "Sites that turn a long video into short clips.",
+    "points": [
+      "They find the moments, reframe to 9:16 and add captions.",
+      "A clipping project keeps the long video's link with each short.",
+      "Each download is matched to its site by where your Mac says it came from."
+    ],
+    "more": "Every free plan has limits (watermark, 720p, or clips kept only a few days), so check each one.",
+    "words": [
+      "shorts",
+      "reels",
+      "cut",
+      "highlights"
+    ]
+  },
+  "connections.kind.captions": {
+    "title": "Captions sites",
+    "where": "Connections → Audio based → Captions",
+    "short": "Sites that add animated captions to a finished video.",
+    "points": [
+      "On a video's page, **Final video** → **Captions** exports the video, opens the site, and picks up the captioned video when you download it.",
+      "That captioned version is then the one posted.",
+      "Each download is matched to its site by where your Mac says it came from."
+    ],
+    "words": [
+      "subtitles",
+      "animated captions"
+    ]
+  },
+  "connections.kind.audio": {
+    "title": "Audio sites",
+    "where": "Connections → Audio based → Generation",
+    "short": "Sites that find or make music and voices, and voice models on this Mac.",
+    "points": [
+      "Check each track's licence before posting, especially on a monetised account."
+    ],
+    "words": [
+      "music",
+      "voice",
+      "voiceover",
+      "licence"
+    ]
+  },
+  "connections.kind.images": {
+    "title": "Image sites",
+    "where": "Connections → Image based → Generation",
+    "short": "Sites that make pictures, and image models on this Mac.",
+    "words": [
+      "pictures",
+      "image generator"
+    ]
+  },
+  "connections.kind.scoring": {
+    "title": "Scoring",
+    "where": "Connections → Video, Image or Audio based → Scoring",
+    "short": "Sites and models that rate how well a file matches its name and description.",
+    "points": [
+      "**Library** → **✎ Edit** → **Accuracy score** uses the ones for that kind of file.",
+      "Each one here works on this kind of file.",
+      "Free Hugging Face Spaces can sleep or break; each card says how it was when last checked."
+    ],
+    "words": [
+      "accuracy",
+      "rate",
+      "score"
+    ]
+  },
+  "connections.kind.semantic-index": {
+    "title": "Semantic index",
+    "where": "Connections → AI agents → Semantic index",
+    "short": "Search the Library by what things mean, not only by the words in their names.",
+    "points": [
+      "“rain on a roof” finds a sound named “storm patter”.",
+      "The Library's **Semantic search** button and Auto-pilot's Catalog search find things this way.",
+      "Embedders on this Mac are added here."
+    ],
+    "more": "An embedder reads each picture's, sound's and video's name, description, other names and tags, and a search's words are read the same way. It's the semantic search add-on.",
+    "words": [
+      "meaning",
+      "embedder",
+      "semantic search",
+      "by meaning"
+    ]
+  },
+  "connections.kind.background-removal": {
+    "title": "Background removal",
+    "where": "Connections → Video or Image based → Background removal",
+    "short": "Websites, open APIs and tools on this Mac that take the background away, for this kind of file.",
+    "points": [
+      "For pictures: the subject on a see-through PNG, so a photo works as a prop (**Library** → **Images** → **✎ Edit** → **Remove background**, or **Without its background** when you pick a picture).",
+      "For videos: the clip without its background (on the website or open API itself, for now).",
+      "A remover on this Mac (Locally hosted, such as Apple Vision) is the fastest and most private."
+    ],
+    "words": [
+      "cut out",
+      "transparent",
+      "Apple Vision",
+      "remove background"
+    ]
+  },
+  "connections.open-apis": {
+    "title": "Open APIs",
+    "where": "Connections → any page → Open APIs",
+    "short": "Free services the studio, you or an AI agent can ask directly, with no account or key.",
+    "points": [
+      "Built-in ones come with the studio; add yours with **＋** → **Open API**.",
+      "Where the studio already uses one, its note says where, for example **Library** → **Images** → **Openverse**."
+    ],
+    "words": [
+      "free service",
+      "API",
+      "no account"
+    ]
+  },
+  "connections.more-open-apis": {
+    "title": "More open APIs",
+    "where": "Connections → Open APIs, and Library → Add → Online libraries",
+    "short": "To add more built-in open APIs, contact the administrator.",
+    "words": [
+      "admin",
+      "add more",
+      "pre-installed"
+    ]
+  },
+  "connections.add.tabs": {
+    "title": "Add a connection",
+    "where": "Connections → ＋ → Add a connection",
+    "short": "Pick what you are adding: a website, an open API, or a model on this computer.",
+    "points": [
+      "**Website**: a page you open and use, free or paid. **Open API**: a free service the studio asks directly, with no account.",
+      "**Quick setup**: models the studio already knows how to run; nothing is downloaded until you say so.",
+      "**Your own model**: any other tool or model on this computer."
+    ],
+    "words": [
+      "new connection",
+      "local model",
+      "website",
+      "create"
+    ]
+  },
+  "connections.add.type": {
+    "title": "Type",
+    "where": "Connections → your website → Edit → Type",
+    "short": "A website is a page you open and use.",
+    "points": [
+      "An open API is a free service asked directly, with no account."
+    ]
+  },
+  "connections.add.address": {
+    "title": "Address",
+    "where": "Connections → ＋ → Website → Address",
+    "short": "The page the studio opens; for an open API, its documentation.",
+    "words": [
+      "URL",
+      "link"
+    ]
+  },
+  "connections.add.kind": {
+    "title": "Kind",
+    "where": "Connections → ＋ → Website → Kind",
+    "short": "It decides which Connections page it is on."
+  },
+  "connections.add.test-address": {
+    "title": "Test address",
+    "where": "Connections → ＋ → Open API → Test address",
+    "short": "A small search that answers quickly, for its **Test** button.",
+    "points": [
+      "Left empty, the address above is used."
+    ]
+  },
+  "connections.add.download-domains": {
+    "title": "Extra download domains",
+    "where": "Connections → ＋ → Website → Downloads → Extra download domains",
+    "short": "Only needed when the site's files come from another domain and its downloads stay waiting.",
+    "points": [
+      "In Finder, the file's **Get Info** shows it under **Where from**.",
+      "Separate several with commas."
+    ],
+    "words": [
+      "download waiting",
+      "where from",
+      "domain"
+    ]
+  },
+  "connections.site.test": {
+    "title": "Test",
+    "where": "Connections → an open API → Test",
+    "short": "Asks the open API a short search to check it answers, how fast, and what it sends.",
+    "points": [
+      "It asks its **Test address**.",
+      "Nothing is saved but the result.",
+      "Free open APIs can be busy or change: if it fails, try again later, or check its address."
+    ],
+    "words": [
+      "check",
+      "working",
+      "ping"
+    ]
+  },
+  "connections.site.limit": {
+    "title": "Limit",
+    "where": "Connections → a website → Limit",
+    "short": "How many you can make on {site} before stopping, so you know when to switch sites.",
+    "points": [
+      "Counted from what arrives from it: videos, captioned versions, pictures.",
+      "**−** and **+** correct the count for things made outside the studio, or type the number.",
+      "Empty or 0 means no limit."
+    ],
+    "more": "The default is an estimate from its free plan; change it if you pay for more.",
+    "words": [
+      "quota",
+      "credits",
+      "free plan",
+      "count"
+    ]
+  },
+  "connections.site.limit-with-note": {
+    "title": "Limit",
+    "where": "Connections → a website → Limit",
+    "short": "How many you can make on {site} before stopping, so you know when to switch sites.",
+    "points": [
+      "Counted from what arrives from it: videos, captioned versions, pictures.",
+      "**−** and **+** correct the count for things made outside the studio, or type the number.",
+      "Empty or 0 means no limit."
+    ],
+    "more": "The default is an estimate from its free plan ({note}); change it if you pay for more.",
+    "words": [
+      "quota",
+      "credits",
+      "free plan",
+      "count"
+    ]
+  },
+  "connections.usage-notes": {
+    "title": "Usage notes",
+    "where": "Connections → a connection → Usage notes",
+    "short": "What this is good for, what to watch out for, and how you like using it.",
+    "points": [
+      "Auto-pilot and assistants connected through the MCP server read these notes when they choose which connection, or which voice, to use.",
+      "For a voice model, write one line for each voice: its name, a colon, then what it sounds like and what to use it for."
+    ],
+    "words": [
+      "notes",
+      "tips",
+      "voices",
+      "Auto-pilot"
+    ]
+  },
+  "connections.watermark.where": {
+    "title": "Where its watermark is",
+    "where": "Connections → a website → Its watermark",
+    "short": "Where {site} puts its watermark on downloaded videos.",
+    "points": [
+      "Your projects' crop boxes on this site shade these areas and mark them “watermark”, so you can crop them away.",
+      "Drag an area to move it, and its corner to resize it.",
+      "A site often puts it elsewhere on a landscape or square video: pick that shape and press **✎ Give this shape its own** (a dot shows on its tab)."
+    ],
+    "words": [
+      "logo",
+      "crop",
+      "watermark area"
+    ]
+  },
+  "connections.watermark.where-with-note": {
+    "title": "Where its watermark is",
+    "where": "Connections → a website → Its watermark",
+    "short": "Where {site} puts its watermark on downloaded videos.",
+    "points": [
+      "Your projects' crop boxes on this site shade these areas and mark them “watermark”, so you can crop them away.",
+      "Drag an area to move it, and its corner to resize it.",
+      "A site often puts it elsewhere on a landscape or square video: pick that shape and press **✎ Give this shape its own** (a dot shows on its tab)."
+    ],
+    "words": [
+      "logo",
+      "crop",
+      "watermark area"
+    ],
+    "more": "About the default: {note}"
+  },
+  "connections.watermark.when": {
+    "title": "When in the video",
+    "where": "Connections → a website → Its watermark → When in the video",
+    "short": "Parts of {site}'s videos with a mark on the whole picture.",
+    "points": [
+      "Such as an intro logo, an end card, or a logo that flashes in the middle: add one for each time it shows.",
+      "“before the end” counts back from the end (2 to 0 = the last 2 s).",
+      "New clips from this site are trimmed or cut there; you can change each clip."
+    ],
+    "words": [
+      "intro",
+      "end card",
+      "logo",
+      "trim"
+    ]
+  },
+  "connections.watermark.when-with-note": {
+    "title": "When in the video",
+    "where": "Connections → a website → Its watermark → When in the video",
+    "short": "Parts of {site}'s videos with a mark on the whole picture.",
+    "points": [
+      "Such as an intro logo, an end card, or a logo that flashes in the middle: add one for each time it shows.",
+      "“before the end” counts back from the end (2 to 0 = the last 2 s).",
+      "New clips from this site are trimmed or cut there; you can change each clip."
+    ],
+    "words": [
+      "intro",
+      "end card",
+      "logo",
+      "trim"
+    ],
+    "more": "About the default: {note}"
+  }
+}

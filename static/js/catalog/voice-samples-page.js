@@ -10,7 +10,7 @@ function renderVoiceSamples() {
         ${x.variants?.length ? `<div class="muted dl-sound" data-ct="variants">${esc(vsmVariants(x))}</div>` : ""}
         <div class="row" style="gap:4px;margin-top:auto"><span class="badge" data-ct="length">${esc(vsmLength(x))}</span>${ctWhen(x)}</div></div></div>`;
   $("#main").innerHTML = `${catalogNav("voice-samples")}${tplSubNav("voice-samples")}
-    <div class="card">${pageHead("Voice samples", help("A voice sample is one person's voice: who speaks and how they sound, with a short recording. Pick one on a voice card (Default settings → Voice, or a video's Setup → Voice). A voice model that copies a voice uses the recording; one that makes a voice from words uses the description. Variants are the same person in one dialogue delivery each, such as whisper: a line said that way uses that recording. Use only your own voice, or one you have permission to use."),
+    <div class="card">${pageHead("Voice samples", help("library.voice-samples"),
       addButton({ cls: "vsm-new", tip: "New voice sample" }))}</div>
     <div class="tp-layout"><div class="tp-list">${found.bar}<div data-pg-anchor="${sk}"></div>${bar}
     <div class="card-grid tp-grid" data-ct-page="voice-samples">${pg.items.map(card).join("") || emptyBox()}</div>${bar}</div>
@@ -55,8 +55,8 @@ function vsmDialog(x = null) {
   const variants = (x?.variants || []).map((v) => ({ id: v.id, delivery: v.delivery, url: audUrl(v), duration: v.duration, said: v.said || "" }));
   const sent = (r) => ({ ...(r.id ? { id: r.id } : {}), ...(r.audio ? { audio: r.audio, from: r.from, to: r.to } : {}), said: r.said || "" });
   modal(`<h2>${x ? `Edit “${esc(x.name)}”` : "New voice sample"}</h2>
-    <div class="vsm-form"><div class="dl-l">The recording ${help("One person speaking clearly, without music or noise. 5 to 15 seconds work best; 30 is the most. The studio keeps its own copy of the part you choose.")}</div><div class="vsm-main"></div>
-      <label class="dl-l" for="vsm-said">What it says ${help("The exact words, when you know them. Some voice models copy a voice better when they have them.")}</label><textarea id="vsm-said" class="vsm-said" rows="2" maxlength="600" placeholder="The words in the recording (optional)">${esc(main.said)}</textarea>
+    <div class="vsm-form"><div class="dl-l">The recording ${help("library.voice-sample.recording")}</div><div class="vsm-main"></div>
+      <label class="dl-l" for="vsm-said">What it says ${help("library.voice-sample.words")}</label><textarea id="vsm-said" class="vsm-said" rows="2" maxlength="600" placeholder="The words in the recording (optional)">${esc(main.said)}</textarea>
       <div class="row" style="gap:8px"><label for="vsm-lang">Language</label><select id="vsm-lang" class="vsm-lang" style="width:auto"><option value="">Not said</option>${optionList(RO().languages || [], x?.language || "")}</select></div>
       <label class="check"><input type="checkbox" class="vsm-ok" ${x?.sample_ok ? "checked" : ""}> It's my own voice, or I have permission to use it</label>
       <details class="vsm-more"><summary>Variants</summary><p class="muted dl-words">The same person in one dialogue delivery each, such as whisper or angry. A line said that way uses its recording.</p><div class="vsm-list"></div><button type="button" class="ghost small vsm-add">＋ Add a variant</button></details></div>

@@ -7,7 +7,7 @@ function renderAspects() {
   $("#main").innerHTML = `
     ${catalogNav("aspects")}
     ${tplSubNav("aspects")}
-    <div class="card">${pageHead("Movable aspects", help("The parts of a drawing that can move: a head, eyes, a mouth, arms, legs, a tail, wings… Each has an id: in an SVG it's the group id=\"ps-<id>\" (a part with positions has one group per position: ps-mouth-open, ps-mouth-closed). Its tags say what kind of drawing can have it: character, place or thing. The drawing board (Catalog → Images → ＋ Add images → Make an SVG → Draw…) offers a part as a layer only when it's listed here with that kind's tag, so drawings and movements always use the same names. Where it turns from (its pivot) is where a swing or nod turns it. Movements (the tab before this one) move these parts. Places don't move in scenes yet: their parts are kept for later."),
+    <div class="card">${pageHead("Movable aspects", help("catalog.movable-aspects-page"),
       addButton({ cls: "asp-new", tip: "A new movable part", label: "New movable part" }))}</div>
     <div class="tp-layout">${playList("aspects", found, list.map((a) => `<div class="tp-card ${cur?.id === a.id && !ASP.draft ? "on" : ""}" data-asp="${esc(a.id)}" tabindex="0" role="button"><div class="tp-card-body"><b class="tp-name">${esc(a.name)}</b>
         <code class="muted" style="font-size:var(--size-tiny)" data-ct="id">ps-${esc(a.id)}${a.positions ? `-{${a.positions.map((p) => esc(p.id)).join(",")}}` : ""}</code>
@@ -22,7 +22,7 @@ function renderAspects() {
       <label>Other tags</label>${ro ? `<div>${(cur.tags || []).filter((t) => !["character", "place", "thing"].includes(t)).map((t) => `<span class="tag-chip small">${esc(t)}</span>`).join(" ") || `<span class="muted">none</span>`}</div>` : tagEditor("as_tags", (cur.tags || []).filter((t) => !["character", "place", "thing"].includes(t)).join(", "))}
       <label>Turns from</label><select class="as-pivot" ${ro ? "disabled" : ""}>${optionList(ASP_PIVOTS, cur.pivot || "centre")}</select>
       <label>Positions <span class="muted" style="font-weight:400">a layer each (two or more), or none</span></label>
-      <div class="asp-pos asp-head" ${(cur.positions || []).length ? "" : "hidden"}><span>Id ${help("Its name in the drawing: the layer is ps-<part>-<id>, e.g. ps-mouth-open. Lower-case letters.")}</span><span>Name ${help("What it's called on screen, e.g. Open.")}</span><span></span></div><div class="asp-poss">${(cur.positions || []).map(posRow).join("")}</div>${ro ? "" : `<button type="button" class="ghost small ap-add">＋ A position</button>`}
+      <div class="asp-pos asp-head" ${(cur.positions || []).length ? "" : "hidden"}><span>Id ${help("catalog.movable-aspect.position-id")}</span><span>Name ${help("catalog.movable-aspect.position-name")}</span><span></span></div><div class="asp-poss">${(cur.positions || []).map(posRow).join("")}</div>${ro ? "" : `<button type="button" class="ghost small ap-add">＋ A position</button>`}
       <div class="row window-buttons">${ro ? "" : `${ASP.draft ? "" : cur.builtin ? (cur.edited ? `<button type="button" class="ghost small as-del" data-tip="Back to how it was built">↺ As built</button>` : "") : `<button type="button" class="ghost danger small as-del">Delete</button>`}<button type="button" class="ghost small as-cancel">${ASP.draft ? "Cancel" : "Close"}</button><button type="button" class="small as-save">${ASP.draft ? "Add the part" : "Save"}</button>`}</div>`
       : `<div class="muted" style="font-size:var(--size-note)">Click a part to see or change it (built-in ones too), or ＋ to add one (a trunk, antennae, a jaw…).</div>`}</div></div>`;
   const side = $(".asp-side");
@@ -55,7 +55,7 @@ function renderAspects() {
 const tplSubNav = (tab) => catalogTabs();   // (2026-12-27) the row of tabs of the page's group (ui/catalog-menu.js)
 // A movement's ways for kinds of picture (its "sub-classes"): a picture tagged with all of a way's tags (animal, bird…)
 // does the movement that way; others do it the movement's own way. Built-in movements can have them too.
-const waysBox = (m) => `<div class="ways"><div class="row between" style="margin-top:12px"><b style="font-size:var(--size-note)">Ways for kinds of picture</b>${help("Like a parent and its kinds: the movement is done one way by default, and its own way by pictures tagged, for example, animal or bird. A picture's ✎ Edit → Movements can still do it its own way (that wins over these).")}</div>
+const waysBox = (m) => `<div class="ways"><div class="row between" style="margin-top:12px"><b style="font-size:var(--size-note)">Ways for kinds of picture</b>${help("catalog.movement.ways-for-kinds")}</div>
   <div class="ways-list">${(m.variants || []).map((w, i) => `<div class="way" data-way="${i}"><div class="row" style="gap:6px;flex-wrap:wrap"><label class="mo-n">For pictures tagged <input class="way-tags" value="${esc((w.tags || []).join(", "))}" placeholder="e.g. animal, four legs" style="width:180px"></label>
     <select class="way-when" style="width:auto"><option value="">When: as the movement</option>${optionList(MOVE_WHEN, w.when)}</select>
     <button type="button" class="ghost small way-play" data-tip="Play this way">▶</button><button type="button" class="ghost small icon-only way-del" aria-label="Remove this way">✕</button></div>${stepsBox(w.steps, false, "way-steps")}</div>`).join("")}</div>
@@ -93,7 +93,7 @@ function renderMovements() {
   $("#main").innerHTML = `
     ${catalogNav("movements")}
     ${tplSubNav("movements")}
-    <div class="card">${pageHead("Movements", help("One shared set of movements for rigged pictures (SVG drawings with named parts: ps-head, ps-arm-l, ps-tail…). The first six are drawn by the studio itself (talking with the words, blinking, nodding, waving, walking in, the idle loops of tails and wings). The rest are made of steps: a named part and a move (swing, nod, bob, pulse, spin, blink, glow, shake); several steps make a complex movement, and one part can do two moves at once. A picture's ✎ Edit → Movements picks from here only. Agents read the descriptions."),
+    <div class="card">${pageHead("Movements", help("catalog.movements-page"),
       addButton({ cls: "mvc-new", tip: "New movement" }))}</div>
     <div class="tp-layout">${playList("movements", found, list.map((m) => `<div class="tp-card ${cur?.id === m.id ? "on" : ""}" data-mvc="${esc(m.id)}" tabindex="0" role="button"><div class="tp-card-body"><b class="tp-name">${esc(m.name)}</b>
         <div class="muted tp-note" data-ct="desc">${esc(m.description || "")}</div>${(m.tags || []).length ? `<div class="tag-line" data-ct="tags">${m.tags.map((t) => `<span class="tag-chip small">${esc(t)}</span>`).join("")}</div>` : ""}
@@ -188,7 +188,7 @@ function renderPoses() {
   $("#main").innerHTML = `
     ${catalogNav("poses")}
     ${tplSubNav("poses")}
-    <div class="card">${pageHead("Poses", help("Ready poses for jointed characters: only the angles their arms, legs, head and body are held at, so one pose fits every character with those parts (2D drawings with ps-arm-l, ps-forearm-r…, or 3D characters). Pick one in a picture's ✎ Edit → Movements (🧍 Pose), or for a character in a template or scene. Its movements still play over it; parts a picture hasn't got stay as drawn."),
+    <div class="card">${pageHead("Poses", help("catalog.poses-page"),
       addButton({ cls: "psc-new", tip: "New pose" }))}</div>
     <div class="tp-layout">${playList("poses", found, list.map((q) => `<div class="tp-card ${cur?.id === q.id ? "on" : ""}" data-psc="${esc(q.id)}" tabindex="0" role="button"><div class="tp-card-body"><b class="tp-name">🧍 ${esc(q.name)}</b>
         <div class="muted tp-note" data-ct="desc">${esc(q.description || "")}</div>${(q.tags || []).length ? `<div class="tag-line" data-ct="tags">${q.tags.map((t) => `<span class="tag-chip small">${esc(t)}</span>`).join("")}</div>` : ""}
@@ -202,7 +202,7 @@ function renderPoses() {
         <label>Name</label><input class="psc-name" maxlength="40" value="${esc(cur.name || "")}" ${ro ? "readonly" : ""}>
         <label>Description</label><input class="psc-desc" maxlength="300" value="${esc(cur.description || "")}" ${ro ? "readonly" : ""}>
         <label>Tags</label><input class="psc-tags" value="${esc((cur.tags || []).join(", "))}" placeholder="e.g. rest, action" ${ro ? "readonly" : ""}>
-        <div class="row between" style="margin-top:10px"><b style="font-size:var(--size-note)">Joints</b>${help(three ? "deg turns the part in the picture's plane (arm-l + lifts it out to the screen's left, arm-r − to the right; for body: round), swing turns it forward (−) or back (+), twist turns it about its own length. x and y move it (% of the part; body y: down)." : "deg turns the part about its joint (arm-l + lifts it out to the screen's left, arm-r − to the right; a forearm bends inside its arm). x and y move it (% of the part's own box; whole moves the whole picture: y + is down).")}</div>
+        <div class="row between" style="margin-top:10px"><b style="font-size:var(--size-note)">Joints</b>${help(three ? "catalog.pose.joints-3d" : "catalog.pose.joints-2d")}</div>
         <datalist id="pj-parts">${moveWords(three).map((w) => `<option value="${esc(w)}">`).join("")}</datalist>
         <fieldset class="pj-list" ${ro ? "disabled" : ""} style="border:0;padding:0;margin:0">${(cur.joints || []).map((j) => jointRow(j, three)).join("")}</fieldset>
         ${ro ? "" : `<button type="button" class="ghost small pj-add" style="margin-top:6px">＋ A joint</button>`}

@@ -23,7 +23,7 @@ function siteCard(x) {
 // An open API's Test (its pop-up): asks its Test address and shows what came back, like a local model's Test.
 function apiTestBox(x) {
   const t = x.last_test;
-  return `<div class="api-test"><div class="sp-h"><b>Test</b>${help("Asks the API a small question (its Test address: a short search) to check it answers, how fast, and what it sends back. Nothing is saved but the result. Free APIs can be busy or change: if it fails, try again later, or check its address.")}
+  return `<div class="api-test"><div class="sp-h"><b>Test</b>${help("connections.site.test")}
       <span class="grow"></span><button type="button" class="small api-test-go">▶ Test</button></div>
     <div class="muted" style="font-size:var(--size-small);margin-top:4px">Asks: <code>${esc(x.test || x.url)}</code>${x.test_body ? " (a POST)" : ""}</div>
     <div class="api-test-out" style="margin-top:6px">${t ? `<div class="row" style="gap:8px;flex-wrap:wrap"><span class="badge ${t.ok ? "ready" : "error"}">${t.ok ? "works" : "problem"}</span>
@@ -48,7 +48,7 @@ function liveSitePop() {
 // Its limit: how much is used (with a bar), what was made since, and the most it lets you make.
 function siteLimitBox(x) {
   const l = x.limit || { count: 0, per: "day" }, ld = x.limit_default || { count: 0, per: "day" }, since = { hour: "in the last hour", day: "today", week: "in the last 7 days", month: "this month" };
-  return `<section class="sp-box" ${x.local ? "hidden" : ""}><div class="sp-h"><b>Limit</b>${help(`How many you can make on ${x.name} before stopping, so you know when to switch sites. Counted from what arrives from it (videos, captioned versions, pictures); − and + correct the count for things made outside the studio, or type the number. The default is an estimate from its free plan${ld.note ? ` (${ld.note})` : ""}; change it if you pay for more. Empty or 0 = no limit.`)}
+  return `<section class="sp-box" ${x.local ? "hidden" : ""}><div class="sp-h"><b>Limit</b>${help(ld.note ? "connections.site.limit-with-note" : "connections.site.limit", { vals: { site: x.name, ...(ld.note ? { note: ld.note } : {}) } })}
         <span class="grow"></span><span class="sp-used"></span></div>
       <span class="st-meter sp-meter"><i></i></span>
       <div class="sp-fields"><div class="sp-f" data-nodirty><span>Made ${since[l.count ? l.per || "day" : "day"]}</span>

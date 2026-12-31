@@ -14,7 +14,7 @@ function renderDeliveries() {
         <div class="muted tp-note" data-ct="desc">${esc(dlvWords(x))}</div><div class="muted dl-sound" data-ct="sound">${esc(dlvSays(x))}</div><div class="ct-wrap" data-ct="tags">${tagLine(x)}</div>
         <div class="row" style="gap:4px;margin-top:auto"><span class="badge ${x.builtin ? "" : "ready"}" data-ct="creator">${x.builtin ? "built in" : "yours"}</span>${ctWhen(x)}</div></div></div>`;
   $("#main").innerHTML = `${catalogNav("deliveries")}${tplSubNav("deliveries")}
-    <div class="card">${pageHead("Dialogue delivery", help("A delivery is a way of saying a line: whisper, angry, mysterious. Pick one for a whole scene or for each line, in the scene's Voice studio. Its description tells a voice model that takes written directions how to act it; for the other models the studio changes the sound itself: speed, pitch, volume, echo and the pause after. Used when the voice is made Expressive. Click a card to hear it and try its settings in the play area on the right. Built-in ones can't be changed: duplicate one to make your own."),
+    <div class="card">${pageHead("Dialogue delivery", help("library.dialogue-delivery"),
       addButton({ cls: "dl-new", tip: "New dialogue delivery" }))}</div>
     <div class="tp-layout"><div class="tp-list">${found.bar}<div data-pg-anchor="${sk}"></div>${bar}
     <div class="card-grid tp-grid" data-ct-page="deliveries">${pg.items.map(card).join("") || emptyBox()}</div>${bar}</div>

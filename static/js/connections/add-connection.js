@@ -3,22 +3,23 @@
 // The last two are the locally hosted models add-on's, through its addTabs(kind) → [{key, icon, label, html, wire(pane), save(fd)}];
 // without the add-on both tabs stay and say who to ask. A website and an open API are one form, so what is typed stays when you switch.
 // Only the open tab's boxes count: the others stand in a disabled <fieldset>.
+// what: the id of the field's help text (static/help-texts/connections.json)
 const cnField = (label, input, what = "") => `<div class="cn-f"><label>${label}${what ? " " + help(what, { label: `About ${label}` }) : ""}</label>${input}</div>`;
-const CN_HELP = "Website: a page you open and use, free or paid. Open API: a free service the studio asks directly, with no account. Quick setup: models the studio already knows how to run; nothing is downloaded until you say so. Your own model: any other tool or model on this computer.";
+const CN_HELP = "connections.add.tabs";   // its words: static/help-texts/connections.json
 function siteForm(st, x) {
   const kind = siteKind(st), works = ["scoring", "background-removal"].includes(kind), api = st.type === "api";
   const pick = (name, label, opts) => `<select name="${name}" aria-label="${label}">${opts}</select>`;
-  return `${x ? cnField("Type", pick("type", "Type", `<option value="website" ${api ? "" : "selected"}>Website</option><option value="api" ${api ? "selected" : ""}>Open API</option>`), "A website is a page you open and use. An open API is a free service asked directly, with no account.") : `<input type="hidden" name="type" value="${api ? "api" : "website"}">`}
+  return `${x ? cnField("Type", pick("type", "Type", `<option value="website" ${api ? "" : "selected"}>Website</option><option value="api" ${api ? "selected" : ""}>Open API</option>`), "connections.add.type") : `<input type="hidden" name="type" value="${api ? "api" : "website"}">`}
     <div class="cn-sec"><div class="cn-two">
       ${cnField("Name", `<input name="name" aria-label="Name" required value="${esc(st.name)}" ${x ? "readonly" : ""} placeholder="My favourite generator">`)}
-      ${cnField("Address", `<input name="url" aria-label="Address" required type="url" pattern="https?://.+" value="${esc(st.url)}">`, "The page the studio opens. For an open API, its documentation.")}
-      ${cnField("Kind", pick("kind", "Kind", SITE_KINDS.map((k) => `<option value="${k}" ${kind === k ? "selected" : ""}>${SITE_KIND_WHAT[k]}</option>`).join("")), "It decides which Connections page it is on.")}
+      ${cnField("Address", `<input name="url" aria-label="Address" required type="url" pattern="https?://.+" value="${esc(st.url)}">`, "connections.add.address")}
+      ${cnField("Kind", pick("kind", "Kind", SITE_KINDS.map((k) => `<option value="${k}" ${kind === k ? "selected" : ""}>${SITE_KIND_WHAT[k]}</option>`).join("")), "connections.add.kind")}
       <div class="site-media cn-f" ${works ? "" : "hidden"}><label>Works on</label>${pick("media", "Works on", Object.entries(MEDIUM_WORD).map(([k, l]) => `<option value="${k}" ${siteMedia(st)[0] === k ? "selected" : ""}>${l[0].toUpperCase() + l.slice(1)}</option>`).join(""))}</div>
       ${cnField("Plan", pick("plan", "Plan", ["free", "free + paid", "paid"].map((p) => `<option ${p === (st.plan || "free + paid") ? "selected" : ""}>${p}</option>`).join("")))}
-      <div class="api-only cn-f" ${api ? "" : "hidden"}><label>Test address ${help("A small search that answers quickly, for its Test button. Left empty, the address above is used.", { label: "About Test address" })}</label><input name="test" aria-label="Test address" type="url" value="${esc(st.test || "")}" placeholder="https://api.example.org/search?q=cat"></div></div>
+      <div class="api-only cn-f" ${api ? "" : "hidden"}><label>Test address ${help("connections.add.test-address", { label: "About Test address" })}</label><input name="test" aria-label="Test address" type="url" value="${esc(st.test || "")}" placeholder="https://api.example.org/search?q=cat"></div></div>
       ${cnField("Notes", `<textarea name="note" aria-label="Notes" rows="2" placeholder="Price, credits, watermark, what it's good at">${esc(st.note)}</textarea>`)}</div>
     <details class="ep-sec cn-more"><summary>Downloads</summary><div class="ep-body">
-      ${cnField("Extra download domains", `<input name="domains" aria-label="Extra download domains" value="${esc((st.domains || []).join(", "))}" placeholder="cdn.example-video.com">`, "Only needed when the site's files come from another domain than its address and its downloads stay waiting. In Finder, the file's Get Info shows it under Where from. Separate several with commas.")}</div></details>
+      ${cnField("Extra download domains", `<input name="domains" aria-label="Extra download domains" value="${esc((st.domains || []).join(", "))}" placeholder="cdn.example-video.com">`, "connections.add.download-domains")}</div></details>
     <div class="row window-buttons cn-end">${x ? `<button type="button" class="danger" id="site-del">Remove</button><span class="grow"></span>` : ""}
       <button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">Save</button></div>`;
 }

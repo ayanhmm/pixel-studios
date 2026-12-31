@@ -11,9 +11,9 @@ function marksEditor(x) {
         <div class="muted m-note" style="font-size:var(--size-tiny);margin-top:4px;max-width:220px"></div>
       </div>
       <div class="grow">
-        <div class="row" style="gap:6px"><b style="font-size:var(--size-note)">Where its watermark is</b>${help(`Where ${x.name} puts its watermark on downloaded videos. The crop boxes of your projects on this site shade these areas and mark them “watermark”, so you can crop them away. Drag an area to move it and its corner to resize it. A site often puts it elsewhere on a landscape or square video: pick that shape and press “Give this shape its own” to mark it there (a dot shows on its tab).${x.watermarks_note ? " About the default: " + x.watermarks_note : ""}`)}</div>
+        <div class="row" style="gap:6px"><b style="font-size:var(--size-note)">Where its watermark is</b>${help(x.watermarks_note ? "connections.watermark.where-with-note" : "connections.watermark.where", { vals: { site: x.name, ...(x.watermarks_note ? { note: x.watermarks_note } : {}) } })}</div>
         <div class="row" style="gap:6px;margin-top:6px"><button type="button" class="ghost small m-own" hidden>✎ Give this shape its own</button><button type="button" class="ghost small m-same" hidden data-tip="Forget this shape's own areas: use the ones for all shapes">↺ Same as all shapes</button></div>
-        <div class="row" style="gap:6px;margin-top:10px"><b style="font-size:var(--size-note)">When in the video</b>${help(`Parts of ${x.name}'s videos with a mark on the whole picture: an intro logo, an end card, or a logo that flashes in the middle. Add one per time it shows; “before the end” counts back from the end (2 to 0 = the last 2 s). New clips from this site are trimmed or cut there; you can change each clip.${x.times_note ? " About the default: " + x.times_note : ""}`)}</div>
+        <div class="row" style="gap:6px;margin-top:10px"><b style="font-size:var(--size-note)">When in the video</b>${help(x.times_note ? "connections.watermark.when-with-note" : "connections.watermark.when", { vals: { site: x.name, ...(x.times_note ? { note: x.times_note } : {}) } })}</div>
         ${timesEditor(x.times, "m-times")}
         <div class="row" style="margin-top:6px;gap:6px">
           <button type="button" class="ghost small m-add">+ Add an area</button>
@@ -95,16 +95,17 @@ const SITE_KIND_WHAT = { video: "Video (makes video from words)", clipping: "Cli
 const OLD_KIND = { generation: "video", caption: "captions", image: "images" };   // older names
 const siteKind = (x) => { const k = OLD_KIND[x?.kind] || x?.kind; return SITE_KINDS.includes(k) ? k : "video"; };
 const MEDIUM_WORD = { image: "pictures", video: "videos", audio: "sounds" };
+// [name, the line shown under the page's title, the id of its "?" words (static/help-texts/connections.json; ui/page-help.js)]
 const KIND_INFO = {
-  video: ["Video", "AI sites that make video from your words. Free plans change often, so check each one."],
-  render: ["Renderers", "Tools that turn a described scene (a template, a JSON timeline, HTML or code) into a finished video, rather than making it from words: renderer websites and open APIs, and renderers on this Mac (HyperFrames draws the studio's own scenes). A project can be made on one. Free plans change often, so check each one."],
-  clipping: ["Clipping", "Sites that turn a long video into short clips: they find the moments, reframe to 9:16 and add captions. A clipping project keeps the long video's link with each short. Every free plan has limits (watermark, 720p, or clips kept only a few days), so check each one."],
-  captions: ["Captions", "Sites that add animated captions to a finished video. On a video's page, <b>Final video → Captions</b> exports the video, opens the site, and picks up the captioned video when you download it; that version is then the one posted."],
-  audio: ["Audio", "Sites that find or make music and voices, and voice models on this Mac. Check each track's licence before posting, especially on a monetised account."],
-  images: ["Images", "Sites that make pictures, and image models on this Mac."],
-  scoring: ["Scoring", "Sites and models that rate how well a file matches what it was meant to show (its name and description): Catalog → ✎ Edit → Accuracy score uses the ones for that kind of file. Each one here works on this kind of file. Free Hugging Face Spaces can sleep or break; each card says how it was when last checked."],
-  "semantic-index": ["Semantic index", "Search the Catalog by what things mean (the semantic search add-on): an embedder reads each picture's, sound's and video's name, description, other names and tags, and a search's words are read the same way. Embedders on this Mac are added here."],
-  "background-removal": ["Background removal", "Websites, open APIs and tools on this Mac that take the background away, for this kind of file. For pictures: the subject on a see-through PNG, so a photo works as a prop (Catalog → Images → ✎ Edit → Remove background, or “Without its background” when you pick a picture). For videos: the clip without its background (on the website or API itself, for now). A remover on this Mac (Locally hosted, such as Apple Vision) is the fastest and most private."],
+  video: ["Video", "AI sites that make video from your words. Free plans change often, so check each one.", "connections.kind.video"],
+  render: ["Renderers", "Tools that turn a described scene (a template, a JSON timeline, HTML or code) into a finished video, rather than making it from words: renderer websites and open APIs, and renderers on this Mac (HyperFrames draws the studio's own scenes). A project can be made on one. Free plans change often, so check each one.", "connections.kind.render"],
+  clipping: ["Clipping", "Sites that turn a long video into short clips: they find the moments, reframe to 9:16 and add captions. A clipping project keeps the long video's link with each short. Every free plan has limits (watermark, 720p, or clips kept only a few days), so check each one.", "connections.kind.clipping"],
+  captions: ["Captions", "Sites that add animated captions to a finished video. On a video's page, <b>Final video → Captions</b> exports the video, opens the site, and picks up the captioned video when you download it; that version is then the one posted.", "connections.kind.captions"],
+  audio: ["Audio", "Sites that find or make music and voices, and voice models on this Mac. Check each track's licence before posting, especially on a monetised account.", "connections.kind.audio"],
+  images: ["Images", "Sites that make pictures, and image models on this Mac.", "connections.kind.images"],
+  scoring: ["Scoring", "Sites and models that rate how well a file matches what it was meant to show (its name and description): Catalog → ✎ Edit → Accuracy score uses the ones for that kind of file. Each one here works on this kind of file. Free Hugging Face Spaces can sleep or break; each card says how it was when last checked.", "connections.kind.scoring"],
+  "semantic-index": ["Semantic index", "Search the Catalog by what things mean (the semantic search add-on): an embedder reads each picture's, sound's and video's name, description, other names and tags, and a search's words are read the same way. Embedders on this Mac are added here.", "connections.kind.semantic-index"],
+  "background-removal": ["Background removal", "Websites, open APIs and tools on this Mac that take the background away, for this kind of file. For pictures: the subject on a see-through PNG, so a photo works as a prop (Catalog → Images → ✎ Edit → Remove background, or “Without its background” when you pick a picture). For videos: the clip without its background (on the website or API itself, for now). A remover on this Mac (Locally hosted, such as Apple Vision) is the fastest and most private.", "connections.kind.background-removal"],
 };
 // Sites of a kind that have a page to open: online ones, and local tools of the "web page" kind. Local services
 // (a voice, word timings) answer the studio, not a browser, so they're left out wherever the next step opens a site.
@@ -138,7 +139,7 @@ function renderSites(kind = "video", medium = "") {
     ${mine.length ? `<div class="side-title">Your websites</div><div class="site-grid">${mine.map(siteCard).join("")}</div>` : ""}
     ${builtIn.length ? `<div class="side-title">Built-in websites ${from}</div>
     <div class="site-grid">${builtIn.map(siteCard).join("")}</div>` : ""}
-    <div class="side-title row" style="gap:8px;align-items:center">Open APIs ${help("Free services the studio (or you, or an AI agent) can ask directly, with no account or key: built-in ones that come with the studio, and yours (＋ Create → Open API). Where the studio already uses one, its note says where (for example Catalog → Images → Openverse).")}${helpMore(MORE_APIS)}</div>
+    <div class="side-title row" style="gap:8px;align-items:center">Open APIs ${help("connections.open-apis")}${helpMore(MORE_APIS)}</div>
     ${apis.length ? `<div class="site-grid">${apis.map(siteCard).join("")}</div>` : `<div class="muted" style="font-size:var(--size-small);margin:6px 0 14px">None here yet. ＋ Create → Open API adds one.</div>`}
     ${connLocalSection(kind, false)}`;
   pageTabs();

@@ -3,7 +3,7 @@
 // provider. The app comes with notes for its own connections; yours take their place and can be given back. Auto-pilot
 // and assistants over MCP read them when they choose (connection_notes, studio_resources).
 // x: { name, usage_notes, usage_notes_default, usage_notes_own, voices? }. The box is wired by usageNotesWire.
-const USAGE_NOTES_HELP = "What this is good for, what to watch out for, and how you like to use it. Auto-pilot and assistants connected over MCP read these notes when they choose which connection, or which voice, to use. For a voice model, write one line for each voice: its name, a colon, then what it sounds like and what to use it for.";
+const USAGE_NOTES_HELP = "connections.usage-notes";   // its words: static/help-texts/connections.json
 function usageNotesBox(x) {
   if (x.usage_notes === undefined) return `<div class="muted">Restart the studio to get usage notes here.</div>`;   // a page newer than the running studio
   const own = !!x.usage_notes_own, builtIn = x.usage_notes_default || "", text = x.usage_notes || "";
