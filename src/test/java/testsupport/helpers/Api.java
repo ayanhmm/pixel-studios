@@ -152,7 +152,8 @@ public final class Api {
     }
 
     public static String pageSource() {
-        return String.join("\n", pageScripts().stream().map(p -> Text.read(TestEnvironment.ROOT.resolve("static" + p))).toList());
+        // (2026-12-31) /help-texts.js is made by the studio from static/help-texts/, not a file: it holds no page code
+        return String.join("\n", pageScripts().stream().filter(p -> !p.equals("/help-texts.js")).map(p -> Text.read(TestEnvironment.ROOT.resolve("static" + p))).toList());
     }
 
     /** An add-on's page code: the scripts its addon.json lists, in order. */

@@ -41,7 +41,7 @@ public final class Keys {
     public static final String FPS = "fps", FRAME = "frame", FROM = "from", FROM_IMAGE = "from_image", FROZEN = "frozen", FULL = "full";
     public static final String GEN = "gen", GENERATORS = "generators", GEN_DUE = "gen_due", GOOGLE_APP = "google_app", GROUP = "group";
     public static final String GUIDES = "guides", GUIDE_TOPICS = "guide_topics", H = "h", HANDLE = "handle", HEADER = "header", HEARD = "heard";
-    public static final String HEARD_PARTIAL = "heard_partial", HEARD_WORDS = "heard_words", HEIGHT = "height", HIDDEN = "hidden";
+    public static final String HEARD_PARTIAL = "heard_partial", HEARD_WORDS = "heard_words", HEIGHT = "height", HELP_TEXTS = "help_texts", HIDDEN = "hidden";
     public static final String HIDE = "hide", HIT = "hit", HOLD = "hold", HOLDS = "holds", HOST = "host", HTML = "html", ICON = "icon";
     public static final String ID = "id", IDEA = "idea", IDEAS = "ideas", IDS = "ids", IG_USER_ID = "ig_user_id", IMAGE = "image";
     public static final String IMAGES = "images", IMAGE_ID = "image_id", IMAGE_REFS = "image_refs", IMAGE_TABS = "image_tabs", INBOX = "inbox";

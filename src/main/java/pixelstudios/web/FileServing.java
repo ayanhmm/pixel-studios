@@ -63,6 +63,7 @@ final class FileServing {
             file(ex, checks.resolve(path.substring("/selftest/".length())), List.of(checks));
             return;
         }
+        if (path.equals("/help-texts.js")) { helpTexts(ex); return; }   // (2026-12-31) every "?"'s words in one script (HelpTextFiles)
         if (path.equals("/index.html")) { HttpDoor.redirect(ex, "/"); return; }
         if (path.equals("/intro.html")) { HttpDoor.redirect(ex, "/intro"); return; }
         String name = path.equals("/") ? "index.html" : path.equals("/intro") || path.equals("/intro/") ? "intro.html" : path.substring(1);
@@ -108,6 +109,16 @@ final class FileServing {
     private static boolean inside(Path t, List<Path> bases) {
         for (Path b : bases) if (Util.inside(t, b)) return true;
         return false;
+    }
+
+    /** The help texts of the studio and its installed add-ons, made fresh for each page load (a few small files). */
+    private static void helpTexts(HttpExchange ex) throws IOException {
+        byte[] said = HelpTextFiles.script();
+        ex.getResponseHeaders().set("Cache-Control", "no-cache");
+        ex.getResponseHeaders().set("Content-Type", "text/javascript; charset=utf-8");
+        boolean head = ex.getRequestMethod().equals("HEAD");
+        ex.sendResponseHeaders(200, head ? -1 : said.length);
+        if (!head) try (OutputStream os = ex.getResponseBody()) { os.write(said); }
     }
 
     /** A page file of the studio's own, saying "this PC" and Ctrl instead of "this Mac" and ⌘ (Windows only, see Computer.words). */

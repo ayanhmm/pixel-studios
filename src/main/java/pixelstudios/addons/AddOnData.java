@@ -179,6 +179,18 @@ public final class AddOnData {
         }
         return out;
     }
+    /** (2026-12-31) The help texts of an installed add-on: the file its addon.json names as "help_texts", inside its folder. */
+    public record HelpFile(String id, Path file, String shown) {}
+    public static List<HelpFile> helpFiles() {
+        List<HelpFile> out = new ArrayList<>();
+        for (AddOns.AddOn a : AddOns.ON.values()) {
+            if (a.problem() != null || !(a.manifest().get(Keys.HELP_TEXTS) instanceof String rel) || rel.isBlank()) continue;
+            Path f = a.folder().resolve(rel).normalize();
+            if (!f.startsWith(a.folder().normalize()) || !Files.isRegularFile(f)) continue;
+            out.add(new HelpFile(a.id(), f, AddOnFolders.dir().relativize(a.folder()).toString().replace('\\', '/') + "/" + rel));
+        }
+        return out;
+    }
     /** A page file of an add-on (/addons/<id>/<path>), inside its folder only (never its server code or its user-data/); null when there's none. */
     public static Path file(String id, String rel) {
         AddOns.AddOn a = AddOns.ON.get(id);
