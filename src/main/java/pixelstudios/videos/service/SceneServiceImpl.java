@@ -8,6 +8,7 @@ import pixelstudios.http.Response;
 import pixelstudios.catalog.Story;
 import pixelstudios.voices.ProjectVoices;
 import pixelstudios.scenes.CaptionWords;
+import pixelstudios.scenes.SpokenWords;
 import pixelstudios.scenes.Scenes;
 import pixelstudios.scenes.script.SceneScript;
 import pixelstudios.store.Bin;
@@ -49,6 +50,7 @@ public final class SceneServiceImpl implements SceneService {
         Map<String, Object> saidWas = CaptionWords.said(clip);
         Scenes.applyScene(clip, body);   // narration, on-screen text, camera, length, maker
         CaptionWords.setAside(clip, body, ownCaptions, saidWas);   // (2026-12-27) captions of its own: its narration and voice wait
+        SpokenWords.settle(clip, body);   // (2026-12-31) its narration and its voice lines say the same
         for (String k : List.of("prompt", "crop", "description", "brand", "edit", "name", "image_refs")) if (body.containsKey(k)) clip.put(k, body.get(k));
         if (body.containsKey(Keys.VOICE_PICK)) { if (Util.str(body, Keys.VOICE_PICK).isEmpty()) clip.remove(Keys.VOICE_PICK); else clip.put(Keys.VOICE_PICK, Util.str(body, Keys.VOICE_PICK)); }
         if (body.containsKey(Keys.VOICE_MORE)) { List<Object> vm = body.get(Keys.VOICE_MORE) == null ? List.of() : Util.list(body.get(Keys.VOICE_MORE)); if (vm.isEmpty()) { clip.remove(Keys.VOICE_MORE); clip.remove(Keys.VOICE_TIMES); } else { clip.put(Keys.VOICE_MORE, VoiceMore.withoutMouths(vm)); VoiceMore.pruneTimes(clip); } }

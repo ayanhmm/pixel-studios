@@ -39,13 +39,15 @@ function scriptParts(t) {
   return paras.length > 1 ? paras : (t.match(/[^.!?\n]+[.!?]*/g) || []).map((x) => x.trim()).filter(Boolean);
 }
 function splitScript(r) {
-  const t = ($("#r-script")?.value ?? r.script ?? "").trim();
+  const t = (r.script ?? "").trim();
   if (!t) return toast("Write the script first.");
-  const parts = scriptParts(t), filled = r.clips.filter((c) => (c.prompt || "").trim()).length;
+  // (2026-12-31) with scenes there, the script is those scenes already: only headings that aren't a scene yet are offered
+  const hs = scriptHeads(t), ls = t.split("\n"), block = (h, i) => ls.slice(h.line, hs[i + 1]?.line ?? ls.length).join("\n").split(/^\s*(?:#+\s|(?:notes?|sources?|credits?)\s*(?::|$))/im)[0].trim();
+  const parts = r.clips.length ? hs.flatMap((h, i) => (r.script_scenes?.[i] ? [] : [block(h, i)])) : hs.length ? hs.map(block) : scriptParts(t), filled = r.clips.filter((c) => (c.prompt || "").trim()).length;
   modal(`<h2>Split the script into clips</h2>
-    <div class="row" style="gap:6px"><span class="muted">Each part becomes one clip, with the part as its idea. Put a line with only <b>---</b> where you want a split.</span>
-      ${help("It starts split at blank lines (or, with one paragraph, at each sentence). Move or add --- lines to change it. The script itself stays as it is.")}</div>
-    <textarea name="parts" rows="12" class="split-parts">${esc(parts.join("\n---\n"))}</textarea>
+    <div class="row" style="gap:6px"><span class="muted">Each part becomes one clip: its Visual, On-screen and VO lines go where they belong, and a part without them is the clip's idea. Put a line with only <b>---</b> where you want a split.</span>
+      ${help("It starts split at blank lines (or, with one paragraph, at each sentence). Move or add --- lines to change it. The script then says what the clips say.")}</div>
+    <textarea name="parts" rows="12" class="split-parts" placeholder="Every scene of the script is a clip already. Write or paste more here.">${esc(parts.join("\n---\n"))}</textarea>
     <div class="muted split-count" style="font-size:var(--size-small)"></div>
     <div style="display:grid;gap:4px;margin-top:8px">
       <label class="check" style="margin:0"><input type="radio" name="how" value="add" checked> Add them as new clips after the ${r.clips.length} there</label>
@@ -54,16 +56,16 @@ function splitScript(r) {
   async (fd) => {
     const list = String(fd.get("parts") || "").split(/^\s*---\s*$/m).map((x) => x.trim()).filter(Boolean), use = fd.get("how") === "use";
     if (!list.length) { toast("Nothing to split."); return false; }
-    const old = r.clips.map((c) => ({ id: c.id, prompt: c.prompt || "" })), added = [];
+    const was = r.script ?? "", KEPT = ["prompt", "name", "narration", "on_screen_text", "lines", "emotion", "intensity", "direction"], added = [];
+    const old = r.clips.map((c) => ({ id: c.id, ...Object.fromEntries(KEPT.map((k) => [k, c[k] ?? (k === "prompt" || k === "name" ? "" : null)])) }));
     await act(`Split the script of “${short(r.title)}” into ${list.length} clip${list.length === 1 ? "" : "s"}`, async () => {
-      for (const [n, part] of list.entries()) {
-        if (use && old[n]) await call("POST", `reels/${r.id}/clips/${old[n].id}`, { prompt: part });
-        else { const x = await call("POST", `reels/${r.id}/clips`, { prompt: part }); added.push(x.id); }
-      }
+      const done = await call("POST", `reels/${r.id}/script-split`, { parts: list, how: use ? "use" : "add" });
+      added.push(...done.split_into.filter((id) => !old.some((c) => c.id === id)));
       RE.sel = use ? old[0]?.id || added[0] : added[0]; RE.btab = "scenes";
     }, async () => {
       for (const id of added.splice(0)) await call("DELETE", `reels/${r.id}/clips/${id}`);
-      if (use) for (const c of old.slice(0, list.length)) await call("POST", `reels/${r.id}/clips/${c.id}`, { prompt: c.prompt });
+      if (use) for (const { id, ...c } of old.slice(0, list.length)) await call("POST", `reels/${r.id}/clips/${id}`, c);
+      await call("POST", `reels/${r.id}`, { script: was, scenes_win: true });
     }).catch(() => {});
   });
   const box = $("#modal-body .split-parts"), cnt = () => { const n = box.value.split(/^\s*---\s*$/m).map((x) => x.trim()).filter(Boolean).length; $("#modal-body .split-count").textContent = `${n} part${n === 1 ? "" : "s"} → ${n} clip${n === 1 ? "" : "s"}`; };
@@ -170,7 +172,7 @@ async function makeAllScenes(rid, opts = {}) {
       if (res.failed) { report.failed.push(`generating “${res.failed.name}”: ${res.failed.why}`); throw Object.assign(new Error("stopped"), { quiet: true }); }
       r = await fresh();
     }
-    const site = siteOf(reelProject(r)?.site), canSpeak = (S.local_models || []).some((x) => x.role === "voice");
+    const site = siteOf(reelProject(r)?.site), silent = scenesSilent(r), canSpeak = !silent && (S.local_models || []).some((x) => x.role === "voice");
     for (let i = 0; i < r.clips.length; i++) {
       if (i) r = await fresh();   // (2026-12-24) a scene changed while the ones before it were being made is made as it is now
       let c = r.clips[i];
@@ -180,7 +182,7 @@ async function makeAllScenes(rid, opts = {}) {
       if (!clipMaker(c, site).here) { report.skipped.push(`${label}: made on a site`); continue; }
       // (code review 2026-12-02 #18) a scene with words and no voice yet isn't "already made" when a voice model can speak it (as at Compile)
       const needsFirstVoice = opts.voices !== false && canSpeak && !c.voice && (String(c.narration || "").trim() || (c.lines || []).length);
-      if (c.rendered && c.file && !opts.again && sceneCurrent(r, c) && !c.voice_remake && !c.voice_missing && !needsFirstVoice) { report.skipped.push(`${label}: already made`); continue; }
+      if (c.rendered && c.file && !opts.again && sceneCurrent(r, c) && (silent || (!c.voice_remake && !c.voice_missing)) && !needsFirstVoice) { report.skipped.push(`${label}: already made`); continue; }
       MAKE_ALL.step = `${label} (${i + 1} of ${r.clips.length})`; render();
       if (opts.voices !== false && canSpeak && (String(c.narration || "").trim() || (c.lines || []).length) && (!c.voice || c.voice_remake || c.voice_missing || opts.again)) {
         toast(`Making the voice of ${label}…`);

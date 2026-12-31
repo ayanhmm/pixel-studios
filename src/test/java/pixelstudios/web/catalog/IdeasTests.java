@@ -99,7 +99,7 @@ final class IdeasTests {
         check(Calls.post("/api/ideas/" + aid + "/to-video", JsonValue.obj()) == 400);   // no project chosen, none linked
         JsonValue r = ok("/api/ideas/" + bid + "/to-video", JsonValue.obj("prompts", JsonValue.arr("cub in the snow")));
         check(r.str("phase").equals("script") && r.str("project_id").equals("cinematic-nature") && r.str("title").equals("Snow leopard series"));
-        check(r.str("script").equals("Three parts: hunt, cubs, winter.") && r.get("clips").strs("prompt").equals(List.of("cub in the snow")));
+        check(r.str("script").equals("Scene 1\nVisual: cub in the snow\n\n# Notes\nThree parts: hunt, cubs, winter.") && r.get("clips").strs("prompt").equals(List.of("cub in the snow")));
         eq(state().get("ideas").byId(bid).get("videos"), JsonValue.arr(r.str("id")));
         Api.delete("/api/reels/" + r.str("id"));
         // delete removes the idea's file and pictures

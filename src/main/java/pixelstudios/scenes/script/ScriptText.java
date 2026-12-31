@@ -45,14 +45,18 @@ final class ScriptText {
 
     /** After scenes came, went or moved: a blank line between them, and the numbers in order. */
     void tidy() {
-        int n = 0;
+        number();
         for (ScriptBlock b : blocks) {
             while (b.lines.size() > 1 && b.lines.get(b.lines.size() - 1).isBlank()) b.lines.remove(b.lines.size() - 1);
             b.lines.add("");
-            var m = SCENE.matcher(b.lines.get(0));
-            if (m.matches()) b.lines.set(0, m.group(1) + ++n + m.group(3));
         }
         if (tail.isEmpty() && !blocks.isEmpty()) blocks.get(blocks.size() - 1).lines.remove(blocks.get(blocks.size() - 1).lines.size() - 1);
+    }
+
+    /** The headings' numbers, in order. */
+    void number() {
+        int n = 0;
+        for (ScriptBlock b : blocks) { var m = SCENE.matcher(b.lines.get(0)); if (m.matches()) b.lines.set(0, m.group(1) + ++n + m.group(3)); }
     }
 
     /** The words alone: no feeling at the start, no pause marks, single spaces. */

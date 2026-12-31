@@ -6,6 +6,7 @@ import pixelstudios.store.Store;
 import pixelstudios.videos.api.ClipService;
 import pixelstudios.videos.api.ClipVideoService;
 import pixelstudios.videos.api.SceneService;
+import pixelstudios.videos.api.ScriptService;
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
@@ -15,9 +16,11 @@ public final class ClipRoutes {
     private static ClipService service;
     private static SceneService scenes;
     private static ClipVideoService videos;
+    private static ScriptService script;
 
     /** app.Main calls this before anything runs. */
-    public static void use(ClipService service, SceneService scenes, ClipVideoService videos) {
+    public static void use(ClipService service, SceneService scenes, ClipVideoService videos, ScriptService script) {
+        ClipRoutes.script = script;
         ClipRoutes.service = service;
         ClipRoutes.scenes = scenes;
         ClipRoutes.videos = videos;
@@ -31,6 +34,9 @@ public final class ClipRoutes {
         if (sub.equals(List.of("sfx-times")) && m.equals("POST")) return service.sfxTimes(reel, body);
         if (sub.equals(List.of("order")) && m.equals("POST")) return service.order(reel, body);
         if (sub.equals(List.of("script-from-scenes")) && m.equals("POST")) return service.scriptFromScenes(reel);
+        // ---- (2026-12-31) {script}: what saving it would do to the scenes; {parts, how}: pieces of a script as scenes
+        if (sub.equals(List.of("script-check")) && m.equals("POST")) return script.check(reel, body);
+        if (sub.equals(List.of("script-split")) && m.equals("POST")) return script.split(reel, pixelstudios.util.Util.list(body.get("parts")), pixelstudios.util.Util.str(body, "how"));
         if (sub.equals(List.of("build")) && m.equals("POST")) return service.build(reel, body);   // put in the build queue (Builds); ?wait=1 waits for it (Api)
         if (sub.equals(List.of("reveal")) && m.equals("POST")) return service.reveal(reel, body);
         // ---- /reels/<id>/publish/<platform>/<account>/mark

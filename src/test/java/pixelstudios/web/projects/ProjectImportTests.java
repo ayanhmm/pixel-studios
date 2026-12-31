@@ -73,7 +73,7 @@ final class ProjectImportTests {
         check(clips.strs("prompt").equals(List.of("", "second idea")) && clips.get(0).str("narration").equals("Ek"), clips);
         check(!clips.get(0).has("image_refs") && clips.get(0).get("images").get("characters").is(JsonValue.arr(pimgs.get("Hero").get("id"))), clips.get(0));   // a name that's a card names the card (it has the Hero picture)
         JsonValue parked = reel(reels.stream().filter(r -> r.str("title").equals("Parked")).findFirst().orElseThrow().str("id"));
-        check(parked.str("stage").equals("script") && parked.str("script").equals("Just a script") && !parked.get("clips").get(0).has("length"), parked);
+        check(parked.str("stage").equals("script") && parked.str("script").equals("Scene 1\nVO: Do\n\n# Notes\nJust a script") && !parked.get("clips").get(0).has("length"), parked);
         for (JsonValue r : reels) testsupport.helpers.Api.delete("/api/reels/" + r.str("id"));
         testsupport.helpers.Api.delete("/api/projects/" + pid);
     }

@@ -37,6 +37,49 @@ public final class SceneScriptTest {
         fromTheScript();
         plain();
         wholeScript();
+        twoWays();
+        emptyScenes();
+    }
+
+    private static final String TWO_WAYS = "Scene 1 (Hook): A\nVisual: a\nVO: (sad 0.5) One. [pause 0.2]\nVO: Two.\n(my note)\n\nScene 2: B\nVisual: b\nVO: Three.\n\n# Notes\nn";
+    private static java.util.Map<String, Object> video(String script) {
+        return new java.util.LinkedHashMap<>(pixelstudios.util.Util.obj("id", "r-t", "script", script, "clips", List.of(
+                pixelstudios.util.Util.obj("id", "a", "name", "A", "prompt", "a", "narration", "One. Two.", "lines", List.of(pixelstudios.util.Util.obj("text", "One.", "emotion", "sad", "intensity", 0.5, "pause_after", 0.2), pixelstudios.util.Util.obj("text", "Two."))),
+                pixelstudios.util.Util.obj("id", "b", "name", "B", "prompt", "b", "narration", "Three."))));
+    }
+    /** (2026-12-31) The script is always what the scenes say, and reading it back changes nothing. */
+    static void twoWays() {
+        for (String s : List.of(TWO_WAYS, "", "Old prose nobody says.", TWO_WAYS.replace("Two.", "Other words."), TWO_WAYS + "\nSources: x")) {
+            var v = video(s);
+            String now = SceneScript.now(v);
+            v.put("script", now);
+            eq(SceneScript.now(v), now);
+            var p = ScriptEdits.plan(v, now, false);
+            check(p.gone().isEmpty() && p.scenes().stream().allMatch(w -> w.change().isEmpty()), p);
+            check(now.contains("VO: (sad 0.5) One. [pause 0.2]\nVO: Two."), now);
+        }
+        eq(SceneScript.now(video(TWO_WAYS)), TWO_WAYS);
+        check(SceneScript.now(video("Old prose nobody says.")).endsWith("# Notes\nOld prose nobody says."), "prose kept");
+        var moved = ScriptEdits.plan(video(TWO_WAYS), "Scene 1: B\nVisual: b\nVO: Three.\n\nScene 2: A\nVisual: a\nVO: (sad 0.5) One. [pause 0.2]\nVO: Two.", false);
+        check(moved.scenes().get(0).id().equals("b") && moved.scenes().get(1).id().equals("a") && moved.scenes().stream().allMatch(w -> w.change().isEmpty()), moved);
+        var swapped = ScriptEdits.plan(video(TWO_WAYS), TWO_WAYS.replace("Scene 1 (Hook): A\nVisual: a\nVO: (sad 0.5) One. [pause 0.2]\nVO: Two.\n(my note)\n\n", "") + "", false);
+        check(swapped.gone().equals(List.of("a")) && swapped.scenes().size() == 1, swapped);
+    }
+
+    /** (2026-12-31) Scenes that say nothing yet: a heading each to write under, and no words for a post. */
+    static void emptyScenes() {
+        java.util.function.Function<String, java.util.Map<String, Object>> v = script -> new java.util.LinkedHashMap<>(pixelstudios.util.Util.obj("id", "r-e", "script", script, "clips",
+                List.of(pixelstudios.util.Util.obj("id", "a", "name", "Clip 1", "prompt", ""), pixelstudios.util.Util.obj("id", "b", "name", "Clip 2", "prompt", ""))));
+        eq(SceneScript.shown(v.apply("")), "Scene 1\n\nScene 2");
+        eq(SceneScript.now(v.apply("")), "");
+        eq(SceneScript.now(v.apply("Scene 1\n\nScene 2")), "");
+        eq(SceneScript.headings(v.apply(""), SceneScript.shown(v.apply(""))), List.of("a", "b"));
+        var same = ScriptEdits.plan(v.apply(""), "Scene 1\n\nScene 2", false);
+        check(same.gone().isEmpty() && same.scenes().stream().allMatch(w -> w.id() != null && w.change().isEmpty()), same);
+        var more = ScriptEdits.plan(v.apply(""), "Scene 1\nVisual: Rain.\n\nScene 2\n\nScene 3\nVO: Hello.", false);   // written under one, and one more
+        check(more.gone().isEmpty() && more.scenes().stream().map(ScriptEdits.Want::id).toList().equals(java.util.Arrays.asList("a", "b", null)) && "Rain.".equals(more.scenes().get(0).change().get("prompt")), more);
+        var less = ScriptEdits.plan(v.apply(""), "Scene 1", false);
+        check(less.gone().equals(List.of("b")), less);
     }
 
     private static SceneSaid scene(String id, String name, String visual, String text, String say) { return new SceneSaid(id, name, visual, text, say, List.of()); }
@@ -96,6 +139,7 @@ public final class SceneScriptTest {
         eq(ScriptWriter.write("", List.of(), List.of(ONE), false), "Scene 1: The bill\nVisual: A man walks to the bakery.\nOn-screen: A BILL\nVO: A baker sent a man a bill for a smell.");
         eq(ScriptWriter.write("", List.of(), List.of(scene("a", "Clip 1", "", "", "")), false), "");
         List<SceneSaid> now = List.of(scene("a", "The bill", "A man runs.", "A BILL", "New words."), TWO);
-        eq(ScriptWriter.write(SCRIPT, now, now, true), SCRIPT.replace("A man walks to the bakery.", "A man runs.").replace("A baker sent a man a bill for a smell.", "New words."));
+        eq(ScriptWriter.write(SCRIPT, now, now, true), SCRIPT.replace("A man walks to the bakery.", "A man runs.").replace("(curious 0.6) A baker sent a man a bill for a smell.", "New words.")
+                .replace("VO: (neutral 0.5) The man had one coin. [pause 0.3]\nVO: (calm 0.4) So he just", "VO: The man had one coin. So he just"));   // (2026-12-31) a delivery its scene doesn't have isn't said
     }
 }

@@ -26,15 +26,15 @@ final class ReelsTests {
     static void reels(TestContext ctx) throws IOException {
         // script only
         JsonValue r = Api.newReel("cinematic-nature", "Leopard <dawn>", List.of("stalking on a ridge", "close-up"), JsonValue.obj("script", "Hook: they can't roar.", "stage", "script"));
-        check(r.get("phase").is("script") && r.get("stage").is("script") && r.get("script").is("Hook: they can't roar."), r);
+        check(r.get("phase").is("script") && r.get("stage").is("script") && r.str("script").equals("Scene 1\nVisual: stalking on a ridge\n\nScene 2\nVisual: close-up\n\n# Notes\nHook: they can't roar."), r);
         String rid = r.str("id"), base = "/api/reels/" + rid;
         Path folder = ctx.data.resolve("work/reels/" + r.str("folder"));
-        check(Text.read(folder.resolve("script.md")).equals("Hook: they can't roar.") && Files.exists(folder.resolve("reel.json")));
+        check(Text.read(folder.resolve("script.md")).equals(r.str("script")) && Files.exists(folder.resolve("reel.json")));
         String full = r.get("clips").get(0).str("full_prompt");
         check(full.startsWith("Cinematic documentary shot") && full.contains(", stalking on a ridge, photorealistic"), full);
         eq(VideoHelp.post(base, JsonValue.obj("stage", "later")), 400);
         r = ok(base, JsonValue.obj("stage", "making", "script", "Hook v2"));
-        check(r.get("phase").is("in progress") && Text.read(folder.resolve("script.md")).equals("Hook v2"), r.get("phase"));
+        check(r.get("phase").is("in progress") && Text.read(folder.resolve("script.md")).equals(r.str("script")) && r.str("script").endsWith("# Notes\nHook v2"), r.get("phase"));
         try (Stream<Path> s = Files.walk(ctx.data.resolve("versions"))) {
             check(s.anyMatch(x -> x.getParent() != null && x.getParent().getFileName().toString().equals("script.md")), "no kept version of script.md");
         }

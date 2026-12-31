@@ -48,11 +48,12 @@ final class SavingOutlineTests {
         check(outline().get("config").num("unsaved") == 0 && ok("/api/save").num("saved") == 0);
         // a real action (adding a clip without the header) saves everything that was waiting first
         Http.call("POST", "/api/reels/" + rid, JsonValue.obj("script", "Hook: waiting"), DEFER);
-        eq(Text.read(folder.resolve("script.md")), "");
+        String kept = Text.read(folder.resolve("script.md"));   // (2026-12-31) the script lists its scenes, so it isn't empty
+        check(!kept.contains("Hook: waiting"), kept);
         String c = r.get("clips").get(0).str("id");
         Http.call("POST", "/api/reels/" + rid + "/clips/" + c, JsonValue.obj("prompt", "changed idea"), DEFER);
         ok("/api/reels/" + rid + "/clips", JsonValue.obj("prompt", "c"));
-        eq(Text.read(folder.resolve("script.md")), "Hook: waiting");
+        check(Text.read(folder.resolve("script.md")).contains("Hook: waiting"), Text.read(folder.resolve("script.md")));
         eq(Text.json(folder.resolve("clips/" + c + ".json")).str("prompt"), "changed idea");
         // a waiting edit never brings back a deleted video
         JsonValue gone = newReel("cinematic-nature", "Delete me");
@@ -97,7 +98,7 @@ final class SavingOutlineTests {
         check(outline(1).get("full").isTrue());
         // a video in full
         JsonValue fa = testsupport.helpers.Api.get("/api/reels/" + aid);
-        check(fa.str("script").startsWith("A long script") && fa.get("clips").get(0).str("prompt").equals("first idea") && fa.get("clips").get(0).has("full_prompt"), fa);
+        check(fa.str("script").startsWith("Scene 1\nVisual: first idea") && fa.str("script").contains("# Notes\nA long script") && fa.get("clips").get(0).str("prompt").equals("first idea") && fa.get("clips").get(0).has("full_prompt"), fa);
         for (String pl : fa.get("publish").keys())
             for (JsonValue rec : fa.get("publish").get(pl).values())
                 check(rec.has("details") && (!pl.equals("youtube") || rec.get("details").has("title")), rec);
@@ -105,12 +106,12 @@ final class SavingOutlineTests {
         // (2026-12-28) GET /api/state stays whole by default; ?light=1 has each video as the outline has it, and only
         // the parts a list doesn't show are left out: everything else is the same as in full
         JsonValue whole = testsupport.helpers.Api.get("/api/state"), light = testsupport.helpers.Api.get("/api/state?light=1"), lr = light.get("reels").byId(aid), wr = whole.get("reels").byId(aid);
-        check(!whole.has("light") && wr.get("clips").get(0).has("full_prompt") && wr.str("script").startsWith("A long script"), wr);
+        check(!whole.has("light") && wr.get("clips").get(0).has("full_prompt") && wr.str("script").startsWith("Scene 1"), wr);
         check(light.get("light").isTrue() && lr.get("light").isTrue() && !lr.has("script") && lr.get("clips").all(c -> c.keys().equals(Set.of("id", "status"))), lr);
         check(light.keys().containsAll(whole.keys()) && light.get("images").is(whole.get("images")) && light.get("audio").is(whole.get("audio")) && light.get("movements").is(whole.get("movements")), "the other lists are whole");
         eq(light.get("reels").strs("id"), whole.get("reels").strs("id"));
         for (String k : wr.keys())
-            if (!List.of("clips", "script", "publish").contains(k)) check(lr.get(k).is(wr.get(k)), k, lr.get(k), wr.get(k));
+            if (!List.of("clips", "script", "script_scenes", "publish").contains(k)) check(lr.get(k).is(wr.get(k)), k, lr.get(k), wr.get(k));
         check(lr.get("clips").strs("id").equals(wr.get("clips").strs("id")) && lr.get("clips").strs("status").equals(wr.get("clips").strs("status")), lr.get("clips"));
         check(outline().get("reels").byId(aid).is(lr), "the same as the outline's");
         // ideas: short plain preview in the list, full notes per idea, search over the full notes

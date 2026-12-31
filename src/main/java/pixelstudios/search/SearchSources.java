@@ -72,7 +72,7 @@ public final class SearchSources {
         out.add(new IndexSource("reels", "Videos in projects", "a video's title, script and what its scenes say; GET /api/reels/<id>",
                 List.of(new Field(Keys.TITLE, "Title", ""), new Field(Keys.SCRIPT, "Script", "Script: "), new Field(Keys.NARRATION, "What the scenes say", "Says: ")),
                 () -> locked(() -> rows(Store.REELS.values(), x -> "video", Keys.TITLE,
-                        Map.of(Keys.TITLE, x -> Util.str(x, Keys.TITLE), Keys.SCRIPT, x -> Util.cut(Util.str(x, Keys.SCRIPT), 4000), Keys.NARRATION, SearchSources::narration), "/api/reels/"))));
+                        Map.of(Keys.TITLE, x -> Util.str(x, Keys.TITLE), Keys.SCRIPT, x -> Util.cut(pixelstudios.scenes.script.SceneScript.now(x), 4000), Keys.NARRATION, SearchSources::narration), "/api/reels/"))));
         out.add(listed("movements", "Movements", "Catalog → Templates → Movements; GET /api/movements", () -> Movements.list(), x -> "movement (" + Movements.typeOf(x) + ")"));
         out.add(listed("poses", "Poses", "Catalog → Templates → Poses; GET /api/poses", () -> Poses.list(), x -> "pose"));
         out.add(listed("deliveries", "Dialogue deliveries", "Catalog → Audio → Dialogue delivery (ways of saying a line); GET /api/deliveries", () -> Deliveries.list(), x -> "dialogue delivery"));

@@ -6,6 +6,7 @@ import pixelstudios.addons.AddOnData;
 import pixelstudios.http.Response;
 import pixelstudios.scenes.SceneElementFields;
 import pixelstudios.scenes.Scenes;
+import pixelstudios.scenes.script.SceneScript;
 import pixelstudios.templates.CameraMoves;
 import pixelstudios.store.Bin;
 import pixelstudios.store.Records;
@@ -15,6 +16,7 @@ import pixelstudios.store.dao.VideoDao;
 import pixelstudios.util.Util;
 import pixelstudios.videos.AudioMix;
 import pixelstudios.videos.Model;
+import pixelstudios.videos.api.ScriptService;
 import pixelstudios.videos.api.VideoService;
 import pixelstudios.videos.validation.VideoBodyValidator;
 import java.io.IOException;
@@ -27,6 +29,8 @@ import java.util.Map;
 
 /** Making, changing and removing videos (reels). */
 public final class VideoServiceImpl implements VideoService {
+    private final ScriptService script = new ScriptServiceImpl();
+
     @Override public Map<String, Object> find(String id) { return Store.REELS.get(id); }
 
     @Override public Response create(Map<String, Object> body) throws IOException {
@@ -52,6 +56,7 @@ public final class VideoServiceImpl implements VideoService {
         SceneElementFields.applyLists(reel, body, true);
         Scenes.linkStory(reel, body.get(Keys.IMAGES));   // its characters, places and things, matched to each scene
         AudioMix.assignPicks(project, reel);   // the next music and thumbnail picture from the project's pools
+        reel.put(Keys.SCRIPT, SceneScript.now(reel));   // (2026-12-31) the script and the scenes say the same from the start
         Store.putReel(rid, reel);
         for (Map<String, Object> c : Util.maps(clips)) StoreSaves.saveClip(reel, c);
         StoreSaves.saveReel(reel);
@@ -62,6 +67,7 @@ public final class VideoServiceImpl implements VideoService {
     @Override public Response update(Map<String, Object> reel, Map<String, Object> body) throws IOException {
         String bad = VideoBodyValidator.editError(body);
         if (bad != null) return Response.err(400, bad);
+        if (body.containsKey(Keys.SCRIPT)) { Response no = script.refused(reel, body); if (no != null) return no; }   // before anything changes
         Map<String, Object> soundWas = Records.effective(Records.project(reel), reel);
         Scenes.applyVideo(reel, body);
         Map<String, Object> soundNow = Records.effective(Records.project(reel), reel);   // (2026-12-02) a louder or levelled voice: build again
@@ -89,8 +95,8 @@ public final class VideoServiceImpl implements VideoService {
         }
         StoreSaves.saveReel(reel);
         if (body.containsKey(Keys.SCRIPT)) {
-            reel.put(Keys.SCRIPT, body.get(Keys.SCRIPT) == null ? "" : Util.str(body, Keys.SCRIPT));
-            StoreSaves.saveScript(reel);
+            script.write(reel, body);   // (2026-12-31) and its scenes say what it says
+            StoreSaves.saveReel(reel);
         }
         return Response.ok(Model.reelOut(reel));
     }

@@ -113,7 +113,7 @@ public final class ImportRun {
             ImportPictureSteps.images(this);
             List<String> before = Util.maps(Store.REELS.getOrDefault(rid, reel).get(Keys.CLIPS)).stream().map(x -> Util.str(x, Keys.ID)).toList();
             ImportSceneSteps.scenes(this);
-            if (apply && doc.get(Keys.SCRIPT) instanceof String s && s.length() <= pixelstudios.videos.validation.VideoTextValidator.MAX_SCRIPT) call("POST", Util.obj(Keys.SCRIPT, s), "reels", rid);   // (2026-12-27) the document's own script, not one that followed the scenes as they came in
+            if (apply && doc.get(Keys.SCRIPT) instanceof String s && s.length() <= pixelstudios.videos.validation.VideoTextValidator.MAX_SCRIPT) call("POST", Util.obj(Keys.SCRIPT, s, "scenes_win", !Util.list(doc.get(Keys.SCENES)).isEmpty()), "reels", rid);   // (2026-12-27) the document's own script, not one that followed the scenes as they came in
             addOnFields(before);
         }
 

@@ -57,7 +57,7 @@ final class InboxTests {
         eq(VideoHelp.post("/api/agent-scripts/leopard.json/create", JsonValue.obj("project_id", "nope")), 400);
         JsonValue v = ok("/api/agent-scripts/leopard.json/create", JsonValue.obj("project_id", "cinematic-nature", "title", "Snow leopards: no roar", "stage", "script"));
         JsonValue full = Api.get("/api/reels/" + v.str("id"));
-        check(full.get("title").is("Snow leopards: no roar") && full.get("script").is("Hook: no roar.") && full.get("stage").is("script"), full);
+        check(full.get("title").is("Snow leopards: no roar") && full.str("script").startsWith("Scene 1\nVisual: leopard on a ridge") && full.str("script").endsWith("# Notes\nHook: no roar.") && full.get("stage").is("script"), full);
         eq(full.get("clips").strs("prompt"), List.of("leopard on a ridge", "close-up of its eyes"));
         JsonValue done = Text.json(inbox.resolve("done/leopard.json"));
         check(done.get("video").is(v.get("id")) && !Files.exists(inbox.resolve("leopard.json")), done);

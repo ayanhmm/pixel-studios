@@ -1,5 +1,6 @@
 package pixelstudios.videos;
 
+import pixelstudios.scenes.script.SceneScript;
 import pixelstudios.util.Keys;
 import pixelstudios.templates.CameraMoves;
 import pixelstudios.videos.api.VideoKeys;
@@ -172,7 +173,7 @@ public final class Model {
 
     public static String fill(String template, Map<String, Object> reel) {
         String credit = Util.truthy(reel, Keys.CREDIT) ? Util.str(reel, Keys.CREDIT) : Util.str(Records.project(reel), Keys.CREDIT);
-        return (template == null ? "" : template).replace("{title}", Util.str(reel, Keys.TITLE)).replace("{script}", Util.str(reel, Keys.SCRIPT).strip())
+        return (template == null ? "" : template).replace("{title}", Util.str(reel, Keys.TITLE)).replace("{script}", SceneScript.now(reel).strip())
                 .replace("{credit}", credit);
     }
 
@@ -217,6 +218,7 @@ public final class Model {
     private static Map<String, Object> reelOut(Map<String, Object> reel, boolean clipsInFull) {
         Map<String, Object> out = new LinkedHashMap<>();
         reel.forEach((k, v) -> { if (!k.equals("clips") && !k.equals("publish")) out.put(k, v); });
+        if (clipsInFull) { String s = SceneScript.shown(reel); out.put(Keys.SCRIPT, s); out.put(VideoKeys.SCRIPT_SCENES, SceneScript.headings(reel, s)); }   // (2026-12-31) always what its scenes say
         out.put(Keys.PHASE, phase(reel));
         out.put(Keys.KIND, isClipping(Records.project(reel)) ? "clipping" : "generation");
         out.put(Keys.PROJECT_ID, reel.get(Keys.PROJECT));
@@ -277,7 +279,7 @@ public final class Model {
      */
     public static Map<String, Object> reelLight(Map<String, Object> reel) {
         Map<String, Object> out = reelOut(reel, false);   // (2026-12-28) its clips are never worked out in full only to be cut down
-        out.put(VideoKeys.HAS_SCRIPT, !Util.str(reel, Keys.SCRIPT).isBlank());
+        out.put(VideoKeys.HAS_SCRIPT, !Util.str(reel, Keys.SCRIPT).isBlank() || Util.maps(reel.get(Keys.CLIPS)).stream().anyMatch(c -> Util.truthy(c, Keys.NARRATION) || Util.truthy(c, Keys.PROMPT)));
         out.remove(Keys.SCRIPT);
         for (var byPlatform : Util.map(out.get(Keys.PUBLISH)).entrySet()) {
             AddOns.Platform platform = AddOns.platform(byPlatform.getKey());

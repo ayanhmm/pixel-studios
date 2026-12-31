@@ -101,6 +101,8 @@ import pixelstudios.videos.service.ClipVideoServiceImpl;
 import pixelstudios.videos.service.FinishedCheckServiceImpl;
 import pixelstudios.videos.service.SceneRenderServiceImpl;
 import pixelstudios.videos.service.SceneServiceImpl;
+import pixelstudios.videos.service.ScriptServiceImpl;
+import pixelstudios.videos.api.ScriptService;
 import pixelstudios.videos.service.ThumbnailServiceImpl;
 import pixelstudios.videos.service.VideoServiceImpl;
 import pixelstudios.videos.service.VideoWarningServiceImpl;
@@ -175,7 +177,7 @@ final class RouteWiring {
         FinishedCheckRoutes.use(lazy(FinishedCheckService.class, FinishedCheckServiceImpl::new));
         ClipRoutes.use(lazy(ClipService.class, ClipServiceImpl::new),
                 lazy(SceneService.class, SceneServiceImpl::new),
-                lazy(ClipVideoService.class, ClipVideoServiceImpl::new));
+                lazy(ClipVideoService.class, ClipVideoServiceImpl::new), lazy(ScriptService.class, ScriptServiceImpl::new));
         ThumbnailRoutes.use(lazy(ThumbnailService.class, ThumbnailServiceImpl::new));
         WarningRoutes.use(lazy(VideoWarningService.class, VideoWarningServiceImpl::new));
         CaptionRoutes.use(lazy(CaptionService.class, CaptionServiceImpl::new));
