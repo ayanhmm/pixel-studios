@@ -76,12 +76,10 @@ export default async function (check) {
     } finally { k.close(); }
   });
   await check("⌘K Help: with no video open, a place inside a video is said in words, not a button; with one open it takes you there", () => {
-    const e = HELP_TEXTS["clips-editor.timeline"], back = stand(["reelOf"], [() => null]);
-    let none, open;
-    try { none = helpAnswerHtml(e); } finally { back(); }
-    const back2 = stand(["reelOf"], [() => ({ id: "r-selftest", project_id: "p-selftest" })]);
-    try { open = helpGoTo(e); } finally { back2(); }
-    return /Open a video → Clips editor → Timeline/.test(none) && !/data-act="there"/.test(none) && typeof open?.run === "function" || JSON.stringify({ none, open });
+    const e = HELP_TEXTS["clips-editor.timeline"], none = helpAnswerHtml(e).replace(/<button[^>]*data-act="back"[^>]*>.*?<\/button>/, "");
+    const open = helpGoTo(e, { id: "r-selftest", project_id: "p-selftest" }), noVideo = helpGoTo(e, null);
+    if (/\{[a-z_]+\}/.test(none)) return "a blank shows as {…}: " + none;
+    return /Open a video → Clips editor → Timeline/.test(none) && !/data-act="there"/.test(none) && typeof open?.run === "function" && noVideo?.say && !noVideo.run || JSON.stringify({ none, open });
   });
   await check("⌘K Help: Take me there lights up the ? where it is, and never changes anything", async () => {
     const id = "settings.recently-deleted", d = box(help(id, { vals: { folder: "x" } })), was = location.pathname, saves = [], back = stand(["savePrefs"], [() => saves.push(1)]);

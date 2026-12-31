@@ -59,7 +59,7 @@ function cmdkList() {
     : pool.filter((x) => !fold.has(x.group)).slice(0, 400);
   if (words.length) {   // Help comes last, below every other group (and is never pinned)
     const found = helpSearch(q), rows = CMDK.helpAll ? found : found.slice(0, 5);
-    CMDK.shown = CMDK.shown.concat(rows.map((e) => ({ group: "Help", label: helpPlainLine(e.title), note: helpPlainLine(e.where), line: helpPlainLine(e.short), help: e })));
+    CMDK.shown = CMDK.shown.concat(rows.map((e) => { const v = helpGeneric(e); return { group: "Help", label: helpPlainLine(e.title, v), note: helpPlainLine(e.where, v), line: helpPlainLine(e.short, v), help: e }; }));
     if (found.length > rows.length) CMDK.shown.push({ group: "Help", label: `Show all ${found.length} help answers`, more: true });
   }
   CMDK.at = Math.min(CMDK.at, Math.max(0, CMDK.shown.length - 1));

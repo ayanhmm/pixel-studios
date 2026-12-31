@@ -25,8 +25,8 @@ function helpSearch(q) {
 }
 // Where "Take me there" goes. go.needs "video": the place is inside a video, and only the video on screen is used (one is
 // never chosen for you). Returns { run } when it can go, { say } when it can only tell you where, or null.
-function helpGoTo(e) {
-  const g = e.go || {}, here = () => $(`.help-i[data-help-id="${CSS.escape(e.id)}"]`), r = view && reelOf(view.reelId);
+function helpGoTo(e, r = view && reelOf(view.reelId)) {   // r: the video on screen, if any
+  const g = e.go || {}, here = () => $(`.help-i[data-help-id="${CSS.escape(e.id)}"]`);
   if (g.needs === "video") {   // the video that is open, never another: with none open, it says where in words
     if (!r) return g.say ? { say: g.say } : null;
     return { run: () => { if (view.page !== r.project_id || view.reelId !== r.id) go(r.project_id, r.id); helpShowQuestionMark(e.id, 20, g.say); } };
@@ -50,12 +50,18 @@ function helpShowQuestionMark(id, tries = 20, say = "") {
   setTimeout(() => b.classList.remove("help-here"), 2000);
 }
 // The answer inside the ⌘K box: the same shape as the "?" box, with its buttons.
+// ⌘K has no page to give a blank its value, so a blank reads as plain words: {site} → "the site".
+function helpGeneric(e) {
+  const vals = {};
+  for (const t of [e.title, e.where, e.short, e.more, ...(e.points || [])]) for (const [, k] of String(t ?? "").matchAll(HELP_BLANK)) vals[k] = "the " + k.replace(/_/g, " ");
+  return vals;
+}
 function helpAnswerHtml(e) {
   const to = helpGoTo(e), link = e.link?.href ? e.link : null;
   return `<div class="cmdk-answer" role="region" aria-labelledby="cmdk-a-t">
     <button type="button" class="cmdk-back" data-act="back">← Back</button>
     <p class="cmdk-where muted">${esc(e.where || "")}</p>
-    <div class="cmdk-a-body">${helpShapeHtml(e, undefined, { idp: "cmdk-a" })}</div>
+    <div class="cmdk-a-body">${helpShapeHtml(e, helpGeneric(e), { idp: "cmdk-a" })}</div>
     <div class="cmdk-a-acts">${to?.run ? `<button type="button" data-act="there">Take me there</button>` : to?.say ? `<p class="cmdk-say">${esc(to.say)}</p>` : ""}${link ? `<button type="button" class="ghost" data-act="guide" data-href="${esc(link.href)}">Read the guide</button>` : ""}</div>
   </div>`;
 }
