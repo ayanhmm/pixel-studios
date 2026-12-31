@@ -298,7 +298,7 @@
       "start": "Indic-Mio set up on this Mac and one of your own recordings in the Library",
       "steps": [
         "Open a voice card, choose Indic-Mio as its model",
-        "Pick your recording as its Voice sample and tick that it is your voice or used with permission",
+        "Pick your recording as its Voice sample with From the Library… and tick that it is your voice or used with permission",
         "Make the voice of a Hindi scene with a happy and a sad line"
       ],
       "expect": "Both lines are in the sample's voice; the happy line sounds happy and the sad one sad, and changing the sample marks the scene for remake.",
@@ -408,6 +408,51 @@
       "clean_up": "Undo, or restore the voice before from Recently deleted.",
       "covers": [
         "Voice studio"
+      ]
+    },
+    {
+      "id": "voice-samples",
+      "name": "A voice sample: the part kept, and variants",
+      "description": "Voices with a recording, a description and variants said in one dialogue delivery each.\n\nFrom history.md 2026-12-31.",
+      "folders": [
+        "Videos/Voices and captions"
+      ],
+      "start": "Two sounds of a person speaking in the Library, one of them a length like 3.47 s",
+      "steps": [
+        "Open Catalog → Audio → Voice samples and press ＋ Create",
+        "Choose the sound, keep only its first 2 seconds, and press ▶",
+        "Under Variants add one, choose whisper as its delivery and the second sound as its recording",
+        "Try to save without the permission tick, then tick it and save as TEST voice",
+        "Press ▶ on the card, and switch to whisper in the play area",
+        "In a project's voice card with a voice model that copies a voice, choose it as the Voice sample, then try to delete it"
+      ],
+      "expect": "Choosing a sound or a delivery comes back to the window as it was. It isn't saved without the tick, and says so. The card plays the 2 seconds only, and whisper plays the variant. A sample in use can't be deleted, and the message names the voice card.",
+      "clean_up": "Take it off the voice card and delete TEST voice.",
+      "covers": [
+        "Audio",
+        "Voices"
+      ]
+    },
+    {
+      "id": "voice-tuning-cards",
+      "name": "Voice tunings as cards",
+      "description": "What the voice studio does to a voice, as cards: they were a dropdown.\n\nFrom history.md 2026-12-31.",
+      "folders": [
+        "Videos/Voices and captions"
+      ],
+      "start": "The voice studio add-on, and a voice sample or a sound in the Library",
+      "steps": [
+        "Open Catalog → Audio → Voice tuning, press ▶ on Deeper and switch between Original and Tuned",
+        "Press Duplicate to change, move Pitch, press ▶, and save as TEST tuning",
+        "Open a project's voice card, 🎛 Effects, and press the Tuning button",
+        "Choose TEST tuning, then move a slider",
+        "Open the voice studio, tab Voice: press Tuning there too"
+      ],
+      "expect": "Tuned sounds deeper than Original. The Effects window stays open under the cards and has the tuning's settings when one is chosen; moving a slider then says Your own settings. The same cards are in the voice studio.",
+      "clean_up": "Cancel the Effects window and delete TEST tuning.",
+      "covers": [
+        "Voice studio",
+        "Voices"
       ]
     }
   ]

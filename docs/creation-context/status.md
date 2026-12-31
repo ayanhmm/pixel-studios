@@ -1,5 +1,23 @@
 # Status
 
+## 2026-12-31: voice samples and voice tuning in Catalog → Audio
+- **Voice samples**: a recording of one person cut from a Library sound, a description, and variants linked to dialogue deliveries (`catalog/VoiceSamples`, `voices/VoiceSampleSaving`, `/api/voice-samples`). A voice card's `sample` names one (or a Library sound, as before). A model that copies a voice gets the recording, one that makes a voice from words gets the description.
+- **Voice tuning** (voice studio add-on): the Voice dropdown's settings as cards with a description and tags; the dropdown is a **Tuning** button that opens them. Kept where they were (`voice-studio-voices.json`).
+- A scene's lines say **Dialogue delivery** beside the button that chooses it.
+- A picker asked from inside a window opens above it (`pickDialog({ over: true })`): it used to take that window's place.
+- The app comes with no voice samples: the owner's are in their user-data. The connected Qwen model makes voices from words, so it uses descriptions only; its copying model isn't connected.
+
+## 2026-12-30: a wrong address says so
+- An address with nothing at it (names instead of ids, a deleted video) opens Home, or the video's project, and says so once. `?make=all` works on the id address only.
+
+## 2026-12-30: what is in a card stays in the card
+- A video's Components → Images cards hung over their edges when they had a variant menu. A card that is a grid without saying its columns is as wide as its widest row; about thirty kinds of card had that gap. The studio's are now listed in `styles/shell/cards-keep-their-width.css`, add-ons' say it in their own sheets, and `layout_guard` stops a new one without it. The variant menu has a line of its own, the buttons wrap, and these cards are a little wider.
+
+## 2026-12-30: one ＋ Create for every connection
+- Connections → **＋ Create** opens **Add a connection** with a tab each for **Website**, **Open API**, **Quick setup** (the models that come with the app and aren't in use: this page's, the rest under **For other pages**) and **Your own model**. The ＋ beside Locally hosted is gone, except on Semantic index, which has no ＋ Create. The page no longer lists models that aren't in use; while one is being set up it shows one line that opens it.
+- Long explanations are behind **?** buttons; a model's exact version, licence and source are in a fold above its Download button, which says the size.
+- `connections/add-connection.js` (moved out of `movements/picture-movements.js`) draws the window; the last two tabs are the add-on's, through `addTabs(kind)`. Without the add-on both stay and say who to ask.
+
 ## 2026-12-30: Audio bridge, music bed beats, backing music and colour themes (one draft PR, ten steps)
 - **Audio bridge** (new add-on): a song's beats found and checked by ear (Library → Audio → Edit → Beats), a video's scenes cut to them (Clips editor → under the timeline), and On a beat for sounds, actions, the camera and Smart overlays in 2D and in 3D scenes. Auto-pilot and MCP: `find_beats`, `beat_job`, `read_beats`, `video_beat_cuts`, `suggest_beat_cuts`, `cut_to_beats`.
 - **Music bed** (voice studio): a beat grid with ready patterns, hip-hop and dark-trap moods, a volume for each instrument and row, and a note grid for the tune. Old beds sound the same (checksums kept).
@@ -20,11 +38,11 @@
 ## 2026-12-30: a press reaches the box on top, and Edit in the voice studio moved
 - A floating box over an open window let a press through to what was under it: the browser lets nothing outside an open window be pressed, even what shows above it. `onTop(el, { pressed: true })` (`core/dom.js`) now puts a box with something to press in it inside the window; `stays: true` puts a notice back on the page when the window closes. Fixed: the Alt+Shift+click label, the error box, the "?" text's links, the page errors bubble and list, and the "Feature flags changed" bar (which was behind the window). Looked at and fine: long drop-downs, the parts tick-list, the film editor's menus (no window under them), toasts and hover labels (nothing to press).
 - The page errors list opened in the top left corner; it is above its bubble again.
-- A sound's card has no voice studio button; its Edit window has **Edit in the voice studio**, folded, in Details. The Equaliser button on the card is still being decided by the owner.
+- A sound's card has no voice studio or Equaliser button; its Edit window has **Edit the sound**, folded, in Details, with both. The Equaliser stays because it keeps music as music; the voice studio always saves a voiceover.
 
 ## 2026-12-30: every model that comes with the app runs from it, and has a Set up button
 - Built, as the owner asked ("add on connector with model to app go in addon, while the models go in user-data/models"; "specify which exact version of the model is compatible"; "a Set up button that asks before downloading"): all ten programs run from `user-accessible-models/<name>/`; the search model's program (multilingual-e5-small, port 9110 for new ones) is there now too. goonj's fix for an emptied temporary folder, until now only in the owner's copy, is in the app's.
-- `user-accessible-models/setup.py` sets a model up from its `pixel-host.json` → `setup`: one exact version of everything, a checksum for each model file. The button (Connections, under Locally hosted) and the READMEs use it, so the steps are in one place. The studio starts it only with `agreed: true`.
+- `user-accessible-models/setup.py` sets a model up from its `pixel-host.json` → `setup`: one exact version of everything, a checksum for each model file. The button (Connections → ＋ Create → Quick setup) and the READMEs use it, so the steps are in one place. The studio starts it only with `agreed: true`.
 - Tried for real from the app on the 8 GB M1: goonj, Kokoro, Whisper, Apple cut-out, HyperFrames, Anything V3, the search model (Qwen earlier the same day). The Apple cut-out was set up from nothing with the button. The setup was run on copies of the installed models with no internet: everything there passed its checksum.
 - Not tried: a full download of any model through the setup; rembg and Indic-Mio at all; anything on Windows (`model-check.ps1` now uses the same setup, and GitHub runs it when these files are pushed).
 - Entries added before keep their own old program until **Edit its settings… → Autofill → Save**. The owner's seven were switched the same day, their old program files moved to the Trash, and all eight models passed Test after it.
@@ -41,7 +59,7 @@
 - No voice model joined to the studio reads the descriptions yet (see [pending.md](pending.md)).
 
 ## 2026-12-30: a scene's Voice studio in a new order
-- The scene's voice first, then **Edit this voice** (Trim, Clean, Change the voice, Add sounds, Finish: `editors/voice-tools.js`), then **Replace it** (Generate, Upload, Record), then Generate's steps with its button last. Voice pieces have the same buttons. With one voice there is no list at the left.
+- The scene's voice first, then **Edit this voice** (Trim, Clean, Change the voice, Add sounds, Finish: `editors/voice-tools.js`), then **Replace it** (Generate, Upload, Record), then Generate's steps with its button last. Voice pieces have the same buttons. The list of the scene's voices is always at the left, with one voice or none too.
 - Lines are rows, each with its delivery, strength and pause (`editors/scene-lines.js`); *Edit as text* keeps the old way of writing them.
 - The add-on's `inline` takes `at` (the part to open at) and `shown` (told which part is shown), and offers `unsaved(key)`. Record starts empty; an edit starts from the voice there is, and both keep unsaved takes until they are left (asked first).
 

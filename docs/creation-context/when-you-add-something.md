@@ -96,7 +96,7 @@ The owner: whenever something is touched, the test studio is updated too. The bu
 | Adding | Update |
 |---|---|
 | A page | `PAGES` and the router; its title, its "?" (`page-help.js`), ⌘K; a test case. *Every page opens without an error* finds it through the menu |
-| A kind of section or card | the lists in `static/styles/shell/section-shading.css`, so it is shaded like the rest |
+| A kind of section or card | the lists in `static/styles/shell/section-shading.css`, so it is shaded like the rest; when it is a grid, `cards-keep-their-width.css` too, so nothing in it hangs over its edge (an add-on's card says `grid-template-columns: minmax(0, 1fr)` itself) |
 | A colour or shade | a variable in `themes-and-basics.css` (**a name that isn't there fails**; write `var(--warn)`, with no spare colour after a comma), in the dark **and both light blocks, which must be equal** |
 | An icon | `static/js/ui/line-icons.js`; no emoji in names |
 | A script or style file of the studio | `static/index.html`, in the order it is needed; also `3d player/page/look.html` and the node tests, when a script they load on its own uses it; **no style sheet writes a rule for `[hidden]`** (case `hidden-things-stay-hidden`) |

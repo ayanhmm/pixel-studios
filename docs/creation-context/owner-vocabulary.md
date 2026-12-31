@@ -11,6 +11,8 @@ Personal preference app making skill, Personal pref Before models created, code 
 - **3d characters session**: the session that writes studio and add-on code. **agent autopilot session**: works on Auto-pilot. **script generation session**: scripts, guides, sounds, Auto-pilot supervision.
 - **baseline audio**: the Audio card (Catalog → Audio) a video's or project's scenes play when they have none of their own (`sound`). Was: Music (sound).
 - **dialog delivery / Dialogue delivery**: a way of saying a line (Catalog → Audio); a scene's or line's `emotion` holds its name; **Delivery settings**: that delivery changed for one scene (the scene's `emotions`). Was: emotion, the emotion table.
+- **voice sample**: a recording of one person with a description (Catalog → Audio), for voice models to copy or read. Its **variants** are that person in one dialogue delivery each.
+- **voice tuning**: the voice studio's Voice and Clean settings under a name (Catalog → Audio). Was: voice preset, "my voice", the Voice dropdown.
 - **addons / add-ons**: the folders in `user-additional-features/`. **user-accessible-…**: tool groups inside an add-on.
 - **Scriptorium**, **Dream of Power**: his other app and his story. Not Pixel Studios.
 - **the skill / create-an-app-based-on-ayans-preference**: his app-preferences folder and the skill that points to it.
