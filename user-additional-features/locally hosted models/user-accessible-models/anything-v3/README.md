@@ -50,6 +50,10 @@ The three `.ckpt` files on a Mac (2.1 GB); `bin/` and the model file on Windows.
 
 To remove the model: take its card out of Connections, then delete that folder.
 
+## Use less memory
+
+**Largest side of a picture** (the card's Settings tab): 768 pixels, the default, as before; 640 or 512 is quicker and needs less memory, with less detail. The shape you ask for stays the same. Not measured on the owner's Mac yet.
+
 ## If something goes wrong
 
 - **Another draw-things-cli**: `brew` installs its newest one, which may differ from the version here. `ls /opt/homebrew/Cellar/draw-things-cli` shows yours.

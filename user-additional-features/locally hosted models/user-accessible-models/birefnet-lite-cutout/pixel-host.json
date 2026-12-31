@@ -1,0 +1,65 @@
+{
+  "name": "BiRefNet lite background removal",
+  "role": "cutout",
+  "type": "service",
+  "start": "{folder}/.venv/bin/python {hosts}/birefnet-lite-cutout/serve.py --port {port}",
+  "start_windows": "\"{folder}\\.venv\\Scripts\\python.exe\" \"{hosts}/birefnet-lite-cutout/serve.py\" --port {port}",
+  "port": 9113,
+  "health": "/health",
+  "idle_minutes": 10,
+  "start_timeout": 60,
+  "languages": [],
+  "voices": [],
+  "media": [
+    "image"
+  ],
+  "needs_gb": 1.0,
+  "settings": [
+    {
+      "key": "memory",
+      "name": "Memory",
+      "default": "auto",
+      "choices": [
+        {
+          "value": "auto",
+          "name": "Automatic"
+        },
+        {
+          "value": "low",
+          "name": "Low memory (slower)"
+        },
+        {
+          "value": "fast",
+          "name": "Faster"
+        }
+      ],
+      "help": "Automatic loads the model for the first request and lets it go after 10 minutes with nothing to do. Low memory lets it go after every request and runs it with one thread and no spare memory kept, so each request takes longer. Faster keeps it loaded until the card's own idle time stops the host, so requests after the first start at once. Not measured on the owner's Mac yet."
+    }
+  ],
+  "note": "Cuts the subject out of a picture (transparent PNG) on Windows, a Mac or Linux. BiRefNet lite (MIT), 16-bit ONNX (about 0.1 GB), on the processor with onnxruntime. Memory use is an estimate, not measured yet.",
+  "usage_notes": [
+    "Use it for: cut-outs with fine edges such as hair and fur, on any computer.",
+    "It reads the picture at 1024 x 1024, so very small subjects in a big picture can be missed; crop first.",
+    "Not tried on the owner's Mac yet; on a Mac the Apple Vision one is lighter."
+  ],
+  "setup": {
+    "version": "BiRefNet lite, 16-bit ONNX (onnx-community), revision de15b22ba131, with onnxruntime 1.32.0",
+    "licence": "MIT",
+    "from": [
+      "huggingface.co/onnx-community/BiRefNet_lite-ONNX",
+      "pypi.org"
+    ],
+    "disk_gb": 0.5,
+    "python": "3.12",
+    "package": "onnxruntime",
+    "files": [
+      {
+        "from": "https://huggingface.co/onnx-community/BiRefNet_lite-ONNX/resolve/de15b22ba131738a16dff04aab8bdf8dc32e3ac1/onnx",
+        "to": "model",
+        "sha256": {
+          "model_fp16.onnx": "d39b897ceb16ae654c1731f3dba0cf9b368d9cae74b5a57459b455cc8bfec402"
+        }
+      }
+    ]
+  }
+}

@@ -22,6 +22,24 @@
     }
   },
   "note": "Indic-Mio (SPRINGLab, Apache 2.0, 0.6B) with MioCodec 25Hz 24kHz (MIT) and WavLM Base+ (MIT). PyTorch on the Mac's GPU (MPS), else the CPU. About 2.1 GB to download, and about 4 GB of free memory while it speaks.",
+  "settings": [
+    {
+      "key": "memory",
+      "name": "Memory",
+      "default": "auto",
+      "choices": [
+        {
+          "value": "auto",
+          "name": "Automatic"
+        },
+        {
+          "value": "low",
+          "name": "Low memory (slower)"
+        }
+      ],
+      "help": "Automatic keeps the model loaded until the card's Idle minutes pass, as before. Low memory loads it for each line and lets it go after, so each line starts several seconds later, but almost nothing stays in memory between lines. Memory figures are estimates."
+    }
+  ],
   "usage_notes": [
     "Use it for: the 22 scheduled Indian languages and English, in the voice of a voice sample.",
     "It needs a voice sample on the voice card: 5 to 30 seconds of one person speaking clearly, from the Library. Use only your own voice, or a voice you have permission to use. The sample is sent only to this model on this computer.",

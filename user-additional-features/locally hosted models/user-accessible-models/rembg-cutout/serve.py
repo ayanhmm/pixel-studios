@@ -28,9 +28,27 @@ MAX_BYTES = 40 * 1024 * 1024
 SEEN = 24   # a pixel at least this solid (of 255) counts as the subject
 LOCK = threading.Lock()   # one picture at a time
 
-print(f"[rembg] loading {MODEL} (the first time it is downloaded)...", flush=True)
-SESSION = new_session(MODEL)
-print("[rembg] ready", flush=True)
+# (2026-12-31) The card's Memory setting: "low" loads the model for each picture and lets it go after, with onnxruntime
+# keeping no spare memory and using one thread; anything else ("auto", the default) loads it once here, as before.
+LOW_MEMORY = os.environ.get("PS_SET_MEMORY") == "low"
+
+
+def low_session():
+    import onnxruntime as ort
+    opts = ort.SessionOptions()
+    opts.enable_cpu_mem_arena = False
+    opts.enable_mem_pattern = False
+    opts.intra_op_num_threads = 1
+    return new_session(MODEL, sess_opts=opts)
+
+
+if LOW_MEMORY:
+    SESSION = None   # loaded for each picture
+    print(f"[rembg] low memory: {MODEL} is loaded for each picture", flush=True)
+else:
+    print(f"[rembg] loading {MODEL} (the first time it is downloaded)...", flush=True)
+    SESSION = new_session(MODEL)
+    print("[rembg] ready", flush=True)
 
 
 def cutout(data: bytes, crop: bool):
@@ -38,7 +56,7 @@ def cutout(data: bytes, crop: bool):
         picture = ImageOps.exif_transpose(Image.open(io.BytesIO(data))).convert("RGB")
     except Exception as e:
         raise ValueError(f"can't read the picture: {e}")
-    cut = remove(picture, session=SESSION).convert("RGBA")
+    cut = remove(picture, session=SESSION or low_session()).convert("RGBA")   # low memory: let go after this picture
     box = cut.getchannel("A").point(lambda a: 255 if a >= SEEN else 0).getbbox()
     if box is None:
         raise LookupError("no subject found")

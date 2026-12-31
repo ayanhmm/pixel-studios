@@ -44,6 +44,7 @@ public final class ModelTests {
                 case "timing" -> testTiming(e, body);
                 case "render" -> testRender(e);
                 case "cutout" -> testCutout(e);
+                case "score" -> testScore(e);
                 case "embedder" -> Embedders.test(id);
                 default -> Util.obj(Keys.OK, true, Keys.MESSAGE, "It answers " + (Util.str(e, Keys.TYPE).equals("page") ? Util.str(e, AiKeys.PAGE_PATH) : Util.str(e, AiKeys.HEALTH)) + ".");
             };
@@ -130,6 +131,24 @@ public final class ModelTests {
         Boolean bare = Transparency.ofBytes(r.body());
         if (!Boolean.TRUE.equals(bare)) return Util.obj(Keys.OK, false, Keys.KIND, "image", Keys.FILE, UserData.relative(f), Keys.MESSAGE, "/cutout answered, but what came back " + (bare == null ? "isn't a picture" : "still has its background") + ".");
         return Util.obj(Keys.OK, true, Keys.KIND, "image", Keys.FILE, UserData.relative(f), Keys.MESSAGE, "Cut the sample apple out of its background (a see-through PNG).");
+    }
+
+    /** (2026-12-31) A scorer's Test: the sample picture with a short description, or the sample voice when the entry says
+     *  it scores sound only (media ["audio"]), sent to POST /score; a number must come back, and it is shown. */
+    static Map<String, Object> testScore(Map<String, Object> e) throws IOException, InterruptedException {
+        List<Object> media = Util.list(e.get(Keys.MEDIA));
+        boolean sound = !media.isEmpty() && media.stream().allMatch(m -> "audio".equals(String.valueOf(m)));
+        Path sample = LocalModels.samples().resolve(sound ? "hello.wav" : "cutout-sample.jpg");
+        String words = sound ? "Hello from Pixel Studios." : "A red apple on a soft background.";
+        byte[] req = Json.write(Util.obj(Keys.KIND, sound ? "audio" : "image", Keys.TITLE, "Test", Keys.DESCRIPTION, words, Keys.TEXT, words,
+                Keys.FILE, sample.toAbsolutePath().toString(), Keys.MIME, sound ? "audio/wav" : "image/jpeg")).getBytes(StandardCharsets.UTF_8);
+        HttpResponse<byte[]> r = post(e, "/score", req, "application/json", Map.of(), 300);
+        if (r.statusCode() != 200) return Util.obj(Keys.OK, false, Keys.MESSAGE, "/score: " + errorText(r));
+        Map<String, Object> v = Util.map(Json.parse(new String(r.body(), StandardCharsets.UTF_8)));
+        if (!(v.get(Keys.SCORE) instanceof Number n)) return Util.obj(Keys.OK, false, Keys.MESSAGE, "/score answered with no score.");
+        String scale = Util.str(v, Keys.SCALE);
+        return Util.obj(Keys.OK, true, Keys.KIND, "score", Keys.SCORE, n, Keys.SCALE, scale, Keys.TEXT, words,
+                Keys.MESSAGE, "Scored the sample " + (sound ? "voice" : "apple picture") + ": " + n + (scale.isEmpty() ? "" : " (" + scale + ")") + ".");
     }
 
     static Map<String, Object> testRender(Map<String, Object> e) throws IOException, InterruptedException {

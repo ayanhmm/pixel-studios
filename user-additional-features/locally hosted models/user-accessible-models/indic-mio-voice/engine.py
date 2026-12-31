@@ -3,7 +3,7 @@ It speaks the 22 scheduled Indian languages and English, in the voice of a short
 and acts a few emotions from a tag at the end of each sentence. Which studio emotion becomes which tag is in this
 folder's pixel-host.json ("acting" → "tags"): an emotion with no honest tag isn't listed there, and the studio then
 adds its own sound for it as before."""
-import json, re
+import json, os, re
 from pathlib import Path
 
 NAME = "Indic-Mio voice (Indian languages and English)"
@@ -12,6 +12,9 @@ MAX_TEXT = 600          # one line at a time
 NEED_GB = 4.0           # about 2 GB of weights in memory, and room to work
 MAX_NEW_TOKENS = 1024   # 25 sound codes a second: no sentence runs past about 40 s (the model card's own limit)
 SENTENCE = re.compile(r"(?<=[.!?।॥])\s+")
+# (2026-12-31) The card's Memory setting: "low" lets the model go after every line (serve.py reads LET_GO_EACH);
+# anything else ("auto", the default) keeps it until --idle minutes pass, as before.
+LET_GO_EACH = os.environ.get("PS_SET_MEMORY") == "low"
 
 HOST = json.loads((Path(__file__).resolve().parent / "pixel-host.json").read_text(encoding="utf-8"))
 LANGUAGES = HOST["languages"]

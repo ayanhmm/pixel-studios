@@ -223,6 +223,44 @@
       "covers": [
         "Connections"
       ]
+    },
+    {
+      "id": "local-model-scorer-set-up",
+      "name": "Setting up a scorer and testing it",
+      "description": "CLIP match score (pictures and videos) and DNSMOS voice score (recordings) came with the app on 2026-12-31; Test on a scorer's card scores a sample. CLIP needs about 0.5 GB and ffmpeg.\n\nFrom history.md 2026-12-31.",
+      "folders": [
+        "Connections"
+      ],
+      "start": "A computer with ffmpeg where CLIP match score is not in Connections",
+      "steps": [
+        "Open Connections → Scoring and press ＋ Create, then Quick setup",
+        "Press Set up beside CLIP match score, open Version, licence and source, then Download and set up",
+        "When it is done, close the window, open its card and press Test"
+      ],
+      "expect": "The window says revision 6b7c523703ae, MIT and about 0.5 GB before anything is downloaded. Test says it scored the apple picture, with a number from 0 to 1 and the scale 0-1.",
+      "clean_up": "Remove CLIP match score from Connections and delete user-data/models/clip-match-score if it was not there before.",
+      "covers": [
+        "Connections"
+      ]
+    },
+    {
+      "id": "local-model-memory-setting",
+      "name": "Changing a local model's Memory setting",
+      "description": "Since 2026-12-31 most local models have Memory: Automatic works as before, Low memory loads the model for each request and lets it go after. A model never fails to start because of a setting.\n\nFrom history.md 2026-12-31.",
+      "folders": [
+        "Connections"
+      ],
+      "start": "Kokoro voice set up and added in Connections → Audio",
+      "steps": [
+        "Open its card and press Test",
+        "Open Settings, pick Low memory, close the card and open it again",
+        "Press Test twice"
+      ],
+      "expect": "The first Test speaks as before. The pick is kept. Both Tests after it speak; the Log says the model is loaded for each line, and the voices are still listed.",
+      "clean_up": "Put Memory back to Automatic and stop the model.",
+      "covers": [
+        "Connections"
+      ]
     }
   ]
 }

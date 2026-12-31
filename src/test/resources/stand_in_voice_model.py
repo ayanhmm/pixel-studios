@@ -22,6 +22,7 @@ def generate(m, **kw):
     time.sleep(0.4)
     with GUARD: RUNNING[0] -= 1
     if "sample_b64" in kw: kw["sample_b64"] = len(kw["sample_b64"])
+    if isinstance(kw.get("sample"), bytes): kw["sample"] = len(kw["sample"])   # the decoded WAV a sample-copying host sends
     with open(LOG, "a") as f: f.write(json.dumps({"call": "generate", "at_once": at_once, **kw}, sort_keys=True) + "\n")
     buf = io.BytesIO(); w = wave.open(buf, "wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(24000)
     w.writeframes(b"".join(struct.pack("<h", int(6000 * math.sin(i / 7))) for i in range(12000))); w.close()

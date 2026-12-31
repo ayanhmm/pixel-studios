@@ -47,6 +47,11 @@ Both run the same program, `setup.py` one folder up. Run again, it leaves alone 
 
 To remove the model: take its card out of Connections, then delete that folder.
 
+## Use less memory
+
+- **Memory**: *Automatic*, the default, loads the model once when the program starts, as before. *Low memory* loads it for each line and lets it go after, so each line starts a few seconds later. Not measured on the owner's Mac yet.
+- **Processor use**: 4 cores, the default, as before; 1 or 2 is slower but keeps the Mac cooler and quieter. It doesn't change memory.
+
 ## If something goes wrong
 
 - **Python 3.11 is needed exactly**: PyTorch 2.15.0 with these packages was set up and tried with it.

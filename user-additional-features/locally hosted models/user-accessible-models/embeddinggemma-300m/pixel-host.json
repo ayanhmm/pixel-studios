@@ -1,0 +1,96 @@
+{
+  "name": "EmbeddingGemma 300M (embedder)",
+  "role": "embedder",
+  "type": "service",
+  "start": "{folder}/.venv/bin/python {hosts}/embeddinggemma-300m/serve.py --port {port}",
+  "start_windows": "\"{folder}\\.venv\\Scripts\\python.exe\" \"{hosts}/embeddinggemma-300m/serve.py\" --port {port}",
+  "port": 9116,
+  "health": "/health",
+  "idle_minutes": 10,
+  "start_timeout": 60,
+  "languages": [
+    "auto",
+    "en",
+    "hi",
+    "hinglish"
+  ],
+  "voices": [],
+  "needs_gb": 0.6,
+  "settings": [
+    {
+      "key": "memory",
+      "name": "Memory",
+      "default": "auto",
+      "choices": [
+        {
+          "value": "auto",
+          "name": "Automatic"
+        },
+        {
+          "value": "low",
+          "name": "Low memory (slower)"
+        },
+        {
+          "value": "fast",
+          "name": "Faster"
+        }
+      ],
+      "help": "Automatic loads the model for the first request and lets it go after 10 minutes with nothing to do. Low memory lets it go after every request and runs it with one thread and no spare memory kept, so each request takes longer. Faster keeps it loaded until the card's own idle time stops the host, so requests after the first start at once. Not measured on the owner's Mac yet."
+    },
+    {
+      "key": "batch",
+      "name": "Texts at a time",
+      "default": "all",
+      "choices": [
+        {
+          "value": "1",
+          "name": "1 (least memory)"
+        },
+        {
+          "value": "8",
+          "name": "8"
+        },
+        {
+          "value": "all",
+          "name": "All of a request"
+        }
+      ],
+      "help": "How many texts the model reads together. All is quickest; 1 or 8 keep the memory it needs while working lower, and take longer for a big Catalog. The vectors are the same either way."
+    }
+  ],
+  "note": "EmbeddingGemma 300M (Google, Gemma licence), 4-bit ONNX (onnx-community build, about 0.2 GB) on the processor with onnxruntime. English, Hindi and over 100 other languages; 768-number vectors. For Semantic search. Memory use is an estimate, not measured yet.",
+  "usage_notes": [
+    "Use it for: Semantic search (Connections, AI agents, Semantic index), when multilingual-e5-small's matches are not close enough.",
+    "Switching to it from another embedder rebuilds the semantic index, and the lowest and close-match score limits have to be set again for it.",
+    "Licence: the Gemma terms of use, with Google's prohibited use policy; it is not an open-source licence.",
+    "Not tried on the owner's Mac yet."
+  ],
+  "setup": {
+    "version": "EmbeddingGemma 300M, 4-bit ONNX (onnx-community), revision 5090578d9565, with onnxruntime 1.32.0",
+    "licence": "Gemma terms of use (with Google's prohibited use policy)",
+    "from": [
+      "huggingface.co/onnx-community/embeddinggemma-300m-ONNX",
+      "pypi.org"
+    ],
+    "disk_gb": 0.5,
+    "python": "3.12",
+    "package": "onnxruntime",
+    "files": [
+      {
+        "from": "https://huggingface.co/onnx-community/embeddinggemma-300m-ONNX/resolve/5090578d9565bb06545b4552f76e6bc2c93e4a66/onnx",
+        "to": "model",
+        "sha256": {
+          "model_q4.onnx": "ad1dfee81a70f7944b9b9d1cc6e48075b832881cf33fab2f2b248be78f3f0043",
+          "model_q4.onnx_data": "599962c3143b040de2dd05e5975be3e9091dd067cacc6a8f7186e3203bab9e02"
+        }
+      },
+      {
+        "from": "https://huggingface.co/onnx-community/embeddinggemma-300m-ONNX/resolve/5090578d9565bb06545b4552f76e6bc2c93e4a66",
+        "to": "model",
+        "sha256": {
+          "tokenizer.json": "4dda02faaf32bc91031dc8c88457ac272b00c1016cc679757d1c441b248b9c47"
+        }
+      }
+    ]
+  }
+}

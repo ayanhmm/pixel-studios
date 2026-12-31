@@ -4,6 +4,8 @@ import testsupport.helpers.Http;
 import testsupport.helpers.JsonValue;
 import testsupport.helpers.Programs;
 
+import java.util.List;
+
 import static pixelstudios.web.connections.LocalRun.model;
 import static pixelstudios.web.connections.LocalRun.post;
 import static testsupport.helpers.Api.ok;
@@ -34,6 +36,13 @@ final class LocalEntriesTests {
         eq(Http.call("GET", "/user-data/" + tc.str("file")).status(), 200);   // its result is shown in the card
         eq(state().get("sites").byId(cuId).str("kind"), "background-removal");
         testsupport.helpers.Api.delete("/api/local-models/" + cuId);
+        // (2026-12-31) a scorer (role score): its Test sends the sample picture with a description, or the sample voice when it scores sound only
+        for (boolean sound : new boolean[] {false, true}) {
+            JsonValue sc = ok("/api/local-models", run.entry("name", "Stand-in scorer " + sound, "role", "score", "port", Programs.freePort(), "media", sound ? List.of("audio") : List.of("image", "video")));
+            JsonValue ts = ok("/api/local-models/" + sc.str("id") + "/test");
+            check(ts.get("ok").isTrue() && ts.str("kind").equals("score") && ts.dbl("score") == 0.73 && ts.str("message").contains(sound ? "voice" : "apple"), ts);
+            testsupport.helpers.Api.delete("/api/local-models/" + sc.str("id"));
+        }
         // a page-type entry with no start command: started elsewhere, so the studio only checks it
         JsonValue pg = ok("/api/local-models", JsonValue.obj("name", "Some web UI", "role", "image", "type", "page", "port", Programs.freePort(), "start", "", "folder", "", "page_path", "/", "health", "/health"));
         eq(Http.call("POST", "/api/local-models/" + pg.str("id") + "/start").status(), 502);   // nothing there, no start command

@@ -97,6 +97,8 @@ def cannot(s):
     only = s.get("only")
     if only == "mac" and OS != "mac":
         return "It runs on a Mac only."
+    if only == "mac-or-windows" and OS not in ("mac", "windows"):
+        return "It runs on a Mac or on Windows only."
     if only == "apple-silicon" and (OS != "mac" or platform.machine() != "arm64"):
         return "It runs on a Mac with Apple silicon only (M1 or newer)."
     return ""
@@ -130,8 +132,8 @@ def groups(s, extra=()):
 
 
 def is_there(s, to):
-    """Whether everything the setup makes is in the folder (its files by name, not read through)."""
-    return (has_packages(s, to) and all((to / g["to"]).is_dir() if g.get("unpack") else (to / g["to"] / Path(f).name).is_file() for g in groups(s) for f in g["sha256"])
+    """Whether everything the setup makes is in the folder (its files by name, not read through); never on a computer that can't run it."""
+    return (not cannot(s) and has_packages(s, to) and all((to / g["to"]).is_dir() if g.get("unpack") else (to / g["to"] / Path(f).name).is_file() for g in groups(s) for f in g["sha256"])
             and all(made(r, to) for r in s.get("run", []) if mine(r)) and not by_hand(s, to))
 
 

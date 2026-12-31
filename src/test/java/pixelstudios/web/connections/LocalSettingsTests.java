@@ -27,7 +27,7 @@ final class LocalSettingsTests {
                     def log_message(self, *a): pass
                     def do_GET(self):
                         b = json.dumps({"ok": True}).encode(); self.send_response(200); self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b)
-                open("began.txt", "a").write(os.environ.get("PS_SET_MEMORY", "none") + "\\n")
+                open("began.txt", "a", newline="\\n").write(os.environ.get("PS_SET_MEMORY", "none") + "\\n")
                 http.server.HTTPServer(("127.0.0.1", int(sys.argv[1])), H).serve_forever()
                 """);
         JsonValue memory = JsonValue.obj("key", "memory", "name", "Memory", "default", "low", "choices", JsonValue.arr(

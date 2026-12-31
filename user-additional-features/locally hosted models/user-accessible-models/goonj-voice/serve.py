@@ -54,9 +54,23 @@ VOICES = sorted(p.stem for p in (MODEL / "voices").glob("*.pt"))
 DEFAULT_VOICE = "hi_meera" if "hi_meera" in VOICES else VOICES[0]
 LOCK = threading.Lock()   # one sentence at a time: the model isn't shared between threads
 
-print("[goonj] loading the model…", flush=True)
-torch.set_num_threads(4)
-model = KModel(repo_id="hexgrad/Kokoro-82M", config=str(MODEL / "config.json"), model=str(MODEL / "kokoro_hindi_final.pth")).eval()
+# (2026-12-31) The card's settings: Processor use (PS_SET_THREADS: 1, 2 or 4 threads, 4 as before) and Memory (PS_SET_MEMORY:
+# "low" loads the model for each line and lets it go after; anything else loads it once here, as before).
+THREADS = {"1": 1, "2": 2, "4": 4}.get(os.environ.get("PS_SET_THREADS", ""), 4)
+LOW_MEMORY = os.environ.get("PS_SET_MEMORY") == "low"
+
+
+def load_model():
+    return KModel(repo_id="hexgrad/Kokoro-82M", config=str(MODEL / "config.json"), model=str(MODEL / "kokoro_hindi_final.pth")).eval()
+
+
+torch.set_num_threads(THREADS)
+if LOW_MEMORY:
+    model = None   # loaded for each line
+    print("[goonj] low memory: the model is loaded for each line", flush=True)
+else:
+    print("[goonj] loading the model…", flush=True)
+    model = load_model()
 G2P_HI = EspeakG2P(language="hi")
 G2P_EN = en.G2P(trf=False, british=False, fallback=EspeakFallback(british=False))
 PACKS = {}
@@ -111,6 +125,7 @@ def speak(text, language, voice, speed):
     sentences = [s.strip() for s in re.split(r"(?<=[.!?।])\s+", text) if s.strip()]
     audio = []
     p = pack(voice)
+    m = model or load_model()   # low memory: loaded for this line, let go when it ends
     for s in sentences:
         ps = phonemes(s, language)
         for i in range(0, len(ps), 500):   # Kokoro takes at most ~510 phonemes at once
@@ -118,7 +133,7 @@ def speak(text, language, voice, speed):
             if not chunk.strip():
                 continue
             with torch.no_grad():
-                a = model(chunk, p[min(len(chunk) - 1, p.shape[0] - 1)], speed=speed)
+                a = m(chunk, p[min(len(chunk) - 1, p.shape[0] - 1)], speed=speed)
             audio.append(a.numpy())
             audio.append(np.zeros(int(24000 * 0.12), dtype=np.float32))   # a short breath between sentences
     if not audio:

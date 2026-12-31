@@ -1,0 +1,88 @@
+{
+  "name": "Qwen3-TTS small, ready voices (English)",
+  "role": "voice",
+  "type": "service",
+  "start": "{folder}/.venv/bin/python {hosts}/qwen3-tts-small-voices/serve.py --port {port}",
+  "port": 9111,
+  "health": "/health",
+  "idle_minutes": 10,
+  "start_timeout": 60,
+  "languages": [
+    "en"
+  ],
+  "voices": [
+    "ryan",
+    "aiden",
+    "vivian",
+    "serena",
+    "uncle_fu",
+    "dylan",
+    "eric",
+    "ono_anna",
+    "sohee"
+  ],
+  "acting": {
+    "seed": true,
+    "takes_speed": false
+  },
+  "needs_gb": 1.3,
+  "settings": [
+    {
+      "key": "memory",
+      "name": "Memory",
+      "default": "auto",
+      "choices": [
+        {
+          "value": "auto",
+          "name": "Automatic"
+        },
+        {
+          "value": "low",
+          "name": "Low memory (slower)"
+        },
+        {
+          "value": "fast",
+          "name": "Faster"
+        }
+      ],
+      "help": "Low memory loads the part that talks and the part that makes the sound one after the other, so each line takes longer to start. Faster keeps both loaded and needs more free memory. Automatic picks Faster when at least 4 GB is free as the model loads. Memory figures for this model are estimates, not measured on the owner's Mac yet."
+    }
+  ],
+  "note": "Qwen3-TTS 12Hz 0.6B CustomVoice, 8-bit for MLX (Apache 2.0), run through mlx-audio. Apple silicon Macs only. About 2 GB to download. Memory figures are estimates, not measured yet.",
+  "usage_notes": [
+    "Use it for: English narration and plain lines in one of nine ready voices, when a smaller download than voice design is wanted.",
+    "It takes no voice description and no direction: the 0.6B model ignores them. For acted lines, use Qwen3-TTS voice design (qwen3-tts-voice).",
+    "Voices: ryan and aiden were made for English; vivian, serena, uncle_fu, dylan, eric, ono_anna and sohee speak English with their own accents. Listen before you choose.",
+    "The same voice and seed go with every line of a voice card, so its lines sound alike. When a line is not right, try another seed.",
+    "English only: it refuses text in Devanagari and names goonj for Hindi.",
+    "Speed: the model takes none, so the studio changes the pace itself.",
+    "The first line after a start or a long rest loads the model; not tried on the owner's Mac yet."
+  ],
+  "setup": {
+    "version": "Qwen3-TTS 12Hz 0.6B CustomVoice, 8-bit MLX (mlx-community), revision 049ef77fe881, with mlx-audio 0.6.13",
+    "licence": "Apache 2.0",
+    "from": [
+      "huggingface.co/mlx-community",
+      "pypi.org"
+    ],
+    "disk_gb": 2.7,
+    "only": "apple-silicon",
+    "python": "3.12",
+    "package": "mlx_audio",
+    "run": [
+      {
+        "what": "downloading the model",
+        "makes": [
+          "weights/model.safetensors",
+          "weights/speech_tokenizer/model.safetensors"
+        ],
+        "commands": [
+          [
+            "{python}",
+            "{host}/setup.py"
+          ]
+        ]
+      }
+    ]
+  }
+}

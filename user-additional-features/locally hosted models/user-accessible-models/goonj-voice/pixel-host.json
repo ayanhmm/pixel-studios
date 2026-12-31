@@ -11,6 +11,44 @@
   "languages": ["hi", "en", "hinglish"],
   "voices": ["hi_meera", "hi_shivani", "hi_atul", "hi_ravi", "en_priya", "en_tara", "en_ananya", "en_divya", "en_nisha", "en_aman", "en_arjun", "en_dev", "en_kabir", "en_sameer", "bed_hindi"],
   "note": "goonj-1-82M (BH-Builds, Apache 2.0): Kokoro-82M fine-tuned for Hindi, Indian English and Hinglish. PyTorch on the CPU; about 1.4 GB with its packages.",
+  "settings": [
+    {
+      "key": "memory",
+      "name": "Memory",
+      "default": "auto",
+      "choices": [
+        {
+          "value": "auto",
+          "name": "Automatic"
+        },
+        {
+          "value": "low",
+          "name": "Low memory (slower)"
+        }
+      ],
+      "help": "Automatic keeps the model loaded until the card's Idle minutes pass, as before. Low memory loads it for each line and lets it go after, so each line starts a few seconds later, but almost nothing stays in memory between lines. Memory figures are estimates."
+    },
+    {
+      "key": "threads",
+      "name": "Processor use",
+      "default": "4",
+      "choices": [
+        {
+          "value": "1",
+          "name": "1 core"
+        },
+        {
+          "value": "2",
+          "name": "2 cores"
+        },
+        {
+          "value": "4",
+          "name": "4 cores"
+        }
+      ],
+      "help": "How many processor cores read a line. 4, as before, is fastest; 1 or 2 is slower but leaves the Mac cooler and quieter for other work. It doesn't change memory."
+    }
+  ],
   "usage_notes": [
     "Use it for: Hindi, Hinglish and English with an Indian accent. For English that needn't sound Indian, compare Kokoro.",
     "Every voice reads all three; hi_ voices were trained mostly on Hindi, en_ voices on Indian English. No emotion control: choose the voice, the punctuation and pauses instead.",

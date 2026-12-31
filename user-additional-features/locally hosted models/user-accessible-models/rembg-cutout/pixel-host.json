@@ -11,6 +11,24 @@
   "languages": [],
   "voices": [],
   "note": "Cuts the subject out of a picture (transparent PNG) on Windows, a Mac or Linux. rembg (MIT) with the IS-Net model (Apache 2.0, about 180 MB, downloaded once into this folder), on the processor. On a Mac the Apple Vision one is lighter.",
+  "settings": [
+    {
+      "key": "memory",
+      "name": "Memory",
+      "default": "auto",
+      "choices": [
+        {
+          "value": "auto",
+          "name": "Automatic"
+        },
+        {
+          "value": "low",
+          "name": "Low memory (slower)"
+        }
+      ],
+      "help": "Automatic keeps the model loaded until the card's Idle minutes pass, as before. Low memory loads it for each picture and lets it go after, so each picture takes a few seconds longer, but almost nothing stays in memory between pictures. It also has onnxruntime keep no spare memory and use one thread. Memory figures are estimates."
+    }
+  ],
   "usage_notes": [
     "Use it for: cut-outs on a computer without Apple's own tool (Windows, or an older Mac).",
     "Slower than Apple Vision, and it downloads its model first."
