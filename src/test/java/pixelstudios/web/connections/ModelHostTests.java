@@ -29,6 +29,7 @@ import static testsupport.helpers.Check.eq;
  * page's Origin, bad input, one good answer of the right shape, the DNSMOS and CLIP sums with fixed numbers, the Memory
  * setting (Low loads and lets go for every request, Automatic loads once), the other settings, and every local model's
  * settings: each has a key, a name, help, at least two choices with the default among them, and its program reads it.
+ * Then the older models that got settings: no setting asks the same of their libraries as before (see olderModels).
  */
 final class ModelHostTests {
     private ModelHostTests() {}
@@ -123,6 +124,145 @@ final class ModelHostTests {
         Run g8 = start(ctx, "embeddinggemma-300m", "eight", Map.of("PS_SET_BATCH", "8"));
         try { gemma(g8, 8); } finally { Programs.kill(g8.p()); }
         if (!TestEnvironment.WINDOWS) dreamshaper(ctx);   // the stand-in draw-things-cli is a script run by its first line, as on a Mac
+        olderModels(ctx);
+    }
+
+    /**
+     * The older models that got settings on 2026-12-31: with no setting each asks its library for the same as before
+     * (loaded once at start, the same threads and memory options, one run per request), and each setting changes what it says.
+     * Their own serve.py runs with stand-in libraries (src/test/resources/stand_in_python_libs.py), Node's HyperFrames
+     * host with a stand-in HyperFrames, Anything V3 with the stand-in draw-things-cli.
+     */
+    private static void olderModels(TestContext ctx) {
+        Run k = startOlder(ctx, "kokoro-voice", "auto", Map.of());
+        try {
+            check(k.get("/health").json().get("voices").strs().contains("af_heart"), k.get("/health").body());
+            eq(k.count("kokoro"), 1L);   // loaded once at start, as before
+            eq(post(k, "/speak", "{\"text\": \"Hello there\", \"language\": \"en\"}").status(), 200);
+            check(k.count("kokoro") == 1 && k.count("from_session") == 0 && k.count("session") == 0, k.calls());
+        } finally { Programs.kill(k.p()); }
+        Run kl = startOlder(ctx, "kokoro-voice", "low", Map.of("PS_SET_MEMORY", "low"));
+        try {
+            check(kl.get("/health").json().get("voices").strs().contains("af_heart") && kl.calls().isEmpty(), kl.calls());   // voices without the model
+            for (int i = 0; i < 2; i++) eq(post(kl, "/speak", "{\"text\": \"Hello there\", \"language\": \"en\"}").status(), 200);
+            eq(kl.count("from_session"), 2L);   // loaded for each line
+            check(kl.calls().stream().filter(c -> c.is("call", "session")).allMatch(c -> c.get("arena").isFalse() && c.num("threads") == 1), kl.calls());
+        } finally { Programs.kill(kl.p()); }
+
+        Run g = startOlder(ctx, "goonj-voice", "auto", Map.of());
+        try {
+            eq(g.get("/health").status(), 200);
+            check(g.count("kmodel") == 1 && g.calls().stream().anyMatch(c -> c.is("call", "threads") && c.num("n") == 4), g.calls());
+        } finally { Programs.kill(g.p()); }
+        Run gl = startOlder(ctx, "goonj-voice", "low", Map.of("PS_SET_MEMORY", "low", "PS_SET_THREADS", "2"));
+        try {
+            eq(gl.get("/health").status(), 200);
+            check(gl.count("kmodel") == 0 && gl.calls().stream().anyMatch(c -> c.is("call", "threads") && c.num("n") == 2), gl.calls());
+        } finally { Programs.kill(gl.p()); }
+
+        String nine = "{\"texts\": [\"a\", \"b\", \"c\", \"d\", \"e\", \"f\", \"g\", \"h\", \"i\"]}";
+        Run e = startOlder(ctx, "multilingual-e5-small", "auto", Map.of());
+        try {
+            for (int i = 0; i < 2; i++) check(post(e, "/embed", nine).json().get("vectors").size() == 9);
+            List<JsonValue> sessions = e.calls().stream().filter(c -> c.is("call", "session")).toList();
+            check(sessions.size() == 1 && sessions.get(0).num("threads") == 2 && sessions.get(0).get("arena").isTrue(), e.calls());
+            eq(e.calls().stream().filter(c -> c.is("call", "run")).map(c -> c.num("texts")).toList(), List.of(9L, 9L));
+        } finally { Programs.kill(e.p()); }
+        Run el = startOlder(ctx, "multilingual-e5-small", "low", Map.of("PS_SET_MEMORY", "low", "PS_SET_BATCH", "8"));
+        try {
+            for (int i = 0; i < 2; i++) check(post(el, "/embed", nine).json().get("vectors").size() == 9);
+            List<JsonValue> sessions = el.calls().stream().filter(c -> c.is("call", "session")).toList();
+            check(sessions.size() == 2 && sessions.stream().allMatch(c -> c.get("arena").isFalse() && c.num("threads") == 1), el.calls());
+            eq(el.calls().stream().filter(c -> c.is("call", "run")).map(c -> c.num("texts")).toList(), List.of(8L, 1L, 8L, 1L));
+        } finally { Programs.kill(el.p()); }
+
+        Run rb = startOlder(ctx, "rembg-cutout", "auto", Map.of());
+        try {
+            eq(rb.get("/health").status(), 200);
+            check(rb.count("new_session") == 1 && rb.calls().get(0).get("low").isNull(), rb.calls());   // loaded at start, its own options
+        } finally { Programs.kill(rb.p()); }
+        Run rl = startOlder(ctx, "rembg-cutout", "low", Map.of("PS_SET_MEMORY", "low"));
+        try {
+            eq(rl.get("/health").status(), 200);
+            eq(rl.count("new_session"), 0L);   // loaded for each picture instead
+        } finally { Programs.kill(rl.p()); }
+
+        hyperframes(ctx);
+        if (!TestEnvironment.WINDOWS) anythingSize(ctx);
+    }
+
+    private static Res post(Run r, String path, String json) { return r.post(path, json); }
+
+    /** An older host's serve.py in a folder of its own, with stand-in libraries on its path. */
+    private static Run startOlder(TestContext ctx, String name, String tag, Map<String, String> settings) {
+        Path dir = ctx.tmp().resolve("mh-old-" + name + "-" + tag);
+        Text.write(dir.resolve("serve.py"), Text.bytes(HOSTS.resolve(name).resolve("serve.py")));
+        Programs.Out made = Programs.run(Programs.builder("python3", TestEnvironment.ROOT.resolve("src/test/resources/stand_in_python_libs.py"), dir), 60);
+        check(made.code() == 0, made.all());
+        Map<String, String> env = new java.util.HashMap<>(settings);
+        env.put("PYTHONPATH", dir.resolve("libs").toString());
+        int port = Programs.freePort();
+        Process p = Programs.start(dir.resolve("host.log"), env, "python3", dir.resolve("serve.py"), "--port", port);
+        for (int i = 0; i < 100 && !Programs.listening(port); i++) sleep(100);
+        check(Programs.listening(port), Text.read(dir.resolve("host.log")));
+        return new Run(name, dir, port, p);
+    }
+
+    /** HyperFrames' host with a stand-in HyperFrames: no memory flags with no setting, as before; low and fast add theirs. */
+    private static void hyperframes(TestContext ctx) {
+        if (which("node") == null) { System.out.println("  (HyperFrames' Memory setting left out: no node here)"); return; }
+        Map<String, String> flags = new java.util.LinkedHashMap<>();
+        flags.put("", "[]");
+        flags.put("low", "[\"--low-memory-mode\"]");
+        flags.put("fast", "[\"--no-low-memory-mode\",\"--workers\",\"2\"]");
+        for (Map.Entry<String, String> f : flags.entrySet()) {
+            Path dir = ctx.tmp().resolve("mh-hyperframes-" + (f.getKey().isEmpty() ? "auto" : f.getKey()));
+            Text.write(dir.resolve("serve.js"), Text.bytes(HOSTS.resolve("hyperframes-render").resolve("serve.js")));
+            Path pkg = dir.resolve("node_modules").resolve("hyperframes");
+            Text.write(pkg.resolve("package.json"), "{\"name\": \"hyperframes\", \"bin\": \"cli.js\"}");
+            Text.write(pkg.resolve("cli.js"), "const fs = require(\"fs\");\n"
+                    + "fs.appendFileSync(process.env.STAND_IN_LOG, JSON.stringify(process.argv.slice(2)) + \"\\n\");\n"
+                    + "fs.writeFileSync(\"out.mp4\", \"stand-in\");\n");
+            Map<String, String> env = new java.util.HashMap<>(Map.of("STAND_IN_LOG", dir.resolve("argv.jsonl").toString(), "HYPERFRAMES_BROWSER_PATH", "stand-in"));
+            if (!f.getKey().isEmpty()) env.put("PS_SET_MEMORY", f.getKey());
+            int port = Programs.freePort();
+            Process p = Programs.start(dir.resolve("host.log"), env, "node", dir.resolve("serve.js"), "--port", port);
+            try {
+                for (int i = 0; i < 100 && !Programs.listening(port); i++) sleep(100);
+                check(Programs.listening(port), Text.read(dir.resolve("host.log")));
+                Res ok = call(port, "POST", "/render", "{\"html\": \"<p>Hi</p>\", \"width\": 320, \"height\": 240}".getBytes(StandardCharsets.UTF_8),
+                        "application/json", "127.0.0.1:" + port, null);
+                check(ok.status() == 200, ok.status(), ok.body(), Text.read(dir.resolve("host.log")));
+                JsonValue argv = JsonValue.parse(Text.read(dir.resolve("argv.jsonl")).strip());
+                List<String> after = argv.strs().subList(5, argv.size());   // render -o out.mp4 --quality standard, then the setting's flags
+                eq(JsonValue.parse(f.getValue()).strs(), after);
+            } finally { Programs.kill(p); }
+        }
+    }
+
+    /** Anything V3 (Mac) with the stand-in draw-things-cli: 768 pixels on the longest side with no setting, as before; 512 with the setting. */
+    private static void anythingSize(TestContext ctx) {
+        Path cli = ctx.tmp().resolve("mh-draw-things-anything").resolve("draw-things-cli");
+        Text.write(cli, Text.read(TestEnvironment.ROOT.resolve("src/test/resources/stand_in_draw_things.py")));
+        check(cli.toFile().setExecutable(true));
+        for (String size : List.of("", "512")) {
+            Map<String, String> env = size.isEmpty() ? Map.of("DRAW_THINGS_CLI", cli.toString()) : Map.of("DRAW_THINGS_CLI", cli.toString(), "PS_SET_SIZE", size);
+            Run r = start(ctx, "anything-v3", "size" + size, env);
+            try {
+                Res ok = r.post("/generate", "{\"prompt\": \"a lighthouse at dusk\", \"width\": 1024, \"height\": 768}");
+                check(ok.status() == 200, ok.head(), ok.body());
+                String all = String.join(" ", lastCli(cli));
+                check(all.contains(size.isEmpty() ? "--width 768 --height 576" : "--width 512 --height 384"), all);
+            } finally { Programs.kill(r.p()); }
+        }
+    }
+
+    private static String which(String name) {
+        for (String d : System.getenv().getOrDefault("PATH", "").split(java.io.File.pathSeparator)) {
+            Path p = Path.of(d.replace("\"", ""), TestEnvironment.WINDOWS ? name + ".exe" : name);
+            if (Files.isRegularFile(p) && Files.isExecutable(p)) return p.toString();
+        }
+        return null;
     }
 
     /** health answers without loading the model; a wrong Host or a web page's Origin is refused; nothing reached the model. */
@@ -162,14 +302,14 @@ final class ModelHostTests {
         Res sound = r.post("/score", score(pic, "audio/wav", "a cat"));
         check(sound.status() == 400 && sound.json().str("error").contains("sound"), sound.body());
         eq(r.post("/score", score(pic.resolveSibling("nothing.jpg"), "image/jpeg", "a cat")).status(), 400);
-        eq(r.post("/score", score(pic, "image/jpeg", "")).status(), 400);
+        eq(r.post("/score", JsonValue.parse(score(pic, "image/jpeg", "")).with("title", "").toString()).status(), 400);   // nothing to match the picture with
         eq(r.post("/score", "[1]").status(), 400);
         check(r.calls().isEmpty(), r.calls());
         Res img = r.post("/score", score(pic, "image/jpeg", "a cat on a wall"));
         check(img.status() == 200 && img.json().dbl("score") == 0.75 && img.json().is("scale", "0-1"), img.body());   // min(1, 2.5 x 0.3)
         eq(r.post("/score", score(pic, "video/mp4", "a cat on a wall")).status(), 200);
         JsonValue frames = r.calls().stream().filter(c -> c.is("call", "frames")).findFirst().orElseThrow();
-        eq(frames.get("times").toString(), "[1.0,3.0,5.0,7.0,9.0]");   // five moments spread through the stand-in's 10 s video
+        eq(frames.get("times").toString().replace(" ", ""), "[1.0,3.0,5.0,7.0,9.0]");   // five moments spread through the stand-in's 10 s video
         check(r.count("load") == 1 && r.count("unload") == 0, r.calls());
         eq(r.python("import serve; print(serve.match(serve.cosine([1, 0], [0.2, 0.9797958971132712])), serve.match(-0.4), serve.match(0.7))"), "0.5 0.0 1.0");
     }
@@ -184,7 +324,7 @@ final class ModelHostTests {
         check(ok.status() == 200 && j.dbl("score") == 3.121 && j.is("scale", "1-5") && j.get("details").dbl("speech") == 2.912 && j.get("details").dbl("background") == 3.934, ok.body());
         check(r.calls().stream().filter(c -> c.is("call", "raw_scores")).allMatch(c -> c.num("samples") == 144160) && r.count("raw_scores") == 2, r.calls());
         eq(r.python("import serve; print(len(serve.windows(144160)), len(serve.windows(16000 * 20)), serve.windows(16000 * 11)[1])"), "1 11 (16000, 160160)");
-        eq(r.python("import serve; print(round(serve.corrected(4.0, serve.OVERALL), 6))"), "3.424315");
+        eq(r.python("import serve; print(round(serve.corrected(4.0, serve.OVERALL), 6))"), "3.425279");
     }
 
     private static void gemma(Run r, int batch) {

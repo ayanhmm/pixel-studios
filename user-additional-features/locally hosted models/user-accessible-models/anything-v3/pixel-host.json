@@ -11,6 +11,28 @@
   "languages": [],
   "voices": [],
   "note": "Anything V3 (anime-style Stable Diffusion 1.5) run offline: with draw-things-cli on a Mac, with stable-diffusion.cpp (sd-cli.exe) on Windows. POST /generate {prompt, width, height}; optional negative, seed, steps, cfg. Sizes rounded to 64, max side 768. DPM++ 2M Karras, 20 steps, CFG 7, clip skip 2: about 45 s for 512x640, one picture at a time. Python standard library only.",
+  "settings": [
+    {
+      "key": "size",
+      "name": "Largest side of a picture",
+      "default": "768",
+      "choices": [
+        {
+          "value": "512",
+          "name": "512 (least memory)"
+        },
+        {
+          "value": "640",
+          "name": "640"
+        },
+        {
+          "value": "768",
+          "name": "768"
+        }
+      ],
+      "help": "The longest side of a picture it paints. 768, as before, gives the most detail; 640 or 512 is quicker and needs less memory, with less detail. The shape you ask for stays the same."
+    }
+  ],
   "usage_notes": [
     "Use it for: anime-style characters and backgrounds, private and free.",
     "Write short tags in English, most important first (1girl, red cloak, night market). About 45 seconds a picture; the longest side is 768.",

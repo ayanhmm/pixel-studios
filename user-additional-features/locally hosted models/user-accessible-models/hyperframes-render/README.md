@@ -41,6 +41,10 @@ Both run the same program, `setup.py` one folder up. Run again, it leaves alone 
 
 To remove the model: take its card out of Connections, then delete that folder.
 
+## Use less memory
+
+**Memory** (the card's Settings tab): *Automatic*, the default, passes nothing, as before: HyperFrames 0.9.102 picks its low-memory mode by itself on a computer with 8 GB or less. *Low memory* always asks for it (`--low-memory-mode`), so renders take longer. *Faster* turns it off and renders with two workers (`--no-low-memory-mode --workers 2`), which is quicker and needs more memory. Not measured on the owner's Mac yet.
+
 ## If something goes wrong
 
 - **It hangs while rendering**: install Google Chrome. HyperFrames' own Chrome doesn't answer on some Macs. `HYPERFRAMES_BROWSER_PATH` names another browser.

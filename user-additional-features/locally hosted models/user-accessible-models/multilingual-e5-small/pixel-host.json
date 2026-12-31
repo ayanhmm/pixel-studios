@@ -16,6 +16,44 @@
   ],
   "voices": [],
   "note": "multilingual-e5-small (intfloat, MIT), 8-bit ONNX (Xenova build, 118 MB) on the CPU with onnxruntime. Hindi, English and about 100 other languages; 384-number vectors. For Semantic search.",
+  "settings": [
+    {
+      "key": "memory",
+      "name": "Memory",
+      "default": "auto",
+      "choices": [
+        {
+          "value": "auto",
+          "name": "Automatic"
+        },
+        {
+          "value": "low",
+          "name": "Low memory (slower)"
+        }
+      ],
+      "help": "Automatic keeps the model loaded until the card's Idle minutes pass, as before. Low memory loads it for each request and lets it go after, so building the semantic index takes longer, but almost nothing stays in memory between requests. It also has onnxruntime keep no spare memory and use one thread. Memory figures are estimates."
+    },
+    {
+      "key": "batch",
+      "name": "Texts at a time",
+      "default": "all",
+      "choices": [
+        {
+          "value": "1",
+          "name": "1 (least memory)"
+        },
+        {
+          "value": "8",
+          "name": "8"
+        },
+        {
+          "value": "all",
+          "name": "All of a request"
+        }
+      ],
+      "help": "How many texts the model reads in one go. All, as before, is fastest; 8 or 1 needs less memory at once but is slower. The vectors are the same either way."
+    }
+  ],
   "usage_notes": [
     "Use it for: Semantic search (Connections, AI agents, Semantic index): it finds things by what they mean, in Hindi, English and about 100 other languages.",
     "Scores run high: unrelated texts about 0.78 to 0.80, close ones above 0.85. Set the lowest score near 0.80 and the close-match score near 0.86."

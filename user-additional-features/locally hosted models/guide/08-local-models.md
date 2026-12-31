@@ -30,6 +30,7 @@ Every model is reached at `http://127.0.0.1:<its port>` and answers the same way
 | **Renderer** | `POST /render` | JSON `{"html", "width", "height", "fps", "duration", "files"?}`: the scene's HTML and CSS animations; `files` names videos it plays (`{"bg-0.mp4": "/path/on/this/Mac.mp4"}`), to copy next to it | the video (`video/mp4`) |
 | **Background remover** | `POST /cutout` (`?crop=1` trims to the subject) | the picture's bytes as the body (JPEG, PNG, HEIC, WebP…) | a PNG of the subject on a see-through background (`image/png`); `422` when it finds no subject |
 | **Image maker** | `POST /generate` | JSON `{"prompt", "width", "height"}` | a picture (`image/png`), or JSON `{"images": [base64 PNG, …]}` (the first is used); Generate uses it |
+| **Scorer** | `POST /score` | JSON `{"kind", "title", "description", "text", "file", "mime"}`: `file` is the path of the picture, video or recording on this Mac | JSON `{"score", "scale"}` (such as `"0-1"` or `"1-5"`), optionally `"details"`; the card's **Test** scores a sample |
 | **Embedder** | `POST /embed` | JSON `{"texts": ["…", …]}` (up to 32 at a time) | JSON `{"vectors": [[number, …], …]}`, one list of numbers a text, all the same length; texts that mean the same thing come out close. Semantic search uses it (Connections → AI agents → Semantic index); one comes with the app, `multilingual-e5-small` yet |
 | Music maker, Other | `GET /health` | | for later roles; added and checked the same way |
 
@@ -105,7 +106,7 @@ user-data/models/goonj-voice/
 
 ### Setting up a model that comes with the app
 
-Ten models have their program in the app, in `user-additional-features/locally hosted models/user-accessible-models/<name>/` (2026-12-30: all of them run from there). A model's own folder, `user-data/models/<name>/`, holds only what is downloaded or built for it, so nothing of the app's is copied and an update of the app is all it needs.
+Seventeen models have their program in the app (seven added on 2026-12-31), in `user-additional-features/locally hosted models/user-accessible-models/<name>/` (2026-12-30: all of them run from there). A model's own folder, `user-data/models/<name>/`, holds only what is downloaded or built for it, so nothing of the app's is copied and an update of the app is all it needs.
 
 **With the button:** Connections → the model's page → under **Locally hosted**, the ones you don't use yet stand below your own cards. Press one. The window says its exact version, its licence, where it is downloaded from, the room and memory it needs, and any program to install first. Nothing is downloaded until you press **Download and set up**. You can close the window meanwhile, or press **Stop**: what is downloaded stays, and setting it up again goes on from there. When it is done the model is in Connections: press **Test** on its card.
 
@@ -123,11 +124,18 @@ lists them; with a name at the end, such as `kokoro-voice`, it sets that one up.
 |---|---|---|---|
 | `anything-v3` | Anything V3 as Draw Things packs it (anything_v3_f16.ckpt), with draw-things-cli 26.1023.0; on Windows stable-diffusion.cpp master-1352-400a530 | about 2.2 GB | 9106 |
 | `apple-vision-cutout` | Apple's Vision framework, as built into macOS 14 and later (nothing to download) | about 0.1 GB | 9105 |
+| `birefnet-lite-cutout` | BiRefNet lite, 16-bit ONNX (onnx-community), revision de15b22ba131, with onnxruntime 1.32.0 | about 0.5 GB | 9113 |
+| `clip-match-score` | CLIP ViT-B/32, 8-bit ONNX (Xenova), revision 6b7c523703ae, with onnxruntime 1.32.0 | about 0.5 GB | 9114 |
+| `dnsmos-voice-score` | DNSMOS sig_bak_ovr.onnx from microsoft/DNS-Challenge, commit 785ab12275d5, with onnxruntime 1.32.0 | about 0.2 GB | 9115 |
+| `dreamshaper-v8` | DreamShaper 8 as Draw Things packs it (dreamshaper_v8_f16.ckpt), with draw-things-cli 26.1023.0 | about 2.2 GB | 9117 |
+| `embeddinggemma-300m` | EmbeddingGemma 300M, 4-bit ONNX (onnx-community), revision 5090578d9565, with onnxruntime 1.32.0 | about 0.5 GB | 9116 |
 | `goonj-voice` | goonj-1-82M, revision 7056ccc1a0b5, with kokoro 0.9.4 and torch 2.15.0 | about 1.4 GB | 9103 |
 | `hyperframes-render` | HyperFrames 0.9.102 (npm), with the exact packages in package-lock.json | about 1.3 GB | 9104 |
 | `indic-mio-voice` | Indic-Mio, revision 25feace00ca7, with MioCodec 25Hz 24kHz (3a737f0de2c6) and WavLM Base+ (98fd61b9c652) | about 3.6 GB | 9109 |
 | `kokoro-voice` | Kokoro-82M v1.0, int8 ONNX (kokoro-onnx release model-files-v1.0), with kokoro-onnx 0.6.1 | about 0.3 GB | 9101 |
 | `multilingual-e5-small` | multilingual-e5-small, 8-bit ONNX (Xenova), revision 761b726dd34f, with onnxruntime 1.32.0 | about 0.4 GB | 9110 |
+| `qwen3-tts-small-copy` | Qwen3-TTS 12Hz 0.6B Base, 8-bit MLX (mlx-community), revision 50f45ef0047c, with mlx-audio 0.6.13 | about 2.7 GB | 9112 |
+| `qwen3-tts-small-voices` | Qwen3-TTS 12Hz 0.6B CustomVoice, 8-bit MLX (mlx-community), revision 049ef77fe881, with mlx-audio 0.6.13 | about 2.7 GB | 9111 |
 | `qwen3-tts-voice` | Qwen3-TTS 12Hz 1.7B VoiceDesign, 4-bit MLX (PowerBeef02), revision 62f2646e5549, with mlx-audio 0.6.13 | about 2.5 GB | 9108 |
 | `rembg-cutout` | rembg 2.0.98 with the IS-Net model isnet-general-use | about 0.8 GB | 9107 |
 | `whisper-timing` | whisper.cpp 1.9.6 (commit 79b11911d9d3; on Windows build b5907) with the base model, revision 5359861c739e | about 0.3 GB | 9102 |
@@ -135,6 +143,44 @@ lists them; with a name at the end, such as `kokoro-voice`, it sets that one up.
 **Each model's README**, in its folder in the app, has the rest: what it is for, its checksums, what to install first, Windows, whether it has been tried, and what to do when something goes wrong.
 
 **A model you added before 2026-12-30** keeps running the old program in its own folder until you press **Edit its settings… → Autofill → Save** on its card. The old program files there are then not used.
+
+#### Settings of each model
+
+Each card's **Settings** tab has the model's own settings. The default of each is how the model worked before it had the setting, and a setting the model doesn't know, or none, is the default, so a model never fails to start because of one. The program reads each as `PS_SET_<KEY>`. Memory figures in the help are estimates unless the model's README says they were measured; for the seven models added on 2026-12-31 nothing was measured on the owner's Mac yet.
+
+| Folder | Settings |
+|---|---|
+| `anything-v3` | **Largest side of a picture**: 512 (least memory), 640, 768 (default) |
+| `apple-vision-cutout` | none |
+| `birefnet-lite-cutout` | **Memory**: Automatic (default), Low memory (slower), Faster |
+| `clip-match-score` | **Memory**: Automatic (default), Low memory (slower), Faster; **Video frames looked at**: 3 (quicker), 5 (default), 9 (closer look, slower) |
+| `dnsmos-voice-score` | **Memory**: Automatic (default), Low memory (slower), Faster |
+| `dreamshaper-v8` | **Largest side of a picture**: 512 (least memory), 640, 768 (default) |
+| `embeddinggemma-300m` | **Memory**: Automatic (default), Low memory (slower), Faster; **Texts at a time**: 1 (least memory), 8, All of a request (default) |
+| `goonj-voice` | **Memory**: Automatic (default), Low memory (slower); **Processor use**: 1 core, 2 cores, 4 cores (default) |
+| `hyperframes-render` | **Memory**: Automatic (default), Low memory (slower), Faster (more memory) |
+| `indic-mio-voice` | **Memory**: Automatic (default), Low memory (slower) |
+| `kokoro-voice` | **Memory**: Automatic (default), Low memory (slower) |
+| `multilingual-e5-small` | **Memory**: Automatic (default), Low memory (slower); **Texts at a time**: 1 (least memory), 8, All of a request (default) |
+| `qwen3-tts-small-copy` | **Memory**: Automatic (default), Low memory (slower), Faster |
+| `qwen3-tts-small-voices` | **Memory**: Automatic (default), Low memory (slower), Faster |
+| `qwen3-tts-voice` | **Memory**: Automatic (default), Low memory (slower), Faster |
+| `rembg-cutout` | **Memory**: Automatic (default), Low memory (slower) |
+| `whisper-timing` | **Model**: Base (default), Small (better Hindi, slower) |
+
+**Memory, in short:** *Automatic* keeps the model loaded until the card's **Idle minutes** pass, as before; the seven new models let go of it after 10 minutes with nothing to do, even while their program keeps running. *Low memory* loads the model for each request and lets it go after it, so each request is slower but almost nothing stays in memory between them; the ONNX models also keep no spare memory and use one thread. *Faster* keeps the model loaded until the card's own idle time. The card's **Idle minutes** frees memory too: the whole program stops after that long unused.
+
+#### Models added on 2026-12-31
+
+None of these has been tried on the owner's Mac yet; each README says what is still to check.
+
+- **Qwen3-TTS small, ready voices** (`qwen3-tts-small-voices`, 0.6B CustomVoice, Apple silicon): nine ready voices (Ryan and Aiden first), English only; for acted lines use Qwen3-TTS voice design.
+- **Qwen3-TTS small, voice of a sample** (`qwen3-tts-small-copy`, 0.6B Base, Apple silicon): speaks in the voice of a sample you give it, English only.
+- **BiRefNet lite** (`birefnet-lite-cutout`): background removal with fine edges such as hair, on any computer.
+- **CLIP match score** (`clip-match-score`, needs ffmpeg): how well a picture or video matches an English description (0 to 1), not how good it looks; for a video it looks at a few frames, so it can't judge movement.
+- **DNSMOS voice score** (`dnsmos-voice-score`, Microsoft, CC BY 4.0, needs ffmpeg): how clean a voice recording sounds (1 to 5), with the speech and background parts.
+- **EmbeddingGemma 300M** (`embeddinggemma-300m`, Gemma terms of use): an embedder for Semantic search; switching embedders rebuilds the semantic index.
+- **DreamShaper 8** (`dreamshaper-v8`, Mac only, draw-things-cli): painted and semi-real pictures; Anything V3 stays the choice for anime. Don't run it beside a voice model or a render.
 
 #### Voices that act
 

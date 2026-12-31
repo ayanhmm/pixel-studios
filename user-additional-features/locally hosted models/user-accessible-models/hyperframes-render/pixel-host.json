@@ -11,6 +11,28 @@
   "languages": [],
   "voices": [],
   "note": "HyperFrames (HeyGen, Apache 2.0) from npm, with its headless Chrome in ./cache. Needs Node 22+ and ffmpeg. Uses Google Chrome when installed, because HyperFrames' own Chrome 158 doesn't answer on some Macs.",
+  "settings": [
+    {
+      "key": "memory",
+      "name": "Memory",
+      "default": "auto",
+      "choices": [
+        {
+          "value": "auto",
+          "name": "Automatic"
+        },
+        {
+          "value": "low",
+          "name": "Low memory (slower)"
+        },
+        {
+          "value": "fast",
+          "name": "Faster (more memory)"
+        }
+      ],
+      "help": "Automatic lets HyperFrames choose, as before: it picks its low-memory mode by itself on a computer with 8 GB or less. Low memory always uses that mode, so renders take longer. Faster turns it off and renders with two workers, which is quicker but needs more memory."
+    }
+  ],
   "usage_notes": [
     "Use it for: every scene made from a template, 2D or 3D. This is the studio's normal way to make scenes: free, no watermark, full size.",
     "A 3D scene of about 5 seconds takes roughly 20 seconds. Do one thing at a time on an 8 GB Mac."

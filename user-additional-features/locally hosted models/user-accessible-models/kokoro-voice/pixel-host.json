@@ -25,6 +25,24 @@
     "bm_george"
   ],
   "note": "Kokoro-82M v1.0 (hexgrad, Apache 2.0), int8 ONNX build from kokoro-onnx, run with onnxruntime; espeak-ng phonemes from espeakng-loader. About 300 MB. Best in English; its Hindi voices (hf_*, hm_*) are rated lower.",
+  "settings": [
+    {
+      "key": "memory",
+      "name": "Memory",
+      "default": "auto",
+      "choices": [
+        {
+          "value": "auto",
+          "name": "Automatic"
+        },
+        {
+          "value": "low",
+          "name": "Low memory (slower)"
+        }
+      ],
+      "help": "Automatic keeps the model loaded until the card's Idle minutes pass, as before. Low memory loads it for each line and lets it go after, so each line starts a second or two later, but almost nothing stays in memory between lines. The model is small (about 0.1 GB on disk), so this saves little; memory figures are estimates."
+    }
+  ],
   "usage_notes": [
     "Use it for: English with an American or British accent. It has no Indian accent: use goonj for that, and for Hindi and Hinglish.",
     "Its maker grades af_heart (A) and af_bella (A-) far above the rest; the Hindi voices are graded C. No emotion control.",

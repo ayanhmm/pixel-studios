@@ -41,6 +41,10 @@ Both run the same program, `setup.py` one folder up. Run again, it leaves alone 
 
 To remove the model: take its card out of Connections, then delete that folder.
 
+## Use less memory
+
+**Memory** (the card's Settings tab): *Automatic*, the default, keeps the models loaded until the card's Idle minutes pass, as before. *Low memory* lets them go after every line, so each line starts several seconds later but almost nothing stays in memory between lines. Not measured on the owner's Mac yet.
+
 ## If something goes wrong
 
 - **“Needs about 4 GB of free memory”**: close other apps and stop other models. On an 8 GB Mac it may not fit at all.

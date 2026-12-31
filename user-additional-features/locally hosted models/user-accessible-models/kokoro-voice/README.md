@@ -46,6 +46,10 @@ Both run the same program, `setup.py` one folder up. Run again, it leaves alone 
 
 To remove the model: take its card out of Connections, then delete that folder.
 
+## Use less memory
+
+**Memory** (the card's Settings tab): *Automatic*, the default, loads the model once when the program starts and keeps it until the card's Idle minutes pass, as before. *Low memory* loads it for each line and lets it go after, with onnxruntime keeping no spare memory and using one thread, so each line starts a little later. The voices are listed without loading the model. Kokoro is small, so this saves little; how much was not measured on the owner's Mac yet.
+
 ## If something goes wrong
 
 - **Very short lines sound weak**: join one or two words to the next line.

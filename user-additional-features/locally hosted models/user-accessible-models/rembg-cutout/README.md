@@ -41,6 +41,10 @@ Both run the same program, `setup.py` one folder up. Run again, it leaves alone 
 
 To remove the model: take its card out of Connections, then delete that folder.
 
+## Use less memory
+
+**Memory** (the card's Settings tab): *Automatic*, the default, loads the model once when the program starts, as before. *Low memory* loads it for each picture and lets it go after, with onnxruntime keeping no spare memory and using one thread, so each picture takes a few seconds longer. Not measured on the owner's Mac yet.
+
 ## If something goes wrong
 
 - **The first start takes minutes**: it is downloading its model. Later starts don't go online.

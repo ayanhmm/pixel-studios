@@ -23,11 +23,20 @@ TOKENIZER = HERE / "models" / "tokenizer.json"
 MAX_TOKENS, MAX_TEXTS = 512, 64
 LOCK = threading.Lock()
 _state = {}
+# (2026-12-31) The card's settings. Memory (PS_SET_MEMORY): "low" lets the model go after every request and has
+# onnxruntime keep no spare memory, on one thread; anything else keeps it loaded, as before. Texts at a time
+# (PS_SET_BATCH): "1" or "8" texts per run; anything else ("all", the default) runs every text of a request at once, as before.
+LOW_MEMORY = os.environ.get("PS_SET_MEMORY") == "low"
+BATCH = {"1": 1, "8": 8}.get(os.environ.get("PS_SET_BATCH", ""), 0)
 
 def load():
     if not _state:
         opts = ort.SessionOptions()
         opts.intra_op_num_threads = 2    # keep the Mac usable while it reads the Catalog
+        if LOW_MEMORY:
+            opts.enable_cpu_mem_arena = False
+            opts.enable_mem_pattern = False
+            opts.intra_op_num_threads = 1
         tok = Tokenizer.from_file(str(TOKENIZER))
         tok.enable_truncation(max_length=MAX_TOKENS)
         tok.enable_padding(pad_id=1, pad_token="<pad>")   # XLM-R's pad id
@@ -36,6 +45,11 @@ def load():
     return _state["tok"], _state["sess"], _state["inputs"]
 
 def embed(texts):
+    if BATCH and len(texts) > BATCH:
+        return [v for i in range(0, len(texts), BATCH) for v in embed_run(texts[i:i + BATCH])]
+    return embed_run(texts)
+
+def embed_run(texts):
     tok, sess, wanted = load()
     enc = tok.encode_batch(["query: " + t for t in texts])
     ids = np.array([e.ids for e in enc], dtype=np.int64)
@@ -93,7 +107,12 @@ class Host(BaseHTTPRequestHandler):
             if not isinstance(texts, list) or not texts or len(texts) > MAX_TEXTS or not all(isinstance(t, str) for t in texts):
                 return self.send(400, {"error": f"\"texts\" must be 1 to {MAX_TEXTS} strings."})
             with LOCK:
-                self.send(200, {"vectors": embed(texts)})
+                try:
+                    vectors = embed(texts)
+                finally:
+                    if LOW_MEMORY:
+                        _state.clear()   # let the model go until the next request
+                self.send(200, {"vectors": vectors})
         except Exception as e:   # noqa: BLE001
             self.send(500, {"error": str(e)})
 

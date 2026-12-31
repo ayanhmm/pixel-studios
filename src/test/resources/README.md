@@ -13,3 +13,7 @@ so its real `serve.py` and `engine.py` are tested with no model: it writes each 
 EmbeddingGemma), so their real `serve.py` is tested with no model: it writes each call in `calls.jsonl` and answers fixed
 numbers. `stand_in_draw_things.py`: a stand-in `draw-things-cli` for the DreamShaper host: it writes its arguments in
 `cli.jsonl` and makes a small picture.
+
+`stand_in_python_libs.py`: writes stand-ins for the libraries the older local model hosts import (onnxruntime, tokenizers,
+kokoro-onnx, rembg, torch, kokoro, misaki, phonemizer and a few more) into a host's test folder, so their real `serve.py`
+starts with no model and shows, in `calls.jsonl`, what it asks of each library with and without a setting.

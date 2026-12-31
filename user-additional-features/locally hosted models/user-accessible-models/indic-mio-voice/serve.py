@@ -7,7 +7,7 @@ The Pixel Studios voice contract, on 127.0.0.1 only:
   POST /speak  {text, language?, voice?, speed?, emotion?, intensity?, direction?, voice_description?, voice_sample?, seed?}
                -> audio/wav, or {error} with 400 (what was sent), 503 (busy or short of memory) or 500
 One line is spoken at a time: another waits its turn for up to 4 minutes. The model is loaded for the first line and let
-go after --idle minutes with nothing to say. Nothing is fetched from the internet here (setup.py downloads the model).
+go after --idle minutes with nothing to say, or after every line when engine.py sets LET_GO_EACH. Nothing is fetched from the internet here (setup.py downloads the model).
 Run:  .venv/bin/python serve.py --port <port>
 """
 import argparse, gc, json, os, subprocess, sys, threading, time
@@ -145,6 +145,10 @@ class Host(BaseHTTPRequestHandler):
             STATE["used"] = time.time()
             wav = engine.speak(model(), body)
             STATE["used"] = time.time()
+            if getattr(engine, "LET_GO_EACH", False):   # the card's Memory setting asks for the least memory between lines
+                engine.unload(STATE["model"])
+                STATE["model"] = None
+                gc.collect()
             self.send(200, wav, "audio/wav")
         except Short as e:
             self.send(503, {"error": str(e)})

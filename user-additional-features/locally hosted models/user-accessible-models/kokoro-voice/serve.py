@@ -21,10 +21,33 @@ HERE = Path(os.environ.get("PS_FOLDER") or Path(__file__).resolve().parent)   # 
 DEVANAGARI = re.compile(r"[ऀ-ॿ]")
 LOCK = threading.Lock()
 
-print("[kokoro] loading the model…", flush=True)
-kokoro = Kokoro(str(HERE / "model" / "kokoro-v1.0.int8.onnx"), str(HERE / "model" / "voices-v1.0.bin"))
-VOICES = sorted(kokoro.get_voices())
-print(f"[kokoro] ready: {len(VOICES)} voices", flush=True)
+MODEL_FILE, VOICES_FILE = HERE / "model" / "kokoro-v1.0.int8.onnx", HERE / "model" / "voices-v1.0.bin"
+# (2026-12-31) The card's Memory setting: "low" loads the model for each line and lets it go after, with onnxruntime keeping
+# no spare memory and using one thread; anything else ("auto", the default) loads it once here, as before.
+LOW_MEMORY = os.environ.get("PS_SET_MEMORY") == "low"
+
+
+def load_kokoro():
+    if not LOW_MEMORY:
+        return Kokoro(str(MODEL_FILE), str(VOICES_FILE))
+    import onnxruntime as rt
+    opts = rt.SessionOptions()
+    opts.enable_cpu_mem_arena = False
+    opts.enable_mem_pattern = False
+    opts.intra_op_num_threads = 1
+    return Kokoro.from_session(rt.InferenceSession(str(MODEL_FILE), opts, providers=["CPUExecutionProvider"]), str(VOICES_FILE))
+
+
+if LOW_MEMORY:
+    kokoro = None   # loaded for each line
+    with np.load(VOICES_FILE) as packed:   # the voices' names, without the model
+        VOICES = sorted(packed.keys())
+    print(f"[kokoro] low memory: the model is loaded for each line; {len(VOICES)} voices", flush=True)
+else:
+    print("[kokoro] loading the model…", flush=True)
+    kokoro = load_kokoro()
+    VOICES = sorted(kokoro.get_voices())
+    print(f"[kokoro] ready: {len(VOICES)} voices", flush=True)
 
 
 def runs(text):
@@ -50,9 +73,11 @@ def speak(text, language, voice, speed):
     else:
         parts = runs(text)
     audio, sr = [], 24000
+    k = kokoro or load_kokoro()
     for lang, t in parts:
-        samples, sr = kokoro.create(t, voice=voice, speed=speed, lang=lang)
+        samples, sr = k.create(t, voice=voice, speed=speed, lang=lang)
         audio.append(samples)
+    del k   # low memory: let it go after the line
     buf = io.BytesIO()
     sf.write(buf, np.concatenate(audio), sr, format="WAV")
     return buf.getvalue()

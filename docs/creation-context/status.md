@@ -1,5 +1,11 @@
 # Status
 
+## 2026-12-31: seven more local models, and settings for every local model (one draft PR)
+- **Seven connectors** in the locally hosted models add-on (ports 9111–9117): two small Qwen3-TTS voices (nine ready voices; the voice of a sample), BiRefNet lite cut-outs, a CLIP match scorer, a DNSMOS voice scorer, the EmbeddingGemma 300M embedder and DreamShaper 8 pictures (Mac). Seventeen models come with the app now. Connectors only: nothing is downloaded until the owner sets one up.
+- **Settings** on every local model where one changes something: Memory (Automatic, Low memory, Faster), Processor use (goonj), Texts at a time (the two embedders), Video frames looked at (CLIP), Largest side of a picture (Anything V3, DreamShaper), and HyperFrames' Memory. With none set, each model works exactly as before. The guide's "Settings of each model" lists them all.
+- **Test** on a scorer's card scores a sample (the apple picture, or the hello recording for a voice scorer).
+- **Not tried here:** none of the seven ran for real and no memory figure was measured; both wait for the owner's Mac. Tests run each host's own program with stand-ins.
+
 ## 2026-12-31: voice samples and voice tuning in Catalog → Audio
 - **Voice samples**: a recording of one person cut from a Library sound, a description, and variants linked to dialogue deliveries (`catalog/VoiceSamples`, `voices/VoiceSampleSaving`, `/api/voice-samples`). A voice card's `sample` names one (or a Library sound, as before). A model that copies a voice gets the recording, one that makes a voice from words gets the description.
 - **Voice tuning** (voice studio add-on): the Voice dropdown's settings as cards with a description and tags; the dropdown is a **Tuning** button that opens them. Kept where they were (`voice-studio-voices.json`).

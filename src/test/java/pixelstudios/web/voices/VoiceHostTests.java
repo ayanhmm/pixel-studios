@@ -74,13 +74,15 @@ final class VoiceHostTests {
         JsonValue lastGenerate() { return calls().stream().filter(c -> c.is("call", "generate")).reduce((a, b) -> b).orElseThrow(); }
     }
 
-    private static Run start(TestContext ctx, String name) {
-        Path dir = ctx.tmp().resolve("vh-" + name);
+    private static Run start(TestContext ctx, String name) { return start(ctx, name, "", java.util.Map.of()); }
+
+    private static Run start(TestContext ctx, String name, String tag, java.util.Map<String, String> env) {
+        Path dir = ctx.tmp().resolve("vh-" + name + tag);
         for (String f : List.of("serve.py", "engine.py", "pixel-host.json")) Text.write(dir.resolve(f), Text.bytes(HOSTS.resolve(name).resolve(f)));
         Text.write(dir.resolve("model.py"), Fixtures.standInVoiceModel());
         Text.write(dir.resolve("engine.py"), Text.read(dir.resolve("engine.py")).replaceAll("(?m)^NEED_GB = .*$", "NEED_GB = 0"));   // the stand-in needs none: how much this computer has free doesn't matter
         int port = Programs.freePort();
-        Process p = Programs.start(dir.resolve("host.log"), java.util.Map.of(), "python3", dir.resolve("serve.py"), "--port", port, "--idle", 0.05);
+        Process p = Programs.start(dir.resolve("host.log"), env, "python3", dir.resolve("serve.py"), "--port", port, "--idle", 0.05);
         for (int i = 0; i < 100 && !Programs.listening(port); i++) sleep(100);
         check(Programs.listening(port), Text.read(dir.resolve("host.log")));
         return new Run(dir, port, p);
@@ -93,6 +95,8 @@ final class VoiceHostTests {
         try { contract(q, "en"); qwen(q); } finally { Programs.kill(q.p()); }
         Run m = start(ctx, "indic-mio-voice");
         try { contract(m, "hi"); mio(m); } finally { Programs.kill(m.p()); }
+        Run ml = start(ctx, "indic-mio-voice", "-low", java.util.Map.of("PS_SET_MEMORY", "low"));
+        try { letGoEachLine(ml); } finally { Programs.kill(ml.p()); }
         Run sv = start(ctx, "qwen3-tts-small-voices");
         try { contract(sv, "en", "aiden"); smallVoices(sv); } finally { Programs.kill(sv.p()); }
         Run sc = start(ctx, "qwen3-tts-small-copy");
@@ -143,6 +147,13 @@ final class VoiceHostTests {
         for (int i = 0; i < 40 && r.calls().stream().noneMatch(c -> c.is("call", "unload")); i++) sleep(250);
         check(r.calls().stream().anyMatch(c -> c.is("call", "unload")), r.calls());
         check(call(port, "GET", "/health", null, "127.0.0.1:" + port, null).json().get("loaded").isFalse());
+    }
+
+    /** Indic-Mio with the Memory setting on Low: loaded for each line and let go after it (Automatic, above, loads once). */
+    private static void letGoEachLine(Run r) {
+        for (int i = 0; i < 2; i++) eq(post(r.port(), good("hi")).status(), 200);
+        check(r.calls().stream().filter(c -> c.is("call", "load")).count() == 2 && r.calls().stream().filter(c -> c.is("call", "unload")).count() == 2, r.calls());
+        check(call(r.port(), "GET", "/health", null, "127.0.0.1:" + r.port(), null).json().get("loaded").isFalse());
     }
 
     /** Qwen: English only (Devanagari names goonj); the description and the direction become its one instruction. */

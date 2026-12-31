@@ -65,7 +65,8 @@ SAFE_NEGATIVE = ("nsfw, nude, cleavage, large breasts, revealing clothes, "
                  "swimsuit, underwear, lingerie, suggestive, ")
 
 # Sizes are rounded to multiples of 64 and kept small enough for an 8 GB Mac.
-MIN_SIDE, MAX_SIDE = 256, 768
+# (2026-12-31) The card's "Largest side of a picture" setting (PS_SET_SIZE): 512, 640 or 768; anything else is 768, as before.
+MIN_SIDE, MAX_SIDE = 256, {"512": 512, "640": 640}.get(os.environ.get("PS_SET_SIZE", ""), 768)
 TIMEOUT = 600  # seconds for one picture
 
 LOCK = threading.Lock()  # one picture at a time

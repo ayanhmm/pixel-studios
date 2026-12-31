@@ -47,11 +47,16 @@ ${html}
 </div></body></html>`;
 }
 
+// (2026-12-31) The card's Memory setting (PS_SET_MEMORY): "low" asks HyperFrames for its low-memory mode, "fast" turns that
+// mode off and renders with two workers; anything else ("auto", the default) passes nothing, as before, and HyperFrames
+// picks low-memory mode by itself on a computer with 8 GB or less.
+const MEMORY_FLAGS = { low: ["--low-memory-mode"], fast: ["--no-low-memory-mode", "--workers", "2"] }[process.env.PS_SET_MEMORY] || [];
+
 function render(job, quality, res) {
   return new Promise((resolve, reject) => {
     const env = { ...process.env, HYPERFRAMES_CACHE_DIR: path.join(HERE, "cache") };
     if (BROWSER) env.HYPERFRAMES_BROWSER_PATH = BROWSER;
-    const p = spawn(process.execPath, [CLI, "render", "-o", "out.mp4", "--quality", quality], { cwd: job, env });
+    const p = spawn(process.execPath, [CLI, "render", "-o", "out.mp4", "--quality", quality, ...MEMORY_FLAGS], { cwd: job, env });
     let log = "";
     p.stdout.on("data", (d) => { log = (log + d).slice(-4000); });
     p.stderr.on("data", (d) => { log = (log + d).slice(-4000); });

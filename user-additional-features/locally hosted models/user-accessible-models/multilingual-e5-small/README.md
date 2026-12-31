@@ -48,6 +48,11 @@ Both run the same program, `setup.py` one folder up. Run again, it leaves alone 
 
 To remove the model: take its card out of Connections, then delete that folder.
 
+## Use less memory
+
+- **Memory**: *Automatic*, the default, keeps the model loaded until the card's Idle minutes pass, as before. *Low memory* lets it go after every request, with onnxruntime keeping no spare memory and using one thread, so building the semantic index takes longer. Not measured on the owner's Mac yet.
+- **Texts at a time**: *All of a request*, the default, as before; 8 or 1 needs less memory at once and is slower. The vectors are the same.
+
 ## If something goes wrong
 
 - **Search gives odd results**: set the lowest score near 0.80 and the close-match score near 0.86 in Connections → AI agents → Semantic index.
