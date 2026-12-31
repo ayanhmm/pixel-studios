@@ -38,8 +38,9 @@ export default async function (check) {
       // In a stage, as a still or the preview shows it. A colour counts where it is drawn: text colour only on an element with
       // text of its own (a box with no text only passes it on), a border only where it has width.
       const s = document.createElement("div"); s.className = "tp-stage"; s.style.cssText = "position:fixed;left:-9999px;top:0;width:360px;height:640px;aspect-ratio:auto"; s.innerHTML = d.html; document.body.append(s);
-      try { return [d.html, ...[...s.querySelectorAll("*")].map((el, i) => { const c = getComputedStyle(el), txt = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
-        return `${i}:${el.tagName}.${el.getAttribute("class") || ""} ${txt ? c.color : ""} ${c.backgroundColor} ${parseFloat(c.borderTopWidth) ? c.borderTopColor : ""} ${c.fill} ${c.stroke}`; })]; } finally { s.remove(); } };
+      const id = s.firstElementChild?.id || "-", same = (t) => String(t).split(id).join("#scene");   // each draw gets its own random id
+      try { return [same(d.html), ...[...s.querySelectorAll("*")].map((el, i) => { const c = getComputedStyle(el), txt = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+        return `${i}:${el.tagName}.${el.getAttribute("class") || ""} ${txt ? c.color : ""} ${c.backgroundColor} ${parseFloat(c.borderTopWidth) ? c.borderTopColor : ""} ${c.fill} ${c.stroke}`; }).map(same)]; } finally { s.remove(); } };
     try {
       prefs.colours = { pick: "default", own: [] }; ctApply(); const a = frame();
       prefs.colours = { pick: "sunset", own: [] }; ctApply(); const c = frame();
