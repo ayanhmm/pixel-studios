@@ -4,7 +4,9 @@
 // already offer, read fresh each time it opens, so a new page or add-on shows up here by itself. A Workshop add-on that isn't
 // installed stays in the list and opens the contact-admin message, as everywhere else (no disappearing features).
 // It is its own <dialog id="cmdk">, never the shared #modal, so it can open over nothing and never closes a pop-up you were in.
-const CMDK = { all: [], shown: [], at: 0 };
+const CMDK = { all: [], shown: [], at: 0, helpAll: false };
+// (2026-12-31, owner) the "?" texts are searched too: a "Help" group below all the others, only once something is typed
+// (ui/help-search.js). Its best five show, then "Show all"; choosing one opens the answer in this box, never another page.
 function cmdkItems() {
   const out = [], page = (group, label, href, ic = "") => out.push({ group, label, href, ic });
   page("Pages", "Home", addr("home"), "logo");
@@ -55,10 +57,16 @@ function cmdkList() {
   const pool = pinned.concat(CMDK.all);
   CMDK.shown = words.length ? pool.map((x, n) => [x, cmdkScore(x, words), n]).filter(([, s]) => s >= 0).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(([x]) => x).slice(0, 60)
     : pool.filter((x) => !fold.has(x.group)).slice(0, 400);
+  if (words.length) {   // Help comes last, below every other group (and is never pinned)
+    const found = helpSearch(q), rows = CMDK.helpAll ? found : found.slice(0, 5);
+    CMDK.shown = CMDK.shown.concat(rows.map((e) => ({ group: "Help", label: helpPlainLine(e.title), note: helpPlainLine(e.where), line: helpPlainLine(e.short), help: e })));
+    if (found.length > rows.length) CMDK.shown.push({ group: "Help", label: `Show all ${found.length} help answers`, more: true });
+  }
   CMDK.at = Math.min(CMDK.at, Math.max(0, CMDK.shown.length - 1));
   const count = {}; pool.forEach((x) => { count[x.group] = (count[x.group] || 0) + 1; });
   const row = (x, n) => {
     const ic = x.ic?.startsWith("line:") ? lineIcon(x.ic.slice(5), 18) : x.ic ? appIcon(x.ic, 18) : "";
+    if (x.help || x.more) return `<li role="option" id="cmdk-${n}" class="cmdk-i cmdk-h ${x.more ? "cmdk-all" : ""} ${n === CMDK.at ? "on" : ""}" aria-selected="${n === CMDK.at}" data-n="${n}">${x.more ? "" : lineIcon("help", 18)}<span class="cmdk-l">${esc(x.label)}${x.line ? `<span class="cmdk-s muted">${esc(x.line)}</span>` : ""}</span><span class="cmdk-n muted">${esc(x.note || "")}</span></li>`;
     const on = pins.includes(cmdkKey(x));
     return `<li role="option" id="cmdk-${n}" class="cmdk-i ${n === CMDK.at ? "on" : ""}" aria-selected="${n === CMDK.at}" data-n="${n}">${ic}<span class="cmdk-l">${esc(x.label)}</span><span class="cmdk-n muted">${esc(x.note || "")}</span><button type="button" class="cmdk-pin ${on ? "pinned" : ""}" data-k="${esc(cmdkKey(x))}" aria-pressed="${on}" aria-label="${on ? "Unpin" : "Pin"} ${esc(x.label)}" data-tip="${on ? "Unpin" : "Pin to the top"}" tabindex="-1">${on ? "★" : "☆"}</button></li>`;
   };
@@ -87,18 +95,45 @@ function cmdkFoldToggle(g) {
   fold.has(g) ? fold.delete(g) : fold.add(g);
   prefs.cmdkFold = [...fold]; savePrefs(); CMDK.at = 0; cmdkList(); $("#cmdk .cmdk-q")?.focus();
 }
-async function cmdkPick(n) {
-  const x = CMDK.shown[n]; if (!x) return;
-  $("#cmdk").close();
-  // Another page: a pop-up that is open belongs to this one, so it closes first (it asks when something isn't saved). An action
-  // such as Site Settings opens above it instead. (2026-12-30: the pop-up stayed open over the new page)
-  if (x.href || x.group === "Workshop") while ($("#modal").matches(":modal")) {
+// Another page: a pop-up that is open belongs to this one, so it closes first (it asks when something isn't saved). Resolves
+// false when the person kept it open. (2026-12-30: the pop-up stayed open over the new page)
+async function cmdkLeavePopUp() {
+  while ($("#modal").matches(":modal")) {
     const m = $("#modal"); await closeModal();
     for (let i = 0; i < 30 && m.open && !modalDirty(); i++) await new Promise((r) => setTimeout(r, 100));   // Save is on its way
-    if (m.open) return;
+    if (m.open) return false;
   }
+  return true;
+}
+async function cmdkPick(n) {
+  const x = CMDK.shown[n]; if (!x) return;
+  if (x.more) { CMDK.helpAll = true; cmdkList(); return; }
+  if (x.help) { cmdkAnswer(x.help); return; }
+  $("#cmdk").close();
+  // An action such as Site Settings opens above a pop-up instead.
+  if ((x.href || x.group === "Workshop") && !(await cmdkLeavePopUp())) return;
   if (x.run) x.run();
   else { const [, a = "", ...rest] = x.href.split("/"); go(decodeURIComponent(a), rest.map(decodeURIComponent).join("/")); }
+}
+// A Help answer, in the box in place of the list; Back brings the list back with the words still typed.
+function cmdkAnswer(e) {
+  const box = $("#cmdk"), ans = $(".cmdk-ans", box);
+  ans.innerHTML = helpAnswerHtml(e); ans.hidden = false; $(".cmdk-list", box).hidden = true;
+  ans.onclick = async (ev) => {
+    const act = ev.target.closest("[data-act]")?.dataset.act;
+    if (act === "back") { cmdkBack(); return; }
+    if (act !== "there" && act !== "guide") return;
+    const to = act === "there" ? helpGoTo(e) : null, href = act === "guide" ? ev.target.closest("[data-act]").dataset.href : "";
+    box.close();
+    if (!(await cmdkLeavePopUp())) return;
+    if (to?.run) to.run();
+    else if (href) { const [, a = "", ...rest] = href.split("/"); go(decodeURIComponent(a), rest.map(decodeURIComponent).join("/")); }
+  };
+  $(".cmdk-back", ans).focus();
+}
+function cmdkBack() {
+  const box = $("#cmdk"); $(".cmdk-ans", box).hidden = true; $(".cmdk-list", box).hidden = false;
+  cmdkList(); $(".cmdk-q", box).focus();
 }
 function openCommandPalette() {
   let box = $("#cmdk");
@@ -106,14 +141,15 @@ function openCommandPalette() {
     document.body.insertAdjacentHTML("beforeend", `<dialog id="cmdk" class="cmdk" aria-label="Go to a page or do an action">
       <input class="cmdk-q" type="search" role="combobox" aria-expanded="true" aria-controls="cmdk-list" aria-autocomplete="list" placeholder="Go to a page, project, video or action…" autocomplete="off" spellcheck="false">
       <ul class="cmdk-list" id="cmdk-list" role="listbox" aria-label="Matches"></ul>
+      <div class="cmdk-ans" hidden></div>
       <p class="cmdk-foot muted">↑ ↓ to move · Enter to open · ☆ or Alt+P pins to the top · a section's name folds it · Esc to close</p></dialog>`);
     box = $("#cmdk");
     const q = $(".cmdk-q", box);
-    q.oninput = () => { CMDK.at = 0; cmdkList(); };
+    q.oninput = () => { CMDK.at = 0; CMDK.helpAll = false; if (!$(".cmdk-ans", box).hidden) { $(".cmdk-ans", box).hidden = true; $(".cmdk-list", box).hidden = false; } cmdkList(); };
     q.onkeydown = (e) => {
       if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); CMDK.at = (CMDK.at + (e.key === "ArrowDown" ? 1 : -1) + CMDK.shown.length) % Math.max(1, CMDK.shown.length); cmdkList(); }
       if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); cmdkPick(CMDK.at); }
-      if (e.altKey && e.code === "KeyP" && CMDK.shown[CMDK.at]) { e.preventDefault(); cmdkPinToggle(cmdkKey(CMDK.shown[CMDK.at])); }
+      if (e.altKey && e.code === "KeyP" && CMDK.shown[CMDK.at] && !CMDK.shown[CMDK.at].help && !CMDK.shown[CMDK.at].more) { e.preventDefault(); cmdkPinToggle(cmdkKey(CMDK.shown[CMDK.at])); }
     };
     $(".cmdk-list", box).onclick = (e) => {
       const pin = e.target.closest(".cmdk-pin"); if (pin) { e.stopPropagation(); cmdkPinToggle(pin.dataset.k); return; }
@@ -123,7 +159,8 @@ function openCommandPalette() {
     box.onclick = (e) => { if (e.target === box) box.close(); };   // a click outside the box closes it
   }
   if (box.open) { box.close(); return; }
-  CMDK.all = cmdkItems(); CMDK.at = 0;
+  CMDK.all = cmdkItems(); CMDK.at = 0; CMDK.helpAll = false;
+  $(".cmdk-ans", box).hidden = true; $(".cmdk-list", box).hidden = false;
   $(".cmdk-q", box).value = "";
   cmdkList();
   box.showModal();
