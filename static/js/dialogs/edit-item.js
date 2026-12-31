@@ -15,13 +15,16 @@ const addonEditTabs = (kind, x) => Object.values(ADDONS).flatMap((a) => a.editTa
 // (2026-12-30, owner: no disappearing features) a song's Beats tab comes from the Audio bridge; without it the tab stays and says who to ask.
 const missingEditTabs = (kind, x) => (kind === "audio" && (x.kind || "music") === "music" && !addOn("audio-bridge") ? [{ key: "beats", icon: "music", label: "Beats",
   open: (host) => { host.innerHTML = `<p class="muted">Finding a song's beats needs the Audio bridge, which isn't connected.</p><button type="button" class="small">Who to ask</button>`; host.querySelector("button").onclick = () => needAddOn("audio-bridge"); } }] : []);
-// (2026-12-30, owner: off the sound's card, a folded section in its Details instead) a sound in the voice studio: always saved as a new one
-const studioFold = (x) => `<details class="ep-sec me-studio"><summary>Edit in the voice studio<span class="ep-hint">trim, clean, pitch, effects, equaliser</span></summary><div class="ep-body">
-    <p class="muted">${x.studio ? "It opens again with its takes and settings." : "Change the sound itself."} It is saved as a new voiceover, and this one stays.</p>
-    <button type="button" class="small me-studio-go">Open the voice studio</button></div></details>`;
+// (2026-12-30, owner: off the sound's card, a folded section in its Details instead) a sound in the voice studio or the Equaliser: always saved as a new one
+const studioFold = (x) => `<details class="ep-sec me-studio"><summary>Edit the sound<span class="ep-hint">voice studio, equaliser</span></summary><div class="ep-body">
+    <p class="muted">${x.studio ? "Opens again with its takes and settings" : "Trim, clean, pitch and effects"}. Saved as a new voiceover, and this one stays.</p>
+    <button type="button" class="small me-studio-go">Open the voice studio</button>
+    <p class="muted">Its tone only: rumble, mud, presence, air. Saved as a new ${x.kind === "music" ? "piece of music" : x.kind === "effect" ? "sound effect" : "voiceover"}, and this one stays.</p>
+    <button type="button" class="small me-eq-go">Open the Equaliser</button></div></details>`;
 function openInStudio(x) {
   needAddOn("voice-studio")?.open({ title: `“${short(x.name, 50)}” (a new voiceover; this one stays)`, script: "", target: null, name: `${short(x.name, 60)} (edited)`, start: [{ audio: x.id }], saved: () => refresh(true) });
 }
+const openInEqualiser = (x) => needAddOn("voice-studio")?.eq({ audio: x.id, start: x.equalised?.id, saved: () => refresh(true) });
 // The tab Edit opens on, per kind, so a second Edit opens where you were.
 const ME_TAB = {};
 function mediaEdit(kind, id, tab) {
@@ -81,7 +84,11 @@ function mediaEdit(kind, id, tab) {
   // takes the place of this pop-up, so changes not saved here are asked about first, not dropped without a word
   const leave = (to = "the maker") => !MODAL.dirty || confirm(`Your changes here aren't saved. Open ${to} and leave them?`);
   $(".me-maker", root)?.addEventListener("click", () => { if (!leave()) return; MODAL.dirty = false; m.close(); setTimeout(maker.open, 0); });
-  $(".me-studio-go", root)?.addEventListener("click", () => { if (!addOn("voice-studio")) return needAddOn("voice-studio"); if (!leave("the voice studio")) return; MODAL.dirty = false; m.close(); setTimeout(() => openInStudio(x), 0); });
+  [[".me-studio-go", "the voice studio", openInStudio], [".me-eq-go", "the Equaliser", openInEqualiser]].forEach(([sel, name, open]) => $(sel, root)?.addEventListener("click", () => {
+    if (!addOn("voice-studio")) return needAddOn("voice-studio");
+    if (!leave(name)) return;
+    MODAL.dirty = false; m.close(); setTimeout(() => open(x), 0);
+  }));
   $(".me-del", root).onclick = async () => {
     if (!confirm(`Delete “${x.name}”? It moves to Recently deleted (⚙ ▾), where you can restore it.`)) return;
     const r = await fetch(`/api/${kind}/${id}`, { method: "DELETE" }), d = await r.json().catch(() => ({}));

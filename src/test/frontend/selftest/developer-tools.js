@@ -113,15 +113,16 @@ export default async function (check) {
       return !bad.length || bad.join(", ");
     } finally { $("#ff-reload")?.remove(); errorsList.length = 0; errorsList.push(...keep); renderAlerts(); MODAL.dirty = false; if ($("#modal").open) $("#modal").close(); }
   }));
-  await check("A sound's Edit window has the voice studio as a folded section in its Details, and its card has no button for it (2026-12-30)", async () => {
+  await check("A sound's Edit window has the voice studio and the Equaliser in a folded section of its Details, and its card has no button for them (2026-12-30)", async () => {
     const keep = S.audio; S.audio = [{ id: "st-snd", name: "TEST sound", kind: "music", duration: 2, url: "media/audio/none.mp3" }];
-    let got = null; const back = stand(["openInStudio"], [(x) => { got = x.id; }]), had = ADDONS["voice-studio"]; ADDONS["voice-studio"] ||= {};
+    let got = null, eq = null; const back = stand(["openInStudio"], [(x) => { got = x.id; }]), had = ADDONS["voice-studio"]; ADDONS["voice-studio"] = { ...had, eq: (o) => { eq = o.audio; } };
     try {
-      const card = !/au-studio/.test(audioLibrary());
+      const card = !/au-studio|au-eq/.test(audioLibrary());
       mediaEdit("audio", "st-snd"); const fold = $("#modal .dt-board .me-studio"), closed = !!fold && !fold.open;
       fold.open = true; fold.querySelector(".me-studio-go").click(); await wait(30);
-      return (card && closed && got === "st-snd" && !$("#modal").open) || JSON.stringify({ card, closed, got });
-    } finally { back(); S.audio = keep; if (!had) delete ADDONS["voice-studio"]; MODAL.dirty = false; if ($("#modal").open) $("#modal").close(); }
+      const shut = !$("#modal").open; mediaEdit("audio", "st-snd"); $("#modal .me-eq-go").click(); await wait(30);
+      return (card && closed && shut && got === "st-snd" && eq === "st-snd" && !$("#modal").open) || JSON.stringify({ card, closed, shut, got, eq });
+    } finally { back(); S.audio = keep; if (had) ADDONS["voice-studio"] = had; else delete ADDONS["voice-studio"]; MODAL.dirty = false; if ($("#modal").open) $("#modal").close(); }
   });
 
   await check("Copy page state: the address, page and last requests (method, address without its ?… values, status) and no request bodies (2026-12-24)", () => withDev(true, { pageState: true }, () => {

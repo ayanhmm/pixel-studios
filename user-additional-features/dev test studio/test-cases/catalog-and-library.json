@@ -183,6 +183,26 @@
       ]
     },
     {
+      "id": "cards-hold-their-contents",
+      "name": "A picture card keeps everything inside its edges",
+      "description": "On a video's Components, cards whose picture has variants were wider inside than out: picture, name and buttons hung over the edge.\n\nFrom history.md 2026-12-30.",
+      "folders": [
+        "Catalog and Library"
+      ],
+      "start": "A video's page, Components, Images, with a card whose picture has variants",
+      "steps": [
+        "Look at the card's right edge",
+        "Make the window narrow, then wide",
+        "Open the project's page, Components, and look at its cards"
+      ],
+      "expect": "The picture, name, notes and buttons stay inside every card at every width. The variant menu has a line of its own above the buttons.",
+      "clean_up": "Nothing.",
+      "covers": [
+        "Components",
+        "Variants"
+      ]
+    },
+    {
       "id": "search-any-order",
       "name": "Search finds words in any order",
       "description": "It matched only the exact text.\n\nFrom history.md 2026-12-03.",
@@ -549,8 +569,8 @@
     },
     {
       "id": "sound-in-the-voice-studio",
-      "name": "A sound opens in the voice studio from its Edit window",
-      "description": "The button moved off the sound's card into a folded section of its Details.\n\nFrom status.md 2026-12-30.",
+      "name": "A sound opens in the voice studio and the Equaliser from its Edit window",
+      "description": "The buttons moved off the sound's card into a folded section of its Details.\n\nFrom status.md 2026-12-30.",
       "folders": [
         "Catalog and Library"
       ],
@@ -558,11 +578,12 @@
       "steps": [
         "Look at a sound's card",
         "Press its ✎ Edit and look at Details",
-        "Open Edit in the voice studio and press Open the voice studio",
-        "Close it, press ✎ Edit again, change the name, and press Open the voice studio"
+        "Open Edit the sound and press Open the voice studio",
+        "Close it, press ✎ Edit again, change the name, and press Open the voice studio",
+        "On a piece of music, press Open the Equaliser, pick one and save"
       ],
-      "expect": "The card has no microphone button. The section is folded at first. The voice studio opens with the sound in it, named “… (edited)”. With a change not saved, it asks before leaving.",
-      "clean_up": "Close without saving.",
+      "expect": "The card has no microphone or equaliser button. The section is folded at first. The voice studio opens with the sound in it, named “… (edited)”. With a change not saved, it asks before leaving. The equalised music is saved as music.",
+      "clean_up": "Delete the equalised copy.",
       "covers": [
         "Library",
         "Voice studio"
