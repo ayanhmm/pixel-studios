@@ -108,6 +108,8 @@ final class Addons3dTests {
                 check(r.code() == 0, Support.tail(r.stderr(), 1500));
                 Programs.Out heard = Programs.run(Programs.builder(node, TestEnvironment.ROOT.resolve("user-additional-features/3d player/test/frontend/st3_sounds.js")), 60);   // (2026-12-28) a 3D scene's sounds
                 check(heard.code() == 0, Support.tail(heard.stderr(), 1500));
+                Programs.Out beats = Programs.run(Programs.builder(node, TestEnvironment.ROOT.resolve("user-additional-features/3d player/test/frontend/st3_beats.js")), 60);   // (2026-12-30) on a beat in 3D
+                check(beats.code() == 0, Support.tail(beats.stderr(), 1500));
             } finally {
                 Files.deleteIfExists(f);
             }

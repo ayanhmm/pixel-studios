@@ -65,6 +65,10 @@ Personal preference app making skill, Personal pref Before models created, code 
 - **audio section / Images section**: Library → Audios, Images. **openverse**, **wikimedia commons**, **NASA library**: free sources.
 - **idea board**, **captions and hashtags**, **AI scripts**, **resources**, **templates** (blocks: backgrounds, characters, title text).
 
+- **Audio bridge** (2026-12-30): the add-on that finds a song's **beats** (and **strong beats**, the first of each bar) and cuts a video's scenes to them. **On a beat**: a sound, action or camera move that starts on one of them. **Suggest cuts**: lengths on every 1, 2, 4 or 8 beats.
+- **music bed** (voice studio): music made from a mood; its **beat grid** and **note grid** since 2026-12-30. **backing music**: a song played in the headphones while a voice is recorded over it.
+- **colour themes** (2026-12-30): Site Settings → Appearance → **Colours**; **Default** is the original look.
+
 ## Auto-pilot
 - **auto pilot / autopilot mode / agent autopilot**: the add-on; **Agent Chat** and **Agent Workflows** are its two sections. **chat / agent workflow run**: one chat or one run.
 - **pin this chat to screen / pinned chat / dock**: the chat that stays on every page.

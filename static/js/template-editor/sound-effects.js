@@ -1,5 +1,6 @@
 // 🔊 SFX: each sound pinned to a moment of the scene ({audio, when, offset?, volume?}); kept in st.sfx.
-function sfxMoments(st, needs, words, varMoments = []) {
+// marks: the scene's time_marks ({} with none), or undefined/null in a template: add-ons' groups of moments follow (time-marks.js)
+function sfxMoments(st, needs, words, varMoments = [], marks = null) {
   const nC = Array.isArray(st.cast?.characters) ? st.cast.characters.length : needs.characters, nT = Number.isFinite(st.cast?.things?.count) ? st.cast.things.count : 3;
   const who = (kind, n, label) => Array.from({ length: n }, (_, i) => [[`enter:${kind}.${i}`, `${label} ${i + 1} starts coming in`], [`in:${kind}.${i}`, `${label} ${i + 1} is in`], [`exit:${kind}.${i}`, `${label} ${i + 1} starts going out`], [`path:${kind}.${i}`, `${label} ${i + 1} starts moving across`], [`pathend:${kind}.${i}`, `${label} ${i + 1} stops moving across`]]).flat();
   return [["The scene", [["start", "When the scene starts"], ["end", "As the scene ends"], ["text", "When the title text appears"]]],
@@ -8,14 +9,14 @@ function sfxMoments(st, needs, words, varMoments = []) {
     ...(() => { const acts = [...(Array.isArray(st.cast?.characters) ? st.cast.characters : []).flatMap((c, i) => (c?.actions || []).flatMap((a, k) => [[`action:characters.${i}.${k}`, `Character ${i + 1}'s action ${k + 1} (${movementOf(a.move)?.name || "?"}) starts`], [`actionend:characters.${i}.${k}`, `Character ${i + 1}'s action ${k + 1} (${movementOf(a.move)?.name || "?"}) ends`]])),
       ...(st.cast?.things?.items || []).flatMap((t, i) => (t?.actions || []).flatMap((a, k) => [[`action:things.${i}.${k}`, `Thing ${i + 1}'s action ${k + 1} (${movementOf(a.move)?.name || "?"}) starts`], [`actionend:things.${i}.${k}`, `Thing ${i + 1}'s action ${k + 1} (${movementOf(a.move)?.name || "?"}) ends`]]))];
       return acts.length ? [["Actions", acts]] : []; })(),
-    ...(varMoments.length ? [["Variant changes", varMoments]] : [])];   // (2026-12-03) when a picture changes variant
+    ...(varMoments.length ? [["Variant changes", varMoments]] : []), ...markMomentGroups(marks)];   // (2026-12-03) when a picture changes variant
 }
 // (2026-12-08, owner: the "after" list was hard to read) the moments an action can start at, grouped: this character or
 // thing first (its previous action's end or start, its own coming in and going out, its earlier actions), then the
 // scene, its words, each other character and thing, and variant changes. [[group, [[when, label]]]]
 function actionMoments(st, needs, ui, key, k) {
   const [kind, i] = key.split("."), me = kind === "characters" ? "This character" : "This thing";
-  const all = sfxMoments(st, needs, ui.words || [], ui.varMoments || []), get = (g) => all.find(([x]) => x === g)?.[1] || [];
+  const all = sfxMoments(st, needs, ui.words || [], ui.varMoments || [], ui.marks), get = (g) => all.find(([x]) => x === g)?.[1] || [];
   const acts = (kind === "characters" ? st.cast?.characters?.[i] : st.cast?.things?.items?.[i])?.actions || [];
   const mvName = (a) => movementOf(a?.move)?.name || "?";
   const own = [...(k ? [["prev:end", `When its previous action (${mvName(acts[k - 1])}) ends`], ["prev:start", `When its previous action (${mvName(acts[k - 1])}) starts`]] : []),
@@ -24,7 +25,8 @@ function actionMoments(st, needs, ui, key, k) {
   const others = (kd) => [...get(kd === "characters" ? "Characters" : "Things"), ...get("Actions")].filter(([w]) => !(w.endsWith(`:${key}`) || w.includes(`:${key}.`)));   // not this one's own
   const group = (kd, word) => { const xs = others(kd).filter(([w]) => w.includes(`:${kd}.`)), ns = [...new Set(xs.map(([w]) => Number(w.split(":")[1].split(".")[1])))].sort((a, b) => a - b);
     return ns.map((j) => [`${word} ${j + 1}`, xs.filter(([w]) => w.split(":")[1].split(".")[1] === String(j)).map(([w, l]) => { const r = l.replace(new RegExp(`^${word} ${j + 1}('s)? `), ""); return [w, r.startsWith("action") ? `When its ${r}` : `When it ${r}`]; })]); };
-  return [[me, own], ["The scene", get("The scene")], ["Its words", get("Its words")], ...group("characters", "Character"), ...group("things", "Thing"), ...(get("Variant changes").length ? [["Variant changes", get("Variant changes")]] : [])].filter(([, xs]) => xs.length);
+  const fixed = new Set(["The scene", "Its words", "Characters", "Things", "Actions", "Variant changes"]);   // (2026-12-30) add-ons' groups (time-marks.js) after the rest
+  return [[me, own], ["The scene", get("The scene")], ["Its words", get("Its words")], ...group("characters", "Character"), ...group("things", "Thing"), ...(get("Variant changes").length ? [["Variant changes", get("Variant changes")]] : []), ...all.filter(([g]) => !fixed.has(g))].filter(([, xs]) => xs.length);
 }
 // (2026-12-08, owner) a character's or thing's Visibility, in Staging → Layers: which parts of its picture show. A button
 // opens a searchable tick-list (10 rows tall, like the site's long dropdowns); unticking a part hides it there.
@@ -71,7 +73,7 @@ function visRow(box, key, st, ro, needs, ui, onChange) {
 const SFX_KIND_ORDER = { effect: 0, music: 1, voice: 2 };   // sound effects first, then music; scene voices last
 const sfxAudio = () => [...(S.audio || [])].sort((a, b) => ((SFX_KIND_ORDER[a.kind] ?? 1) - (SFX_KIND_ORDER[b.kind] ?? 1)) || String(a.name).localeCompare(b.name));
 function sfxPanel(ed, needs) {
-  const { st, ro } = ed, list = st.sfx || [], groups = sfxMoments(st, needs, ed.words, ed.ui?.varMoments || []), auds = sfxAudio(), d = ro ? "disabled" : "";
+  const { st, ro } = ed, list = st.sfx || [], groups = sfxMoments(st, needs, ed.words, ed.ui?.varMoments || [], ed.ui?.marks), auds = sfxAudio(), d = ro ? "disabled" : "";
   const known = new Set(groups.flatMap(([, xs]) => xs.map(([k]) => k)));
   const row = (x, i) => `<div class="sfx-row" data-i="${i}">
       <div class="sfx-line"><select class="sfx-when" ${d} aria-label="When">${known.has(x.when) ? "" : `<option value="${esc(x.when)}" selected>${esc(x.when)}</option>`}${groups.map(([g, xs]) => `<optgroup label="${esc(g)}">${optionList(xs, x.when)}</optgroup>`).join("")}</select>

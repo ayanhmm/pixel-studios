@@ -67,7 +67,8 @@ final class AutopilotMissingGroupTests {
         check(tools.contains("make_scene_voice") && !tools.contains("voice_presets") && !tools.contains("voice_studio_save"), "voice studio's tools leave");
         check(!tools.contains("drawing_shapes") && !tools.contains("compose_from_shapes") && !tools.contains("search_open_pictures")
                 && !tools.contains("search_commons") && !tools.contains("search_open_sounds") && !tools.contains("save_watermark")
-                && !tools.contains("make_cover") && !tools.contains("make_3d_scene") && !tools.contains("list_studio_packs"), "other add-ons' tools leave");
+                && !tools.contains("make_cover") && !tools.contains("make_3d_scene") && !tools.contains("list_studio_packs")
+                && !tools.contains("find_beats") && !tools.contains("cut_to_beats"), "other add-ons' tools leave");   // (2026-12-30) the Audio bridge's too
         check(tools.contains("search_studio") && tools.contains("search_catalog"), "reading stays whole");
     }
 

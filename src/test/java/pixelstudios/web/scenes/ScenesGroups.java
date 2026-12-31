@@ -30,5 +30,6 @@ public final class ScenesGroups {
         groups.put("turn_axis", TurnAxisTests::turnAxis);
         groups.put("scene_sfx", SceneSfxTests::sceneSfx);
         groups.put("lasting_sfx", LastingSfxTests::lastingSfx);
+        groups.put("time_marks", TimeMarksTests::timeMarks);   // (2026-12-30) a scene's named marks and a sound's rhythm
     }
 }

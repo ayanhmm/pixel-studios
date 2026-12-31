@@ -11,7 +11,7 @@
 .site-tile.full .st-meter i { background: var(--bad); }
 .st-used { font-size: var(--size-tiny); color: var(--muted); }
 .site-icon { border-radius: var(--round-card); object-fit: contain; background: var(--over-picture); flex: none; }
-.site-icon.letter { display: inline-grid; place-items: center; background: linear-gradient(135deg, var(--accent), #9b7ae0); color: var(--over-picture); font-weight: 700; }
+.site-icon.letter { display: inline-grid; place-items: center; background: linear-gradient(135deg, var(--accent), var(--accent-two)); color: var(--over-picture); font-weight: 700; }
 .site-pop .sp-icon { cursor: pointer; }
 .sp-sec { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 10px; }
 /* (2026-12-27, owner) a connection's pop-up: a box for each thing you use, closed sections for what is set once */

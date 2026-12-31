@@ -567,6 +567,29 @@
         "Library",
         "Voice studio"
       ]
+    },
+    {
+      "id": "audio-bridge-find-beats",
+      "name": "Find a song's beats and check them by ear",
+      "description": "The Audio bridge finds a song's beats; the person checks them with a click on every beat.\n\nFrom the owner's spec of 2026-12-30 (Audio bridge, music bed, backing music and colour themes).",
+      "folders": [
+        "Catalog and Library",
+        "Audio bridge"
+      ],
+      "start": "Library → Audios",
+      "steps": [
+        "Pick a music sound with a clear beat and press its ✎ Edit",
+        "Open the Beats tab and press Find beats",
+        "With Click on each beat on, press ▶ Play",
+        "Drag one beat a little, then press Undo",
+        "Close the window and open it again"
+      ],
+      "expect": "The tab says The beat is clear or Check these by ear; the clicks land on the beat; changes are kept as you make them (Undo puts one back); the sound's card says beats found, and opening it again shows the same beats.",
+      "clean_up": "Find again or leave the beats: they change nothing else of the sound.",
+      "covers": [
+        "Beats tab",
+        "Library → Audios"
+      ]
     }
   ]
 }

@@ -193,6 +193,7 @@ function applyTheme(mode) {
     b.setAttribute("aria-checked", String(on));
   });
   const tn = $("#theme-now"); if (tn) tn.textContent = { auto: "Auto", light: "Light", dark: "Dark" }[mode || "auto"] || "Auto";
+  document.dispatchEvent(new Event("colours-changed"));   // (2026-12-30) canvases that draw in the site's colours draw again
 }
 $$("[data-theme-set]").forEach((b) => b.onclick = () => { prefs.theme = b.dataset.themeSet; savePrefs(); applyTheme(prefs.theme); });
 applyTheme(prefs.theme);

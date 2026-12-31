@@ -7,6 +7,7 @@ A folder taken away takes its tools with it: Auto-pilot isn't offered them, and 
 ## Classes
 
 - `AutopilotSoundTools`: its tools, studio routes (`AutopilotTools.RoutePart`), plus sound_check.
+- `AutopilotBeatTools` (2026-12-30): the Audio bridge's beats and cuts: find_beats, beat_job, read_beats (sounds group), video_beat_cuts, suggest_beat_cuts, cut_to_beats (scenes group), each one route of `/api/audio-bridge`; without that add-on they say to contact the app administrator.
 - `AutopilotSoundCheck` (2026-12-21): sound_check: a video's music, voice volume, equaliser, auto-ducking, levelling and each scene's voice and sound effects (the video's own settings, else its project's), with what's missing and the tool that adds it. Reads the store under `Store.LOCK`; changes nothing.
 
 ## Depends on

@@ -25,9 +25,14 @@ final class MadeSounds {
 
     /** Into Catalog → Audios, with what it was made from kept under field, to make or change it again. */
     static Response keep(Path wav, String name, String kind, List<Object> tags, String note, String field, Map<String, Object> madeFrom) throws IOException {
+        return keep(wav, name, kind, tags, note, field, madeFrom, null);
+    }
+    /** (2026-12-30) The same, with the sound's rhythm ({tempo, first, bar}) put on its record when it is known. */
+    static Response keep(Path wav, String name, String kind, List<Object> tags, String note, String field, Map<String, Object> madeFrom, Map<String, Object> rhythm) throws IOException {
         synchronized (Store.LOCK) {
             Map<String, Object> a = MediaStore.keepAudio(wav, name, kind, tags, note);
             a.put(field, madeFrom);
+            if (rhythm != null) a.put(Keys.RHYTHM, rhythm);
             MediaStore.saveAudio(a);
             return Response.ok(Util.obj(Keys.AUDIO, Library.audioOut(a)));
         }

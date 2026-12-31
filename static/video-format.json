@@ -143,6 +143,13 @@
       },
       "required": ["way", "size", "layout"]
     },
+    "audio_bridge": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "(the Audio bridge add-on; left out where it isn't installed, and then the video plays the same) The song this video's scenes are cut to: {audio: the song in Catalog \u2192 Audios by name (or id), from: seconds into the song where the video starts, to?: where it ends (0 = the song's end), bar: beats in a bar (3, 4, 6, 7 or 8), snap: all | strong | off}. Each scene's time_marks hold the beats; the song itself is in audio. An import into a studio without that song leaves this out, with a note. null = not cut to a song."
+    },
     "explainers": {
       "type": [
         "object",
@@ -1190,6 +1197,10 @@
             "maxLength": 300,
             "description": "\ud83c\udf99 Voice (2026-12-29): how to say it, in a few words (\"Whisper it, scared\"), for voice models that take written directions; it wins over the emotion for them, and the studio adds no emotion sound of its own. Other models leave it out. Changing it marks the voice Needs remake."
           },
+          "time_marks": {
+            "type": "object",
+            "description": "(2026-12-30) Named lists of times in this scene, written by an add-on (Audio bridge writes a song's beats under \"beats\" and \"strong\"): {name (a-z, 0-9, -, up to 24): {label?: text (\u226460), times: [seconds from the scene's start, 0-600] (at most 400)}} (at most 8 lists). Each time is a moment like a word, mark:<name>:<n> (from 0), mark:<name>:first, mark:<name>:last, taken by a sound's, a camera move's, an action's, a cast member's or a block's when. They are plain times, so the video plays and compiles the same without the add-on; a moment the scene doesn't have starts as if no moment were given, and the video's Alerts name it. null removes them."
+          },
           "edit": {
             "type": "object",
             "description": "Trim, speed & sound: {start, end, speed, mute, skip, cuts} in seconds of its video (skip: left out of the finished video)."
@@ -1218,7 +1229,7 @@
               "null"
             ],
             "maxItems": 12,
-            "description": "\ud83d\udd0a SFX: this scene's sound effects, each pinned to a moment, so they follow the scene when its length or template changes (its template pop-up \u2192 \ud83d\udd0a SFX). Given, they replace its template's sounds ([] = none here); null = its template's. when: start | end | text (the big text appears) | word:first | word:last | word:<n> (the n-th spoken word, from 0) | enter | in | exit | path | pathend followed by :characters.<n> or :things.<n> (it starts coming in, is in, starts going out, starts or stops moving across). offset: seconds after that moment (-5 to 30); volume: 0 to 300 %. audio: a sound from Catalog \u2192 Audios by name (or id).",
+            "description": "\ud83d\udd0a SFX: this scene's sound effects, each pinned to a moment, so they follow the scene when its length or template changes (its template pop-up \u2192 \ud83d\udd0a SFX). Given, they replace its template's sounds ([] = none here); null = its template's. when: start | end | text (the big text appears) | word:first | word:last | word:<n> (the n-th spoken word, from 0) | enter | in | exit | path | pathend followed by :characters.<n> or :things.<n> (it starts coming in, is in, starts going out, starts or stops moving across) | mark:<name>:<n|first|last> (a time of the scene's time_marks). offset: seconds after that moment (-5 to 30); volume: 0 to 300 %. audio: a sound from Catalog \u2192 Audios by name (or id).",
             "items": {
               "type": "object",
               "required": [

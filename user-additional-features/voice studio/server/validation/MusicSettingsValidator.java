@@ -13,8 +13,9 @@ import java.util.Map;
 import java.util.Random;
 
 /**
- * A music bed's settings: {@code {mood: calm | tense | epic | playful | devotional, key: C…B, tempo: 40–160 bpm, length: 5–120 s,
- * instruments: [tanpura, pad, flute, tabla, bass, piano], seed: 0–2147483647}}: anything left out comes from the mood
+ * A music bed's settings: {@code {mood: calm | tense | epic | playful | devotional | hip-hop | dark-trap, key: C…B, tempo: 40–160 bpm,
+ * length: 5–120 s, instruments: [tanpura, pad, flute, tabla, bass, piano], seed: 0–2147483647, abc?, melody?, beat?, volumes?}}
+ * (beat and volumes: BeatSettingsValidator): anything left out comes from the mood
  * (its key, tempo, instruments); a seed left out is drawn and given back, to make the same track again.
  */
 public final class MusicSettingsValidator {
@@ -22,7 +23,7 @@ public final class MusicSettingsValidator {
 
     /** The settings checked and filled in from the mood; a seed left out is drawn. IllegalArgumentException says what is wrong. */
     public static Map<String, Object> settings(Map<String, Object> in) {
-        for (String k : in.keySet()) if (!List.of("mood", "key", "tempo", "length", "instruments", "seed", "abc", "melody").contains(k)) throw new IllegalArgumentException("A music bed has mood, key, tempo, length, instruments, seed, abc and melody, not “" + k + "”.");
+        for (String k : in.keySet()) if (!List.of("mood", "key", "tempo", "length", "instruments", "seed", "abc", "melody", "beat", "volumes").contains(k)) throw new IllegalArgumentException("A music bed has mood, key, tempo, length, instruments, seed, abc, melody, beat and volumes, not “" + k + "”.");
         Tune tune = null;
         String abc = null, melody = "flute";
         if (in.get(VoiceStudioKeys.ABC) != null) {   // (2026-12-09) a tune written in ABC notation: it is the melody, its chord symbols the chords
@@ -35,6 +36,8 @@ public final class MusicSettingsValidator {
         String mood = in.get(VoiceStudioKeys.MOOD) == null ? "calm" : String.valueOf(in.get(VoiceStudioKeys.MOOD));
         Mood m = Moods.MOODS.get(mood);
         if (m == null) throw new IllegalArgumentException("mood is " + String.join(", ", Moods.MOOD_IDS));
+        Map<String, Object> beat = BeatSettingsValidator.beat(in, m);   // (2026-12-30) the beat, and each instrument's volume
+        Map<String, Object> volumes = BeatSettingsValidator.volumes(in.get(VoiceStudioKeys.VOLUMES));
         String key = in.get(Keys.KEY) == null ? Moods.KEYS.get(tune != null ? tune.tonic() : m.key()) : String.valueOf(in.get(Keys.KEY));
         if (!Moods.KEYS.contains(key)) throw new IllegalArgumentException("key is " + String.join(", ", Moods.KEYS));
         double dflt = tune != null && tune.quarterBpm() > 0 ? tune.quarterBpm() : m.tempo();
@@ -45,7 +48,7 @@ public final class MusicSettingsValidator {
         List<Object> ins = new ArrayList<>();
         if (in.get(VoiceStudioKeys.INSTRUMENTS) == null) { ins.addAll(m.instruments()); if (tune != null) { ins.remove(VoiceStudioKeys.FLUTE); ins.remove(VoiceStudioKeys.PIANO); } }
         else {
-            if (!(in.get(VoiceStudioKeys.INSTRUMENTS) instanceof List<?> l) || (l.isEmpty() && tune == null)) throw new IllegalArgumentException("instruments is a list of at least one of " + String.join(", ", Moods.INSTRUMENTS));
+            if (!(in.get(VoiceStudioKeys.INSTRUMENTS) instanceof List<?> l) || (l.isEmpty() && tune == null && beat == null)) throw new IllegalArgumentException("instruments is a list of at least one of " + String.join(", ", Moods.INSTRUMENTS));
             for (Object o : l) { String s = String.valueOf(o); if (!Moods.INSTRUMENTS.contains(s)) throw new IllegalArgumentException("an instrument is one of " + String.join(", ", Moods.INSTRUMENTS)); if (!ins.contains(s) && !(tune != null && (s.equals("flute") || s.equals("piano")))) ins.add(s); }   // (with an abc tune the melody instrument plays the tune)
         }
         long seed;
@@ -56,6 +59,9 @@ public final class MusicSettingsValidator {
         }
         Map<String, Object> out = Util.obj(VoiceStudioKeys.MOOD, mood, Keys.KEY, key, VoiceStudioKeys.TEMPO, Math.round(tempo), Keys.LENGTH, Math.round(length), VoiceStudioKeys.INSTRUMENTS, ins, VoiceStudioKeys.SEED, seed);
         if (tune != null) { out.put(VoiceStudioKeys.ABC, abc); out.put(VoiceStudioKeys.MELODY, melody); }
+        // old settings come back as they were: a beat only when there is one (or null when a mood's ready beat was turned off)
+        if (beat != null || (in.containsKey(VoiceStudioKeys.BEAT) && m.beat() != null)) out.put(VoiceStudioKeys.BEAT, beat);
+        if (volumes != null) out.put(VoiceStudioKeys.VOLUMES, volumes);
         return out;
     }
 }

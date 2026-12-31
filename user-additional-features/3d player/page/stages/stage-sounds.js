@@ -65,12 +65,12 @@ const st3Chosen = (sound, t0, t1, looped) => [{ audio: sound.audio, at: st3Round
 /**
  * Every sound of a 3D scene, in the scene's seconds: [{audio, at, volume?, secs (how long it plays), loop? (it loops for those seconds, with soft ends), skip? (seconds of
  * the sound already gone: a loop that was playing when the scene began)}], sorted by time. Only when the scene says so (scene3d.sounds) and only sounds of Catalog → Audio.
- * said: the scene's words (for steps that start on a word); from: seconds already gone (a background kept from the scene before); D: how long the scene is.
+ * said: the scene's words (for steps that start on a word); marks: the scene's named marks (for those that start on a beat); from: seconds already gone (a background kept from the scene before); D: how long the scene is.
  */
-function st3Sounds(scene3d, { said = [], from = 0, D = ST3_MAX.secs } = {}) {
+function st3Sounds(scene3d, { said = [], from = 0, D = ST3_MAX.secs, marks = null } = {}) {
   if (!scene3d?.sounds) return [];
   const s = st3Clean(scene3d), known = new Set(((typeof S !== "undefined" ? S.audio : null) || []).map((a) => a.id)), out = [], end = from + D;
-  const cue = (x) => (x.word ? st3Said(said, x.word) : null);
+  const ev = st3Marks(marks), cue = (x) => st3CueAt(x, said, ev);   // (2026-12-30) on a word or on a beat
   const timed = (list) => list.map((x) => { const at = cue(x); return at == null ? x : { ...x, at }; });
   const put = (x, list) => { for (const one of list) if (known.has(one.audio)) out.push(one); };
   for (const c of s.cast) {

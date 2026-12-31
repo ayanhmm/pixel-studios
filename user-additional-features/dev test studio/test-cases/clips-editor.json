@@ -363,6 +363,56 @@
         "Template editor",
         "Script"
       ]
+    },
+    {
+      "id": "audio-bridge-cut-to-song",
+      "name": "Cut a video's scenes to a song",
+      "description": "A video's scenes end on the song's beats; nothing else of the video changes, and Turn off keeps the lengths.\n\nFrom the owner's spec of 2026-12-30 (Audio bridge, music bed, backing music and colour themes).",
+      "folders": [
+        "Videos/Clips editor",
+        "Audio bridge",
+        "Before a push"
+      ],
+      "start": "A scratch video's Clips editor",
+      "steps": [
+        "Open Audio bridge under the timeline and choose the song whose beats you found",
+        "Pick its part and press Use these beats",
+        "Drag one scene's end to another beat with the mouse, then with the arrow keys",
+        "Open Suggest cuts, pick every 2 beats, Preview, then Apply",
+        "Press Undo twice",
+        "Press Turn off"
+      ],
+      "expect": "Each scene ends on a beat, the song becomes the video's music (it asks first when there is other music), Undo puts each change back, and after Turn off the scenes keep their lengths and the music stays.",
+      "clean_up": "Delete the scratch video.",
+      "covers": [
+        "Audio bridge strip",
+        "Suggest cuts",
+        "Clips editor"
+      ]
+    },
+    {
+      "id": "audio-bridge-on-a-beat",
+      "name": "Put a sound and a character's entrance on a beat",
+      "description": "Moments from the song's beats in 2D scenes, and On a beat in a 3D scene used as the background.\n\nFrom the owner's spec of 2026-12-30 (Audio bridge, music bed, backing music and colour themes).",
+      "folders": [
+        "Videos/Clips editor",
+        "Audio bridge",
+        "Workshop/3D scenes"
+      ],
+      "start": "The video cut to a song in the case before",
+      "steps": [
+        "In a scene's sound effects pick When → The song's beats → beat 3, plus 0.1 s",
+        "Make a character come in on a strong beat",
+        "Play the scene",
+        "In a 3D scene used as this video's background, set a step's On a beat",
+        "Build the video"
+      ],
+      "expect": "The sound and the entrance happen on the beat in the preview and in the built video; the 3D step starts on its beat; a scene without beats plays as it did before.",
+      "clean_up": "Delete the scratch video.",
+      "covers": [
+        "The song's beats",
+        "On a beat"
+      ]
     }
   ]
 }

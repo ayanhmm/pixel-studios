@@ -127,3 +127,10 @@ creation-context/   this handover
   as the backdrop's `look`; the 3D scene's `scene3d` is never changed.
 - **2026-12-28 (paged search):** `GET`/`POST /api/images/find` and `/api/audio/find` answer `{items, total, page, per, pages}`; inputs `q, tags, kind, ids, sort, first, page, per, fields, hidden`. Reads only; no stored field changed. `src/test/frontend/selftest/search-cases.json` holds the word cases both sides must answer alike.
 - **2026-12-29 (kinds of image, wind and waves):** `/api/images/find` `kind` also takes `3d`, `surface`, `scene3d`, `flat`, several with commas; `picture`, `svg` and `lottie` mean what they did. Page prefs `imgShelf`: the open kind. A built-in movement may have `loose: true` (it fits by type, not by parts). New parts `hair`, `cloth` (2D), `worn-leaves` (3D). No saved record changed.
+
+## Beats, backing music and colour themes (2026-12-30)
+- A scene: `time_marks` (`{<name>: {label, times: [seconds, …]}}`, `TimeMarks.java`), carried by export, import and duplicate. A moment `mark:<name>:<n|first|last>` may stand wherever a word's moment does; a mark the scene doesn't have falls back to the item's own seconds. Optional, so old videos open and play as before.
+- An audio record: `rhythm` (`{tempo, first, bar}`, `AudioRhythm.java`), written by a music bed or by Save with the voice; optional.
+- A music bed's settings (voice studio): `beat` (`{bars, swing, rows}`, `BeatSettingsValidator.java`) and `volumes`; left out, a mood makes the same track as before.
+- The Audio bridge add-on: a song's beats in its own `user-data/audio-bridge/beats/<sound id>.json` (backed up; nothing is written on the sound). A video cut to a song: `audio_bridge` (`{audio, from, to, bar, snap}`), an add-on video field; exported with the song by name and found again by name on import, or left out with a note.
+- Page prefs: `colours` (`{pick, own: [themes]}`) and `colourVars` (the worked-out tokens, read by the first paint in `index.html` and `intro.html`). A damaged entry means Default.

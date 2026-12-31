@@ -11,6 +11,7 @@
     "agent-autopilot": true,
     "ambientcg-api": true,
     "ambientcg-materials": true,
+    "audio-bridge": true,
     "autopilot-blocky": true,
     "autopilot-building": true,
     "autopilot-characters3d": true,

@@ -142,7 +142,7 @@ button.ap-paused { border: 0; cursor: pointer; font: inherit; font-size: var(--s
 .apd-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: var(--size-body); min-width: 0; }
 .apd-status { font-size: var(--size-tiny); white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .apd-btn { width: 30px; height: 30px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--round-box); background: transparent; color: inherit; border: 1px solid var(--line); font-size: var(--size-lead); line-height: 1; cursor: pointer; flex: none; }
-.apd-btn:hover { background: rgba(128, 128, 128, .18); }
+.apd-btn:hover { background: var(--wash-3); }
 .apd-btn.send { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 .apd-body { display: flex; flex-direction: column; gap: 8px; padding: 10px; min-height: 0; flex: 1; }
 .apd-body select { width: 100%; flex: none; }

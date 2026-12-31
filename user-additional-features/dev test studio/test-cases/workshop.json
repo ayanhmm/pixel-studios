@@ -890,6 +890,51 @@
         "Drawing desk",
         "3D player"
       ]
+    },
+    {
+      "id": "music-bed-beat-grid",
+      "name": "Make a music bed with a beat and a tune",
+      "description": "The music bed's beat grid, volumes and note grid.\n\nFrom the owner's spec of 2026-12-30 (Audio bridge, music bed, backing music and colour themes).",
+      "folders": [
+        "Workshop/Sound"
+      ],
+      "start": "Workshop → Music beds",
+      "steps": [
+        "Pick the hip-hop mood",
+        "In Beat, turn on a step in the kick row and lower the hat's volume",
+        "In Your own tune, write three notes",
+        "Play it, then Save to library with a name"
+      ],
+      "expect": "What plays has the beat and the tune as drawn; the saved bed is in Library → Audios as music; an older bed opened again sounds as it did.",
+      "clean_up": "Delete the saved bed.",
+      "covers": [
+        "Music beds",
+        "Beat",
+        "Your own tune"
+      ]
+    },
+    {
+      "id": "backing-music-record",
+      "name": "Record a voice over backing music",
+      "description": "A song in the headphones while a voice is recorded; needs a real microphone and headphones.\n\nFrom the owner's spec of 2026-12-30 (Audio bridge, music bed, backing music and colour themes).",
+      "folders": [
+        "Workshop/Sound",
+        "Phone, keyboard and Safari"
+      ],
+      "start": "Workshop → Voice studio",
+      "steps": [
+        "Open Backing music and choose a song as Music",
+        "Turn on Save with the voice",
+        "Put headphones on and record two lines",
+        "Play it back with the song",
+        "Save the take"
+      ],
+      "expect": "The voice sits on the song where it was sung, with no echo of the song in the voice; with Save with the voice the saved sound is music, one song with the take, and the song's beats moved to it.",
+      "clean_up": "Delete the saved sound.",
+      "covers": [
+        "Backing music",
+        "Voice studio"
+      ]
     }
   ]
 }

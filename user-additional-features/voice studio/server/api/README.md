@@ -12,6 +12,7 @@ The services' interfaces, and the data and fixed lists the other folders share.
 - `EqualiserService`: the equaliser: ready-made and own equalisers, previews, saving an audio through one, a video's filters.
 - `VoiceLimits`: how big a voice may be.
 - `Mood`: one mood of a music bed.
+- `BeatPatterns`: (2026-12-30) the beat's drum rows and the ready patterns.
 - `Moods`: the moods, keys, instruments and lengths.
 - `Tune`: a tune as read from ABC notation.
 - `RecipeFormat`: a recipe's fixed words and limits.

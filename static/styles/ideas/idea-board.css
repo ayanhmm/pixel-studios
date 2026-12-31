@@ -2,7 +2,7 @@
 .new-idea { margin-top: 12px; border: 1px dashed var(--line); border-radius: var(--round-box); padding: 10px; }
 .new-idea.mk { margin: 0; border: 0; padding: 0; }   /* its window: two cards, no frame of its own */
 .new-idea.mk.drop > .mk-tools { border-color: var(--accent); }
-.new-idea:not(.mk).drop { border-color: var(--accent); background: rgba(106,168,255,.06); }
+.new-idea:not(.mk).drop { border-color: var(--accent); background: var(--accent-wash); }
 .new-idea textarea { margin-top: 8px; }
 .draft-pic { position: relative; display: inline-block; margin-top: 8px; }
 .draft-pic img { width: 64px; height: 64px; object-fit: cover; border-radius: var(--round-control); background: var(--bg); display: block; }

@@ -45,6 +45,7 @@ function xbMomentOptions(r, c, items, at) {
   const ws = words.length ? words : String(c.narration || "").split(/\s+/).filter(Boolean);
   const groups = [["The scene", [["start", "When the scene starts"], ["text", "When the title text appears"]]],
     ["Its words", [["word:first", "On the first word"], ["word:last", "On the last word"], ...ws.slice(0, 120).map((w, n) => [`word:${n}`, `On “${short(w, 24)}” (word ${n + 1})`])]],
+    ...(typeof markMomentGroups === "function" ? markMomentGroups(c.time_marks || {}) : []),   // (2026-12-30) add-ons' moments (the core's time-marks.js)
     ...items.slice(0, at).map((it, k) => { const b = xbBlock(it.block); return b ? [`Block ${k + 1} (${b.name})`, (b.moments?.(it.data || {}) || []).map(([m, l]) => [`${b.id}:${k}:${m}`, l])] : null; }).filter((g) => g?.[1].length)];
   return groups;
 }

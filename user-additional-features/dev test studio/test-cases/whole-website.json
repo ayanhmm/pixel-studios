@@ -728,6 +728,30 @@
         "Voice studio",
         "Pop-ups"
       ]
+    },
+    {
+      "id": "colour-themes-pick-and-make",
+      "name": "Pick a colour theme and make your own",
+      "description": "Ready themes, your own, the contrast warning and Back to default.\n\nFrom the owner's spec of 2026-12-30 (Audio bridge, music bed, backing music and colour themes).",
+      "folders": [
+        "Whole website",
+        "Before a push"
+      ],
+      "start": "Site Settings → Appearance → Colours",
+      "steps": [
+        "Pick Forest, then switch Light or dark both ways",
+        "Open Make your own, set the text colour close to the background",
+        "Press Use the nearest readable colour",
+        "Name it, Save and use, then reload the page",
+        "Open a video's preview and a built video",
+        "Press Back to default"
+      ],
+      "expect": "Every page follows the theme from the first moment after the reload, with no flash of the old colours; the warning names what is hard to read and the button fixes it; videos look exactly the same under every theme; Default is the studio as before.",
+      "clean_up": "Delete your theme.",
+      "covers": [
+        "Colours",
+        "Site Settings → Appearance"
+      ]
     }
   ]
 }

@@ -215,6 +215,27 @@
       "covers": [
         "Agent Chat"
       ]
+    },
+    {
+      "id": "auto-pilot-cut-to-beats",
+      "name": "Ask Auto-pilot to cut a video to a song",
+      "description": "The beat and cut tools through a chat.\n\nFrom the owner's spec of 2026-12-30 (Audio bridge, music bed, backing music and colour themes).",
+      "folders": [
+        "Auto-pilot",
+        "Audio bridge"
+      ],
+      "start": "Auto-pilot's chat",
+      "steps": [
+        "Ask: cut my scratch video to the drums song, a cut every 2 beats",
+        "Answer its question about the video's music",
+        "Press Revert on the chat"
+      ],
+      "expect": "It finds the beats, suggests lengths and cuts the video, asking first before replacing other music; Revert puts the video back.",
+      "clean_up": "Delete the scratch video.",
+      "covers": [
+        "find_beats",
+        "cut_to_beats"
+      ]
     }
   ]
 }

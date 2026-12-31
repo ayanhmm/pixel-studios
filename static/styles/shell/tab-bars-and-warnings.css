@@ -12,7 +12,7 @@
 .vis-row { margin: 0; font-size: var(--size-small); }
 .vis-pop .vis-o { display: flex; gap: 8px; align-items: center; white-space: nowrap; }   /* (2026-12-08) Staging → Layers: Visibility, a searchable tick-list */
 .vis-pop .vis-o input { width: auto; margin: 0; }
-.vis-pop .vis-o:hover { background: rgba(127,127,127,.15); color: inherit; }
+.vis-pop .vis-o:hover { background: var(--tint-3); color: inherit; }
 .vis-pop .vis-o:hover .muted { color: var(--muted); }
 .vis-pop-foot { padding: 6px 8px; border-top: 1px solid var(--line); }
 .vis-btn { min-width: 160px; text-align: left; }

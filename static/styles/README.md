@@ -31,3 +31,27 @@ keep both themes readable (review 2026-12-23, after measuring every page in both
 
 A colour written as a hex literal is only right where it sits on something that never changes: white on a saturated
 badge, or ink on `--stage`. Everything else goes through a token.
+
+### The colour variables (2026-12-30)
+
+All on `:root` in `shell/themes-and-basics.css`, redefined for the light theme there. A colour theme (Site Settings →
+Appearance → Colours, `static/js/settings/colour-themes.js`) sets the ones marked *theme* for both sides; the rest stay.
+
+| Variable | What it is for |
+|---|---|
+| `--bg`, `--panel`, `--panel2` | *theme*: the page, a panel, a card on a panel |
+| `--line` | *theme*: lines between things and box edges |
+| `--text`, `--muted` | *theme*: text, quieter text |
+| `--accent`, `--on-accent`, `--accent-two`, `--accent-wash` | *theme*: the main colour, text on it, the second colour, a faint wash of the main colour |
+| `--ok`, `--warn`, `--bad` and their `-bg`, `-ink`, `--bad-line` | *theme*: success, warning, error (always green, amber and red) |
+| `--crop-bg`, `--glow3`, `--topbar`, `--paper`, `--desk-paper`, `--sec-1` to `--sec-3`, `--sec-table`, `--sec-line` | *theme*: behind a crop, the top glow, the top bar, a page of paper, the drawing desk's page, the folded sections' fills and lines |
+| `--tint-1` to `--tint-4`, `--wash-1` to `--wash-4` | soft grey fills that read on both themes, faintest first |
+| `--stage`, `--on-stage`, `--on-stage-muted` | the video stage: dark in both themes, and its text (`--pv-art` is set per preview box in `catalog/video-placeholders.css`) |
+| `--mark`, `--over-picture`, `--behind-video`, `--no-fill`, `--dots`, `--glow1`, `--glow2`, `--sec-shadow` | highlights, text over pictures, empty fills, the page's pattern and glows |
+| `--rv-open`, `--rv-picked`, `--rv-picked-ink`, `--rv-done` | review notes' states |
+| `--symbol-top`, `--symbol-bottom`, `--no-face` | the tab symbols' shading, a missing face |
+| `--size-*`, `--round-*` | text sizes and corner roundness (not colours) |
+
+**Colours written by hand are counted** (`layout_guard`, `FixedColours`): a folder may not get more than it had after
+step 8. A new part takes a variable; a colour that really must stay the same (a picture, a shadow) goes in with a lower
+count somewhere else, or with the number raised and a line saying why.

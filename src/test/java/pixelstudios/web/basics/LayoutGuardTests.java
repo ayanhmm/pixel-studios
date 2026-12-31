@@ -4,6 +4,7 @@ import pixelstudios.web.basics.layout.AddOnIndependence;
 import pixelstudios.web.basics.layout.PageNames;
 import pixelstudios.web.basics.layout.SharedState;
 import pixelstudios.web.basics.layout.FeatureData;
+import pixelstudios.web.basics.layout.FixedColours;
 import pixelstudios.web.basics.layout.Sources;
 import pixelstudios.web.basics.layout.Sources.Source;
 import testsupport.helpers.TestContext;
@@ -135,6 +136,13 @@ final class LayoutGuardTests {
         problems.addAll(PageNames.problems());
         problems.addAll(FeatureData.problems());
         problems.addAll(SharedState.problems());
+        // (2026-12-30) a colour written by hand where a variable belongs, so a colour theme can change it (step 8 of the colour themes)
+        eq((long) FixedColours.count("a { color: #fff; border: 1px solid rgba(0,0,0,.2) } /* #123456 */ b { color: var(--text) } [id=\"#top\"] &#160;"), 2L);
+        check(FixedColours.now().getOrDefault("static/styles/shell", 0) > 100, "the style sheets weren't found", FixedColours.now());
+        FixedColours.now().forEach((folder, n) -> {
+            int most = FixedColours.MOST.getOrDefault(folder, 0);
+            if (n > most) problems.add(folder + " has " + n + " colours written by hand (at most " + most + "); use a variable from shell/themes-and-basics.css (see static/styles/README.md)");
+        });
         Sources.live().forEach((path, lines) -> {
             if (lines > MOST_LINES) problems.add(path + " is " + lines + " lines; split it (at most " + MOST_LINES + ")");
         });

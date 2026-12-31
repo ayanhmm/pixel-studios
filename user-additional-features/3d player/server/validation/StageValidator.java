@@ -54,9 +54,17 @@ public final class StageValidator {
         return v == null || v instanceof Number n && n.doubleValue() >= 0 && n.doubleValue() <= 300 ? null : why;
     }
 
+    /** (2026-12-30) On a beat: a step, a thing's step, an effect, a shot or a wobble may start on one of the scene's named marks instead of a word. */
+    static final String BEAT = "mark:[a-z][a-z0-9-]{0,23}:(first|last|\\d{1,3})";
+
+    /** A cue's beat: "mark:<list>:<n|first|last>" (the core's named marks on a scene). The message, or null. */
+    static String beatError(Object beat) {
+        return beat instanceof String b && b.matches(BEAT) ? null : "A beat is \"mark:<list>:<number from 0, first or last>\", one of the scene's named marks.";
+    }
+
     private static String plain(Object value, int depth) {
         if (depth > 8) return "scene: it's nested too deeply.";
-        if (value instanceof Map<?, ?> m) { for (var e : m.entrySet()) { String bad = plain(String.valueOf(e.getKey()), depth + 1); if (bad == null) bad = plain(e.getValue(), depth + 1); if (bad != null) return bad; } return null; }
+        if (value instanceof Map<?, ?> m) { for (var e : m.entrySet()) { String bad = "beat".equals(e.getKey()) ? beatError(e.getValue()) : plain(String.valueOf(e.getKey()), depth + 1); if (bad == null) bad = plain(e.getValue(), depth + 1); if (bad != null) return bad; } return null; }
         if (value instanceof List<?> l) { for (Object o : l) { String bad = plain(o, depth + 1); if (bad != null) return bad; } return null; }
         if (value instanceof Number n && !Double.isFinite(n.doubleValue())) return "scene: every number is a real number.";
         if (value instanceof String s && (s.length() > 200 || s.matches("(?s).*[<>`].*"))) return "scene: its text can't have < > or ` (or be over 200 characters).";

@@ -14,6 +14,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.function.Consumer;
 
 /**
  * 🎼 Music beds (2026-12-09, asked by the owner: "Music beds made on the Mac ... and the hard part is taste", added to the voice
@@ -40,19 +41,29 @@ public final class BedSynth {
         List<?> ins = (List<?>) s.get(VoiceStudioKeys.INSTRUMENTS);
         Tune tune = s.get(VoiceStudioKeys.ABC) == null ? null : AbcNotation.parse(String.valueOf(s.get(VoiceStudioKeys.ABC)));
         float[] mix = new float[(int) Math.round(secs * SR)];
-        // each instrument its own random stream, so adding one never changes another's notes
-        if (ins.contains("tanpura")) BedInstruments.tanpura(mix, key, tempo, secs, new Random(seed * 31 + 1));
+        // each instrument its own random stream, so adding one never changes another's notes. (2026-12-30) An instrument whose
+        // volume isn't 100 is made on its own and added at its volume; at 100 it is added straight in, as before, so old settings
+        // make exactly the same track.
+        Map<?, ?> vol = s.get(VoiceStudioKeys.VOLUMES) instanceof Map<?, ?> v ? v : Map.of();
+        if (ins.contains("tanpura")) part(mix, vol, "tanpura", (b) -> BedInstruments.tanpura(b, key, tempo, secs, new Random(seed * 31 + 1)));
         if (tune != null) {
-            BedTunes.abcChords(mix, tune, ins.contains("pad"), ins.contains("bass"), tempo, secs);
-            BedTunes.abcMelody(mix, tune, "piano".equals(s.get(VoiceStudioKeys.MELODY)), tempo, secs, new Random(seed * 31 + 3));
+            boolean pad = ins.contains("pad"), bass = ins.contains("bass");
+            if (level(vol, "pad") == 100 && level(vol, "bass") == 100) BedTunes.abcChords(mix, tune, pad, bass, tempo, secs);
+            else {
+                if (pad) part(mix, vol, "pad", (b) -> BedTunes.abcChords(b, tune, true, false, tempo, secs));
+                if (bass) part(mix, vol, "bass", (b) -> BedTunes.abcChords(b, tune, false, true, tempo, secs));
+            }
+            boolean piano = "piano".equals(s.get(VoiceStudioKeys.MELODY));
+            part(mix, vol, piano ? "piano" : "flute", (b) -> BedTunes.abcMelody(b, tune, piano, tempo, secs, new Random(seed * 31 + 3)));
         } else {
-            if (ins.contains("pad")) BedInstruments.pad(mix, m, key, tempo, secs);
-            if (ins.contains("bass")) BedInstruments.bass(mix, m, key, tempo, secs);
-            if (ins.contains("piano")) BedInstruments.piano(mix, m, key, tempo, secs, new Random(seed * 31 + 2));
-            if (ins.contains("flute")) BedInstruments.flute(mix, m, key, tempo, secs, new Random(seed * 31 + 3));
+            if (ins.contains("pad")) part(mix, vol, "pad", (b) -> BedInstruments.pad(b, m, key, tempo, secs));
+            if (ins.contains("bass")) part(mix, vol, "bass", (b) -> BedInstruments.bass(b, m, key, tempo, secs));
+            if (ins.contains("piano")) part(mix, vol, "piano", (b) -> BedInstruments.piano(b, m, key, tempo, secs, new Random(seed * 31 + 2)));
+            if (ins.contains("flute")) part(mix, vol, "flute", (b) -> BedInstruments.flute(b, m, key, tempo, secs, new Random(seed * 31 + 3)));
         }
-        if (ins.contains("tabla")) BedInstruments.tabla(mix, m, key, tempo, secs, new Random(seed * 31 + 4));
+        if (ins.contains("tabla")) part(mix, vol, "tabla", (b) -> BedInstruments.tabla(b, m, key, tempo, secs, new Random(seed * 31 + 4)));
         Reverb.reverb(mix, m.reverb());
+        if (s.get(VoiceStudioKeys.BEAT) instanceof Map<?, ?> beat) BedBeat.play(mix, beat, vol, m, tune, key, tempo, secs, seed);   // (2026-12-30) dry, after the reverb
         // soft limit, fades, then the peak to -3 dB
         double peak = 0;
         for (int i = 0; i < mix.length; i++) { mix[i] = (float) Math.tanh(mix[i] * 1.2); peak = Math.max(peak, Math.abs(mix[i])); }
@@ -65,5 +76,17 @@ public final class BedSynth {
             bb.putShort((short) Math.round(Math.max(-1, Math.min(1, mix[i] * k * g)) * 32767));
         }
         return StudioFiles.writeRender(bb.array());
+    }
+    /** An instrument's volume in percent (100 when not given). */
+    static int level(Map<?, ?> vol, String name) { return vol.get(name) instanceof Number n ? n.intValue() : 100; }
+    /** Draws an instrument straight into mix at 100, on its own and added at its volume otherwise, not at all when muted. */
+    private static void part(float[] mix, Map<?, ?> vol, String name, Consumer<float[]> draw) {
+        int v = level(vol, name);
+        if (v == 100) { draw.accept(mix); return; }
+        if (v == 0) return;
+        float[] b = new float[mix.length];
+        draw.accept(b);
+        float k = v / 100f;
+        for (int i = 0; i < mix.length; i++) mix[i] += b[i] * k;
     }
 }

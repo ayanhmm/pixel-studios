@@ -206,6 +206,7 @@ function reelPageHtml(v) {
         <button type="button" class="rb-card rb-add" id="add-clip" data-tip="Add a clip at the end"><span class="rb-empty">＋</span><span class="rb-name">Add clip</span></button>
         ${scriptOnly ? "" : `<button type="button" class="rb-card rb-final ${RE.sel === "final" ? "on" : ""}" data-pick="final" data-tip="The finished video"><span class="rb-empty">🎬</span><span class="rb-name">Final video</span><span class="rb-sub">${r.final ? `${esc(r.final_duration)} s` : "not built"}</span></button>`}
         ${scriptOnly || !(ADDONS["film-editor"] || (r.post_saves || []).length) ? "" : `<button type="button" class="rb-card rb-final rb-post ${RE.sel === "postsaves" ? "on" : ""}" data-pick="postsaves" data-tip="Post-production videos saved from 🎞 Post production (💾 Save)"><span class="rb-empty">🎞</span><span class="rb-name">Post production video</span><span class="rb-sub">${(r.post_saves || []).length ? `${r.post_saves.length} saved` : "none saved"}</span></button>`}</div>
+      ${reelAddOnStrips(r, scriptOnly)}
       </div>
     </div>
     ${RE.btab === "look" ? "" : grid}

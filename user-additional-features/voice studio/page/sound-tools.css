@@ -168,3 +168,33 @@
 .eqc-side .sd-player { flex-wrap: wrap; gap: 8px 10px; }
 .eqc-side .sd-wave { flex: 1 1 120px; min-width: 0; }
 .eqc-side .sd-time { flex-basis: 100%; text-align: right; }
+
+/* ---- (2026-12-30) the music bed's beat grid, each part's loudness and the tune grid: theme colours only */
+:is(.mb-beat, .mb-vols) > summary { cursor: pointer; font-size: var(--size-note); font-weight: 650; }
+:is(.mb-beat, .mb-vols) > summary .muted { font-weight: 400; font-size: var(--size-small); margin-left: 4px; }
+.mb-beatb { margin-top: 10px; }
+.mb-pats { display: flex; flex-wrap: wrap; gap: 6px; }
+.mb-pat[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+#modal-body .mb-swing { width: 120px; }
+:is(.mb-grid, .mb-tgrid) { overflow-x: auto; margin-top: 10px; padding-bottom: 4px; }
+:is(.mb-grid, .mb-tgrid) .mb-row { display: flex; align-items: center; gap: 2px; margin: 2px 0; min-width: max-content; }
+:is(.mb-grid, .mb-tgrid) .mb-rlabel { flex: none; width: 104px; font-size: var(--size-small); color: var(--muted); position: sticky; left: 0; background: var(--panel); padding-right: 6px; }
+.mb-tgrid .mb-rlabel { width: 44px; }
+#modal-body :is(.mb-step, .mb-cell) { flex: none; width: 22px; height: 22px; min-height: 0; padding: 0; border: 1px solid var(--line); border-radius: var(--round-small); background: var(--panel2); }
+#modal-body .mb-cell { width: 18px; height: 16px; }
+#modal-body :is(.mb-step, .mb-cell).mb-q { background: color-mix(in srgb, var(--line) 45%, var(--panel2)); }
+#modal-body :is(.mb-step, .mb-cell).mb-bar { margin-left: 6px; }
+#modal-body .mb-step.mb-s1 { background: color-mix(in srgb, var(--accent) 35%, var(--panel)); }
+#modal-body .mb-step.mb-s2 { background: color-mix(in srgb, var(--accent) 65%, var(--panel)); }
+#modal-body .mb-step.mb-s3 { background: var(--accent); border-color: var(--accent); }
+#modal-body .mb-step:is(.mb-sr, .mb-st) { background: repeating-linear-gradient(90deg, var(--accent) 0 3px, transparent 3px 6px); border-color: var(--accent); }
+#modal-body .mb-step.mb-now { outline: 2px solid var(--text); outline-offset: -2px; }
+#modal-body .mb-cell.mb-on { background: var(--accent); border-color: var(--accent); }
+#modal-body .mb-cell.mb-held { background: color-mix(in srgb, var(--accent) 45%, var(--panel)); border-color: var(--accent); }
+#modal-body :is(.mb-step, .mb-cell):focus-visible { outline: 2px solid var(--text); outline-offset: 1px; }
+.mb-volsb { display: grid; gap: 6px; margin-top: 10px; }
+.mb-vol { display: grid; grid-template-columns: minmax(90px, 160px) 1fr 46px auto; align-items: center; gap: 10px; font-size: var(--size-small); }
+.mb-mute[aria-pressed="true"] { color: var(--bad); border-color: var(--bad); }
+.mb-tg { grid-column: 1 / -1; }
+.mb-tg-why { font-size: var(--size-small); }
+@media (max-width: 560px) { :is(.mb-grid, .mb-tgrid) .mb-rlabel { width: 70px; } .mb-vol { grid-template-columns: 1fr 46px auto; } .mb-vol > input { grid-column: 1 / -1; order: 5; } }

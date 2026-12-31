@@ -41,6 +41,6 @@ function sc3ChecksWire(D, root) {
   $$("[data-look]", root).forEach((el) => { const w = D.checks[+el.dataset.look], pick = () => { D.shot = w.shot; D.free = null; };
     $(".s3-lookgo", el).onclick = () => { pick(); D.redraw(); D.go(w.t); };
     $(".s3-lookfix", el).onclick = () => { const s = D.scene.shots[w.shot], at = D.stage.shots[w.shot].t0; let best = null;
-      for (const kind of ["half", "full", "close"]) { const from = sc3Frame(D.stage, w.who, kind, w.t); if (!from) continue; const now = { ...s, from, ease: "smooth", follow: { who: w.who, how: "along", at: D.stage.whereIs(w.who, w.t) } }; delete now.to; delete now.flight; D.scene.shots[w.shot] = now; D.stage.shoot(st3Play(D.scene, { said: D.said || [] }).shots); if (!sc3Checks(D.stage, D.scene).some((x) => x.shot === w.shot)) { best = now; break; } best ||= now; }
+      for (const kind of ["half", "full", "close"]) { const from = sc3Frame(D.stage, w.who, kind, w.t); if (!from) continue; const now = { ...s, from, ease: "smooth", follow: { who: w.who, how: "along", at: D.stage.whereIs(w.who, w.t) } }; delete now.to; delete now.flight; D.scene.shots[w.shot] = now; D.stage.shoot(st3Play(D.scene, { said: D.said || [], marks: D.marks }).shots); if (!sc3Checks(D.stage, D.scene).some((x) => x.shot === w.shot)) { best = now; break; } best ||= now; }
       D.scene.shots[w.shot] = best || s; pick(); D.changed("shots"); D.redraw(); D.go(at); }; });
 }

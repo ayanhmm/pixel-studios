@@ -11,7 +11,7 @@ function sc3Desk(opts = {}) {
   const kept = () => { clearTimeout(keeping); keeping = 0; const now = JSON.stringify(D.scene); if (now === was) return; past.push(was); if (past.length > 60) past.shift(); next.length = 0; was = now; history(); };
   D.keep = () => { clearTimeout(keeping); keeping = setTimeout(kept, 350); };
   const step = (from, to) => { kept(); if (!from.length) return; to.push(was); was = from.pop(); D.scene = JSON.parse(was); D.stop(); D.free = null; D.pick = null; const has = (list, id) => (list?.some((x) => x.id === id) ? id : list?.[0]?.id || ""); D.who = has(D.scene.cast, D.who); D.thing = has(D.scene.props, D.thing); D.effect = has(D.scene.effects, D.effect); D.shot = Math.max(0, Math.min(D.shot, D.scene.shots.length - 1)); D.changed("cast"); D.redraw(); history(); };
-  const play = () => st3Play(D.scene, { said: D.said });
+  const play = () => st3Play(D.scene, { said: D.said, marks: D.marks });
   const size = () => { const [, w, h] = WD_SHAPES[D.scene.world.shape], k = 720 / Math.max(w, h); return [Math.round(w * k), Math.round(h * k)]; };
   const note = (t) => { const n = $(".s3-note", root()); if (n) n.textContent = t; };
   D.camera = () => D.free || D.stage?.cameraAt(D.t) || null;

@@ -15,11 +15,11 @@
 .rv-time { font-variant-numeric: tabular-nums; font-weight: 600; border: 1px solid currentColor; border-radius: var(--round-card); padding: 1px 9px; background: transparent; color: inherit; cursor: pointer; font-size: var(--size-small); }
 .rv-time.none { opacity: .55; font-weight: 400; cursor: default; }
 .rv-where { font-size: var(--size-small); opacity: .75; }
-.rv-badge { font-size: var(--size-tiny); font-weight: 600; padding: 1px 8px; border-radius: var(--round-box); background: rgba(128, 128, 128, .25); }
+.rv-badge { font-size: var(--size-tiny); font-weight: 600; padding: 1px 8px; border-radius: var(--round-box); background: var(--wash-4); }
 .rv-text { white-space: pre-wrap; word-break: break-word; }
 .rv-flag { font-size: var(--size-small); display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
 .rv-thread summary { cursor: pointer; font-size: var(--size-small); opacity: .85; }
-.rv-c { margin-top: 6px; padding: 6px 8px; border-radius: var(--round-control); background: rgba(128, 128, 128, .12); border-left: 3px solid var(--rv-open); }
+.rv-c { margin-top: 6px; padding: 6px 8px; border-radius: var(--round-control); background: var(--wash-2); border-left: 3px solid var(--rv-open); }
 .rv-c.agent { border-left-color: #6a8; background: rgba(100, 160, 130, .12); }
 .rv-c.picked { border-left-color: var(--rv-picked); } .rv-c.done { border-left-color: var(--rv-done); }
 .rv-c-t { white-space: pre-wrap; word-break: break-word; margin-top: 3px; }

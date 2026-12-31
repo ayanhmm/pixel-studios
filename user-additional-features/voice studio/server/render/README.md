@@ -9,6 +9,7 @@ A voice plan made into sound with ffmpeg: cleaning, voice changes, autotune, fad
 - `Autotune`: the pitch found and moved to the key.
 - `SpeechBalance`: how a voice's low, middle and high sounds compare with clear recorded speech.
 - `Ffmpeg`: one ffmpeg command.
+- `BackingMix`: (2026-12-30) a take and its backing music as one song, the voice on its beat.
 
 ## Depends on
 

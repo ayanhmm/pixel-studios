@@ -51,6 +51,7 @@ function vsInit(opts) {
     VS.st.pieces = (kept.pieces || []).map((x) => { const a = x.audio && audioOf(x.audio);
       return { ...x, url: x.url ? "/" + String(x.url).split("/").map(encodeURIComponent).join("/") : a ? audUrl(a) : "", duration: x.duration || a?.duration || 0,
         name: x.name || a?.name || "Take", from: x.from || 0, to: x.to || 0, gap: x.gap || 0, volume: x.volume ?? 100, clean: { ...VS_CLEAN0, ...(x.clean || kept.clean || {}) }, voice: { ...VS_VOICE0, ...(x.voice || kept.voice || {}) }, preset: x.preset || "" }; }).filter((p) => p.url);
+    if (kept.backing?.audio) VS.st.backing = { ...kept.backing };   // (2026-12-30) its backing music
     VS.st.finish = { ...VS.st.finish, ...(kept.finish || {}) }; VS.st.sfx = [...(kept.sfx || [])]; if (kept.eq) VS.st.eq = kept.eq;   // (2026-12-18) its equaliser
     if (!opts.target && !opts.script) opts.script = kept.lyrics || audioOf(opts.start[0].audio)?.lyrics || "";   // (2026-12-08) its lyrics again
   } else {
@@ -80,7 +81,8 @@ function vsHtml(opts, inline = false) {
         <details class="vs-recset"><summary>Microphone</summary><div class="ss-grid" style="margin-top:6px">
           <label>Microphone</label><select class="vs-mic"><option value="">The Mac's default</option></select>
           <label>Count in</label><label class="check" style="margin:0"><input type="checkbox" role="switch" class="vs-countin" checked> 3, 2, 1 before it starts</label>
-          <label>Browser cleanup</label><label class="check" style="margin:0"><input type="checkbox" role="switch" class="vs-bns" checked> Less background noise while recording</label></div></details></section>
+          <label>Browser cleanup</label><label class="check" style="margin:0"><input type="checkbox" role="switch" class="vs-bns" checked> Less background noise while recording</label></div></details>
+        ${vsBackingHtml(opts)}</section>
       <section class="vs-script card">${recHead("script", lyr ? "Words to read" : "Your words", lyr ? help("Type or paste the words (a song's lyrics, a script) to read while you record: they scroll as you speak. They're saved with the voice, and each word is timed (by the word-timing model when there is one, else spread over where you speak). Edit in the voice studio opens the voice with them again.") : "")}
         ${lyr ? `<textarea class="vs-prompter vs-lyrics" maxlength="4000" aria-label="Lyrics: the words to read while recording" placeholder="Type or paste a script or lyrics here. They scroll while you record, and are saved with the voice.">${esc(opts.script || "")}</textarea>`
           : `<div class="vs-prompter" tabindex="0">${opts.script ? esc(opts.script).replace(/\n/g, "<br>") : `<span class="muted">No words for this one: just speak.</span>`}</div>`}
@@ -115,15 +117,15 @@ function voiceStudio(opts) {
 const vsPlanOf = (st) => ({
   pieces: st.pieces.map((p) => ({ ...(p.piece ? { piece: p.piece } : { audio: p.audio }), name: p.name || "", duration: p.duration, ...(p.from > 0 ? { from: +p.from.toFixed(2) } : {}),
     ...(p.to > 0 && p.to < p.duration - 0.02 ? { to: +p.to.toFixed(2) } : {}), ...(p.gap > 0 ? { gap: p.gap } : {}), ...(p.volume !== 100 ? { volume: p.volume } : {}),
-    clean: p.clean || VS_CLEAN0, voice: p.voice || VS_VOICE0, ...(p.preset ? { preset: p.preset } : {}) })),
-  finish: st.finish, sfx: st.sfx.filter((x) => x.audio), ...(st.eq && st.eq !== "off" ? { eq: st.eq } : {}) });
+    clean: p.clean || VS_CLEAN0, voice: p.voice || VS_VOICE0, ...(p.preset ? { preset: p.preset } : {}), ...(p.backing_at != null ? { backing_at: p.backing_at } : {}) })),
+  finish: st.finish, sfx: st.sfx.filter((x) => x.audio), ...(st.eq && st.eq !== "off" ? { eq: st.eq } : {}), ...(st.backing?.audio ? { backing: st.backing } : {}) });
 // what a take's settings do, in a few words (shown on its row)
 const vsSummary = (p) => { const c = p.clean || {}, v = p.voice || {}, on = VS_CLEAN_ROWS.filter(([k]) => c[k]).length + (c.denoise && c.denoise !== "off" ? 1 : 0);
   const pr = VS_PRESETS.find(([k]) => k === p.preset && k !== "natural"), my = vsMineOf(p.preset);
   const vo = pr ? pr[1] : my ? `★ ${my.name}` : [v.pitch ? `${v.pitch > 0 ? "+" : ""}${v.pitch} st` : "", v.speed && v.speed !== 1 ? `${v.speed}×` : "", v.echo && v.echo !== "none" ? v.echo : "", v.look && v.look !== "none" ? v.look : "", v.autotune && v.autotune !== "off" ? `autotune ${v.autotune}${v.scale === "chromatic" ? " chromatic" : (v.key || "auto") === "auto" && (v.scale || "auto") === "auto" ? " (finds the key)" : ` ${(v.key || "auto") === "auto" ? "key found" : v.key} ${(v.scale || "auto") === "auto" ? "" : v.scale}`.trimEnd()}` : ""].filter(Boolean).join(" · ");
   return [on ? `✨ ${on} clean` : "", vo ? `🎭 ${vo}` : ""].filter(Boolean).join("  ") || "as recorded"; };
 function vsSnap() { VS.hist.push(JSON.stringify(VS.st)); if (VS.hist.length > 60) VS.hist.shift(); VS.fut.length = 0; }
-function vsChanged(root, what = "all") { vsDirty(); vsResultNote(root); if (what === "all" || what === "takes") vsTakes(root); if (what === "all" || what === "polish") vsPolish(root); vsUndoBtns(root); }
+function vsChanged(root, what = "all") { vsDirty(); vsResultNote(root); if (what === "all" || what === "takes") vsTakes(root); if (what === "all" || what === "polish") vsPolish(root); vsUndoBtns(root); vsBackingPaint(root); }
 function vsUndoBtns(root) { const u = $(".vs-undo", root), r = $(".vs-redo", root); if (u) u.disabled = !VS.hist.length; if (r) r.disabled = !VS.fut.length; }
 function vsResultNote(root) {
   if (!$(".vs-res-note", root)) return;

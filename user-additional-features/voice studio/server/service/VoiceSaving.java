@@ -2,7 +2,9 @@ package pixelstudios.addons.voicestudio.service;
 
 import pixelstudios.addons.voicestudio.api.VoiceLimits;
 import pixelstudios.addons.voicestudio.api.VoiceStudioKeys;
+import pixelstudios.addons.voicestudio.render.BackingMix;
 import pixelstudios.addons.voicestudio.render.VoiceRenderChain;
+import pixelstudios.addons.voicestudio.validation.BackingValidator;
 import pixelstudios.catalog.Library;
 import pixelstudios.catalog.MediaDetails;
 import pixelstudios.catalog.MediaStore;
@@ -48,7 +50,13 @@ final class VoiceSaving {
         // piece's (the word-timing model when there is one, else laid over where it speaks); the studio opens it with them
         String lyrics = scene ? "" : Util.str(body, VoiceStudioKeys.LYRICS).strip();
         if (lyrics.length() > VoiceLimits.MAX_LYRICS) return Response.err(400, "The words are at most " + VoiceLimits.MAX_LYRICS + " characters.");
-        Path out = VoiceRenderChain.render(plan);
+        // (2026-12-30, owner) backing music saved with the voice: one song, kind music, with the music's rhythm; its words are timed
+        // on the voice alone (the music would confuse the timing) and moved to where the voice starts in the song
+        Map<String, Object> backing = BackingValidator.backing(plan);
+        boolean song = backing != null && Util.truthy(backing, VoiceStudioKeys.SAVE);
+        if (song && scene) return Response.err(400, "From a scene, the backing music is only to sing along to: it isn't saved with the voice.");
+        Map<String, Object> steady = song ? BackingMix.steady(plan) : plan;
+        Path out = song ? VoiceRenderChain.renderVoice(steady) : VoiceRenderChain.render(plan);
         Map<String, Object> studio = VoiceTakeKeeper.keep(plan);   // its takes and settings, to open it again as it was
         List<Object> words = null;
         if (!lyrics.isEmpty()) {
@@ -56,13 +64,21 @@ final class VoiceSaving {
             String lang = Scenes.LANGUAGES.contains(Util.str(body, Keys.LANGUAGE)) ? Util.str(body, Keys.LANGUAGE) : "hinglish";   // (as a scene's, when not said)
             words = VoiceMore.time(out, Probe.duration(out), lyrics, lang, "");
         }
+        Map<String, Object> rhythm = null;
+        if (song) {
+            double at = BackingMix.voiceAt(steady, backing);
+            out = BackingMix.mix(out, at, backing);
+            words = BackingMix.shift(words, at);
+            synchronized (Store.LOCK) { rhythm = BackingMix.rhythm(Store.AUDIO.get(Util.str(backing, Keys.AUDIO)), Util.num(backing, Keys.FROM)); }
+        }
         if (scene) {
             Response r = OwnVoice.attachOwn(Util.str(body, Keys.REEL), Util.str(body, Keys.CLIP), out, "recording", name, tags);
             if (r.status() == 200) synchronized (Store.LOCK) { String id = Util.str(Util.map(Util.map(r.body()).get(Keys.AUDIO)), Keys.ID); keepPlan(id, studio); from(Store.AUDIO.get(id)); }
             return r;
         }
         synchronized (Store.LOCK) {
-            Map<String, Object> a = MediaStore.keepAudio(out, name, "voice", tags, "Recorded in the voice studio");
+            Map<String, Object> a = MediaStore.keepAudio(out, name, song ? "music" : "voice", tags, song ? "Recorded in the voice studio over backing music" : "Recorded in the voice studio");
+            if (rhythm != null) a.put(Keys.RHYTHM, rhythm);
             if (!lyrics.isEmpty()) { a.put(VoiceStudioKeys.LYRICS, lyrics); a.put(Keys.WORDS, words); }
             keepPlan(Util.str(a, Keys.ID), studio);
             from(a);

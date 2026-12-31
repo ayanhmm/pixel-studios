@@ -1,0 +1,22 @@
+/* Site Settings → Appearance → Colours (2026-12-30): settings/colour-themes-panel.js. Every colour is a token: the preview box sets
+   the theme's own tokens on itself (inline), so what is inside it shows the theme before it is kept. */
+.ctp .ss-tile svg { border-radius: var(--round-small); display: block; }
+.ctp-make { margin-top: 12px; }
+.ctp-make > summary, .ctp-more > summary { cursor: pointer; font-weight: 600; }
+.ctp-ed { display: grid; gap: 10px; margin-top: 10px; }
+.ctp-cols { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px 14px; }
+.ctp-col { margin: 0; }
+.ctp-col input[type=color] { width: 44px; height: 30px; padding: 2px; flex: none; cursor: pointer; }
+.ctp-sides { justify-self: start; }
+.ctp-warn { display: grid; gap: 6px; }
+.ctp-warn .alert { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ctp-preview { padding: 12px; border-radius: var(--round-box); background: var(--bg); color: var(--text); border: 1px solid var(--line); }
+.ctp-pv-panel { padding: 10px 12px; border-radius: var(--round-control); background: var(--panel); border: 1px solid var(--line); }
+.ctp-pv-muted { color: var(--muted); font-size: var(--size-small); }
+.ctp-pv-btn, .ctp-pv-ghost, .ctp-pv-ok, .ctp-pv-warn, .ctp-pv-bad { display: inline-block; padding: 3px 10px; border-radius: var(--round-control); font-size: var(--size-small); font-weight: 600; }
+.ctp-pv-btn { background: var(--accent); color: var(--on-accent); }
+.ctp-pv-ghost { border: 1px solid var(--line); }
+.ctp-pv-ok { background: var(--ok-bg); color: var(--ok-ink); }
+.ctp-pv-warn { background: var(--warn-bg); color: var(--warn-ink); }
+.ctp-pv-bad { background: var(--bad-bg); color: var(--bad-ink); }
+@media (max-width: 560px) { .ctp-cols { grid-template-columns: 1fr 1fr; } }

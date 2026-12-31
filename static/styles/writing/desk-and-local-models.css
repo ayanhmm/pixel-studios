@@ -23,9 +23,7 @@
 .wd-inline .wd-main { height: 62vh; flex: none; }
 .wd-inline .wd-doc { padding-bottom: 20vh; }
 .wd-inline.dirty .wd-editor { border-color: var(--accent); }
-.wd-editor { position: relative; height: 100%; min-height: 0; border: 1px solid var(--line); border-radius: var(--round-card); background: var(--panel); overflow: auto; }
-:root[data-theme="light"] .wd-editor { background: #fffdf8; }
-@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .wd-editor { background: #fffdf8; } }
+.wd-editor { position: relative; height: 100%; min-height: 0; border: 1px solid var(--line); border-radius: var(--round-card); background: var(--desk-paper); overflow: auto; }
 .wd-emoji-wrap { position: relative; }
 .wd-emoji { position: absolute; z-index: 20; top: 110%; left: 0; width: 300px; padding: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--round-box); box-shadow: 0 8px 24px rgba(0,0,0,.35); }
 .wd-eg { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; margin-bottom: 4px; }

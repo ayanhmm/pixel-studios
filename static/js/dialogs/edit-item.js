@@ -12,6 +12,9 @@ const mediaText = (x) => [x.name, x.description, ...(x.aliases || []), sourceNam
 // (2026-12-26) An add-on adds its own part with editTabs(kind, item) → [{key, icon, label, wide (it takes the whole width), open(host, leave),
 // close()}]: open runs when its tab is pressed (never before, so a 3D place costs nothing until asked for), close when the pop-up goes.
 const addonEditTabs = (kind, x) => Object.values(ADDONS).flatMap((a) => a.editTabs?.(kind, x) || []);
+// (2026-12-30, owner: no disappearing features) a song's Beats tab comes from the Audio bridge; without it the tab stays and says who to ask.
+const missingEditTabs = (kind, x) => (kind === "audio" && (x.kind || "music") === "music" && !addOn("audio-bridge") ? [{ key: "beats", icon: "music", label: "Beats",
+  open: (host) => { host.innerHTML = `<p class="muted">Finding a song's beats needs the Audio bridge, which isn't connected.</p><button type="button" class="small">Who to ask</button>`; host.querySelector("button").onclick = () => needAddOn("audio-bridge"); } }] : []);
 // (2026-12-30, owner: off the sound's card, a folded section in its Details instead) a sound in the voice studio: always saved as a new one
 const studioFold = (x) => `<details class="ep-sec me-studio"><summary>Edit in the voice studio<span class="ep-hint">trim, clean, pitch, effects, equaliser</span></summary><div class="ep-body">
     <p class="muted">${x.studio ? "It opens again with its takes and settings." : "Change the sound itself."} It is saved as a new voiceover, and this one stays.</p>
@@ -27,7 +30,7 @@ function mediaEdit(kind, id, tab) {
   const what = MEDIA_KINDS[kind][0], img = kind === "images";
   const canCut = img && !x.parent && x.kind === "picture" && !x.scene3d, canVar = img && x.kind !== "lottie";
   const canMove = img && ((x.rig || []).length || x.model), score = accValue({ accuracy: x.accuracy || [] }, "");
-  const extra = addonEditTabs(kind, x), wide = (k) => k === "moves" || !!extra.find((t) => t.key === k)?.wide;
+  const extra = [...addonEditTabs(kind, x), ...missingEditTabs(kind, x)], wide = (k) => k === "moves" || !!extra.find((t) => t.key === k)?.wide;
   const tabs = [["about", what === "sound" ? "sound" : what === "video" ? "clip" : "photo", "About"], ...(canVar ? [["variants", "duplicate", "Variants"]] : []),
     ...(canMove ? [["moves", "movement", "Movements"]] : []), ...(canCut ? [["cutout", "scissors", "Background"]] : []), ...extra.map((t) => [t.key, t.icon, t.label]), ["alerts", "warn", "Alerts"], ["score", "target", "Accuracy", score == null ? 0 : score]];
   let on = tab || ME_TAB[kind] || "about";
