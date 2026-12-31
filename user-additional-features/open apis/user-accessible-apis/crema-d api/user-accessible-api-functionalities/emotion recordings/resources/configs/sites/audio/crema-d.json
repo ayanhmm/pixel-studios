@@ -1,0 +1,18 @@
+{
+  "id": "crema-d",
+  "name": "CREMA-D",
+  "url": "https://github.com/CheyneyComputerScience/CREMA-D",
+  "description": "Emotion recordings: 7,442 short clips of real actors sounding angry, sad, afraid, happy, disgusted or calm. Search and save them in Catalog > Audios > CREMA-D (no account, no key). It doesn't make voices: a recording shows a voice model how a line should feel.",
+  "plan": "free",
+  "domains": [],
+  "order": 20,
+  "kind": "audio",
+  "type": "api",
+  "testUrl": "https://datasets-server.huggingface.co/is-valid?dataset=AbstractTTS/CREMA-D",
+  "usageNotes": [
+    "Use it for: the emotion of a line, with a voice model that takes an emotion recording beside the voice.",
+    "Pick by ear. The listeners' rating says how clearly they noticed the emotion, not how good the acting is.",
+    "Don't use a recording as a voice sample: nothing found says the actors agreed to have their voices copied.",
+    "Watch out: the first search after a quiet time can take half a minute. Give credit: the line is kept with each recording."
+  ]
+}

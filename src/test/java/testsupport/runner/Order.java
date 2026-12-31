@@ -13,7 +13,7 @@ public final class Order {
             "pictures", "ideas", "settings", "reels", "watcher", "accounts", "instagram", "youtube", "expiry", "saving", "outline", "inbox",
             "youtube-add", "clipping", "layout", "versions", "brand", "editing", "schedule", "media", "defaults", "cuts", "limits", "story", "backup",
             "video_options", "site_usage", "usage_notes", "scenes", "templates", "openverse", "local_models", "model_setup", "model_hosts", "template_spec", "svg_images", "import", "queue",
-            "project_import", "morphs", "video_import", "transparency", "videos", "commons", "nasa", "lottie", "ambientcg", "instructions", "bin", "media_details",
+            "project_import", "morphs", "video_import", "transparency", "videos", "commons", "nasa", "lottie", "ambientcg", "cremad", "instructions", "bin", "media_details",
             "generate", "import_gen", "rigged_pictures", "movements_catalog", "cast_and_aspects", "cast_settings", "named_voices", "deliveries", "voice_samples", "styles_and_layers", "cast_layers",
             "import_cast_and_style", "scene_sfx", "lasting_sfx", "time_marks", "cleanup", "failed_builds", "route_limits", "golden_f2", "import_fixes", "fit_fields", "script_follows", "caption_words", "move_sfx_elements",
             "card_lengths", "elements_components", "keys_actions", "compile_stall", "overlaps_crop", "compile_stuck", "faces", "moving_faces", "desk_edit", "carry",

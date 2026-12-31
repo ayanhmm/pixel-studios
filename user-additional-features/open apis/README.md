@@ -21,6 +21,9 @@ open apis/                      what they share: field names (the search box is 
     ambientcg api/              ambientcgApi, ambientcgSite, ambientcgLicence (2026-12-27)
       user-accessible-api-functionalities/
         materials/              surface materials (CC0) for the 3D player's Surface, saved into Images
+    crema-d api/                cremadApi, cremadDataset, cremadSite, cremadLicence (2026-12-31)
+      user-accessible-api-functionalities/
+        emotion recordings/     actors' recordings by emotion, saved into Audios
     nasa api/                   what NASA's parts share: search, whose an item is, its files' addresses
       user-accessible-api-functionalities/
         pictures/

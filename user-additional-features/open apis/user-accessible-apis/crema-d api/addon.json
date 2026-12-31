@@ -1,0 +1,6 @@
+{
+  "id": "cremad-api",
+  "name": "CREMA-D API",
+  "what": "CREMA-D's recordings of actors, through Hugging Face's free dataset search (no account or key). Its functionality is in user-accessible-api-functionalities/.",
+  "holds": "user-accessible-api-functionalities"
+}

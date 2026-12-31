@@ -20,6 +20,7 @@ Tests the Catalog, Recently deleted, ideas and generating files.
 - `GenerateTests`, `IdeasTests`: groups `generate`, `ideas`.
 - `QueueTests`: group `queues` (card pictures in their connection's line, waiting for an OK; a restart mid-job; 2026-12-29).
 - `CutoutCleanTests`: group `cutout_clean` (Remove background with and without the clean-up, cleaning an earlier cut-out: look, save, again into the same variant, back to the uncleaned version, a missing original; 2026-12-29).
+- `CremaDTests`: group `cremad` (actors' emotion recordings; 2026-12-31).
 - `CommonsTests`, `OpenverseTests`, `LottieTests`: groups `commons` and `transparency`, `openverse`, `lottie`.
 - Helpers: `Calls` (short forms of common calls), `SecondStudio` (a separate studio for one test), `StandInModels` (pretend local models).
 

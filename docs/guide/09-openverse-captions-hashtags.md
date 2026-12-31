@@ -12,6 +12,18 @@
 - Openverse asks you to double-check each licence on the source page (**source ↗**). Some openly licensed tracks are wrongly registered in YouTube's Content ID, so for monetised videos CC0 is safest.
 - The search goes from the studio to Openverse's address in `open apis/user-accessible-apis/openverse api/resources/configs/addresses.json` (`openverseApi`); the page never talks to Openverse.
 
+## CREMA-D: actors' emotions
+
+**Catalog → Audios → ＋ Add audio → Online libraries → CREMA-D** finds short recordings of real actors by emotion. It doesn't make a voice: a recording shows a voice model that takes one how a line should feel.
+
+1. Pick the **emotion** (angry, sad, afraid, happy, disgusted, calm), and if you like women or men, how clear it should be, and words they say. Press **Search**.
+2. **▶** plays a recording. The clearest come first: *95% clear* is how strongly listeners heard that emotion, not how good the acting is.
+3. **Save** puts it in your audio, named, described and tagged (*emotion recording*, the emotion, *woman* or *man*), with its licence and credit line.
+
+- The first search after a quiet time can take half a minute: the free service sleeps. If it says it is waking up, search again.
+- Don't use a recording as a **voice sample**. The licence covers the recordings, but nothing found says the actors agreed to have their voices copied.
+- Credit is asked for: **Copy credit** gives the line for your description.
+
 ## Captions: a captioned version
 
 **Connections → Captions** lists sites that add animated captions to a finished video (CapCut, VEED, Kapwing, Captions, Zubtitle, …), with their free-plan limits and watermarks. On a video's page, **Final video → Captions**:
