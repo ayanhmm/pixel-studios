@@ -81,7 +81,7 @@ a.dts-chip:hover { color: var(--accent); }
 .dts-hint, .dts-ss { font-size: var(--size-small); margin-top: 4px; }
 
 .dts-picks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; }
-.dts-pick { display: grid; gap: 2px; margin: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--round-card); cursor: pointer; }
+.dts-pick { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; margin: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--round-card); cursor: pointer; }
 .dts-pick input { width: auto; margin: 0; justify-self: start; }
 .dts-pick .muted { font-size: var(--size-small); }
 .dts-pick:has(:checked) { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }

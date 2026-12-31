@@ -1,0 +1,6 @@
+/* What is in a card stays in the card (2026-12-30, owner: "these card's contents are slipping out").
+   A card is often a grid with one column (display: grid; gap: …). Left unsaid, that column is as wide as its widest row, so a long row of
+   buttons made it wider than the card and everything in it hung over the edge. This is the one place that says it for the studio's cards:
+   one column, never wider than the card. :where() gives it no weight, so a card's own grid-template-columns always wins.
+   A new card that is a grid is added here, or says its own columns; an add-on's says them in its own style sheet (test group layout_guard checks both). */
+:where(.story-card, .pv-card, .lk-card, .opt-card, .rv-card, .mv-card, .tpe-blk, .osh-go, .we-stl, .bk-projects, .ss-tile.seg-b) { grid-template-columns: minmax(0, 1fr); }

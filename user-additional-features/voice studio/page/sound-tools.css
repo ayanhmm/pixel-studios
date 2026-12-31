@@ -135,7 +135,7 @@
 .sf-state { font-size: var(--size-small); }
 .sf-state:not(:empty) { margin-top: 8px; }
 .sf-waves { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
-.sf-wave { display: grid; gap: 1px; justify-items: center; padding: 8px 4px; border: 1px solid var(--line); border-radius: var(--round-box); background: var(--panel); color: var(--text); font-size: var(--size-small); }
+.sf-wave { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; justify-items: center; padding: 8px 4px; border: 1px solid var(--line); border-radius: var(--round-box); background: var(--panel); color: var(--text); font-size: var(--size-small); }
 .sf-wave small { font-size: var(--size-tiny); font-weight: 400; }
 .sf-wave[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 11%, var(--panel)); }
 .sf-sls { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 4px 22px; }

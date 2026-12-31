@@ -8,4 +8,6 @@ Files: `themes-and-basics.css`, `top-bar.css`, `left-menu-groups.css`, `alerts-a
 
 `section-shading.css` (2026-12-26): the soft shading of sections on every page. A new kind of section is added to its lists; the shades themselves are the `--sec-…` variables in `themes-and-basics.css`, one set for each theme.
 
+`cards-keep-their-width.css` (2026-12-30): a card's contents never wider than the card. A new card that is a grid is added to its list, or says its own columns.
+
 `ticks-and-sliders.css` (2026-12-27): tick boxes and on/off sliders, with the looks picked in Site Settings → Appearance (`data-ticks`, `data-sliders` on `<html>`).

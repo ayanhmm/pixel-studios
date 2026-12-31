@@ -24,7 +24,7 @@ html.fe-open { overflow: hidden; }
 .fe-ih { margin: 0; font-size: var(--size-body); overflow: hidden; text-overflow: ellipsis; }
 .fe-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .fe-ibtns { gap: 6px; flex-wrap: wrap; }
-.fe-post { border: 1px solid var(--line); border-radius: var(--round-box); padding: 8px; display: grid; gap: 6px; font-size: var(--size-small); }
+.fe-post { border: 1px solid var(--line); border-radius: var(--round-box); padding: 8px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; font-size: var(--size-small); }
 .fe-tips { font-size: var(--size-small); }
 .fe-btabs { display: flex; flex-wrap: wrap; gap: 4px; }
 .fe-blist { overflow: auto; overscroll-behavior: contain; flex: 1; display: grid; align-content: start; gap: 2px; }
@@ -133,7 +133,7 @@ html.fe-open { overflow: hidden; }
 .fe-hbox i.se { right: -5px; bottom: -5px; cursor: nwse-resize; } .fe-hbox i.s { left: calc(50% - 5px); bottom: -5px; cursor: ns-resize; }
 .fe-hbox i.sw { left: -5px; bottom: -5px; cursor: nesw-resize; } .fe-hbox i.w { left: -5px; top: calc(50% - 5px); cursor: ew-resize; }
 .fe-hbox.crop i { background: var(--accent); }
-.fe-place { border: 1px solid var(--line); border-radius: var(--round-box); padding: 8px; display: grid; gap: 6px; }
+.fe-place { border: 1px solid var(--line); border-radius: var(--round-box); padding: 8px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
 .fe-row4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
 .fe-row4 input { padding: 3px 4px; }
 .fe-left .fe-row4 label { font-size: var(--size-tiny); white-space: nowrap; }

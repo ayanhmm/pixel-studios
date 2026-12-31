@@ -15,7 +15,7 @@
 .cvm-h { box-sizing: border-box; position: absolute; right: 0; bottom: 0; width: 14px; height: 14px; background: var(--over-picture); border: 2px solid var(--accent); border-radius: var(--round-small); cursor: nwse-resize; opacity: 0; }
 .cvm-h.top { top: 0; bottom: auto; cursor: nesw-resize; }
 .cvm-box:hover .cvm-h, .cvm-box.on .cvm-h, .cvm-box:focus-visible .cvm-h { opacity: 1; }
-.cvm-charrow { display: grid; gap: 8px; padding: 10px; border: 1px solid var(--line); border-radius: var(--round-box); background: var(--panel2); }
+.cvm-charrow { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 10px; border: 1px solid var(--line); border-radius: var(--round-box); background: var(--panel2); }
 .cvm-chars { display: grid; gap: 10px; }
 /* Resources → Branding → Thumbnails: each card's cover, drawn at its own size */
 .cvt-pv { height: 170px; display: flex; align-items: center; justify-content: center; background: var(--panel2); border-radius: var(--round-box) var(--round-box) 0 0; overflow: hidden; }
@@ -33,7 +33,7 @@
 .cvm-lbl { font-size: var(--size-tiny); font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
 .cvm-tabs { border: 1px solid var(--line); border-bottom: 0; border-radius: var(--round-card) var(--round-card) 0 0; }
 .cvm-tabs .re-tab { flex: 1 1 auto; text-align: center; padding: 8px 6px; white-space: nowrap; }
-.cvm-card { display: grid; gap: 14px; padding: 14px; border: 1px solid var(--line); border-top: 0; border-radius: 0 0 var(--round-card) var(--round-card); background: var(--panel); }
+.cvm-card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 14px; border: 1px solid var(--line); border-top: 0; border-radius: 0 0 var(--round-card) var(--round-card); background: var(--panel); }
 .cvm-sec { display: grid; gap: 8px; }
 .cvm-sec + .cvm-sec { padding-top: 14px; border-top: 1px solid var(--line); }
 .cvm-sec > h3 { margin: 0; font-size: var(--size-small); font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
@@ -48,7 +48,7 @@
 
 /* (2026-12-26, owner: "scope in improvement of UI of cover desk") templates as pictures, the cover on a quiet table, empty places to press on it */
 .cvm-tpls { gap: 10px; }
-.cvm-tpl { display: grid; gap: 2px; align-content: start; text-align: left; padding: 0 0 8px; overflow: hidden; border-radius: var(--round-box); border: 1px solid var(--line); background: var(--panel); color: inherit; cursor: pointer; font-size: var(--size-small); }
+.cvm-tpl { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; align-content: start; text-align: left; padding: 0 0 8px; overflow: hidden; border-radius: var(--round-box); border: 1px solid var(--line); background: var(--panel); color: inherit; cursor: pointer; font-size: var(--size-small); }
 .cvm-tpl > :not(.cvm-tpv) { padding: 0 9px; font-weight: 400; }
 .cvm-tpl > b { font-size: var(--size-small); font-weight: 600; padding-top: 5px; }
 .cvm-tpl:hover { border-color: var(--accent); filter: none; }
@@ -60,7 +60,7 @@
 .cvm-under .cvm-undo { display: inline-flex; align-items: center; gap: 6px; }
 .cvm-style { gap: 10px; }
 .cvm-ways .seg-b { display: inline-flex; align-items: center; gap: 7px; }
-.cvm-pickrow { display: grid; gap: 6px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--round-box); font-size: var(--size-note); }
+.cvm-pickrow { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--round-box); font-size: var(--size-note); }
 .cvm-has { margin-left: 6px; font-size: var(--size-small); color: var(--ok); }
 .cvm-pc { height: auto; padding: 5px 10px; border-radius: var(--round-box); font-size: var(--size-small); font-weight: 600; }
 .cvm-empty { position: absolute; display: grid; place-content: center; justify-items: center; gap: 2px; padding: 0; border: 1.5px dashed rgba(255, 255, 255, .5); border-radius: var(--round-card); background: rgba(255, 255, 255, .07); color: rgba(255, 255, 255, .85); font-size: var(--size-small); font-weight: 600; }

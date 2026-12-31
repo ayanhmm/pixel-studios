@@ -45,8 +45,8 @@ select.dc-layers, select.dc-cats { width: 100%; }
 /* ---- (2026-12-26, owner: the drawing desk's look "can still be improved") laid out as a drawing app: the tools down the left, the page
    in the middle with its colours and the picked shape's buttons above it, shapes and layers in sections on the right */
 .dc-wrap { display: grid; grid-template-columns: 66px minmax(300px, 1fr) 312px; gap: 14px; margin-top: 12px; align-items: start; }
-.dc-rail { display: grid; gap: 4px; padding: 6px; border: 1px solid var(--line); border-radius: var(--round-card); background: var(--panel); }
-.dc-tool { display: grid; justify-items: center; gap: 2px; padding: 7px 2px 6px; border: 1px solid transparent; border-radius: var(--round-box); background: transparent; color: var(--muted); font-size: var(--size-tiny); font-weight: 500; }
+.dc-rail { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 6px; border: 1px solid var(--line); border-radius: var(--round-card); background: var(--panel); }
+.dc-tool { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 2px; padding: 7px 2px 6px; border: 1px solid transparent; border-radius: var(--round-box); background: transparent; color: var(--muted); font-size: var(--size-tiny); font-weight: 500; }
 .dc-tool:hover { background: var(--panel2); color: var(--text); filter: none; }
 .dc-tool[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
 .dc-left { min-width: 0; border: 1px solid var(--line); border-radius: var(--round-card); overflow: hidden; background: var(--panel); }
@@ -116,7 +116,7 @@ select.dc-layers, select.dc-cats { width: 100%; }
 .svgm-pick { display: inline-flex; align-items: center; gap: 8px; padding: 5px 6px 5px 12px; border-radius: var(--round-full); color: var(--text); background: color-mix(in srgb, var(--accent) 14%, var(--panel)); }
 .svgm-pick button { width: 22px; height: 22px; min-height: 0; padding: 0; border-radius: 50%; }
 .svgm-pool { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; max-height: 360px; overflow: auto; scrollbar-width: thin; }
-.svgm-pose { display: grid; gap: 2px; padding: 9px 12px; text-align: left; border: 1px solid var(--line); border-radius: var(--round-card); background: var(--panel); color: var(--text); font-size: var(--size-note); }
+.svgm-pose { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; padding: 9px 12px; text-align: left; border: 1px solid var(--line); border-radius: var(--round-card); background: var(--panel); color: var(--text); font-size: var(--size-note); }
 .svgm-pose:hover { border-color: var(--accent); filter: none; }
 .svgm-pose small { font-size: var(--size-small); font-weight: 400; line-height: 1.4; }
 .sg-drop { display: grid; justify-items: center; gap: 6px; padding: 34px 20px; text-align: center; border: 1.5px dashed var(--line); border-radius: var(--round-card); font-size: var(--size-note); cursor: pointer; color: var(--muted); }

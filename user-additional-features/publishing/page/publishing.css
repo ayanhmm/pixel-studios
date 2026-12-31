@@ -10,5 +10,5 @@ label.proj-link { background: var(--panel2); border: 1px solid var(--line); bord
 
 /* Scheduling */
 .sched-line { font-size: var(--size-small); margin-top: 6px; padding: 6px 10px; border-radius: var(--round-box); background: var(--warn-bg); color: var(--text); }
-.sched-form { display: grid; gap: 6px; margin-top: 8px; padding: 10px; border: 1px dashed var(--line); border-radius: var(--round-box); }
+.sched-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; margin-top: 8px; padding: 10px; border: 1px dashed var(--line); border-radius: var(--round-box); }
 .sched-form .s-at { width: auto; min-width: 230px; }
