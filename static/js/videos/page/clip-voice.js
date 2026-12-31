@@ -26,8 +26,8 @@ function voiceMoreBox(r, c, one) {
   const cards = [card(0, first.name || "The scene's voice", first.meta || "none yet"), ...list.map((x, k) => { const a = (S.audio || []).find((y) => y.id === x.audio); return card(k + 1, a?.name || "⚠ Its audio is gone", `${a?.duration ? secs(a.duration) + " s · " : ""}${x.text ? short(x.text, 30) : "a voice piece"}`); }), ...(draft ? [card(list.length + 1, "New voice piece", "not made yet")] : [])];
   const shown = sel === 0 ? first.detail : sel <= list.length ? row(list[sel - 1], sel - 1) : draftRow;
   const more = `<div class="row" style="gap:6px;margin-top:6px;align-items:center">${list.length + (draft ? 1 : 0) < VM_MAX ? `<button type="button" class="ghost small vm-add" data-tip="Another voice after the scene's (up to ${VM_MAX}): one of your audios, or made, uploaded or recorded for it">＋ Another voice piece</button>` : ""} ${help("Other audios after the scene's voice: each one of your audios (Catalog → Audios, voiceovers first), starting when the one before ends (plus a gap) or at a moment of the scene (a word, someone coming in, an action ending…, plus seconds). Write what it says and its words are timed once (by the project's word-timing model, else spread over where it speaks), so the captions show it and the talking character's mouth follows it. With nothing written, only the mouth moves. The scene grows to fit them (unless you set its Length). They're mixed in when you compile the video.")}</div>`;
-  // (2026-12-30, owner) with one voice there is no list beside it: it has the whole width
-  return n === 1 ? `<div class="vo-one"><div class="vo-detail">${shown}</div>${more}</div>` : `<div class="vo-grid"><aside class="vo-list" aria-label="This scene's voices"><div class="vo-cards">${cards.join("")}</div>
+  // (2026-12-30, owner: "i want this to show full time") the list is always there, with one voice or none too
+  return `<div class="vo-grid"><aside class="vo-list" aria-label="This scene's voices"><div class="vo-cards">${cards.join("")}</div>
     ${more}</aside>
     <div class="vo-detail">${shown}</div></div>`;
 }

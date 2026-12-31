@@ -68,7 +68,18 @@ function resetFolds() {   // a new page: every section closed again
   for (const k in SEARCH_DONE) delete SEARCH_DONE[k];
   addOn("agent-autopilot")?.reset();
 }
+// (2026-12-30) An address with no page says so: /my-project/my-video (names, not ids) opened Home without a word, and its ?make=all never ran.
+// Once for an address, and not for one that was right before (a project or video deleted while it was open).
+const ADDRESS_TOLD = new Set();
+function tellWrongAddress() {
+  const at = location.pathname, page = PAGES.includes(view.page), project = !page && projectOf(view.page);
+  if (at === "/" || ADDRESS_TOLD.has(at)) return;
+  ADDRESS_TOLD.add(at);
+  if (page || project && (!view.reelId || reelOf(view.reelId))) return;
+  toast(`Nothing at ${at}, so this is ${project ? "its project" : "Home"}. Addresses use ids: copy one from Projects.`);
+}
 function render() {
+  tellWrongAddress();
   if (!PAGES.includes(view.page) && !projectOf(view.page)) view.page = "home";
   if (location.pathname !== shownPath) { shownPath = location.pathname; resetFolds(); }
   const page = [view.page, view.reelId, view.ws].join(" ");

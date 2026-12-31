@@ -153,7 +153,7 @@ async function renderScene(r, c, i) {
 // first (when it has words to speak, a voice model is in Connections, and it has no voice yet), then the scene; then
 // Build if asked. The same as pressing 🎙 Make the voice and ▶ Generate on this Mac on each one, so any person or agent
 // gets the same result. Scenes made on a site, left out, or already made are skipped (again: made anew).
-// A link runs it too: /<project>/<video>?make=all (&build=1 to build after, &again=1 to remake, &voices=0 for no voices).
+// A link runs it too: /<project id>/<video id>?make=all (&build=1 to build after, &again=1 to remake, &voices=0 for no voices).
 // While it runs <body data-make-all="running">; then "done", and window.pixelStudios.lastMakeAll holds the report.
 const MAKE_ALL = { busy: "", step: "" };
 async function makeAllScenes(rid, opts = {}) {

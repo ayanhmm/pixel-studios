@@ -5,7 +5,7 @@ Run by opening the page with `?selftest=1` (test group `page_checks`). `index.js
 - `page-basics.js`: menus, number boxes, labels, undo
 - `scene-drawing.js`: how a scene is drawn
 - `film-editor.js`: the film editor add-on
-- `page-fixes.js`: small page bugs, the writing desk
+- `page-fixes.js`: small page bugs, the writing desk, an address with nothing at it
 - `review-fixes.js`: fixes from the code review of 2026-12-08
 - `autopilot.js`: the Auto-pilot add-on's page
 - `three-d.js`: the 3D player and the makers inside it
@@ -63,6 +63,7 @@ Run by opening the page with `?selftest=1` (test group `page_checks`). `index.js
 - `dev-test-studio.js`: the Dev test studio: its row in Site Settings, folders and how they stand, a case's page, and that no menu lists it (2026-12-27)
 - `captions-and-sheet.js`: subtitles that break where a speaker pauses, the same groups drawn and measured (Hindi, no punctuation, karaoke, custom captions), and the overview sheet drawn from a scene's layout before it is made (2026-12-29)
 - `queues-and-cut-outs.js`: the waiting lines of work on the Compiling page (a box per connection, grouped by where it works, Pause and Resume, a job's menu and time left, Try again on the Failed tab), a picture card's state in its line, the Videos icon's mark; a cut-out's clean-up (Clean after removal, Clean up with Before and After, Show on, Strength, Save, Erase and Bring back, the switch in a card's settings) (2026-12-29)
+- `card-widths.js`: an image or video card's menu and buttons stay inside it at any width (2026-12-30)
 - `semantic-index.js`: Site Settings → Semantic index: How the index is kept (closed at first, the two mosts, the switch, Check everything now), how many changes wait, the note when a check is due (2026-12-29)
 
 `?selftest=1` runs them all; `&part=1of2` and `&part=2of2` run half each, in two windows at once. In Safari a check waits when the address has changed often: Safari refuses more than 100 changes in 10 seconds.

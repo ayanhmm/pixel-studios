@@ -65,4 +65,18 @@ export default async function (check) {
       return !!w && w.opener === null && w.location.href === "https://example.com/" || JSON.stringify(opened.map(([w, u, n]) => [u, n, w.opener === null]));
     } finally { back(); }
   });
+
+  await check("an address with nothing at it says so, once; a page and a project that are there say nothing (2026-12-30)", async () => {
+    const was = location.pathname + location.search, said = () => $("#toast").textContent, bad = [];
+    const open = (path) => { $("#toast").textContent = ""; history.pushState(null, "", path); view = parseHash(); render(); return said(); };
+    try {
+      if (!/Nothing at \/zz-a-name\/zz-video, so this is Home/.test(open("/zz-a-name/zz-video"))) bad.push("a name: " + said());
+      if (open("/zz-a-name/zz-video")) bad.push("said twice");
+      if (open("/library/images")) bad.push("a page: " + said());
+      const p = S.projects[0];
+      if (p && open(`/${p.id}`)) bad.push("a project: " + said());
+      if (p && !/this is its project/.test(open(`/${p.id}/r-zz`))) bad.push("a missing video: " + said());
+    } finally { history.pushState(null, "", was); view = parseHash(); render(); }
+    return !bad.length || bad.join("; ");
+  });
 }
