@@ -22,7 +22,7 @@ import java.util.Set;
 /**
  * (2026-12-29) What a voice model can do itself: the "acting" block of its folder's pixel-host.json —
  * {"emotions": [...], "emotions_by_language": {"en": [...]}, "directions": true, "voice_description": true, "voice_sample": true,
- * "seed": true, "takes_speed": false}. emotions_by_language, when it names the line's language, takes the place of emotions.
+ * "emotion_sample": true, "seed": true, "takes_speed": false}. emotions_by_language, when it names the line's language, takes the place of emotions.
  * A model that declares none of these gets exactly the request and the sound it always got (of() is null for it).
  * A model that acts an emotion gets that emotion (and its intensity) and the studio adds no sound of its own for it:
  * no emotion speed, pitch, volume or reverb (its pauses, the owner's own speeds and the voice card's effects still apply).
@@ -35,10 +35,10 @@ public final class VoiceActing {
     public static final long SAMPLE_BYTES = 10L * 1024 * 1024;
 
     final Set<String> emotions;
-    final boolean directions, description, sample, seed, takesSpeed;
+    final boolean directions, description, sample, seed, takesSpeed, feeling;   // feeling: it borrows a line's from a recording (VoiceEmotions)
 
-    private VoiceActing(Set<String> emotions, boolean directions, boolean description, boolean sample, boolean seed, boolean takesSpeed) {
-        this.emotions = emotions; this.directions = directions; this.description = description; this.sample = sample; this.seed = seed; this.takesSpeed = takesSpeed;
+    private VoiceActing(Set<String> emotions, boolean directions, boolean description, boolean sample, boolean seed, boolean takesSpeed, boolean feeling) {
+        this.emotions = emotions; this.directions = directions; this.description = description; this.sample = sample; this.seed = seed; this.takesSpeed = takesSpeed; this.feeling = feeling;
     }
 
     /** A voice model's abilities, or null when it declares none (the studio speaks with it as it always did). */
@@ -54,8 +54,8 @@ public final class VoiceActing {
         Set<String> emos = new LinkedHashSet<>();
         for (Object o : Util.list(list)) if (o instanceof String s && !s.isBlank() && s.length() <= 30) emos.add(s.toLowerCase(Locale.ROOT).strip());
         VoiceActing v = new VoiceActing(emos, a.get(Keys.DIRECTIONS) == Boolean.TRUE, a.get(Keys.VOICE_DESCRIPTION) == Boolean.TRUE,
-                a.get(Keys.VOICE_SAMPLE) == Boolean.TRUE, a.get(Keys.SEED) == Boolean.TRUE, a.get(Keys.TAKES_SPEED) != Boolean.FALSE);
-        return v.emotions.isEmpty() && !(a.get(Keys.EMOTIONS_BY_LANGUAGE) instanceof Map<?, ?> m && !m.isEmpty()) && !v.directions && !v.description && !v.sample && !v.seed && v.takesSpeed ? null : v;
+                a.get(Keys.VOICE_SAMPLE) == Boolean.TRUE, a.get(Keys.SEED) == Boolean.TRUE, a.get(Keys.TAKES_SPEED) != Boolean.FALSE, a.get(Keys.EMOTION_SAMPLE) == Boolean.TRUE);
+        return v.emotions.isEmpty() && !(a.get(Keys.EMOTIONS_BY_LANGUAGE) instanceof Map<?, ?> m && !m.isEmpty()) && !v.directions && !v.description && !v.sample && !v.feeling && !v.seed && v.takesSpeed ? null : v;
     }
 
     /** What a host said when it wouldn't speak: its {"error": …} text, cut short, or "" when it gave none. */
@@ -70,6 +70,7 @@ public final class VoiceActing {
     public boolean usesDescription() { return description; }
     public boolean usesSample() { return sample; }
     public boolean takesDirections() { return directions; }
+    public boolean borrowsFeeling() { return feeling; }
 
     /** The direction sent for a piece: its own, else its delivery's description as it applies to the scene (2026-12-30), with a
      *  low intensity said in words, else the emotion in plain words ("" when no delivery was picked). */
@@ -94,7 +95,12 @@ public final class VoiceActing {
 
     /** The piece as the studio shapes it for this model: an acted one keeps its pause and own speed, and loses the emotion's sound. */
     VoiceLines.Piece shaped(VoiceLines.Piece pc) {
-        return acts(pc) ? new VoiceLines.Piece(pc.text(), pc.ownSpeed(), 0, 0, 0, pc.pauseAfter(), pc.emotion(), pc.intensity(), pc.direction(), pc.ownSpeed(), pc.described()) : pc;
+        return acts(pc) ? bare(pc) : pc;
+    }
+
+    /** A piece with no sound of its emotion put on by the studio: only its pause and its own speed. */
+    static VoiceLines.Piece bare(VoiceLines.Piece pc) {
+        return new VoiceLines.Piece(pc.text(), pc.ownSpeed(), 0, 0, 0, pc.pauseAfter(), pc.emotion(), pc.intensity(), pc.direction(), pc.ownSpeed(), pc.described(), pc.emotionSample());
     }
 
     /** The extra fields this model gets for one piece, added to the old request (which stays as it was). */
@@ -151,22 +157,27 @@ public final class VoiceActing {
     private static Path recordingOf(Map<String, Object> card, String delivery) throws IOException {
         if (card == null || Util.str(card, Keys.SAMPLE).isBlank()) throw new IOException("This voice model speaks in a voice copied from a sample: give the voice card a voice sample from the Catalog, or a sound from the Library.");
         String id = Util.str(card, Keys.SAMPLE);
-        if (VoiceSamples.names(id)) {   // (2026-12-31) said to be allowed when it was added
+        if (!VoiceSamples.names(id) && !Util.truthy(card, Keys.SAMPLE_OK)) throw new IOException("Tick that the voice sample is your own voice, or used with permission, before it is used.");
+        return file(id, delivery, "voice card's ");
+    }
+
+    /** The file of a voice sample in the Catalog (said to be allowed when it was added, 2026-12-31) or of a sound in the Library. */
+    static Path file(String id, String delivery, String whose) throws IOException {
+        if (VoiceSamples.names(id)) {
             Path f;
             synchronized (Store.LOCK) { Map<String, Object> x = VoiceSamples.get(id); f = x == null ? null : VoiceSamples.recording(x, delivery); }
-            if (f == null || !Files.isRegularFile(f)) throw new IOException("The voice card's voice sample isn't in the Catalog any more: choose another.");
+            if (f == null || !Files.isRegularFile(f)) throw new IOException("The " + whose + "voice sample isn't in the Catalog any more: choose another.");
             return f;
         }
-        if (!Util.truthy(card, Keys.SAMPLE_OK)) throw new IOException("Tick that the voice sample is your own voice, or used with permission, before it is used.");
         Map<String, Object> a;
         synchronized (Store.LOCK) { a = Store.AUDIO.get(id); }
-        if (a == null) throw new IOException("The voice card's sample isn't in the Library any more.");
+        if (a == null) throw new IOException("The " + whose + "sample isn't in the Library any more.");
         Path src = Bin.ud(Util.str(a, Keys.FILE));
-        if (src == null || !Files.isRegularFile(src)) throw new IOException("The voice card's sample file is missing.");
+        if (src == null || !Files.isRegularFile(src)) throw new IOException("The " + whose + "sample file is missing.");
         return src;
     }
 
-    private static String wav(Path src) throws IOException, InterruptedException {
+    static String wav(Path src) throws IOException, InterruptedException {
         Path tmp = Files.createTempFile("pixel-sample-", ".wav");
         try {
             VoiceTiming.ffmpeg(List.of("-i", src.toString(), "-t", String.valueOf(SAMPLE_SECONDS), "-ac", "1", "-ar", String.valueOf(Voice.SR), "-c:a", "pcm_s16le", tmp.toString()));

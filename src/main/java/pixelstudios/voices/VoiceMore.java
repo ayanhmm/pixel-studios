@@ -196,6 +196,7 @@ public final class VoiceMore {
         double speedX = 1;
         Map<String, Object> effects = null, card = null;   // card: its voice card, for a model that acts (2026-12-29)
         String direction = Util.str(body, Keys.DIRECTION).strip();   // how to say it, for a model that takes directions
+        String feeling = Util.str(body, Keys.EMOTION_SAMPLE).strip();   // the recording its feeling is borrowed from, for a model that borrows one (2027-01-01)
         if (text.isEmpty()) return Response.err(400, "Write what it says first.");
         if (direction.length() > VoiceActing.MAX_TEXT) return Response.err(400, "How to say it is at most " + VoiceActing.MAX_TEXT + " characters.");
         if (text.length() > MAX_TEXT) return Response.err(400, "What it says is at most " + MAX_TEXT + " characters.");
@@ -226,9 +227,12 @@ public final class VoiceMore {
         String bad = Models.ensure(Util.str(e, Keys.ID));
         if (bad != null) return Response.err(502, bad);
         VoiceActing act = VoiceActing.of(e, lang);   // null: the request as before
-        VoiceLines.Piece pc = new VoiceLines.Piece(text, speedX, 0, 0, 0, 0, "", 1, direction, speedX, "");
+        VoiceLines.Piece pc = new VoiceLines.Piece(text, speedX, 0, 0, 0, 0, "", 1, direction, speedX, "", feeling);
         Map<String, Object> ask = Util.obj(Keys.TEXT, text, Keys.LANGUAGE, lang, Keys.VOICE, voice, Keys.SPEED, Util.round3(speedX));
         if (act != null) { try { act.addTo(ask, pc, card, act.sampleFor(card, "")); } catch (IOException ex) { return Response.err(400, ex.getMessage()); } }
+        VoiceEmotions.Felt felt = VoiceEmotions.of(act, e, card, List.of(pc), null);
+        if (felt.problem() != null) return felt.problem();
+        felt.addTo(ask, 0, pc);
         byte[] req = Json.write(ask).getBytes(StandardCharsets.UTF_8);
         HttpResponse<byte[]> r = VoiceTiming.post(e, ModelRole.VOICE, req, "application/json", Map.of());
         Models.used(Util.str(e, Keys.ID));

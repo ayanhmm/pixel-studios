@@ -20,7 +20,8 @@ class H(BaseHTTPRequestHandler):
     def do_POST(self):
         if self.path != "/speak": return self.send(404, {})
         req = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)))
-        if "voice_sample" in req: req["voice_sample"] = len(req["voice_sample"])
+        for k in ("voice_sample", "emotion_sample"):
+            if k in req: req[k] = len(req[k])
         with open("requests.jsonl", "a", encoding="utf-8") as f: f.write(json.dumps(req, sort_keys=True) + "\n")
         if "REFUSE" in req.get("text", ""): return self.send(400, {"error": "Stand-in refuses: use the other voice."})
         buf = io.BytesIO(); w = wave.open(buf, "wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(24000)

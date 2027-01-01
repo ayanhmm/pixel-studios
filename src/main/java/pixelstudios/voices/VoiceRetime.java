@@ -148,6 +148,7 @@ public final class VoiceRetime {
         Map<String, Object> w = new java.util.LinkedHashMap<>();
         for (String k : List.of("narration", "lines", "emotion", "intensity", "speed", "pause_after", "voice_pick")) w.put(k, clip.get(k));
         if (clip.get(Keys.DIRECTION) != null) w.put(Keys.DIRECTION, clip.get(Keys.DIRECTION));   // (2026-12-29) only when it has one: every voice made before keeps its stamp
+        if (clip.get(Keys.EMOTION_SAMPLE) != null) w.put(Keys.EMOTION_SAMPLE, clip.get(Keys.EMOTION_SAMPLE));   // the same (2027-01-01)
         if (clip.get(Keys.EMOTIONS) != null) w.put(Keys.EMOTIONS, clip.get(Keys.EMOTIONS));   // only when it has some: voices made before 2026-12-30 keep their stamp
         return Integer.toHexString(Json.write(w).hashCode());
     }

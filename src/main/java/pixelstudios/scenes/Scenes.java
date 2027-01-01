@@ -38,7 +38,7 @@ public final class Scenes {
     private Scenes() {}
 
     /** What a scene has besides its idea (prompt). */
-    public static final List<String> SCENE_KEYS = List.of("narration", "on_screen_text", "caption_text", "camera", "length", "maker", "emotion", "intensity", "speed", "pause_after", "lines", "emotions", "video_style", "video_style_settings", "direction", "time_marks");   // emotion…emotions: an expressive voice (see Voice; emotions: its own versions of dialogue deliveries); video_style…: the scene's own video style (2026-12-27); direction: how to say it, for voice models that act (2026-12-29); time_marks: named lists of times an add-on wrote (TimeMarks, 2026-12-30)
+    public static final List<String> SCENE_KEYS = List.of("narration", "on_screen_text", "caption_text", "camera", "length", "maker", "emotion", "intensity", "speed", "pause_after", "lines", "emotions", "video_style", "video_style_settings", "direction", "emotion_sample", "time_marks");   // emotion…emotions: an expressive voice (see Voice; emotions: its own versions of dialogue deliveries); video_style…: the scene's own video style (2026-12-27); direction: how to say it, for voice models that act (2026-12-29); time_marks: named lists of times an add-on wrote (TimeMarks, 2026-12-30)
     public static final List<String> LANGUAGES = List.of("en", "hi", "hinglish");
     static final List<String> MAKERS = List.of("site", "render", "custom");
 

@@ -129,9 +129,12 @@ public final class VoiceMaker {
         Path work = null;
         java.util.Set<String> used = new java.util.HashSet<>();   // (2027-01-01) the kept lines this voice is made of
         String conn = Util.str(e, Keys.ID);
+        VoiceEmotions.speaking(conn, 1);
         try {
             Map<String, String> samples;   // by delivery: a voice sample can have a recording for each
             try { samples = act == null ? Map.of() : act.samplesFor(card, pcs); } catch (IOException ex) { return Response.err(400, ex.getMessage()); }
+            VoiceEmotions.Felt felt = VoiceEmotions.of(act, e, card, pcs, new VoiceEmotions.Kept(rid, cid, queued, freshSince, used));   // the recordings its lines' feelings come from
+            if (felt.problem() != null) return felt.problem();
             work = Files.createTempDirectory("pixel-voice-");
             StringBuilder list = new StringBuilder();
             int n = 0;
@@ -139,9 +142,10 @@ public final class VoiceMaker {
             double at = 0;
             for (VoiceLines.Piece pc : pcs) {
                 double sx = body.get(Keys.SPEED_X) instanceof Number nx ? nx.doubleValue() : 1;   // the project voice's own speed
-                VoiceLines.Piece sp = act == null ? pc : act.shaped(pc);   // an acted piece: no emotion sound from the studio
+                VoiceLines.Piece sp = felt.has(n) ? VoiceActing.bare(pc) : act == null ? pc : act.shaped(pc);   // an acted piece: no emotion sound from the studio
                 Map<String, Object> ask = Util.obj(Keys.TEXT, pc.text(), Keys.LANGUAGE, lang, Keys.VOICE, voice, Keys.SPEED, Util.round3(sp.speed() * sx));
                 if (act != null) act.addTo(ask, pc, card, samples.get(pc.emotion()));
+                felt.addTo(ask, n, pc);
                 byte[] req = Json.write(ask).getBytes(StandardCharsets.UTF_8);
                 String piece = VoicePieces.key(conn, req);
                 used.add(piece);
@@ -244,6 +248,7 @@ public final class VoiceMaker {
             Thread.currentThread().interrupt();
             return Response.err(500, "Interrupted");
         } finally {
+            VoiceEmotions.speaking(conn, -1);
             if (work != null) try (var s = Files.walk(work)) { s.sorted(java.util.Comparator.reverseOrder()).forEach(f -> { try { Files.deleteIfExists(f); } catch (IOException ignored) { /* temp */ } }); }
             catch (IOException ignored) { /* temp folder */ }
         }

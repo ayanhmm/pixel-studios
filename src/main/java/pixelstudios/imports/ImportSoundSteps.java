@@ -71,6 +71,7 @@ final class ImportSoundSteps {
             String bad = VoiceMore.error(l, true);
             if (bad != null) imp.note(where + ".voice_more", label + " → voice_more", "Its voice pieces: " + bad + ": left out."); else if (!l.isEmpty()) b.put(Keys.VOICE_MORE, l);
         } else if (s.containsKey(Keys.VOICE_MORE) && s.get(Keys.VOICE_MORE) != null) imp.note(where + ".voice_more", label + " → voice_more", "voice_more must be a list of {audio, start, offset?, text?}: left out.");
+        emotionRecordings(imp, b, where, label);
         if (!s.containsKey(Keys.SFX)) return;
         if (s.get(Keys.SFX) == null) { b.put(Keys.SFX, null); return; }
         if (!(s.get(Keys.SFX) instanceof List)) { imp.note(where + ".sfx", label + " → sfx", "sfx must be a list of {audio, when, offset?, volume?}: left out."); return; }
@@ -84,6 +85,25 @@ final class ImportSoundSteps {
         }
         String bad = TemplateElements.sfxError(l);
         if (bad != null) imp.note(where + ".sfx", label + " → sfx", "Its sounds: " + bad + ": left out."); else b.put(Keys.SFX, l);
+    }
+
+    /** (2027-01-01) The recordings the scene's and its lines' emotions are borrowed from, by name or id ("vs-…": a voice sample). One that isn't here is left out. */
+    private static void emotionRecordings(ImportRun.Run imp, Map<String, Object> b, String where, String label) {
+        if (b.get(Keys.EMOTION_SAMPLE) instanceof String ref && !ref.isBlank()) b.put(Keys.EMOTION_SAMPLE, recording(imp, ref, where + ".emotion_sample", label));
+        if (!(b.get(Keys.LINES) instanceof List<?> ls) || Util.maps(ls).stream().noneMatch(x -> Util.truthy(x, Keys.EMOTION_SAMPLE))) return;
+        List<Object> out = new ArrayList<>();
+        for (Object l : ls) {
+            if (!(l instanceof Map<?, ?> m) || !Util.truthy(Util.map(m), Keys.EMOTION_SAMPLE)) { out.add(l); continue; }
+            Map<String, Object> o = new LinkedHashMap<>(Util.map(m));
+            String id = recording(imp, Util.str(o, Keys.EMOTION_SAMPLE), where + ".lines[" + out.size() + "].emotion_sample", label);
+            if (id == null) o.remove(Keys.EMOTION_SAMPLE); else o.put(Keys.EMOTION_SAMPLE, id);
+            out.add(o);
+        }
+        b.put(Keys.LINES, out);
+    }
+
+    private static String recording(ImportRun.Run imp, String ref, String id, String label) {
+        return pixelstudios.catalog.VoiceSamples.names(ref) ? ref : ImportFileSteps.audio(imp, ref, id, label + " → emotion recording → " + ref, "voice");
     }
 
     /** Who speaks it: "" (the project's default voice), "same" (the scene before's) or one of the project's voices by name or id. */

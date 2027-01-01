@@ -244,6 +244,8 @@ public final class AddOns {
         List<Map<String, Object>> entries();
         /** Start it (if it isn't answering already) and wait for its health check: null when it's up, else why not. */
         String ensure(String id);
+        /** (2027-01-01) Let go of its memory now, when nothing asks it anything: another model needs the room. */
+        default void rest(String id) {}
         /** It was just used (its idle time starts again). */
         void used(String id);
         /** Its state on its card: running, busy, stopped, error (with why). */

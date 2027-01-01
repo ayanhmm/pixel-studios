@@ -134,6 +134,7 @@ lists them; with a name at the end, such as `kokoro-voice`, it sets that one up.
 | `hyperframes-render` | HyperFrames 0.9.102 (npm), with the exact packages in package-lock.json | about 1.3 GB | 9104 |
 | `indic-mio-voice` | Indic-Mio, revision 25feace00ca7, with MioCodec 25Hz 24kHz (3a737f0de2c6) and WavLM Base+ (98fd61b9c652) | about 3.6 GB | 9109 |
 | `kokoro-voice` | Kokoro-82M v1.0, int8 ONNX (kokoro-onnx release model-files-v1.0), with kokoro-onnx 0.6.1 | about 0.3 GB | 9101 |
+| `indextts-voice` | IndexTTS 2.5, 8-bit MLX (vanch007/mlx-indextts2-2.5-8bit), with mlx-indextts be20a330eafc | about 3.6 GB | 9118 |
 | `multilingual-e5-small` | multilingual-e5-small, 8-bit ONNX (Xenova), revision 761b726dd34f, with onnxruntime 1.32.0 | about 0.4 GB | 9110 |
 | `qwen3-tts-small-copy` | Qwen3-TTS 12Hz 0.6B Base, 8-bit MLX (mlx-community), revision 50f45ef0047c, with mlx-audio 0.6.13 | about 2.7 GB | 9112 |
 | `qwen3-tts-small-voices` | Qwen3-TTS 12Hz 0.6B CustomVoice, 8-bit MLX (mlx-community), revision 049ef77fe881, with mlx-audio 0.6.13 | about 2.7 GB | 9111 |
@@ -162,6 +163,7 @@ Each card's **Settings** tab has the model's own settings. The default of each i
 | `hyperframes-render` | **Memory**: Automatic (default), Low memory (slower), Faster (more memory) |
 | `indic-mio-voice` | **Memory**: Automatic (default), Low memory (slower) |
 | `kokoro-voice` | **Memory**: Automatic (default), Low memory (slower) |
+| `indextts-voice` | **Memory**: Low memory (slower, default), Faster |
 | `multilingual-e5-small` | **Memory**: Automatic (default), Low memory (slower); **Texts at a time**: 1 (least memory), 8, All of a request (default) |
 | `qwen3-tts-small-copy` | **Memory**: Automatic (default), Low memory (slower), Faster |
 | `qwen3-tts-small-voices` | **Memory**: Automatic (default), Low memory (slower), Faster |
@@ -177,6 +179,7 @@ None of these has been tried on the owner's Mac yet; each README says what is st
 
 - **Qwen3-TTS small, ready voices** (`qwen3-tts-small-voices`, 0.6B CustomVoice, Apple silicon): nine ready voices (Ryan and Aiden first), English only; for acted lines use Qwen3-TTS voice design.
 - **Qwen3-TTS small, voice of a sample** (`qwen3-tts-small-copy`, 0.6B Base, Apple silicon): speaks in the voice of a sample you give it, English only.
+- **IndexTTS** (`indextts-voice`, 2.5, Apple silicon): speaks in the voice of a sample, with the **emotion of another recording**, so a character stays one person while the feeling changes. English only, about 20 to 30 seconds a line on an 8 GB M1, 1 to 2 minutes for the first one or when other apps fill the memory. Each line's **Emotion recording** is an actor from CREMA-D or any sound in the Library; left empty, Qwen3-TTS voice design acts the line first. Read its licence (bilibili Model Use License) before you earn with it, and credit it.
 - **BiRefNet lite** (`birefnet-lite-cutout`): background removal with fine edges such as hair, on any computer.
 - **CLIP match score** (`clip-match-score`, needs ffmpeg): how well a picture or video matches an English description (0 to 1), not how good it looks; for a video it looks at a few frames, so it can't judge movement.
 - **DNSMOS voice score** (`dnsmos-voice-score`, Microsoft, CC BY 4.0, needs ffmpeg): how clean a voice recording sounds (1 to 5), with the speech and background parts.

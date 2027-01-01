@@ -188,6 +188,12 @@ public final class ModelRunner {
         catch (IOException e) { return ""; }
     }
 
+    /** (2027-01-01) Stop it to free its memory, unless it is answering something. */
+    public static synchronized void rest(String id) {
+        var n = ASKED.get(id);
+        if ((n == null || n.get() == 0) && !"busy".equals(LocalModels.STATUS.get(id)) && LocalModels.RUNNING.get(id) != null && LocalModels.RUNNING.get(id).process() != null) stop(id);
+    }
+
     /** Stop it if the studio started it (its whole process tree). Something started elsewhere is left running. */
     public static String stop(String id) {
         LocalModels.Run r = LocalModels.running.remove(id);

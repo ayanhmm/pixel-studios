@@ -4,7 +4,7 @@ its request is read are in engine.py beside it, and the model's own calls are in
 
 The Pixel Studios voice contract, on 127.0.0.1 only:
   GET  /health -> {ok, role: "voice", name, voices, languages, loaded}
-  POST /speak  {text, language?, voice?, speed?, emotion?, intensity?, direction?, voice_description?, voice_sample?, seed?}
+  POST /speak  {text, language?, voice?, speed?, emotion?, intensity?, direction?, voice_description?, voice_sample?, emotion_sample?, seed?}
                -> audio/wav, or {error} with 400 (what was sent), 503 (busy or short of memory) or 500
 One line is spoken at a time: another waits its turn for up to 4 minutes. The model is loaded for the first line and let
 go after --idle minutes with nothing to say, or after every line when engine.py sets LET_GO_EACH. Nothing is fetched from the internet here (setup.py downloads the model).
@@ -75,7 +75,7 @@ def local_request(h):
     port = h.server.server_address[1]
     host = (h.headers.get("Host") or "").strip().lower()
     if host not in (f"127.0.0.1:{port}", f"localhost:{port}") or h.headers.get("Origin") is not None:
-        h.rfile.read(min(int(h.headers.get("Content-Length") or 0), 15_000_000))   # taken in first, or the refusal may not arrive
+        h.rfile.read(min(int(h.headers.get("Content-Length") or 0), 30_000_000))   # taken in first, or the refusal may not arrive
         h.send_response(403)
         h.send_header("Content-Length", "0")
         h.end_headers()
@@ -97,8 +97,9 @@ def problem(body):
         return "speed is 0.5 to 2"
     if body.get("intensity") is not None and not (isinstance(body["intensity"], (int, float)) and 0 <= body["intensity"] <= 2):
         return "intensity is 0 to 2"
-    if body.get("voice_sample") is not None and not (isinstance(body["voice_sample"], str) and len(body["voice_sample"]) <= 14_000_000):
-        return "voice_sample is a WAV file in base64, at most 10 MB"
+    for k in ("voice_sample", "emotion_sample"):
+        if body.get(k) is not None and not (isinstance(body[k], str) and len(body[k]) <= 14_000_000):
+            return f"{k} is a WAV file in base64, at most 10 MB"
     return engine.problem(body)
 
 
@@ -129,7 +130,7 @@ class Host(BaseHTTPRequestHandler):
             return self.send(404, {"error": "Not found"})
         try:
             n = int(self.headers.get("Content-Length") or 0)
-            if n > 15_000_000:
+            if n > 30_000_000:
                 return self.send(400, {"error": "The request is too big."})
             body = json.loads(self.rfile.read(n) or b"{}")
             if not isinstance(body, dict):

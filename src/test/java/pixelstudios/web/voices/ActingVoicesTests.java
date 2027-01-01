@@ -37,7 +37,7 @@ final class ActingVoicesTests {
             if (Files.isRegularFile(f)) for (String line : Text.read(f).split("\n")) if (!line.isBlank()) out.add(JsonValue.parse(line));
             return out;
         }
-        void forget() { Steps.unlink(folder.resolve("requests.jsonl")); }
+        void forget() { if (Files.exists(folder.resolve("requests.jsonl"))) Steps.unlink(folder.resolve("requests.jsonl")); }
     }
 
     /** The recording host in models/(folder), with this pixel-host.json beside it (its "acting" is read from there). */
@@ -73,6 +73,7 @@ final class ActingVoicesTests {
         Host tags = host(ctx, "av-tags", JsonValue.obj("name", "tags", "acting", JsonValue.obj("emotions", JsonValue.arr("sad"),
                 "emotions_by_language", JsonValue.obj("hi", JsonValue.arr("calm")), "seed", true, "takes_speed", false)));
         Host copy = host(ctx, "av-copy", JsonValue.obj("name", "copy", "acting", JsonValue.obj("voice_sample", true)));
+        Host borrow = host(ctx, "av-borrow", JsonValue.obj("name", "borrow", "acting", JsonValue.obj("voice_sample", true, "emotion_sample", true, "seed", true, "takes_speed", false)));
         List<JsonValue> made = new ArrayList<>();
         try {
             oldRequest(plain, made);
@@ -80,9 +81,10 @@ final class ActingVoicesTests {
             unacted(tags, made);
             described(act, made);
             copied(ctx, copy, act, made);
+            borrowed(ctx, borrow, act, made);
         } finally {
             for (JsonValue r : made) Steps.drop(r, Api.state().get("projects").byId(r.str("project")));
-            for (Host h : List.of(plain, act, tags, copy)) { ok("/api/local-models/" + h.m().str("id") + "/stop"); Api.delete("/api/local-models/" + h.m().str("id")); }
+            for (Host h : List.of(plain, act, tags, copy, borrow)) { ok("/api/local-models/" + h.m().str("id") + "/stop"); Api.delete("/api/local-models/" + h.m().str("id")); }
         }
     }
 
@@ -185,6 +187,41 @@ final class ActingVoicesTests {
         List<JsonValue> q = h.requests();
         check(q.size() == 2 && q.get(0).dbl("voice_sample") > 2.5 * q.get(1).dbl("voice_sample") && q.get(1).dbl("voice_sample") > 0, q);
         check(words.requests().stream().allMatch(x -> x.is("voice_description", "An old man.") && !x.has("voice_sample")), words.requests());
+    }
+
+    /** (2027-01-01) A model that borrows a feeling: a line's own recording goes with it; a line said in some way is acted first by the
+     *  model that takes directions; a plain line has none; the studio puts no sound of the emotion on top. */
+    private static void borrowed(TestContext ctx, Host h, Host actor, List<JsonValue> made) {
+        String who = Steps.upload("/api/audio/upload?kind=voice&name=TEST%20who", Steps.sine(ctx.tmp().resolve("who.mp3"), "sine=f=330:duration=6"), "who.mp3").str("id");
+        String feel = Steps.upload("/api/audio/upload?kind=voice&name=TEST%20feel", Steps.sine(ctx.tmp().resolve("feel.mp3"), "sine=f=440:duration=3"), "feel.mp3").str("id");
+        String[] v = video(h, JsonValue.obj("name", "Her", "voice", "v1", "sample", who, "sample_ok", true, "description", "A woman of thirty."), made);
+        actor.forget();
+        ok(v[2], JsonValue.obj("lines", JsonValue.arr(line("One", "emotion", "angry", "emotion_sample", feel, "intensity", 0.5, "pause_after", 0),
+                line("Two", "emotion", "angry", "pause_after", 0), line("Three", "direction", "Close to tears.", "pause_after", 0), line("Four", "pause_after", 0))));
+        JsonValue vo = ok(v[2] + "/voice", JsonValue.obj()).get("voice");
+        List<JsonValue> q = h.requests(), a = actor.requests();
+        eq(a.stream().map(x -> x.str("text") + "|" + x.str("direction") + "|" + x.str("voice_description")).toList(),
+                List.of("Two|" + words("angry") + "|A woman of thirty.", "Three|Close to tears.|A woman of thirty."));
+        check(q.size() == 4 && q.stream().allMatch(x -> x.dbl("voice_sample") > 2 * 64000 && x.dbl("speed") == 1 && !x.has("direction")), q);
+        check(q.get(0).dbl("emotion_sample") > 1.8 * q.get(1).dbl("emotion_sample") && q.get(0).dbl("intensity") == 0.5, q);   // 3 s chosen; 1 s acted
+        check(q.get(1).dbl("intensity") == 1 && q.get(2).dbl("emotion_sample") > 60000 && !q.get(3).has("emotion_sample") && !q.get(3).has("intensity"), q);
+        check(Math.abs(vo.dbl("duration") - 4) < 0.15, vo);   // angry's own speed-up isn't put on
+        // the scene's recording is for the lines without one; a changed one marks the voice; a bad or lost one is said
+        h.forget(); actor.forget();
+        ok(v[2], JsonValue.obj("emotion_sample", feel, "lines", JsonValue.arr(line("Five", "emotion", "sad"))));
+        check(reel(v[1]).get("clips").get(0).truthy("voice_remake"));
+        ok(v[2] + "/voice", JsonValue.obj());
+        check(actor.requests().isEmpty() && h.requests().get(0).dbl("emotion_sample") > 120000, h.requests());
+        eq(Steps.post(v[2], JsonValue.obj("emotion_sample", 7)), 400);
+        ok(v[2], JsonValue.obj("emotion_sample", "a-gone"));
+        Http.Res lost = Http.call("POST", v[2] + "/voice", JsonValue.obj());
+        check(lost.status() == 400 && lost.json().toString().contains("emotion"), lost);
+        // a voice piece and a delivery's ▶ borrow one too
+        h.forget(); actor.forget();
+        ok(v[2] + "/voice-more/speak", JsonValue.obj("text", "Over here", "direction", "Call it out."));
+        ok(v[2] + "/voice-more/speak", JsonValue.obj("text", "Over there", "emotion_sample", feel));
+        ok("/api/deliveries/sample", JsonValue.obj("name", "sad", "project", v[0]));
+        check(h.requests().size() == 3 && h.requests().stream().allMatch(x -> x.has("emotion_sample")) && actor.requests().size() == 2, h.requests(), actor.requests());
     }
 
     /** A model that acts some emotions only: the others keep the studio's sound (here its tempo, as the model takes no speed). */

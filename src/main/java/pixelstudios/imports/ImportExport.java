@@ -92,6 +92,12 @@ public final class ImportExport {
                     for (Map<String, Object> x : Util.maps(v)) { Map<String, Object> o = new LinkedHashMap<>(x); o.put(Keys.AUDIO, ImportRefs.audioRef(Util.str(x, Keys.AUDIO))); l.add(o); }
                     v = l;
                 }
+                else if (k.equals("emotion_sample")) v = ImportRefs.audioRef(String.valueOf(v));
+                else if (k.equals("lines")) {   // (2027-01-01) a line's emotion recording by name
+                    List<Object> l = new ArrayList<>();
+                    for (Map<String, Object> x : Util.maps(v)) { Map<String, Object> o = new LinkedHashMap<>(x); if (Util.truthy(o, Keys.EMOTION_SAMPLE)) o.put(Keys.EMOTION_SAMPLE, ImportRefs.audioRef(Util.str(x, Keys.EMOTION_SAMPLE))); l.add(o); }
+                    v = l;
+                }
                 else if (k.equals("bg")) {
                     Map<String, Object> back = new LinkedHashMap<>(Util.map(v));
                     if (Util.truthy(back, Keys.VIDEO)) { Map<String, Object> vc = Cards.videoCard(reel, Util.str(back, Keys.VIDEO)); back.put(Keys.VIDEO, vc != null ? Util.str(vc, Keys.NAME) : ImportRefs.videoRef(Util.str(back, Keys.VIDEO))); }

@@ -1216,12 +1216,17 @@
           },
           "lines": {
             "type": "array",
-            "description": "\ud83c\udf99 Voice: its narration line by line, [{text, emotion?, intensity?, speed?, pause_after?, direction?}] (at most 60). A line's direction wins over the scene's."
+            "description": "\ud83c\udf99 Voice: its narration line by line, [{text, emotion?, intensity?, speed?, pause_after?, direction?, emotion_sample?}] (at most 60). A line's direction and emotion_sample win over the scene's."
           },
           "direction": {
             "type": "string",
             "maxLength": 300,
             "description": "\ud83c\udf99 Voice (2026-12-29): how to say it, in a few words (\"Whisper it, scared\"), for voice models that take written directions; it wins over the emotion for them, and the studio adds no emotion sound of its own. Other models leave it out. Changing it marks the voice Needs remake."
+          },
+          "emotion_sample": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "\ud83c\udf99 Voice (2027-01-01): the id of a Library sound (or of a voice sample in the Catalog) whose emotion the voice borrows, for voice models that take one (IndexTTS); the voice stays the voice card's. Left out: a voice model that takes directions acts the line first and that is borrowed. Other models leave it out. Changing it marks the voice Needs remake."
           },
           "time_marks": {
             "type": "object",

@@ -1,5 +1,10 @@
 # Status
 
+## 2027-01-01: IndexTTS, a voice that borrows its emotion
+- New locally hosted voice model `indextts-voice` (port 9118, English): the voice card's sample says who speaks, and a line's or scene's **Emotion recording** (`emotion_sample`) how. With none, Qwen3-TTS voice design acts all the scene's lines first, is let go of, and IndexTTS borrows from those. Core: `voices.VoiceEmotions`; `ModelHost.rest` lets a model go.
+- On the owner's Mac its folder was copied from the earlier test, not downloaded. The Set up button's download has not been run.
+- Tested with stand-ins (`acting_voices`, `voice_hosts`, `model_setup`) and with real lines on a scratch copy (two lines, one with an actor's recording and one acted first: 174 s the first time with the memory full; then 26 s for one line). Live since 2027-01-01, with its card in Connections → Audio.
+
 ## 2027-01-01: 21 more online models
 - Each company's model is a folder in the online models add-on (video, clipping, renderers, video and picture background removal, scoring, pictures, voices, music, captions, semantic index). **Before you connect** shows its price, free limit, commercial use and data use as read that day. Ones that make something (video, clips, renders, music, video cut-outs) are made from the card's **Make** tab, with the cost shown first.
 - Core `ai.ModelRole` has two new roles, `video-maker` and `clipper`; `music` now has an address (`/music`).

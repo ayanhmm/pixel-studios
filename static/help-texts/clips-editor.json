@@ -312,6 +312,26 @@
       "instruction"
     ]
   },
+  "clips-editor.scene.voice.emotion-recording": {
+    "title": "Emotion recording",
+    "where": "Clips editor → a scene → Clip voice → Whose emotion",
+    "short": "A recording whose emotion the voice borrows. The voice stays the voice card's own.",
+    "points": [
+      "For voice models that borrow an emotion (IndexTTS): an actor saved from CREMA-D, or any sound in the Library. Its words don't matter.",
+      "Left empty, a voice model that takes directions (Qwen3-TTS) acts the line first, as How to say it or the delivery says, and that is borrowed.",
+      "A line can have its own (above). Strength is how much of the emotion is borrowed."
+    ],
+    "go": {
+      "needs": "video",
+      "say": "Open a video → Clips editor → a scene → Clip voice"
+    },
+    "words": [
+      "emotion",
+      "actor",
+      "indextts",
+      "crema-d"
+    ]
+  },
   "clips-editor.scene.voice.delivery-settings": {
     "title": "Delivery settings",
     "where": "Clips editor → a scene → Delivery settings",

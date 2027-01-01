@@ -101,6 +101,8 @@ final class VoiceHostTests {
         try { contract(sv, "en", "aiden"); smallVoices(sv); } finally { Programs.kill(sv.p()); }
         Run sc = start(ctx, "qwen3-tts-small-copy");
         try { contract(sc, "en", "sample"); smallCopy(sc); } finally { Programs.kill(sc.p()); }
+        Run ix = start(ctx, "indextts-voice");
+        try { contract(ix, "en", "sample"); borrowed(ix); } finally { Programs.kill(ix.p()); }
     }
 
     /** A 1 s WAV in base64, as the studio sends a voice card's sample. */
@@ -192,6 +194,24 @@ final class VoiceHostTests {
         check(r.lastGenerate().is("speaker", "ryan"), r.lastGenerate());   // no voice chosen: the first
         Res h = call(r.port(), "GET", "/health", null, "127.0.0.1:" + r.port(), null);
         check(h.json().get("voices").strs().subList(0, 2).equals(List.of("ryan", "aiden")) && h.json().get("voices").size() == 9, h);
+    }
+
+    /** (2027-01-01) IndexTTS: no voice sample, no line; the emotion recording and the strength reach the model; a long line goes in short parts. */
+    private static void borrowed(Run r) {
+        Res none = post(r.port(), good("en", "sample").without("voice_sample"));
+        check(none.status() == 400 && none.json().str("error").contains("voice sample"), none);
+        eq(post(r.port(), good("en", "sample").with("text", "नमस्ते दोस्तों")).status(), 400);
+        eq(post(r.port(), good("en", "sample").with("emotion_sample", 5)).status(), 400);
+        eq(post(r.port(), good("en", "sample").with("emotion_sample", "!!not base64!!")).status(), 400);
+        eq(post(r.port(), good("en", "sample")).status(), 200);
+        JsonValue g = r.lastGenerate();
+        check(g.get("feeling").num() == 0 && g.get("voice").num() > 40000 && g.dbl("strength") == 1, g);
+        String say = "She and I talked on the phone almost every day. But whenever I asked to visit, there was a reason, and then another one, until I stopped asking her about it at all.";
+        eq(post(r.port(), good("en", "sample").with("emotion_sample", sample(), "intensity", 0.6, "text", say)).status(), 200);
+        g = r.lastGenerate();
+        List<String> parts = g.get("parts").strs();
+        check(g.get("feeling").num() > 40000 && g.dbl("strength") == 0.6 && g.get("keep").isFalse(), g);
+        check(parts.size() == 3 && parts.stream().allMatch(x -> x.length() <= 90) && String.join(" ", parts).equals(say), parts);
     }
 
     /** The small Qwen that copies a sample: no sample, no line; the decoded sample reaches the model; Hindi is refused. */

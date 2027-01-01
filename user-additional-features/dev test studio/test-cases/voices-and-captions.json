@@ -455,6 +455,29 @@
         "Voice studio",
         "Voices"
       ]
+    },
+    {
+      "id": "indextts-emotion-recording",
+      "name": "One voice, its emotion from another recording",
+      "description": "IndexTTS speaks as the voice card's sample, with the emotion of a recording chosen for the line.\n\nFrom history.md 2027-01-01.",
+      "folders": [
+        "Videos/Voices and captions"
+      ],
+      "start": "IndexTTS and Qwen3-TTS voice design set up in Connections → Audio, and a voice sample. About three minutes.",
+      "steps": [
+        "Make a TEST project with IndexTTS as its voice model and a voice card with the voice sample",
+        "In a TEST video's scene, open Clip voice → Generate and write two English lines",
+        "On the first line press Emotion recording and choose an actor's recording (CREMA-D) from the Library; press ▶ beside it",
+        "On the second line leave it empty and write How to say it: Close to tears",
+        "Press Make the voice, then ▶",
+        "Open Edit as text, change the second line's pause, and look at the first line again"
+      ],
+      "expect": "Both lines are the voice card's person; the first has the actor's emotion, the second sounds close to tears. The first line keeps its emotion recording after Edit as text. Only one of the two models is running at a time (Connections).",
+      "clean_up": "Delete the TEST video and project.",
+      "covers": [
+        "Voices",
+        "Locally hosted models"
+      ]
     }
   ]
 }

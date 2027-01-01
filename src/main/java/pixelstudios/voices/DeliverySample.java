@@ -61,9 +61,13 @@ public final class DeliverySample implements DeliverySampler {
         Path raw = null, wav = null;
         try {
             VoiceActing act = VoiceActing.of(e, lang);   // (2026-12-30) a model that reads the description is sent it, as a scene's line is
-            VoiceLines.Piece asked = pcs.get(0), pc = act == null ? asked : act.shaped(asked);
+            VoiceLines.Piece asked = pcs.get(0);
+            VoiceEmotions.Felt felt = VoiceEmotions.of(act, e, card, pcs, null);
+            if (felt.problem() != null) return felt.problem();
+            VoiceLines.Piece pc = felt.has(0) ? VoiceActing.bare(asked) : act == null ? asked : act.shaped(asked);
             Map<String, Object> ask = Util.obj(Keys.TEXT, pc.text(), Keys.LANGUAGE, lang, Keys.VOICE, voice, Keys.SPEED, Util.round3(pc.speed() * speedX));
             if (act != null) act.addTo(ask, asked, card, act.sampleFor(card, asked.emotion()));
+            felt.addTo(ask, 0, asked);
             byte[] req = Json.write(ask).getBytes(StandardCharsets.UTF_8);
             HttpResponse<byte[]> r = VoiceTiming.post(e, ModelRole.VOICE, req, "application/json", Map.of());
             Models.used(Util.str(e, Keys.ID));

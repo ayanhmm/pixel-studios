@@ -11,6 +11,7 @@ The small programs that run a model on this Mac and answer the studio over local
 - `goonj-voice/`, `kokoro-voice/`: voices
 - `qwen3-tts-voice/`, `indic-mio-voice/`: voices that act (directions and a voice description; emotion tags and a voice sample)
 - `qwen3-tts-small-voices/`, `qwen3-tts-small-copy/`: smaller Qwen3-TTS voices (nine ready voices; the voice of a sample), English only
+- `indextts-voice/`: the voice of a sample with the emotion of another recording, English only
 - `hyperframes-render/`: video renderer (Node)
 - `multilingual-e5-small/`, `embeddinggemma-300m/`: search by meaning (embedders)
 - `rembg-cutout/`: background removal on Windows, a Mac or Linux (rembg)

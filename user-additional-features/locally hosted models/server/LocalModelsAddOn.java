@@ -50,6 +50,7 @@ public final class LocalModelsAddOn implements AddOns.Server, AddOns.ModelHost {
 
     @Override public String ensure(String id) { return ModelRunner.ensure(id); }
 
+    @Override public void rest(String id) { ModelRunner.rest(id); }
     @Override public void used(String id) { ModelRunner.used(id); }
 
     @Override public void status(String id, String status, String error) { ModelRunner.setStatus(id, status, error); }

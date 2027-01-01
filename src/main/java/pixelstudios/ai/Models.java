@@ -104,6 +104,9 @@ public final class Models {
         return h == null ? NO_MODELS : h.ensure(id);
     }
 
+    /** Let go of its memory now, if nothing asks it anything: for two models that work on one thing, one after the other. */
+    public static void rest(String id) { AddOns.ModelHost h = hostOf(id); if (h != null) h.rest(id); }
+
     /** It was just used. */
     public static void used(String id) { AddOns.ModelHost h = hostOf(id); if (h != null) h.used(id); }
 

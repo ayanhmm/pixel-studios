@@ -17,7 +17,8 @@ def unload(m):
     with open(LOG, "a") as f: f.write(json.dumps({"call": "unload"}) + "\n")
 
 
-def generate(m, **kw):
+def generate(m, parts=None, voice=None, feeling=None, **kw):
+    if parts is not None: kw.update(parts=parts, voice=len(voice), feeling=len(feeling or b""))   # IndexTTS: a line in parts and its recordings
     with GUARD: RUNNING[0] += 1; at_once = RUNNING[0]
     time.sleep(0.4)
     with GUARD: RUNNING[0] -= 1

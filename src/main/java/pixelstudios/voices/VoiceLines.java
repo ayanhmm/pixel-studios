@@ -14,11 +14,14 @@ final class VoiceLines {
     // ------------------------------------------------------------ the lines to speak
     /** A piece to speak: its sound as the studio makes it (speed, pitch, volume, reverb), the pause after it, and (2026-12-29)
      *  what a voice model that acts needs instead: its emotion, intensity and direction, its own speed without the emotion's,
-     *  and (2026-12-30) its delivery's description as it applies to this scene ("" when no delivery was picked). */
+     *  and (2026-12-30) its delivery's description as it applies to this scene ("" when no delivery was picked),
+     *  and (2027-01-01) the recording its feeling is borrowed from ("" for none), for a voice model that borrows one. */
     record Piece(String text, double speed, double pitch, double volume, double reverb, double pauseAfter,
-                 String emotion, double intensity, String direction, double ownSpeed, String described) {
+                 String emotion, double intensity, String direction, double ownSpeed, String described, String emotionSample) {
+        Piece(String text, double speed, double pitch, double volume, double reverb, double pauseAfter,
+              String emotion, double intensity, String direction, double ownSpeed, String described) { this(text, speed, pitch, volume, reverb, pauseAfter, emotion, intensity, direction, ownSpeed, described, ""); }
         Piece(String text, double speed, double pitch, double volume, double reverb, double pauseAfter) { this(text, speed, pitch, volume, reverb, pauseAfter, "", 1, "", speed, ""); }
-        Piece withPause(double p) { return new Piece(text, speed, pitch, volume, reverb, p, emotion, intensity, direction, ownSpeed, described); }
+        Piece withPause(double p) { return new Piece(text, speed, pitch, volume, reverb, p, emotion, intensity, direction, ownSpeed, described, emotionSample); }
     }
 
     /** The narration as pieces to speak, each with its sound, and the pause after it. */
@@ -26,7 +29,7 @@ final class VoiceLines {
         List<Piece> out = new ArrayList<>();
         if (!expressive) {
             String t = Voice.PAUSE.matcher(Util.str(clip, Keys.NARRATION)).replaceAll(" ").replaceAll("\\s+", " ").strip();
-            if (!t.isEmpty()) out.add(new Piece(t, 1, 0, 0, 0, 0, "", 1, Util.str(clip, Keys.DIRECTION).strip(), 1, ""));   // its direction: for models that take one
+            if (!t.isEmpty()) out.add(new Piece(t, 1, 0, 0, 0, 0, "", 1, Util.str(clip, Keys.DIRECTION).strip(), 1, "", Util.str(clip, Keys.EMOTION_SAMPLE).strip()));   // its direction: for models that take one
             return out;
         }
         Map<String, Object> table = Voice.emotions(project);
@@ -41,6 +44,7 @@ final class VoiceLines {
             double baseSpeed = l.get(Keys.SPEED) instanceof Number n ? n.doubleValue() : clip.get(Keys.SPEED) instanceof Number n2 ? n2.doubleValue() : 1;
             double speed = baseSpeed * (1 + (Util.num(e, Keys.SPEED) - 1) * k);
             String dir = Util.str(l, Keys.DIRECTION).isBlank() ? Util.str(clip, Keys.DIRECTION) : Util.str(l, Keys.DIRECTION);   // (2026-12-29) how to say it
+            String felt = Util.str(l, Keys.EMOTION_SAMPLE).isBlank() ? Util.str(clip, Keys.EMOTION_SAMPLE) : Util.str(l, Keys.EMOTION_SAMPLE);
             double after = l.get(Keys.PAUSE_AFTER) instanceof Number n ? n.doubleValue()
                     : i == lines.size() - 1 ? (clip.get(Keys.PAUSE_AFTER) instanceof Number n2 ? n2.doubleValue() : 0) : Util.num(e, Keys.PAUSE);
             // [pause 0.6] inside a line: it's spoken in parts, with that pause between them
@@ -54,7 +58,7 @@ final class VoiceLines {
                 double p = parts.get(j)[1] != null ? Math.min(5, Double.parseDouble(parts.get(j)[1])) : j == parts.size() - 1 ? after : 0;
                 if (t.isEmpty()) { if (!out.isEmpty() && p > 0) { Piece q = out.remove(out.size() - 1); out.add(q.withPause(q.pauseAfter() + p)); } continue; }
                 out.add(new Piece(t, Math.max(0.5, Math.min(2, speed)), Util.num(e, Keys.PITCH) * k, Util.num(e, Keys.VOLUME) * k, Math.min(1, Util.num(e, Keys.REVERB) * k), p,
-                        emo.toLowerCase(Locale.ROOT).strip(), k, dir.strip(), Math.max(0.5, Math.min(2, baseSpeed)), emo.isBlank() ? "" : Util.str(e, Keys.DESCRIPTION).strip()));
+                        emo.toLowerCase(Locale.ROOT).strip(), k, dir.strip(), Math.max(0.5, Math.min(2, baseSpeed)), emo.isBlank() ? "" : Util.str(e, Keys.DESCRIPTION).strip(), felt.strip()));
             }
         }
         return out;

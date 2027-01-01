@@ -14,7 +14,7 @@
 
 ## CREMA-D: actors' emotions
 
-**Catalog → Audios → ＋ Add audio → Online libraries → CREMA-D** finds short recordings of real actors by emotion. It doesn't make a voice: a recording shows a voice model that takes one how a line should feel.
+**Catalog → Audios → ＋ Add audio → Online libraries → CREMA-D** finds short recordings of real actors by emotion. It doesn't make a voice: a recording shows a voice model that takes one (IndexTTS) how a line should feel: choose it as a line's **Emotion recording** in Clip voice.
 
 1. Pick the **emotion** (angry, sad, afraid, happy, disgusted, calm), and if you like women or men, how clear it should be, and words they say. Press **Search**.
 2. **▶** plays a recording. The clearest come first: *95% clear* is how strongly listeners heard that emotion, not how good the acting is.
