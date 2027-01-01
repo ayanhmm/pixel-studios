@@ -1,6 +1,7 @@
 {
   "name": "multilingual-e5-small (embedder)",
   "role": "embedder",
+  "logo": "microsoft",
   "type": "service",
   "start": "{folder}/venv/bin/python {hosts}/multilingual-e5-small/serve.py --port {port}",
   "start_windows": "\"{folder}\\venv\\Scripts\\python.exe\" \"{hosts}/multilingual-e5-small/serve.py\" --port {port}",

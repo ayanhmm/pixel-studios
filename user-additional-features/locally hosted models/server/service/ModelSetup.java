@@ -39,7 +39,7 @@ final class ModelSetup {
     static Response list() {
         List<Object> all;
         try { all = about(null); } catch (IOException e) { return Response.err(500, e.getMessage()); }
-        for (Object o : all) { Map<String, Object> m = Util.map(o); m.put("added", added(Util.str(m, Keys.NAME)) != null); m.put(AiKeys.SHOW_IN, LocalModels.defaultSection(Util.str(m, Keys.ROLE))); }
+        for (Object o : all) { Map<String, Object> m = Util.map(o); m.put("added", added(Util.str(m, Keys.NAME)) != null); m.put(AiKeys.SHOW_IN, LocalModels.defaultSection(Util.str(m, Keys.ROLE))); m.put(Keys.ICON, HostNotes.logoFile(m)); }
         return Response.ok(Util.obj("models", all, "job", now()));
     }
 

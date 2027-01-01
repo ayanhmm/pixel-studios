@@ -1,6 +1,7 @@
 {
   "name": "Indic-Mio voice (Indian languages, copies a voice sample)",
   "role": "voice",
+  "logo": "spring-lab",
   "type": "service",
   "start": "{folder}/.venv/bin/python {hosts}/indic-mio-voice/serve.py --port {port}",
   "start_windows": "\"{folder}\\.venv\\Scripts\\python.exe\" \"{hosts}/indic-mio-voice/serve.py\" --port {port}",

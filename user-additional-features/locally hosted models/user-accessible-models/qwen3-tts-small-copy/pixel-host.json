@@ -1,6 +1,7 @@
 {
   "name": "Qwen3-TTS small, voice of a sample (English)",
   "role": "voice",
+  "logo": "qwen",
   "type": "service",
   "start": "{folder}/.venv/bin/python {hosts}/qwen3-tts-small-copy/serve.py --port {port}",
   "port": 9112,

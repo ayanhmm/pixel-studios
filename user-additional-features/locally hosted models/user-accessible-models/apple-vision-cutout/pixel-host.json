@@ -1,6 +1,7 @@
 {
   "name": "Apple Vision background removal",
   "role": "cutout",
+  "logo": "apple",
   "type": "service",
   "start": "python3 {hosts}/apple-vision-cutout/serve.py --port {port}",
   "port": 9105,

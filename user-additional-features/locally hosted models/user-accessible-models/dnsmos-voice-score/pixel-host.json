@@ -1,6 +1,7 @@
 {
   "name": "DNSMOS voice quality score",
   "role": "score",
+  "logo": "microsoft",
   "type": "service",
   "start": "{folder}/.venv/bin/python {hosts}/dnsmos-voice-score/serve.py --port {port}",
   "start_windows": "\"{folder}\\.venv\\Scripts\\python.exe\" \"{hosts}/dnsmos-voice-score/serve.py\" --port {port}",

@@ -1,6 +1,7 @@
 {
   "name": "Kokoro voice (ONNX, light)",
   "role": "voice",
+  "logo": "hexgrad",
   "type": "service",
   "start": "{folder}/.venv/bin/python {hosts}/kokoro-voice/serve.py --port {port}",
   "start_windows": "\"{folder}\\.venv\\Scripts\\python.exe\" \"{hosts}/kokoro-voice/serve.py\" --port {port}",

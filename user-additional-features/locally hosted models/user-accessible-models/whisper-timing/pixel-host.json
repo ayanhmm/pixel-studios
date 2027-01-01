@@ -1,6 +1,7 @@
 {
   "name": "whisper.cpp word timings (base)",
   "role": "timing",
+  "logo": "ggml",
   "type": "service",
   "start": "python3 {hosts}/whisper-timing/serve.py --port {port}",
   "start_windows": "python \"{hosts}/whisper-timing/serve.py\" --port {port}",

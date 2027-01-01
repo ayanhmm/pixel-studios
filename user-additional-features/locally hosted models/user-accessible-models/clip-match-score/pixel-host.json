@@ -1,6 +1,7 @@
 {
   "name": "CLIP match score (pictures and videos)",
   "role": "score",
+  "logo": "openai",
   "type": "service",
   "start": "{folder}/.venv/bin/python {hosts}/clip-match-score/serve.py --port {port}",
   "start_windows": "\"{folder}\\.venv\\Scripts\\python.exe\" \"{hosts}/clip-match-score/serve.py\" --port {port}",

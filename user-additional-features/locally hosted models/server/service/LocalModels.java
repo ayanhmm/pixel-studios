@@ -162,6 +162,7 @@ public final class LocalModels {
         o.put(Keys.LAST_TEST, LAST_TEST.get(id));
         o.put(Keys.ADDRESS, base(e) + (Util.str(e, Keys.TYPE).equals("page") ? Util.str(e, AiKeys.PAGE_PATH) : ""));
         UsageNotes.addOut(o, e.get(ConnectionKeys.USAGE_NOTES), HostNotes.builtIn(e));
+        o.put(Keys.ICON, HostNotes.logo(e));
         HostNotes.addActing(o);   // (2026-12-29) the page shows a voice card's description or sample only for a model that uses it
         o.put(HostSettings.OFFERED, HostSettings.of(e));   // (2026-12-30) the model's own settings, as its pixel-host.json lists them
         o.put(AiKeys.SHOW_IN, defaultSection(Util.str(e, Keys.ROLE)));   // always from its role (entries saved before the 2026-11-29 renames said "generation" or "caption")
@@ -236,7 +237,7 @@ public final class LocalModels {
                 String page = Util.str(e, Keys.TYPE).equals("page") ? Util.str(e, AiKeys.PAGE_PATH) : "/";
                 out.put(id, Util.obj(Keys.ID, id, Keys.NAME, Util.str(e, Keys.NAME), Keys.URL, "http://127.0.0.1:" + (long) Util.num(e, Keys.PORT) + (page.isEmpty() ? "/" : page),
                         Keys.NOTE, Util.str(e, Keys.NOTE), Keys.DOMAINS, List.of(), Keys.PLAN, "on " + Computer.THIS, Keys.CUSTOM, false, Keys.LOCAL, true,
-                        Keys.ROLE, Util.str(e, Keys.ROLE), Keys.KIND, defaultSection(Util.str(e, Keys.ROLE))));
+                        Keys.ROLE, Util.str(e, Keys.ROLE), Keys.KIND, defaultSection(Util.str(e, Keys.ROLE)), Keys.ICON, HostNotes.logo(e)));
                 UsageNotes.addOut(out.get(id), e.get(ConnectionKeys.USAGE_NOTES), HostNotes.builtIn(e));
                 if (e.get(Keys.MEDIA) != null) out.get(id).put(Keys.MEDIA, e.get(Keys.MEDIA));
             }

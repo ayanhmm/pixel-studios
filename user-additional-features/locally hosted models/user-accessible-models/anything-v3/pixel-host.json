@@ -1,6 +1,7 @@
 {
   "name": "Anything V3 pictures (anime, Draw Things)",
   "role": "image",
+  "logo": "draw-things",
   "type": "service",
   "start": "python3 {hosts}/anything-v3/serve.py --port {port}",
   "start_windows": "python \"{hosts}/anything-v3/serve.py\" --port {port}",

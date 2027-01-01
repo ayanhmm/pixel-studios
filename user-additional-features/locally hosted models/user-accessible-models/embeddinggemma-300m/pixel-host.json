@@ -1,6 +1,7 @@
 {
   "name": "EmbeddingGemma 300M (embedder)",
   "role": "embedder",
+  "logo": "google",
   "type": "service",
   "start": "{folder}/.venv/bin/python {hosts}/embeddinggemma-300m/serve.py --port {port}",
   "start_windows": "\"{folder}\\.venv\\Scripts\\python.exe\" \"{hosts}/embeddinggemma-300m/serve.py\" --port {port}",

@@ -1,6 +1,7 @@
 {
   "name": "Qwen3-TTS voice design (English, acts directions)",
   "role": "voice",
+  "logo": "qwen",
   "type": "service",
   "start": "{folder}/.venv/bin/python {hosts}/qwen3-tts-voice/serve.py --port {port}",
   "port": 9108,

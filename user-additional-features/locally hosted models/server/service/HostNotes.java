@@ -54,6 +54,18 @@ public final class HostNotes {
         if (a instanceof Map<?, ?> m) e.put(Keys.ACTING, Util.map(m)); else e.remove(Keys.ACTING);
     }
 
+    /** (2027-01-01) The logo of the model, or of who makes it, as the page asks for it: the add-on's logos/&lt;logo&gt;.png its
+     *  pixel-host.json names ("logo"), or "" when it names none or there is no such picture. */
+    static String logo(Map<String, Object> e) {
+        String own = logoFile(description(e));
+        return own.isEmpty() ? logoFile(sameName(e)) : own;
+    }
+
+    static String logoFile(Map<String, Object> m) {
+        String name = Util.str(m, "logo");
+        return name.matches("[a-z0-9-]+") ? AddOns.logo(name) : "";
+    }
+
     private static Map<String, Object> sameName(Map<String, Object> e) {
         Path folder = LocalModels.folderOf(Util.str(e, Keys.FOLDER));
         if (folder == null || folder.getFileName() == null || AddOns.folder("locally-hosted-models") == null) return Map.of();

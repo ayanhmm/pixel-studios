@@ -51,6 +51,14 @@ final class LocalSettingsTests {
             eq(Text.read(dir.resolve("began.txt")), "low\nfast\n");
         } finally { Api.delete(at); }
         // the app's own Qwen program: a folder with nothing of the app's in it is enough, and an old copy there is not used
+        // (2027-01-01) a connected model keeps the logo its folder's name or its own pixel-host.json says; a name that is no file's is none
+        for (String[] c : new String[][]{{"hyperframes-render", "{}", "hyperframes"}, {"own-settings", "{\"logo\": \"google\"}", "google"}, {"own-settings", "{\"logo\": \"../google\"}", ""}}) {
+            Path f = run.ctx.data.resolve("models/" + c[0]);
+            try { Files.createDirectories(f); } catch (java.io.IOException e) { throw new java.io.UncheckedIOException(e); }
+            Text.write(f.resolve("pixel-host.json"), c[1]);
+            JsonValue one = ok("/api/local-models", JsonValue.obj("name", "TEST logo", "role", "render", "type", "service", "folder", c[0], "port", Programs.freePort()));
+            try { eq(model(one.str("id")).str("icon"), c[2].isEmpty() ? "" : "/addons/locally-hosted-models/logos/" + c[2] + ".png"); } finally { Api.delete("/api/local-models/" + one.str("id")); }
+        }
         Path q = run.ctx.data.resolve("models/qwen3-tts-voice");
         try { Files.createDirectories(q); } catch (java.io.IOException e) { throw new java.io.UncheckedIOException(e); }
         JsonValue read = ok("/api/local-models/read-folder", JsonValue.obj("folder", "qwen3-tts-voice"));

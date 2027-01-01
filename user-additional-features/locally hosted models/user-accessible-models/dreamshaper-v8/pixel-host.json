@@ -1,6 +1,7 @@
 {
   "name": "DreamShaper 8 pictures (painted, Draw Things)",
   "role": "image",
+  "logo": "draw-things",
   "type": "service",
   "start": "python3 {hosts}/dreamshaper-v8/serve.py --port {port}",
   "port": 9117,

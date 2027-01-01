@@ -1,6 +1,7 @@
 {
   "name": "HyperFrames renderer",
   "role": "render",
+  "logo": "hyperframes",
   "type": "service",
   "start": "sh {hosts}/hyperframes-render/start.sh --port {port}",
   "start_windows": "node \"{hosts}/hyperframes-render/serve.js\" --port {port}",

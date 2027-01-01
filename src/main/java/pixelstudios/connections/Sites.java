@@ -126,7 +126,7 @@ public final class Sites {
         o.put(Keys.USED, used(id, Util.str(l, ConnectionKeys.PER).isEmpty() ? "day" : Util.str(l, ConnectionKeys.PER)));
         String own = SiteSettings.icon(id);
         o.put(Keys.ICON, !own.isEmpty() && Files.isRegularFile(Config.ud().resolve(own)) ? "/user-data/" + own
-                : Files.isRegularFile(Config.staticDir().resolve("site-logos").resolve(id + ".png")) ? "/site-logos/" + id + ".png" : AddOns.logo(id));
+                : Files.isRegularFile(Config.staticDir().resolve("site-logos").resolve(id + ".png")) ? "/site-logos/" + id + ".png" : Util.truthy(o, Keys.LOCAL) ? Util.str(o, Keys.ICON) : AddOns.logo(id));   // a model on this computer brings its own
         o.put(ConnectionKeys.ICON_OWN, !own.isEmpty());
         if (!Util.truthy(o, Keys.LOCAL)) UsageNotes.addOut(o, SiteSettings.usageNotes(id), Config.siteUsageNotes().getOrDefault(id, ""));   // a model on this computer brings its own
         Object t = SiteSettings.lastTest(id);
