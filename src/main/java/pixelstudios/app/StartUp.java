@@ -2,7 +2,7 @@ package pixelstudios.app;
 
 import pixelstudios.util.Keys;
 import pixelstudios.store.dao.CatalogDao;
-import pixelstudios.store.dao.IdeaDao;
+import pixelstudios.ai.api.IdeaStore;
 import pixelstudios.store.dao.ProjectDao;
 import pixelstudios.store.dao.SiteDao;
 import pixelstudios.store.dao.VideoDao;
@@ -57,7 +57,7 @@ public final class StartUp {
         if (wmf != null) Store.setWatermarkFolders(Util.list(wmf.get(Keys.FOLDERS)));
         Map<String, Object> lay = StoreFiles.readJson(ProjectDao.layoutFile());
         if (lay != null) Store.putAllLayout(Util.clean(lay));
-        StoreLoader.loadDir(IdeaDao.dir(), Store::putIdea);
+        IdeaStore.get().reread(null);   // (2027-01-02) the ideas are the IdeaStore's
         for (Path f : StoreLoader.sortedJson(SiteDao.dir())) {
             Map<String, Object> s = StoreFiles.readJson(f);
             if (s != null && Util.truthy(s, Keys.ID) && !Config.BUILTIN_SITES.containsKey(Util.str(s, Keys.ID))) {

@@ -59,8 +59,8 @@ public final class StudioRoutes {
             return reel == null ? Response.err(404, "No such video.") : Response.ok(Model.reelOut(reel));
         }
         if (q.method().equals("GET") && q.parts().size() == 2 && q.parts().get(0).equals("ideas")) {   // one idea in full
-            Map<String, Object> idea = Store.IDEAS.get(q.parts().get(1));
-            return idea == null ? Response.err(404, "No such idea.") : Response.ok(idea);
+            return pixelstudios.ai.api.IdeaStore.get().one(pixelstudios.util.Who.OWNER, q.parts().get(1))
+                    .map(s -> Response.ok(s.idea())).orElseGet(() -> Response.err(404, "No such idea."));
         }
         if (q.is("GET", "ideas")) return Response.ok(Util.obj(Keys.IDS, Ideas.find(q.query().getOrDefault(Keys.Q, ""))));   // search all the notes
 

@@ -38,6 +38,8 @@ public final class RequestExecutor {
         long started = System.nanoTime(), readBefore = ReadCounter.soFar();
         try {
             return call(q);
+        } catch (pixelstudios.util.StorageException.Changed e) {   // (2027-01-02) saved from an older version: nothing was saved
+            return Response.err(409, String.valueOf(e.getMessage()));
         } catch (Exception e) {
             Log.warn(name(q) + " failed after " + since(started) + " ms", e);
             return Response.err(500, String.valueOf(e.getMessage()));

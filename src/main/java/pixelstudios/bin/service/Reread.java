@@ -4,11 +4,11 @@ import java.util.function.BiConsumer;
 import pixelstudios.scenes.script.SceneScript;
 import pixelstudios.connections.api.SiteFiles;
 import pixelstudios.projects.api.ProjectFiles;
-import pixelstudios.ai.api.IdeaFiles;
 import pixelstudios.videos.api.VideoFiles;
 import pixelstudios.catalog.api.CatalogFiles;
 import pixelstudios.util.Keys;
-import pixelstudios.ai.Ideas;
+import pixelstudios.ai.api.IdeaStore;
+import pixelstudios.util.Who;
 import pixelstudios.ai.Models;
 import pixelstudios.catalog.Aspects;
 import pixelstudios.catalog.Cards;
@@ -48,7 +48,7 @@ final class Reread {
             case "image" -> { readInto(Store::putImage, CatalogFiles.get().imageEntryFile(id)); MediaStore.writeIndex(); }
             case "audio" -> readInto(Store::putAudio, CatalogFiles.get().audioFile(id));
             case "catalog-video" -> readInto(Store::putVideo, CatalogFiles.get().videoFile(id));
-            case "idea" -> readInto(Store::putIdea, IdeaFiles.get().file(id));
+            case "idea" -> IdeaStore.get().reread(id);   // (2027-01-02) its file is back: the store reads it again
             case "watermark" -> readInto(Store::putWatermark, CatalogFiles.get().watermarkFile(id));
             case "project" -> readInto(Store::putProject, ProjectFiles.get().file(id));
             case "card" -> restoreCard(meta, "images");   // a video's or project's card: back into its list (the scenes that named it don't name it again)
@@ -103,13 +103,15 @@ final class Reread {
                 Extras.setThumb(reel, t);
             }
             case "idea-picture" -> {   // (code review 2026-12-08 #6) a picture removed from an idea: back in its pictures
-                Map<String, Object> idea = Store.IDEAS.get(Util.str(meta, Keys.IDEA)), pic = Util.map(meta.get(Keys.PICTURE));
-                if (idea == null || pic.isEmpty()) return;
+                IdeaStore.Stored now = IdeaStore.get().one(Who.OWNER, Util.str(meta, Keys.IDEA)).orElse(null);
+                Map<String, Object> pic = Util.map(meta.get(Keys.PICTURE));
+                if (now == null || pic.isEmpty()) return;
+                Map<String, Object> idea = now.idea();
                 List<Object> list = new ArrayList<>(Util.list(idea.get(Keys.IMAGES)));
                 if (list.stream().noneMatch(o -> Util.str(Util.map(o), Keys.ID).equals(Util.str(pic, Keys.ID)))) list.add(pic);
                 idea.put(Keys.IMAGES, list);
                 idea.put(Keys.UPDATED, Util.stamp());
-                Ideas.save(idea);
+                IdeaStore.get().save(Who.OWNER, idea, now.version());
             }
             case "post-save" -> {   // (2026-12-08) a saved post-production version: back in its video's list, newest first
                 Map<String, Object> reel = Store.REELS.get(Util.str(meta, Keys.REEL)), v = Util.map(meta.get(Keys.SAVE));

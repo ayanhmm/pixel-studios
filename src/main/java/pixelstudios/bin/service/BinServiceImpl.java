@@ -68,7 +68,7 @@ public final class BinServiceImpl implements BinService {
             case "video" -> { if (!Util.str(meta, Keys.PROJECT).isEmpty() && !Store.PROJECTS.containsKey(Util.str(meta, Keys.PROJECT))) return "Its project is deleted: restore the project first."; }
             case "clip", "post-save", "thumbnail" -> { if (!Store.REELS.containsKey(Util.str(meta, Keys.REEL))) return "Its video is deleted: restore the video first."; }
             case "site" -> { if (Store.CUSTOM_SITES.containsKey(Util.str(meta, Keys.ID)) || Config.BUILTIN_SITES.containsKey(Util.str(meta, Keys.ID))) return "A site with its id is already here."; }   // (code review 2026-12-08 #7)
-            case "idea-picture" -> { if (!Store.IDEAS.containsKey(Util.str(meta, Keys.IDEA))) return "Its idea is deleted: restore the idea first."; }   // (code review 2026-12-08 #6)
+            case "idea-picture" -> { if (pixelstudios.ai.api.IdeaStore.get().one(pixelstudios.util.Who.OWNER, Util.str(meta, Keys.IDEA)).isEmpty()) return "Its idea is deleted: restore the idea first."; }   // (code review 2026-12-08 #6)
             case "card", "video-card" -> { if (!("reel".equals(Util.str(meta, Keys.OWNER)) ? Store.REELS : Store.PROJECTS).containsKey(Util.str(meta, Keys.OWNER_ID))) return "Its " + ("reel".equals(Util.str(meta, Keys.OWNER)) ? "video" : "project") + " is deleted: restore it first."; }
             default -> { }
         }

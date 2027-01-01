@@ -32,6 +32,20 @@ final class IdeasTests {
         Api.delete(at);
     }
 
+    /** (2027-01-02, the storage layer) an edit that is refused changes nothing: not in the answer, not in memory, not in its
+     *  file, not in the next edit. Before, a new colour sent with notes that were too long was refused, but the colour had
+     *  already changed in memory and was saved with the next edit. */
+    private static void refusedEditLeavesNothing(TestContext ctx) {
+        JsonValue idea = ok("/api/ideas", JsonValue.obj("title", "Tides", "color", "#112233"));
+        String at = "/api/ideas/" + idea.str("id");
+        check(Calls.post(at, JsonValue.obj("color", "#445566", "html", "x".repeat(300_001))) == 400);
+        eq(Api.get(at).str("color"), "#112233", "a refused edit changed the idea in memory");
+        check(Calls.post(at, JsonValue.obj("color", "#445566", "project_id", "no-such-project")) == 400);
+        eq(ok(at, JsonValue.obj("title", "Tides and moon")).str("color"), "#112233", "a refused edit was saved with the next one");
+        eq(Text.json(ctx.data.resolve("work/ideas/" + idea.str("id") + ".json")).str("color"), "#112233");
+        Api.delete(at);
+    }
+
     static void ideas(TestContext ctx) {
         Path tmp = ctx.tmp();
         Path photo = PicturesTests.makeImage(tmp.resolve("mood.jpg"), 2400, 1600);
@@ -42,6 +56,7 @@ final class IdeasTests {
                 && Files.exists(ctx.data.resolve("work/ideas/" + a.str("id") + ".json")));
         formattedNotes();
         ideaTags();
+        refusedEditLeavesNothing(ctx);
         // an idea that starts as pictures only
         JsonValue b = ok("/api/ideas", JsonValue.obj("expect_pictures", true, "project_id", "cinematic-nature"));
         String bid = b.str("id"), images = "/api/ideas/" + bid + "/images";

@@ -1,4 +1,4 @@
-# Plan: configs and ideas behind a storage layer (2027-01-01, waiting for the owner's approval)
+# Plan: configs and ideas behind a storage layer (2027-01-01; approved with the owner's spec of 2027-01-01, done 2027-01-02 in the PR after #45)
 
 **Why.** The owner wants to host the studio one day, and to change configs without updating the code. For now no database: the code asks a storage class for things, and that class reads today's JSON files. A database version can take its place later.
 

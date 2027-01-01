@@ -51,6 +51,10 @@ final class LayoutGuardTests {
         eq((long) FeatureData.of("A.java", "app", asks).size(), 0L);
         eq((long) FeatureData.of("A.java", "catalog", asks).size(), 1L);
         eq((long) FeatureData.of("A.java", "addons.x.dao", asks).size(), 1L);
+        String ideaDao = "import pixelstudios.store.dao.IdeaDao;";   // (2027-01-02) only the ideas' store and IdeaFiles know their files
+        eq((long) FeatureData.of("src/main/java/pixelstudios/ai/service/X.java", "ai.service", ideaDao).size(), 1L);
+        eq((long) FeatureData.of("src/main/java/pixelstudios/app/X.java", "app", ideaDao).size(), 1L);
+        eq((long) FeatureData.of("src/main/java/pixelstudios/ai/JsonIdeaStore.java", "ai", ideaDao).size(), 0L);
         eq((long) SharedState.of("A.java", """
                 class A {
                     public static final int N = 1, M = 2;

@@ -22,6 +22,8 @@ Small tools used everywhere. This package uses nothing else in the studio.
 - `Probe`: asks `ffprobe` about a media file.
 - `ImageTool`: a picture's size, and saving it again as JPEG or PNG, shrunk. macOS's `sips` on the Mac; Java's ImageIO (with `ffmpeg` for WebP and HEIC) where `sips` is missing.
 - `Ranges`: whether a number is in its range.
+- `Who` (2027-01-02): who is asking, passed from a route to its service and on to a store; always `Who.OWNER` until there is a sign-in.
+- `StorageException` (2027-01-02): a store that can't be read or written, in plain words; `StorageException.Changed` when a save came from an older version (answered 409).
 
 ## Depends on
 
