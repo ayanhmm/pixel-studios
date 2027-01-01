@@ -154,8 +154,12 @@ public final class Api {
     public static String pageSource() {
         // (2026-12-31) /help-texts.js is made by the studio from static/help-texts/, not a file. The "?" words that were in
         // the page code are in those files now, so they come with it (a check that looks for a sentence still finds it).
-        List<String> parts = new java.util.ArrayList<>(pageScripts().stream().filter(p -> !p.equals("/help-texts.js")).map(p -> Text.read(TestEnvironment.ROOT.resolve("static" + p))).toList());
+        List<String> parts = new java.util.ArrayList<>(pageScripts().stream().filter(p -> !p.equals("/help-texts.js") && !p.equals("/lists.js")).map(p -> Text.read(TestEnvironment.ROOT.resolve("static" + p))).toList());
         try (java.util.stream.Stream<Path> s = java.nio.file.Files.list(TestEnvironment.ROOT.resolve("static/help-texts"))) {
+            s.filter(p -> p.toString().endsWith(".json")).sorted().forEach(p -> parts.add(Text.read(p)));
+        } catch (java.io.IOException e) { throw new java.io.UncheckedIOException(e); }
+        // (2027-01-01) and /lists.js, made from src/main/resources/configs/lists/: the warnings' words moved there from the page code
+        try (java.util.stream.Stream<Path> s = java.nio.file.Files.list(TestEnvironment.ROOT.resolve("src/main/resources/configs/lists"))) {
             s.filter(p -> p.toString().endsWith(".json")).sorted().forEach(p -> parts.add(Text.read(p)));
         } catch (java.io.IOException e) { throw new java.io.UncheckedIOException(e); }
         return String.join("\n", parts);

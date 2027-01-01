@@ -16,6 +16,8 @@ Ask: *could someone want to add one, take one away, reorder them or reword one, 
 | A list the page offers: menus, tabs and sections, kinds of a thing, presets, ready-made looks, recipes, fonts, with their names and descriptions | the studio's `src/main/resources/configs/`; an add-on's own in its `resources/configs/` |
 | Outside addresses, limits, on/off switches | the same folders |
 | The words of a "?" | `help-texts` files ([how-to-write-a-question-mark.md](how-to-write-a-question-mark.md)) |
+| A warning (alert): its id, name, group, words with `{placeholders}`, limits, must fix or hint, on at first | `src/main/resources/configs/lists/warnings.json`, or an add-on's `resources/configs/lists/warnings.json` ([its README](../../src/main/resources/configs/lists/README.md)); the server (`catalog.WarningList`) and the page (`core/lists.js`) read the same file |
+| A simple warning's condition | a rule in the same entry, over named facts (more than, less than, is, is not, is missing, joined with all/any). Never a script or a formula |
 
 ## In code
 
@@ -24,6 +26,8 @@ Ask: *could someone want to add one, take one away, reorder them or reword one, 
 | Plain button and box labels: Save, Cancel, Add, Name | They belong to one window and change only with it |
 | Icon drawings | They are drawings. A config names an icon (`"icon": "mic"`); the page draws it |
 | Lists that are part of the drawing code: joints, shape points, the steps of a movement's sum, surface numbers the drawer was tuned to | Changing one without the code beside it breaks the picture, so the two stay together |
+| A warning that needs more than a plain rule (measuring the compiled video, drawing the scene) | `"check": "code"`: the code is found by the warning's id and takes its words and limits from the list |
+| Error messages for requests that failed | They belong to the request |
 | What an entry does (read a value, save it, check it) | A config holds no code: it names an action by its id, and the page has a function for that id |
 
 A list that is half and half is split: names, descriptions, order and plain values go in the config; the functions stay in code, found by the entry's `id`.
@@ -41,6 +45,10 @@ A list that is half and half is split: names, descriptions, order and plain valu
 
 Built 2027-01-01. Every connection's key is in one owner-only file, `user-data/keys/keys.json`, through one core class, `connections.KeysFile`, that add-ons ask (`list`, `first`, `set`, `put`, `remove`, `moveIn`). One entry per connection, named by its owner (`autopilot/<provider>`, `online-models/<model>`); an entry may hold several keys. A key is never in a config file, the page, a log, an error, a backup or git. YouTube and Instagram sign-ins stay where they are.
 
+## Shared lists
+
+Built 2027-01-01 with the warnings. A list that the page and the server both need is one file in `configs/lists/<name>.json`. The server reads it at start (`config.Lists`, merged with the add-ons' files of the same name); the page gets every list once, in `GET /lists.js` (`window.LISTS`), before it draws. A rule that needs no drawing runs on the server only, and the page shows the server's answer, so the same warning is never worked out twice.
+
 ## Not moved yet
 
 These are still in page code from before this rule. Move one when you work on it, and compare before and after: nothing on the screen may change.
@@ -48,3 +56,4 @@ These are still in page code from before this rule. Move one when you work on it
 - **Menus and names:** `WORKSHOP` (`ui/workshop-menu.js`), `ADDON_INFO` (`core/addons.js`), the names and groups of `SITE_SETTINGS`, `RAIL_GROUPS`, `SHORTCUTS`.
 - **Ready-made things:** looks, lands, towns, blocks and gestures of the 3D makers; sound recipes, music beds and voice presets of the voice studio; letter styles, lines and shapes of the motion effects.
 - **Pickers:** fonts, and the names in the filter and card-contents menus.
+- **Menus and Connections (the owner's P2 and P3, next PR):** filter, sort and card-contents options; model kinds (`LM_ROLES`, `LM_PIC`, `LM_ROLE_OF`); each open API's names and search filters.

@@ -27,9 +27,9 @@ final class VariantMovementWarnings {
     /** One thing that plays: its name in words ("the movement “Wave”") and the parts of its steps. */
     private record Plays(String name, Set<String> parts) {}
 
-    /** The sentences for one scene. clip: as saved; tpl: the template it uses. */
-    static List<String> of(Map<String, Object> reel, Map<String, Object> clip, Map<String, Object> tpl) {
-        List<String> out = new ArrayList<>();
+    /** Its warnings for one scene (WarningList.warn of "movement-cant-play"; words in the list). clip: as saved; tpl: the template it uses. */
+    static List<Map<String, Object>> of(Map<String, Object> reel, Map<String, Object> clip, Map<String, Object> tpl) {
+        List<Map<String, Object>> out = new ArrayList<>();
         Map<String, Object> pics = Util.map(clip.get(Keys.IMAGES)), cast = Util.map(clip.get(Keys.CAST) != null ? clip.get(Keys.CAST) : tpl.get(Keys.CAST));
         int need = Util.map(tpl.get(Keys.NEEDS)).get(Keys.CHARACTERS) instanceof Number n ? n.intValue() : 0;   // the template shows no more than these
         slots(reel, clip, pics, "characters", need, Util.maps(cast.get(Keys.CHARACTERS)), out);
@@ -37,7 +37,7 @@ final class VariantMovementWarnings {
         return out;
     }
 
-    private static void slots(Map<String, Object> reel, Map<String, Object> clip, Map<String, Object> pics, String kind, int most, List<Map<String, Object>> members, List<String> out) {
+    private static void slots(Map<String, Object> reel, Map<String, Object> clip, Map<String, Object> pics, String kind, int most, List<Map<String, Object>> members, List<Map<String, Object>> out) {
         List<Object> ids = Util.list(pics.get(kind));
         for (int i = 0; i < Math.min(ids.size(), most); i++) {
             String pic = String.valueOf(ids.get(i)), key = kind + "." + i;
@@ -55,7 +55,7 @@ final class VariantMovementWarnings {
         }
     }
 
-    private static void variant(Map<String, Object> img, Map<String, Object> v, boolean later, Map<String, Object> member, boolean talks, List<String> out) {
+    private static void variant(Map<String, Object> img, Map<String, Object> v, boolean later, Map<String, Object> member, boolean talks, List<Map<String, Object>> out) {
         if (v == null || Util.truthy(v, Keys.MODEL)) return;
         List<Object> have = Util.list(v.get(Keys.RIG));
         Set<String> all = new LinkedHashSet<>();
@@ -76,8 +76,9 @@ final class VariantMovementWarnings {
             List<String> lacks = p.parts().stream().filter(x -> !has(have, x) && has(all, x)).toList();
             if (lacks.isEmpty() || !said.add(p.name())) continue;
             boolean none = p.parts().stream().noneMatch(x -> x.equals("whole") || has(have, x));
-            out.add("“" + Util.str(img, Keys.NAME) + "” " + (later ? "changes to" : "is shown as") + " “" + Util.str(v, Keys.NAME) + "”, which has no " + VariantParts.anyOf(VariantParts.words(lacks, have))
-                    + ": " + (p.name().equals("talking") ? "it talks without a moving mouth." : p.name() + (none ? " won't play on it." : " plays only in part on it.")));
+            String form = (p.name().equals("talking") ? "talks" : none ? "wont_play" : "partly") + (later ? "_later" : "");
+            out.add(pixelstudios.catalog.WarningList.warn("movement-cant-play", form, "picture", Util.str(img, Keys.NAME), "variant", Util.str(v, Keys.NAME),
+                    "parts", VariantParts.anyOf(VariantParts.words(lacks, have)), "movement", p.name()));
         }
     }
 

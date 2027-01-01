@@ -22,7 +22,7 @@ import java.util.function.Function;
 public final class Alerts {
     private Alerts() {}
 
-    public static final String OWN_KIND = "Your alert", OFF = "off", FIELD = CatalogKeys.ALERTS;
+    public static final String OWN_KIND = "Your alert", OFF = "off", ON = "on", FIELD = CatalogKeys.ALERTS;
     static final int MAX_OWN = 20, MAX_TEXT = 300, MAX_OFF = 300, MAX_KEY = 160;
 
     /** What is on (found and the owner's own) and what was found but is turned off. */
@@ -33,9 +33,11 @@ public final class Alerts {
         if (v == null) return null;
         if (!(v instanceof Map<?, ?>)) return "alerts is {all_off, off, own}, or null for every alert on.";
         Map<String, Object> m = Util.map(v);
-        for (String k : m.keySet()) if (!List.of("all_off", OFF, "own").contains(k)) return "alerts has all_off, off and own, not " + k + ".";
-        if (Util.list(m.get(OFF)).size() > MAX_OFF) return "At most " + MAX_OFF + " alerts can be turned off.";
-        for (Object o : Util.list(m.get(OFF))) if (!(o instanceof String s) || s.isBlank() || s.length() > MAX_KEY) return "alerts.off is a list of alert names.";
+        for (String k : m.keySet()) if (!List.of("all_off", OFF, ON, "own").contains(k)) return "alerts has all_off, off, on and own, not " + k + ".";
+        for (String list : List.of(OFF, ON)) {
+            if (Util.list(m.get(list)).size() > MAX_OFF) return "At most " + MAX_OFF + " alerts can be turned " + list + ".";
+            for (Object o : Util.list(m.get(list))) if (!(o instanceof String s) || s.isBlank() || s.length() > MAX_KEY) return "alerts." + list + " is a list of alert names.";
+        }
         if (Util.list(m.get("own")).size() > MAX_OWN) return "At most " + MAX_OWN + " alerts of your own.";
         for (Object o : Util.list(m.get("own"))) {
             String t = Util.str(Util.map(o), Keys.TEXT).strip();
@@ -52,6 +54,8 @@ public final class Alerts {
         if (Util.truthy(m, "all_off")) out.put("all_off", true);
         Set<Object> off = new LinkedHashSet<>(Util.list(m.get(OFF)));
         if (!off.isEmpty()) out.put(OFF, new ArrayList<>(off));
+        Set<Object> on = new LinkedHashSet<>(Util.list(m.get(ON)));   // (2027-01-01) alerts that start off (on: false in the list) that the owner turned on
+        if (!on.isEmpty()) out.put(ON, new ArrayList<>(on));
         List<Object> own = new ArrayList<>();
         Set<String> ids = new LinkedHashSet<>();
         for (Map<String, Object> o : Util.maps(m.get("own"))) {
@@ -70,9 +74,13 @@ public final class Alerts {
     public static Split split(Map<String, Object> item, List<Map<String, Object>> found, Function<Map<String, Object>, String> key) {
         Map<String, Object> a = Util.map(item.get(FIELD));
         boolean all = Util.truthy(a, "all_off");
-        List<Object> off = Util.list(a.get(OFF));
+        List<Object> off = Util.list(a.get(OFF)), turnedOn = Util.list(a.get(ON));
         List<Map<String, Object>> on = new ArrayList<>(), not = new ArrayList<>();
-        for (Map<String, Object> w : found) (all || off.contains(key.apply(w)) ? not : on).add(w);
+        for (Map<String, Object> w : found) {
+            // (2027-01-01) an alert of the list that starts off (WarningList "on": false) is off until its key is in alerts.on
+            boolean startsOff = w.get("alert") instanceof String id && !WarningList.on(id) && !turnedOn.contains(key.apply(w));
+            (all || startsOff || off.contains(key.apply(w)) ? not : on).add(w);
+        }
         if (!all) for (Map<String, Object> o : Util.maps(a.get("own"))) if (!Util.truthy(o, OFF)) {
             Map<String, Object> w = Util.obj(Keys.KIND, OWN_KIND, Keys.TEXT, Util.str(o, Keys.TEXT), "own", true, Keys.ID, Util.str(o, Keys.ID));
             if (Util.truthy(o, "scene_id")) w.put("scene_id", Util.str(o, "scene_id"));

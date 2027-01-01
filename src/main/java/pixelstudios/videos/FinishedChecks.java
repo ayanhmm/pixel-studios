@@ -1,5 +1,6 @@
 package pixelstudios.videos;
 
+import pixelstudios.catalog.WarningList;
 import pixelstudios.util.Log;
 import pixelstudios.util.Keys;
 import pixelstudios.videos.api.VideoKeys;
@@ -150,13 +151,14 @@ public final class FinishedChecks {
     }
 
     /** A finding from a stretch of the video (from–to seconds), told in the video's and in its scene's time. */
-    static Map<String, Object> stretch(Map<String, Object> plan, String kind, double from, double to, String what, String fix) {
+    /** A stretch of the compiled video that a warning of the list (alert: its id; words "… ({where}). …") is about. */
+    static Map<String, Object> stretch(Map<String, Object> plan, String alert, double from, double to) {
         Map<String, Object> s = sceneAt(plan, from);
         double in = s == null ? from : from - Util.num(s, Keys.START);
         String where = String.format(Locale.ROOT, "%s s at %s–%s s into the video", one(to - from), one(from), one(to))
                 + (s == null ? "" : String.format(Locale.ROOT, ", %s s into this scene", one(in)))
                 + (s != null && to > Util.num(s, Keys.END) + 0.05 && hasNext(plan, s, to) ? ", running into the next scene" : "");
-        return finding(s, kind, what + " (" + where + "). " + fix, from, to);
+        return finding(s, alert, Map.of("where", where), from, to);
     }
 
     /** Whether a scene after s starts before `to` (the last scene's stretch can run a few frames past its planned end,
@@ -168,8 +170,10 @@ public final class FinishedChecks {
         return false;
     }
 
-    static Map<String, Object> finding(Map<String, Object> scene, String kind, String text, double from, double to) {
-        return Util.clean(Util.obj(Keys.CLIP, scene == null ? "" : Util.str(scene, Keys.ID), Keys.KIND, kind, Keys.TEXT, text, Keys.FROM, round(from), Keys.TO, round(to)));
+    /** (2027-01-01) One finding, as the warning of the list with this id says it (WarningList: its name and words). */
+    static Map<String, Object> finding(Map<String, Object> scene, String alert, Map<String, ?> vars, double from, double to) {
+        return Util.clean(Util.obj(Keys.CLIP, scene == null ? "" : Util.str(scene, Keys.ID), Keys.KIND, WarningList.name(alert), Keys.TEXT, WarningList.text(alert, vars),
+                "alert", alert, Keys.FROM, round(from), Keys.TO, round(to)));
     }
 
     static String one(double s) { return String.format(Locale.ROOT, "%.1f", s); }

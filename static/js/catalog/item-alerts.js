@@ -5,9 +5,9 @@
 // (catalog/Alerts.java). The rows, the box to add one and the changes are the same for all; ✎ Edit's Alerts tab is here too, the clips editor's
 // window is builds/video-alerts.js.
 const ownAlerts = (al) => al?.own || [];
-const alertsCopy = (al) => ({ all_off: !!al?.all_off, off: [...(al?.off || [])], own: ownAlerts(al).map((o) => ({ ...o })) });
+const alertsCopy = (al) => ({ all_off: !!al?.all_off, off: [...(al?.off || [])], on: [...(al?.on || [])], own: ownAlerts(al).map((o) => ({ ...o })) });   // (2027-01-01) on: alerts that start off, turned on
 /** As it is saved: null when there is nothing to say (every alert on, none of one's own). */
-const alertsSaved = (al) => al.all_off || al.off.length || al.own.length ? { ...(al.all_off ? { all_off: true } : {}), ...(al.off.length ? { off: al.off } : {}), ...(al.own.length ? { own: al.own } : {}) } : null;
+const alertsSaved = (al) => al.all_off || al.off.length || al.on?.length || al.own.length ? { ...(al.all_off ? { all_off: true } : {}), ...(al.off.length ? { off: al.off } : {}), ...(al.on?.length ? { on: al.on } : {}), ...(al.own.length ? { own: al.own } : {}) } : null;
 /** One alert: a switch, its name, its words. key: what turning it off names (own: the id of the owner's own). lines: the same kind may say several things. */
 const alertRow = ({ key, own = "", kind, lines, on }, allOff) => `<li data-nodirty class="al-row ${on && !allOff ? "" : "is-off"}"><input type="checkbox" role="switch" class="al-sw" ${own ? `data-own="${esc(own)}"` : `data-key="${esc(key)}"`} ${on ? "checked" : ""} ${allOff ? "disabled" : ""} aria-label="${esc(kind)}: on or off">
     <span class="al-t"><b>${esc(kind)}</b>${lines.map((l) => `<span>${esc(l)}</span>`).join("")}</span>${own ? `<button type="button" class="ghost small al-del" data-own="${esc(own)}" data-tip="Delete this alert of yours">Delete</button>` : ""}</li>`;

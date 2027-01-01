@@ -63,7 +63,8 @@ final class FileServing {
             file(ex, checks.resolve(path.substring("/selftest/".length())), List.of(checks));
             return;
         }
-        if (path.equals("/help-texts.js")) { helpTexts(ex); return; }   // (2026-12-31) every "?"'s words in one script (HelpTextFiles)
+        if (path.equals("/help-texts.js")) { script(ex, HelpTextFiles.script()); return; }   // (2026-12-31) every "?"'s words in one script (HelpTextFiles)
+        if (path.equals("/lists.js")) { script(ex, ListsScript.script()); return; }   // (2027-01-01) the shared lists (warnings…), once when the page opens
         if (path.equals("/index.html")) { HttpDoor.redirect(ex, "/"); return; }
         if (path.equals("/intro.html")) { HttpDoor.redirect(ex, "/intro"); return; }
         String name = path.equals("/") ? "index.html" : path.equals("/intro") || path.equals("/intro/") ? "intro.html" : path.substring(1);
@@ -112,8 +113,7 @@ final class FileServing {
     }
 
     /** The help texts of the studio and its installed add-ons, made fresh for each page load (a few small files). */
-    private static void helpTexts(HttpExchange ex) throws IOException {
-        byte[] said = HelpTextFiles.script();
+    private static void script(HttpExchange ex, byte[] said) throws IOException {
         ex.getResponseHeaders().set("Cache-Control", "no-cache");
         ex.getResponseHeaders().set("Content-Type", "text/javascript; charset=utf-8");
         boolean head = ex.getRequestMethod().equals("HEAD");

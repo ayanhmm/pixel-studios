@@ -58,7 +58,7 @@ async function sceneOverlaps(r, c, look = null) {
       const A = boxes[a], B = boxes[b], ox = Math.min(A.x1, B.x1) - Math.max(A.x0, B.x0), oy = Math.min(A.y1, B.y1) - Math.max(A.y0, B.y0);
       if (ox <= 0 || oy <= 0.15 * Math.min(A.y1 - A.y0, B.y1 - B.y0)) continue;
       const across = Math.round(ox / W * 1000) / 10;
-      if (across >= 1.5) out.push({ a: A.key, b: B.key, a_name: A.name, b_name: B.name, across });
+      if (across >= warnLimit("overlapping", "min_across", 1.5)) out.push({ a: A.key, b: B.key, a_name: A.name, b_name: B.name, across });
     }
     return out;
   } finally { stage.remove(); }
@@ -85,50 +85,54 @@ const WARN_CACHE = {};
 // face (video-checks.js), and what the studio measured in the compiled video
 // (2026-12-29) sorted by what the owner turned off (builds/video-alerts.js): reelAlerts gives {on, off}, reelWarnings what is on.
 const reelWarnings = async (r, opts) => (await reelAlerts(r, opts)).on;
+// (2027-01-01) The warnings that need no drawing (left out, camera, voice, a missing file, missing pictures, pictures that aren't
+// the video's…) are the studio's (videos/VideoWarnings.java, words in configs/lists/warnings.json): taken from it and shown in
+// the same places as before. The page measures only what needs the scenes drawn, with the words of the same list (warnText).
+const SERVER_EARLY = ["left-out-site", "left-out-no-template", "camera", "voice-missing", "left-out-made-missing", "left-out-file-missing", "voice-stale"];
+const SERVER_PICS = ["missing-pictures", "not-own-pictures"];
+const SERVER_LATE = ["picture-warning", "movement-cant-play", "dialogue-delivery"];
 async function reelAlerts(r, { force = false } = {}) {
   const site = siteOf(reelProject(r)?.site), out = [], checks = force || videoChecksOn(r);
+  const whole = await fetch(`/api/reels/${encodeURIComponent(r.id)}/warnings`).then((x) => x.json()).catch(() => null);
+  const mine = (w, off) => ({ scene: w.scene, kind: w.kind, text: w.text, clip: w.scene_id || "", ...(off ? { _off: true } : {}) });
+  const server = (id, alerts) => [...(whole?.warnings || []).filter((w) => w.scene_id === id && alerts.includes(w.alert)).map((w) => mine(w, false)),
+    ...(whole?.off || []).filter((w) => w.scene_id === id && alerts.includes(w.alert)).map((w) => mine(w, true))];
   for (const [i, c] of (r.clips || []).entries()) {
     if (c.edit?.skip) continue;
     const label = clipLabel(c, i);
     const W = (kind, text) => ({ scene: label, kind, text, clip: c.id });
-    if (!clipMaker(c, site).here) { if (!c.file) out.push(W("Left out", `It's made on ${site?.name || "a video site"} and isn't downloaded yet, so Compile leaves it out.`)); continue; }
+    const early = server(c.id, SERVER_EARLY).map((w) => ({ ...w, scene: label }));
+    if (!clipMaker(c, site).here) { out.push(...early); continue; }
     const parts = sceneParts(r, c);
-    if (!parts) { out.push(W("Left out", `It has no template, so it can't be made${c.file ? ": Compile uses its last video" : ", so Compile leaves it out"}.`)); continue; }
-    // (not kept with the drawing: they change without it)
-    if (c.camera_note) out.push(W("Camera", c.camera_note));
-    if (c.voice_missing && !scenesSilent(r)) out.push(W("Voice", "Its voice recording is missing (moved to Recently deleted, or its file is gone): Compile makes it again (a build stops until it's there)."));
-    if (c.file_missing) out.push(W("Left out", c.rendered ? "Its made video is missing: Compile makes the scene again." : "Its video file is missing: download or add it again (📎), or it's left out."));
-    if (c.voice && c.voice_stale && !c.voice_remake && !scenesSilent(r)) out.push(W("Voice", "Its words changed since its voice was made, and the voice isn't marked Needs remake, so Compile keeps the old voice. Turn on Needs remake in its Voice tab to make it again."));
+    out.push(...early);
+    if (!parts) continue;
     // (2026-12-30) moments timed to a named mark that the scene no longer has (an add-on's beats taken off): they fall back to the
     // scene's start, as the player and Compile do (time-marks.js), and each is named here
-    sceneMissingMarks(parts, c.time_marks).forEach((m) => out.push(W("Missing mark", `Something is timed to ${m.label}, which this scene doesn't have any more, so it starts as if no time were given (at the start). Pick another moment, or put the marks back.`)));
+    sceneMissingMarks(parts, c.time_marks).forEach((m) => out.push(W(warnName("missing-mark"), warnText("missing-mark", { mark: m.label }))));
+    out.push(...server(c.id, SERVER_PICS).map((w) => ({ ...w, scene: label })));
     const sig = sceneSig(parts) + (checks ? "+checks" : ""), hit = WARN_CACHE[c.id];
     if (hit?.sig === sig) { out.push(...hit.list); continue; }
     const list = [];
-    if (parts.missing.length) list.push(W("Missing pictures", `${parts.missing.join(", ")} ${parts.missing.length === 1 ? "is" : "are"} missing, so it's made without ${parts.missing.length === 1 ? "it" : "them"}.`));
-    const own = c.images || {}, notOwn = [own.place, ...(own.characters || []), ...(own.things || [])].filter((id) => id && !picOf(r, id)).length;
-    if (notOwn) list.push(W("Not this video's or project's", `${notOwn} of its pictures ${notOwn === 1 ? "isn't" : "aren't"} this video's or project's, so ${notOwn === 1 ? "it isn't" : "they aren't"} shown. Add ${notOwn === 1 ? "it" : "them"} to the video's Images.`));
     const tpl = tplOf(c.template_effective), elsOff = (c.elements || []).filter((e) => !elementOk(r, tpl, e)).length;
-    if (elsOff) list.push(W("Not this video's or project's", `${elsOff} of its background elements ${elsOff === 1 ? "isn't" : "aren't"} the video's or project's ready ones, so ${elsOff === 1 ? "it isn't" : "they aren't"} shown. Add ${elsOff === 1 ? "it" : "them"} in Components → BG Elements.`));
+    if (elsOff) list.push(W(warnName("not-own-elements"), warnText("not-own-elements", { count: elsOff }, elsOff === 1 ? "one" : "many")));
     const os = await sceneOverlaps(r, c, checks ? (stage, S0) => sceneTextChecks(r, c, parts, stage, S0).forEach(([k, t]) => list.push(W(k, t))) : null).catch(() => []);   // characters and things covering each other by mistake (drawn and measured)
-    os.forEach((o) => list.push(W("Overlapping", `${o.a} (${o.a_name}) overlaps ${o.b} (${o.b_name}) by ${o.across}% of the frame's width. Move them apart or make them smaller (✎ its template → 🎭 Staging → Layers), or mark it overlap_ok if it's meant.`)));
-    if (checks) (await sceneFraming(r, c, parts).catch(() => [])).forEach((x) => list.push(W("Cut off by the frame", framingText(x))));   // (2026-12-24) framing.js
+    os.forEach((o) => list.push(W(warnName("overlapping"), warnText("overlapping", o))));
+    if (checks) (await sceneFraming(r, c, parts).catch(() => [])).forEach((x) => list.push(W(warnName("cut-off-by-frame"), framingText(x))));   // (2026-12-24) framing.js
     WARN_CACHE[c.id] = { sig, list };
     out.push(...list);
   }
   out.push(...await finishedWarnings(r, { force }).catch(() => []));
-  // (2026-12-15) the warnings about the whole video come from the studio (no cover, no covers: the cover maker's); the ones
-  // about scenes are measured above, so only the video's own are taken, never the same warning twice
-  // (2026-12-18) and the warnings of the pictures its scenes show (a rigged character with no eyes…), from the same place
-  const whole = await fetch(`/api/reels/${encodeURIComponent(r.id)}/warnings?only=video,pictures`).then((x) => x.json()).catch(() => null);
+  // (2026-12-15) the warnings about the whole video come from the studio (no cover, no covers: the cover maker's), and
+  // (2026-12-18) the warnings of the pictures its scenes show (a rigged character with no eyes…), from the same place
   const said = (w, list) => {
     const i = w.scene_id ? (r.clips || []).findIndex((c) => c.id === w.scene_id) : -1;
-    if (!w.scene_id || (i >= 0 && (w.own || ["Picture warnings", "Movement can't play", "Dialogue delivery"].includes(w.kind)))) list.push({ scene: i >= 0 ? clipLabel(r.clips[i], i) : w.scene, kind: w.kind, text: w.text, clip: w.scene_id || "", ...(w.own ? { own: w.id } : {}) });
+    if (!w.scene_id || (i >= 0 && (w.own || SERVER_LATE.includes(w.alert)))) list.push({ scene: i >= 0 ? clipLabel(r.clips[i], i) : w.scene, kind: w.kind, text: w.text, clip: w.scene_id || "", ...(w.own ? { own: w.id } : {}) });
   };
-  const own = [], muted = [], al = r.alerts || {}, isOff = (w) => al.all_off || (al.off || []).includes(videoAlertKey(w));
+  const own = [], muted = [], al = r.alerts || {}, isOff = (w) => w._off ?? (al.all_off || (al.off || []).includes(videoAlertKey(w)));
   (whole?.warnings || []).forEach((w) => said(w, w.own ? own : out));
   (whole?.off || []).forEach((w) => said(w, muted));
-  return { on: [...out.filter((w) => !isOff(w)), ...own], off: [...out.filter(isOff), ...muted] };
+  const bare = ({ _off, ...w }) => w;
+  return { on: [...out.filter((w) => !isOff(w)).map(bare), ...own], off: [...out.filter(isOff).map(bare), ...muted] };
 }
 const ordinal = (n) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? "th" : ({ 1: "st", 2: "nd", 3: "rd" })[n % 10] || "th"}`;
 // Follows a video's build until it's done, failed or cancelled, drawing its progress on the final video.

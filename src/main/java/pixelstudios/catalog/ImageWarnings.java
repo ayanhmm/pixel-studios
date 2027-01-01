@@ -26,7 +26,12 @@ public final class ImageWarnings {
     static final List<String> CHARACTER_PARTS = List.of("head", "brows", "mouth", "arm-l", "arm-r", "leg-l", "leg-r", "ear-l", "ear-r");
     static final List<String> MOUTH = List.of("mouth", "mouth-open", "mouth-a", "mouth-b", "mouth-c", "mouth-d", "mouth-e", "mouth-f", "mouth-g", "mouth-h");
 
-    private static Map<String, Object> warn(String kind, String text) { return Util.obj(Keys.KIND, kind, Keys.TEXT, text); }
+    /** (2027-01-01) One warning of configs/lists/warnings.json (WarningList): its name and words. vars: name, value, … */
+    private static Map<String, Object> warn(String id, String form, Object... vars) {
+        Map<String, Object> v = new java.util.LinkedHashMap<>();
+        for (int i = 0; i + 1 < vars.length; i += 2) v.put(String.valueOf(vars[i]), vars[i + 1]);
+        return Util.obj(Keys.KIND, WarningList.name(id), Keys.TEXT, WarningList.text(id, form, v));
+    }
 
     /** The warnings of one Catalog picture (its stored entry); empty when there are none. */
     public static List<Map<String, Object>> of(Map<String, Object> img) {
@@ -34,18 +39,18 @@ public final class ImageWarnings {
         if (img == null) return out;
         String file = Util.str(img, Keys.FILE);
         if (!file.isBlank() && !Files.isRegularFile(Config.ud().resolve(file)))
-            out.add(warn("Missing file", "Its file is gone, so scenes show nothing in its place. Add the picture again (✎ Edit → Variants → ⬆ Upload) or pick another."));
+            out.add(warn("image-missing-file", ""));
         if (Util.truthy(img, Keys.MODEL)) return out;   // a 3D model's parts are its bones: not checked here
         List<String> rig = new ArrayList<>();
         for (Object p : Util.list(img.get(Keys.RIG))) rig.add(String.valueOf(p));
         String black = drawnBlack(img, rig);
-        if (!black.isEmpty()) out.add(warn(DRAWN_BLACK, "Its drawing is broken: " + black + ". Draw it again (✎ Edit) or pick another picture."));
+        if (!black.isEmpty()) out.add(warn("image-drawn-black", "", "problem", black));
         if (rig.isEmpty()) return out;
         if (isCharacter(img, rig)) faceWarnings(rig, out);
         for (Map<String, Object> v : Variants.list(img)) {
             List<String> miss = Variants.missing(img, Util.list(v.get(Keys.RIG)));
             if (!miss.isEmpty() && !Util.truthy(v, Keys.DEFAULT))
-                out.add(warn(VARIANT_PARTS, "Its variant “" + Util.str(v, Keys.NAME) + "”: " + VariantParts.warning(img, Util.list(v.get(Keys.RIG)))));
+                out.add(warn("image-variant-parts", "", "variant", Util.str(v, Keys.NAME), "problem", VariantParts.warning(img, Util.list(v.get(Keys.RIG)))));
         }
         return out;
     }
@@ -70,13 +75,13 @@ public final class ImageWarnings {
 
     private static void faceWarnings(List<String> rig, List<Map<String, Object>> out) {
         boolean eyes = rig.stream().anyMatch(p -> EYES.contains(p) || p.startsWith("eyes-"));
-        if (!eyes) out.add(warn("Missing eyes", "It's rigged but has no eyes (a part named eyes, or eye-l and eye-r), so it never blinks. Name its eyes in the SVG and add it again."));
+        if (!eyes) out.add(warn("image-missing-eyes", ""));
         else if (rig.contains("eye-l") != rig.contains("eye-r") && !rig.contains("eyes"))
-            out.add(warn("One eye only", "It has " + (rig.contains("eye-l") ? "eye-l but no eye-r" : "eye-r but no eye-l") + ", so only one eye blinks. Name the other eye in the SVG."));
+            out.add(warn("image-one-eye", rig.contains("eye-l") ? "left" : "right"));
         if (rig.stream().noneMatch(MOUTH::contains))
-            out.add(warn("Missing mouth", "It's rigged but has no mouth (mouth-open, or the mouth shapes mouth-a to mouth-h), so it can't talk or follow the voice."));
+            out.add(warn("image-missing-mouth", ""));
         if (!rig.contains("head"))
-            out.add(warn("Missing head", "It's rigged but has no head part, so it can't nod or turn its head."));
+            out.add(warn("image-missing-head", ""));
     }
 
     /** The warnings of the Catalog picture a scene shows by this id (a card of the video's that uses one, or older, the picture's own id). */
