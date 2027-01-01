@@ -11,11 +11,11 @@ function projectVoices(p, o = {}) {
   const langs = RO().languages || [];
   // (2026-12-02) the model a card really speaks with: its own, else the project's, else the first voice model (as its
   // Model menu says); its Voice is a menu of that model's voices (it was a typed box whose hints were often empty)
-  const modelOf = (v) => models.find((x) => x.id === v.model) || models.find((x) => x.id === pm) || models[0];
+  const modelOf = (v) => models.find((x) => x.id === v.model) || models.find((x) => x.id === pm) || models.find((x) => !x.online);
   const card = (v, i) => { const m = modelOf(v), mv = m?.voices || [];
     return `<div class="pv-card ${v.default ? "def" : ""}" data-pv="${i}"><div class="row between"><input class="pv-name" maxlength="40" value="${esc(v.name || "")}" placeholder="Name, e.g. Narrator, Kid, Guruji" aria-label="Name">
         <span class="row" style="gap:4px"><button type="button" class="ghost small icon-only pv-def" aria-pressed="${!!v.default}" data-tip="${v.default ? "The default: scenes without a pick speak with it" : "Make it the default"}">${v.default ? "★" : "☆"}</button><button type="button" class="mini-btn pv-del" aria-label="Remove this voice" data-tip="Remove this voice">${ICON.cross}</button></span></div>
-      <div class="ss-grid"><label>Model</label><select class="pv-model"><option value="">As ${whose} (${esc(models.find((x) => x.id === pm)?.name || models[0]?.name || "none")})</option>${optionList(models, v.model)}</select>
+      <div class="ss-grid"><label>Model</label><select class="pv-model"><option value="">As ${whose} (${esc(models.find((x) => x.id === pm)?.name || models.find((x) => !x.online)?.name || "none")})</option>${optionList(models, v.model)}</select>
         <label>Voice</label><select class="pv-voice"><option value="">The model's first${mv[0] ? ` (${esc(mv[0])})` : ""}</option>${mv.map((x) => `<option value="${esc(x)}" ${v.voice === x ? "selected" : ""}>${esc(x)}</option>`).join("")}${v.voice && !mv.includes(v.voice) ? `<option value="${esc(v.voice)}" selected>${esc(v.voice)} (not one of ${esc(m?.name || "this model")}'s)</option>` : ""}</select>
         <label>Made</label><select class="pv-style"><option value="">As ${whose}</option><option value="plain" ${v.style === "plain" ? "selected" : ""}>Plain</option><option value="expressive" ${v.style === "expressive" ? "selected" : ""}>Expressive</option></select>
         <label>Speed</label><span class="row" style="gap:6px"><input type="number" class="pv-speed" min="0.5" max="2" step="0.05" value="${v.speed ?? ""}" placeholder="1" style="width:80px"> ×</span>
@@ -59,7 +59,7 @@ function wireProjectVoices(p, o = {}) {
     if (t.matches(".pv-model")) {
       put("model", t.value);
       if (ev !== "change") return;
-      const models = (S.local_models || []).filter((x) => x.role === "voice"), nm = models.find((x) => x.id === v.model) || models.find((x) => x.id === pm) || models[0];
+      const models = (S.local_models || []).filter((x) => x.role === "voice"), nm = models.find((x) => x.id === v.model) || models.find((x) => x.id === pm) || models.find((x) => !x.online);
       if (v.voice && !(nm?.voices || []).includes(v.voice)) delete v.voice;   // that model has no such voice
       return redraw();
     }

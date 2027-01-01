@@ -1,0 +1,8 @@
+{
+  "id": "online-models",
+  "name": "Online models",
+  "what": "Models that run at a company's own computers and answer with your key (today: Google Gemini voices): connected from Connections → ＋ Create → Agents → Online models, tried in their pop-up, and picked on a voice card like a voice on this Mac. Without this folder the studio has no online models: a voice card that names one can't speak until it is back, or another is picked.",
+  "server": "pixelstudios.addons.onlinemodels.OnlineModelsAddOn",
+  "scripts": ["page/online-models.js"],
+  "styles": ["page/online-models.css"]
+}

@@ -1,0 +1,6 @@
+/* The online models add-on: what its windows add to the Connections ones. */
+.om-small { font-size: var(--size-note); margin: 0 0 6px; }
+.om-know { margin-top: 12px; }
+.om-go-row { gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+.om-out { display: flex; align-items: center; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+.om-out audio { flex: 1 1 260px; max-width: 100%; }

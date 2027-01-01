@@ -15,7 +15,7 @@ import java.util.Map;
 import java.util.function.BooleanSupplier;
 
 /**
- * The one way the studio reaches a model on this Mac (2026-12-13, the owner: "only common code to access any model via addon
+ * The one way the studio reaches a model, on this Mac or online (2026-12-13, the owner: "only common code to access any model via addon
  * should be in core"). The models themselves (their entries, starting and stopping them, their hosts, their cards in
  * Connections) are the locally hosted models add-on's ({@link AddOns.ModelHost}); here is only what every feature asks
  * of one: which models have a role, and a call to a model of that role ({@link ModelRole}).
@@ -38,14 +38,32 @@ public final class Models {
 
     private static AddOns.ModelHost host() { return AddOns.as(ADDON, AddOns.ModelHost.class); }
 
-    /** Whether the add-on is installed. */
+    /** (2027-01-01) The add-on of models that run at a company's computers, asked the same way; its entries say "online". */
+    public static final String ONLINE_ADDON = "online-models";
+    private static final String ONLINE = "online";
+
+    /** Every add-on that has models: this Mac's first. */
+    private static List<AddOns.ModelHost> hosts() {
+        List<AddOns.ModelHost> out = new ArrayList<>();
+        for (AddOns.ModelHost h : new AddOns.ModelHost[]{host(), AddOns.as(ONLINE_ADDON, AddOns.ModelHost.class)}) if (h != null) out.add(h);
+        return out;
+    }
+
+    /** The add-on that has this entry; this Mac's when none does (null without it). */
+    private static AddOns.ModelHost hostOf(String id) {
+        for (AddOns.ModelHost h : hosts()) if (h.entry(id) != null) return h;
+        return host();
+    }
+
+    /** Whether the add-on of this Mac's models is installed. */
     public static boolean installed() { return host() != null; }
 
     // ------------------------------------------------------------ finding a model
     /** An entry (a copy), or null (none, or no add-on). */
     public static Map<String, Object> entry(String id) {
-        AddOns.ModelHost h = host();
-        return h == null || id == null || id.isBlank() ? null : h.entry(id);
+        if (id == null || id.isBlank()) return null;
+        for (AddOns.ModelHost h : hosts()) { Map<String, Object> e = h.entry(id); if (e != null) return e; }
+        return null;
     }
 
     /** An entry of that role, or null. */
@@ -56,16 +74,15 @@ public final class Models {
 
     /** Every entry of that role, in order (copies). */
     public static List<Map<String, Object>> all(ModelRole role) {
-        AddOns.ModelHost h = host();
         List<Map<String, Object>> out = new ArrayList<>();
-        if (h != null) for (Map<String, Object> e : h.entries()) if (role.id.equals(Util.str(e, Keys.ROLE))) out.add(e);
+        for (AddOns.ModelHost h : hosts()) for (Map<String, Object> e : h.entries()) if (role.id.equals(Util.str(e, Keys.ROLE))) out.add(e);
         return out;
     }
 
-    /** The first entry of that role, or null. */
+    /** The first entry of that role on this Mac, or null. An online one is only used when it was picked: it sends words away. */
     public static Map<String, Object> first(ModelRole role) {
-        List<Map<String, Object>> all = all(role);
-        return all.isEmpty() ? null : all.get(0);
+        for (Map<String, Object> e : all(role)) if (!Util.truthy(e, ONLINE)) return e;
+        return null;
     }
 
     /** That entry when it has the role, else the first of the role (null when there's none). */
@@ -83,29 +100,29 @@ public final class Models {
     // ------------------------------------------------------------ asking one (outside the lock)
     /** Start it if needed and wait until it answers: null when it's up, else why not ({@link #NO_MODELS} without the add-on). */
     public static String ensure(String id) {
-        AddOns.ModelHost h = host();
+        AddOns.ModelHost h = hostOf(id);
         return h == null ? NO_MODELS : h.ensure(id);
     }
 
     /** It was just used. */
-    public static void used(String id) { AddOns.ModelHost h = host(); if (h != null) h.used(id); }
+    public static void used(String id) { AddOns.ModelHost h = hostOf(id); if (h != null) h.used(id); }
 
     /** Its state while a job runs on it ("busy"), and after ("running"). */
-    public static void status(String id, String status) { AddOns.ModelHost h = host(); if (h != null) h.status(id, status, null); }
+    public static void status(String id, String status) { AddOns.ModelHost h = hostOf(id); if (h != null) h.status(id, status, null); }
 
     /** What one heavy job at a time holds (a test, a render, a call). */
     public static Object job() { AddOns.ModelHost h = host(); return h == null ? Models.class : h.job(); }
 
     /** Asks an entry its role's question (POST its role's address), once it's up: its answer. */
     public static HttpResponse<byte[]> ask(Map<String, Object> entry, ModelRole role, byte[] data, String type, Map<String, String> headers, int timeout) throws IOException, InterruptedException {
-        AddOns.ModelHost h = host();
+        AddOns.ModelHost h = hostOf(Util.str(entry, Keys.ID));
         if (h == null) throw new IOException(NO_MODELS);
         return h.post(entry, role.path, data, type, headers, timeout);
     }
 
     /** The same, broken off (null) as soon as stop says so: the host then stops its work (the renderer kills its job). */
     public static HttpResponse<byte[]> askStoppable(Map<String, Object> entry, ModelRole role, byte[] data, String type, int timeout, BooleanSupplier stop) throws IOException, InterruptedException {
-        AddOns.ModelHost h = host();
+        AddOns.ModelHost h = hostOf(Util.str(entry, Keys.ID));
         if (h == null) throw new IOException(NO_MODELS);
         return h.postStoppable(entry, role.path, data, type, timeout, stop);
     }
@@ -164,8 +181,12 @@ public final class Models {
     /** The entries that make something, as sites of their Connections kind (none without the add-on). */
     public static Map<String, Map<String, Object>> asSites() { AddOns.ModelHost h = host(); return h == null ? Map.of() : h.asSites(); }
 
-    /** The entries as the page gets them (an empty list without the add-on). */
-    public static List<Object> list() { AddOns.ModelHost h = host(); return h == null ? List.of() : h.list(); }
+    /** The entries as the page gets them, this Mac's first (an empty list without the add-ons). */
+    public static List<Object> list() {
+        List<Object> out = new ArrayList<>();
+        for (AddOns.ModelHost h : hosts()) out.addAll(h.list());
+        return out;
+    }
 
     /** Read the entries again (one came back from Recently deleted). */
     public static void reload() { AddOns.ModelHost h = host(); if (h != null) h.reload(); }

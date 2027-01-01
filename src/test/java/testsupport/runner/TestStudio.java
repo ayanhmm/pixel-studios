@@ -12,6 +12,7 @@ import testsupport.helpers.Text;
 import testsupport.helpers.standins.FakeAmbientCg;
 import testsupport.helpers.standins.FakeCommons;
 import testsupport.helpers.standins.FakeCremaD;
+import testsupport.helpers.standins.FakeGemini;
 import testsupport.helpers.standins.FakeGoogle;
 import testsupport.helpers.standins.FakeInstagram;
 import testsupport.helpers.standins.FakeLottie;
@@ -83,6 +84,7 @@ final class TestStudio implements AutoCloseable {
         ours.put("nasaApi", "http://127.0.0.1:" + TestEnvironment.NASA_PORT + "/api");
         ours.put("nasaFiles", "http://127.0.0.1:" + TestEnvironment.NASA_PORT);
         ours.put("cremadApi", "http://127.0.0.1:" + TestEnvironment.CREMAD_PORT);
+        ours.put("geminiVoicesApi", "http://127.0.0.1:" + TestEnvironment.GEMINI_PORT + "/v1beta");
         ours.put("lottieApi", "http://127.0.0.1:" + TestEnvironment.LT_PORT + "/graphql");
         return JsonValue.of(ours).toString();
     }
@@ -96,6 +98,9 @@ final class TestStudio implements AutoCloseable {
         FakeOpenverse.SOUND = Text.bytes(sound);
         FakeOpenverse.AIFF = Text.bytes(aiff);
         FakeCremaD.SOUND = FakeOpenverse.SOUND;
+        Path wav = tmp.resolve("gm.wav");
+        Media.ffmpeg("-f", "lavfi", "-i", "sine=frequency=330:duration=1.2:sample_rate=24000", "-c:a", "pcm_s16le", wav);
+        FakeGemini.WAV = Text.bytes(wav);
         FakeCommons.PNG = Text.bytes(png);
         FakeCommons.VIDEO = Text.bytes(ctx.wide);
         FakeLottie.PNG = FakeCommons.PNG;
@@ -109,6 +114,7 @@ final class TestStudio implements AutoCloseable {
         standIns.add(new FakeNasa().serve(TestEnvironment.NASA_PORT));
         standIns.add(new FakeLottie().serve(TestEnvironment.LT_PORT));
         standIns.add(new FakeAmbientCg().serve(TestEnvironment.AC_PORT));
+        standIns.add(new FakeGemini().serve(TestEnvironment.GEMINI_PORT));
         standIns.add(new FakeCremaD().serve(TestEnvironment.CREMAD_PORT));
     }
 
