@@ -108,6 +108,8 @@ creation-context/   this handover
 ## Auto-pilot's files (2026-12-08)
 `user-additional-features/agent autopilot/user-data/autopilot/`: `providers.json`, `keys.json` (owner-only; never read or print it), `settings.json` (jobs, permissions, caps, paid, currency, paused, max_steps, max_switches, prompts [{name, text}] since 2026-12-09), `rules.md` (rules for every chat, 2026-12-09), `usage.json` (31 days, per model), `limits.json` (rests and learned limits), `chats/<ch-xxxxxx>.json` (`chats/deleted/` for deleted ones). Ids: chats `ch-`, drafts `dr-`, approvals `ap-`, page jobs `pj-`; a model is named `<provider id>/<model id>`. Names on screen: **Auto-pilot**, **AI agents** (the Connections group), jobs *Talking and planning*, *Writing video documents*, *Reading and checking*, *Looking at pictures*, *Summarising*.
 
+`user-additional-features/online models/user-data/online-models/` (2027-01-01): `entries.json` (which online models are connected, their model and notes) and `keys.json` (owner-only; never read or print it).
+
 ## Model memory (2026-12-16)
 - `providers.json` (Auto-pilot's user-data): each provider has `memory`: `none` (default), `prefix`, `explicit` (gemini style only). Not set = none. A model entry in `models` may also have `memory` (same values; empty/absent = the provider's); the model's wins.
 - A chat's file has `memory`: `records["<provider/model>|<job>"] = {handle, expires (epoch s), fp, at}` or `{denied_until}` (a refused saved copy); `last[job]` (the model that answered last); `sticky[job] = {pm, retry_at}`. No keys in it; the chat's own `messages` stay the source of truth.
@@ -137,6 +139,8 @@ creation-context/   this handover
 - The Audio bridge add-on: a song's beats in its own `user-data/audio-bridge/beats/<sound id>.json` (backed up; nothing is written on the sound). A video cut to a song: `audio_bridge` (`{audio, from, to, bar, snap, was}`; `was`: each scene's length before the song, not exported), an add-on video field; exported with the song by name and found again by name on import, or left out with a note.
 - Page prefs: `colours` (`{pick, own: [themes]}`) and `colourVars` (the worked-out tokens, read by the first paint in `index.html` and `intro.html`). A damaged entry means Default.
 - **Script (2026-12-31):** `script` in an answer is worked out from the scenes; `script.md` is saved at each change. New in answers: `script_scenes` (scene id per heading, "" for none yet). No saved data changed.
+
+- 2027-01-01: `pixel-host.json` and `online-model.json` may have `logo` (a name in the add-on's `logos/`, letters, digits and -); models come out with `icon` (its address, "" when none).
 
 ## Help texts (2026-12-31)
 - **Files**: the studio's own in `static/help-texts/<area>.json` (areas: `clips-editor`, `video-setup`, `project`, `template-editor`, `catalog`, `library`, `connections`, `top-bar`, `pages`, `settings`); each add-on's in its own folder, named in its `addon.json` as `"help_texts": "help-texts.json"` (the area is the add-on's id). Part of the app, never user data. Core never holds an add-on's texts. `user-data/help-proof.html` is made by the proofreading script and never committed.

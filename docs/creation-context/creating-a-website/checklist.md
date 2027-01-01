@@ -16,6 +16,7 @@ Copy this list into your plan and tick it off. Each step links its detail.
 - [ ] `run.sh`, `run.bat`, `start.command`, `start.bat`: one command builds and starts it.
 - [ ] One JSON file per stored thing, written safely, with a short version history.
 - [ ] Config files for every address and limit; overrides in `user-data/configs/`.
+- [ ] Built-in lists, cards, presets and menus in config files; the page only draws them ([config-or-code.md](../config-or-code.md)).
 - [ ] Host and Origin checks, body limits and rate limits at the one door for requests.
 - [ ] The layout guard test, from the first day.
 

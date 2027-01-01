@@ -213,12 +213,12 @@
       "start": "A Mac where Apple Vision background removal is not in Connections and user-data/models/apple-vision-cutout is not there",
       "steps": [
         "Open Connections → Image based → Background removal, look under Locally hosted, then press ＋ Create",
-        "On Website type a name, press Open API, then Quick setup; press Set up beside rembg, open Version, licence and source, and press All models",
+        "On Website type a name, press Open API, then Agents; press Set up beside rembg, open Version, licence and source, and press All models",
         "Press Set up beside Apple Vision, then Set up",
         "When it is done, close the window, open its card and press Test",
-        "Press ＋ Create again, open Your own model, and press Add with only a name"
+        "Press ＋ Create again, open Agents, press Add under Your own model, type a name, go back to All models and press Add again, then press the form's Add"
       ],
-      "expect": "The page lists only models in use and has one ＋. The name typed on Website is still there on Open API. Longer explanations are behind the ? buttons. rembg says 2.0.98 and about 0.8 GB, and going back downloads nothing. Apple Vision shows its step, then is in Connections, and its Test shows a cut-out apple. Your own model asks for the port and adds nothing.",
+      "expect": "The page lists only models in use and has one ＋. The name typed on Website is still there on Open API. Longer explanations are behind the ? buttons. rembg says 2.0.98 and about 0.8 GB, and going back downloads nothing. Apple Vision shows its step, then is in Connections, and its Test shows a cut-out apple. Your own model still has the name, asks for the port and adds nothing.",
       "clean_up": "Remove Apple Vision from Connections if it was not there before.",
       "covers": [
         "Connections"
@@ -233,11 +233,12 @@
       ],
       "start": "A computer with ffmpeg where CLIP match score is not in Connections",
       "steps": [
-        "Open Connections → Scoring and press ＋ Create, then Quick setup",
+        "Open Connections → Audio based → Scoring, press ＋ Create, then Agents, and look for DNSMOS voice score",
+        "Do the same on Image based → Scoring",
         "Press Set up beside CLIP match score, open Version, licence and source, then Download and set up",
         "When it is done, close the window, open its card and press Test"
       ],
-      "expect": "The window says revision 6b7c523703ae, MIT and about 0.5 GB before anything is downloaded. Test says it scored the apple picture, with a number from 0 to 1 and the scale 0-1.",
+      "expect": "Audio scoring offers DNSMOS and not CLIP; Image scoring offers CLIP and not DNSMOS. The window says revision 6b7c523703ae, MIT and about 0.5 GB before anything is downloaded. Test says it scored the apple picture, with a number from 0 to 1 and the scale 0-1.",
       "clean_up": "Remove CLIP match score from Connections and delete user-data/models/clip-match-score if it was not there before.",
       "covers": [
         "Connections"
@@ -260,6 +261,67 @@
       "clean_up": "Put Memory back to Automatic and stop the model.",
       "covers": [
         "Connections"
+      ]
+    },
+    {
+      "id": "online-model-connect",
+      "name": "Connecting Google Gemini voices",
+      "description": "Online models (2027-01-01): a voice from Google with a key of its own. Needs a Google AI Studio key; the owner pastes it, never an agent.",
+      "folders": [
+        "Connections"
+      ],
+      "start": "Google Gemini voices is not connected yet; a Google AI Studio key from a project without billing",
+      "steps": [
+        "Open Connections → Audio based → Generation, press ＋ Create, then Agents, and look under Online models",
+        "Press Connect, type any wrong key and a line in Words, and press Make the voice",
+        "Paste the real key, type frightened, whispering in How to say it, and press Make the voice",
+        "Press Add, then open its card and look at Settings",
+        "Make a voice in a scene whose voice card uses Google Gemini voices"
+      ],
+      "expect": "Online models is between Quick setup and Your own model. The wrong key is refused in plain words in the pop-up. The real one speaks the line, frightened, and doesn't read the direction aloud. The card appears at once under Online models, and the key is never shown. The scene speaks with it.",
+      "clean_up": "Remove the card if you don't want to keep it: its key is deleted too.",
+      "covers": [
+        "Connections"
+      ]
+    },
+    {
+      "id": "model-logos",
+      "name": "A model's logo on its row, card and window",
+      "description": "Logos (2027-01-01): a model shows its own or its maker's logo instead of the icon of what it does.",
+      "folders": [
+        "Connections"
+      ],
+      "start": "At least one model with a logo not set up yet, and one connected",
+      "steps": [
+        "Open Connections → Audio based → Generation, press ＋ Create, then Agents, and look at the picture of each row, under For other pages too",
+        "Press Set up beside one with a logo and look at the heading, then press All models",
+        "Close the window and look at the cards under Locally hosted, then open one"
+      ],
+      "expect": "Each model with a logo shows the same one on its row, its heading, its card and its window, whole and on a clean background in light and dark. goonj, rembg, BiRefNet and Any other tool or model show a line icon. No picture is broken.",
+      "covers": [
+        "Connections"
+      ]
+    },
+    {
+      "id": "connections-one-page",
+      "name": "Every Connections tab has the same page",
+      "description": "Providers had no Create button, and Semantic index had a bare ＋ beside Locally hosted.\n\nFrom history.md 2026-12-31.",
+      "folders": [
+        "Connections",
+        "Before a push"
+      ],
+      "start": "Connections, Video based, Generation",
+      "steps": [
+        "Look at the top of every tab of Video, Image, Audio and AI agents",
+        "On Providers press Create and choose a provider in the Provider menu, then Cancel",
+        "On Semantic index press Create, then Cancel",
+        "Press a provider's card, a website's card and a model's card"
+      ],
+      "expect": "Every tab has one Create button at the top left, and the same titles and cards. Choosing a provider fills in its name and address. Semantic index offers Quick setup and Your own model in one window, with no tabs. Each kind of card opens its own pop-up.",
+      "clean_up": "",
+      "covers": [
+        "Connections",
+        "Auto-pilot"
       ]
     }
   ]

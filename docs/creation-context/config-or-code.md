@@ -1,0 +1,48 @@
+# Config file or page code?
+
+The owner, 2027-01-01: card information and other built-in lists are "saved in backend configs", and "frontend only has display logic"; newer things "follow this config type pattern".
+
+**The rule: what the studio offers is data, in a config file on the server. How it is shown and what it does is code.**
+
+Ask: *could someone want to add one, take one away, reorder them or reword one, without touching how the page works?* Yes → config file. No → code.
+
+## In a config file
+
+| What | Where |
+|---|---|
+| A built-in website, open API, AI provider, online or local model: name, description, links, limits, prices, warnings, models, voices | one file each: `src/main/resources/configs/sites/`, or the add-on's `resources/configs/` or `user-accessible-…/<name>/` |
+| A list the page offers: menus, tabs and sections, kinds of a thing, presets, ready-made looks, recipes, fonts, with their names and descriptions | the studio's `src/main/resources/configs/`; an add-on's own in its `resources/configs/` |
+| Outside addresses, limits, on/off switches | the same folders |
+| The words of a "?" | `help-texts` files ([how-to-write-a-question-mark.md](how-to-write-a-question-mark.md)) |
+
+## In code
+
+| What | Why |
+|---|---|
+| Plain button and box labels: Save, Cancel, Add, Name | They belong to one window and change only with it |
+| Icon drawings | They are drawings. A config names an icon (`"icon": "mic"`); the page draws it |
+| Lists that are part of the drawing code: joints, shape points, the steps of a movement's sum, surface numbers the drawer was tuned to | Changing one without the code beside it breaks the picture, so the two stay together |
+| What an entry does (read a value, save it, check it) | A config holds no code: it names an action by its id, and the page has a function for that id |
+
+A list that is half and half is split: names, descriptions, order and plain values go in the config; the functions stay in code, found by the entry's `id`.
+
+## How to add one
+
+1. Write the entry in its config file, with a fixed `id`. Saved projects keep the id, so **never change or reuse it**; names may change.
+2. The server reads config files once, at start, and says which file and field is wrong. The page gets lists once when it opens, not with every poll of `/api/state`.
+3. The page draws whatever the list holds. It never checks for one entry by name; an id or icon it doesn't know is shown plainly, not as an error.
+4. Escape every text from a config like any other text.
+5. An add-on's lists stay in its own folder, so they go when it goes. Words needed while an add-on is missing (its name, who to ask) stay with the studio.
+6. Say in the folder's README what the fields mean, and test that every entry is whole and its `id`s are all different.
+
+## Keys
+
+Agreed 2027-01-01, **not built yet** (today: the agent autopilot's and the online models' own `keys.json`). Every connection's key goes in one owner-only file, `user-data/keys/keys.json`, through one core class that add-ons ask. A key is never in a config file, the page, a log, a backup or git. YouTube and Instagram sign-ins stay where they are.
+
+## Not moved yet
+
+These are still in page code from before this rule. Move one when you work on it, and compare before and after: nothing on the screen may change.
+- **Connections, first:** `CONN_GROUPS` (`core/dom.js`), `KIND_INFO` and `SITE_KIND_WHAT` (`connections/watermark-areas.js`), `LM_ROLES` (locally hosted models).
+- **Menus and names:** `WORKSHOP` (`ui/workshop-menu.js`), `ADDON_INFO` (`core/addons.js`), the names and groups of `SITE_SETTINGS`, `RAIL_GROUPS`, `SHORTCUTS`.
+- **Ready-made things:** looks, lands, towns, blocks and gestures of the 3D makers; sound recipes, music beds and voice presets of the voice studio; letter styles, lines and shapes of the motion effects.
+- **Pickers:** fonts, and the names in the filter and card-contents menus.

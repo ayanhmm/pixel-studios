@@ -1,5 +1,21 @@
 # Status
 
+## 2027-01-01: models show their logos
+- **＋ Create → Agents**, a model's card and its window show the logo of the model, or of who makes it, instead of a microphone or an emoji. Pictures are in each add-on's `logos/`, named by `"logo"` in `pixel-host.json` / `online-model.json`; drawn by `modelPic` (`connection-page.js`). goonj, rembg and BiRefNet have no logo, so they keep the line icon of what they do. Live since 2027-01-01.
+
+## 2027-01-01: Google Gemini voices, the first online model
+- **Connections → Audio → Generation → ＋ Create → Agents** has a third heading, **Online models**, between Quick setup and Your own model. Connect asks for a key of its own, speaks a typed line, and adds a card. It is then a voice model like any other (voice cards, scenes, spoken pieces, Auto-pilot).
+- Add-on `online models/`; the core's `ai.Models` now asks two add-ons (this computer's first). `Models.first` never answers an online one.
+- Tested against a stand-in only (`online_models` group, a page check). Live since 2027-01-01; the owner connected it with a real key and tested it.
+
+## 2027-01-01: one tab for models on this computer: Agents
+- **Add a connection** has three tabs: Website, Open API and **Agents**, which holds **Quick setup** and, under it, **Your own model** (**Add** opens its form in the same tab, **‹ All models** goes back, what was typed stays). Semantic index, with that one way only, shows no tabs. No restart needed.
+- **Fixed:** Quick setup offered every scorer and background remover on the Image pages only, so DNSMOS (recordings) was missing from Audio scoring. `setup.py --json` now gives each one's `media`, and it is offered where it works.
+
+## 2026-12-31: one page for every Connections tab
+- All Connections tabs are drawn by `connPage` (`static/js/connections/connection-page.js`): ＋ Create at the top, the same section titles, cards and empty lines. AI agents → **Providers** and **Semantic index** had pages of their own, so one had no ＋ Create and the other a bare ＋ beside Locally hosted. Each kind of card keeps its own pop-up.
+- Providers' **＋ Create** opens the provider pop-up with a **Provider** menu (the ones in the add-on's config file that aren't added yet, or your own address). Both tabs are the studio's own (`agent-tabs.js`), so Providers also stays, and says who to ask, without the agent autopilot add-on. Page files only.
+
 ## 2026-12-31: the "?" words in help-texts files, and ⌘K Help (one draft PR)
 - Every "?" takes its words from a help-texts file: `static/help-texts/<area>.json` for the studio, each add-on's own `help-texts.json` (named in its `addon.json` as `"help_texts"`). All of them follow one shape: bold first line, up to three points, **More**, a guide link. Page code draws `help("<id>")`. How to write one: [how-to-write-a-question-mark.md](how-to-write-a-question-mark.md).
 - The studio sends them all in `/help-texts.js` (`HelpTextFiles.java`) before the first draw. One shared "?" button (`ui/help-button.js`): hover opens, click keeps, Esc or a click elsewhere closes, More by keyboard, the box stays on screen and stays while the pointer is in it.

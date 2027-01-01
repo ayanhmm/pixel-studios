@@ -37,6 +37,10 @@ scene, or using a picture maker, scorer or background remover from this Mac stop
 Generate included). Your model folders (`user-data/models/`) and cards (`user-data/connections/local-models/`) stay, and
 work again as they were when the folder is back. See `locally hosted models/README.md`.
 
+**Online models** (`online models/`, 2027-01-01) is models that run at a company's computers, with your key (Google Gemini
+voices): connecting, trying and removing one. Without the folder the heading in **＋ Create → Agents** stays and says to ask
+the administrator, and a voice card that names one can't speak until you pick another.
+
 **How to remove or put back locally hosted models:** stop the studio, move `user-additional-features/locally hosted models/`
 out of there, or back into that exact place, then start with `./run.sh`.
 

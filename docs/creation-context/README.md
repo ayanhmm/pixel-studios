@@ -19,6 +19,7 @@
 | [rules.md](rules.md) | **Always, before changing anything.** the owner's rules, how to work with him and with the other session, actions that are blocked. |
 | [test-cases-from-past-issues.md](test-cases-from-past-issues.md) | Which past faults have a test case in the Dev test studio, and which don't, with the reason (2026-12-27). |
 | **[when-you-add-something.md](when-you-add-something.md)** | **Always, when adding or renaming anything** (an add-on, a tool, a page, a maker, a setting, an icon…): everything that must change with it, and the one place each shared piece lives. |
+| [config-or-code.md](config-or-code.md) | Before writing any list, card, preset or menu entry: what goes in a config file and what stays in page code |
 | [owner-vocabulary.md](owner-vocabulary.md) | The names the owner uses when prompting (pages, buttons, menus, features) and what each means; old names marked "was". Use his words. |
 | [history.md](history.md) | You need to know *why* something is the way it is: every round in date order, with the reasons. |
 | [architecture.md](architecture.md) | Changing code: the Java files, routing and the lock, the build queue, the page's structure. |

@@ -30,6 +30,9 @@ The owner: whenever something is touched, the test studio is updated too. The bu
 - Keep a case's `id` when you change it: results, links in these notes and the owner's own copy hang on it. If you must take one away, search the notes for ``case `its-id` ``.
 - What a program can check well (data, sums, addresses, a server's answer) belongs in an automatic test, not here. How to write a case: the [add-on's README](../../user-additional-features/dev%20test%20studio/README.md).
 
+## A built-in list, card, preset or menu entry
+Its name, description, order and values go in a config file, and the page only draws it: [config-or-code.md](config-or-code.md) says what goes where and how.
+
 ## An add-on
 | Update | Where |
 |---|---|
@@ -98,6 +101,7 @@ The owner: whenever something is touched, the test studio is updated too. The bu
 | A page | `PAGES` and the router; its title, its "?" (`page-help.js`, an entry in `static/help-texts/pages.json`), ⌘K; a test case. *Every page opens without an error* finds it through the menu |
 | A kind of section or card | the lists in `static/styles/shell/section-shading.css`, so it is shaded like the rest; when it is a grid, `cards-keep-their-width.css` too, so nothing in it hangs over its edge (an add-on's card says `grid-template-columns: minmax(0, 1fr)` itself) |
 | A colour or shade | a variable in `themes-and-basics.css` (**a name that isn't there fails**; write `var(--warn)`, with no spare colour after a comma), in the dark **and both light blocks, which must be equal** |
+| A local or online model's logo | a 128 px PNG in the add-on's `logos/`, named by `"logo"` in `pixel-host.json` or `online-model.json` |
 | An icon | `static/js/ui/line-icons.js`; no emoji in names |
 | A script or style file of the studio | `static/index.html`, in the order it is needed; also `3d player/page/look.html` and the node tests, when a script they load on its own uses it; **no style sheet writes a rule for `[hidden]`** (case `hidden-things-stay-hidden`) |
 | A setting | Site Settings, its default, import and export of settings, the guide, a test case that turns it on and off |

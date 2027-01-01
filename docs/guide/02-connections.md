@@ -20,7 +20,23 @@ Every page lists its sites in separate groups: **Your websites** (ones you added
 
 **Testing an open API:** an open API's pop-up has a **Test** section, like a local model's: **▶ Test** asks it a small question (its **Test address**, a short search) and shows whether it **works**, its answer code, how long it took, the kind and size of what came back, and the first few lines. Its card shows the last result (*✓ answered in 300 ms*, or *✕ didn't answer*). Only the result is kept. When you add your own open API, give it a **Test address** (optional; empty = its address).
 
-**Locally hosted** lists tools and models running on your own Mac. The role you give one decides which page it's on: voices and music in **Audio based → Generation**, word timing in **Audio based → Captions**, image makers in **Image based → Generation**, renderers and the rest in **Video based → Generation**; scorers and background removers in the **Scoring** or **Background removal** section of what they **work on** (pictures when not said). Its title has its own **Instructions ?**, for the **Local models** guide. The page's **＋ Create** adds everything (2026-12-30), a tab each: **Website**, **Open API**, **Quick setup**, the models that come with the app and aren't in use yet (press one to see its exact version, size and where it comes from; nothing is downloaded before you say so), and **Your own model**: choose its folder, and a `pixel-host.json` in it fills in the rest.
+**Locally hosted** lists tools and models running on your own Mac, each with its logo (or the icon of what it does, when it has none). The role you give one decides which page it's on: voices and music in **Audio based → Generation**, word timing in **Audio based → Captions**, image makers in **Image based → Generation**, renderers and the rest in **Video based → Generation**; scorers and background removers in the **Scoring** or **Background removal** section of what they **work on** (pictures when not said). Its title has its own **Instructions ?**, for the **Local models** guide. The page's **＋ Create** adds everything (2026-12-30), a tab each: **Website**, **Open API** and **Agents**, for tools and models on this Mac. Agents has **Quick setup**, the models that come with the app and aren't in use yet (press one to see its exact version, size and where it comes from; nothing is downloaded before you say so), and under it **Your own model**: press **Add**, choose its folder, and a `pixel-host.json` in it fills in the rest.
+
+**Online models** (2027-01-01) run at a company's own computers and answer with your key. Today there is one: **Google Gemini voices**, 30 voices that act in Hindi, Hinglish, English and more.
+
+**How to connect it**
+1. Open **Connections → Audio based → Generation → ＋ Create → Agents**. Under **Online models**, press **Connect**.
+2. Press **Get one from Google ↗** and make a key there. Paste it in **Key**. Use one made for this, not Auto-pilot's.
+3. Type a line in **Words**, say how in **How to say it** (for example: frightened, whispering), pick a **Voice**, and press **Make the voice**. **Save to Library** keeps what you hear.
+4. Press **Add**. Its card appears on the page, under **Online models**.
+5. In a project's or video's voices, pick **Google Gemini voices** as a card's model, then one of its voices.
+
+Good to know:
+- It speaks only where you picked it. When nothing is picked, a model on this computer speaks.
+- Each spoken line is one request. When Google's limit is reached, the studio shows what Google said and that voice isn't made.
+- The words are sent to Google. On the free tier Google may use them to improve its products.
+- If your Google project has billing on, Google can charge you. Use a project without billing to stay free.
+- Your key stays on this computer, in a file only you can open. To change it: the card → **Settings**. **Remove** deletes it.
 
 **Scoring** collects the places that can judge a generation, for later: nothing is wired to projects or videos yet. Each built-in one says what it scores (**Images:** CLIPScore, VQAScore, ImageReward, PickScore, HPSv2; **Video:** the VBench leaderboard, VideoScore 2; **Audio:** Audiobox Aesthetics) and whether it was running when last checked (2026-11-28; many free demo pages on Hugging Face break now and then). **Open APIs:** a public Hugging Face Space (a Gradio app) also answers its own free API with no account: its page's **Use via API** link at the bottom lists the calls (for example with the `gradio_client` Python package); it's listed under **Open APIs** as **Hugging Face Spaces API**. Add your own with **＋**, or a scorer on this Mac under **Locally hosted** (role **Scorer**).
 

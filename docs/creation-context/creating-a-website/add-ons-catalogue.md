@@ -16,6 +16,7 @@ All are in `user-additional-features/`. "Alone" means `start.sh` runs it without
 | Film editor | A timeline editor for finished videos | 2026-12-08 | yes, 8790 |
 | Cover maker | Thumbnails from the video itself | 2026-12-09 | yes, 8788 |
 | Locally hosted models | Tools and models on this computer | 2026-12-13 | no |
+| Online models | Models at a company's computers, with a key | 2027-01-01 | no |
 | Semantic search | Search by meaning | 2026-12-13 | no |
 | Smart overlays | Quizzes, charts, maps, timelines, comics | 2026-12-13 | no |
 | Motion effects | Letters, lines, shapes and paths that move | 2026-12-15 | no |

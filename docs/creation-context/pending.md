@@ -7,6 +7,8 @@ The general list for all of the owner's apps is `app creation via claude/pending
 - **(2026-12-30) Audio bridge and colour themes, left for the owner's Mac:** real songs' beats judged by ear, a real recording over backing music with headphones, every changed screen in Safari, and the five ready colour themes looked at on screen. A theme picked on a standalone add-on page (its own port) is kept for that page only.
 - **(2026-12-30) Qwen3-TTS, left:** its Faster setting measured, and young_woman, older_man and calm_teacher judged by ear.
 - **(2026-12-29) Components on a project and on its videos:** being discussed with the owner (the project holds what comes back, the video its extras and changes; one list on the video). Nothing built.
+- **(2027-01-01) Online models:** Gemini voices are live and tested by the owner. Later, if wanted: Google's designed voices, a whole narration in one request, and pictures or music the same way.
+- **(2027-01-01) Keys in one place, and built-in lists in config files:** agreed, not built. What moves, and in which order: [config-or-code.md](config-or-code.md).
 - **(2026-12-29) Running local models from the locally hosted models add-on:** all done, with the Set up button (2026-12-30). Left: Indic-Mio and rembg tried for real, one whole setup with its downloads, and Whisper's small model.
 - **(2026-12-26) 3D scenes, not tried:** a chat where a real model makes a scene itself.
 - **(2026-12-24) From the Karna and Shravan videos, not built:** a ground line on place cards, so feet stand on it; the seconds a script will take, said at import; a movement previewed in its scene's framing before it is rendered; ready-made lying and sitting pictures of a character; a worn part that comes off as a movement; mirrored versions of the one-sided movements those sessions made.
@@ -44,6 +46,8 @@ The general list for all of the owner's apps is `app creation via claude/pending
 - **A default morph one level up** (e.g. "all backgrounds: Readable background" per video or template).
 - **Compile fully from the API** (scenes are drawn by the page today; moving the drawing to the server would remove the need for an open page).
 - From earlier: browser extension (plan waiting for review), automatic CC BY credits, refuse deleting media a template uses, code-made music beds, Mac `say` voices, pre-filled site links.
+
+- **Pop-up tabs in the page tabs' look** (2027-01-01, owner: "will do that later"): the coloured round symbols and pill of the page tabs, with names always showing, in the shared style for every pop-up; not small switches such as Script | Produce. Check the room and the phone width.
 
 ## Turned down
 - Browser-robot automation, paid APIs, the sites' private APIs, pasted cookies (2026-11-26).
