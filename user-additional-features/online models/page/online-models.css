@@ -4,3 +4,26 @@
 .om-go-row { gap: 10px; margin-top: 12px; flex-wrap: wrap; }
 .om-out { display: flex; align-items: center; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
 .om-out audio { flex: 1 1 260px; max-width: 100%; }
+.om-own-pic { max-width: 100%; max-height: 240px; border-radius: var(--round-box); }
+
+/* (2027-01-01) "Before you connect", and the Make tab's results */
+.om-facts { border: 1px solid var(--line); border-radius: var(--round-box); padding: 10px 12px; margin-top: 10px; }
+.om-facts h4 { margin: 0 0 6px; }
+.om-fact { display: grid; grid-template-columns: 8.5em 1fr; gap: 8px; margin: 4px 0; font-size: .92em; }
+.om-facts .om-small a { margin-left: 8px; }
+.om-cost { margin: 8px 0 0; }
+.om-made-one { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid var(--line); }
+.om-made-name { flex: 1 1 12em; }
+.om-player { flex-basis: 100%; max-width: 100%; max-height: 320px; }
+.om-test-pic { max-width: 160px; border-radius: var(--round-control); }
+@media (max-width: 520px) { .om-fact { grid-template-columns: 1fr; gap: 0; } }
+
+/* (2027-01-01) the Limits box on Settings */
+.om-limits { border: 1px solid var(--line); border-radius: var(--round-box); padding: 8px 12px 10px; margin-top: 12px; }
+.om-limits legend { font-weight: 600; padding: 0 4px; }
+.om-lim-grid { display: grid; grid-template-columns: max-content 1fr; gap: 8px 12px; align-items: center; }
+.om-lim-reset-row, .om-lim-shared { gap: 6px; flex-wrap: wrap; display: flex; align-items: center; }
+.om-lim-shared label { gap: 4px; }
+.om-lim-said { color: var(--warn-ink); background: var(--warn-bg); border-radius: var(--round-box); padding: 6px 8px; margin: 0 0 8px; }
+@media (max-width: 560px) { .om-lim-grid { grid-template-columns: 1fr; } }
+.om-unsure { color: var(--warn-ink); background: var(--warn-bg); border-radius: var(--round-box); padding: 6px 8px; margin: 0 0 8px; }

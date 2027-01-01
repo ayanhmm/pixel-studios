@@ -1,0 +1,46 @@
+{
+  "id": "bria-video-cutout",
+  "name": "Bria video background removal",
+  "company": "fal.ai",
+  "role": "cutout",
+  "asks": "fal",
+  "address": "falQueue",
+  "models": [
+    {
+      "id": "bria/video/background-removal",
+      "name": "Bria v3"
+    }
+  ],
+  "key_id": "fal",
+  "keys_at": "https://fal.ai/dashboard/keys",
+  "limits_at": "https://fal.ai/docs/model-apis/faq",
+  "about": "Takes the background out of a video, on fal.ai",
+  "media": "video",
+  "privacy": "fal says it doesn't train its own models on what you send, except for models it marks \"Pending Enterprise Ready\"; what you send goes on to the model's maker (fal API terms, copy of Jan 1, 2027).",
+  "money": "fal charges your balance for every request. With no balance, it refuses.",
+  "facts": {
+    "checked": "2027-01-01",
+    "price": "$0.05 a second of video (fal's model page, copy of Dec 2026).",
+    "free": "No free tier.",
+    "commercial": "fal doesn't promise you rights in what it makes: each model's own licence applies (fal API terms).",
+    "data": "fal says it doesn't train its own models on what you send, except for models it marks \"Pending Enterprise Ready\"; what you send goes on to the model's maker (fal API terms, copy of Jan 1, 2027).",
+    "links": {
+      "price": "https://fal.ai/pricing",
+      "terms": "https://fal.ai/legal/api-services",
+      "data": "https://fal.ai/privacy"
+    }
+  },
+  "usage_notes": [
+    "Use it for: a person or thing on a clear background.",
+    "fal needs the video at a public https address."
+  ],
+  "rates": {
+    "*": {
+      "per_second": {
+        "*": 0.05
+      },
+      "default_seconds": 10
+    }
+  },
+  "not_confirmed": "Not confirmed yet: this model's page couldn't be opened from here, so its name and price are from a stored copy. Try it once before you rely on it."
+}

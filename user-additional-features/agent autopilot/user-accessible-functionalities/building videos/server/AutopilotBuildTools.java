@@ -30,6 +30,13 @@ public final class AutopilotBuildTools extends AutopilotTools.RoutePart {
         AutopilotTools.rt("render_scene", "building", "Rendered a scene of", "Render one scene on a local renderer (a scene whose maker is a local model).", "POST", "reels/{video_id}/clips/{scene_id}/render", "video",
             "video_id", "string", "The video's id", true, "scene_id", "string", "The scene's id", true, "fields", "object", "Options (optional)", false),
         AutopilotTools.rt("picture_queues", "building", "Looked at the picture queues", "Card pictures waiting in each connection's line (on this Mac one at a time, online at once), and the failed ones with why.", "GET", "queues", null),   // (2026-12-29)
+        // (2027-01-01) Make all voices: the voices go in each connection's line at its limits; ask for them all at once, never one by one
+        AutopilotTools.rt("voices_plan", "building", "Looked at the voices still to make in", "Which scenes of a video still need a voice (missing or out of date), per connection: lines, rough time, cost where the service charges.", "GET", "reels/{video_id}/voices/plan", null,
+            "video_id", "string", "The video's id", true),
+        AutopilotTools.rt("make_all_voices", "building", "Put in line the voices of", "Put every missing or out-of-date voice of a video in its connection's line (this Mac's models one at a time, online ones at their limits, waiting out a daily limit). Use this, never one voice at a time. Check voices_progress after.", "POST", "reels/{video_id}/voices/queue", null,
+            "video_id", "string", "The video's id", true),
+        AutopilotTools.rt("voices_progress", "building", "Looked at the voices being made for", "How far a video's voices in line are: made, waiting, failed with why, and when a line carries on after a daily limit.", "GET", "reels/{video_id}/voices/progress", null,
+            "video_id", "string", "The video's id", true),
         AutopilotTools.rt("cancel_build", "building", "Cancelled the build of", "Cancel a video's build at any stage.", "DELETE", "builds/{video_id}", null, "video_id", "string", "The video's id", true));
     static final String ANYWAY = "anyway";
     static final String NO_MUSIC = "Not started: people speak in this video but nothing plays under them, so every pause between scenes is dead air. Give it background music that fits the story: "

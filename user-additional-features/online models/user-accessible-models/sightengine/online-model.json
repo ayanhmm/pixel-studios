@@ -1,0 +1,43 @@
+{
+  "id": "sightengine",
+  "name": "Sightengine",
+  "company": "Sightengine",
+  "role": "score",
+  "asks": "sightengine",
+  "address": "sightengineApi",
+  "models": [
+    {
+      "id": "quality",
+      "name": "Image quality"
+    }
+  ],
+  "keys_at": "https://dashboard.sightengine.com/api-credentials",
+  "limits_at": "https://sightengine.com/pricing",
+  "about": "Scores how good a picture looks, from 0 to 100",
+  "privacy": "Not read yet: open its page before connecting.",
+  "money": "The company charges for what you use past any free allowance.",
+  "facts": {
+    "checked": "2027-01-01",
+    "price": "$0.002 a check past the free allowance (Sightengine's price page, copy of Dec 2026).",
+    "free": "Yes: 2,000 checks a month, at most 500 a day.",
+    "commercial": "Not read yet: open its page before connecting.",
+    "data": "Not read yet: open its page before connecting.",
+    "links": {
+      "price": "https://sightengine.com/pricing",
+      "terms": "https://sightengine.com/terms",
+      "data": "https://sightengine.com/privacy"
+    }
+  },
+  "usage_notes": [
+    "Use it for: scoring pictures only.",
+    "It needs your API user too: it's on the same page as the secret."
+  ],
+  "fields": [
+    {
+      "id": "api_user",
+      "name": "API user",
+      "pattern": "[0-9]{1,20}",
+      "hint": "the number shown as API user next to your secret on Sightengine's dashboard."
+    }
+  ]
+}

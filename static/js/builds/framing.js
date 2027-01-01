@@ -35,10 +35,10 @@ async function sceneFraming(r, c, parts) {
         const el = x.el.querySelector(`.p-${part}`);
         if (!el || getComputedStyle(el).display === "none") return;
         const share = shareOutside(el.getBoundingClientRect(), S0), id = `${x.key} ${what}`;
-        if (share >= (what === "head" ? FRAMING.head : FRAMING.hand) && share > (worst[id]?.share || 0)) worst[id] = { key: x.key, name: x.name, what, share, at: Math.round(t * 10) / 10 };
+        if (share >= (what === "head" ? warnLimit("cut-off-by-frame", "head", FRAMING.head) : warnLimit("cut-off-by-frame", "hand", FRAMING.hand)) && share > (worst[id]?.share || 0)) worst[id] = { key: x.key, name: x.name, what, share, at: Math.round(t * 10) / 10 };
       }));
     }
     return Object.values(worst);
   } finally { stage.remove(); }
 }
-const framingText = (x) => `${x.name}'s ${x.what} (${x.key}) is ${Math.round(x.share * 100)}% outside the picture at ${x.at} s. Move them in, make them smaller, or zoom the camera less.`;
+const framingText = (x) => warnText("cut-off-by-frame", { name: x.name, what: x.what, key: x.key, share: Math.round(x.share * 100), at: x.at });   // (2027-01-01) words and limits: configs/lists/warnings.json

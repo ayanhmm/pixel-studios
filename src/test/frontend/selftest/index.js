@@ -80,6 +80,9 @@ export async function run() {
     catch (e) { results.push({ name, ok: false, got: String(e && e.stack || e) }); }
   };
   for (let i = 0; i < 100 && !(S.templates && document.querySelector("[data-nav]")); i++) await wait(100);   // the studio's state is in
+  // (2027-01-01) and every add-on's scripts have loaded: a check that stands in for an add-on's function while its script is still
+  // loading would put back "nothing" over the real one (the film editor's fePause, seen on GitHub's Linux run)
+  for (let i = 0; i < 300 && !ADDON_LOAD.ready; i++) await wait(100);
   for (const area of [page_basics, scene_drawing, film_editor, page_fixes, review_fixes, autopilot, connections, threeD, rigNames, svgMovements, smooth, catalogCards, warnings, lipSync, drawingMouths, batchFixes, platformFixes, platformFixes2, platformFixes3, platformFixes4, platformFixes5, platformFixes6, platformFixes7, memberMoments, movementSuits, studioPacks, helpAndStaging, developerTools, editorsInDepth, tabSymbols, workshop, blockyMakers, detailsAndWorlds, catalogButtons, settingsSections, makerLooks, editAndSettings, scenes3d, scenes3dThings, scenes3dMore, picturesOn, words3d, previews3d, lookingOver, settledPage, toyCharacters, windowsAbove, usageNotes, catalogColumn, sceneTextCameraLayers, devTestStudio, motion3d, surface3d, nature3d, styles3d, backAndFolders, overlayLook, cardMusic, scenes3dSounds, mediaFindChecks, fastPickers, captionsAndSheet, queuesAndCutOuts, semanticIndex, cardWidths, colourThemes, helpTexts]) await area(check);
 
   const out = document.createElement("pre");

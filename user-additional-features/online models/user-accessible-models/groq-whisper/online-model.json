@@ -1,0 +1,39 @@
+{
+  "id": "groq-whisper",
+  "name": "Groq Whisper",
+  "company": "Groq",
+  "role": "timing",
+  "asks": "groq",
+  "address": "groqApi",
+  "models": [
+    {
+      "id": "whisper-large-v3-turbo",
+      "name": "Whisper Large v3 Turbo"
+    },
+    {
+      "id": "whisper-large-v3",
+      "name": "Whisper Large v3 (more exact)"
+    }
+  ],
+  "keys_at": "https://console.groq.com/keys",
+  "limits_at": "https://console.groq.com/docs/rate-limits",
+  "about": "Fast word timings for captions",
+  "privacy": "Not read yet: open its page before connecting.",
+  "money": "The company charges for what you use past any free allowance.",
+  "facts": {
+    "checked": "2027-01-01",
+    "price": "$0.04 an hour of sound (Turbo) (Groq's model page, copy of Jan 1, 2027).",
+    "free": "Yes: a free tier with limits.",
+    "commercial": "Not read yet: open its page before connecting.",
+    "data": "Not stated on its privacy policy (Nov 12, 2025): API data is covered by Groq's Services Agreement and Data Processing Addendum, which weren't read.",
+    "links": {
+      "price": "https://console.groq.com/docs/model/whisper-large-v3-turbo",
+      "terms": "https://groq.com/terms-of-use",
+      "data": "https://groq.com/privacy-policy"
+    }
+  },
+  "usage_notes": [
+    "Use it for: timing captions word by word.",
+    "Sounds over 25 MB are refused on the free tier."
+  ]
+}

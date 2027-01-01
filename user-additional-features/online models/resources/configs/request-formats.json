@@ -1,0 +1,62 @@
+{
+  "formats": [
+    {
+      "id": "openai",
+      "name": "Works like OpenAI",
+      "about": "The requests OpenAI's own API takes, which many companies copy: /audio/speech, /audio/transcriptions, /images/generations, /embeddings and /chat/completions under the address, the key as a Bearer token.",
+      "roles": [
+        "voice",
+        "timing",
+        "image",
+        "embedder",
+        "score"
+      ],
+      "address_example": "https://api.example.com/v1"
+    },
+    {
+      "id": "studio",
+      "name": "Works like a model on this Mac",
+      "about": "The same request the studio sends a locally hosted model (its README says what each one holds), at the address followed by the role's own path, with the key as a Bearer token.",
+      "roles": [
+        "voice",
+        "timing",
+        "render",
+        "image",
+        "score",
+        "cutout",
+        "embedder"
+      ],
+      "address_example": "https://models.example.com"
+    }
+  ],
+  "roles": [
+    {
+      "id": "voice",
+      "name": "Speaks lines (a voice)"
+    },
+    {
+      "id": "timing",
+      "name": "Times words (captions)"
+    },
+    {
+      "id": "render",
+      "name": "Renders a scene into video"
+    },
+    {
+      "id": "image",
+      "name": "Makes pictures"
+    },
+    {
+      "id": "score",
+      "name": "Scores videos, pictures or sounds"
+    },
+    {
+      "id": "cutout",
+      "name": "Removes backgrounds"
+    },
+    {
+      "id": "embedder",
+      "name": "Turns text into numbers (semantic index)"
+    }
+  ]
+}

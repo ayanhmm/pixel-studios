@@ -176,9 +176,19 @@ public final class Builds {
         return 0;
     }
 
-    /** Each waiting video's progress says where it is in line. */
-    static void positions() {
-        for (Map<String, Object> j : jobs()) if (j.get(Keys.STATE).equals("queued") && !"scene".equals(j.get(Keys.KIND)) && !current.equals(Util.str(j, Keys.VIDEO))) Progress.queued(Util.str(j, Keys.VIDEO), (int) Util.num(j, Keys.POSITION));
+    /** (2027-01-01) How many of a video's voices still wait in their lines (Make all voices): it isn't built until they are made,
+     *  and the videos after it go first. Set at start; 0 without the lines. */
+    private static volatile java.util.function.ToIntFunction<String> voicesWaiting = rid -> 0;
+    public static void voicesWaiting(java.util.function.ToIntFunction<String> f) { voicesWaiting = f == null ? rid -> 0 : f; }
+    static int voicesWaiting(String rid) { return voicesWaiting.applyAsInt(rid); }
+
+    /** Each waiting video's progress says where it is in line (or that its voices are still being made). */
+    public static void positions() {
+        for (Map<String, Object> j : jobs()) if (j.get(Keys.STATE).equals("queued") && !"scene".equals(j.get(Keys.KIND)) && !current.equals(Util.str(j, Keys.VIDEO))) {
+            String rid = Util.str(j, Keys.VIDEO);
+            int v = voicesWaiting(rid);
+            Progress.queued(rid, (int) Util.num(j, Keys.POSITION), v);
+        }
     }
 
     /** The line as the page is told about it: {jobs, building, failed}. */

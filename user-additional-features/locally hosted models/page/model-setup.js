@@ -24,7 +24,7 @@ function setupRow(m) {
 }
 const noneLeft = (kind) => localList(kind).length ? "Every ready model for this page is already set up." : "No ready model for this page yet.";
 const ownRow = () => `<h3 class="lm-part">Your own model</h3><div class="lm-q"><span class="lm-q-ic" aria-hidden="true">${lineIcon("folder", 24)}</span>
-    <span class="lm-q-text"><b>Any other tool or model</b><span class="lm-q-facts muted">in a folder on this Mac</span></span><button type="button" class="small lm-own-go" aria-label="Add your own model">Add</button></div>`;
+    <span class="lm-q-text"><b>Any other tool or model</b><span class="lm-q-facts muted">in a folder on this Mac</span></span><button type="button" class="small lm-own-go" aria-label="Add your own model">Add</button></div>${onlineOwnRow()}`;
 function setupList(kind) {
   const end = `${onlineAddPart(kind)}${ownRow()}<div class="row window-buttons"><button value="cancel" class="ghost" formnovalidate>Close</button></div>`, top = `<h3 class="lm-part">Quick setup</h3>`;
   if (!LM_SETUPS) return `${top}<p class="muted lm-none">Loading…</p>${end}`;
@@ -79,6 +79,7 @@ function drawSetup() {
     $$("[data-lm-setup]", root).forEach((b) => { b.onclick = () => { LM_SETUP_POP = b.dataset.lmSetup; drawSetup(); $("#modal").scrollTop = 0; }; });
     $(".lm-own-go", root).onclick = () => openOwn(true);
     onlineAddWire(root, root.dataset.kind);   // the studio's Online models part between the two (2027-01-01)
+    onlineOwnWire(root, root.dataset.kind);   // and its "Any other online model" under Your own model
     return;
   }
   const j = LM_SETUPS.job?.name === m.name ? LM_SETUPS.job : null, working = j?.state === "working", done = m.added;

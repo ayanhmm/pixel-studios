@@ -44,9 +44,9 @@ public final class VariantParts {
     public static String warning(Map<String, Object> img, List<?> have) {
         List<String> miss = Variants.missing(img, have);
         if (miss.isEmpty()) return "";
-        if (have == null || have.isEmpty()) return "No moving parts here: movements of its parts won't play on this look.";
+        if (have == null || have.isEmpty()) return WarningList.text("variant-lacks-parts", "none", Map.of());   // (2027-01-01) words in configs/lists/warnings.json
         List<String> w = words(miss, have);
-        return "No " + anyOf(w) + " here: movements that use " + (w.size() == 1 ? "it" : "them") + " won't play on this look.";
+        return WarningList.text("variant-lacks-parts", w.size() == 1 ? "one" : "many", Map.of("parts", anyOf(w)));
     }
 
     /** The page copy of a picture, with a warning when the variant just saved (null: the default) lacks parts. */

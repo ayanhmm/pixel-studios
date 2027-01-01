@@ -1,0 +1,36 @@
+{
+  "id": "vizard",
+  "name": "Vizard",
+  "company": "Vizard",
+  "role": "clipper",
+  "asks": "vizard",
+  "address": "vizardApi",
+  "models": [
+    {
+      "id": "clips",
+      "name": "Clips"
+    }
+  ],
+  "keys_at": "https://vizard.ai/workspace",
+  "limits_at": "https://docs.vizard.ai/",
+  "about": "Cuts a long video into short clips",
+  "privacy": "Not read yet: open its page before connecting.",
+  "money": "The company charges for what you use past any free allowance.",
+  "facts": {
+    "checked": "2027-01-01",
+    "price": "1 to 1.25 credits a minute of video (Vizard's API page, copy of Dec 2026).",
+    "free": "Yes: the API works on the free plan, 1 video a minute, 10 an hour.",
+    "commercial": "Not read yet: open its page before connecting.",
+    "data": "Not read yet: open its page before connecting.",
+    "links": {
+      "price": "https://vizard.ai/pricing",
+      "terms": "https://vizard.ai/terms",
+      "data": "https://vizard.ai/privacy"
+    }
+  },
+  "usage_notes": [
+    "Use it for: short clips from a long video.",
+    "The video must be at a public https address or on YouTube. Clips' addresses last 7 days: save the ones you want."
+  ],
+  "media": "video"
+}

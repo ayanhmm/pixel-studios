@@ -1,0 +1,36 @@
+{
+  "id": "voyage-multimodal",
+  "name": "Voyage multimodal 3.5",
+  "company": "Voyage AI",
+  "role": "embedder",
+  "asks": "voyage",
+  "address": "voyageApi",
+  "models": [
+    {
+      "id": "voyage-multimodal-3.5",
+      "name": "voyage-multimodal-3.5"
+    }
+  ],
+  "keys_at": "https://dashboard.voyageai.com/",
+  "limits_at": "https://docs.voyageai.com/docs/rate-limits",
+  "about": "Finds things by meaning in your Library",
+  "privacy": "Not read yet: open its page before connecting.",
+  "money": "The company charges for what you use past any free allowance.",
+  "facts": {
+    "checked": "2027-01-01",
+    "price": "$0.12 for a million words (Voyage's price page, copy of Dec 31, 2026).",
+    "free": "Yes: 200 million words free for every account.",
+    "commercial": "Not read yet: open its page before connecting.",
+    "data": "Not read yet: open its page before connecting.",
+    "links": {
+      "price": "https://docs.voyageai.com/docs/pricing",
+      "terms": "https://www.voyageai.com/terms-of-service",
+      "data": "https://www.voyageai.com/privacy"
+    }
+  },
+  "usage_notes": [
+    "Use it for: searching your Library by meaning.",
+    "After switching to it, the Library is indexed again once."
+  ],
+  "not_confirmed": "Not confirmed yet: this model couldn't be tried from here. Try it once before you rely on it."
+}

@@ -1,0 +1,79 @@
+{
+  "id": "sarvam-bulbul",
+  "name": "Sarvam Bulbul v3",
+  "company": "Sarvam",
+  "role": "voice",
+  "asks": "sarvam",
+  "address": "sarvamApi",
+  "models": [
+    {
+      "id": "bulbul:v3",
+      "name": "Bulbul v3"
+    }
+  ],
+  "keys_at": "https://dashboard.sarvam.ai/",
+  "limits_at": "https://docs.sarvam.ai/api/getting-started/rate-limits",
+  "about": "37 Indian voices, in Hindi, English and 9 more Indian languages",
+  "privacy": "Not read yet: open its page before connecting.",
+  "money": "The company charges for what you use past any free allowance.",
+  "facts": {
+    "checked": "2027-01-01",
+    "price": "₹30 for 10,000 characters on Pay as you go (Sarvam's price page, copy of Jan 1, 2027).",
+    "free": "Its page doesn't say.",
+    "commercial": "Yes, for your own products, but not as stand-alone audio files or sound libraries; free or trial use may be non-commercial only (Sarvam terms v2.0, Jul 29, 2026; copy of Dec 31).",
+    "data": "Sarvam may train on what you send where the law allows, asking your consent where required (terms v2.0, section 17.5). Its privacy policy wasn't read.",
+    "links": {
+      "price": "https://docs.sarvam.ai/api/getting-started/pricing",
+      "terms": "https://www.sarvam.ai/terms-of-service",
+      "data": "https://www.sarvam.ai/privacy-policy"
+    }
+  },
+  "usage_notes": [
+    "Use it for: Indian voices in Hindi, Hinglish or English.",
+    "At most 2,500 characters a line."
+  ],
+  "voices": [
+    "Shubh",
+    "Aditya",
+    "Ritu",
+    "Priya",
+    "Neha",
+    "Rahul",
+    "Pooja",
+    "Rohan",
+    "Simran",
+    "Kavya",
+    "Amit",
+    "Dev",
+    "Ishita",
+    "Shreya",
+    "Ratan",
+    "Varun",
+    "Manan",
+    "Sumit",
+    "Roopa",
+    "Kabir",
+    "Aayan",
+    "Ashutosh",
+    "Advait",
+    "Anand",
+    "Tanya",
+    "Tarun",
+    "Sunny",
+    "Mani",
+    "Gokul",
+    "Vijay",
+    "Shruti",
+    "Suhani",
+    "Mohit",
+    "Kavitha",
+    "Rehan",
+    "Soham",
+    "Rupali"
+  ],
+  "languages": [
+    "hi",
+    "hinglish",
+    "en"
+  ]
+}

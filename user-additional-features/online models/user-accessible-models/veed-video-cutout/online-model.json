@@ -1,0 +1,45 @@
+{
+  "id": "veed-video-cutout",
+  "name": "VEED video background removal",
+  "company": "fal.ai",
+  "role": "cutout",
+  "asks": "fal",
+  "address": "falQueue",
+  "models": [
+    {
+      "id": "veed/video-background-removal/fast",
+      "name": "VEED fast"
+    }
+  ],
+  "key_id": "fal",
+  "keys_at": "https://fal.ai/dashboard/keys",
+  "limits_at": "https://fal.ai/docs/model-apis/faq",
+  "about": "Takes the background out of a video, quickly, on fal.ai",
+  "media": "video",
+  "privacy": "fal says it doesn't train its own models on what you send, except for models it marks \"Pending Enterprise Ready\"; what you send goes on to the model's maker (fal API terms, copy of Jan 1, 2027).",
+  "money": "fal charges your balance for every request. With no balance, it refuses.",
+  "facts": {
+    "checked": "2027-01-01",
+    "price": "$0.012 for 30 frames with edges refined (fal's model page, copy of Dec 2026).",
+    "free": "No free tier.",
+    "commercial": "fal doesn't promise you rights in what it makes: each model's own licence applies (fal API terms).",
+    "data": "fal says it doesn't train its own models on what you send, except for models it marks \"Pending Enterprise Ready\"; what you send goes on to the model's maker (fal API terms, copy of Jan 1, 2027).",
+    "links": {
+      "price": "https://fal.ai/pricing",
+      "terms": "https://fal.ai/legal/api-services",
+      "data": "https://fal.ai/privacy"
+    }
+  },
+  "usage_notes": [
+    "Use it for: a person on a clear background.",
+    "fal needs the video at a public https address."
+  ],
+  "rates": {
+    "*": {
+      "per_second": {
+        "*": 0.012
+      },
+      "default_seconds": 10
+    }
+  }
+}

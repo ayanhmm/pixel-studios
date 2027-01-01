@@ -20,6 +20,7 @@ function wireReelPage(v) {
     setTimeout(() => makeAllScenes(r.id, { build: ask.get("build") === "1", again: ask.get("again") === "1", voices: ask.get("voices") !== "0" }), 0);
   }
   ["#re-overview", "#fin-sheet"].forEach((b) => $(b)?.addEventListener("click", () => overviewSheet(r)));
+  if (ALLV.rid !== r.id && r.stage !== "script") allVoicesWatch(r.id);   // (2027-01-01) its voices already in line, if any
   $("#build")?.addEventListener("click", (e) => { e.target.disabled = true; e.target.textContent = "Compiling…"; compileVideo(r); });
   $(".re-resume")?.addEventListener("click", (e) => { e.target.disabled = true; compileVideo(r, true); });
   $(".re-cancel-prep")?.addEventListener("click", async (e) => { e.target.disabled = true; e.target.textContent = "Cancelling…"; await call("DELETE", `builds/${r.id}`).catch(() => null); if (COMPILE.rid === r.id) COMPILE.p = { state: "cancelled", now: "Cancelled", steps: [] }; buildsPoll(); refresh(true); render(); });

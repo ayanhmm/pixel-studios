@@ -10,7 +10,9 @@ export default async function (check) {
   try {
     const list = await reelWarnings({ id: "r-selftest", title: "T", clips: [] });
     await check("the tab shows the studio's cover warning for the owner", () => list.some((w) => w.kind === "Cover" && w.scene === "Whole video" && /no cover/.test(w.text)) || JSON.stringify(list));
-    await check("only the whole video's warnings are taken from the studio: a scene's are measured by the page, never shown twice", () => list.length === 1 && asked.length === 1 && /only=video/.test(asked[0]) || JSON.stringify({ list, asked }));
+    // (2027-01-01) the studio now works out a scene's warnings too (one list in a config file): the page asks once, for all, and keeps
+    // a scene's only while that scene is in the video, so nothing shows twice
+    await check("the studio's warnings are asked for once, and a scene's shows only while the scene is in the video, never twice", () => list.length === 1 && asked.length === 1 && !/only=video/.test(asked[0]) || JSON.stringify({ list, asked }));
     const got = await reelAlerts({ id: "r-selftest", title: "T", clips: [], alerts: { off: ["|Cover"] } });
     await check("a kind of alert the owner turned off is listed apart, not shown", () => got.on.length === 0 && got.off.length === 1 || JSON.stringify(got));
   } finally { back(); }

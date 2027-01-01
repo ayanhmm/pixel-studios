@@ -1,3 +1,16 @@
 {
-  "geminiVoicesApi": "https://generativelanguage.googleapis.com/v1beta"
+  "geminiVoicesApi": "https://generativelanguage.googleapis.com/v1beta",
+  "geminiApi": "https://generativelanguage.googleapis.com/v1beta",
+  "cloudflareApi": "https://api.cloudflare.com/client/v4",
+  "falQueue": "https://queue.fal.run",
+  "sarvamApi": "https://api.sarvam.ai",
+  "elevenLabsApi": "https://api.elevenlabs.io",
+  "groqApi": "https://api.groq.com/openai/v1",
+  "voyageApi": "https://api.voyageai.com",
+  "photoroomApi": "https://sdk.photoroom.com",
+  "sightengineApi": "https://api.sightengine.com",
+  "vizardApi": "https://elb-api.vizard.ai/hvizard-server-front/open-api/v1",
+  "opusClipApi": "https://api.opus.pro",
+  "shotstackApi": "https://api.shotstack.io",
+  "creatomateApi": "https://api.creatomate.com"
 }

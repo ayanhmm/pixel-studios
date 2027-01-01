@@ -17,6 +17,7 @@ import pixelstudios.addons.autopilot.web.AutopilotRoutes;
 import pixelstudios.addons.autopilot.web.DebugRoutes;
 import pixelstudios.addons.autopilot.web.WorkflowRoutes;
 import pixelstudios.addons.AddOns;
+import pixelstudios.addons.autopilot.dao.AutopilotData;
 import pixelstudios.http.Request;
 import pixelstudios.http.Response;
 import pixelstudios.util.Util;
@@ -48,7 +49,7 @@ public final class AgentAutopilotAddOn implements AddOns.Server {
     }
 
     /** Auto-pilot's worker starts with the studio (a chat that was working when it stopped is marked stopped). */
-    @Override public void start() { AutopilotChat.start(); if (!AutopilotPageJobs.waitingJobs().isEmpty()) AutopilotPageRunner.wake(); }
+    @Override public void start() { AutopilotData.moveOldKeys(); AutopilotChat.start(); if (!AutopilotPageJobs.waitingJobs().isEmpty()) AutopilotPageRunner.wake(); }
 
     /** How many scripts wait for review (the left menu's count). */
     @Override public Map<String, Object> config() { return Util.obj(AutopilotKeys.AGENT_SCRIPTS, (long) inbox.count()); }

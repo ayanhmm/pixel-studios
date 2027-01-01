@@ -17,6 +17,7 @@ import testsupport.helpers.standins.FakeGoogle;
 import testsupport.helpers.standins.FakeInstagram;
 import testsupport.helpers.standins.FakeLottie;
 import testsupport.helpers.standins.FakeNasa;
+import testsupport.helpers.standins.FakeOnline;
 import testsupport.helpers.standins.FakeOpenverse;
 import testsupport.helpers.standins.Mock;
 
@@ -85,6 +86,20 @@ final class TestStudio implements AutoCloseable {
         ours.put("nasaFiles", "http://127.0.0.1:" + TestEnvironment.NASA_PORT);
         ours.put("cremadApi", "http://127.0.0.1:" + TestEnvironment.CREMAD_PORT);
         ours.put("geminiVoicesApi", "http://127.0.0.1:" + TestEnvironment.GEMINI_PORT + "/v1beta");
+        String co = "http://127.0.0.1:" + TestEnvironment.ONLINE_PORT + "/co/";   // (2027-01-01) the online models' companies
+        ours.put("geminiApi", co + "google/v1beta");
+        ours.put("cloudflareApi", co + "cloudflare");
+        ours.put("falQueue", co + "fal");
+        ours.put("sarvamApi", co + "sarvam");
+        ours.put("elevenLabsApi", co + "elevenlabs");
+        ours.put("groqApi", co + "groq/openai/v1");
+        ours.put("voyageApi", co + "voyage");
+        ours.put("photoroomApi", co + "photoroom");
+        ours.put("sightengineApi", co + "sightengine");
+        ours.put("vizardApi", co + "vizard");
+        ours.put("opusClipApi", co + "opusclip");
+        ours.put("shotstackApi", co + "shotstack");
+        ours.put("creatomateApi", co + "creatomate");
         ours.put("lottieApi", "http://127.0.0.1:" + TestEnvironment.LT_PORT + "/graphql");
         return JsonValue.of(ours).toString();
     }
@@ -101,9 +116,11 @@ final class TestStudio implements AutoCloseable {
         Path wav = tmp.resolve("gm.wav");
         Media.ffmpeg("-f", "lavfi", "-i", "sine=frequency=330:duration=1.2:sample_rate=24000", "-c:a", "pcm_s16le", wav);
         FakeGemini.WAV = Text.bytes(wav);
+        FakeOnline.WAV = FakeGemini.WAV;
         FakeCommons.PNG = Text.bytes(png);
         FakeCommons.VIDEO = Text.bytes(ctx.wide);
         FakeLottie.PNG = FakeCommons.PNG;
+        FakeOnline.PNG = FakeCommons.PNG;
         Path jpg = tmp.resolve("ac.jpg");
         Media.ffmpeg("-f", "lavfi", "-i", "color=c=brown:s=64x64", "-frames:v", "1", jpg);
         FakeAmbientCg.JPG = Text.bytes(jpg);
@@ -116,12 +133,14 @@ final class TestStudio implements AutoCloseable {
         standIns.add(new FakeAmbientCg().serve(TestEnvironment.AC_PORT));
         standIns.add(new FakeGemini().serve(TestEnvironment.GEMINI_PORT));
         standIns.add(new FakeCremaD().serve(TestEnvironment.CREMAD_PORT));
+        standIns.add(new FakeOnline().serve(TestEnvironment.ONLINE_PORT));
     }
 
     private void startServer(Path data) {
         Map<String, String> env = new LinkedHashMap<>();
         env.put("PIXEL_STUDIOS_DATA", data.toString());
         env.put("PIXEL_STUDIOS_PORT", String.valueOf(TestEnvironment.PORT));
+        env.put("PIXEL_STUDIOS_POLL_MS", "0");   // (test-only) no real waiting between looks at a long online job
         env.put("PIXEL_STUDIOS_AUTOPILOT_REMOTE_PORTS", String.valueOf(TestEnvironment.AP_REMOTE));   // (test-only: that stand-in counts as a paid online provider)
         env.put("PIXEL_STUDIOS_CONFIGS", tmp.resolve("configs").toString());
         env.put("PIXEL_STUDIOS_CHUNK", String.valueOf(TestEnvironment.CHUNK));

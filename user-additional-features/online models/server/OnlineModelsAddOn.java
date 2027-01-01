@@ -1,11 +1,8 @@
 package pixelstudios.addons.onlinemodels;
 
 import pixelstudios.addons.AddOns;
-import pixelstudios.ai.ModelRole;
 import pixelstudios.http.Request;
 import pixelstudios.http.Response;
-import pixelstudios.util.Keys;
-import pixelstudios.util.Util;
 import java.io.IOException;
 import java.net.http.HttpResponse;
 import java.util.List;
@@ -24,20 +21,28 @@ public final class OnlineModelsAddOn implements AddOns.Server, AddOns.ModelHost 
 
     public OnlineModelsAddOn() {}
 
-    /** POST /online-models {from, key, model} connects one; /online-models/try {from, key?, model, text, style?, voice} speaks
-     *  without keeping anything; /online-models/&lt;id&gt; {model?, key?, usage_notes?} changes one; DELETE /online-models/&lt;id&gt;. */
+    @Override public void start() { OnlineFiles.moveOldKeys(); }
+
+    /** POST /online-models {from, key, model} connects one, or {own: {name, role, address, model, format, voices?}, key} adds one
+     *  of his own; /online-models/try {from, key?, model, text, style?, voice} speaks without keeping anything, or {own, key?,
+     *  id?, text?} tests his own; /online-models/&lt;id&gt; {model?, key?, fields?, usage_notes?} changes one; DELETE /online-models/&lt;id&gt;;
+     *  /online-models/&lt;id&gt;/make makes something from its card ({@link Make}); GET /online-models/made/&lt;name&gt; shows it, and
+     *  POST /online-models/made/&lt;name&gt;/save puts it in the Library. */
     @Override public Response route(Request q) {
         List<String> p = q.parts();
         if (p.isEmpty() || !p.get(0).equals(PATH)) return null;
         if (q.is("POST", PATH, "try")) return OnlineModels.tryIt(q.body());
         if (q.is("POST", PATH)) return OnlineModels.connect(q.body());
+        if (p.size() == 3 && q.method().equals("POST") && p.get(2).equals("make")) return Make.make(p.get(1), q.body());
+        if (p.size() == 3 && q.method().equals("GET") && p.get(1).equals("made")) return Make.show(p.get(2));
+        if (p.size() == 4 && q.method().equals("POST") && p.get(1).equals("made") && p.get(3).equals("save")) return Make.save(p.get(2), q.body());
         if (p.size() == 2 && q.method().equals("POST")) return OnlineModels.change(p.get(1), q.body());
         if (p.size() == 2 && q.method().equals("DELETE")) return OnlineModels.remove(p.get(1));
         return null;
     }
 
     /** What can be connected, for the Online models part of ＋ Create → Agents. */
-    @Override public Map<String, Object> config() { return Map.of("online_models", OnlineModels.offered()); }
+    @Override public Map<String, Object> config() { return Map.of("online_models", OnlineModels.offered(), "own_online_models", OwnModels.offered()); }
 
     // ------------------------------------------------------------ what the studio asks of a model
     @Override public Map<String, Object> entry(String id) { return OnlineModels.entry(id); }
@@ -52,8 +57,7 @@ public final class OnlineModelsAddOn implements AddOns.Server, AddOns.ModelHost 
     @Override public void status(String id, String status, String error) { /* the same */ }
 
     @Override public HttpResponse<byte[]> post(Map<String, Object> entry, String path, byte[] data, String type, Map<String, String> headers, int timeout) throws IOException, InterruptedException {
-        if (!path.equals(ModelRole.VOICE.path)) throw new IOException(Util.str(entry, Keys.NAME) + " can't do that.");
-        return OnlineModels.speak(entry, data, timeout);
+        return OnlineModels.ask(entry, path, data, type, headers == null ? Map.of() : headers, timeout);
     }
 
     @Override public HttpResponse<byte[]> postStoppable(Map<String, Object> entry, String path, byte[] data, String type, int timeout, BooleanSupplier stop) throws IOException, InterruptedException {

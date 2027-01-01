@@ -8,6 +8,7 @@ import pixelstudios.http.Response;
 import pixelstudios.addons.AddOns;
 import pixelstudios.ai.ModelRole;
 import pixelstudios.ai.Models;
+import pixelstudios.ai.Limits;
 import pixelstudios.catalog.Library;
 import pixelstudios.catalog.MediaStore;
 import pixelstudios.voices.ProjectVoices;
@@ -61,11 +62,25 @@ public final class VoiceMaker {
         return new java.math.BigDecimal(d).round(new java.math.MathContext(2)).stripTrailingZeros().toPlainString();   // two significant digits, never 0
     }
 
-    public static Response make(String rid, String cid, Map<String, Object> body) {
+    /** The header a voice line's work sends: the model says when a limit is reached, and waits for nothing itself. */
+    public static final String FROM_QUEUE = "X-Studio-Queue";
+    /** The body's mark for work from a voice line (Make all voices): kept lines are used again, and limits are waited for. */
+    public static final String QUEUED = "_queued";
+    /** With QUEUED, for a scene marked Needs remake: only lines kept since then (ms) are used again (its job's start). */
+    public static final String FRESH_SINCE = "_fresh_since";
+    /** Said when the daily limit is reached (status 429, with daily: true). */
+    public static final String DAILY = "daily";
+
+    public static Response make(String rid, String cid, Map<String, Object> body) { return make(rid, cid, body, () -> false); }
+
+    /** The same; stop() ends a wait for the connection's limit (the line's job was skipped). */
+    public static Response make(String rid, String cid, Map<String, Object> body, java.util.function.BooleanSupplier stop) {
+        boolean queued = body != null && Util.truthy(body, QUEUED);
         body = new LinkedHashMap<>(body == null ? Map.of() : body);   // the scene's project voice is added to it below
         Map<String, Object> reel, clip, project;
         boolean expressive;
         String lang, voice, title, saidThen, timingPick;
+        long freshSince = 0;
         Map<String, Object> effects = null;   // (2026-12-02) its voice card's studio effects
         Map<String, Object> card = null;   // (2026-12-29) its voice card, for a model that acts (description, sample, seed)
         int index;
@@ -101,6 +116,7 @@ public final class VoiceMaker {
             // so it is stamped with these, even if the scene's words change while it is being made
             pcs = VoiceLines.pieces(clip, Voice.withChosen(project, reel, clip), expressive)   /* the scene's own deliveries over its video's, over its project's */;
             saidThen = VoiceRetime.said(clip);
+            if (Util.truthy(clip, Keys.VOICE_REMAKE)) freshSince = Math.max(1, (long) Util.num(body, FRESH_SINCE));   // new takes, not the old ones
         }
         if (pcs.isEmpty()) return Response.err(400, "This scene has no narration to speak.");
         Map<String, Object> e = ProjectVoices.modelFor(reel, Util.str(body, Keys.MODEL));
@@ -111,6 +127,8 @@ public final class VoiceMaker {
         if (bad != null) return Response.err(502, bad);
         VoiceActing act = VoiceActing.of(e, lang);   // null for a model that declares no acting: the request and sound as before
         Path work = null;
+        java.util.Set<String> used = new java.util.HashSet<>();   // (2027-01-01) the kept lines this voice is made of
+        String conn = Util.str(e, Keys.ID);
         try {
             Map<String, String> samples;   // by delivery: a voice sample can have a recording for each
             try { samples = act == null ? Map.of() : act.samplesFor(card, pcs); } catch (IOException ex) { return Response.err(400, ex.getMessage()); }
@@ -125,11 +143,27 @@ public final class VoiceMaker {
                 Map<String, Object> ask = Util.obj(Keys.TEXT, pc.text(), Keys.LANGUAGE, lang, Keys.VOICE, voice, Keys.SPEED, Util.round3(sp.speed() * sx));
                 if (act != null) act.addTo(ask, pc, card, samples.get(pc.emotion()));
                 byte[] req = Json.write(ask).getBytes(StandardCharsets.UTF_8);
-                HttpResponse<byte[]> r = VoiceTiming.post(e, ModelRole.VOICE, req, "application/json", Map.of());
-                Models.used(Util.str(e, Keys.ID));
-                if (r.statusCode() != 200) return Response.err(502, Util.str(e, Keys.NAME) + " couldn't speak “" + VoiceLines.cut(pc.text(), 60) + "”: it answered " + r.statusCode() + "." + said(act, r));
+                String piece = VoicePieces.key(conn, req);
+                used.add(piece);
+                byte[] sound = queued ? VoicePieces.get(rid, cid, piece, freshSince) : null;   // made before and nothing sent for it changed
+                if (sound == null) {
+                    HttpResponse<byte[]> r = null;
+                    for (int tries = 0; tries < 8; tries++) {
+                        if (!queued) Limits.sent(conn, e);
+                        else if (!Limits.before(conn, e, stop)) return Response.err(409, "Skipped while it waited for " + Util.str(e, Keys.NAME) + "'s limit.");
+                        r = VoiceTiming.post(e, ModelRole.VOICE, req, "application/json", queued ? Map.of(FROM_QUEUE, "1") : Map.of());
+                        Models.used(conn);
+                        Limits.Refusal f = queued ? Limits.refusal(r) : null;
+                        if (f == null) break;
+                        if (f.daily()) return new Response(429, Util.obj(Keys.ERROR, Util.str(e, Keys.NAME) + "'s daily limit is reached." + (f.said().isBlank() ? "" : " It said: " + VoiceLines.cut(f.said(), 200)), DAILY, true));
+                        Limits.refusedForMinute(conn, e, f);   // waited out, and asked again; a lower number is suggested beside his
+                    }
+                    if (r.statusCode() != 200) return Response.err(502, Util.str(e, Keys.NAME) + " couldn't speak “" + VoiceLines.cut(pc.text(), 60) + "”: it answered " + r.statusCode() + "." + said(act, r));
+                    sound = r.body();
+                    VoicePieces.put(rid, cid, piece, sound);   // kept at once: a stop, a restart or a limit doesn't lose it
+                }
                 Path raw = work.resolve("raw-" + n + ".audio"), shaped = work.resolve("p-" + n + ".wav");
-                Files.write(raw, r.body());
+                Files.write(raw, sound);
                 shape(raw, shaped, sp, act != null && !act.takesSpeed ? sp.speed() * sx : 1);
                 list.append("file '").append(shaped).append("'\n");
                 double len = Probe.duration(shaped);
@@ -201,6 +235,7 @@ public final class VoiceMaker {
                 if (Util.truthy(reel, Keys.FINAL)) reel.put(Keys.FINAL_STALE, true);
                 StoreSaves.saveClip(reel, clip);   // (2026-12-01) the scene's own file too: saved only in the video's, its new voice was lost at a restart
                 StoreSaves.saveReel(reel);
+                VoicePieces.keepOnly(rid, cid, used);   // (2027-01-01) the lines it didn't use aren't needed any more
                 return Response.ok(VoicesNeeds.clips().clipOut(reel, clip));
             }
         } catch (IOException ex) {

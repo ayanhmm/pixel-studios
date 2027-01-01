@@ -65,7 +65,8 @@ final class BackupZip {
 
     static boolean skip(Path f) {
         String n = f.getFileName().toString();
-        return n.endsWith(".tmp") || n.endsWith(".part") || n.equals(".DS_Store") || n.startsWith(".incoming");
+        return n.endsWith(".tmp") || n.endsWith(".part") || n.equals(".DS_Store") || n.startsWith(".incoming")
+                || f.toAbsolutePath().normalize().startsWith(Config.ud().resolve("keys").toAbsolutePath().normalize());   // (2027-01-01) the keys never go into a backup
     }
 
     static boolean isMedia(String rel) {

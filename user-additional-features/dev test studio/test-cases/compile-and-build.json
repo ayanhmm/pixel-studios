@@ -242,6 +242,48 @@
         "Compiling page",
         "Cards"
       ]
+    },
+    {
+      "id": "make-all-voices-limits",
+      "name": "Make all voices waits at an online voice's limits",
+      "description": "Online voices refuse more than a few requests a minute and a number a day. Make all voices should wait between lines, wait out a refusal, and at the daily limit carry on after the reset or stop, as the Limits box says.\n\nFrom the owner's ask of 2027-01-01.",
+      "folders": [
+        "Videos/Compile and build",
+        "Connections"
+      ],
+      "start": "A TEST video of four scenes with words, spoken by an online voice (Gemini voices), its Limits box at 2 a minute",
+      "steps": [
+        "Press Make all voices and read the plan",
+        "Press Start, then open Compiling → Ongoing",
+        "Watch the line for two minutes",
+        "Press Pause, then Resume",
+        "Press Compile while voices still wait"
+      ],
+      "expect": "The plan lists the four scenes, their lines and a rough time. The line makes about two a minute and shows when the next goes. Pause stops new ones; Resume goes on. The video says it is waiting for its voices and other videos compile first. Nothing switches voice or model by itself.",
+      "clean_up": "Cancel what's left and delete the TEST video. Put the Limits box back to default.",
+      "covers": [
+        "Make all voices",
+        "Limits"
+      ]
+    },
+    {
+      "id": "make-all-voices-out-of-date",
+      "name": "Make all voices makes only what's missing or out of date",
+      "description": "A voice that is up to date must be kept, and a changed line made again alone.\n\nFrom the owner's ask of 2027-01-01.",
+      "folders": [
+        "Videos/Compile and build"
+      ],
+      "start": "A TEST video of three scenes with words and a free local voice, all voices made",
+      "steps": [
+        "Change one word in scene 2",
+        "Press Make all voices",
+        "Start, and wait for it"
+      ],
+      "expect": "The plan lists only scene 2. Only scene 2's voice changes; scenes 1 and 3 keep theirs.",
+      "clean_up": "Delete the TEST video.",
+      "covers": [
+        "Make all voices"
+      ]
     }
   ]
 }

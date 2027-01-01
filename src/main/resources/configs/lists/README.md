@@ -1,0 +1,23 @@
+# Shared lists
+
+Lists that the page and the server both read (2027-01-01). One file per list, `<name>.json`. An add-on adds entries with a file of the same name in its own `resources/configs/lists/`; its entries get `"from": "<its folder>"` and go when the add-on goes. The server reads them at start (`config/Lists.java`); the page gets all of them once, in `/lists.js` (`window.LISTS`). A list is data only: nothing in it is ever run as code.
+
+## warnings.json
+
+The studio's alerts. Read by `catalog/WarningList.java` (server) and `static/js/core/lists.js` (page).
+
+- `facts`: what a rule may ask, each with `name`, `kind` (`yes_no`, `number` or `text`), `unit` and `about`.
+- `groups`: `id` and `name` of each group.
+- `warnings`, in the order they are shown. Each has:
+  - `id`: fixed; code finds it by this. Never change or reuse one.
+  - `name`: the kind shown beside it. A turned-off alert is saved by this name, so never change it.
+  - `group`: one of the groups.
+  - `text`: the words, with `{placeholders}`; or an object of forms (`"one"`, `"many"`…) that the code picks from. A placeholder is filled from what the code gives, then from the warning's own `limits`. A whole number shows as `2`, any other as `2.5`.
+  - `limits` (optional): `{name: {value, unit, about}}`.
+  - `must_fix`: true stops Compile until it is fixed; false is a hint.
+  - `on`: false starts it turned off (it shows once turned on).
+  - `fix` (optional): the id of the fix its button does.
+  - Either `"check": "code"` (worked out by code, found by the id) or `rule`. A rule is `{"fact": f, "more_than" | "less_than" | "is" | "is_not" | "is_missing": value}`, or `{"all": [rules]}` / `{"any": [rules]}`. A value can name a limit: `{"limit": "seconds"}`. A fact that isn't given is missing. Rules run on the server only.
+  - `where` (optional): `"page"` for checks that need the scene drawn (they stay in the page's code).
+
+A wrong entry (an unknown fact, a value of the wrong kind, a missing field) fails the `unit` tests; the running studio skips it and says so once in the log.

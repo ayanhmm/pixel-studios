@@ -83,9 +83,12 @@ public final class UnitGroups {
     static void unit(TestContext ctx) throws Exception {
         Path before = Config.ud(), data = Files.createTempDirectory(ctx.tmp(), "unit-");
         Config.useData(data.toRealPath());
+        java.nio.file.Path appBefore = Config.app();   // (2027-01-01) the shared lists (configs/lists/: the warnings' words) are read from the repo
+        if (appBefore == null) Config.useApp(testsupport.helpers.TestEnvironment.ROOT);
         FeatureWiring.files();
         try {
             DaoPathsTest.run();
+            pixelstudios.connections.KeysFileTest.run();   // (2027-01-01) every connection's key in one file
             SiteValidatorsTest.run();
             SiteServiceImplTest.run();
             CatalogValidatorsTest.run();
@@ -94,6 +97,7 @@ public final class UnitGroups {
             AccuracyTest.run();
             ImageWarningsTest.run();
             AlertsTest.run();
+            pixelstudios.catalog.WarningListTest.run();   // (2027-01-01) the warnings' list: whole, its rules, its words, code and list match
             ProjectValidatorsTest.run();
             ProgressReportValidatorTest.run();
             AudioMixTest.run();
@@ -148,6 +152,7 @@ public final class UnitGroups {
             WatermarkValidatorTest.run();
         } finally {
             Config.useData(before);
+            Config.useApp(appBefore);
         }
     }
 }

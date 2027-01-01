@@ -4,6 +4,7 @@ import pixelstudios.web.addons.Support;
 import testsupport.helpers.Api;
 import testsupport.helpers.TestContext;
 import testsupport.helpers.TestEnvironment;
+import testsupport.helpers.Text;
 import testsupport.helpers.JsonValue;
 
 import java.io.IOException;
@@ -46,7 +47,7 @@ final class AutopilotTests {
         Path cfg = ctx.data.resolve("configs/addons/agent autopilot/memory.json");
         try { Files.createDirectories(cfg.getParent()); Files.writeString(cfg, "{\"sticky_cooldown_seconds\": 0, \"failed_provider_rest_seconds\": 1}"); } catch (IOException e) { throw new AssertionError(e); }
         overview(ctx);
-        Providers p = providers();
+        Providers p = providers(ctx);
         String first = openaiShape();
         paidModel(p, first);
         severalKeys(p);
@@ -92,7 +93,7 @@ final class AutopilotTests {
         check(st0.str("data").contains(ctx.data.toString()), "Auto-pilot keeps its files in the test's data folder");
     }
 
-    private static Providers providers() {
+    private static Providers providers(TestContext ctx) {
         // bad providers are refused
         for (JsonValue bad : List.of(provider("", "openai", "https://x.test/v1"), provider("X", "cobol", "https://x.test/v1"), provider("X", "openai", "http://x.test/v1")))
             check(Support.status("POST", PROVIDERS, bad) == 400, bad);
@@ -114,8 +115,10 @@ final class AutopilotTests {
         check(!t.truthy("ok") && !t.toString().contains("SECRET") && t.str("error").contains("Incorrect API key") && t.str("error").contains("•••"), t);
         String full = Api.get("/api/autopilot").toString();
         check(!full.contains("SECRET") && full.contains("\"has_key\": true"), "the key is never sent back");
-        Path keys = Path.of(Api.get("/api/autopilot").str("data")).resolve("keys.json");
+        // (2027-01-01) every connection's key is in the studio's one keys file, under autopilot/<provider>
+        Path keys = ctx.data.resolve("keys/keys.json");
         check(testsupport.helpers.FileModes.ownerOnly(keys), "only the owner may open the keys");
+        check(Text.read(keys).contains("\"autopilot/" + paid.str("id") + "\"") && !Files.exists(Path.of(Api.get("/api/autopilot").str("data")).resolve("keys.json")), "the key is kept with the others");
         JsonValue gem = ok(PROVIDERS, provider("Gem", "gemini", local + "/v1beta").with("models", JsonValue.arr(JsonValue.obj("id", "fake-gem")))).get("provider");
         String small = loc.str("id") + "/fake-small";
         ok(AutopilotChats.SETTINGS, jobs(small, paid.str("id") + "/fake-c", small));

@@ -1,0 +1,40 @@
+{
+  "id": "shotstack",
+  "name": "Shotstack",
+  "company": "Shotstack",
+  "role": "render",
+  "asks": "shotstack",
+  "address": "shotstackApi",
+  "models": [
+    {
+      "id": "stage",
+      "name": "Sandbox (free, watermarked)"
+    },
+    {
+      "id": "v1",
+      "name": "Production"
+    }
+  ],
+  "keys_at": "https://dashboard.shotstack.io/",
+  "limits_at": "https://shotstack.io/docs/api/",
+  "about": "Renders videos from Shotstack's own JSON edits",
+  "privacy": "Not read yet: open its page before connecting.",
+  "money": "The company charges for what you use past any free allowance.",
+  "facts": {
+    "checked": "2027-01-01",
+    "price": "From $10 for 50 rendered minutes (20¢ a minute), down to 5¢ a minute on the $499 plan (Shotstack pricing, copy of Dec 31, 2026).",
+    "free": "10 free credits at sign-up, for 30 days. Test renders (stage) are free but watermarked.",
+    "commercial": "Not read yet: open its page before connecting.",
+    "data": "Not read yet: open its page before connecting.",
+    "links": {
+      "price": "https://shotstack.io/pricing/",
+      "terms": "https://shotstack.io/terms/",
+      "data": "https://shotstack.io/privacy/"
+    }
+  },
+  "usage_notes": [
+    "Use it for: videos from Shotstack templates.",
+    "It renders its own JSON from its card's Make tab, not the studio's scenes."
+  ],
+  "media": "video"
+}

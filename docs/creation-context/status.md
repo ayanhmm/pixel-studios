@@ -1,5 +1,16 @@
 # Status
 
+## 2027-01-01: 21 more online models
+- Each company's model is a folder in the online models add-on (video, clipping, renderers, video and picture background removal, scoring, pictures, voices, music, captions, semantic index). **Before you connect** shows its price, free limit, commercial use and data use as read that day. Ones that make something (video, clips, renders, music, video cut-outs) are made from the card's **Make** tab, with the cost shown first.
+- Core `ai.ModelRole` has two new roles, `video-maker` and `clipper`; `music` now has an address (`/music`).
+- A connected online model now shows without reloading the page (the add-on's file writes move the base state).
+- Tested against stand-ins only (`online_models`), and a jsdom page check. No logos but Google's (company sites couldn't be reached from here). Not live yet; needs a restart (Java).
+
+## 2027-01-01: any other online model, and keys in one place
+- **＋ Create → Agents → Your own model** has a second row, **Any other online model**, on every Connections page with an Agents tab. Its form asks a name, what it does, a web address, a key, the model name and a request format; **Add** works after a **Test**. Its card has Test, Usage notes, Settings and Remove. Add-on `online models/` (`OwnModels`, `OwnAsk`, `OpenAiLike`).
+- Every key is in `user-data/keys/keys.json` (`connections.KeysFile`); old files move at the first start.
+- Tested against stand-ins only (`online_models`, `migration`, `unit`), and a jsdom page check. Not live yet; needs a restart (Java).
+
 ## 2027-01-01: models show their logos
 - **＋ Create → Agents**, a model's card and its window show the logo of the model, or of who makes it, instead of a microphone or an emoji. Pictures are in each add-on's `logos/`, named by `"logo"` in `pixel-host.json` / `online-model.json`; drawn by `modelPic` (`connection-page.js`). goonj, rembg and BiRefNet have no logo, so they keep the line icon of what they do. Live since 2027-01-01.
 

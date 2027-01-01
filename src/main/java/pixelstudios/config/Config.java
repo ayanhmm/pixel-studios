@@ -69,6 +69,13 @@ public final class Config {
     /** The AI providers this add-on's providers.json offers, in its order. */
     public static List<Provider> providers(Path addOnFolder) { return registry == null ? List.of() : registry.providers(addOnFolder); }
 
+    /** (2027-01-01) Every shared list by name (lists/<name>.json, the studio's with the add-ons' added): see {@link Lists}. Without the
+     *  config files loaded (unit tests), the studio's own files alone. */
+    public static Map<String, Map<String, Object>> lists() {
+        if (registry != null) return registry.lists();
+        return app == null ? Map.of() : Lists.readCore(app.resolve(CONFIGS));
+    }
+
     public static void load() {
         app = Path.of(env("PIXEL_STUDIOS_APP", appFolder())).toAbsolutePath().normalize();
         statics = app.resolve("static");

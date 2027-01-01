@@ -121,6 +121,7 @@ Its name, description, order and values go in a config file, and the page only d
 | A route | the area's `…Routes` class, `agents/api.md`; **its layer (web, service, dao) as `layout_guard` wants** |
 | A stored field | [data-and-names.md](data-and-names.md); optional, so old files open; import, export, duplicate, backup |
 | An outside address | a config file under `resources/configs/`, never in the code |
+| A warning (alert) | an entry in `configs/lists/warnings.json` (its add-on's own file for an add-on): a rule when it is simple, or `"check": "code"` and code that calls `WarningList.warn("<id>", …)` (page: `warnText("<id>", …)`). Never change a warning's id or name: a turned-off alert is saved by its name. The `unit` tests fail on an entry with no code or code with no entry |
 | A test group | its `…Groups.java` and `runner/Order.java` |
 
 ## The one place each shared thing lives

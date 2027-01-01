@@ -39,9 +39,14 @@ final class OnlineModelsTests {
             FakeGemini.limit = ""; FakeGemini.once = ""; FakeGemini.silent = false;
             if (mine().truthy()) ok("DELETE", ONE, null);
         }
-        check(!mine().truthy() && !Text.read(ctx.data.resolve("online-models/keys.json")).contains("TEST-gemini"), "the key is still there");
+        check(!mine().truthy() && !Text.read(keysFile(ctx)).contains("TEST-gemini") && !Text.read(keysFile(ctx)).contains("online-models/" + FROM), "the key is still there");
         eq(Steps.post(ONE, JsonValue.obj("model", "x")), 404);
+        OwnOnlineModelsTests.run(ctx);   // (2027-01-01) "Any other online model"
+        CompanyModelsTests.run(ctx);   // (2027-01-01) the new online models, one per company
     }
+
+    /** (2027-01-01) Every connection's key is in the studio's one keys file: this one under online-models/gemini-voices. */
+    private static Path keysFile(TestContext ctx) { return ctx.data.resolve("keys/keys.json"); }
 
     private static JsonValue mine() { return state().get("local_models").findOrNull(m -> m.is("id", ID)); }
 
@@ -56,15 +61,15 @@ final class OnlineModelsTests {
                 JsonValue.obj("from", FROM, "key", "k".repeat(401)), JsonValue.obj("from", FROM, "key", "a\nb: c")));
         // a key typed in the pop-up is tried without being kept
         check(ok(TRY, JsonValue.obj("from", FROM, "key", FakeGemini.KEY, "text", "Hi")).str("audio").startsWith("data:audio/wav;base64,UklG"));
-        check(!mine().truthy() && !Files.exists(ctx.data.resolve("online-models/keys.json")), "trying kept the key");
+        check(!mine().truthy() && (!Files.exists(keysFile(ctx)) || !Text.read(keysFile(ctx)).contains(FakeGemini.KEY)), "trying kept the key");
         String since = "/api/outline?since=" + (long) Api.get("/api/outline").dbl("rev");
         JsonValue m = ok(ALL, JsonValue.obj("from", FROM, "key", " " + FakeGemini.KEY + " "));
         check(m.is("id", ID) && m.truthy("online") && m.truthy("has_key") && m.is("model", "gemini-3.8-flash-tts") && m.is("role", "voice") && m.get("acting").truthy("directions"), m);
         check(!Api.get(since).truthy("same"), "an open page isn't told there is a new model");
         eq(Steps.post(ALL, JsonValue.obj("from", FROM, "key", "another")), 409);
         check(!m.toString().contains(FakeGemini.KEY) && !state().toString().contains(FakeGemini.KEY), "the key came back out");
-        Path keys = ctx.data.resolve("online-models/keys.json");
-        check(Text.read(keys).contains(FakeGemini.KEY));
+        Path keys = keysFile(ctx);
+        check(Text.json(keys).is("online-models/" + FROM, FakeGemini.KEY) && !Files.exists(ctx.data.resolve("online-models/keys.json")), Text.json(keys).keys());
         if (keys.getFileSystem().supportedFileAttributeViews().contains("posix")) eq(PosixFilePermissions.toString(Files.getPosixFilePermissions(keys)), "rw-------");
         check(state().get("config").get("online_models").byId(FROM).truthy("connected"));
     }
@@ -130,7 +135,7 @@ final class OnlineModelsTests {
         ok(ONE, JsonValue.obj("usage_notes", null));
         check(mine().str("usage_notes").contains("How to say it"), mine());
         ok(ONE, JsonValue.obj("key", FakeGemini.OTHER_KEY));
-        String kept = Text.read(ctx.data.resolve("online-models/keys.json"));
+        String kept = Text.read(keysFile(ctx));
         check(kept.contains(FakeGemini.OTHER_KEY) && !kept.contains(FakeGemini.KEY));
     }
 }

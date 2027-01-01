@@ -1,5 +1,6 @@
 package pixelstudios.videos;
 
+import pixelstudios.catalog.WarningList;
 import pixelstudios.util.Keys;
 import pixelstudios.util.Util;
 import java.nio.file.Path;
@@ -20,9 +21,16 @@ final class FinishedMeasure {
     private FinishedMeasure() {}
 
     /** The limits (2026-12-14): reels sit near -14 to -16 LUFS; the voice wants the music 8 dB or more under it while it speaks. */
-    static final double QUIET_LUFS = -20, LOUD_LUFS = -9, PEAK_DB = -0.1, MUSIC_UNDER_DB = 8, DEAD_AIR_S = 1.0, BLACK_S = 0.6, FROZEN_S = 4.0;
+    // (2027-01-01) the limits are in configs/lists/warnings.json, with the words (WarningList); these are the same numbers if it lacks one
+    static double quietLufs() { return WarningList.limit("too-quiet", "lufs", -20); }
+    static double loudLufs() { return WarningList.limit("too-loud", "lufs", -9); }
+    static double peakDb() { return WarningList.limit("peaks", "peak_db", -0.1); }
+    static double musicUnderDb() { return WarningList.limit("voice-and-music", "under_db", 8); }
+    static double speakingLufs() { return WarningList.limit("voice-and-music", "speaking_lufs", -40); }
+    static double deadAirS() { return WarningList.limit("dead-air", "seconds", 1.0); }
+    static double blackS() { return WarningList.limit("black-picture", "seconds", 0.6); }
+    static double frozenS() { return WarningList.limit("picture-not-moving", "seconds", 4.0); }
     /** Momentary loudness (400 ms) above this counts as the voice speaking. */
-    static final double SPEAKING_LUFS = -40;
 
     private static final Pattern BLACK = Pattern.compile("black_start:\\s*([\\d.]+)\\s+black_end:\\s*([\\d.]+)");
     private static final Pattern SIL_START = Pattern.compile("silence_start:\\s*(-?[\\d.]+)"), SIL_END = Pattern.compile("silence_end:\\s*([\\d.]+)");
@@ -35,8 +43,8 @@ final class FinishedMeasure {
         double total = FinishedChecks.length(fin);
         boolean sound = Media.hasAudio(fin);
         List<String> cmd = new ArrayList<>(List.of("ffmpeg", "-hide_banner", "-nostats", "-i", fin.toString(), "-vf",
-                String.format(Locale.ROOT, "blackdetect=d=%.2f:pix_th=0.10,freezedetect=n=-60dB:d=%.2f", BLACK_S, FROZEN_S)));
-        if (sound) cmd.addAll(List.of("-af", String.format(Locale.ROOT, "silencedetect=noise=-50dB:d=%.2f,ebur128=peak=true", DEAD_AIR_S)));
+                String.format(Locale.ROOT, "blackdetect=d=%.2f:pix_th=0.10,freezedetect=n=-60dB:d=%.2f", blackS(), frozenS())));
+        if (sound) cmd.addAll(List.of("-af", String.format(Locale.ROOT, "silencedetect=noise=-50dB:d=%.2f,ebur128=peak=true", deadAirS())));
         cmd.addAll(List.of("-f", "null", "-"));
         Util.Run r = Util.run(cmd, null);
         if (r.code() != 0) throw new IllegalStateException(r.lastErr());
@@ -44,32 +52,26 @@ final class FinishedMeasure {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put(Keys.DURATION, FinishedChecks.round(total));
         List<double[]> blacks = ranges(log, BLACK, null, total), still = ranges(log, FREEZE_START, FREEZE_END, total);
-        for (double[] b : blacks) found.add(FinishedChecks.stretch(plan, FinishedChecks.BLACK, b[0], b[1], "The picture is black",
-                "Check that the scene has its pictures, or that a transition isn't held too long."));
+        for (double[] b : blacks) found.add(FinishedChecks.stretch(plan, "black-picture", b[0], b[1]));
         for (double[] f : still) {
             if (blacks.stream().anyMatch(b -> b[0] <= f[0] + 0.1 && b[1] >= f[1] - 0.1)) continue;   // a black stretch is said once
-            found.add(FinishedChecks.stretch(plan, FinishedChecks.FROZEN, f[0], f[1], "Nothing in the picture moves",
-                    "Give it a movement or a camera move, or make the scene shorter."));
+            found.add(FinishedChecks.stretch(plan, "picture-not-moving", f[0], f[1]));
         }
         if (!sound) {
-            found.add(FinishedChecks.finding(null, FinishedChecks.LOUDNESS, "The compiled video has no sound at all.", 0, total));
+            found.add(FinishedChecks.finding(null, "no-sound", Map.of(), 0, total));
             return m;
         }
         for (double[] s : ranges(log, SIL_START, SIL_END, total)) {
             if (s[0] >= total - 1.2) continue;   // the last second fades out on purpose
-            found.add(FinishedChecks.stretch(plan, FinishedChecks.DEAD_AIR, s[0], s[1], "Nothing is heard: no voice, music or sound",
-                    "Start the voice sooner, close the gap, or put music under it."));
+            found.add(FinishedChecks.stretch(plan, "dead-air", s[0], s[1]));
         }
         double lufs = last(log, SUM_I), peak = last(log, SUM_PEAK);
         m.put(VideoMeasureKeys.LUFS, lufs);
         m.put(VideoMeasureKeys.PEAK_DB, peak);
-        String whole = String.format(Locale.ROOT, "about %.0f LUFS, where most reels sit near -14 to -16", lufs);
-        if (lufs > -70 && lufs < QUIET_LUFS) found.add(FinishedChecks.finding(null, FinishedChecks.LOUDNESS, "The whole video is quiet: " + whole
-                + ". Phones will play it softly: set Loudness to Levelled (Setup → Voice), or raise the voice volume.", 0, total));
-        if (lufs > LOUD_LUFS) found.add(FinishedChecks.finding(null, FinishedChecks.LOUDNESS, "The whole video is very loud: " + whole
-                + ". Set Loudness to Levelled (Setup → Voice), or lower the music and the voice volume.", 0, total));
-        if (peak > PEAK_DB) found.add(FinishedChecks.finding(null, FinishedChecks.LOUDNESS, String.format(Locale.ROOT,
-                "Its loudest moments reach %.1f dB and may crackle on phones. Lower the music or the voice volume, or set Loudness to Levelled.", peak), 0, total));
+        Map<String, Object> whole = Map.of("lufs", String.format(Locale.ROOT, "%.0f", lufs));
+        if (lufs > -70 && lufs < quietLufs()) found.add(FinishedChecks.finding(null, "too-quiet", whole, 0, total));
+        if (lufs > loudLufs()) found.add(FinishedChecks.finding(null, "too-loud", whole, 0, total));
+        if (peak > peakDb()) found.add(FinishedChecks.finding(null, "peaks", Map.of("peak", String.format(Locale.ROOT, "%.1f", peak)), 0, total));
         voiceAndMusic(plan, total, m, found);
         return m;
     }
@@ -141,15 +143,14 @@ final class FinishedMeasure {
             int n = 0;
             for (int i = 0; i < v.size() && i < mu.size(); i++) {
                 double t = v.get(i)[0];
-                if (t < a + 0.4 || t > b || v.get(i)[1] < SPEAKING_LUFS) continue;   // while its voice speaks (ebur128's window is 0.4 s)
+                if (t < a + 0.4 || t > b || v.get(i)[1] < speakingLufs()) continue;   // while its voice speaks (ebur128's window is 0.4 s)
                 ve += Math.pow(10, v.get(i)[1] / 10); me += Math.pow(10, mu.get(i)[1] / 10); n++;
             }
             if (n < 5) continue;   // under half a second of voice: nothing to compare
             double under = 10 * Math.log10(ve / n) - 10 * Math.log10(Math.max(1e-12, me / n));
             per.add(Util.obj(Keys.ID, Util.str(s, Keys.ID), VideoMeasureKeys.MUSIC_UNDER_DB, FinishedChecks.round(under)));
-            if (under < MUSIC_UNDER_DB) found.add(FinishedChecks.finding(s, FinishedChecks.VOICE_MUSIC, String.format(Locale.ROOT,
-                    "While the voice speaks, the music is only %.0f dB under it (keep it %.0f dB or more under, so the words are easy to follow). Lower the music's volume (Clips editor → Video music, or Components → Audio).",
-                    under, MUSIC_UNDER_DB), a, b));
+            if (under < musicUnderDb()) found.add(FinishedChecks.finding(s, "voice-and-music",
+                    Map.of("under", String.format(Locale.ROOT, "%.0f", under), "under_db", String.format(Locale.ROOT, "%.0f", musicUnderDb())), a, b));
         }
         m.put(VideoMeasureKeys.SCENES_MUSIC_UNDER, per);
     }

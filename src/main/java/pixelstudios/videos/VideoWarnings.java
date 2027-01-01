@@ -4,6 +4,7 @@ import pixelstudios.addons.AddOnData;
 import pixelstudios.catalog.Cards;
 import pixelstudios.catalog.Deliveries;
 import pixelstudios.catalog.ImageWarnings;
+import pixelstudios.catalog.WarningList;
 import pixelstudios.catalog.Story;
 import pixelstudios.config.Config;
 import pixelstudios.store.Records;
@@ -19,22 +20,24 @@ import java.util.Map;
 
 /**
  * (2026-12-15) A video's warnings that need no drawing: scenes left out, missing pictures, pictures that aren't the video's
- * own, a voice that is gone or out of date, a missing scene file, and (video level) no cover or covers. The page's Warnings
- * tab keeps the checks that need the scenes drawn (overlaps) and the wording is the page's own, so a line here reads the same
- * there. Each warning is {scene: its label ("Clip 2"), scene_id ("" for the whole video), kind, text, must_fix}; "Left out"
+ * own, a voice that is gone or out of date, a missing scene file, and (video level) no cover or covers. (2027-01-01) Their
+ * names, words and must-fix are in configs/lists/warnings.json (catalog.WarningList); the plain ones are rules there over the
+ * scene's facts (see {@link #facts}), the rest are worked out here by their id. The page shows these and keeps only the checks
+ * that need the scenes drawn (overlaps, words, framing), so each warning is said once. Each warning is {scene: its label ("Clip 2"), scene_id ("" for the whole video), kind, text, must_fix}; "Left out"
  * and "Missing pictures" are must_fix (the video would come out without something). build_makes: true marks one that a
  * build takes care of itself (a scene not downloaded yet, a made scene whose file is gone), so a build isn't held for it. Called under Store.LOCK.
  */
 public final class VideoWarnings {
     private VideoWarnings() {}
 
-    public static final String LEFT_OUT = "Left out", MISSING = "Missing pictures", NOT_OWN = "Not this video's or project's", VOICE = "Voice", CAMERA = "Camera", COVER = "Cover",
-            PICTURE = "Picture warnings", MOVEMENT = "Movement can't play", DELIVERY = "Dialogue delivery";
     /** The label of the warnings about the whole video. */
     public static final String WHOLE = "Whole video";
 
-    private static Map<String, Object> warn(String label, String id, String kind, String text) {
-        return Util.obj("scene", label, "scene_id", id, Keys.KIND, kind, Keys.TEXT, text, "must_fix", kind.equals(LEFT_OUT) || kind.equals(MISSING));
+    /** One warning of the list (WarningList), for a scene (label, id) or the whole video. vars: name, value, … */
+    private static Map<String, Object> warn(String label, String id, String alert, String form, Object... vars) {
+        Map<String, Object> w = Util.obj("scene", label, "scene_id", id);
+        w.putAll(WarningList.warn(alert, form, vars));
+        return w;
     }
 
     /** (2026-12-15, PR #9 review #3) one that a build takes care of itself (it downloads the scene or makes it again): it never holds a build. */
@@ -54,9 +57,9 @@ public final class VideoWarnings {
         List<Map<String, Object>> out = new ArrayList<>();
         var fields = AddOnData.videoFields();
         if (fields.contains("cover") && Util.map(reel.get("cover")).isEmpty())
-            out.add(warn(WHOLE, "", COVER, "It has no cover (the design of its thumbnail): add one, so it has a thumbnail."));
+            out.add(warn(WHOLE, "", "cover-none", ""));
         if (fields.contains("covers") && Util.list(reel.get("covers")).isEmpty())
-            out.add(warn(WHOLE, "", COVER, "It has no covers (one or two more designs of its thumbnail, e.g. for other sizes): add one or two."));
+            out.add(warn(WHOLE, "", "covers-none", ""));
         return out;
     }
 
@@ -77,7 +80,7 @@ public final class VideoWarnings {
         Map<String, Object> project = Records.project(reel);
         if (!Util.str(Records.effective(project, reel), Keys.VOICE_STYLE).equals("expressive")) return;
         for (String n : Deliveries.pickedBy(clip)) if (!Deliveries.resolved(project, reel, clip).containsKey(n))
-            out.add(warn(label, id, DELIVERY, "“" + n + "” isn't one of the dialogue deliveries, so its words are spoken as neutral. Pick another in its Voice tab, or add it in Catalog → Audio → Dialogue delivery."));
+            out.add(warn(label, id, "dialogue-delivery", "", "delivery", n));
     }
 
     static void scene(Map<String, Object> reel, Map<String, Object> clip, int i, List<Map<String, Object>> out) {
@@ -89,20 +92,33 @@ public final class VideoWarnings {
         if (!madeHere(reel, c)) {
             if (!Util.truthy(clip, Keys.ORIGINAL)) {
                 Map<String, Object> s = SiteData.allSites().get(Util.str(Records.project(reel), Keys.SITE));
-                out.add(buildMakes(warn(label, id, LEFT_OUT, "It's made on " + (s == null ? "a video site" : Util.str(s, Keys.NAME)) + " and isn't downloaded yet, so Compile leaves it out.")));
+                out.add(buildMakes(warn(label, id, "left-out-site", "", "site", s == null ? "a video site" : Util.str(s, Keys.NAME))));
             }
             return;
         }
         String tpl = Util.str(c, "template_effective");
         Map<String, Object> t = tpl.isEmpty() ? null : Templates.template(tpl);
-        if (t == null) { out.add(warn(label, id, LEFT_OUT, "It has no template, so it can't be made" + (Util.truthy(clip, Keys.ORIGINAL) ? ": Compile uses its last video" : ", so Compile leaves it out") + ".")); return; }
-        if (Util.truthy(c, VideoKeys.CAMERA_NOTE)) out.add(warn(label, id, CAMERA, Util.str(c, VideoKeys.CAMERA_NOTE)));
-        if (heard && Util.truthy(c, VideoKeys.VOICE_MISSING)) out.add(warn(label, id, VOICE, "Its voice recording is missing (moved to Recently deleted, or its file is gone): Compile makes it again (a build stops until it's there)."));
-        if (Util.truthy(c, VideoKeys.FILE_MISSING)) out.add(Util.truthy(clip, Keys.RENDERED) ? buildMakes(warn(label, id, LEFT_OUT, "Its made video is missing: Compile makes the scene again."))
-                : warn(label, id, LEFT_OUT, "Its video file is missing: download or add it again (📎), or it's left out."));
-        if (heard && Util.truthy(c, Keys.VOICE) && Util.truthy(c, VideoKeys.VOICE_STALE) && !Util.truthy(c, Keys.VOICE_REMAKE))
-            out.add(warn(label, id, VOICE, "Its words changed since its voice was made, and the voice isn't marked Needs remake, so Compile keeps the old voice. Tick Needs remake in its Voice tab to make it again."));
+        if (t == null) { out.add(warn(label, id, "left-out-no-template", Util.truthy(clip, Keys.ORIGINAL) ? "kept" : "left_out")); return; }
+        Map<String, Object> facts = facts(reel, clip, c);
+        for (String alert : WarningList.holding("scene", facts)) {   // camera, voice missing, a missing file, a voice out of date: rules in the list
+            Map<String, Object> w = warn(label, id, alert, "", facts.entrySet().stream().flatMap(e -> java.util.stream.Stream.of(e.getKey(), e.getValue())).toArray());
+            out.add(alert.equals("left-out-made-missing") ? buildMakes(w) : w);
+        }
         pictures(reel, clip, t, label, id, out);
+    }
+
+    /** (2027-01-01) What the list's rules may ask of a scene (the facts in configs/lists/warnings.json). c: Model.clipOut. */
+    public static Map<String, Object> facts(Map<String, Object> reel, Map<String, Object> clip, Map<String, Object> c) {
+        Map<String, Object> f = new java.util.LinkedHashMap<>();
+        f.put("scenes_silent", AudioMix.scenesSilent(reel));
+        if (Util.truthy(c, VideoKeys.CAMERA_NOTE)) f.put("camera_note", Util.str(c, VideoKeys.CAMERA_NOTE));
+        f.put("voice_missing", Util.truthy(c, VideoKeys.VOICE_MISSING));
+        f.put("has_voice", Util.truthy(c, Keys.VOICE));
+        f.put("voice_stale", Util.truthy(c, VideoKeys.VOICE_STALE));
+        f.put("voice_remake", Util.truthy(c, Keys.VOICE_REMAKE));
+        f.put("file_missing", Util.truthy(c, VideoKeys.FILE_MISSING));
+        f.put("rendered", Util.truthy(clip, Keys.RENDERED));
+        return f;
     }
 
     /** A card's name when its picture is missing (no file, and not one that is generated at Compile), else null. */
@@ -149,10 +165,10 @@ public final class VideoWarnings {
             if (k++ >= need) break;
             Map<String, Object> pic = Cards.picture(reel, p);
             for (Map<String, Object> w : ImageWarnings.ofScenePicture(reel, p))
-                if (!List.of("Missing file", ImageWarnings.VARIANT_PARTS).contains(Util.str(w, Keys.KIND))) out.add(warn(label, id, PICTURE, "“" + Util.str(pic, Keys.NAME) + "”: " + Util.str(w, Keys.TEXT)));
+                if (!List.of("Missing file", ImageWarnings.VARIANT_PARTS).contains(Util.str(w, Keys.KIND))) out.add(warn(label, id, "picture-warning", "", "picture", Util.str(pic, Keys.NAME), "text", Util.str(w, Keys.TEXT)));
         }
-        for (String m : VariantMovementWarnings.of(reel, clip, tpl)) out.add(warn(label, id, MOVEMENT, m));   // (2026-12-29) a movement the shown variant has no part for
-        if (!missing.isEmpty()) out.add(warn(label, id, MISSING, String.join(", ", missing) + (missing.size() == 1 ? " is" : " are") + " missing, so it's made without " + (missing.size() == 1 ? "it" : "them") + "."));
-        if (notOwn > 0) out.add(warn(label, id, NOT_OWN, notOwn + " of its pictures " + (notOwn == 1 ? "isn't" : "aren't") + " this video's or project's, so " + (notOwn == 1 ? "it isn't" : "they aren't") + " shown. Add " + (notOwn == 1 ? "it" : "them") + " to the video's Images."));
+        for (Map<String, Object> m : VariantMovementWarnings.of(reel, clip, tpl)) { Map<String, Object> w = Util.obj("scene", label, "scene_id", id); w.putAll(m); out.add(w); }   // (2026-12-29) a movement the shown variant has no part for
+        if (!missing.isEmpty()) out.add(warn(label, id, "missing-pictures", missing.size() == 1 ? "one" : "many", "list", String.join(", ", missing)));
+        if (notOwn > 0) out.add(warn(label, id, "not-own-pictures", notOwn == 1 ? "one" : "many", "count", notOwn));
     }
 }

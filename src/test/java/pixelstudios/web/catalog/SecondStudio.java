@@ -18,6 +18,8 @@ public final class SecondStudio {
     private final Path log, configs;
     private final String what;
     private final Object[] command;
+    /** (2027-01-01) More of its environment (the made-up clock, say), set before run. */
+    public final java.util.Map<String, String> env = new java.util.LinkedHashMap<>();
 
     /** name: "variants" gives the folder variants-data and the log variants-server.log. No command: ./run.sh. */
     public SecondStudio(TestContext ctx, String name, String what, Object... command) {
@@ -35,6 +37,7 @@ public final class SecondStudio {
         b.environment().put("PIXEL_STUDIOS_DATA", data.toString());
         b.environment().put("PIXEL_STUDIOS_PORT", String.valueOf(port));
         b.environment().put("PIXEL_STUDIOS_CONFIGS", configs.toString());
+        b.environment().putAll(env);
         b.redirectErrorStream(true);
         b.redirectOutput(ProcessBuilder.Redirect.appendTo(log.toFile()));
         Process proc;
@@ -54,6 +57,9 @@ public final class SecondStudio {
     public Api.Other call(String method, String path) { return call(method, path, null); }
 
     public Api.Other call(String method, String path, Object body) { return Api.callOn(port, method, path, body); }
+
+    /** The same, waiting this many seconds for the answer (a call that waits for the studio's lock while a voice is saved). */
+    public Api.Other call(String method, String path, Object body, int seconds) { return Api.callOn(port, method, path, body, seconds); }
 
     /** A call that must succeed; its JSON. */
     public JsonValue ok(String method, String path, Object body) {

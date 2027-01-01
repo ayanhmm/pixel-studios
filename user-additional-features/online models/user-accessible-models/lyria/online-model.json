@@ -1,0 +1,42 @@
+{
+  "id": "lyria",
+  "name": "Lyria 4",
+  "company": "Google",
+  "logo": "google",
+  "role": "music",
+  "asks": "google",
+  "address": "geminiApi",
+  "key_id": "gemini",
+  "models": [
+    {
+      "id": "lyria-4",
+      "name": "Lyria 4"
+    }
+  ],
+  "keys_at": "https://aistudio.google.com/apikey",
+  "limits_at": "https://aistudio.google.com/rate-limit",
+  "about": "Music from words",
+  "privacy": "On the free tier Google may use what you send, and what comes back, to improve its products, and people may read it. With billing on, it doesn't, and keeps it for a short time only to catch misuse (Gemini API terms, last changed Apr 28, 2026).",
+  "money": "With a key whose Google project has no billing, anything past the free limit is refused. With billing on, Google charges for it.",
+  "facts": {
+    "checked": "2027-01-01",
+    "price": "$0.10 a song, and each edit is another song (Google's price page, checked Jan 1, 2027).",
+    "free": "No free tier.",
+    "commercial": "For business use. Google doesn't claim what you make, but may make something alike for others (Gemini API terms).",
+    "data": "On the free tier Google may use what you send, and what comes back, to improve its products, and people may read it. With billing on, it doesn't, and keeps it for a short time only to catch misuse (Gemini API terms, last changed Apr 28, 2026).",
+    "links": {
+      "price": "https://aistudio.google.com/docs/pricing",
+      "terms": "https://ai.google.dev/gemini-api/terms",
+      "data": "https://ai.google.dev/gemini-api/terms"
+    }
+  },
+  "usage_notes": [
+    "Use it for: background music for a video.",
+    "Each song costs money: make it from its card's Make tab."
+  ],
+  "rates": {
+    "*": {
+      "per_request": 0.1
+    }
+  }
+}

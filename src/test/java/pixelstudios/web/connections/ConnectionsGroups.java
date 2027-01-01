@@ -12,6 +12,7 @@ public final class ConnectionsGroups {
         groups.put("sites", SitesTests::sites);
         groups.put("local_models", LocalModelsTests::localModels);
         groups.put("online_models", OnlineModelsTests::onlineModels);
+        groups.put("voice_queue", VoiceQueueTests::voiceQueue);
         groups.put("model_setup", ModelSetupTests::modelSetup);
         groups.put("model_hosts", ModelHostTests::modelHosts);
         groups.put("site_usage", SiteUsageTests::siteUsage);

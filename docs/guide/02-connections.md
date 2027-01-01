@@ -38,6 +38,39 @@ Good to know:
 - If your Google project has billing on, Google can charge you. Use a project without billing to stay free.
 - Your key stays on this computer, in a file only you can open. To change it: the card → **Settings**. **Remove** deletes it.
 
+**Any other online model** (2027-01-01): a model at any company's computers that you reach with your own key.
+1. On any Connections page, open **＋ Create → Agents**. Under **Your own model**, next to **Any other online model**, press **Add**.
+2. Give it a **Name**. **What it does** is set from the page you opened it on; change it if you need to.
+3. Type its **Web address** (it must start with `https://`), paste your **Key**, and type the **Model name** the way the company writes it.
+4. Pick a **Request format**. **Works like OpenAI** fits the many companies that copy OpenAI's API. **Works like a model on this Mac** sends the same request the studio sends a locally hosted model. For a voice, list its voices, with commas between them.
+5. Press **Test**. It sends one small request and shows what came back. **Add** works only once Test worked, with exactly what is typed.
+
+Good to know:
+- Your key is sent only to the address you typed. If you change the address on its card, paste the key again.
+- It is used only where you pick it. What it is asked goes to that company, and its price is the company's.
+
+**Limits** (2027-01-01): an online model's card has a **Limits** box on its **Settings** tab: requests a minute, **Wait and carry on** or **Stop and tell me** at the daily limit, the time the daily limit resets (also shown in your own time), which of your online connections share the limit, **Save**, **Back to default** and a link to the service's limits page. The connection comes with defaults (Gemini voices: 3 a minute, resetting at midnight Pacific); what you save wins, at once, also for voices already waiting. With no number set, it sends one request at a time. If the service refuses at your number, the studio slows down by itself and suggests a lower number here; it never changes your number.
+
+**More online models** (2027-01-01): 21 more, each on the page of what it does. On that page open **＋ Create → Agents**: under **Online models** are the ones for this page, and the rest under **For other pages**.
+- **Video:** Gemini Omni 1.2 Flash, MiniMax H3 Max (on fal.ai). **Clipping:** Vizard, OpusClip. **Renderers:** Shotstack, Creatomate. **Video background removal:** Bria, VEED (both on fal.ai).
+- **Scoring:** Gemini judge (videos, pictures, sounds), Sightengine (pictures). **Images:** Cloudflare Workers AI (FLUX), Nano Banana 3. **Picture background removal:** Photoroom.
+- **Voices:** Sarvam Bulbul v3, ElevenLabs. **Music:** Lyria 4, ElevenLabs Music. **Captions:** Gemini Transcribe, Groq Whisper. **Semantic index:** Gemini Embedding 2, Voyage multimodal 3.5.
+
+**How to connect one**
+1. Press **Connect** beside it. **Before you connect** shows its price, whether it has a free tier, whether you may use what it makes in your videos, and what the company does with what you send, as read on the company's own pages that day, with links to them.
+2. Make a key at the company and paste it in **Key**. One Google key works for every Gemini model, one fal.ai key for MiniMax, Bria and VEED, one ElevenLabs key for its voices and music: after the first, you don't paste it again. Cloudflare also asks your **Account id**, Sightengine your **API user**.
+3. Most have a small test: press **Send a small test** to see that the key works. ElevenLabs' voices come from your account, so you try them on its card.
+4. Press **Add**.
+
+**Making a video, clips, music or a render** (2027-01-01): Gemini Omni, MiniMax, Vizard, OpusClip, Shotstack, Creatomate, Lyria, ElevenLabs Music, Bria and VEED make something you keep, so they are used from their card's **Make** tab, never by themselves.
+1. Open its card and fill in what to make (words, seconds, size and shape for a video; an address for clipping or background removal; the company's JSON for a renderer).
+2. Read what it will cost: it shows before anything is made, and changes with the seconds and size. The company charges your account when you press **Make it**.
+3. Press **Make it**. When it's made, press **Watch** or **Listen**, then **Save to Library**. What isn't saved is deleted after a day.
+
+Good to know:
+- Each one is used only where you picked it, never by default.
+- Prices change: check them on the company's page before you spend.
+
 **Scoring** collects the places that can judge a generation, for later: nothing is wired to projects or videos yet. Each built-in one says what it scores (**Images:** CLIPScore, VQAScore, ImageReward, PickScore, HPSv2; **Video:** the VBench leaderboard, VideoScore 2; **Audio:** Audiobox Aesthetics) and whether it was running when last checked (2026-11-28; many free demo pages on Hugging Face break now and then). **Open APIs:** a public Hugging Face Space (a Gradio app) also answers its own free API with no account: its page's **Use via API** link at the bottom lists the calls (for example with the `gradio_client` Python package); it's listed under **Open APIs** as **Hugging Face Spaces API**. Add your own with **＋**, or a scorer on this Mac under **Locally hosted** (role **Scorer**).
 
 **Video based → Background removal** (`/connections/video/background-removal`) lists places that take a video's background away (checked 2026-11-29): websites **Kapwing**, **CapCut**, **VEED**, **Media.io**, **Cutout.pro**, **VideoBGRemover**, **FlexClip** and **Canva** (Pro; it replaced Unscreen, which shut down in December 2025), and open APIs on Hugging Face: **BiRefNet Video Background Removal** (MIT), **Remove Video Background (InSPyReNet)** and **MatAnyone** (non-commercial only). None is free and unlimited without a watermark: each is a trial, a short preview, a few credits, or paid. The studio lists them for now; it doesn't remove a catalog video's background itself yet.

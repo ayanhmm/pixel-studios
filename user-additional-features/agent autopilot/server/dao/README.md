@@ -4,7 +4,7 @@ Where the add-on's own files are, and reading and writing them. Auto-pilot's are
 
 ## Classes
 
-- `AutopilotData`: the data folder, `providers.json`, `keys.json` (owner only), `keyrest.json`, `settings.json`, `rules.md`, `usage.json`, and the lock for them.
+- `AutopilotData`: the data folder, `providers.json`, `keyrest.json` (the keys themselves are in the studio's one keys file, `connections.KeysFile`, as `autopilot/<provider>`; the old `keys.json` is moved there once, at start), `settings.json`, `rules.md`, `usage.json`, and the lock for them.
 - `AutopilotChoices`: the settings, typed.
 - `ChatDao`: `chats/` and `chats/deleted/`.
 - `ScriptInboxDao`: the script inbox, `user-data/work/agent-scripts/` with `done/` and `discarded/`.

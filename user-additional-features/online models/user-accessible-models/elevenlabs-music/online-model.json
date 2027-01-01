@@ -1,0 +1,47 @@
+{
+  "id": "elevenlabs-music",
+  "name": "ElevenLabs Music",
+  "company": "ElevenLabs",
+  "role": "music",
+  "asks": "elevenlabs",
+  "address": "elevenLabsApi",
+  "models": [
+    {
+      "id": "music_v2_5",
+      "name": "Music v2.5"
+    },
+    {
+      "id": "music_v2",
+      "name": "Music v2"
+    }
+  ],
+  "keys_at": "https://elevenlabs.io/app/settings/api-keys",
+  "limits_at": "https://elevenlabs.io/docs/overview/models",
+  "about": "Songs and background music from words",
+  "privacy": "Not read yet: open its page before connecting.",
+  "money": "The company charges for what you use past any free allowance.",
+  "facts": {
+    "checked": "2027-01-01",
+    "price": "About ₹13 a minute of music (ElevenLabs' API price page, copy of Dec 28, 2026).",
+    "free": "A free plan with a small monthly allowance.",
+    "commercial": "Not on the free plan, which needs \"Eleven Music\" credited (ElevenLabs help, copy of Dec 31, 2026).",
+    "data": "Not read yet: open its page before connecting.",
+    "links": {
+      "price": "https://elevenlabs.io/pricing/api",
+      "terms": "https://elevenlabs.io/terms-of-use",
+      "data": "https://elevenlabs.io/privacy-policy"
+    }
+  },
+  "usage_notes": [
+    "Use it for: background music of 3 seconds to 10 minutes.",
+    "Make it from its card's Make tab."
+  ],
+  "key_id": "elevenlabs",
+  "rates": {
+    "*": {
+      "per_minute": 13.2,
+      "currency": "₹",
+      "default_seconds": 30
+    }
+  }
+}

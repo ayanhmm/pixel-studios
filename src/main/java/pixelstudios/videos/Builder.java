@@ -123,6 +123,7 @@ public final class Builder {
             for (Path f : BuildPlan.files(Builds.queued())) {   // scenes first, then the oldest
                 Map<String, Object> j = BuildPlan.readJob(f);
                 if (j == null) j = Util.obj(VideoKeys.REQUESTED_MS, 0L);
+                if (!"scene".equals(j.get(Keys.KIND)) && Builds.voicesWaiting(f.getFileName().toString().replaceFirst("\\.json$", "")) > 0) continue;   // (2027-01-01) its voices are still in their lines: others go first
                 if (bestJob == null || Builds.lineOrder(j, bestJob) < 0) { bestJob = j; best = f; }
             }
             if (best == null) return null;
