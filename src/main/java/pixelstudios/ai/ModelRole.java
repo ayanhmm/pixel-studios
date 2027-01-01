@@ -19,8 +19,8 @@ public enum ModelRole {
     RENDER("render", "/render", "render"),
     /** POST /generate {prompt, width, height} → a PNG, or {images: [base64]}. */
     IMAGE("image", "/generate", "images"),
-    /** No address the studio asks yet. */
-    MUSIC("music", "", "audio"),
+    /** POST /music {prompt, seconds?, instrumental?} → audio (2027-01-01: asked from an online model's card, Make). */
+    MUSIC("music", "/music", "audio"),
     /** POST /score {kind, title, description, text, file, mime} → {score, scale?} or text with a number. */
     SCORE("score", "/score", "scoring"),
     /** POST /cutout, the picture as the body → a PNG on a see-through background (422: no subject). */
@@ -28,6 +28,12 @@ public enum ModelRole {
     /** POST /embed {texts: ["…"]} → {vectors: [[…], …]}, one per text, all one length (2026-12-13: the semantic search
      *  add-on asks it through {@link Embedders}; shown in AI agents → Semantic index, offered as no site). */
     EMBEDDER("embedder", "/embed", "semantic-index"),
+    /** POST /make-video {prompt, image?, seconds?, resolution?, aspect?} → video/mp4 (2027-01-01: a video generator; asked from its
+     *  card's Make, since a generated clip is a new video, not a scene the studio draws). */
+    VIDEO_MAKER("video-maker", "/make-video", "video"),
+    /** POST /clips {video_url, language?} → {clips: [{url, title, seconds, score?}]} (2027-01-01: cuts a long video into short
+     *  ones; asked from its card). */
+    CLIPPER("clipper", "/clips", "clipping"),
     /** Anything else (shown in Video, offered nowhere). */
     OTHER("other", "", "video");
 

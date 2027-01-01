@@ -32,6 +32,9 @@ public final class McpData {
     public static final List<String> READ_GROUPS = List.of("reading", "guides", "pictures", "look3d");
     public static final List<String> EDIT_GROUPS = List.of("drafting", "creating", "scenes", "images", "templates", "movements", "sounds", "watermarks", "ideas", "reviews", "props3d", "characters3d", "blocky", "testing");   // (2026-12-26, owner: "yes, add them") the 3D ones
 
+    /** (2027-01-01, the owner: "Keep it as its own group in the MCP settings, off until he ticks it") building videos: never ticked by itself. */
+    public static final List<String> BUILD_GROUPS = List.of("building");
+
     private static final Object LOCK = new Object();
     private static final String ON = "on", PORT = "port", GROUPS = "groups", CALLS = "calls";
 

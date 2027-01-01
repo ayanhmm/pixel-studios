@@ -146,6 +146,7 @@ function reelTimelineTools(v) {
   return `<span class="row tl-tools" style="gap:4px;margin-left:auto">${phaseBadge(r)}
       <button type="button" class="ghost small re-warn" id="re-warn" aria-label="Alerts about this video">⚠ <span class="rw-n">0</span></button>
       ${scriptOnly ? "" : `<button type="button" class="ghost small" id="re-overview" data-tip="Four small pictures of every scene, together">Overview</button>`}
+      ${allVoicesButton(scriptOnly)}
       ${scriptOnly ? "" : `<button type="button" id="build" ${ready ? "" : "disabled"} data-tip="Join the ready scenes, in the board's order, with their voices, music, crop and watermarks, into the finished video${r.final ? " (again)" : ""}. It joins the build queue: one video is built at a time, and you can keep working meanwhile">🎬 Compile</button>`}</span>`;
 }
 // The video editor's page (2026-12-18, owner: one row of tabs, pinned under the top bar like the Connections pages'; no second
@@ -181,6 +182,7 @@ function reelPageHtml(v) {
       <div class="re-pane-h">${stageSwitch(r)}${clippingView ? "Moments" : "Timeline"} <span class="muted">${esc(FORMATS[fmt])}${total ? ` · about ${secs(total)} s` : ""}</span>
         ${scriptOnly ? "" : site?.local ? help("clips-editor.timeline-on-this-mac", { vals: { maker: site.name } }) : help("clips-editor.timeline", { vals: { site: site?.name || "the site", shape: fmt === "landscape" ? "16:9" : "9:16" } })}
         ${reelTimelineTools(v)}</div>
+      <div id="allv-host">${ALLV.rid === r.id ? allVoicesBox(ALLV.p) : ""}</div>
       <div class="rb-strip">${r.clips.map((x, i) => sceneCard(x, i, r)).join("")}
         <button type="button" class="rb-card rb-add" id="add-clip" data-tip="Add a clip at the end"><span class="rb-empty">＋</span><span class="rb-name">Add clip</span></button>
         ${scriptOnly ? "" : `<button type="button" class="rb-card rb-final ${RE.sel === "final" ? "on" : ""}" data-pick="final" data-tip="The finished video"><span class="rb-empty">🎬</span><span class="rb-name">Final video</span><span class="rb-sub">${r.final ? `${esc(r.final_duration)} s` : "not built"}</span></button>`}</div>

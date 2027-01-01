@@ -8,7 +8,14 @@
       "It stays on when the studio starts again, until you turn it off."
     ],
     "more": "It listens on this computer's own address only (127.0.0.1).",
-    "words": ["mcp", "claude code", "claude desktop", "assistant", "server", "connect"]
+    "words": [
+      "mcp",
+      "claude code",
+      "claude desktop",
+      "assistant",
+      "server",
+      "connect"
+    ]
   },
   "autopilot-mcp-server.port": {
     "title": "Port",
@@ -17,7 +24,11 @@
     "points": [
       "The studio itself is on its own port."
     ],
-    "words": ["port", "address", "8766"]
+    "words": [
+      "port",
+      "address",
+      "8766"
+    ]
   },
   "autopilot-mcp-server.groups": {
     "title": "What assistants may use",
@@ -28,7 +39,12 @@
       "Each group also follows its setting in Permissions: only Allowed tools are offered.",
       "Ask me and Never tools are not offered."
     ],
-    "words": ["tools", "permissions", "groups", "allowed"]
+    "words": [
+      "tools",
+      "permissions",
+      "groups",
+      "allowed"
+    ]
   },
   "autopilot-mcp-server.add": {
     "title": "Add it to an assistant",
@@ -39,7 +55,13 @@
       "Claude Desktop starts a small program that passes its messages on: paste **Copy settings** into its claude_desktop_config.json.",
       "Either way the studio must be running, with the switch above on."
     ],
-    "words": ["claude code", "claude desktop", "config", "connect", "setup"]
+    "words": [
+      "claude code",
+      "claude desktop",
+      "config",
+      "connect",
+      "setup"
+    ]
   },
   "autopilot-mcp-server.recent-calls": {
     "title": "Recent calls",
@@ -48,6 +70,27 @@
     "points": [
       "What they sent with each call isn't kept."
     ],
-    "words": ["log", "history", "calls"]
+    "words": [
+      "log",
+      "history",
+      "calls"
+    ]
+  },
+  "autopilot-mcp-server.building": {
+    "title": "Building videos",
+    "where": "Site Settings → Auto-pilot → MCP server",
+    "short": "Lets assistants build videos, off until you turn it on.",
+    "points": [
+      "A build answers at once; the assistant checks how it went later.",
+      "A hidden page makes the scenes, so Google Chrome must be on this computer, or Auto-pilot open in a browser.",
+      "A video with a MUST FIX warning isn't built, and Building videos stays Ask me until you set it to Allowed."
+    ],
+    "words": [
+      "build",
+      "compile",
+      "voices",
+      "mcp",
+      "queue"
+    ]
   }
 }

@@ -18,6 +18,14 @@
   ],
   "keys_at": "https://aistudio.google.com/apikey",
   "limits_at": "https://aistudio.google.com/rate-limit",
+  "limits": {
+    "per_minute": 3,
+    "resets": {
+      "time": "00:00",
+      "zone": "America/Los_Angeles"
+    },
+    "shared_with": []
+  },
   "about": "30 voices that act, in Hindi, Hinglish, English and many more languages",
   "languages": [
     "hi",

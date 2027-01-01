@@ -1,0 +1,36 @@
+{
+  "id": "creatomate",
+  "name": "Creatomate",
+  "company": "Creatomate",
+  "role": "render",
+  "asks": "creatomate",
+  "address": "creatomateApi",
+  "models": [
+    {
+      "id": "v2",
+      "name": "Renders"
+    }
+  ],
+  "keys_at": "https://creatomate.com/dashboard",
+  "limits_at": "https://creatomate.com/docs/api/introduction",
+  "about": "Renders videos from Creatomate templates",
+  "privacy": "Not read yet: open its page before connecting.",
+  "money": "The company charges for what you use past any free allowance.",
+  "facts": {
+    "checked": "2027-01-01",
+    "price": "From $45 a month for 2,000 credits, about 289 thirty-second 720p videos (Creatomate pricing, copy of Dec 31, 2026).",
+    "free": "50 free credits, no card; free renders are previews up to 480 px.",
+    "commercial": "Not read yet: open its page before connecting.",
+    "data": "Not read yet: open its page before connecting.",
+    "links": {
+      "price": "https://creatomate.com/pricing",
+      "terms": "https://creatomate.com/terms",
+      "data": "https://creatomate.com/privacy"
+    }
+  },
+  "usage_notes": [
+    "Use it for: videos from your Creatomate templates.",
+    "It renders its own JSON from its card's Make tab, not the studio's scenes."
+  ],
+  "media": "video"
+}

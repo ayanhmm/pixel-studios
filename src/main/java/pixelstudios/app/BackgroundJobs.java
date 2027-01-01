@@ -17,6 +17,8 @@ import pixelstudios.store.Accounts;
 import pixelstudios.store.Store;
 import pixelstudios.queues.QueueServiceImpl;
 import pixelstudios.ai.CardPictures;
+import pixelstudios.voices.VoiceJobs;
+import pixelstudios.voices.VoicePieces;
 import pixelstudios.util.Log;
 import pixelstudios.videos.Builder;
 
@@ -39,6 +41,11 @@ final class BackgroundJobs {
         Watcher.start();
         Builder.start();   // the build queue: a build stopped by the last quit goes first in line again
         QueueServiceImpl.register(new CardPictures());   // (2026-12-29) the waiting lines of work: card pictures
+        VoiceJobs voices = new VoiceJobs(new QueueServiceImpl());   // (2027-01-01) and scene voices (Make all voices)
+        QueueServiceImpl.register(voices);
+        pixelstudios.videos.Builds.voicesWaiting(voices::waitingFor);   // a video whose voices still wait is built after them
+        pixelstudios.voices.VoiceJobs.onChange(pixelstudios.videos.Builds::positions);
+        synchronized (Store.LOCK) { VoicePieces.sweep(); }   // kept lines of scenes that are gone
         QueueServiceImpl.start();   // a job stopped by the last quit goes first in its line again
         Transparency.start();   // saved pictures not yet looked at: with or without a background (once)
     }

@@ -43,6 +43,9 @@ final class OldLayout {
                 "story_items", JsonValue.arr(JsonValue.obj("id", "s-aaa", "kind", "character", "name", "Hero", "notes", "", "image", "reels/old-two--bbbbbb/story/hero.png"))));
         put(two.resolve("clips/c-old1.json"), JsonValue.obj("_v", 1, "id", "c-old1", "prompt", "a hero", "status", "empty", "story_refs", JsonValue.arr("s-aaa"), "pictures", JsonValue.obj("thing_sizes", JsonValue.arr(120))));
         put(data.resolve("templates/tags.json"), JsonValue.obj("_v", 1, "tags", JsonValue.obj()));
+        // (2027-01-01) keys as the two add-ons kept them before the one keys file
+        put(data.resolve("online-models/keys.json"), JsonValue.obj("old-model", "TEST-old-online-key"));
+        put(data.resolve("autopilot/keys.json"), JsonValue.obj("p-old", JsonValue.arr("TEST-old-ap-1", "TEST-old-ap-2")));
         put(data.resolve("sites/old-pics.json"), JsonValue.obj("_v", 1, "id", "old-pics", "name", "Old pics", "url", "https://example.com", "kind", "image", "domains", JsonValue.arr(), "plan", "free"));
     }
 

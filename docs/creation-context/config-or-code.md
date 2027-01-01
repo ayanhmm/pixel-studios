@@ -11,6 +11,8 @@ Ask: *could someone want to add one, take one away, reorder them or reword one, 
 | What | Where |
 |---|---|
 | A built-in website, open API, AI provider, online or local model: name, description, links, limits, prices, warnings, models, voices | one file each: `src/main/resources/configs/sites/`, or the add-on's `resources/configs/` or `user-accessible-…/<name>/` |
+| What an online model costs and what is known of its company (price, free limit, commercial use, data use, the day they were read, and rates per second or minute) | its `online-model.json` (`facts`, `rates`); how the cost is worked out stays code (`Make.cost`) |
+| The request formats an own online model can use, and the names of what it can do | the online models add-on's `resources/configs/request-formats.json` (what each format sends stays code) |
 | A list the page offers: menus, tabs and sections, kinds of a thing, presets, ready-made looks, recipes, fonts, with their names and descriptions | the studio's `src/main/resources/configs/`; an add-on's own in its `resources/configs/` |
 | Outside addresses, limits, on/off switches | the same folders |
 | The words of a "?" | `help-texts` files ([how-to-write-a-question-mark.md](how-to-write-a-question-mark.md)) |
@@ -37,7 +39,7 @@ A list that is half and half is split: names, descriptions, order and plain valu
 
 ## Keys
 
-Agreed 2027-01-01, **not built yet** (today: the agent autopilot's and the online models' own `keys.json`). Every connection's key goes in one owner-only file, `user-data/keys/keys.json`, through one core class that add-ons ask. A key is never in a config file, the page, a log, a backup or git. YouTube and Instagram sign-ins stay where they are.
+Built 2027-01-01. Every connection's key is in one owner-only file, `user-data/keys/keys.json`, through one core class, `connections.KeysFile`, that add-ons ask (`list`, `first`, `set`, `put`, `remove`, `moveIn`). One entry per connection, named by its owner (`autopilot/<provider>`, `online-models/<model>`); an entry may hold several keys. A key is never in a config file, the page, a log, an error, a backup or git. YouTube and Instagram sign-ins stay where they are.
 
 ## Not moved yet
 

@@ -1,0 +1,59 @@
+{
+  "id": "minimax-h3",
+  "name": "MiniMax H3 Max",
+  "company": "fal.ai",
+  "role": "video-maker",
+  "asks": "fal",
+  "address": "falQueue",
+  "models": [
+    {
+      "id": "minimax/h3-max",
+      "name": "H3 Max"
+    },
+    {
+      "id": "minimax/h3-max-turbo",
+      "name": "H3 Max Turbo (cheaper)"
+    }
+  ],
+  "key_id": "fal",
+  "keys_at": "https://fal.ai/dashboard/keys",
+  "limits_at": "https://fal.ai/docs/model-apis/faq",
+  "about": "Video clips from words, a picture or reference pictures, on fal.ai",
+  "media": "video",
+  "privacy": "fal says it doesn't train its own models on what you send, except for models it marks \"Pending Enterprise Ready\"; what you send goes on to the model's maker (fal API terms, copy of Jan 1, 2027).",
+  "money": "fal charges your balance for every request. With no balance, it refuses.",
+  "facts": {
+    "checked": "2027-01-01",
+    "price": "H3 Max: $0.08 a second at 768p ($0.05 at 480p, $0.16 at 1080p). Turbo: $0.025 a second (fal's model and price pages, copies of Dec 2026).",
+    "free": "No free tier.",
+    "commercial": "fal doesn't promise you rights in what it makes: each model's own licence applies (fal API terms).",
+    "data": "fal says it doesn't train its own models on what you send, except for models it marks \"Pending Enterprise Ready\"; what you send goes on to the model's maker (fal API terms, copy of Jan 1, 2027).",
+    "links": {
+      "price": "https://fal.ai/pricing",
+      "terms": "https://fal.ai/legal/api-services",
+      "data": "https://fal.ai/privacy"
+    }
+  },
+  "usage_notes": [
+    "Use it for: clips of up to 15 seconds, 768p unless you pick another.",
+    "The card shows what a clip will cost before it's made."
+  ],
+  "rates": {
+    "minimax/h3-max": {
+      "per_second": {
+        "480p": 0.05,
+        "768p": 0.08,
+        "1080p": 0.16
+      },
+      "default_resolution": "768p",
+      "default_seconds": 5
+    },
+    "minimax/h3-max-turbo": {
+      "per_second": {
+        "*": 0.025
+      },
+      "default_resolution": "768p",
+      "default_seconds": 5
+    }
+  }
+}

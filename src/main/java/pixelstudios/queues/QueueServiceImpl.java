@@ -17,5 +17,8 @@ public final class QueueServiceImpl implements QueueService {
     @Override public Response list() { return Response.ok(Queues.listing()); }
     @Override public Response pause(String queue, boolean paused) { return Queues.pause(queue, paused); }
     @Override public Response act(String job, String what) { return Queues.act(job, what); }
+    @Override public java.util.List<Map<String, Object>> jobsWhere(String field, String value) { return Queues.where(field, value); }
+    @Override public int holdWhere(String field, String value, boolean held) { return Queues.holdWhere(field, value, held); }
+    @Override public int skipWhere(String field, String value) { return Queues.skipWhere(field, value); }
     @Override public Map<String, Object> job(String id) { synchronized (Queues.FILES) { return Queues.find(id); } }
 }

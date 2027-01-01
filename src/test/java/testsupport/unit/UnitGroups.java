@@ -86,6 +86,7 @@ public final class UnitGroups {
         FeatureWiring.files();
         try {
             DaoPathsTest.run();
+            pixelstudios.connections.KeysFileTest.run();   // (2027-01-01) every connection's key in one file
             SiteValidatorsTest.run();
             SiteServiceImplTest.run();
             CatalogValidatorsTest.run();

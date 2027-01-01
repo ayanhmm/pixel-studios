@@ -24,7 +24,11 @@ final class GeminiSpeech {
     private static final double SHORT_WAIT = 35;
     private static final Pattern RETRY = Pattern.compile("(?i)retry(?: in |Delay\"?\\s*:\\s*\"?)([0-9.]+)\\s*s");
 
-    static Spoken say(Map<String, Object> d, String model, String key, String text, String voice, String style, int timeout) throws InterruptedException {
+    static Answer say(Map<String, Object> d, String model, String key, String text, String voice, String style, int timeout) throws InterruptedException { return say(d, model, key, text, voice, style, timeout, false); }
+
+    /** queued (2027-01-01): asked from a voice line, which waits for the limit itself: nothing is waited for here, and a
+     *  refusal says whether it is Google's limit for the day or for the minute, and how long Google said to wait. */
+    static Answer say(Map<String, Object> d, String model, String key, String text, String voice, String style, int timeout, boolean queued) throws InterruptedException {
         Map<String, Object> words = Util.obj(Keys.TYPE, "text", Keys.TEXT, text);
         if (!style.isEmpty()) words.put("annotations", List.of(Util.obj(Keys.TYPE, "speech_metadata", Keys.STYLE, style)));
         byte[] ask = Json.write(Util.obj(Keys.MODEL, model, "store", false,
@@ -36,15 +40,19 @@ final class GeminiSpeech {
         try {
             Net.Res r = Net.request("POST", url, headers, Net.bytes(ask), timeout);
             double wait = r.status() == 429 ? wait(r.body()) : 0;
+            if (queued && r.status() == 429) return Answer.limited(why(r, key), daily(r.body()) ? "day" : "minute", wait);
             if (wait > 0 && wait <= SHORT_WAIT) {
                 Thread.sleep((long) (wait * 1000) + 500);
                 r = Net.request("POST", url, headers, Net.bytes(ask), timeout);
             }
-            return r.status() == 200 ? sound(r.body()) : Spoken.no(r.status(), why(r, key));
+            return r.status() == 200 ? sound(r.body()) : Answer.no(r.status(), why(r, key));
         } catch (Net.PubError e) {
-            return Spoken.no(502, "Google couldn't be reached. " + e.getMessage().replace(key, "…"));
+            return Answer.no(502, "Google couldn't be reached. " + e.getMessage().replace(key, "…"));
         }
     }
+
+    /** Google names its limit ("…PerDay…", "per_day"): one for the day starts again at its reset, not in a minute. */
+    static boolean daily(byte[] body) { return new String(body, StandardCharsets.UTF_8).matches("(?is).*(per[ _-]?day|perday).*"); }
 
     private static double wait(byte[] body) {
         Matcher m = RETRY.matcher(new String(body, StandardCharsets.UTF_8));
@@ -52,15 +60,15 @@ final class GeminiSpeech {
     }
 
     /** The last sound in the answer's steps. */
-    private static Spoken sound(byte[] body) {
+    private static Answer sound(byte[] body) {
         String data = "";
         try {
             for (Map<String, Object> step : Util.maps(Util.map(Json.parse(new String(body, StandardCharsets.UTF_8))).get("steps")))
                 if (Util.str(step, Keys.TYPE).equals("model_output"))
                     for (Map<String, Object> c : Util.maps(step.get("content"))) if (Util.str(c, Keys.TYPE).equals("audio")) data = Util.str(c, "data");
-            if (!data.isEmpty()) return Spoken.sound(Base64.getDecoder().decode(data));
+            if (!data.isEmpty()) return Answer.sound(Base64.getDecoder().decode(data));
         } catch (RuntimeException e) { /* said below */ }
-        return Spoken.no(502, "Google answered without a sound. Try again, or change the words.");
+        return Answer.no(502, "Google answered without a sound. Try again, or change the words.");
     }
 
     /** What went wrong, in plain words, with what Google said; never the key. */

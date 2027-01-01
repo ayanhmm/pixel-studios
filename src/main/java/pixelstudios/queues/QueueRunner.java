@@ -2,6 +2,7 @@ package pixelstudios.queues;
 
 import pixelstudios.queues.api.QueueKeys;
 import pixelstudios.queues.api.QueueWork;
+import pixelstudios.util.Clock;
 import pixelstudios.util.Log;
 import pixelstudios.util.MacTurn;
 import pixelstudios.util.Util;
@@ -38,6 +39,7 @@ final class QueueRunner {
     static synchronized void start() {
         if (scheduler != null) return;
         Queues.recover();
+        Clock.onMove(QueueRunner::wake);   // (2027-01-01) the tests' made-up clock: a line waiting for a time looks again
         Thread t = new Thread(QueueRunner::loop, "queues");
         t.setDaemon(true);
         scheduler = t;
@@ -59,10 +61,14 @@ final class QueueRunner {
             for (String q : Queues.lines()) {
                 Map<String, Object> s = Queues.state(q);
                 if (Util.truthy(s, QueueKeys.PAUSED)) continue;
+                if (waitsForReset(q, s)) continue;   // (2027-01-01) a daily limit: until its reset
                 boolean online = Util.str(s, QueueKeys.WHERE).equals(QueueKeys.ONLINE);
                 if (WORKING.contains(online ? "line:" + q : "mac")) continue;
-                Map<String, Object> j = firstWaiting(Queues.jobs(q));
+                List<Map<String, Object>> js = Queues.jobs(q);
+                Map<String, Object> j = firstWaiting(js);
                 if (j == null) continue;
+                QueueWork w = workOf(js);
+                if (w != null && w.startAt(q) > Clock.now()) continue;   // (2027-01-01) its connection's limit: not yet (a Pause meanwhile holds it)
                 if (online) begin("line:" + q, j);
                 else if (Util.num(j, QueueKeys.ORDER) < macOrder || mac == null) { mac = j; macOrder = Util.num(j, QueueKeys.ORDER); }
             }
@@ -71,8 +77,44 @@ final class QueueRunner {
     }
 
     private static Map<String, Object> firstWaiting(List<Map<String, Object>> js) {
-        for (Map<String, Object> j : js) if (Util.str(j, QueueKeys.STATE).equals(QueueKeys.QUEUED)) return j;
+        for (Map<String, Object> j : js)
+            if (Util.str(j, QueueKeys.STATE).equals(QueueKeys.QUEUED) && !Util.truthy(j, QueueKeys.HELD) && Util.num(j, QueueKeys.NOT_BEFORE_MS) <= Clock.now()) return j;
         return null;
+    }
+
+    /** The kind of work a line does (its first job's), or null. */
+    private static QueueWork workOf(List<Map<String, Object>> js) {
+        for (Map<String, Object> j : js) { QueueWork w = WORK.get(Util.str(j, QueueKeys.KIND)); if (w != null) return w; }
+        return null;
+    }
+
+    /** When a line stopped by a daily limit goes on (ms), or 0 when it isn't stopped (asked of its kind each time). */
+    private static long resume(String q, Map<String, Object> s, List<Map<String, Object>> js) {
+        if (!s.containsKey(QueueKeys.DAILY_SINCE_MS)) return 0;
+        QueueWork w = workOf(js);
+        long since = (long) Util.num(s, QueueKeys.DAILY_SINCE_MS);
+        return w == null ? since + 3_600_000L : w.resumeAt(q, since);
+    }
+
+    /** Whether the line still waits for its daily reset; once it has passed, the stop is over (holding Queues.FILES). */
+    private static boolean waitsForReset(String q, Map<String, Object> s) {
+        long at = resume(q, s, Queues.jobs(q));
+        if (at == 0) return false;
+        if (at > Clock.now()) return true;
+        s.remove(QueueKeys.DAILY_SINCE_MS);
+        s.remove(QueueKeys.REASON);
+        Queues.writeState(q, s);
+        return false;
+    }
+
+    /** The listing's extras for a line (holding Queues.FILES): when it goes on after a daily limit, and its kind's notes. */
+    static void notes(String q, Map<String, Object> s, List<Object> waiting) {
+        List<Map<String, Object>> js = new java.util.ArrayList<>();
+        for (Object o : waiting) js.add(Util.map(o));
+        long at = resume(q, s, js);
+        if (at > 0) s.put(QueueKeys.RESUME_MS, at);
+        QueueWork w = workOf(js);
+        if (w != null) try { s.putAll(w.notes(q)); } catch (RuntimeException e) { /* nothing to add */ }
     }
 
     /** Marks the job as working and starts its worker (holding Queues.FILES). */
@@ -95,7 +137,7 @@ final class QueueRunner {
         long t0 = System.currentTimeMillis();
         try {
             MacTurn.asQueue();
-            if (worker.equals("mac")) waitTurn(j);   // the one turn on this Mac: more urgent work goes first
+            if (worker.equals("mac")) waitTurn(j, w.macLevel());   // the one turn on this Mac: more urgent work goes first
             t0 = System.currentTimeMillis();
             out = SKIPPED.contains(id) ? QueueWork.Outcome.dropped("skipped") : w.run(j, () -> SKIPPED.contains(id));
         } catch (InterruptedException e) {
@@ -110,7 +152,17 @@ final class QueueRunner {
             boolean skipped = SKIPPED.remove(id);   // (always taken off, so the card can be asked for again)
             Map<String, Object> now = Queues.find(id);
             boolean gone = now == null || skipped;
-            if (!gone && out.result().equals("failed")) {
+            if (!gone && out.result().equals("daily")) {   // (2027-01-01) kept, first in its line; the line waits for its reset, or is paused
+                now.put(QueueKeys.STATE, QueueKeys.QUEUED);
+                now.remove(QueueKeys.STARTED_MS);
+                now.remove(QueueKeys.REASON);
+                now.put(QueueKeys.ORDER, Queues.jobs(queue).stream().mapToDouble(x -> Util.num(x, QueueKeys.ORDER)).min().orElse(0) - 1);
+                Queues.writeJob(now);
+                Map<String, Object> s = Queues.state(queue);
+                if (out.pause()) s.put(QueueKeys.PAUSED, true); else s.put(QueueKeys.DAILY_SINCE_MS, Clock.now());
+                s.put(QueueKeys.REASON, out.reason());
+                Queues.writeState(queue, s);
+            } else if (!gone && out.result().equals("failed")) {
                 now.put(QueueKeys.STATE, QueueKeys.FAILED);
                 now.put(QueueKeys.REASON, out.reason().isEmpty() ? "No reason was given." : out.reason());
                 now.remove(QueueKeys.STARTED_MS);
@@ -119,6 +171,7 @@ final class QueueRunner {
             if (out.result().equals("done")) {   // how long a job takes, for "about … left"
                 Map<String, Object> s = Queues.state(queue);
                 s.put(QueueKeys.RUNS, (long) Util.num(s, QueueKeys.RUNS) + 1);
+                s.put(QueueKeys.DONE, (long) Util.num(s, QueueKeys.DONE) + 1);
                 s.put(QueueKeys.TOOK_MS, (long) Util.num(s, QueueKeys.TOOK_MS) + took);
                 Queues.writeState(queue, s);
             }
@@ -127,10 +180,10 @@ final class QueueRunner {
     }
 
     /** Waits while more urgent work on this Mac waits or works, saying for what; then the job is marked as working. */
-    private static void waitTurn(Map<String, Object> j) throws InterruptedException {
+    private static void waitTurn(Map<String, Object> j, int level) throws InterruptedException {
         String id = Util.str(j, QueueKeys.ID), said = "";
         while (!SKIPPED.contains(id)) {
-            String ahead = MacTurn.ahead(MacTurn.PAINTING);
+            String ahead = MacTurn.ahead(level);
             if (ahead == null) break;
             String why = "Waiting for " + ahead;
             if (!why.equals(said)) { said = why; mark(id, QueueKeys.WAITING, why); }

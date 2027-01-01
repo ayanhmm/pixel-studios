@@ -72,3 +72,13 @@ button.badge { border: 0; cursor: pointer; font: inherit; font-size: var(--size-
 .rail-icon-btn.q-working::after { content: ""; position: absolute; top: 4px; right: 4px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--panel); animation: q-pulse 1.6s ease-in-out infinite; }
 @keyframes q-pulse { 50% { opacity: .35; } }
 @media (prefers-reduced-motion: reduce) { .rail-icon-btn.q-working::after { animation: none; } }
+
+/* (2027-01-01) Make all voices: its box on a video's Timeline, and a line's times on Compiling → Ongoing */
+.allv-box { margin: 6px 0 8px; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--round-box); }
+.allv-box progress { width: 100%; height: 6px; margin: 6px 0 4px; }
+.allv-now { font-size: var(--size-small); }
+.allv-switch { margin-top: 6px; }
+.allv-list { margin: 6px 0; padding-left: 18px; }
+.allv-scenes ul { margin: 4px 0; padding-left: 18px; font-size: var(--size-small); }
+.allv-note, .q-times { font-size: var(--size-small); }
+.q-times { margin: 2px 0 6px; }

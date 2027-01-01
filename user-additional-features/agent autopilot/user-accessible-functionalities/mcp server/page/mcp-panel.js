@@ -30,7 +30,7 @@
   function mcpRender() {
     const st = MCP.st;
     if (!st) return `<div class="muted">${MCP.err ? esc(MCP.err) : "Not loaded yet."}</div>`;
-    const s = st.settings, over = st.groups.filter((g) => g.over_mcp), later = st.groups.filter((g) => !g.over_mcp);
+    const s = st.settings, over = st.groups.filter((g) => g.over_mcp && !g.builds), builds = st.groups.filter((g) => g.builds), later = st.groups.filter((g) => !g.over_mcp);
     const desktop = JSON.stringify({ mcpServers: { "pixel-studios": st.bridge.endsWith(".bat")   // Windows runs a .bat through its command prompt
       ? { command: "cmd", args: ["/c", st.bridge, "--port", String(s.port)] } : { command: st.bridge, args: ["--port", String(s.port)] } } }, null, 2);
     const code = `claude mcp add --transport http pixel-studios ${mcpAddress(s)}`;
@@ -41,6 +41,9 @@
       ${st.paused ? `<div class="mcp-problem" style="font-size:var(--size-small)">Auto-pilot is paused (General), so every tool call waits until you turn it back on.</div>` : ""}
       <div class="side-title">What assistants may use ${help("autopilot-mcp-server.groups")}</div>
       ${over.map(mcpGroupRow).join("")}
+      ${builds.length ? `<div class="side-title">Building videos ${help("autopilot-mcp-server.building")}</div>
+        <div class="muted" style="font-size:var(--size-small);margin-bottom:4px">Off until you turn it on. An assistant can then build videos the way Auto-pilot does: a hidden page makes the scenes, and the build waits its turn in the queue. Permissions still decide which tools it gets.</div>
+        ${builds.map(mcpGroupRow).join("")}` : ""}
       <div class="muted" style="font-size:var(--size-small);margin-top:4px">Not over MCP yet: ${esc(later.map((g) => g.name).join(", "))}. Auto-pilot's own chats still do these.</div>
       <div class="side-title">Add it to an assistant ${help("autopilot-mcp-server.add")}</div>
       <div class="ap-kv"><span>Claude Code</span><button type="button" class="ghost" data-mcp-copy="code">Copy command</button></div>

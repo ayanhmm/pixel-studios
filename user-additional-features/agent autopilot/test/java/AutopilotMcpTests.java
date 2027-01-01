@@ -39,7 +39,9 @@ final class AutopilotMcpTests {
         if (!Api.addonThere("agent-autopilot") || !Api.addonThere(ID)) return;
         JsonValue st = Api.get(ROUTE);
         check(st.get("settings").get("on").isFalse() && st.get("status").get("running").isFalse(), "off until the owner turns it on", st.get("settings"), st.get("status"));
-        check(st.get("groups").filter(g -> g.get("over_mcp").isTrue()).size() == 18 && st.get("settings").get("groups").size() == 18, "the read, look, edit and 3D groups", st.get("settings").get("groups"));
+        check(st.get("groups").filter(g -> g.get("over_mcp").isTrue()).size() == 19 && st.get("settings").get("groups").size() == 18, "the read, look, edit and 3D groups", st.get("settings").get("groups"));
+        // (2027-01-01, the owner: "Keep it as its own group in the MCP settings, off until he ticks it")
+        check(st.get("groups").find(g -> g.str("id").equals("building")).get("builds").isTrue() && !st.get("settings").get("groups").contains("building"), "building videos: offered, off until ticked", st.get("settings").get("groups"));
         check(st.str("bridge").endsWith(TestEnvironment.WINDOWS ? "stdio-bridge.bat" : "stdio-bridge.sh"), st.str("bridge"));
         badPorts();
         int port = Programs.freePort();
@@ -52,6 +54,7 @@ final class AutopilotMcpTests {
             refusals(m, port);
             permissions(m);
             pageWork(m);
+            building(m);
             AutopilotTestingChecks.overMcp(m::tool, m.tools());
             bridge(port);
             calls();
@@ -143,7 +146,7 @@ final class AutopilotMcpTests {
             List<String> names = m.tools();
             check(names.contains("studio_overview") && !names.contains("save_draft") && !names.contains("start_video"), names);
         } finally {
-            Api.ok(ROUTE, Map.of("groups", Api.get(ROUTE).get("groups").filter(g -> g.get("over_mcp").isTrue()).stream().map(g -> g.str("id")).toList()));
+            Api.ok(ROUTE, Map.of("groups", Api.get(ROUTE).get("groups").filter(g -> g.get("over_mcp").isTrue() && !g.get("builds").isTrue()).stream().map(g -> g.str("id")).toList()));
         }
     }
 
@@ -166,6 +169,45 @@ final class AutopilotMcpTests {
         check(Api.get("/api/autopilot/jobs").get("jobs").isEmpty(), "nothing is left waiting");
         Api.Other gone = Api.callOn(TestEnvironment.PORT, "POST", "/api/autopilot/chats/mcp-nope/jobs/pj-1", Map.of("state", "taken"));
         check(gone.status() == 404, "no such session", gone.status(), gone.text());
+    }
+
+    /**
+     * (2027-01-01, the owner: "Offer Auto-pilot's existing build tools over MCP ... A build answers at once with a job. wait_for_page_jobs and build_status
+     * give the result ... Keep Auto-pilot's checks ... Test with no studio page open") Off until the group is ticked and Permissions allow it; a build
+     * answers at once, says when no hidden page can open, and this test, as the page, finishes it.
+     */
+    private static void building(Mcp m) {
+        List<String> tools = List.of("build_video", "render_scene", "cancel_build", "picture_queues", "make_all_voices", "voices_plan", "voices_progress");
+        check(m.tools().stream().noneMatch(tools::contains), "not offered until ticked", m.tools());
+        List<String> before = Api.get(ROUTE).get("settings").get("groups").map(JsonValue::str);
+        JsonValue hidden = Api.get("/api/autopilot").get("settings").opt("hidden_page");
+        JsonValue rid = null;
+        try {
+            java.util.List<String> g = new java.util.ArrayList<>(before);
+            g.add("building");
+            Api.ok(ROUTE, Map.of("groups", g));
+            check(m.tools().stream().noneMatch(tools::contains), "ticked, but Building videos is still Ask me in Permissions", m.tools());
+            Api.ok("/api/autopilot/settings", Map.of("permissions", Map.of("building", "allowed"), "hidden_page", false));
+            List<String> names = m.tools();
+            check(names.containsAll(tools) && names.containsAll(List.of("check_built_video", "build_status", "wait_for_page_jobs")), names);
+            rid = Api.newReel("cinematic-nature", "TEST built over MCP", List.of("A quiet sunrise."));
+            long t = System.currentTimeMillis();
+            JsonValue b = m.tool("build_video", JsonValue.obj("video_id", rid.str("id"), "anyway", true));
+            String said = b.get("content").get(0).str("text");
+            check(!b.truthy("isError") && System.currentTimeMillis() - t < 10_000 && said.startsWith("Job pj-") && said.contains("wait_for_page_jobs") && said.contains("hidden page is switched off"), "answers at once, and says no page will open", b);
+            JsonValue jobs = Api.get("/api/autopilot/jobs").get("jobs");
+            check(jobs.size() == 1 && jobs.get(0).str("kind").equals("build") && jobs.get(0).str("video").equals(rid.str("id")) && jobs.get(0).str("chat").startsWith("mcp-"), jobs);
+            String path = "/api/autopilot/chats/" + jobs.get(0).str("chat") + "/jobs/" + jobs.get(0).str("id");
+            Api.ok(path, JsonValue.obj("state", "taken"));
+            Api.ok(path, JsonValue.obj("state", "done", "report", JsonValue.obj("made", JsonValue.arr("c1"), "failed", JsonValue.arr(), "built", true)));
+            String waited = m.tool("wait_for_page_jobs", JsonValue.obj()).get("content").get(0).str("text");
+            check(waited.contains(jobs.get(0).str("id")) || waited.contains("c1") || waited.toLowerCase().contains("done"), "the build is reported", waited);
+            check(!m.tool("build_status", JsonValue.obj("video_id", rid.str("id"))).truthy("isError"), "build_status answers over MCP");
+        } finally {
+            if (rid != null) Api.callOn(TestEnvironment.PORT, "DELETE", "/api/reels/" + rid.str("id"), null);
+            Api.ok("/api/autopilot/settings", Map.of("permissions", Map.of("building", "ask"), "hidden_page", !hidden.isFalse()));
+            Api.ok(ROUTE, Map.of("groups", before));
+        }
     }
 
     /** Calls make_3d_world while this test, as a studio page, takes its job and reports. */

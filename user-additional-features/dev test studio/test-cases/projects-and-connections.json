@@ -323,6 +323,97 @@
         "Connections",
         "Auto-pilot"
       ]
+    },
+    {
+      "id": "keys-in-one-place",
+      "name": "Keys kept after the move to one keys file",
+      "description": "Keys in one place (2027-01-01): at the first start after the update, the keys of Auto-pilot's providers and of Google Gemini voices move into user-data/keys/keys.json. Nothing should need a new key.",
+      "folders": [
+        "Connections",
+        "Before a push"
+      ],
+      "start": "A studio from before 2027-01-01 with at least one Auto-pilot provider that has a key, and Google Gemini voices connected",
+      "steps": [
+        "Stop the studio, update it, and start it again",
+        "Open Connections → AI agents → Providers and open a provider that had a key",
+        "Send a short message in Auto-pilot",
+        "Open the Google Gemini voices card and press Make the voice on its Test tab",
+        "Look in user-data/ for the keys folder, without opening keys.json"
+      ],
+      "expect": "The provider still shows its key as set and the same number of keys. Auto-pilot answers. The voice speaks. user-data/keys/keys.json is there, and the add-ons' own keys.json files are gone. No key is shown anywhere on the page.",
+      "clean_up": "Nothing.",
+      "covers": [
+        "Connections",
+        "Auto-pilot"
+      ]
+    },
+    {
+      "id": "own-online-model",
+      "name": "Add your own online model",
+      "description": "Any other online model (2027-01-01): a model at any company's computers, added with its web address, key, model name and request format. Test comes before Add.",
+      "folders": [
+        "Connections",
+        "Before a push"
+      ],
+      "start": "A key from a company whose API works like OpenAI (or a test server of your own)",
+      "steps": [
+        "Open Connections → Image based → Background removal → ＋ Create → Agents",
+        "Under Your own model, next to Any other online model, press Add",
+        "Check that What it does says Removes backgrounds, then pick Makes pictures and Works like OpenAI",
+        "Type a name, the https address, the key and the model name, and see that Add is off",
+        "Press Test, then Add",
+        "Open its card, go to Settings, change the web address and press Save without a key",
+        "Remove it"
+      ],
+      "expect": "Test shows a picture and then Add works. Its card shows on the page of what it does. Saving a new address without the key is refused and says to paste the key again. No key is shown anywhere on the page. After Remove, its card is gone.",
+      "clean_up": "Nothing.",
+      "covers": [
+        "Connections"
+      ]
+    },
+    {
+      "id": "company-online-model",
+      "name": "Connect a company's online model",
+      "description": "A company's online model (2027-01-01): Before you connect shows its price, free limit, commercial use and data use; a small test before Add. Try it with a free one: Gemini Transcribe.",
+      "folders": [
+        "Connections",
+        "Before a push"
+      ],
+      "start": "A Google AI Studio key (free tier)",
+      "steps": [
+        "Open Connections → Audio based → Captions → ＋ Create → Agents",
+        "Under Online models, press Connect beside Gemini Transcribe",
+        "Read Before you connect and open its three links",
+        "Paste the key and press Send a small test",
+        "Press Add, then open Connections → Image based → Scoring → ＋ Create → Agents and press Connect beside Gemini judge"
+      ],
+      "expect": "Only caption models are listed under Online models; the rest are under For other pages. The test answers with word timings. Gemini judge says it uses the Google key already added and needs no new paste. No key is shown anywhere on the page.",
+      "clean_up": "Remove both from their cards. The Google key goes with the last one.",
+      "covers": [
+        "Connections"
+      ]
+    },
+    {
+      "id": "online-model-make",
+      "name": "Make a video clip online, cost first",
+      "description": "The Make tab (2027-01-01) of a model that makes something: the cost shows before anything is made. It spends money, so only with the owner's yes.",
+      "folders": [
+        "Connections"
+      ],
+      "start": "A fal.ai key with a small balance, and the owner's yes to spend about $0.40",
+      "steps": [
+        "Connect MiniMax H3 Max from Connections → Video based → Generation → ＋ Create → Agents",
+        "Open its card's Make tab",
+        "Type what to make, leave 5 seconds and 768p, and read the cost",
+        "Change the seconds to 10 and read the cost again",
+        "Set it back to 5 and press Make it",
+        "Press Watch, then Save to Library"
+      ],
+      "expect": "The cost says about $0.400 for 5 seconds at 768p, then about $0.800 for 10. After Make it, a clip shows with Watch and Save to Library; saved, it is in Library → Videos.",
+      "clean_up": "Delete the saved clip from the Library, and remove MiniMax from its card.",
+      "covers": [
+        "Connections"
+      ]
     }
   ]
 }

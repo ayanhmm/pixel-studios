@@ -154,6 +154,11 @@ final class StartTests {
         JsonValue y = r2.get("publish").get("youtube").get(yts.get(0).str("id"));
         check(y.str("state").equals("posted") && y.str("video_id").equals("VIDOLD") && y.get("linked").isFalse(), y);
         Path d = ctx.data;
+        // (2027-01-01) the keys each add-on kept are in the one keys file, owner-only, and the old files are gone
+        JsonValue keys = Text.json(d.resolve("keys/keys.json"));
+        check(keys.is("online-models/old-model", "TEST-old-online-key") && keys.get("autopilot/p-old").is(JsonValue.arr("TEST-old-ap-1", "TEST-old-ap-2")), "the old keys were moved");
+        check(testsupport.helpers.FileModes.ownerOnly(d.resolve("keys/keys.json")) && !Files.exists(d.resolve("online-models/keys.json")) && !Files.exists(d.resolve("autopilot/keys.json")), "the old keys' files are gone");
+        check(!state().toString().contains("TEST-old-"), "a key reached the page");
         for (String gone : List.of("instagram.json", "youtube.json", "work/reels/old-one--aaaaaa/publish/instagram.json", "work/reels/old-one--aaaaaa/stats.json",
                 "work/reels/old-two--bbbbbb/publish/youtube.json"))
             check(!Files.exists(d.resolve(gone)), gone);

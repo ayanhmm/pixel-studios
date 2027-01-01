@@ -33,7 +33,7 @@ public final class McpToolbox {
 
     /** The groups the MCP server can offer in this first version (2026-12-24, the owner: read and edit first). */
     public static final List<String> GROUPS = List.copyOf(both());
-    private static List<String> both() { List<String> g = new ArrayList<>(McpData.READ_GROUPS); g.addAll(McpData.EDIT_GROUPS); return g; }
+    private static List<String> both() { List<String> g = new ArrayList<>(McpData.READ_GROUPS); g.addAll(McpData.EDIT_GROUPS); g.addAll(McpData.BUILD_GROUPS); return g; }
 
     /** Tools of those groups that need an Auto-pilot chat (its models, its open page, its turns), with why. */
     static final Map<String, String> HELD_BACK = Map.of(
@@ -100,10 +100,24 @@ public final class McpToolbox {
         synchronized (s) {
             if (name.equals(SAVE_DRAFT.name())) return saveDraft(s, args);
             AutopilotTools.Out o = AutopilotTools.run(s, name, args);
+            if (o.pageJob() != null && QUEUED.contains(Util.str(o.pageJob(), Keys.KIND))) return queued(s, AutopilotPageJobs.askOutside(s.c, o.pageJob()), o.text());
             if (o.pageJob() != null) return made(s, AutopilotPageJobs.askOutside(s.c, o.pageJob()));
             s.record(o.made(), Util.str(args, AutopilotKeys.DRAFT_ID));
             return o;
         }
+    }
+
+    /** (2027-01-01, the owner: "A build answers at once with a job") page jobs that take minutes: not waited for. */
+    static final Set<String> QUEUED = Set.of("build");
+
+    /** A build asked of the hidden page or an open tab: answered at once, with the job, and whether a page can take it now. */
+    private static AutopilotTools.Out queued(McpSessionContext s, String job, String said) {
+        Map<String, Object> st = AutopilotPageRunner.status();
+        String problem = Util.str(st, Keys.PROBLEM);
+        String where = !Util.truthy(st, Keys.ON) ? " The hidden page is switched off in this studio (Site Settings → Auto-pilot), so nothing is made until the owner opens Auto-pilot in a browser."
+                : !Util.truthy(st, pixelstudios.addons.autopilot.api.AutopilotKeys.CHROME) ? " Google Chrome isn't on this computer, so the hidden page can't open: nothing is made until the owner opens Auto-pilot in a browser."
+                : problem.isBlank() ? "" : " " + problem;
+        return AutopilotTools.Out.ok("Job " + job + ": " + said + " It runs on its own: call wait_for_page_jobs or build_status for how it went; don't ask for it again." + where);
     }
 
     /** Waits for a page to make it: long enough for most things, not so long that the assistant gives up on the call. */
@@ -141,7 +155,7 @@ public final class McpToolbox {
         List<Map<String, Object>> out = new ArrayList<>();
         for (ToolGroup g : ToolGroup.ALL) {
             String perm = Util.str(Util.map(ap.get(AutopilotKeys.PERMISSIONS)), g.id());
-            out.add(Util.obj(Keys.ID, g.id(), Keys.NAME, g.name(), "what", g.what(), "over_mcp", GROUPS.contains(g.id()), "installed", have.contains(g.id()),
+            out.add(Util.obj(Keys.ID, g.id(), Keys.NAME, g.name(), "what", g.what(), "over_mcp", GROUPS.contains(g.id()), "builds", McpData.BUILD_GROUPS.contains(g.id()), "installed", have.contains(g.id()),
                     "chosen", chosen.contains(g.id()), "permission", perm.isBlank() ? g.mode() : perm, "tools", (long) counts.getOrDefault(g.id(), 0)));
         }
         return out;

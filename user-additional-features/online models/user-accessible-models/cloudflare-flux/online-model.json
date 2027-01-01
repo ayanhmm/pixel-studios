@@ -1,0 +1,43 @@
+{
+  "id": "cloudflare-flux",
+  "name": "Cloudflare Workers AI (FLUX)",
+  "company": "Cloudflare",
+  "role": "image",
+  "asks": "cloudflare",
+  "address": "cloudflareApi",
+  "models": [
+    {
+      "id": "@cf/black-forest-labs/flux-1-schnell",
+      "name": "FLUX.1 [schnell]"
+    }
+  ],
+  "fields": [
+    {
+      "id": "account",
+      "name": "Account id",
+      "pattern": "[0-9a-f]{32}",
+      "hint": "the 32 letters and numbers on your Cloudflare dashboard's Workers AI page."
+    }
+  ],
+  "keys_at": "https://dash.cloudflare.com/profile/api-tokens",
+  "limits_at": "https://developers.cloudflare.com/workers-ai/platform/limits/",
+  "about": "Quick pictures from words, with a daily free allowance",
+  "privacy": "The words are sent to Cloudflare. It says it doesn't train models on what you send or get back (its Workers AI privacy page, updated Oct 16, 2026).",
+  "money": "The free allowance is 10,000 Neurons a day. On the Workers Free plan, more is refused; on a paid plan Cloudflare charges for it.",
+  "facts": {
+    "checked": "2027-01-01",
+    "price": "$0.011 for 1,000 Neurons past the free allowance; a 1024 px picture in 4 steps is well under a cent (Cloudflare's pricing page, copy of Dec 31, 2026).",
+    "free": "Yes: 10,000 Neurons a day, starting again at midnight UTC.",
+    "commercial": "You own what you make, but FLUX.1 [schnell] has its own licence (Apache 2.0): read each model's licence.",
+    "data": "Cloudflare says it doesn't use what you send or get back to train models (Workers AI privacy, Oct 16, 2026).",
+    "links": {
+      "price": "https://developers.cloudflare.com/workers-ai/platform/pricing/",
+      "terms": "https://www.cloudflare.com/service-specific-terms-developer-platform/",
+      "data": "https://developers.cloudflare.com/workers-ai/privacy/"
+    }
+  },
+  "usage_notes": [
+    "Use it for: quick scene pictures.",
+    "The token needs the Workers AI permission. Your account id is on the Workers AI page of your Cloudflare dashboard."
+  ]
+}

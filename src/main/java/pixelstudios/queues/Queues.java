@@ -100,6 +100,8 @@ final class Queues {
             if (was != null) deleteJob(was);   // a failed one is asked for again: back in line
             Map<String, Object> s = state(queue);
             if (!queueName.isEmpty()) s.put(QueueKeys.NAME, queueName);
+            if (jobs(queue).stream().noneMatch(x -> !Util.str(x, QueueKeys.STATE).equals(QueueKeys.FAILED))) { s.put(QueueKeys.DONE, 0L); s.put(QueueKeys.ASKED, 0L); }   // empty: counted from here
+            s.put(QueueKeys.ASKED, (long) Util.num(s, QueueKeys.ASKED) + 1);
             s.put(QueueKeys.WHERE, Util.str(job, QueueKeys.WHERE).equals(QueueKeys.ONLINE) ? QueueKeys.ONLINE : QueueKeys.MAC);
             writeState(queue, s);
             Map<String, Object> j = new java.util.LinkedHashMap<>(job);
@@ -124,6 +126,7 @@ final class Queues {
             if (!Files.isDirectory(QueueDao.queue(q))) return Response.err(404, "There is no such line.");
             Map<String, Object> s = state(q);
             s.put(QueueKeys.PAUSED, paused);
+            if (!paused) { s.remove(QueueKeys.REASON); s.remove(QueueKeys.DAILY_SINCE_MS); }   // (2027-01-01) resumed by him: a daily limit's stop ends too
             writeState(q, s);
         }
         QueueRunner.wake();
@@ -173,6 +176,35 @@ final class Queues {
         }
     }
 
+    /** The jobs, in every line, whose field has this value. */
+    static List<Map<String, Object>> where(String field, String value) {
+        List<Map<String, Object>> out = new ArrayList<>();
+        synchronized (FILES) { for (String q : lines()) for (Map<String, Object> j : jobs(q)) if (Util.str(j, field).equals(value)) out.add(j); }
+        return out;
+    }
+
+    /** A video's Pause and Resume: its waiting jobs are held (they start nothing) or let go. */
+    static int holdWhere(String field, String value, boolean held) {
+        int n = 0;
+        synchronized (FILES) {
+            for (String q : lines()) for (Map<String, Object> j : jobs(q)) {
+                if (!Util.str(j, field).equals(value) || Util.str(j, QueueKeys.STATE).equals(QueueKeys.FAILED)) continue;
+                if (held) j.put(QueueKeys.HELD, true); else j.remove(QueueKeys.HELD);
+                writeJob(j);
+                n++;
+            }
+        }
+        QueueRunner.wake();
+        return n;
+    }
+
+    /** A video's Cancel: its jobs leave their lines (one working finishes, and nothing of it is kept). */
+    static int skipWhere(String field, String value) {
+        int n = 0;
+        for (Map<String, Object> j : where(field, value)) { act(Util.str(j, QueueKeys.ID), "skip"); n++; }
+        return n;
+    }
+
     // ------------------------------------------------------------ the listing
 
     /** {queues: [{id, name, where, paused, runs, took_ms, jobs: [...]}], failed: [...], busy} for the page. */
@@ -187,6 +219,7 @@ final class Queues {
                 if (waiting.isEmpty()) continue;   // a line with nothing waiting isn't shown (its failed jobs are)
                 s.put(QueueKeys.ID, q);
                 s.put(QueueKeys.JOBS, waiting);
+                QueueRunner.notes(q, s, waiting);
                 lines.add(s);
                 if (!Util.truthy(s, QueueKeys.PAUSED)) busy = true;
             }

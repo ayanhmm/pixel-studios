@@ -19,6 +19,11 @@ public final class QueueKeys {
     public static final String PAUSED = "paused", RUNS = "runs", TOOK_MS = "took_ms";
     /** The listing: the lines, each with its jobs; the failed jobs; whether any line works now. */
     public static final String QUEUES = "queues", JOBS = "jobs", BUSY = "busy";
+    /** (2027-01-01) A job held by its video's Pause (it waits, and starts nothing); a job that may not start before a moment (ms).
+     *  A line stopped by a service's daily limit: since when (ms), and until when it waits (ms, worked out from the limits each time). */
+    public static final String HELD = "held", NOT_BEFORE_MS = "not_before_ms", DAILY_SINCE_MS = "daily_since_ms", RESUME_MS = "resume_ms";
+    /** (2027-01-01) A line's count: jobs done since it was last empty, and jobs asked for in that time. */
+    public static final String DONE = "done", ASKED = "asked";
     /** Asking for one that already waits. */
     public static final String ALREADY = "already";
 }

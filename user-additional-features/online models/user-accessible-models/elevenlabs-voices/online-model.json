@@ -1,0 +1,41 @@
+{
+  "id": "elevenlabs-voices",
+  "name": "ElevenLabs voices",
+  "company": "ElevenLabs",
+  "role": "voice",
+  "asks": "elevenlabs",
+  "address": "elevenLabsApi",
+  "models": [
+    {
+      "id": "eleven_multilingual_v2",
+      "name": "Multilingual v2"
+    },
+    {
+      "id": "eleven_flash_v2_5",
+      "name": "Flash v2.5 (faster, cheaper)"
+    }
+  ],
+  "keys_at": "https://elevenlabs.io/app/settings/api-keys",
+  "limits_at": "https://elevenlabs.io/docs/overview/models",
+  "about": "Your ElevenLabs account's voices",
+  "privacy": "Not read yet: open its page before connecting.",
+  "money": "The company charges for what you use past any free allowance.",
+  "facts": {
+    "checked": "2027-01-01",
+    "price": "About ₹7 for 1,000 characters (Multilingual v2), ₹3.5 (Flash) (ElevenLabs' API price page, copy of Dec 28, 2026).",
+    "free": "A free plan with a small monthly allowance.",
+    "commercial": "Not on the free plan, which also needs \"elevenlabs.io\" in the title of what you publish (ElevenLabs help, copy of Dec 31, 2026).",
+    "data": "Not read yet: open its page before connecting.",
+    "links": {
+      "price": "https://elevenlabs.io/pricing/api",
+      "terms": "https://elevenlabs.io/terms-of-use",
+      "data": "https://elevenlabs.io/privacy-policy"
+    }
+  },
+  "usage_notes": [
+    "Use it for: voices you made or picked in your ElevenLabs account.",
+    "Its voices are read from your account when you connect it."
+  ],
+  "key_id": "elevenlabs",
+  "voices_from": "account"
+}

@@ -156,12 +156,17 @@ public final class Progress {
     }
 
     /** Waiting in the build queue: its place in line. */
-    static synchronized void queued(String rid, int position) {
+    static synchronized void queued(String rid, int position) { queued(rid, position, 0); }
+
+    /** The same, with its voices still waiting in their lines (2027-01-01): the videos after it compile first. */
+    static synchronized void queued(String rid, int position, int voices) {
         Map<String, Object> p = new LinkedHashMap<>();
         p.put(Keys.STATE, "queued");
         p.put(Keys.PERCENT, 0L);
         p.put(Keys.POSITION, (long) position);
-        p.put(Keys.NOW, position <= 1 ? "Waiting in the build queue: next" : "Waiting in the build queue: " + ordinal(position) + " in line");
+        p.put(Keys.NOW, voices > 0 ? "Waiting for " + voices + (voices == 1 ? " voice" : " voices") + " (other videos compile first)"
+                : position <= 1 ? "Waiting in the build queue: next" : "Waiting in the build queue: " + ordinal(position) + " in line");
+        if (voices > 0) p.put("voices_waiting", (long) voices);
         p.put(Keys.STEPS, new ArrayList<Object>());
         p.put(VideoKeys.STARTED, Util.stamp());
         NOW.put(rid, p);

@@ -47,7 +47,16 @@ function queueBox(l) {
   return `<section class="q-box ${l.paused ? "paused" : ""}" aria-label="${esc(l.name || l.id)}"><div class="row between q-head"><div class="row" style="gap:8px;min-width:0"><b class="q-name">${esc(l.name || l.id)}</b>
       <span class="badge ${running ? "ready" : l.paused ? "" : "waiting"}">${esc(l.paused && running ? "Paused after this one" : state)}</span></div>
     <button type="button" class="ghost small q-pause" data-q="${esc(l.id)}" data-focus-key="pause-${esc(l.id)}" data-tip="${l.paused ? "Start this line again" : "Start nothing new in this line (the one working now finishes); it stays paused until you resume it, also after a restart"}">${l.paused ? "Resume" : "Pause"}</button></div>
-    ${l.jobs.map((j, i) => queueJob(j, i, avg)).join("")}</section>`;
+    ${queueTimes(l)}${l.jobs.map((j, i) => queueJob(j, i, avg)).join("")}</section>`;
+}
+/** (2027-01-01) A line's count and times: how many it made since it was last empty, when the next one goes (the connection's
+ * per-minute limit), and when it carries on after a daily limit, in his own time. */
+function queueTimes(l) {
+  const at = (ms) => new Date(ms).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  const bits = [l.asked ? `${l.done || 0} of ${l.asked} done` : "",
+    l.resume_ms ? `daily limit reached: carries on at ${at(l.resume_ms)}` : "",
+    l.next_at_ms && !l.resume_ms && l.jobs.length ? `next at ${at(l.next_at_ms)}` : ""].filter(Boolean);
+  return bits.length ? `<div class="muted q-times">${esc(bits.join(" · "))}</div>` : "";
 }
 function queueJob(j, i, avg) {
   const r = reelOf(j.of), p = projectOf(r?.project || j.of), on = j.state === "running";
