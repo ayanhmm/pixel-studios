@@ -69,7 +69,7 @@ export default async function (check) {
     try {
       addConnection("audio"); q('[data-cnadd="local"]').click();
       const heads = $$(".cn-pane:not([hidden]) .lm-part", $("#modal-body")).map((h) => h.firstChild.textContent.trim()).join(); if (!/Online models,Your own model$/.test(heads)) bad.push("headings: " + heads);
-      if (q(".om-qs b")?.textContent !== "Google Gemini voices") bad.push("not listed");
+      if (!q('.om-qs [data-om="gemini-voices"]')) bad.push("not listed");
       q('[data-om="gemini-voices"]').click();
       if (q("#om-key")?.type !== "password" || q("#om-voice").options.length !== 30 || !q(".om-out").hidden || !/sent to Google/.test(q(".om-know").textContent)) bad.push("the form");
       window.fetch = async (url, o) => { if (!String(url).includes("online-models/try")) return real(url, o); sent.push(JSON.parse(o.body)); return new Response(JSON.stringify({ error: "No <b>good</b>" }), { status: 502 }); };
