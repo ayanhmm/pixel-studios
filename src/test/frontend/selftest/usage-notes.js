@@ -76,7 +76,7 @@ export default async function (check) {
       q("#om-key").value = "TEST"; q("#om-text").value = "Hi"; q("#om-style").value = "sad"; q(".om-go").click(); await wait(40);
       if (sent[0]?.key !== "TEST" || sent[0].style !== "sad" || sent[0].from !== "gemini-voices" || q(".om-say").textContent !== "No <b>good</b>" || q(".om-go").disabled) bad.push("trying: " + JSON.stringify(sent));
       q(".om-back").click(); if (!q(".om-qs") || q("#om-key")) bad.push("no way back");
-      const x = { ...omOffered()[0], id: "online-t", from: "gemini-voices", online: true, has_key: true, usage_notes: "", usage_notes_default: "" }, was = S.local_models;
+      const x = { ...omOffered().find((d) => d.id === "gemini-voices"), id: "online-t", from: "gemini-voices", online: true, has_key: true, usage_notes: "", usage_notes_default: "" }, was = S.local_models;
       try { S.local_models = [...(was || []), x]; if (localList("audio").some((m) => m.online)) bad.push("listed with this computer's"); if (!connOnlineSection("audio").includes("online-t") || connOnlineSection("images").includes("online-t")) bad.push("its card"); } finally { S.local_models = was; }
       return !bad.length || bad.join("; ");
     } finally { window.fetch = real; OM_LINE = { text: "", style: "", voice: "" }; await shut(); }
