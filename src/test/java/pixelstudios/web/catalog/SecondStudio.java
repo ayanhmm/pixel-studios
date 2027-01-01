@@ -58,6 +58,9 @@ public final class SecondStudio {
 
     public Api.Other call(String method, String path, Object body) { return Api.callOn(port, method, path, body); }
 
+    /** The same, waiting this many seconds for the answer (a call that waits for the studio's lock while a voice is saved). */
+    public Api.Other call(String method, String path, Object body, int seconds) { return Api.callOn(port, method, path, body, seconds); }
+
     /** A call that must succeed; its JSON. */
     public JsonValue ok(String method, String path, Object body) {
         Api.Other r = call(method, path, body);

@@ -228,7 +228,9 @@ public final class VoiceQueueTests {
         int before = FakeGemini.SEEN.size();
         s.ok("POST", voices(rid, "queue"), null);
         waitFor(() -> FakeGemini.SEEN.size() == before + 1, "the first");
-        var b = s.call("POST", "/api/reels/" + rid + "/build", null);
+        // (2027-01-01) asked just as the first voice is being saved: the build waits for the studio's lock until it is, which on a busy
+        // GitHub machine took longer than the usual 5 s wait (status 0, seen once on Linux)
+        var b = s.call("POST", "/api/reels/" + rid + "/build", null, 30);
         check(b.status() == 200, b);
         {
             JsonValue pr = waitFor(() -> { JsonValue x = s.ok("GET", "/api/reels/" + rid + "/progress", null); return x.str("now").matches("Waiting for [12] voices? \\(other videos compile first\\)") ? x : null; }, "the build waits for the voices");
