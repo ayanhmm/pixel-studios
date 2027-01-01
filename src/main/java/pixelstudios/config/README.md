@@ -5,10 +5,17 @@ README says what is where), each add-on's in `<add-on>/resources/configs/`, the 
 and, over all of them, the tests' folder (`PIXEL_STUDIOS_CONFIGS`). Everything is read once at start; a file that can't
 be used stops the start, naming the file and the field. Every outside web address lives in a config file, never in code.
 
+Since 2027-01-02 every config file is read through one `ConfigSource`: the registry at start, and the few readers that
+ask later (`Config.map(owner, name, default)`). No code outside this package opens a file under a configs folder itself
+(the layout guard checks it). Today the source is the JSON files (`JsonConfigSource`); the tests also use one kept in memory.
+
 ## Classes
 
 - `Config`: the folders and the port (`app()`, `ud()`, `port()`…), and what the config files say (`get`, `BUILTIN_SITES`, `siteLimits`, `siteWatermarks`, `providers`).
 - `ConfigRegistry`: loads every file once, the studio's first, then the add-ons' in folder order.
+- `ConfigSource`, `ConfigEntry` (2027-01-02): where config entries come from, by owner (`""` the studio, or an add-on's folder) and name (`"options/render-options"`, no `.json`); one entry's name, value and where it came from.
+- `JsonConfigSource`: the source over the JSON files, in today's order of folders (the shipped one, then user-data/configs/, then the tests' folder).
+- `ConfigKinds`: which entries the page may see (`PAGE`) and which stay on the server (`SERVER`, the default). Today a label with one test.
 - `ConfigFolder`: one configs folder with its overrides over it.
 - `ConfigObject`: reads a JSON object field by field, with errors naming the file and field.
 - `ConfigException`: a config file that can't be used.
@@ -30,6 +37,6 @@ be used stops the start, naming the file and the field. Every outside web addres
 
 ## Tests
 
-No tests of its own. The config files are exercised by `src/test/java/pixelstudios/web/basics/` (`StartTests`, group `settings`) and the `sites` and `addons` groups.
+`ConfigSourceTest` in `src/test/java/pixelstudios/config/` (unit group): the files and a source kept in memory load the same registry. The config files are also exercised by `src/test/java/pixelstudios/web/basics/` (`StartTests`, groups `settings` and `security`: nothing marked `SERVER` is in /api/state) and the `sites` and `addons` groups.
 
 This package is at the bottom: it may use only `util` and `http`.

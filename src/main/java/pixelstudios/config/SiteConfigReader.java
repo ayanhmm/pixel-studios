@@ -1,7 +1,6 @@
 package pixelstudios.config;
 
 import pixelstudios.util.Util;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -20,12 +19,12 @@ final class SiteConfigReader {
     private static final List<String> PERIODS = List.of("hour", "day", "week", "month");
 
     /** The sites of one configs folder, by their "order" (sites with the same one, or none, by their file's path). */
-    static List<Entry> read(ConfigFolder folder) {
+    static List<Entry> read(ConfigSource src, String owner) {
         Map<String, String> fileOf = new LinkedHashMap<>();
         List<Entry> out = new ArrayList<>();
-        for (Path file : folder.files("sites").values()) {
-            String where = ConfigFolder.name(file);
-            Entry e = entry(ConfigObject.of(ConfigFolder.read(file), where), file.getFileName().toString().replaceFirst("\\.json$", ""));
+        for (ConfigEntry c : src.all(owner, "sites")) {
+            String where = c.from();
+            Entry e = entry(ConfigObject.of(c.value(), where), c.id());
             String other = fileOf.put(e.site().id(), where);
             if (other != null) throw new ConfigException(where + ": \"id\" " + e.site().id() + " is already used by " + other);
             out.add(e);

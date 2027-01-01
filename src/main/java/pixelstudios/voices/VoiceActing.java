@@ -2,8 +2,8 @@ package pixelstudios.voices;
 
 import pixelstudios.catalog.VoiceSamples;
 import pixelstudios.config.Config;
+import pixelstudios.config.ConfigSource;
 import pixelstudios.store.Store;
-import pixelstudios.store.StoreFiles;
 import pixelstudios.store.Bin;
 import pixelstudios.util.Json;
 import pixelstudios.util.Keys;
@@ -126,8 +126,7 @@ public final class VoiceActing {
     /** "Say it happily." from voice-directions.json: per emotion three phrases, for a low, middle and high intensity. */
     static synchronized String plain(String emotion, double intensity) {
         if (table == null) {
-            Path dir = Config.options();
-            table = dir == null ? Map.of() : StoreFiles.readJson(dir.resolve("voice-directions.json"), new LinkedHashMap<>());
+            table = Config.options() == null ? Map.of() : Config.map(ConfigSource.STUDIO, "options/voice-directions", new LinkedHashMap<>());
         }
         List<Object> ph = Util.list(table.get(emotion == null ? "" : emotion.toLowerCase(Locale.ROOT).strip()));
         if (ph.size() < 3) return "";

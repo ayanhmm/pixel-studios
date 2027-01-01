@@ -38,12 +38,7 @@ public final class IndexDao {
     /** The add-on's limits (resources/configs/semantic-index.json; the owner's own copy in
      *  user-data/configs/addons/semantic search/ wins), or {} when neither can be read. */
     public static Map<String, Object> limits() {
-        try {
-            Path shipped = pixelstudios.addons.AddOns.folder("semantic-search").resolve("resources").resolve("configs").resolve("semantic-index.json");
-            Path mine = pixelstudios.config.Config.ud() == null ? null : pixelstudios.config.Config.ud().resolve("configs").resolve("addons").resolve("semantic search").resolve("semantic-index.json");
-            Path use = mine != null && Files.isRegularFile(mine) ? mine : shipped;
-            if (Files.isRegularFile(use)) return Util.map(Json.parse(Files.readString(use)));
-        } catch (IOException | RuntimeException e) { /* the defaults */ }
-        return Util.obj();
+        try { return pixelstudios.config.Config.map(pixelstudios.config.Config.owner(pixelstudios.addons.AddOns.folder("semantic-search")), "semantic-index", Util.obj()); }
+        catch (RuntimeException e) { return Util.obj(); }
     }
 }

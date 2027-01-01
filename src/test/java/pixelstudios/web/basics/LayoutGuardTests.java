@@ -2,6 +2,7 @@ package pixelstudios.web.basics;
 
 import pixelstudios.web.basics.layout.AddOnIndependence;
 import pixelstudios.web.basics.layout.CardColumns;
+import pixelstudios.web.basics.layout.ConfigFiles;
 import pixelstudios.web.basics.layout.PageNames;
 import pixelstudios.web.basics.layout.SharedState;
 import pixelstudios.web.basics.layout.FeatureData;
@@ -88,6 +89,13 @@ final class LayoutGuardTests {
         eq((long) CardColumns.of("a.css", card, ":where(.a, .x-card) {}").size(), 0L);
         eq((long) CardColumns.of("a.css", card.replace("gap", "grid-template-columns: 1fr; gap") + ".y { display: grid; }", "").size(), 0L);
 
+        // …and code opening a config file itself, outside the package config (2027-01-02, the storage layer)
+        eq((long) ConfigFiles.of("A.java", "scenes", "Path p = Config.options().resolve(\"render-options.json\");").size(), 1L);
+        eq((long) ConfigFiles.of("A.java", "ai", "Path p = AddOns.folder(\"x\").resolve(\"resources\").resolve(\"configs\");").size(), 1L);
+        eq((long) ConfigFiles.of("A.java", "ai", "read(\"resources/configs/memory.json\");").size(), 1L);
+        eq((long) ConfigFiles.of("A.java", "config", "Path p = app.resolve(\"configs\");").size(), 0L);
+        eq((long) ConfigFiles.of("A.java", "ai", "// resources/configs/memory.json\nConfig.map(owner, \"memory\", d); String u = \"https://a.example/configs\";").size(), 0L);
+
         Map<String, String> pages = Map.of("0-studio.js", "function card() {}", "a.js", "const mine = (x) => card(x) + theirs(x);", "b.js", "function theirs() {}\nfunction card() {}");
         List<String> shared = PageNames.problems(new TreeMap<>(pages), Map.of("0-studio.js", PageNames.CORE, "a.js", "a", "b.js", "b"));
         eq((long) shared.size(), 2L);   // b's second card(), and a calling b's theirs(); a calling the studio's card() is as it should be
@@ -146,6 +154,7 @@ final class LayoutGuardTests {
         problems.addAll(CardColumns.problems());
         problems.addAll(PageNames.problems());
         problems.addAll(FeatureData.problems());
+        problems.addAll(ConfigFiles.problems());
         problems.addAll(SharedState.problems());
         // (2026-12-30) a colour written by hand where a variable belongs, so a colour theme can change it (step 8 of the colour themes)
         eq((long) FixedColours.count("a { color: #fff; border: 1px solid rgba(0,0,0,.2) } /* #123456 */ b { color: var(--text) } [id=\"#top\"] &#160;"), 2L);

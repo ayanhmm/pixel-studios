@@ -62,13 +62,19 @@ public final class Lists {
     /** The studio's own lists alone, read now (for the unit tests, which don't load the config files). */
     static Map<String, Map<String, Object>> readCore(Path configs) {
         Map<String, Map<String, Object>> out = new LinkedHashMap<>();
-        ConfigFolder f = new ConfigFolder(List.of(configs));
-        for (Map.Entry<String, Path> e : f.files(FOLDER).entrySet()) {
-            Object v = ConfigFolder.read(e.getValue());
-            if (!(v instanceof Map<?, ?> m)) continue;
-            String name = e.getKey().substring(FOLDER.length() + 1, e.getKey().length() - ".json".length());
-            merge(out.computeIfAbsent(name, k -> new LinkedHashMap<>()), m, "");
-        }
+        add(out, new JsonConfigSource(configs, List.of(), null).all(ConfigSource.STUDIO, FOLDER), "", false);
         return out;
+    }
+
+    /** Adds one owner's list entries (under lists/) to the lists. strict: an entry that isn't a JSON object stops the start. */
+    static void add(Map<String, Map<String, Object>> lists, List<ConfigEntry> entries, String from, boolean strict) {
+        for (ConfigEntry e : entries) {
+            String name = e.name().substring(FOLDER.length() + 1);
+            if (!(e.value() instanceof Map<?, ?> m)) {
+                if (strict) throw new ConfigException(e.from() + " must be a JSON object of lists.");
+                continue;
+            }
+            merge(lists.computeIfAbsent(name, k -> new LinkedHashMap<>()), m, from);
+        }
     }
 }

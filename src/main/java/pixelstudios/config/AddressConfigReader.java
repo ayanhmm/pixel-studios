@@ -1,7 +1,6 @@
 package pixelstudios.config;
 
 import pixelstudios.util.Keys;
-import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -9,16 +8,16 @@ import java.util.Map;
 final class AddressConfigReader {
     private AddressConfigReader() {}
 
-    static final String SERVER = "server/server.json", ADDRESSES = "addresses.json";
+    static final String SERVER = "server/server.json", ADDRESSES = "addresses";
 
     /* The host, the port and the request limits; the file must be there. */
     /** server.json's log level, as {@link Config#logLevel()} gives it. */
     static final String LOG_LEVEL = "log_level";
 
-    static Map<String, String> server(ConfigFolder folder) {
-        Path file = folder.file(SERVER);
-        if (file == null) return Map.of();
-        ConfigObject o = ConfigObject.of(ConfigFolder.read(file), ConfigFolder.name(file));
+    static Map<String, String> server(ConfigSource src, String owner) {
+        ConfigEntry e = src.one(owner, serverName()).orElse(null);
+        if (e == null) return Map.of();
+        ConfigObject o = ConfigObject.of(e.value(), e.from());
         o.only(java.util.List.of("host", "port", "requestsPerMinute", "heavyRequestsPerMinute", "maxBodyBytes", "maxUploadBytes", "addons", "log_level"));
         Map<String, String> limits = new LinkedHashMap<>();
         // (review 2026-12-23) maxBodyBytes / maxUploadBytes: how much a request may send (0 = no limit), checked the same way
@@ -44,19 +43,22 @@ final class AddressConfigReader {
     }
 
     /** server.json's "addons" {allow, deny} (2026-12-16) over the environment's PIXEL_STUDIOS_ADDONS_ALLOW / _DENY. */
-    static AddOnSwitches addOns(ConfigFolder folder, Map<String, String> env) {
-        Path file = folder.file(SERVER);
-        ConfigObject o = file == null ? null : ConfigObject.of(ConfigFolder.read(file), ConfigFolder.name(file));
+    static AddOnSwitches addOns(ConfigSource src, String owner, Map<String, String> env) {
+        ConfigEntry e = src.one(owner, serverName()).orElse(null);
+        ConfigObject o = e == null ? null : ConfigObject.of(e.value(), e.from());
         return AddOnSwitches.read(o == null ? null : o.object("addons"), env);
     }
 
     /** The folder's addresses.json, {name: value}; empty when it has none. */
-    static Map<String, String> addresses(ConfigFolder folder) {
-        Path file = folder.file(ADDRESSES);
-        if (file == null) return Map.of();
-        ConfigObject o = ConfigObject.of(ConfigFolder.read(file), ConfigFolder.name(file));
+    static Map<String, String> addresses(ConfigSource src, String owner) {
+        ConfigEntry e = src.one(owner, ADDRESSES).orElse(null);
+        if (e == null) return Map.of();
+        ConfigObject o = ConfigObject.of(e.value(), e.from());
         Map<String, String> out = new LinkedHashMap<>();
         for (String name : o.map().keySet()) out.put(name, o.text(name));
         return out;
     }
+
+    /** server.json's name as an entry (without ".json"). */
+    static String serverName() { return SERVER.substring(0, SERVER.length() - ".json".length()); }
 }

@@ -2,10 +2,9 @@ package pixelstudios.catalog;
 
 import pixelstudios.catalog.api.CatalogKeys;
 import pixelstudios.config.Config;
-import pixelstudios.store.StoreFiles;
+import pixelstudios.config.ConfigSource;
 import pixelstudios.util.Keys;
 import pixelstudios.util.Util;
-import java.nio.file.Path;
 import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -64,8 +63,7 @@ public final class SoundTriggers {
     /** The studio's dictionary (read once; none when the config files aren't loaded, as in the unit tests). */
     public static synchronized SoundTriggers dictionary() {
         if (dictionary == null) {
-            Path dir = Config.options();
-            dictionary = of(dir == null ? Map.of() : StoreFiles.readJson(dir.resolve("sound-triggers.json"), new LinkedHashMap<>()));
+            dictionary = of(Config.options() == null ? Map.of() : Config.map(ConfigSource.STUDIO, "options/sound-triggers", new LinkedHashMap<>()));
         }
         return dictionary;
     }

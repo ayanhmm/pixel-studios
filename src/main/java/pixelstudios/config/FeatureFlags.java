@@ -89,11 +89,11 @@ public final class FeatureFlags {
 
     /** The file's flags (the user-data copy over the shipped one) and the person's switches in this data folder. A file that
      *  isn't right stops the start with its name and field, like every config file. */
-    static FeatureFlags read(ConfigFolder core, Path data) {
+    static FeatureFlags read(ConfigSource src, Path data) {
         Map<String, Boolean> listed = new LinkedHashMap<>(), features = new LinkedHashMap<>();
-        Path file = core.file(FILE);
+        ConfigEntry file = src.one(ConfigSource.STUDIO, FILE.substring(0, FILE.length() - ".json".length())).orElse(null);
         if (file != null) {
-            ConfigObject o = ConfigObject.of(ConfigFolder.read(file), ConfigFolder.name(file));
+            ConfigObject o = ConfigObject.of(file.value(), file.from());
             o.only(List.of("addons", "features", "about"));
             ConfigObject a = o.object("addons");
             if (a != null) for (Map.Entry<String, Object> e : a.map().entrySet()) {

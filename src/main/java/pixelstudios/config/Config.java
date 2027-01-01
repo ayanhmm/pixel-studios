@@ -71,6 +71,39 @@ public final class Config {
 
     /** (2027-01-01) Every shared list by name (lists/<name>.json, the studio's with the add-ons' added): see {@link Lists}. Without the
      *  config files loaded (unit tests), the studio's own files alone. */
+    /** (2027-01-01) Where config entries come from (today the JSON files under the configs folders): ask it for an entry
+     *  rather than opening a file under configs/. Without the config files loaded (unit tests), the studio's own files. */
+    public static ConfigSource source() {
+        if (registry != null) return registry.source();
+        Path shipped = app == null ? Path.of(CONFIGS) : app.resolve(CONFIGS);
+        return new JsonConfigSource(shipped, List.of(), app == null ? null : AddOnFolders.dir());
+    }
+
+    /**
+     * (2027-01-02) One config file as a JSON object, read through {@link #source()} (so the owner's copy in user-data/configs/
+     * wins), or dflt when it's missing, can't be read, isn't valid JSON or isn't an object: what the readers that fall back
+     * to their defaults did before. name has no ".json" ("options/render-options"). The map is a fresh copy.
+     */
+    public static Map<String, Object> map(String owner, String name, Map<String, Object> dflt) {
+        try {
+            Object v = source().one(owner, name).map(ConfigEntry::value).orElse(null);
+            if (v instanceof Map<?, ?>) return new LinkedHashMap<>(Util.map(v));
+        } catch (RuntimeException e) { Log.warn(name + ".json can't be read: " + e.getMessage()); }
+        return dflt;
+    }
+
+    /** An add-on's name as a config owner: its folder under user-additional-features/ ("agent autopilot"). */
+    public static String owner(Path addOnFolder) {
+        return AddOnFolders.dir().toAbsolutePath().normalize().relativize(addOnFolder.toAbsolutePath().normalize()).toString().replace('\\', '/');
+    }
+
+    /** Whether an owner names a folder inside user-additional-features/, never one outside it. */
+    static boolean safeOwner(String owner) {
+        if (owner.isEmpty() || owner.startsWith("/") || owner.contains("\\")) return false;
+        for (String part : owner.split("/")) if (part.isEmpty() || part.equals(".") || part.equals("..")) return false;
+        return true;
+    }
+
     public static Map<String, Map<String, Object>> lists() {
         if (registry != null) return registry.lists();
         return app == null ? Map.of() : Lists.readCore(app.resolve(CONFIGS));

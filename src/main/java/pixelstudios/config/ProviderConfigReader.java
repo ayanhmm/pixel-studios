@@ -1,6 +1,5 @@
 package pixelstudios.config;
 
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -9,11 +8,11 @@ final class ProviderConfigReader {
     private ProviderConfigReader() {}
 
     /** The folder's providers; none when it has no such file. */
-    static List<Provider> read(ConfigFolder folder) {
-        Path file = folder.file("providers.json");
-        if (file == null) return List.of();
-        String where = ConfigFolder.name(file);
-        if (!(ConfigFolder.read(file) instanceof List<?> list)) throw new ConfigException(where + " must be a JSON list [ … ]");
+    static List<Provider> read(ConfigSource src, String owner) {
+        ConfigEntry e = src.one(owner, "providers").orElse(null);
+        if (e == null) return List.of();
+        String where = e.from();
+        if (!(e.value() instanceof List<?> list)) throw new ConfigException(where + " must be a JSON list [ … ]");
         List<Provider> out = new ArrayList<>();
         for (int i = 0; i < list.size(); i++) {
             ConfigObject o = ConfigObject.of(list.get(i), where + " (provider " + (i + 1) + ")");

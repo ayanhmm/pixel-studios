@@ -1,16 +1,14 @@
 package pixelstudios.addons.onlinemodels;
 
 import pixelstudios.addons.AddOns;
+import pixelstudios.config.Config;
 import pixelstudios.ai.ModelRole;
 import pixelstudios.connections.UsageNotes;
 import pixelstudios.http.Response;
-import pixelstudios.util.Json;
 import pixelstudios.util.Keys;
 import pixelstudios.util.Log;
 import pixelstudios.util.Util;
-import java.io.IOException;
 import java.net.URI;
-import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -36,8 +34,9 @@ final class OwnModels {
     /** Its request formats and the names of the roles (resources/configs/request-formats.json), read once. */
     private static Map<String, Object> config() {
         if (config == null) {
-            try { config = Util.map(Json.parse(Files.readString(AddOns.folder(OnlineFiles.ADDON).resolve("resources/configs/request-formats.json")))); }
-            catch (IOException | RuntimeException e) { Log.warn("Online models: request-formats.json can't be read: " + e.getMessage()); config = Map.of(); }
+            try { config = Config.map(Config.owner(AddOns.folder(OnlineFiles.ADDON)), "request-formats", null); }
+            catch (RuntimeException e) { Log.warn("Online models: request-formats.json can't be read: " + e.getMessage()); }
+            if (config == null) config = Map.of();
         }
         return config;
     }

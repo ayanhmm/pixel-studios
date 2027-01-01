@@ -5,13 +5,13 @@ import pixelstudios.util.Keys;
 import pixelstudios.store.SiteData;
 import pixelstudios.store.Records;
 import pixelstudios.catalog.Story;
-import pixelstudios.store.StoreFiles;
 import pixelstudios.templates.TemplateNeeds;
 import pixelstudios.templates.CameraMoves;
 import pixelstudios.templates.TemplateScene;
 import pixelstudios.templates.Templates;
 import pixelstudios.voices.Voice;
 import pixelstudios.config.Config;
+import pixelstudios.config.ConfigSource;
 import pixelstudios.util.Util;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -47,7 +47,7 @@ public final class Scenes {
     /** Suggestions shown in the page (voices, templates, music moods, camera moves, languages). */
     public static synchronized Map<String, Object> options() {
         if (options == null) {
-            options = StoreFiles.readJson(Config.options().resolve("render-options.json"), new LinkedHashMap<>());
+            options = Config.map(ConfigSource.STUDIO, "options/render-options", new LinkedHashMap<>());
             options.remove(Keys._NOTE);
         }
         return options;
