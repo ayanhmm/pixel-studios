@@ -26,3 +26,4 @@
 .om-lim-shared label { gap: 4px; }
 .om-lim-said { color: var(--warn-ink); background: var(--warn-bg); border-radius: var(--round-box); padding: 6px 8px; margin: 0 0 8px; }
 @media (max-width: 560px) { .om-lim-grid { grid-template-columns: 1fr; } }
+.om-unsure { color: var(--warn-ink); background: var(--warn-bg); border-radius: var(--round-box); padding: 6px 8px; margin: 0 0 8px; }

@@ -10,7 +10,7 @@ let OM_LINE = { text: "", style: "", voice: "" };   // what was last typed to tr
 // ---- ＋ Create → Agents: a row for each, on its own page or folded under "For other pages"
 function omRow(d) {
   return `<div class="lm-q">${omPic(d)}
-    <span class="lm-q-text"><span><b>${esc(d.name)}</b> ${help(d.about, { label: `About ${d.name}` })}</span><span class="lm-q-facts muted">online · ${d.has_shared_key ? `uses your ${esc(d.company)} key` : "needs your key"}</span></span>
+    <span class="lm-q-text"><span><b>${esc(d.name)}</b> ${help(d.about, { label: `About ${d.name}` })}</span><span class="lm-q-facts muted">online · ${d.has_shared_key ? `uses your ${esc(d.company)} key` : "needs your key"}${d.not_confirmed ? " · not confirmed yet" : ""}</span></span>
     <button type="button" class="small" data-om="${esc(d.id)}" aria-label="${d.connected ? "Open" : "Connect"} ${esc(d.name)}">${d.connected ? "Open" : "Connect"}</button></div>`;
 }
 // (2027-01-01) what a model works on: its "media" (a scorer of videos, a remover for pictures); without any, pictures
@@ -96,8 +96,9 @@ function omFacts(d) {
   const row = (k, label) => f[k] ? `<div class="om-fact"><b>${label}</b> <span>${esc(f[k])}</span></div>` : "";
   const when = new Date(`${f.checked}T12:00:00Z`).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
   const links = Object.entries(f.links || {}).map(([k, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc({ price: "Prices", terms: "Terms", data: "Privacy" }[k] || k)} ↗</a>`).join("");
-  return `<div class="om-facts"><h4>Before you connect</h4>${row("price", "Price")}${row("free", "Free")}${row("commercial", "For your videos")}${row("data", "Your data")}
-    <p class="muted om-small">Read on ${esc(d.company)}'s own pages on ${esc(when)}. Prices change: check them before you spend. ${links}</p></div>`;
+  const copied = Object.values(f).some((v) => typeof v === "string" && /copy of/.test(v));
+  return `<div class="om-facts"><h4>Before you connect</h4>${d.not_confirmed ? `<p class="om-unsure">${esc(d.not_confirmed)}</p>` : ""}${row("price", "Price")}${row("free", "Free")}${row("commercial", "For your videos")}${row("data", "Your data")}
+    <p class="muted om-small">Read on ${esc(d.company)}'s own pages on ${esc(when)}.${copied ? " A fact that says “copy of” came from a stored copy of the page, on the date it gives." : ""} Prices change: check them before you spend. ${links}</p></div>`;
 }
 const omFields = (d, saved = {}) => (d.fields || []).map((f) => `<label for="om-f-${esc(f.id)}">${esc(f.name)}</label>
   <input id="om-f-${esc(f.id)}" data-om-field="${esc(f.id)}" autocomplete="off" spellcheck="false" maxlength="200" value="${esc(saved[f.id] || "")}" placeholder="${esc(f.hint)}">`).join("");
@@ -169,7 +170,9 @@ function omMake(x) {
       <div class="cn-two"><div class="cn-f"><label for="om-secs">Seconds</label><input id="om-secs" type="number" min="3" max="600" value="30"></div>
       <div class="cn-f"><label class="check"><input id="om-instr" type="checkbox" checked> No singing</label></div></div>`,
     clipper: `<label for="om-url">The long video's address</label><input id="om-url" type="url" maxlength="2000" placeholder="https://… or a YouTube address">`,
-    cutout: `<label for="om-url">The video's address</label><input id="om-url" type="url" maxlength="2000" placeholder="https://…">`,
+    // (2027-01-01, the owner's answer) fal reads the video from the web: the studio doesn't upload yours for it, so it asks for a link
+    cutout: `<label for="om-url">The video's address</label><input id="om-url" type="url" maxlength="2000" placeholder="https://…">
+      <p class="muted om-small">${esc(x.company)} reads the video from a public https link, so the studio doesn't upload yours. Put it somewhere anyone with the link can open it, then paste the link here.</p>`,
     render: `<label for="om-json">${esc(x.company)}'s JSON</label><textarea id="om-json" rows="8" spellcheck="false" placeholder="{ … }"></textarea>`,
   }[x.role] || "";
   return `${box}<p class="om-cost muted" aria-live="polite"></p>

@@ -41,5 +41,6 @@
       },
       "default_seconds": 10
     }
-  }
+  },
+  "not_confirmed": "Not confirmed yet: this model's page couldn't be opened from here, so its name and price are from a stored copy. Try it once before you rely on it."
 }

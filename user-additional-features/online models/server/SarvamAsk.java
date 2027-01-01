@@ -15,6 +15,15 @@ final class SarvamAsk {
     private SarvamAsk() {}
 
     static final int LONGEST = 2500;
+    /** (2027-01-01, the owner's answer) the languages Sarvam speaks: a video in one of them is spoken in it; any other starts in Hindi. */
+    static final java.util.Set<String> SPOKEN = java.util.Set.of("hi", "en", "bn", "ta", "te", "kn", "ml", "mr", "gu", "pa", "od");
+
+    /** The video's language as Sarvam's code: "ta" or "ta-IN" → "ta-IN", Hinglish → "hi-IN", one it lacks → "hi-IN". */
+    static String language(String lang) {
+        String two = lang.toLowerCase(java.util.Locale.ROOT).replaceAll("-in$", "");
+        if (two.equals("or")) two = "od";   // Odia: Sarvam writes od
+        return SPOKEN.contains(two) ? two + "-IN" : "hi-IN";
+    }
 
     static Answer ask(Asked q) throws InterruptedException {
         if (q.role() != ModelRole.VOICE) return Answer.no(400, q.name() + " can't do that.");
@@ -26,7 +35,7 @@ final class SarvamAsk {
         if (voice.isBlank() && !voices.isEmpty()) voice = String.valueOf(voices.get(0));
         if (!voices.contains(voice)) return Answer.no(400, "Sarvam has no voice called “" + voice + "”: pick one of its own on the voice card.");
         String lang = Util.str(ask, Keys.LANGUAGE);
-        lang = lang.matches("[a-z]{2}-IN") ? lang : lang.equals("en") ? "en-IN" : "hi-IN";
+        lang = language(lang);
         try {
             Net.Res r = Calls.postJson(q.address() + "/text-to-speech", Map.of("api-subscription-key", q.key()),
                     Util.obj(Keys.TEXT, text, "target_language_code", lang, "speaker", voice.toLowerCase(java.util.Locale.ROOT), Keys.MODEL, q.model()), q.timeout());

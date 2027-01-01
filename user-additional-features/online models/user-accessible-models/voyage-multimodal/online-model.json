@@ -31,5 +31,6 @@
   "usage_notes": [
     "Use it for: searching your Library by meaning.",
     "After switching to it, the Library is indexed again once."
-  ]
+  ],
+  "not_confirmed": "Not confirmed yet: this model couldn't be tried from here. Try it once before you rely on it."
 }

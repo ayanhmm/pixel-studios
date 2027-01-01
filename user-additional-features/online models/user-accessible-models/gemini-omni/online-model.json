@@ -46,5 +46,6 @@
       "default_resolution": "720p",
       "default_seconds": 8
     }
-  }
+  },
+  "not_confirmed": "Not confirmed yet: this model couldn't be tried from here. Try it once before you rely on it."
 }

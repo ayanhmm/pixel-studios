@@ -50,6 +50,22 @@ final class CompanyModelsTests {
             check(all.byId(id).get("facts").str("checked").equals("2027-01-01") && !all.byId(id).get("facts").str("price").isEmpty() && all.byId(id).get("facts").get("links").has("terms"), id);
         check(all.byId("minimax-h3").is("show_in", "video") && all.byId("vizard").is("show_in", "clipping") && all.byId("lyria").is("show_in", "audio"), all);
         check(all.byId("bria-video-cutout").is("show_in", "background-removal") && all.byId("bria-video-cutout").is("media", "video"), all);
+        // (2027-01-01, the owner's answers) the three that couldn't be tried say so; Sarvam speaks the video's language when it has it
+        for (String id : List.of("bria-video-cutout", "gemini-omni", "voyage-multimodal")) check(all.byId(id).str("not_confirmed").startsWith("Not confirmed yet"), id);
+        check(!all.byId("gemini-voices").truthy("not_confirmed"), "a tried model says it isn't confirmed");
+        sarvamLanguages();
+    }
+
+    private static void sarvamLanguages() {
+        try {
+            java.lang.reflect.Method m = Class.forName("pixelstudios.addons.onlinemodels.SarvamAsk").getDeclaredMethod("language", String.class);
+            m.setAccessible(true);
+            String got = String.join(",", (String) m.invoke(null, "ta"), (String) m.invoke(null, "en"), (String) m.invoke(null, "hinglish"), (String) m.invoke(null, "hi"),
+                    (String) m.invoke(null, "bn-IN"), (String) m.invoke(null, "or"), (String) m.invoke(null, "fr"), (String) m.invoke(null, ""));
+            check(got.equals("ta-IN,en-IN,hi-IN,hi-IN,bn-IN,od-IN,hi-IN,hi-IN"), got);
+        } catch (ReflectiveOperationException e) {
+            check(false, "Sarvam's languages: " + e);
+        }
     }
 
     private static JsonValue connect(String from, Object... more) {
