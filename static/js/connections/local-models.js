@@ -6,16 +6,10 @@ const NO_MODELS = "Locally hosted models cannot connect. Ask the administrator."
 const localModels = () => installed("locally-hosted-models") ? addOn("locally-hosted-models") : null;   // its page part (null while missing, or loading)
 // Voices offered by locally hosted voice models, for the Voice suggestions ("hi_meera", …): none without the add-on.
 const localVoices = () => [...new Set((S.local_models || []).filter((x) => x.role === "voice").flatMap((x) => x.voices || []))];
-// plus: a ＋ of its own, on a page with no ＋ Create (Semantic index)
-const localPlus = (plus) => plus ? `<button type="button" class="icon-only" id="add-local" data-tip="Add a model on this computer" aria-label="Add a locally hosted tool or model">＋</button>` : "";
-function connLocalSection(kind, plus = true) {
+function connLocalSection(kind) {
   const lm = localModels();
-  if (lm) return lm.section(kind, localPlus(plus));
-  return `<div class="side-title row" style="gap:8px;align-items:center">Locally hosted <span style="text-transform:none;letter-spacing:0">(on this Mac)</span>
-      ${guideLink("help-local", "How to set up and add local models")} ${localPlus(plus)}</div>
-    <div class="muted no-local-models" style="font-size:var(--size-small);margin:6px 0 14px">${installed("locally-hosted-models") ? "Loading…" : NO_MODELS}</div>`;
+  if (lm) return lm.section(kind);
+  return connTitleRow("Locally hosted", "on this Mac", guideLink("help-local", "How to set up and add local models"))
+    + `<div class="muted conn-none no-local-models">${installed("locally-hosted-models") ? "Loading…" : NO_MODELS}</div>`;
 }
-function connWireLocal(kind) {
-  $("#add-local")?.addEventListener("click", () => addConnection(kind, CONN_MEDIUM));
-  localModels()?.wire(kind);
-}
+const connWireLocal = (kind) => localModels()?.wire(kind);

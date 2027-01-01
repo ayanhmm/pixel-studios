@@ -77,6 +77,7 @@ user-data/models/goonj-voice/
 | `health` | The address that says it's ready, usually `/health` |
 | `idle_minutes` | Stop it after this long unused (0 = never) |
 | `start_timeout` | How long to wait for it to be ready, in seconds (big models take a while to load) |
+| `logo` | Optional: the name of a picture in the add-on's `logos/` folder (`"qwen"`), shown on its card. Without one, the card shows the icon of what it does |
 | `needs_gb` | Optional: the free memory it wants, in GB. The card's Overview shows it beside what is free now |
 | `settings` | Optional: the model's own settings, a list of `{key, name, choices: [{value, name, needs_gb?}], default, help?}`. They are pick lists in the card's **Settings** tab; its program gets each as `PS_SET_<KEY>` when it starts. A change is taken up the next time it's used |
 | `languages`, `voices` | What it offers, shown in Connections and in Try (voices) |

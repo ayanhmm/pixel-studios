@@ -6,20 +6,17 @@
 const LM_ROLES = { voice: ["🎙", "Voice"], timing: ["⏱", "Word timing"], render: ["🎬", "Renderer"], image: ["🖼", "Image maker"], music: ["🎵", "Music maker"], score: ["⭐", "Scorer"], cutout: ["✂", "Background remover"], embedder: ["🧭", "Embedder"], other: ["⚙", "Other"] };
 const LM_SECTION = (role) => ({ voice: "audio", music: "audio", timing: "captions", image: "images", score: "scoring", cutout: "background-removal", embedder: "semantic-index" })[role] || "video";   // the role decides where it's shown
 const LM_STATUS = { running: ["ready", "running"], starting: ["waiting", "starting…"], busy: ["waiting", "working…"], stopped: ["", "stopped"], error: ["error", "problem"] };
-const localList = (kind) => (S.local_models || []).filter((x) => x.show_in === kind && (!CONN_MEDIUM || (x.media?.length ? x.media : ["image"]).includes(CONN_MEDIUM)));
-function localSection(kind, plus = "") {
-  const list = localList(kind);
-  return `<div class="side-title row" style="gap:8px;align-items:center">Locally hosted <span style="text-transform:none;letter-spacing:0">(on this Mac)</span>
-      ${help("locally-hosted-models.section")}
-      ${guideLink("help-local", "How to set up and add local models")} ${plus}</div>
-    ${list.length ? `<div class="site-grid">${list.map(localTile).join("")}</div>` : `<div class="muted" style="font-size:var(--size-small);margin:6px 0 14px">None here yet. ${plus ? "＋" : "＋ Create"} → Quick setup adds one.</div>`}
+const localList = (kind) => (S.local_models || []).filter((x) => !x.online && x.show_in === kind && (!CONN_MEDIUM || (x.media?.length ? x.media : ["image"]).includes(CONN_MEDIUM)));
+function localSection(kind) {
+  return `${connTitleRow("Locally hosted", "on this Mac", help("locally-hosted-models.section") + guideLink("help-local", "How to set up and add local models"))}
+    ${connCards(localList(kind).map(localTile), "None here yet. ＋ Create → Agents adds one.")}
     <div id="lm-setups" data-role-kind="${esc(kind)}">${setupNow()}</div>`;
 }
-// A local model as a card like the sites': its role's icon, name, role and state; a click opens it in a pop-up (localCard).
+// A local model as a card like the sites': its logo (its role's icon when it has none), name, role and state; a click opens it in a pop-up (localCard).
 function localTile(x) {
-  const [ic, role] = LM_ROLES[x.role] || LM_ROLES.other, [cls, word] = LM_STATUS[x.status] || LM_STATUS.stopped, t = x.last_test;
+  const [, role] = LM_ROLES[x.role] || LM_ROLES.other, [cls, word] = LM_STATUS[x.status] || LM_STATUS.stopped, t = x.last_test;
   return `<button type="button" class="site-tile lm-tile" data-lm-tile="${esc(x.id)}" data-tip="${esc(x.name)}: ${esc(role)}, ${esc(word)}">
-    <span class="lm-tile-ic" aria-hidden="true">${ic}</span><span class="st-name">${esc(x.name)}</span>
+    ${modelPic(x, LM_PIC[x.role] || LM_PIC.other)}<span class="st-name">${esc(x.name)}</span>
     <span class="badge ${cls}">${word}</span><span class="st-used">${esc(role)} · ${x.type === "page" ? "web page" : "service"}</span>
     ${x.error ? `<span class="st-used err">⚠ needs a look</span>` : t ? `<span class="st-used">${t.ok ? "✓ tested" : "✗ its test failed"}</span>` : ""}</button>`;
 }
@@ -35,13 +32,13 @@ function localMemory(x) {
 }
 const LM_LOG = {};   // each model's log as last read (kept when the pop-up is drawn again)
 function localCard(x) {
-  const [ic, role] = LM_ROLES[x.role] || LM_ROLES.other, [cls, word] = LM_STATUS[x.status] || LM_STATUS.stopped, t = x.last_test;
+  const [, role] = LM_ROLES[x.role] || LM_ROLES.other, [cls, word] = LM_STATUS[x.status] || LM_STATUS.stopped, t = x.last_test;
   const up = ["running", "busy"].includes(x.status);
   const tabs = [["overview", "Overview"], ["notes", "Usage notes"], ["test", "Test"], ["log", "Log"], ["settings", "Settings"], ["remove", "Remove"]];
   if (!tabs.some(([k]) => k === LM_TAB)) LM_TAB = "overview";
   const pane = (k, html) => `<div class="lm-pane" data-lmpane="${k}" ${k === LM_TAB ? "" : "hidden"}>${html}</div>`;
   return `<div class="lm-card" data-lm="${esc(x.id)}">
-    <div class="row lm-head" style="gap:10px;align-items:flex-start"><span class="lm-ic">${ic}</span>
+    <div class="row lm-head" style="gap:10px;align-items:flex-start">${modelPic(x, LM_PIC[x.role] || LM_PIC.other, 36)}
       <div class="grow" style="min-width:0"><div class="lm-name">${esc(x.name)}</div>
         <div class="muted lm-sub">${role} · ${x.type === "page" ? "web page" : "service"} · <code>127.0.0.1:${x.port}</code></div></div>
       <span class="badge ${cls}">${word}</span></div>
@@ -196,9 +193,12 @@ function wireLocalForm(root) {
     MODAL.dirty = true;
   };
 }
-// The two tabs of Connections → ＋ Create that are this add-on's
-const localAdds = (kind) => [
-  { key: "quick", icon: "effects", label: "Quick setup", html: `<div class="lm-setup" data-kind="${esc(kind)}"></div>`, wire: () => { drawSetup(); readSetups(); }, closed: () => { LM_SETUP_POP = ""; } },
-  { key: "own", icon: "folder", label: "Your own model", html: localForm(localStart(kind)), wire: wireLocalForm, save: (fd) => saveLocal(fd) }];
+// The one tab of Connections → ＋ Create that is this add-on's: the models that come with the app, and your own (model-setup.js)
+const localAdds = (kind) => [{ key: "local", icon: "robot", label: "Agents", save: (fd) => saveLocal(fd),
+  html: `<div class="lm-setup" data-kind="${esc(kind)}"></div>
+    <fieldset class="cn-pane lm-own" hidden disabled><button type="button" class="ghost small lm-own-back">‹ All models</button>
+      <h3 class="lm-one">${lineIcon("folder", 24)} Your own model</h3>${localForm(localStart(kind))}</fieldset>`,
+  wire: (pane) => { LM_OWN = false; wireLocalForm($(".lm-own", pane)); $(".lm-own-back", pane).onclick = () => openOwn(false); drawSetup(); readSetups(); },
+  closed: () => { LM_SETUP_POP = ""; LM_OWN = false; } }];
 // What the studio's page asks of this add-on (its Connections pages draw the section and wire it through these).
 ADDONS["locally-hosted-models"] = { section: localSection, wire: wireLocal, addTabs: localAdds };

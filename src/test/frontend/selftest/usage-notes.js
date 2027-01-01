@@ -38,7 +38,7 @@ export default async function (check) {
     } finally { host.remove(); }
   });
 
-  await check("locally hosted: the page lists only models in use; ＋ Create has Website, Open API, Quick setup and Your own model, and only the open tab's boxes count (2026-12-30)", async () => {
+  await check("locally hosted: the page lists only models in use; ＋ Create has Website, Open API and Agents (Quick setup and Your own model in it), and only the open part's boxes count (2026-12-30, 2027-01-01)", async () => {
     if (typeof LM_SETUPS === "undefined") return true;   // (the add-on may not be installed)
     const bad = [], was = LM_SETUPS, real = window.readSetups, q = (s) => $("#modal-body " + s); window.readSetups = async () => {};
     const m = (name, more) => ({ name, title: name, use: "For trying", role: "voice", show_in: "audio", version: "1", licence: "MIT", from: ["example.org"], disk_gb: 1, free_gb: 9, needs_gb: 1, folder: "x", there: false, missing: [], cannot: "", added: false, ...more });
@@ -46,16 +46,39 @@ export default async function (check) {
       LM_SETUPS = { models: [m("t-new"), m("t-used", { added: true }), m("t-other", { role: "render", show_in: "render" })], job: null };
       const page = document.createElement("div"); page.innerHTML = localSection("audio"); if (/t-new|not in use/.test(page.textContent)) bad.push("the page lists what is not in use");
       addConnection("audio"); const rows = (at) => $$(at + " > .lm-q b", $("#modal-body")).map((b) => b.textContent).join(), tab = (k) => q(`[data-cnadd="${k}"]`).click(), seen = () => $$(".cn-pane:not([hidden]):not(:disabled)", $("#modal-body")).map((x) => x.dataset.cn).join();
-      if ($$(".cn-tabs .re-tab").map((x) => x.dataset.cnadd).join() !== "website,api,quick,own" || seen() !== "site") bad.push("tabs: " + seen());
+      if ($$(".cn-tabs .re-tab").map((x) => x.dataset.cnadd).join() !== "website,api,local" || seen() !== "site") bad.push("tabs: " + seen());
       q('[data-cn="site"] [name=name]').value = "Kept"; tab("api"); if (q('[data-cn="site"] [name=name]').value !== "Kept" || q(".api-only").hidden || q("[name=type]").value !== "api") bad.push("Open API");
-      tab("quick"); if (seen() !== "quick" || /user-data|nothing is downloaded/i.test(q('[data-cn="quick"]').textContent)) bad.push("Quick setup: " + seen());
-      if (rows(".lm-setup > .lm-qs") !== "t-new" || rows(".lm-others > .lm-qs") !== "t-other" || q(".lm-others").open) bad.push(`list: ${rows(".lm-setup > .lm-qs")} / ${rows(".lm-others > .lm-qs")}`);
+      tab("local"); if (seen() !== "local" || !q(".lm-own").hidden || !q(".lm-own").disabled || /user-data|nothing is downloaded/i.test(q(".lm-setup").textContent)) bad.push("Agents: " + seen());
+      if (rows(".lm-setup > .lm-qs:not(.om-qs)") !== "t-new" || rows(".lm-others > .lm-qs") !== "t-other" || q(".lm-others").open) bad.push(`list: ${rows(".lm-setup > .lm-qs:not(.om-qs)")} / ${rows(".lm-others > .lm-qs")}`);
       q('[data-lm-setup="t-new"]').click(); if (!/example.org/.test(q(".lm-exact")?.textContent) || !q(".lm-setup-go")) bad.push("what it needs isn't shown");
       q(".lm-all").click(); if (!q(".lm-qs")) bad.push("no way back to the list");
-      tab("own"); if (seen() !== "own") bad.push("Your own model: " + seen());
-      q('[data-cn="own"] [name=name]').value = "TEST"; q("[name=port]").value = "9999"; q("[name=idle_minutes]").value = "-1"; q('[data-cn="own"] button[value=save]').click(); await wait(40);
-      if (!$("#modal").open || !q('[data-cn="own"] .cn-more').open) bad.push("a wrong box in the fold isn't shown");
+      q(".lm-own-go").click(); if (q(".lm-own").hidden || q(".lm-own").disabled || !q(".lm-setup").hidden) bad.push("Your own model doesn't open");
+      q(".lm-own [name=name]").value = "TEST"; q(".lm-own-back").click(); if (q(".lm-setup").hidden || !q(".lm-own").hidden) bad.push("no way back from your own"); q(".lm-own-go").click(); if (q(".lm-own [name=name]").value !== "TEST") bad.push("what was typed is gone"); q("[name=port]").value = "9999"; q("[name=idle_minutes]").value = "-1"; q(".lm-own button[value=save]").click(); await wait(40);
+      if (!$("#modal").open || !q(".lm-own .cn-more").open) bad.push("a wrong box in the fold isn't shown");
+      const keep = CONN_MEDIUM, on = (medium) => { CONN_MEDIUM = medium; return setupsLeft("scoring").map((x) => x.name).join(); };   // a scorer is offered where it works (DNSMOS was on pictures, not on sounds)
+      LM_SETUPS = { models: [m("t-voices", { role: "score", show_in: "scoring", media: ["audio"] }), m("t-clip", { role: "score", show_in: "scoring", media: ["image", "video"] }), m("t-plain", { role: "score", show_in: "scoring" })], job: null };
+      const where = ["image", "video", "audio"].map(on).join("|"); CONN_MEDIUM = keep;
+      if (where !== "t-clip,t-plain|t-clip|t-voices") bad.push("scorers on the wrong page: " + where);
       return !bad.length || bad.join("; ");
     } finally { window.readSetups = real; LM_SETUPS = was; await shut(); }
+  });
+
+  await check("online models: a heading between Quick setup and Your own model; Connect asks for a key, never shows one, and a refusal stays in the pop-up (2027-01-01)", async () => {
+    if (!ADDONS["online-models"]) return true;
+    const bad = [], q = (sel) => $("#modal-body " + sel), real = window.fetch, sent = [];
+    try {
+      addConnection("audio"); q('[data-cnadd="local"]').click();
+      const heads = $$(".cn-pane:not([hidden]) .lm-part", $("#modal-body")).map((h) => h.firstChild.textContent.trim()).join(); if (!/Online models,Your own model$/.test(heads)) bad.push("headings: " + heads);
+      if (q(".om-qs b")?.textContent !== "Google Gemini voices") bad.push("not listed");
+      q('[data-om="gemini-voices"]').click();
+      if (q("#om-key")?.type !== "password" || q("#om-voice").options.length !== 30 || !q(".om-out").hidden || !/sent to Google/.test(q(".om-know").textContent)) bad.push("the form");
+      window.fetch = async (url, o) => { if (!String(url).includes("online-models/try")) return real(url, o); sent.push(JSON.parse(o.body)); return new Response(JSON.stringify({ error: "No <b>good</b>" }), { status: 502 }); };
+      q("#om-key").value = "TEST"; q("#om-text").value = "Hi"; q("#om-style").value = "sad"; q(".om-go").click(); await wait(40);
+      if (sent[0]?.key !== "TEST" || sent[0].style !== "sad" || sent[0].from !== "gemini-voices" || q(".om-say").textContent !== "No <b>good</b>" || q(".om-go").disabled) bad.push("trying: " + JSON.stringify(sent));
+      q(".om-back").click(); if (!q(".om-qs") || q("#om-key")) bad.push("no way back");
+      const x = { ...omOffered()[0], id: "online-t", from: "gemini-voices", online: true, has_key: true, usage_notes: "", usage_notes_default: "" }, was = S.local_models;
+      try { S.local_models = [...(was || []), x]; if (localList("audio").some((m) => m.online)) bad.push("listed with this computer's"); if (!connOnlineSection("audio").includes("online-t") || connOnlineSection("images").includes("online-t")) bad.push("its card"); } finally { S.local_models = was; }
+      return !bad.length || bad.join("; ");
+    } finally { window.fetch = real; OM_LINE = { text: "", style: "", voice: "" }; await shut(); }
   });
 }

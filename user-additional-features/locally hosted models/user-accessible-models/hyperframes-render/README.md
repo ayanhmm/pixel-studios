@@ -23,7 +23,7 @@ Tried on an 8 GB M1 on 2026-12-30: a 2-second scene in 8 s.
 
 ## Set it up
 
-**In the studio:** Connections → Video based → Renderers → ＋ Create → Quick setup: press it. It says what will be downloaded, does nothing until you agree, and adds the model when it is done. Then press **Test** on its card.
+**In the studio:** Connections → Video based → Renderers → ＋ Create → Agents, under Quick setup: press **Set up** beside it. It says what will be downloaded, does nothing until you agree, and adds the model when it is done. Then press **Test** on its card.
 
 **Or in a terminal**, from the Pixel Studios folder:
 
@@ -31,7 +31,7 @@ Tried on an 8 GB M1 on 2026-12-30: a 2-second scene in 8 s.
 python3 "user-additional-features/locally hosted models/user-accessible-models/setup.py" hyperframes-render
 ```
 
-On Windows write `python` for `python3`. Then Connections → Video based → Renderers → Locally hosted → **＋**, type `hyperframes-render`, **Autofill**, **Add**, **Test**.
+On Windows write `python` for `python3`. Then Connections → Video based → Renderers → **＋ Create** → **Agents**, press **Add** under Your own model, type `hyperframes-render`, **Autofill**, **Add**, **Test**.
 
 Both run the same program, `setup.py` one folder up. Run again, it leaves alone what is there and right, and goes on with a download that broke off.
 

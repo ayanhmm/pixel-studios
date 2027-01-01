@@ -30,7 +30,7 @@ Tried on an 8 GB M1 on 2026-12-30: it gives the same numbers as the program that
 
 ## Set it up
 
-**In the studio:** Connections → AI agents → Semantic index, Locally hosted → ＋ → Quick setup: press it. It says what will be downloaded, does nothing until you agree, and adds the model when it is done. Then press **Test** on its card.
+**In the studio:** Connections → AI agents → Semantic index → ＋ Create → Agents, under Quick setup: press **Set up** beside it. It says what will be downloaded, does nothing until you agree, and adds the model when it is done. Then press **Test** on its card.
 
 **Or in a terminal**, from the Pixel Studios folder:
 
@@ -38,7 +38,7 @@ Tried on an 8 GB M1 on 2026-12-30: it gives the same numbers as the program that
 python3 "user-additional-features/locally hosted models/user-accessible-models/setup.py" multilingual-e5-small
 ```
 
-On Windows write `python` for `python3`. Then Connections → AI agents → Semantic index → Locally hosted → **＋**, type `multilingual-e5-small`, **Autofill**, **Add**, **Test**.
+On Windows write `python` for `python3`. Then Connections → AI agents → Semantic index → **＋ Create** → **Agents**, press **Add** under Your own model, type `multilingual-e5-small`, **Autofill**, **Add**, **Test**.
 
 Both run the same program, `setup.py` one folder up. Run again, it leaves alone what is there and right, and goes on with a download that broke off.
 

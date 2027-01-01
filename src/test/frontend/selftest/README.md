@@ -8,6 +8,7 @@ Run by opening the page with `?selftest=1` (test group `page_checks`). `index.js
 - `page-fixes.js`: small page bugs, the writing desk, an address with nothing at it
 - `review-fixes.js`: fixes from the code review of 2026-12-08
 - `autopilot.js`: the Auto-pilot add-on's page
+- `connections.js`: every Connections tab is the one shared page with one ＋ Create; what Create opens on Providers and Semantic index (2026-12-31)
 - `three-d.js`: the 3D player and the makers inside it
 - `rig-names.js`: the names table in the drawing desk's Paste SVG pop-up, read from the catalog (2026-12-11)
 - `svg-movements.js`: Make an SVG movement: the three ways (skeleton sliders, poses, import) build the right steps (2026-12-11)

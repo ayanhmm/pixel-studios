@@ -1,7 +1,8 @@
 /* Connections → ＋ Create, and the forms it shares with the locally hosted models add-on (2026-12-30) */
-.imp-tabs.cn-tabs { margin-bottom: 14px; flex-wrap: wrap; overflow: visible; }   /* all four in view, on two rows where there's no room */
+.imp-tabs.cn-tabs { margin-bottom: 14px; flex-wrap: wrap; overflow: visible; }   /* all in view, on two rows where there's no room */
 .cn-tabs .re-tab { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: 1 1 auto; padding-inline: 10px; }
 .cn-pane { min-width: 0; margin: 0; padding: 0; border: 0; }
+h2 + .cn-pane { margin-top: 16px; }   /* a window with one way to add has no tabs between */
 .cn-sec { padding: 14px 16px 16px; margin-top: 10px; border: 1px solid var(--line); border-radius: var(--round-card); background: var(--panel2); }
 .cn-sec h3 { margin: 0 0 10px; font-size: var(--size-body); }
 .cn-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px 16px; }
@@ -11,3 +12,12 @@
 .cn-f .cn-short { width: 130px; }
 .cn-code { font-family: ui-monospace, Menlo, Consolas, monospace; }
 .cn-more > .ep-body { padding-top: 12px; }
+/* The Agents tab's rows, for the models on this computer and the online ones (2027-01-01: shared by the two add-ons) */
+.lm-part { margin: 18px 0 8px; font-size: var(--size-body); }   /* Quick setup, Your own model: the two parts of the Agents tab */
+.lm-setup > .lm-part:first-child { margin-top: 0; }
+.lm-qs { display: grid; gap: 8px; }
+.lm-q { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; padding: 12px 14px; background: var(--panel2); border: 1px solid var(--line); border-radius: var(--round-card); }
+.lm-q-ic { display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--round-box); background: var(--panel); color: var(--accent); }
+.lm-q-text { display: grid; gap: 3px; min-width: 0; }
+.lm-q-facts { font-size: var(--size-small); }
+.lm-one { display: flex; align-items: center; gap: 10px; margin: 14px 0 4px; font-size: var(--size-title); }

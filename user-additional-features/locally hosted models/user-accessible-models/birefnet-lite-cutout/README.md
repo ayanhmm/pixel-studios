@@ -27,7 +27,7 @@ Not tried on the owner's Mac yet. The memory figures below are estimates, not me
 
 ## Set it up
 
-**In the studio:** Connections → Background removal → ＋ Create → Quick setup: press it. It says what will be downloaded, does nothing until you agree, and adds the model when it is done. Then press **Test** on its card.
+**In the studio:** Connections → Background removal → ＋ Create → Agents, under Quick setup: press **Set up** beside it. It says what will be downloaded, does nothing until you agree, and adds the model when it is done. Then press **Test** on its card.
 
 **Or in a terminal**, from the Pixel Studios folder:
 
@@ -35,7 +35,7 @@ Not tried on the owner's Mac yet. The memory figures below are estimates, not me
 python3 "user-additional-features/locally hosted models/user-accessible-models/setup.py" birefnet-lite-cutout
 ```
 
-On Windows write `python` for `python3`. Then Connections → Background removal → Locally hosted → **＋**, type `birefnet-lite-cutout`, **Autofill**, **Add**, **Test**.
+On Windows write `python` for `python3`. Then Connections → Background removal → **＋ Create** → **Agents**, press **Add** under Your own model, type `birefnet-lite-cutout`, **Autofill**, **Add**, **Test**.
 
 Both run the same program, `setup.py` one folder up. Run again, it leaves alone what is there and right, and goes on with a download that broke off.
 

@@ -105,6 +105,7 @@ const KIND_INFO = {
   images: ["Images", "Sites that make pictures, and image models on this Mac.", "connections.kind.images"],
   scoring: ["Scoring", "Sites and models that rate how well a file matches what it was meant to show (its name and description): Catalog → ✎ Edit → Accuracy score uses the ones for that kind of file. Each one here works on this kind of file. Free Hugging Face Spaces can sleep or break; each card says how it was when last checked.", "connections.kind.scoring"],
   "semantic-index": ["Semantic index", "Search the Catalog by what things mean (the semantic search add-on): an embedder reads each picture's, sound's and video's name, description, other names and tags, and a search's words are read the same way. Embedders on this Mac are added here.", "connections.kind.semantic-index"],
+  llm: ["Providers", "The AI models Auto-pilot talks to: free ones (with daily limits), paid ones (you pay the provider), and models running on this Mac.", "agent-autopilot.ai-agents"],
   "background-removal": ["Background removal", "Websites, open APIs and tools on this Mac that take the background away, for this kind of file. For pictures: the subject on a see-through PNG, so a photo works as a prop (Catalog → Images → ✎ Edit → Remove background, or “Without its background” when you pick a picture). For videos: the clip without its background (on the website or API itself, for now). A remover on this Mac (Locally hosted, such as Apple Vision) is the fastest and most private.", "connections.kind.background-removal"],
 };
 // Sites of a kind that have a page to open: online ones, and local tools of the "web page" kind. Local services
@@ -123,28 +124,3 @@ const reelProject = (r) => {
   return o;
 };
 const isClipping = (p) => siteKind(siteOf(p?.site)) === "clipping";
-let CONN_MEDIUM = "";   // the medium of the Connections page on screen (scorers and removers), for its local models and ＋
-function renderSites(kind = "video", medium = "") {
-  // websites (yours, then the built-in ones) apart from open APIs (free, no account); local models have their own section
-  CONN_MEDIUM = medium;
-  const list = sitesOfKind(kind).filter((x) => !medium || siteMedia(x).includes(medium)), isApi = (x) => x.type === "api";
-  const mine = list.filter((x) => x.custom && !isApi(x)), builtIn = list.filter((x) => !x.custom && !x.local && !isApi(x));
-  const apis = [...list.filter((x) => x.custom && isApi(x)), ...list.filter((x) => !x.custom && !x.local && isApi(x))];
-  const from = `<span style="text-transform:none;letter-spacing:0">(from its config file)</span>`;
-  $("#main").innerHTML = `
-    <div class="card">
-      <div class="row between"><h2>${KIND_INFO[kind][0]}${medium ? `: ${MEDIUM_WORD[medium]}` : ""}</h2><span class="row" style="gap:8px">${guideLink("help-catalog", "How Connections works")}<button type="button" class="icon-only" id="add-site" data-tip="Add a connection" aria-label="Add a connection">＋</button></span></div>
-      <div class="muted">${KIND_INFO[kind][1]}${["video", "clipping", "captions"].includes(kind) ? " Each download is matched to its site by where your Mac says it came from." : ""}</div>
-    </div>
-    ${mine.length ? `<div class="side-title">Your websites</div><div class="site-grid">${mine.map(siteCard).join("")}</div>` : ""}
-    ${builtIn.length ? `<div class="side-title">Built-in websites ${from}</div>
-    <div class="site-grid">${builtIn.map(siteCard).join("")}</div>` : ""}
-    <div class="side-title row" style="gap:8px;align-items:center">Open APIs ${help("connections.open-apis")}${helpMore(MORE_APIS)}</div>
-    ${apis.length ? `<div class="site-grid">${apis.map(siteCard).join("")}</div>` : `<div class="muted" style="font-size:var(--size-small);margin:6px 0 14px">None here yet. ＋ Create → Open API adds one.</div>`}
-    ${connLocalSection(kind, false)}`;
-  pageTabs();
-  connWireLocal(kind);
-  $("#add-site").onclick = () => addConnection(kind, medium);
-  $$("[data-site-tile]").forEach((b) => b.onclick = () => siteModal(siteOf(b.dataset.siteTile)));
-}
-

@@ -11,6 +11,7 @@ server/api/                      the routes' interface
 page/local-models.js             the Locally hosted cards and their editor (loaded after the studio's page)
 page/model-setup.js              Quick setup: the ones not set up yet, and what sets one up
 page/local-models.css            how they look
+logos/                           each model's logo, named in its pixel-host.json ("logo")
 guide/08-local-models.md         the Local models chapter; the studio shows it in place of its short one while this is installed
 user-accessible-models/<name>/   the programs of the models that come with the app, one folder each, run from there; setup.py sets one up
 samples/                         the files Test sends a model
@@ -19,7 +20,7 @@ test/java/unit/                  unit tests
 
 ## How to
 
-- **Add a model:** one that comes with the app: Connections → its page → **＋ Create → Quick setup** → the model → Download and set up (or `setup.py <name>`; its README has the exact version). Your own: put it with its own program in `user-data/models/<name>/`, then **＋ Create → Your own model**, choose the folder, Add, Test.
+- **Add a model:** one that comes with the app: Connections → its page → **＋ Create → Agents**, under Quick setup → the model → Download and set up (or `setup.py <name>`; its README has the exact version). Your own: put it with its own program in `user-data/models/<name>/`, then **＋ Create → Your own model**, choose the folder, Add, Test.
 - **Remove it:** stop the studio, take this folder out, start with `./run.sh`. Connections → Locally hosted stays and says "Locally hosted models cannot connect. Ask the administrator.", and so do the two tabs for it in ＋ Create. Making a voice, timing words, rendering a scene, or using a picture maker, scorer or background remover from this Mac stops with that message. Online sites and the studio's own built-in tools work as before.
 - **Put it back:** the folder into the same place, then `./run.sh`. Nothing to set up again.
 

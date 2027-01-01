@@ -23,9 +23,10 @@ const CONN_GROUPS = [
     ["bg-sites", "background-removal", "Background removal", "background-removal", "image", "background-removal"]]],
   ["audio", "Audio based", "audio", [["audio", "generation", "Generation", "audio", "", "audio"], ["cap-sites", "captions", "Captions", "captions", "", "captions"],
     ["score-audio", "scoring", "Scoring", "scoring", "audio", "scoring"]]],
-  // (2026-12-13, the owner: no disappearing features) AI agents → Semantic index is always there: without the semantic search
-  // add-on it says to ask the administrator. Agent autopilot puts its Providers in front (addOnConnGroup).
-  ["agents", "AI agents", "ai-agents", [["semantic-index", "semantic-index", "Semantic index", "semantic-index", "", "semantic-index",
+  // (2026-12-13, the owner: no disappearing features) AI agents' two tabs are always there: without their add-on (agent autopilot,
+  // semantic search) they say to ask the administrator (connections/agent-tabs.js).
+  ["agents", "AI agents", "ai-agents", [["ai-agents", "providers", "Providers", "llm", "", "ai-agents",
+    { render: () => renderProviders(), list: () => (agentsOn() && addOn("agent-autopilot")?.providers?.()) || [] }], ["semantic-index", "semantic-index", "Semantic index", "semantic-index", "", "semantic-index",
     { render: () => renderSemanticIndex(), list: () => (S.local_models || []).filter((x) => x.show_in === "semantic-index") }]]]];   // (add-ons add groups of their own: addOnConnGroup)
 const CONN_PAGE = {};
 CONN_GROUPS.forEach(([g, gl, gic, subs]) => subs.forEach(([pg, sub, l, kind, medium, ic, fns = {}]) => { CONN_PAGE[pg] = { group: g, groupLabel: gl, groupIcon: gic, sub, label: l, kind, medium, icon: ic, render: fns.render, list: fns.list }; }));

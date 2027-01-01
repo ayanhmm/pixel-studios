@@ -4,25 +4,27 @@
   const provIcon = (p, size = 44) => { const letter = ([...(p.name || "?")][0] || "?").toUpperCase(); let h = 7; for (const ch of p.name || "") h = (h * 31 + ch.charCodeAt(0)) >>> 0;
     return `<span class="avatar letter" style="width:${size}px;height:${size}px;background:hsl(${h % 360} 55% 48%);font-size:${Math.round(size * 0.46)}px">${esc(letter)}</span>`; };
   function providers() { return AP.st?.providers || []; }
+  // A provider not saved yet: one the add-on's config file knows (id), or any other address
+  const newProvider = (id = "") => { const x = (AP.st?.presets || []).find((y) => y.id === id);
+    return x ? { name: x.name, style: x.style, url: x.url, plan: x.plan, keys_at: x.keys_at, preset: x.id, models: [], usage_notes: x.usage_notes, usage_notes_default: x.usage_notes } : { name: "", style: "openai", url: "https://", plan: "free + paid", models: [] }; };
+  const freePresets = () => { const used = new Set(providers().map((p) => p.preset).filter(Boolean)); return (AP.st?.presets || []).filter((x) => !used.has(x.id)); };
+  // Drawn by the page every Connections tab shares (static/js/connections/connection-page.js); the cards and their pop-up are ours.
   function agentsPage() {
-    if (!AP.st) { $("#main").innerHTML = `<div class="card"><h2>AI agents</h2><div class="empty">Loading…</div></div>`; pageTabs(); loadState(false).then(() => { if (CONN_PAGE[view.page]?.kind === "llm") agentsPage(); }); return; }
-    const st = AP.st, mine = st.providers || [], used = new Set(mine.map((p) => p.preset).filter(Boolean));
+    const draw = (sections) => connPage({ kind: "llm", local: false, create: () => provModal(newProvider()), sections });
+    if (!AP.st) { draw([{ title: "Your providers", cards: [], empty: "Loading…" }]); loadState(false).then(() => { if (CONN_PAGE[view.page]?.kind === "llm") agentsPage(); }); return; }
+    const mine = providers();
     const usage = Object.fromEntries((USAGE?.outlook || []).map((o) => [o.pm, o]));
     const card = (p) => { const n = (p.models || []).filter((m) => !m.disabled).length, req = (p.models || []).reduce((t, m) => t + (usage[p.id + "/" + m.id]?.requests || 0), 0);
       return `<button type="button" class="site-tile ap-prov" data-prov="${esc(p.id)}" data-tip="${esc(p.url)}">${provIcon(p)}<span class="st-name">${esc(p.name)}</span>
         <span class="badge ${PLAN_BADGE[p.plan] || ""}">${esc(p.plan)}</span>
         <span class="st-used ${p.plan === "local" || p.has_key ? "" : "err"}">${p.plan === "local" ? "on this Mac" : p.has_key ? "key saved" : "no key yet"} · ${n} model${n === 1 ? "" : "s"}</span>
         <span class="st-used ${p.last_test ? (p.last_test.ok ? "" : "err") : "muted"}">${p.last_test ? (p.last_test.ok ? `✓ answered in ${p.last_test.ms} ms` : "✕ test failed") : "not tested yet"}${req ? ` · ${req} today` : ""}</span></button>`; };
-    $("#main").innerHTML = `<div class="card"><div class="row between"><div class="row" style="gap:6px"><h2>AI agents</h2>${help("agent-autopilot.ai-agents")}</div></div>
-      <div class="muted">Providers for Auto-pilot: free ones (with daily limits), paid ones (you pay the provider), and models running on this Mac.</div></div>
-      <div class="side-title">Your providers</div>
-      ${mine.length ? `<div class="site-grid">${mine.map(card).join("")}</div>` : `<div class="muted" style="font-size:var(--size-small);margin:6px 0 14px">None yet: add one below.</div>`}
-      <div class="side-title row" style="gap:6px">Add a provider <span style="text-transform:none;letter-spacing:0">(from the add-on's config file)</span></div>
-      <div class="site-grid">${(st.presets || []).filter((x) => !used.has(x.id)).map((x) => `<button type="button" class="site-tile ap-preset" data-preset="${esc(x.id)}">${provIcon(x)}<span class="st-name">${esc(x.name)}</span><span class="badge ${PLAN_BADGE[x.plan] || ""}">${esc(x.plan)}</span><span class="st-used muted">＋ Add</span></button>`).join("")}
-        <button type="button" class="site-tile ap-preset" data-preset=""><span class="avatar letter" style="width:44px;height:44px;background:var(--no-face);font-size:var(--size-big)">＋</span><span class="st-name">Other</span><span class="st-used muted">any OpenAI-style address</span></button></div>`;
-    pageTabs();
+    const add = (x) => `<button type="button" class="site-tile ap-preset" data-preset="${esc(x.id)}">${provIcon(x)}<span class="st-name">${esc(x.name)}</span><span class="badge ${PLAN_BADGE[x.plan] || ""}">${esc(x.plan)}</span><span class="st-used muted">＋ Add</span></button>`;
+    const other = `<button type="button" class="site-tile ap-preset" data-preset=""><span class="avatar letter" style="width:44px;height:44px;background:var(--no-face);font-size:var(--size-big)">＋</span><span class="st-name">Other</span><span class="st-used muted">any OpenAI-style address</span></button>`;
+    draw([{ title: "Your providers", cards: mine.map(card), empty: "None yet: ＋ Create, or add one below." },
+      { title: "Add a provider", from: "from the add-on's config file", cards: [...freePresets().map(add), other] }]);
     $$("[data-prov]").forEach((b) => b.onclick = () => provModal(mine.find((p) => p.id === b.dataset.prov)));
-    $$("[data-preset]").forEach((b) => b.onclick = () => { const x = (st.presets || []).find((y) => y.id === b.dataset.preset); provModal(x ? { name: x.name, style: x.style, url: x.url, plan: x.plan, keys_at: x.keys_at, preset: x.id, models: [], usage_notes: x.usage_notes, usage_notes_default: x.usage_notes } : { name: "", style: "openai", url: "https://", plan: "free + paid", models: [] }); });
+    $$("[data-preset]").forEach((b) => b.onclick = () => provModal(newProvider(b.dataset.preset)));
     if (!USAGE) loadUsage().then(() => { if (CONN_PAGE[view.page]?.kind === "llm" && !$("#modal").open) agentsPage(); });
   }
   // A provider's pop-up: Details (name, address, key), Models (fetch the list, what each can do, limits, prices), Test.
@@ -39,6 +41,7 @@
     modal(`<h2>${isNew ? "Add a provider" : esc(p.name)}</h2>
       ${tabBar([["details", "Details"], ["notes", "Usage notes"], ["models", "Models"], ["test", "Test"]], tab, { attr: "pvtab", label: "Provider" })}
       <div class="pv-pane" data-pane="details">
+        ${isNew ? `<div data-nodirty><label>Provider</label><select id="pv-which" aria-label="Provider">${optionList([["", "Your own address"], ...freePresets()], p.preset || "")}</select></div>` : ""}
         <label>Name</label><input name="name" value="${esc(p.name)}" maxlength="60" required>
         <div class="row" style="gap:10px"><div class="grow"><label>API style ${help("agent-autopilot.provider.style")}</label>
           <select name="style">${["openai", "anthropic", "gemini"].map((s) => `<option ${p.style === s ? "selected" : ""}>${s}</option>`).join("")}</select></div>
@@ -85,6 +88,7 @@
     const addModel = (id) => { id = id.trim(); if (id && !models.some((m) => m.id === id)) models.push({ id, ...guessModel(id) }); };
     wireRows();
     // (2026-12-16) a saved copy is only built for the gemini style: the option is off for the others (with its reason in the ? text)
+    $("#pv-which", root)?.addEventListener("change", (e) => provModal(newProvider(e.target.value)));   // its name, address and style are filled in
     const memSel = $("[name=memory]", root), styleSel = $("[name=style]", root);
     const syncMem = () => { const g = styleSel.value === "gemini"; memSel.querySelector("[value=explicit]").disabled = !g; if (!g && memSel.value === "explicit") memSel.value = "prefix"; };
     styleSel.onchange = syncMem; syncMem();

@@ -1,10 +1,9 @@
 /* The locally hosted models add-on's styles (2026-12-13; moved from the studio's own stylesheets). */
 
 /* ===== Local models as cards; the full card in a pop-up (2026-11-28) ===== */
-.lm-tile .lm-tile-ic { font-size: var(--size-poster); line-height: 1; margin: 4px 0 2px; }
+.lm-tile .lm-q-ic, .lm-pop .lm-q-ic { background: var(--panel2); }   /* one with no logo: its icon's box shows on the card too */
 .lm-tile .st-used.err { color: var(--bad); }
 .lm-card { padding: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--round-card); display: flex; flex-direction: column; gap: 4px; }
-.lm-ic { font-size: var(--size-big); width: 36px; height: 36px; display: grid; place-items: center; background: var(--panel2); border-radius: var(--round-box); flex: none; }
 .lm-name { font-weight: 700; font-size: var(--size-body); }
 .lm-sub { font-size: var(--size-small); overflow-wrap: anywhere; }
 .lm-err { font-size: var(--size-small); white-space: pre-wrap; max-height: 120px; overflow: auto; }
@@ -21,12 +20,6 @@
 .lm-tabs { margin: 12px 0 10px; border-radius: var(--round-box) var(--round-box) 0 0; }
 
 /* Connections → ＋ Create (2026-12-30): Quick setup, the models that come with the app, and your own model's form (its boxes are the studio's, cn-…) */
-.lm-qs { display: grid; gap: 8px; }
-.lm-q { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; padding: 12px 14px; background: var(--panel2); border: 1px solid var(--line); border-radius: var(--round-card); }
-.lm-q-ic { display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--round-box); background: var(--panel); color: var(--accent); }
-.lm-q-text { display: grid; gap: 3px; min-width: 0; }
-.lm-q-facts { font-size: var(--size-small); }
-.lm-one { display: flex; align-items: center; gap: 10px; margin: 14px 0 4px; font-size: var(--size-title); }
 .lm-sort { margin: 0 0 10px; }
 .lm-now { display: block; width: 100%; text-align: left; margin: 8px 0 14px; }
 .lm-read-note { font-size: var(--size-small); margin-top: 5px; }

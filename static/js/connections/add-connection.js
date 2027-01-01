@@ -1,7 +1,7 @@
 // ---- Connections → ＋ Create: one window for everything a Connections page can hold (2026-12-30, owner: "merge … 'Add a locally hosted
-// tool or model' button into … 'Create' - the latter will now have multiple tabs"): Website, Open API, Quick setup and Your own model.
-// The last two are the locally hosted models add-on's, through its addTabs(kind) → [{key, icon, label, html, wire(pane), save(fd)}];
-// without the add-on both tabs stay and say who to ask. A website and an open API are one form, so what is typed stays when you switch.
+// tool or model' button into … 'Create' - the latter will now have multiple tabs"): Website, Open API and Agents.
+// The last is the locally hosted models add-on's (2027-01-01, owner: its two "should be inside a single tab", "call it 'Agents'"), through its addTabs(kind) → [{key, icon, label, html, wire(pane), save(fd)}];
+// without the add-on the tab stays and says who to ask. A website and an open API are one form, so what is typed stays when you switch.
 // Only the open tab's boxes count: the others stand in a disabled <fieldset>.
 // what: the id of the field's help text (static/help-texts/connections.json)
 const cnField = (label, input, what = "") => `<div class="cn-f"><label>${label}${what ? " " + help(what, { label: `About ${label}` }) : ""}</label>${input}</div>`;
@@ -54,16 +54,16 @@ function editSite(x) {
     await call("DELETE", `sites/${x.id}`).then(() => $("#modal").close()).catch(() => {});
   });
 }
-// The two tabs of models on this computer: the add-on's, or what stands in for them
-const localAddTabs = (kind) => localModels()?.addTabs(kind) || [["quick", "effects", "Quick setup"], ["own", "folder", "Your own model"]].map(([key, icon, label]) => ({ key, icon, label,
-  html: `<p class="muted no-local-models">${NO_MODELS}</p><div class="row window-buttons"><button value="cancel" class="ghost" formnovalidate>Close</button><button type="button" class="cn-ask">Who to ask</button></div>`,
-  wire: (pane) => { $(".cn-ask", pane).onclick = () => needAddOn("locally-hosted-models"); } }));
+// The tab of models on this computer: the add-on's, or what stands in for it
+const localAddTabs = (kind) => localModels()?.addTabs(kind) || [{ key: "local", icon: "robot", label: "Agents",
+  html: `<p class="muted no-local-models">${NO_MODELS}</p>${onlineAddPart(kind)}<div class="row window-buttons"><button value="cancel" class="ghost" formnovalidate>Close</button><button type="button" class="cn-ask">Who to ask</button></div>`,
+  wire: (pane) => { $(".cn-ask", pane).onclick = () => needAddOn("locally-hosted-models"); onlineAddWire(pane, kind); } }];
 function addConnection(kind, medium = "", tab = "") {
   const sites = SITE_KINDS.includes(kind), local = localAddTabs(kind);   // (Semantic index holds embedders only, no websites)
   const tabs = [...(sites ? [["website", "link", "Website"], ["api", "connections", "Open API"]] : []), ...local.map((x) => [x.key, x.icon, x.label])];
   let at = tabs.some(([k]) => k === tab) ? tab : tabs[0][0];
   modal(`<h2>Add a connection ${help(CN_HELP, { label: "About the tabs" })}</h2>
-    ${tabBar(tabs.map(([k, ic, l]) => [k, `${lineIcon(ic, 18)} ${l}`]), at, { attr: "cnadd", cls: "imp-tabs cn-tabs", label: "Ways to add" })}
+    ${tabs.length < 2 ? "" : tabBar(tabs.map(([k, ic, l]) => [k, `${lineIcon(ic, 18)} ${l}`]), at, { attr: "cnadd", cls: "imp-tabs cn-tabs", label: "Ways to add" })}
     ${sites ? `<fieldset class="cn-pane" data-cn="site">${siteForm(siteStart(kind, medium))}</fieldset>` : ""}
     ${local.map((x) => `<fieldset class="cn-pane" data-cn="${x.key}">${x.html}</fieldset>`).join("")}`,
   (fd) => ["website", "api"].includes(at) ? saveSite(fd) : local.find((x) => x.key === at)?.save?.(fd) ?? false, { cls: "wide", onClose: () => local.forEach((x) => x.closed?.()) });

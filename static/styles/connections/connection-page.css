@@ -1,0 +1,5 @@
+/* Every Connections tab (js/connections/connection-page.js): a section's title row, and the line said when it has no cards. */
+.conn-title { gap: 8px; align-items: center; }
+.conn-from { text-transform: none; letter-spacing: 0; }
+.conn-none { font-size: var(--size-small); margin: 6px 0 14px; }
+.conn-notice { margin-bottom: 14px; }

@@ -2,7 +2,6 @@
 // it). Which embedder reads the Catalog, how far it has got, what waits to be read, the checks, Rebuild, and what is read.
 (() => {
   const SI = { st: null, at: 0, loading: false, timer: 0, more: false };
-  const onTab = () => view.page === "semantic-index";
   async function load() {
     if (SI.loading) return;
     SI.loading = true;
@@ -31,7 +30,7 @@
         <div class="row" style="gap:10px;align-items:center;margin-top:10px"><button type="button" class="ghost small" id="si-check" ${st.ready && !st.checking ? "" : "disabled"}>Check everything now</button>
           <span class="muted" style="font-size:var(--size-small)">${st.checking ? "Checking…" : "Reads again only what changed. Rebuild forgets everything and reads it all again."}</span></div></details>`;
   }
-  // (2026-12-18, owner) the settings are in Site Settings → Semantic index; the Connections tab keeps only its connection cards
+  // (2026-12-18, owner) the settings are in Site Settings → Semantic index; the Connections tab (the studio's) keeps only its connection cards
   function body() {
     if (!SI.st) return `<div class="muted">Loading…</div>`;
     if (Date.now() - SI.at > 4000) load();
@@ -47,7 +46,7 @@
         ${st.provider ? `<div style="margin-top:12px"><div class="row between"><b>${st.indexed} of ${st.total} read</b><span class="muted" style="font-size:var(--size-small)">${st.syncing ? "reading…" : st.waiting ? `${st.waiting} ${st.waiting === 1 ? "change waits" : "changes wait"} for the next search` : ls.at ? `last change ${esc(ls.at)}: ${ls.added || 0} added, ${ls.changed || 0} changed, ${ls.removed || 0} dropped` : "not read yet"}</span></div>
           <div class="si-bar" style="height:6px;border-radius:var(--round-small);background:var(--line,#ddd);margin:6px 0"><div style="height:100%;width:${pct}%;border-radius:var(--round-small);background:var(--accent,#7b4fe0)"></div></div>
           <div class="muted" style="font-size:var(--size-small)">${st.sources ? "" : Object.entries(st.by_kind || {}).map(([k, v]) => `${esc(kindWord[k] || k)}: ${v.indexed} of ${v.total}`).join(" · ")}${st.dims ? `${st.sources ? "" : " · "}${st.dims} numbers each` : ""}</div></div>`
-        : `<div class="muted" style="font-size:var(--size-small);margin-top:10px">Off: searches go by words. ${(st.embedders || []).length ? "Choose an embedder above to search by meaning." : "Add an embedder under Locally hosted below, then choose it above."}</div>`}
+        : `<div class="muted" style="font-size:var(--size-small);margin-top:10px">Off: searches go by words. ${(st.embedders || []).length ? "Choose an embedder above to search by meaning." : "Add an embedder in Connections → AI agents → Semantic index (＋ Create), then choose it above."}</div>`}
         <div class="side-title" style="margin-top:14px">What it reads</div><div class="muted" style="font-size:var(--size-small)">${esc(st.reads || "")}</div>
         ${sourcesList(st)}
         <div class="row" style="gap:10px;flex-wrap:wrap;margin-top:10px;align-items:flex-end">
@@ -80,14 +79,7 @@
     clearTimeout(SI.timer);
     if (st.syncing || st.checking || (st.ready && st.indexed < st.total)) SI.timer = setTimeout(() => { SI.at = 0; if ($("[data-ss-panel=semantic-index]")) load(); }, 2500);   // while it reads, the count goes up
   }
-  // the Connections tab: only the embedders on this Mac (its connection cards)
-  function page() {
-    $("#main").innerHTML = `<div class="card">${connLocalSection("semantic-index")}</div>`;
-    pageTabs();
-    connWireLocal("semantic-index");
-  }
   if (typeof SITE_SETTINGS !== "undefined" && !SITE_SETTINGS.some((x) => x.id === "semantic-index")) SITE_SETTINGS.push({ id: "semantic-index", group: "semantic", when: () => installed("semantic-search"),
     panel: { load: () => { SI.at = 0; return load(); }, render: body, wire } });
-  Object.assign(ADDONS["semantic-search"] ||= {}, { indexPage: page, status: () => SI.st });
-  if (onTab()) render();
+  Object.assign(ADDONS["semantic-search"] ||= {}, { status: () => SI.st });
 })();

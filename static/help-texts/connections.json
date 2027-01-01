@@ -104,7 +104,7 @@
     "points": [
       "“rain on a roof” finds a sound named “storm patter”.",
       "The Library's **Semantic search** button and Auto-pilot's Catalog search find things this way.",
-      "Embedders on this Mac are added here."
+      "Embedders on this Mac are added here, with **＋ Create**."
     ],
     "more": "An embedder reads each picture's, sound's and video's name, description, other names and tags, and a search's words are read the same way. It's the semantic search add-on.",
     "words": [
@@ -157,17 +157,35 @@
   "connections.add.tabs": {
     "title": "Add a connection",
     "where": "Connections → ＋ → Add a connection",
-    "short": "Pick what you are adding: a website, an open API, or a model on this computer.",
+    "short": "Pick what you are adding: a website, an open API, or a model.",
     "points": [
       "**Website**: a page you open and use, free or paid. **Open API**: a free service the studio asks directly, with no account.",
-      "**Quick setup**: models the studio already knows how to run; nothing is downloaded until you say so.",
-      "**Your own model**: any other tool or model on this computer."
+      "**Agents**: a model the studio uses for you. **Quick setup** has the ones it can put on this computer (nothing is downloaded until you say so); **Online models** run at a company and need your key; **Your own model** is any other on this computer."
     ],
     "words": [
       "new connection",
       "local model",
       "website",
-      "create"
+      "create",
+      "online model",
+      "key"
+    ]
+  },
+  "connections.add.online": {
+    "title": "Online models",
+    "where": "Connections → ＋ → Agents → Online models",
+    "short": "Models that run at a company's own computers. You connect one with your key.",
+    "points": [
+      "Once added, pick it on a voice card, beside the voices on this computer.",
+      "It is used only where you pick it, never by itself.",
+      "The words it speaks are sent to that company."
+    ],
+    "more": "Your key is kept on this computer in a file only you can open, and is sent only to that company. It is never shown again.\n\nThe company sets how much you can make. With billing on for that key, it can charge you.",
+    "words": [
+      "gemini",
+      "google",
+      "api key",
+      "cloud voice"
     ]
   },
   "connections.add.type": {

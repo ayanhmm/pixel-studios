@@ -39,7 +39,7 @@
     "where": "Connections → AI agents",
     "short": "The AI models Auto-pilot talks to: add a provider, paste its key, press Test.",
     "points": [
-      "Pick its models after you add it.",
+      "Press **＋ Create**, or the provider's card. Pick its models after you add it.",
       "Then the Jobs settings (Site Settings → Auto-pilot → Jobs) say which model does what.",
       "Free providers have daily limits; when one runs out, Auto-pilot switches to the next."
     ],

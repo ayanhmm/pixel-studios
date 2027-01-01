@@ -154,7 +154,7 @@ def about(name):
     spot = to
     while not spot.exists():
         spot = spot.parent
-    return {"name": name, "title": host["name"], "role": host["role"], "use": use_of(host), "version": s["version"], "licence": s["licence"], "from": s.get("from", []),
+    return {"name": name, "title": host["name"], "role": host["role"], "media": host.get("media", []), "logo": host.get("logo", ""), "use": use_of(host), "version": s["version"], "licence": s["licence"], "from": s.get("from", []),
             "disk_gb": s["disk_gb"], "needs_gb": host.get("needs_gb", s.get("memory_gb", 0)), "free_gb": round(shutil.disk_usage(spot).free / 1e9, 1), "folder": str(to),
             "there": is_there(s, to), "missing": missing(s), "cannot": cannot(s), "by_hand": by_hand(s, to)}
 
