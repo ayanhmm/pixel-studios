@@ -1,6 +1,7 @@
 package pixelstudios.videos;
 
 import pixelstudios.catalog.WarningList;
+import pixelstudios.scenes.Scenes;
 import pixelstudios.store.StoreSaves;
 import pixelstudios.templates.SeenMovements;
 import pixelstudios.util.Keys;
@@ -108,11 +109,11 @@ public final class DraggingScenes {
         return Util.obj(Keys.ID, id, "from", d.from(), "to", d.to(), "was", was, "auto", auto);
     }
 
-    /** Puts a scene's length back (the undo of a trim): length, and whether it is automatic again. */
+    /** Sets a scene's length the way a change of its length does (Scenes.applyScene: it is made again at the next build,
+     *  and it no longer follows its voice), or puts it back (the undo of a trim: auto, it follows its voice again). */
     public static void set(Map<String, Object> reel, Map<String, Object> clip, double length, boolean auto) {
-        clip.put(Keys.LENGTH, length);
-        if (auto) clip.put(Keys.LENGTH_AUTO, true); else clip.remove(Keys.LENGTH_AUTO);
-        if (Util.truthy(reel, Keys.FINAL)) { reel.put(Keys.FINAL_STALE, true); StoreSaves.saveReel(reel); }
+        Scenes.applyScene(clip, Util.obj(Keys.LENGTH, length));
+        if (auto) clip.put(Keys.LENGTH_AUTO, true);
         StoreSaves.saveClip(reel, clip);
     }
 }

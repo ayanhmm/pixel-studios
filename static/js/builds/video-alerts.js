@@ -16,7 +16,7 @@ async function refreshWarnBtn(given) {
 // (2026-12-25, owner: improve this pop-up) the switch for the checks in its own card, then a card per scene with a button that takes you there
 function videoAlerts(r, got) {
   const al = alertsCopy(r.alerts), auto = [...got.on.filter((w) => !w.own), ...got.off];
-  const trims = [...new Set(got.on.filter((w) => w.fix?.id === "trim-end" && w.clip).map((w) => w.clip))];   // (2027-01-02) the Dragging scene alert's Trim, for all at once
+  const trimRows = got.on.filter((w, i, all) => w.fix?.id === "trim-end" && w.clip && all.findIndex((x) => x.clip === w.clip && x.fix?.id === "trim-end") === i), trims = trimRows.map((w) => w.clip);   // (2027-01-02) the Dragging scene alert's Trim, for all at once
   const clips = r.clips || [], sceneName = (id) => { const i = clips.findIndex((c) => c.id === id); return i < 0 ? "Whole video" : clipLabel(clips[i], i); };
   const list = () => {
     const rows = [], isOn = (key) => !al.off.includes(key);
@@ -38,7 +38,7 @@ function videoAlerts(r, got) {
     <label class="rw-on" data-nodirty data-tip="After each Compile the studio measures the finished video with no model: how loud it is, the voice against the music, silence, black or still picture, and words cut off, too small or over a face. What it finds is listed here."><input type="checkbox" role="switch" id="rw-checks" ${videoChecksOn(r) ? "checked" : ""}>
       <span><b>Check this video after each Compile</b><span class="muted">Loudness, voice against music, silence, black or still picture, words cut off, too small or over a face.</span></span></label>
     <div class="rw-body" data-nodirty></div>
-    <div class="row rw-foot">${trims.length > 1 ? `<button type="button" class="ghost rw-trim-all" data-tip="Trim the end of every scene that drags, keeping every word, movement, sound and ending (↶ puts them back)">Trim all (${trims.length} scenes)</button>` : ""}${r.final ? `<button type="button" class="ghost rw-check" data-tip="Measure the compiled video now: how loud it is, the voice against the music, silence, black or still picture">Check the compiled video</button>` : ""}<button value="cancel" class="ghost" formnovalidate>Close</button></div>`, () => {});
+    <div class="row rw-foot">${trims.length > 1 ? `<button type="button" class="ghost rw-trim-all" data-tip="Trim the end of every scene that drags, keeping every word, movement, sound and ending (↶ puts them back)">Trim all (${trims.length} scenes)</button><span class="muted rw-trims" style="font-size:var(--size-small)">${trimRows.map((w) => esc(`${w.scene}: ${warnShow(w.fix.from)} → ${warnShow(w.fix.to)} s`)).join(" · ")}</span>` : ""}${r.final ? `<button type="button" class="ghost rw-check" data-tip="Measure the compiled video now: how loud it is, the voice against the music, silence, black or still picture">Check the compiled video</button>` : ""}<button value="cancel" class="ghost" formnovalidate>Close</button></div>`, () => {});
   const root = $("#modal-body"), shut = new Set(list().length > 8 ? list().slice(0).map((x) => x.scene).slice(1) : []);
   let was = r.alerts || null, saving = Promise.resolve();
   const save = () => {   // one after another, so quick presses are kept in their order
