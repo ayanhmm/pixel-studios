@@ -26,8 +26,7 @@ import java.util.Map;
 public final class Instructions {
     private Instructions() {}
 
-    static final List<String> GROUPS = List.of("Language & voice", "Tools & models", "Pictures & media", "Scripts & style", "Projects & videos", "Posting & safety", "Other");
-    public static final CardLibrary LIB = new CardLibrary("instructions", "ui", "group", "topics", "topic", GROUPS, List.of("title", "text", "group", "by"),
+    public static final CardLibrary LIB = new CardLibrary("instructions", "ui", "group", "topics", "topic", List.of("title", "text", "group", "by"),
             0, "the instruction", true, "instruction", "sample-user-instructions.md", Util.obj(Keys.ENABLED, true, Keys.GROUP, "Other", Keys.BY, "you"));
     static {
         LIB.changed = Instructions::writeText;

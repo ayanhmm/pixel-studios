@@ -58,7 +58,7 @@ public final class CardLibraryServiceImpl implements CardLibraryService {
         }
         if (!action.equals("rename") && !action.equals("remove")) return null;
         String from = Util.str(body, action.equals("rename") ? "from" : "name").strip();
-        if (lib.builtin.contains(from)) return Response.err(400, "The built-in " + lib.folder + "s can't be renamed or removed.");
+        if (lib.builtin().contains(from)) return Response.err(400, "The built-in " + lib.folder + "s can't be renamed or removed.");
         if (!lib.folders().contains(from)) return Response.err(404, "No such " + lib.folder + ".");
         String to = action.equals("rename") ? Util.str(body, Keys.TO).strip() : "Other";
         if (action.equals("rename")) {

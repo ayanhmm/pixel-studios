@@ -44,3 +44,7 @@ One list per menu (2027-01-02), read by the page when it opens and arranged by o
 ### menu-guides.json
 
 The guides in the row at the top of a guide's page (⚙ ▾ → How to use), read by `pages/guides.js`. Each page: `id`, `name` (its tab), `picture`, `title`, `about` (the line under the title; `` `code` `` in backticks), `guide` (which guide it shows: `human` is `README.md` with `docs/guide/`) and `headings` (the `## ` parts of that guide it shows, in order; none shows the whole guide). A heading that isn't in the guide shows a notice with a link to the whole guide. Each page's address stays in `pages/guides.js` (`GUIDE_AT`); an add-on adds its own address there from its page code. `MenuGuidesTest` checks every heading against the guide, without add-ons and with each add-on's own chapters.
+
+## card-folders.json
+
+The built-in folders of the card libraries under Concepts (2027-01-02), one list for the page (`instructions/card-library.js`) and the server (`catalog/CardFolders.java`): `instructions` (Global Instructions' topics), `guides` (Guides' topics) and `styles` (Creation style's headers), each in order. A folder: `name`, and `picture` (a line icon, `ui/line-icons.js`) with `colour` (`#rrggbb`); without them it gets the plain folder. A card saves its folder by name, so never rename a folder here: add one. Where cards go when a folder is removed (`Other`) stays in the code, and `CardFoldersTest` checks that it is in the list.

@@ -34,3 +34,5 @@ Sub-packages: `api` (interfaces), `service` (the work behind the routes), `valid
 - `DrawingCheck` (2026-12-24): reads an SVG and says when it would show as black shapes (its colours are in attributes no browser knows, or it has none); kept per file until the file changes
 - `ImageWarnings`: what is wrong with a picture (missing file; drawn black; a rigged picture missing eyes, a mouth, a head, or a variant missing parts), shown on its card and with a video's warnings; `CatalogSearch.sortResults` sorts search results like the pages' Sort (2026-12-18)
 - `Alerts`: which alerts of an item the owner turned off, and the owner's own (the field `alerts`); sorts what was found into on and off (2026-12-29)
+- `PageMenus` (2027-01-02): checks the Filters, Sort and Contents menus' list (`configs/lists/page-menus.json`) at start and names a wrong entry in the log
+- `CardFolders` (2027-01-02): the built-in folders of the card libraries under Concepts (Global Instructions' and Guides' topics, Creation style's headers), read from `configs/lists/card-folders.json`, which the page reads too; `CardLibrary.builtin()` asks it

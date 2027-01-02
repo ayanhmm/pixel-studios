@@ -102,6 +102,7 @@ public final class UnitGroups {
             pixelstudios.catalog.WarningListTest.run();
             pixelstudios.catalog.PageMenusTest.run();   // (2027-01-02) the Filters, Sort and Contents menus' list: whole, and its code matches
             pixelstudios.catalog.MenuGuidesTest.run();   // (2027-01-02) the Guides menu's list: whole, each page has its address, each heading is in the guide (with and without its add-on); the menus' shared reader in node
+            pixelstudios.catalog.CardFoldersTest.run();   // (2027-01-02) the card libraries' built-in folders: one list for the page and the server
             pixelstudios.videos.DraggingScenesTest.run();   // (2027-01-02) a scene's beats, and the Dragging scene alert's sums and trim   // (2027-01-01) the warnings' list: whole, its rules, its words, code and list match
             ProjectValidatorsTest.run();
             ProgressReportValidatorTest.run();

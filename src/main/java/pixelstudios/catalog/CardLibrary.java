@@ -31,7 +31,7 @@ import java.util.Map;
 public final class CardLibrary {
     public final String api, idPrefix, key, foldersKey, folder, binKind;
     final String textWhat, samplesFile;
-    public final List<String> builtin, fields;
+    public final List<String> fields;
     final int textMax;   // 0: no limit (both libraries since 2026-12-01: the owner wants cards as long as they need)
     /** true: removing a folder moves its cards to "Other"; false: a folder is removed only when it's empty. */
     public final boolean moveOnRemove;
@@ -48,9 +48,9 @@ public final class CardLibrary {
     /** A folder renamed (from, to) or a card deleted (id, null): what else follows (a project's picks). */
     public java.util.function.BiConsumer<String, String> folderRenamed = (a, b) -> {}, cardGone = (a, b) -> {};
 
-    public CardLibrary(String api, String idPrefix, String key, String foldersKey, String folder, List<String> builtin, List<String> fields,
+    public CardLibrary(String api, String idPrefix, String key, String foldersKey, String folder, List<String> fields,
                 int textMax, String textWhat, boolean moveOnRemove, String binKind, String samplesFile, Map<String, Object> fresh) {
-        this.api = api; this.idPrefix = idPrefix; this.key = key; this.foldersKey = foldersKey; this.folder = folder; this.builtin = builtin;
+        this.api = api; this.idPrefix = idPrefix; this.key = key; this.foldersKey = foldersKey; this.folder = folder;
         this.fields = fields; this.textMax = textMax; this.textWhat = textWhat; this.moveOnRemove = moveOnRemove; this.binKind = binKind;
         this.samplesFile = samplesFile; this.fresh = fresh;
     }
@@ -58,9 +58,12 @@ public final class CardLibrary {
     public Path dir() { return CatalogDao.cards(api); }
     Path foldersPath() { return dir().getParent().resolve(api.equals("instructions") ? "instruction-topics.json" : "style-headers.json"); }
 
+    /** The built-in folders, in order: configs/lists/card-folders.json (2027-01-02), under this library's api name. */
+    public List<String> builtin() { return CardFolders.names(api); }
+
     /** Every folder in order: the built-in ones, the owner's own, then any other a card uses. */
     public List<String> folders() {
-        List<String> out = new ArrayList<>(builtin);
+        List<String> out = new ArrayList<>(builtin());
         for (String t : own) if (!out.contains(t)) out.add(t);
         for (Map<String, Object> x : all.values()) if (!Util.str(x, key).isEmpty() && !out.contains(Util.str(x, key))) out.add(Util.str(x, key));
         return out;
@@ -126,7 +129,8 @@ public final class CardLibrary {
     /** The samples file ("## Folder" then "- **Title:** text"), each with have: true when you have one with that title (there). */
     public List<Object> samples() {
         List<Object> out = new ArrayList<>();
-        String g = builtin.get(0);
+        List<String> first = builtin();
+        String g = first.isEmpty() ? "" : first.get(0);
         java.util.regex.Pattern line = java.util.regex.Pattern.compile("^- \\*\\*(.+?):\\*\\* (.+)$");
         try {
             Path docs = AddOns.agentDocs();   // the samples come with the agent files
