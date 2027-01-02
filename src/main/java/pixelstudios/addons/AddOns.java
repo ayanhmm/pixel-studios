@@ -262,6 +262,8 @@ public final class AddOns {
         List<Object> list();
         /** Read the entries again (one came back from Recently deleted). */
         void reload();
+        /** (2027-01-02) The short names of the models that come with the app for a role (its id), in order: for the studio's messages. */
+        default List<String> offered(String role) { return List.of(); }
     }
 
     /** The 3D player's: a scene about to be rendered gets what its 3D characters need (the runtime, three.js, the models) put inside it. */

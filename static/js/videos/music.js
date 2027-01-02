@@ -42,7 +42,7 @@ function timingPick(p) {
   return `<label class="b-range" style="margin-top:8px">Word timing for subtitles ${help("project.captions.word-timing")}
     <select class="pd-timing" ${ms.length ? "" : "disabled"}>${ms.length ? `<option value="" ${v ? "" : "selected"}>The first one (${esc(ms[0].name)})</option>${optionList(ms, v)}<option value="none" ${v === "none" ? "selected" : ""}>None: spread the words evenly</option>`
       : `<option>None on this Mac</option>`}</select></label>
-    ${ms.length ? "" : `<div class="muted" style="font-size:var(--size-small);margin-top:4px">No word-timing model yet: add one (Whisper) in <a href="/cap-sites">Connections → Audio based → Captions</a>.</div>`}`;
+    ${ms.length ? "" : `<div class="muted" style="font-size:var(--size-small);margin-top:4px">No word-timing model yet: add one${offeredModels("timing")} in <a href="/cap-sites">Connections → Audio based → Captions</a>.</div>`}`;
 }
 function defaultsCard(p) {
   const site = siteOf(p.site), times = projectTimes(p);

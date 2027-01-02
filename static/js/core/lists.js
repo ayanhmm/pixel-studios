@@ -38,3 +38,7 @@ const SOURCE_NAMES = Object.fromEntries(SOURCE_LIST().filter((s) => typeof s.nam
 const SOURCE_GENERAL = Object.fromEntries(SOURCE_LIST().flatMap((s) => [s.id, ...(s.also || [])].map((n) => [n, s.tag])));
 /** The source tags the online libraries give in one Catalog part ("images", "audio", "videos"): not picked, so not a filter's tag. */
 const libraryTags = (part) => SOURCE_LIST().filter((s) => (s.library_tag_in || []).includes(part)).map((s) => s.tag);
+
+// (2027-01-02, the owner: "messages that name a model… take the names from the models really offered for that job")
+// " (whisper.cpp)": the models that come with the app for a role (ListsScript), for a message; "" when none are.
+const offeredModels = (role) => { const n = (window.OFFERED_MODELS || {})[role] || []; return n.length ? ` (${n.map(esc).join(", ")})` : ""; };

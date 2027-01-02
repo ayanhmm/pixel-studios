@@ -15,6 +15,7 @@ import addontests.filmeditor.unit.FilmServicesTest;
 import addontests.filmeditor.unit.FilmValidationTest;
 import addontests.localmodels.unit.ModelRunnerTest;
 import addontests.localmodels.unit.ModelRolesTest;
+import addontests.localmodels.unit.OfferedModelsTest;
 import addontests.player3d.unit.ModelServiceTest;
 import addontests.player3d.unit.ModelValidatorTest;
 import addontests.publishing.instagram.unit.InstagramUnitTest;
@@ -115,6 +116,7 @@ public final class UnitGroups {
             FileServingTest.run();
             ModelRunnerTest.run();
             ModelRolesTest.run();   // (2027-01-02) the locally hosted models' role names and pictures: one list, matching ModelRole
+            OfferedModelsTest.run();   // (2027-01-02) a message that names a model takes the names from the models that come with the app
             ImageToolTest.run(ctx.tmp());
             NetTest.run();
             LogTest.run();

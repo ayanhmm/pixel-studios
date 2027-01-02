@@ -192,5 +192,21 @@ public final class Models {
     }
 
     /** Read the entries again (one came back from Recently deleted). */
+    /** (2027-01-02, the owner: "messages that name a model… take the names from the models really offered for that job")
+     *  " (goonj, Kokoro)": the models that come with the app for this role, for a message; empty when none are offered. */
+    public static String offered(ModelRole role) {
+        AddOns.ModelHost h = host();
+        List<String> names = h == null ? List.of() : h.offered(role.id);
+        return names.isEmpty() ? "" : " (" + String.join(", ", names) + ")";
+    }
+
+    /** Every role's offered models (role id → short names), for the page's messages. */
+    public static Map<String, List<String>> offeredAll() {
+        AddOns.ModelHost h = host();
+        Map<String, List<String>> out = new java.util.LinkedHashMap<>();
+        if (h != null) for (ModelRole r : ModelRole.values()) { List<String> n = h.offered(r.id); if (!n.isEmpty()) out.put(r.id, n); }
+        return out;
+    }
+
     public static void reload() { AddOns.ModelHost h = host(); if (h != null) h.reload(); }
 }
