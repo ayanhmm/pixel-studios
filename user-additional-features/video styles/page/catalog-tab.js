@@ -3,7 +3,6 @@
 // a card plays a sample scene in that style. A card's ⋮ has ✎ Change and try (its settings, played as they change;
 // nothing is saved) and ＋ Add its Creation style card (for agents; added as your own only when you have no card of
 // that name, so nothing of yours is changed). A style is picked in the template editor under Camera → Video style.
-if (typeof cardFields === "function") cardFields("video-styles", [["works", "Where it works"], ["created", "Created time", true]]);
 const VST_WORKS = { any: "Works on any scene", artwork: "Needs its own artwork", "3d": "For 3D scenes" };   // (2026-12-28: 3D, only listed when the 3D player is installed)
 // A style's words on its card: without the two sentences every style ends with (the page says them once).
 const vstShort = (s) => String(s.what || "").replace(/ (Captions stay clear above it|Part of the video styles add-on)\./g, "");

@@ -3,7 +3,6 @@
 // right: pressing a card plays its sample there. A card's ⋮ has ✎ Change and try (its own fields and look, played as
 // they change) and ＋ Add to a scene… (a video's scene, then that scene's 📊 Smart overlays… with the block added);
 // ＋ at the top does the same for any block. Nothing here is saved until a scene is.
-if (typeof cardFields === "function") cardFields("explainers", [["what", "What it does"], ["made", "How a sample is made"], ["needs", "Where it is set"], ["created", "Created time", true]]);   // (2026-12-24) Contents
 const XB_GROUPS = [["data", "Charts and data", ["chart", "timeline", "map"]], ["talk", "Quizzes and stories", ["quiz", "comic-panels"]], ["clips", "Clips", ["manim-clips"]]];
 const XB_GROUP_PIC = { data: "explainer", talk: "help", clips: "clip" };
 const xbGroupOf = (id) => XB_GROUPS.find(([, , ids]) => ids.includes(id))?.[0] || "other";

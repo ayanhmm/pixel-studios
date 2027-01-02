@@ -6,9 +6,8 @@ const msRow = (kind, id, label, on, note = "") => `<label class="ss-row ms-row">
 const msHead = (kind, title) => `<div class="row ms-head" style="gap:6px;align-items:center;margin:4px 0 8px"><span class="muted">${esc(title)}</span>${msHelp(kind)}<span class="grow"></span><button type="button" class="ghost small" data-ms-reset="${esc(kind)}" data-tip="Every option back to how it started">Restore defaults</button></div>`;
 const msRows = (rows) => `<div class="ms-rows">${rows.join("")}</div>`;
 const msSub = (t) => `<div class="muted ms-sub" style="margin:10px 0 4px;font-size:var(--size-small);text-transform:uppercase;letter-spacing:.04em">${esc(t)}</div>`;
-const MS_PAGE_NAMES = { movements: "Movements", poses: "Poses", aspects: "Aspects", templates: "Templates", blocks: "Block pages", images: "Images", videos: "Videos",
-  audio: "Audio", watermarks: "Watermarks", captions: "Captions", hashtags: "Hashtags", generations: "Videos and All generations" };
-const msPageName = (p) => MS_PAGE_NAMES[p] || p.replace(/[-_]/g, " ").replace(/^./, (c) => c.toUpperCase());
+// (2027-01-02) a page's name from page-menus.json "contents"
+const msPageName = (p) => (typeof CT_PAGES === "object" && typeof CT_PAGES[p]?.name === "string" ? CT_PAGES[p].name : "") || p.replace(/[-_]/g, " ").replace(/^./, (c) => c.toUpperCase());
 function msWire(box) {
   box.addEventListener("change", (e) => {
     const c = e.target.closest("[data-mk]"); if (!c) return;

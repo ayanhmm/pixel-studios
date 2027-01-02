@@ -1,0 +1,28 @@
+{
+ "contents": {
+  "voice-tuning": {
+   "name": "Voice tuning",
+   "parts": [
+    {
+     "id": "desc",
+     "name": "Description"
+    },
+    {
+     "id": "sound",
+     "name": "What it changes"
+    },
+    {
+     "id": "tags",
+     "name": "Tags"
+    },
+    {
+     "id": "creator",
+     "name": "Made by (built in or yours)"
+    },
+    {
+     "id": "created"
+    }
+   ]
+  }
+ }
+}

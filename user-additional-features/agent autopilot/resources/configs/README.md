@@ -42,3 +42,4 @@ Where Auto-pilot's `raise_issue` tool sends an issue (see `server/service/Autopi
 - `send`: `true` to send issues to the form. While it is `false`, or `form_url` still holds the placeholder word REPLACE, nothing leaves the studio.
 - `form_url`: the form's address that takes answers (for a Google form, the one that ends in `/formResponse`). The address lives only here, never in the code.
 - `fields`: the form's own names for its title, details and source questions (for a Google form, the `entry.…` names of its questions).
+- `lists/page-menus.json` (2027-01-02): the Workflows page's parts in the Contents menu above its cards.

@@ -1,6 +1,5 @@
 // ---- Resources → Branding → 🖼 Thumbnails (2026-12-09, owner: "here thumbnail templates are shown and can be created - ui
 // can be similar to catalog>templates"): the cover templates as cards, each drawn at its own size with sample pictures.
-if (typeof cardFields === "function") cardFields("thumbnails", [["preview", "Preview"], ["desc", "Description"], ["details", "Kind, size and characters"], ["created", "Created time", true]]);   // (2026-12-24) Contents
 const SAMPLES = () => ({ place: typeof SAMPLE === "object" ? SAMPLE.place : "", chars: typeof SAMPLE === "object" ? SAMPLE.chars : [] });
 const sampleChar = (i) => { const u = SAMPLES().chars[i % Math.max(1, SAMPLES().chars.length)]; return u ? { url: u } : null; };
 const SAMPLE_TITLE = "Your title here";

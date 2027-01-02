@@ -2,7 +2,7 @@
 // Each has its own place for every shape (and may have a different one per shape), used wherever it's added.
 // Pictures are kept in user-data/branding/watermarks/pictures/, apart from the image catalog.
 const WM_TABS = ["vertical", "portrait", "square", "landscape", "pin", "classic"];
-const WM_SORTS = { name: ["Name A–Z", (a, b) => a.name.localeCompare(b.name)], newest: ["Newest first", (a, b) => (b.created || "").localeCompare(a.created || "")],
+const WM_SORTS = { name: [sortName("az"), (a, b) => a.name.localeCompare(b.name)], newest: [sortName("newest"), (a, b) => (b.created || "").localeCompare(a.created || "")],
   kind: ["Kind", (a, b) => (a.kind || "").localeCompare(b.kind || "") || a.name.localeCompare(b.name)] };
 const WM_FILTERS = { all: ["All", () => true], text: ["Text", (m) => m.kind === "text"], picture: ["Pictures", (m) => m.kind !== "text"], waiting: ["Waiting", (m) => !!m.waiting] };
 function marksPage() {

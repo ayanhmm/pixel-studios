@@ -1,0 +1,16 @@
+{
+ "contents": {
+  "video-styles": {
+   "name": "Video styles",
+   "parts": [
+    {
+     "id": "works",
+     "name": "Where it works"
+    },
+    {
+     "id": "created"
+    }
+   ]
+  }
+ }
+}

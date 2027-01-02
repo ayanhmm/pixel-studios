@@ -21,3 +21,13 @@ The studio's alerts, one file per group (2027-01-02; until then one file, `warni
   - `where` (optional): `"page"` for checks that need the scene drawn (they stay in the page's code).
 
 A wrong entry (an unknown fact, a value of the wrong kind, a missing field) fails the `unit` tests; the running studio skips it and says so once in the log.
+
+## page-menus.json
+
+The Filters, Sort and Contents menus above a list (2027-01-02), read by the page only (`ui/menu-options.js`, `ui/card-contents.js`, `core/lists.js`); the server checks it at start (`catalog/PageMenus.java`) and names a wrong entry in the log. What each option does stays in the page's code, found by its `id`; an entry without code, or code without an entry, fails the `unit` tests (`PageMenusTest`). Never change an id: what a person picked is saved by it.
+
+- `filters`, in the order shown: `id`, `name`, and either `from_page: true` (a row the Filters menu gathers from the page itself, shown at first) or an extra filter (hidden at first) with `icon` and its `choices` (`id`, `name`). A choice may have a simple range over the number the code reads (`unit` says what it is): `at_least`, `at_most`, `under`, `over`. `choices_from_items: true` takes the choices from the items on the page (kinds, shapes).
+- `sorts`: each order once, with its `id` and `name`. `also` lists other ids a page saved it under (`"name"` for `az`). `plain: true`: offered to a list with no orders of its own. `more: true`: under "More orders" in Sort, hidden at first. A page names an order by its id (`sortName("newest")`) and keeps how it compares two items.
+- `card_parts`: parts many pages' cards have (`preview`, `created`), with `name` and `hidden` (starts hidden until ticked).
+- `every_card`: parts every card can show, added to every page, hidden at first.
+- `contents`: each page's cards, by the page's id: its `name` (in Site Settings → Page menus) and `parts` in order (`id`, `name`, `hidden`; a part given by `id` alone is one of `card_parts`). An add-on adds its own pages in its `resources/configs/lists/page-menus.json`.

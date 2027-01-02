@@ -6,10 +6,10 @@ const IDEA_FILTERS = {
   videos: ["Made into videos", (i) => (i.videos || []).length > 0], open: ["Not used yet", (i) => !(i.videos || []).length],
 };
 const IDEA_SORTS = {
-  changed: ["Recently changed", (a, b) => (b.updated || "").localeCompare(a.updated || "")],
-  newest: ["Newest first", (a, b) => (b.created || "").localeCompare(a.created || "")],
-  oldest: ["Oldest first", (a, b) => (a.created || "").localeCompare(b.created || "")],
-  title: ["Title A–Z", (a, b) => (a.title || a.text || "").localeCompare(b.title || b.text || "")],
+  changed: [sortName("changed"), (a, b) => (b.updated || "").localeCompare(a.updated || "")],
+  newest: [sortName("newest"), (a, b) => (b.created || "").localeCompare(a.created || "")],
+  oldest: [sortName("oldest"), (a, b) => (a.created || "").localeCompare(b.created || "")],
+  title: [sortName("title"), (a, b) => (a.title || a.text || "").localeCompare(b.title || b.text || "")],
 };
 const linkify = (t) => esc(t).replace(/https?:\/\/[^\s<]+/g, (u) => `<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
 const imgUrl = (f) => "/user-data/" + f.split("/").map(encodeURIComponent).join("/");

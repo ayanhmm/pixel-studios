@@ -44,8 +44,8 @@ function handoffText() {
       + existingTitles(pid).slice(0, 80).map((t) => `"${t}"`).join("; ") + "." : "");
 }
 
-const INBOX_SORTS = { newest: ["Newest first", (a, b) => (b.modified || "").localeCompare(a.modified || "")], oldest: ["Oldest first", (a, b) => (a.modified || "").localeCompare(b.modified || "")],
-  title: ["Title A–Z", (a, b) => String(a.title || a.name).localeCompare(String(b.title || b.name))] };
+const INBOX_SORTS = { newest: [sortName("newest"), (a, b) => (b.modified || "").localeCompare(a.modified || "")], oldest: [sortName("oldest"), (a, b) => (a.modified || "").localeCompare(b.modified || "")],
+  title: [sortName("title"), (a, b) => String(a.title || a.name).localeCompare(String(b.title || b.name))] };
 const INBOX_FILTERS = { all: ["All", () => true], ideas: ["With scenes", (x) => x.ok && (x.prompts || []).length > 0], notes: ["With agent's notes", (x) => !!x.notes],
   noproject: ["No project", (x) => x.ok && !projectOf(inboxValue(x, "project"))], broken: ["Can't be read", (x) => !x.ok] };
 function aiScriptsPage() {

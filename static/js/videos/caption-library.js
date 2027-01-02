@@ -1,6 +1,6 @@
 // ---- Captions & hashtags: texts you reuse (user-data/branding/library/). Any caption, description or tags box has "＃ Insert ▾".
 const libList = () => S.library || [];
-const LIB_SORTS = { name: ["Name A–Z", (a, b) => a.name.localeCompare(b.name)], newest: ["Newest first", (a, b) => (b.created || b.updated || "").localeCompare(a.created || a.updated || "")] };
+const LIB_SORTS = { name: [sortName("az"), (a, b) => a.name.localeCompare(b.name)], newest: [sortName("newest"), (a, b) => (b.created || b.updated || "").localeCompare(a.created || a.updated || "")] };
 const LIB_FILTERS = { all: ["All", () => true], mine: ["Yours", (x) => !x.demo], demo: ["Examples", (x) => !!x.demo] };
 function renderLibrary(kind = "hashtags") {
   const items = libList().filter((x) => x.kind === kind), word = kind === "hashtags" ? "hashtag set" : "caption";

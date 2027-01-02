@@ -20,7 +20,7 @@ const GD_GROUPS = ["Characters & rigs", "Animals & things", "Places & scenes", "
 const GD_LOOK = { "Characters & rigs": ["person", "#e0a33a"], "Animals & things": ["cube", "#4fbf7a"], "Places & scenes": ["land", "#6aa8ff"], "Movement & timing": ["movement", "#9b7ae0"] };
 const gdTopics = () => S.guide_topics || GD_GROUPS;
 const stUsers = (x) => (S.projects || []).filter((p) => Object.values(p.styles || {}).includes(x.id));
-const BY_DATE = { newest: ["Newest first", (a, b) => (b.created || "").localeCompare(a.created || "")], changed: ["Recently changed", (a, b) => (b.updated || "").localeCompare(a.updated || "")] };
+const BY_DATE = { newest: [sortName("newest"), (a, b) => (b.created || "").localeCompare(a.created || "")], changed: [sortName("changed"), (a, b) => (b.updated || "").localeCompare(a.updated || "")] };
 const lookOf = (looks, g) => looks[g] || ["folder", "#8a93a3"];
 /** The picture of a Creation style header (a project's Prompts tab shows it too). */
 const stylePic = (h) => folderPic(...lookOf(ST_LOOK, h), 16);
@@ -50,7 +50,7 @@ const LIBS = {
     api: "guides", key: "group", folder: "topic", Folder: "Topic", noun: "guide", Noun: "Guide", title: "Guides", pic: "script", tab: "guides",
     groups: gdTopics, builtin: GD_GROUPS, look: (g) => lookOf(GD_LOOK, g),
     items: () => S.guides || [], textMax: 0, rows: 14, searchKey: "guides", when: true, noSamples: true,
-    sorts: { group: ["By topic", () => 0], ...BY_DATE, title: ["Title A–Z", (a, b) => (a.title || "").localeCompare(b.title || "")] }, filters: { all: ["All", () => true] },
+    sorts: { group: ["By topic", () => 0], ...BY_DATE, title: [sortName("title"), (a, b) => (a.title || "").localeCompare(b.title || "")] }, filters: { all: ["All", () => true] },
     builtinAdd: true, showEmptyBuiltin: false,
     help: "pages.guides",   // its "?" (static/help-texts/pages.json)
     lead: "How-to knowledge. An agent opens a guide only when a task needs it, and improves it when it finds something missing.",
@@ -70,7 +70,7 @@ const LIBS = {
     api: "styles", key: "header", folder: "header", Folder: "Header", noun: "style", Noun: "Style", title: "Creation style", pic: "effects", tab: "styles",
     groups: stHeaders, builtin: ST_BUILTIN, look: (h) => lookOf(ST_LOOK, h),
     items: () => S.styles || [], textMax: 0, rows: 10, searchKey: "styles",
-    sorts: { header: ["By header", () => 0], ...BY_DATE, title: ["Title A–Z", (a, b) => (a.title || "").localeCompare(b.title || "")] },
+    sorts: { header: ["By header", () => 0], ...BY_DATE, title: [sortName("title"), (a, b) => (a.title || "").localeCompare(b.title || "")] },
     filters: { all: ["All", () => true], used: ["Picked by a project", (x) => stUsers(x).length > 0], unused: ["Not picked", (x) => !stUsers(x).length] },
     builtinAdd: true, showEmptyBuiltin: true,
     help: "pages.creation-style",   // its "?" (static/help-texts/pages.json)

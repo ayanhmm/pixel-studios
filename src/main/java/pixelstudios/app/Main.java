@@ -3,6 +3,7 @@ package pixelstudios.app;
 import pixelstudios.util.Desktop;
 import java.util.List;
 import pixelstudios.addons.AddOns;
+import pixelstudios.catalog.PageMenus;
 import pixelstudios.config.Config;
 import pixelstudios.store.Accounts;
 import pixelstudios.store.Store;
@@ -38,6 +39,7 @@ public final class Main {
         Config.useData(Config.ud().toRealPath());   // the true path (macOS /var is a link to /private/var)
         if (!Config.tool()) Log.toFolder(SettingsDao.logsDir());   // user-data/logs/studio.0.log (a tool on its own writes nothing at start)
         StartUp.loadAll();
+        PageMenus.logProblems();   // (2027-01-02) what is wrong in configs/lists/page-menus.json, named in the log
         Uploads.dropStale();
         AddOns.load();   // (2026-12-03) the add-ons in user-additional-features/ (the voice studio, the drawing desk)
         AddOns.start();

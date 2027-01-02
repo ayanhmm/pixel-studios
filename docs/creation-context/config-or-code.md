@@ -14,6 +14,7 @@ Ask: *could someone want to add one, take one away, reorder them or reword one, 
 | What an online model costs and what is known of its company (price, free limit, commercial use, data use, the day they were read, and rates per second or minute) | its `online-model.json` (`facts`, `rates`); how the cost is worked out stays code (`Make.cost`) |
 | The request formats an own online model can use, and the names of what it can do | the online models add-on's `resources/configs/request-formats.json` (what each format sends stays code) |
 | A list the page offers: menus, tabs and sections, kinds of a thing, presets, ready-made looks, recipes, fonts, with their names and descriptions | the studio's `src/main/resources/configs/`; an add-on's own in its `resources/configs/` |
+| The Filters, Sort and Contents menus: each option's id, name, picture, order, the pages that have it, whether it shows at first, its simple ranges; each sort order's name, once | `configs/lists/page-menus.json` (2027-01-02), an add-on's pages in its own; what an option does stays code, by id |
 | Outside addresses, limits, on/off switches | the same folders |
 | The words of a "?" | `help-texts` files ([how-to-write-a-question-mark.md](how-to-write-a-question-mark.md)) |
 | A warning (alert): its id, name, group, words with `{placeholders}`, limits, must fix or hint, on at first | `src/main/resources/configs/lists/warnings/` (one file per group, 2027-01-02), or an add-on's `resources/configs/lists/warnings.json` or `warnings/` ([its README](../../src/main/resources/configs/lists/README.md)); the server (`catalog.WarningList`) and the page (`core/lists.js`) read the same files |
@@ -55,5 +56,5 @@ These are still in page code from before this rule. Move one when you work on it
 - **Connections, first:** `CONN_GROUPS` (`core/dom.js`), `KIND_INFO` and `SITE_KIND_WHAT` (`connections/watermark-areas.js`), `LM_ROLES` (locally hosted models).
 - **Menus and names:** `WORKSHOP` (`ui/workshop-menu.js`), `ADDON_INFO` (`core/addons.js`), the names and groups of `SITE_SETTINGS`, `RAIL_GROUPS`, `SHORTCUTS`.
 - **Ready-made things:** looks, lands, towns, blocks and gestures of the 3D makers; sound recipes, music beds and voice presets of the voice studio; letter styles, lines and shapes of the motion effects.
-- **Pickers:** fonts, and the names in the filter and card-contents menus.
-- **Menus and Connections (the owner's P2 and P3, next PR):** filter, sort and card-contents options; model kinds (`LM_ROLES`, `LM_PIC`, `LM_ROLE_OF`); each open API's names and search filters.
+- **Pickers:** fonts.
+- **Connections (the owner's P3):** model kinds (`LM_ROLES`, `LM_PIC`, `LM_ROLE_OF`); each open API's names and search filters.

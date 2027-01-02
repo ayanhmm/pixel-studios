@@ -59,5 +59,4 @@ function tunePanel(box, stage, x) {
   $(".tune-edit", box).onclick = () => tuneDialog(x, { copy: x.builtin });
   $(".tune-ab", box).onclick = (e) => { const b = e.target.closest("[data-by]"); if (!b) return; TUNE_PAGE.original = b.dataset.by === "1"; $$("[data-by]", box).forEach((y) => { y.classList.toggle("on", y === b); y.setAttribute("aria-pressed", String(y === b)); }); stage._hear(); };
 }
-cardFields("voice-tuning", [["desc", "Description"], ["sound", "What it changes"], ["tags", "Tags"], ["creator", "Made by (built in or yours)"], ["created", "Created time", true]]);
 addOnTplTab("voice-tuning", { icon: "🎭", label: "Voice tuning", line: "aspects", say: "Make a voice deeper, higher, or like a radio or a cave.", render: renderVoiceTuning });

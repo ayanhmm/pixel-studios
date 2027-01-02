@@ -24,3 +24,8 @@ function warnText(id, vars = {}, form = "") {
   const t = typeof d.text === "string" ? d.text : (d.text[form] ?? Object.values(d.text)[0]);
   return String(t).replace(/\{([a-z_]+)}/g, (m, k) => k in vars ? warnShow(vars[k]) : d.limits?.[k] ? warnShow(warnLimit(id, k, d.limits[k].value)) : m);
 }
+// ---- (2027-01-02, the owner: "write each sort order once and use it everywhere") The names of the orders a Sort menu offers,
+// from page-menus.json "sorts". A page keeps how it compares two items, by the order's id: sortName("newest") → "Newest first".
+// An id a page saved under another name ("name" for "az") is in the entry's "also". An id the list hasn't got shows as itself.
+const SORT_LIST = () => (LISTS_NOW()["page-menus"]?.sorts || []).filter((s) => s && typeof s.id === "string" && typeof s.name === "string");
+const sortName = (id) => (SORT_LIST().find((s) => s.id === id || (Array.isArray(s.also) && s.also.includes(id))) || { name: id }).name;

@@ -1,6 +1,6 @@
 // ---- Catalog → Audios: your music and voiceovers (user-data/media/audio/). They play only when you press play.
-const AUD_SORTS = { newest: ["Newest first", (a, b) => (b.created || "").localeCompare(a.created || "")], name: ["Name A–Z", (a, b) => a.name.localeCompare(b.name)],
-  short: ["Shortest first", (a, b) => a.duration - b.duration], long: ["Longest first", (a, b) => b.duration - a.duration] };
+const AUD_SORTS = { newest: [sortName("newest"), (a, b) => (b.created || "").localeCompare(a.created || "")], name: [sortName("az"), (a, b) => a.name.localeCompare(b.name)],
+  short: [sortName("shortest"), (a, b) => a.duration - b.duration], long: [sortName("longest"), (a, b) => b.duration - a.duration] };
 const audKind = (a) => a.kind === "voice" ? ["🎙", "Voiceover"] : a.kind === "effect" ? ["🔊", "Sound effect"] : ["🎵", "Music"];
 // Your audio as cards (the same files in Catalog → Audios): its kind, length, a play
 // button (nothing loads until you press it), its licence and credit; ⋮ for the rest.
