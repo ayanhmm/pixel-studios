@@ -1,6 +1,7 @@
 {
   "id": "remove-bg",
   "name": "remove.bg",
+  "logo": "remove-bg",
   "url": "https://www.remove.bg",
   "description": "Upload a picture, download it without its background. Free: a smaller preview-size result; full resolution costs credits. Its API needs an account and a key (50 free previews a month).",
   "plan": "free + paid",

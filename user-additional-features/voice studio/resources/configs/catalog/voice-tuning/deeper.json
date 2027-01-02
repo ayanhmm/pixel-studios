@@ -1,0 +1,9 @@
+{
+  "id": "deeper",
+  "order": 20,
+  "name": "Deeper",
+  "picture": "🐻",
+  "voice": {"pitch": -3, "bass": 3},
+  "description": "A lower, fuller voice. Good for a grown-up, a villain or a voice that sounds too thin.",
+  "tags": ["character"]
+}

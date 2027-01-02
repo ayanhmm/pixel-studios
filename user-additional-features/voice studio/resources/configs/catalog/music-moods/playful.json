@@ -1,0 +1,18 @@
+{
+  "id": "playful",
+  "order": 40,
+  "name": "Playful",
+  "about": "A bouncy piano, a light flute and a tabla loop: comedy, animals, a happy errand.",
+  "key": "G",
+  "tempo": 112,
+  "instruments": ["piano", "flute", "tabla", "bass"],
+  "scale": [0, 2, 4, 7, 9],
+  "chords": [[0, 4, 7], [7, 11, 2], [9, 0, 4], [5, 9, 0]],
+  "chord_bars": 1,
+  "tabla": "DgntnkDn",
+  "reverb": 0.22,
+  "tabla_volume": 1.1,
+  "piano_density": 0.7,
+  "deep_piano_bars": false,
+  "beat": null
+}

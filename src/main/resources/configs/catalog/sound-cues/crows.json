@@ -1,0 +1,11 @@
+{
+  "id": "crows",
+  "order": 310,
+  "name": "Crows",
+  "description": "Crows or vultures: a bad omen.",
+  "tags": ["nature", "dark"],
+  "volume": 6,
+  "match": ["crow", "crows", "raven"],
+  "en": ["crow", "crows", "omen", "vulture", "vultures"],
+  "hi": ["कौआ", "कौवा", "कौए", "अपशकुन", "गिद्ध", "kauwa", "kauaa", "kauva", "apshakun", "giddh"]
+}

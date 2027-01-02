@@ -1,0 +1,9 @@
+{
+  "id": "autotune",
+  "order": 110,
+  "name": "Autotune",
+  "picture": "🎵",
+  "voice": {"autotune": "hard"},
+  "description": "Snaps a sung voice onto the notes of its key, for the robotic pop sound.",
+  "tags": ["singing"]
+}

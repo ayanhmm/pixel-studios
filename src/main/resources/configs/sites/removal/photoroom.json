@@ -1,6 +1,7 @@
 {
   "id": "photoroom",
   "name": "Photoroom",
+  "logo": "photoroom",
   "url": "https://www.photoroom.com/tools/background-remover",
   "description": "Background remover in the browser; free standard-resolution downloads, Pro for HD and batches.",
   "plan": "free + paid",

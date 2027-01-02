@@ -1,0 +1,23 @@
+{
+ "contents": {
+  "thumbnails": {
+   "name": "Thumbnails",
+   "parts": [
+    {
+     "id": "preview"
+    },
+    {
+     "id": "desc",
+     "name": "Description"
+    },
+    {
+     "id": "details",
+     "name": "Kind, size and characters"
+    },
+    {
+     "id": "created"
+    }
+   ]
+  }
+ }
+}

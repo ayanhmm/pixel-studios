@@ -1,17 +1,13 @@
 package pixelstudios.catalog;
 
 import pixelstudios.catalog.api.CatalogKeys;
-import pixelstudios.config.Config;
-import pixelstudios.store.StoreFiles;
 import pixelstudios.util.Keys;
 import pixelstudios.util.Util;
-import java.nio.file.Path;
 import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
@@ -21,8 +17,8 @@ import java.util.Set;
 /**
  * (2026-12-11, owner) Sound effects matched to the script: each sound effect has trigger words in English and Hindi, and a
  * scene's spoken words suggest the effects whose triggers they say, at the word (its moment {@code word:<n>}).
- * An effect's own {@code triggers} (✎ Edit) win; else it takes the words of the concepts in
- * src/main/resources/configs/options/sound-triggers.json that its name, aliases or tags name. Nothing is written: a
+ * An effect's own {@code triggers} (✎ Edit) win; else it takes the words of the sound cues ({@link SoundCues}: since
+ * 2027-01-02 cards, configs/catalog/sound-cues/ and the person's own) that its name, aliases or tags name. Nothing is written: a
  * suggestion is only offered, and the page adds it to a scene when the owner clicks it.
  */
 public final class SoundTriggers {
@@ -45,7 +41,7 @@ public final class SoundTriggers {
 
     private SoundTriggers(List<Concept> concepts) { this.concepts = List.copyOf(concepts); }
 
-    /** From a dictionary shaped like sound-triggers.json. */
+    /** From a dictionary {concepts: [cue…]} (each {id, match, en, hi, volume}). */
     public static SoundTriggers of(Map<String, Object> dictionary) {
         List<Concept> out = new ArrayList<>();
         for (Object o : Util.list(dictionary.get(CatalogKeys.CONCEPTS))) {
@@ -60,12 +56,18 @@ public final class SoundTriggers {
     }
 
     private static SoundTriggers dictionary;
+    private static List<Map<String, Object>> madeFromCards;
+    private static int madeAt = -1;
 
-    /** The studio's dictionary (read once; none when the config files aren't loaded, as in the unit tests). */
+    /** The dictionary of the sound cues in use now ({@link SoundCues}: the studio's, and the person's own over them), made
+     *  again when they change, so a change works without a restart. */
     public static synchronized SoundTriggers dictionary() {
-        if (dictionary == null) {
-            Path dir = Config.options();
-            dictionary = of(dir == null ? Map.of() : StoreFiles.readJson(dir.resolve("sound-triggers.json"), new LinkedHashMap<>()));
+        List<Map<String, Object>> cards = SoundCues.builtins();
+        int at = SoundCues.changes();
+        if (dictionary == null || cards != madeFromCards || at != madeAt) {
+            dictionary = of(SoundCues.dictionary());
+            madeFromCards = cards;
+            madeAt = at;
         }
         return dictionary;
     }
@@ -116,6 +118,12 @@ public final class SoundTriggers {
         for (Object o : Util.list(audio.get(Keys.TAGS))) parts.add(String.valueOf(o));
         String hay = " " + String.join(" ", parts.stream().map(SoundTriggers::norm).toList()) + " ";
         return concepts.stream().filter(c -> c.match().stream().anyMatch(m -> hay.contains(" " + m + " ") || hay.contains(" " + m + "s ") || hay.contains(" " + m + "es "))).toList();
+    }
+
+    /** (2027-01-02) Whether a sound cue is one a sound effect takes its words from: its name, other names or tags name it,
+     *  and it has no trigger words of its own (its own win). */
+    public boolean fits(Map<String, Object> audio, String cue) {
+        return Util.list(audio.get(CatalogKeys.TRIGGERS)).isEmpty() && conceptsOf(audio).stream().anyMatch(c -> c.id().equals(cue));
     }
 
     /** A Catalog sound's trigger words: its own when it has them, else its concepts' (none for music and voices). */

@@ -1,0 +1,5 @@
+{
+  "sources": [
+    { "id": "commons", "name": "Wikimedia Commons", "tag": "wikimedia commons", "also": ["wikimedia"], "library_tag_in": ["images", "videos"], "older_saves_tagged": true }
+  ]
+}

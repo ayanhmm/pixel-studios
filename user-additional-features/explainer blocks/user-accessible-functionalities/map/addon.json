@@ -1,6 +1,7 @@
 {
   "id": "explainer-map",
   "name": "Map",
+  "order": 50,
   "what": "A map fitted to up to 8 pins that pop in with their labels, with a route drawn from pin to pin if asked. Pins are dropped by clicking a map. Its land is the built-in World outline, or a file of your own in user-data/explainer-blocks/maps/ (a country's states). Part of the smart overlays add-on.",
   "server": "pixelstudios.addons.explainerblocks.map.MapOutlinesAddOn",
   "help_texts": "help-texts.json",

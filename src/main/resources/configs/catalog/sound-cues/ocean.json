@@ -1,0 +1,11 @@
+{
+  "id": "ocean",
+  "order": 230,
+  "name": "Ocean",
+  "description": "The sea, waves and the shore.",
+  "tags": ["nature", "under speech"],
+  "volume": 7,
+  "match": ["ocean", "sea", "waves"],
+  "en": ["ocean", "sea", "waves", "shore"],
+  "hi": ["सागर", "समुद्र", "समंदर", "लहर", "लहरें", "sagar", "saagar", "samudra", "samundar", "lehar", "leher", "lehren"]
+}

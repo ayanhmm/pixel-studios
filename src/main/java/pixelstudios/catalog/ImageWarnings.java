@@ -26,7 +26,7 @@ public final class ImageWarnings {
     static final List<String> CHARACTER_PARTS = List.of("head", "brows", "mouth", "arm-l", "arm-r", "leg-l", "leg-r", "ear-l", "ear-r");
     static final List<String> MOUTH = List.of("mouth", "mouth-open", "mouth-a", "mouth-b", "mouth-c", "mouth-d", "mouth-e", "mouth-f", "mouth-g", "mouth-h");
 
-    /** (2027-01-01) One warning of configs/lists/warnings.json (WarningList): its name and words. vars: name, value, … */
+    /** (2027-01-01) One warning of configs/lists/warnings/ (WarningList): its name and words. vars: name, value, … */
     private static Map<String, Object> warn(String id, String form, Object... vars) {
         Map<String, Object> v = new java.util.LinkedHashMap<>();
         for (int i = 0; i + 1 < vars.length; i += 2) v.put(String.valueOf(vars[i]), vars[i + 1]);

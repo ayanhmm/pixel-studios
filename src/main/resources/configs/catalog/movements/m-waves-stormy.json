@@ -1,0 +1,10 @@
+{
+  "id": "m-waves-stormy",
+  "order": 260,
+  "name": "Waves, stormy",
+  "description": "Tossed by big waves: it rises and drops far and rocks hard.",
+  "tags": ["weather", "water", "waves"],
+  "steps": [{"part": "whole", "kind": "keys", "duration": 2.4, "keys": [{"at": 0.0, "deg": 8.0, "x": 0.8, "y": 0.0}, {"at": 0.25, "deg": 1.0, "x": 0.0, "y": -6.0}, {"at": 0.5, "deg": -9.0, "x": -0.8, "y": 0.0}, {"at": 0.75, "deg": -1.0, "x": 0.0, "y": 6.0}, {"at": 1.0, "deg": 8.0, "x": 0.8, "y": 0.0}]}],
+  "when": "always",
+  "loose": true
+}

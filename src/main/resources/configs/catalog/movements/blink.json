@@ -1,0 +1,8 @@
+{
+  "id": "blink",
+  "order": 20,
+  "name": "Blink",
+  "description": "The eyes close for a moment every few seconds. Needs ps-eyes, or ps-eye-l and ps-eye-r.",
+  "tags": ["face"],
+  "action": "blink"
+}

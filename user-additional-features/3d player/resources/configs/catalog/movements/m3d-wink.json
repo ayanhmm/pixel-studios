@@ -1,0 +1,11 @@
+{
+  "id": "m3d-wink",
+  "order": 180,
+  "name": "Wink",
+  "description": "3D face: one eye shuts for a moment.",
+  "tags": ["3d"],
+  "type": "3d",
+  "steps": [{"part": "f-eye-closure-r", "kind": "keys", "duration": 0.9, "keys": [{"at": 0.0, "deg": 0.0}, {"at": 0.25, "deg": 100.0}, {"at": 0.65, "deg": 100.0}, {"at": 1.0, "deg": 0.0}]}],
+  "when": "always",
+  "once": true
+}

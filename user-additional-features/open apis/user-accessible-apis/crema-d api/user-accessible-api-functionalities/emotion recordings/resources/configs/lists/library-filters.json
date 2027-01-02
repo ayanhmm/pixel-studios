@@ -1,0 +1,9 @@
+{
+  "filters": {
+    "cremad": [
+      {"id": "emotion", "choices": [["angry", "Angry"], ["sad", "Sad"], ["fear", "Afraid"], ["happy", "Happy"], ["disgust", "Disgusted"], ["neutral", "Calm"]], "tip": "The emotion to look for", "default": "angry"},
+      {"id": "gender", "choices": [["", "Women and men"], ["female", "Women"], ["male", "Men"]], "default": ""},
+      {"id": "strength", "choices": [["30", "Any strength"], ["60", "Clear"], ["80", "Very clear"]], "tip": "How clearly listeners heard this emotion", "default": "30"}
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "filters": {
+    "oi": [
+      {"id": "category", "choices": [["", "Any kind"], ["photograph", "Photos"], ["illustration", "Illustrations"], ["digitized_artwork", "Artwork"]], "default": ""},
+      {"id": "shape", "choices": [["", "Any shape"], ["tall", "Tall (for 9:16)"], ["wide", "Wide"], ["square", "Square"]], "tip": "Tall ones fit 9:16 backgrounds", "default": ""},
+      {"id": "size", "choices": [["", "Any size"], ["large", "Large"], ["medium", "Medium"], ["small", "Small"]], "default": ""},
+      {"id": "all", "tick": "All licences", "tip": "Also show licences with limits (non-commercial, no changes, share-alike). They're marked, and saving one asks first.", "default": false},
+      {"id": "bare", "label": "For props", "tick": "Background-less only", "tip": "Only pictures without a background, to use as a scene's thing or character: SVGs, and PNGs whose edges are see-through (each is checked once; a slower search). Pick PNG or SVG as the file type for more of them.", "default": false},
+      {"id": "ext", "label": "File type", "choices": [["", "Any"], ["jpg", "JPEG"], ["png", "PNG"], ["svg", "SVG"], ["gif", "GIF"]], "default": ""}
+    ]
+  }
+}

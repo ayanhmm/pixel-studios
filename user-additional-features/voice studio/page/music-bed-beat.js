@@ -83,7 +83,7 @@ function mbVolumesWire(root, st, changed) {
   const level = (n) => st.volumes?.[n] ?? 100;
   const setLevel = (n, v) => { st.volumes = { ...(st.volumes || {}), [n]: v }; if (v === 100) delete st.volumes[n]; if (!Object.keys(st.volumes).length) delete st.volumes; changed(); };
   function paint() {
-    const parts = [...st.instruments.map((i) => [i, MB_INS[i]?.[0] || i]), ...(st.abc ? [[st.melody || "flute", `${MB_INS[st.melody || "flute"]?.[0] || "Flute"} (your tune)`]] : []),
+    const parts = [...st.instruments.map((i) => [i, mbIns()[i]?.[0] || i]), ...(st.abc ? [[st.melody || "flute", `${mbIns()[st.melody || "flute"]?.[0] || "Flute"} (your tune)`]] : []),
       ...Object.entries(st.beat?.rows || {}).filter(([, r]) => /[^.]/.test(r)).map(([k]) => [k, MB_ROWS[k]?.[0] || k])];
     const seen = new Set(), list = parts.filter(([k]) => !seen.has(k) && seen.add(k));
     host.innerHTML = list.length ? list.map(([k, name]) => `<div class="mb-vol"><span>${esc(name)}</span><input type="range" min="0" max="200" step="5" value="${level(k)}" data-v="${esc(k)}" aria-label="${esc(name)}: loudness"><output class="muted">${level(k)}%</output>

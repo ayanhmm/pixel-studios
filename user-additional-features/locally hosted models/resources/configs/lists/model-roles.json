@@ -1,0 +1,16 @@
+{
+  "about": "What a locally hosted model does, as Connections shows it (2027-01-02): each role's name and picture (a line icon), in the order of the \"What it does\" list when you add a model. The role ids are the studio's (src/main/java/pixelstudios/ai/ModelRole.java). shown_as_other: roles the studio has that this page still shows as Other. new_model_role: the role a new model gets when it is added from a Connections section, by the section's id (default: any other section).",
+  "roles": [
+    {"id": "voice", "name": "Voice", "picture": "mic"},
+    {"id": "timing", "name": "Word timing", "picture": "captions"},
+    {"id": "render", "name": "Renderer", "picture": "clip"},
+    {"id": "image", "name": "Image maker", "picture": "photo"},
+    {"id": "music", "name": "Music maker", "picture": "music"},
+    {"id": "score", "name": "Scorer", "picture": "target"},
+    {"id": "cutout", "name": "Background remover", "picture": "scissors"},
+    {"id": "embedder", "name": "Embedder", "picture": "compass"},
+    {"id": "other", "name": "Other", "picture": "chip"}
+  ],
+  "shown_as_other": ["video-maker", "clipper"],
+  "new_model_role": {"audio": "voice", "captions": "timing", "images": "image", "scoring": "score", "background-removal": "cutout", "semantic-index": "embedder", "default": "render"}
+}

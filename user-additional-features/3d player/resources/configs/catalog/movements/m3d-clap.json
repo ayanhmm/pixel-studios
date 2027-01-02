@@ -1,0 +1,10 @@
+{
+  "id": "m3d-clap",
+  "order": 380,
+  "name": "Clap",
+  "description": "3D: claps in front of the chest.",
+  "tags": ["3d"],
+  "type": "3d",
+  "steps": [{"part": "arm-r", "kind": "keys", "duration": 0.55, "keys": [{"at": 0.0, "deg": 6.0, "swing": 0.0, "twist": -10.0}, {"at": 0.5, "deg": 16.0, "swing": 1.0, "twist": -23.0}, {"at": 1.0, "deg": 6.0, "swing": 0.0, "twist": -10.0}]}, {"part": "forearm-r", "kind": "keys", "duration": 0.55, "keys": [{"at": 0.0, "deg": 26.0, "swing": -54.0, "twist": 2.0}, {"at": 0.5, "deg": -4.0, "swing": -22.0, "twist": -42.0}, {"at": 1.0, "deg": 26.0, "swing": -54.0, "twist": 2.0}]}, {"part": "hand-r", "kind": "keys", "duration": 0.55, "keys": [{"at": 0.0, "deg": -10.0, "swing": -11.0, "twist": -19.0}, {"at": 0.5, "deg": -21.0, "swing": -27.0, "twist": 17.0}, {"at": 1.0, "deg": -10.0, "swing": -11.0, "twist": -19.0}]}, {"part": "arm-l", "kind": "keys", "duration": 0.55, "keys": [{"at": 0.0, "deg": -6.0, "swing": 0.0, "twist": 10.0}, {"at": 0.5, "deg": -16.0, "swing": 1.0, "twist": 23.0}, {"at": 1.0, "deg": -6.0, "swing": 0.0, "twist": 10.0}]}, {"part": "forearm-l", "kind": "keys", "duration": 0.55, "keys": [{"at": 0.0, "deg": -26.0, "swing": -54.0, "twist": -2.0}, {"at": 0.5, "deg": 4.0, "swing": -22.0, "twist": 42.0}, {"at": 1.0, "deg": -26.0, "swing": -54.0, "twist": -2.0}]}, {"part": "hand-l", "kind": "keys", "duration": 0.55, "keys": [{"at": 0.0, "deg": 10.0, "swing": -11.0, "twist": 19.0}, {"at": 0.5, "deg": 21.0, "swing": -27.0, "twist": -17.0}, {"at": 1.0, "deg": 10.0, "swing": -11.0, "twist": 19.0}]}],
+  "when": "always"
+}

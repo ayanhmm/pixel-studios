@@ -148,21 +148,21 @@ function tagsOwn(root, own) {
 function tagEditor(name, value = "", opts = {}) {
   const own = (opts.own || []).filter(Boolean).map((t) => String(t).toLowerCase()), typed = String(value || "").split(",").map((t) => t.trim().toLowerCase()).filter((t) => t && !own.includes(t)), tags = [...own, ...typed];
   return `<div class="tag-ed" data-tag-ed ${opts.known ? `data-tag-known="${esc(opts.known)}"` : ""} ${opts.max ? `data-tag-max="${Number(opts.max)}"` : ""}><span class="tag-chips">${own.map(tagOwnChip).join("")}${typed.map((t) => `<span class="tag-chip" data-t="${esc(t)}">${esc(t)}<button type="button" aria-label="Remove ${esc(t)}">×</button></span>`).join("")}</span>
-      <input class="tag-in" placeholder="${esc(opts.placeholder || "Add a tag, then Enter…")}" maxlength="${Number(opts.max) || 30}" aria-label="${esc(opts.label || "Add a tag")}"><input type="hidden" name="${esc(name)}" value="${esc(tags.join(", "))}"></div>
+      <input class="tag-in" placeholder="${esc(opts.placeholder || "Add a tag, then Enter…")}" maxlength="${Number(opts.max) || studioLimit("tag-length")}" aria-label="${esc(opts.label || "Add a tag")}"><input type="hidden" name="${esc(name)}" value="${esc(tags.join(", "))}"></div>
     <div class="tag-sugs"></div>`;
 }
 function wireTagEditors(root, known0 = knownTags) {
   $$("[data-tag-ed]", root).forEach((ed) => {
     if (ed.dataset.wired) return;   // (2026-12-17) wired once, when a pop-up wires its editors again
     ed.dataset.wired = "1";
-    const known = ed.dataset.tagKnown === "sources" ? allSourceTags : known0, maxLen = Number(ed.dataset.tagMax) || 30;
+    const known = ed.dataset.tagKnown === "sources" ? allSourceTags : known0, maxLen = Number(ed.dataset.tagMax) || studioLimit("tag-length");
     const inp = $(".tag-in", ed), hidden = $("input[type=hidden]", ed), sugs = ed.nextElementSibling;
     const cur = () => $$(".tag-chip", ed).map((c) => c.dataset.t);
     const sync = () => { hidden.value = cur().join(", "); hidden.dispatchEvent(new Event("input", { bubbles: true })); drawSugs(); };
     const add = (t) => {
       t = String(t || "").trim().toLowerCase().replace(/\s+/g, " ").replace(/,/g, "");
       if (!t || cur().includes(t)) return;
-      if (t.length > maxLen || cur().length >= 12) { toast(`At most 12 tags, each at most ${maxLen} characters.`); return; }
+      if (t.length > maxLen || cur().length >= studioLimit("tags")) { toast(`At most ${studioLimit("tags")} tags, each at most ${maxLen} characters.`); return; }
       $(".tag-chips", ed).insertAdjacentHTML("beforeend", `<span class="tag-chip" data-t="${esc(t)}">${esc(t)}<button type="button" aria-label="Remove ${esc(t)}">×</button></span>`);
       sync();
     };

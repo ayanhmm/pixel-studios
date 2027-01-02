@@ -107,7 +107,7 @@ final class LocalScenesTests {
         String render = run.render(run.c1);
         JsonValue up = okRaw("/api/3d-player/upload?name=Render%20model", glb);
         String file = up.str("file");
-        String tscene = "<div class=\"ps-scene\"><div class=\"c\"><img src=\"/template-samples/character-a.svg\" data-ps3d=\"/user-data/" + file + "\" data-ps3d-moves=\"[]\"></div></div>";
+        String tscene = "<div class=\"ps-scene\"><div class=\"c\"><img src=\"/graphics/template-samples/character-a.svg\" data-ps3d=\"/user-data/" + file + "\" data-ps3d-moves=\"[]\"></div></div>";
         JsonValue d3 = ok(render, JsonValue.obj("html", tscene, "duration", 1.5));
         eq(d3.get("rendered").str("renderer"), run.renderer.str("id"), d3);
         String bad3 = tscene.replace(file, "media/images/models/../../../settings.txt");

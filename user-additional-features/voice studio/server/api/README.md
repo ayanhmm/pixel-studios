@@ -13,11 +13,11 @@ The services' interfaces, and the data and fixed lists the other folders share.
 - `VoiceLimits`: how big a voice may be.
 - `Mood`: one mood of a music bed.
 - `BeatPatterns`: (2026-12-30) the beat's drum rows and the ready patterns.
-- `Moods`: the moods, keys, instruments and lengths.
+- `Moods`: the keys, instruments and lengths a music bed may have (the moods themselves are cards: `dao/MoodCards`).
 - `Tune`: a tune as read from ABC notation.
 - `RecipeFormat`: a recipe's fixed words and limits.
 - `SfxrFormat`: sfxr's parameters and kinds of sound.
-- `Equalisers`: the equaliser's kinds of band, limits and ready-made equalisers.
+- `Equalisers`: the equaliser's kinds of band and its limits (2027-01-02: the ready-made ones are cards, `resources/configs/catalog/equalisers/`).
 - `VoiceStudioKeys`: names of fields only the voice studio uses.
 
 ## Depends on

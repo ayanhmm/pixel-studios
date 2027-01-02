@@ -1,0 +1,11 @@
+{
+  "id": "sub-drop",
+  "order": 110,
+  "name": "Deep drop",
+  "description": "A deep falling boom for doom, dread and destruction.",
+  "tags": ["hit", "dark"],
+  "volume": 9,
+  "match": ["sub drop", "drop"],
+  "en": ["doom", "dread", "ominous", "destroyed", "destruction"],
+  "hi": ["विनाश", "प्रलय", "सर्वनाश", "vinash", "vinaash", "pralay", "sarvanash"]
+}

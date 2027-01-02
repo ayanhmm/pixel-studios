@@ -1,6 +1,7 @@
 {
   "id": "grok-imagine",
   "name": "Grok Imagine",
+  "logo": "grok-imagine",
   "url": "https://grok.com/imagine",
   "freePlan": "Free use with limits (needs an X / Grok account).",
   "plan": "free + paid",

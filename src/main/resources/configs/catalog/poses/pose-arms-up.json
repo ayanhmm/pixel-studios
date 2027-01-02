@@ -1,0 +1,9 @@
+{
+  "id": "pose-arms-up",
+  "order": 60,
+  "name": "Arms up",
+  "description": "Both arms thrown up: joy, victory.",
+  "type": "rigged-2d",
+  "tags": ["gesture", "happy"],
+  "joints": [{"part": "arm-l", "deg": 155.0}, {"part": "arm-r", "deg": -155.0}, {"part": "forearm-l", "deg": 10.0}, {"part": "forearm-r", "deg": -10.0}]
+}

@@ -1,0 +1,7 @@
+{
+  "id": "cv-hero",
+  "order": 20,
+  "name": "Hero and title",
+  "description": "The first character big on the right, the title on the left.",
+  "layout": {"bg": "frame", "dim": 40, "title": {"x": 31.0, "y": 50.0, "w": 56.0, "size": 13.0, "color": "#ffe14d", "outline": "#000000", "band": "", "caps": true, "align": "left"}, "chars": [{"x": 76.0, "y": 100.0, "h": 92.0}]}
+}

@@ -32,7 +32,7 @@ const MFX_NO_SPACES = /[\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=M
 const MFX_KEEP_WHOLE = 14;   // a word of more letters than this may break across lines
 
 (globalThis.mfxRegister || ((e) => (globalThis.MFX_WAITING ||= []).push(e)))({   // (see core/registry.js)
-  id: "letter-by-letter", pic: "letter", name: "Letter by letter", order: 10, parts: ["big_text", "captions"],
+  id: "letter-by-letter", pic: "letter", parts: ["big_text", "captions"],
   looks: [...Object.keys(MFX_LETTER_STYLES).map((n) => ({ name: n, settings: { fx_letters: n } })), { name: "Rise (Hindi)", settings: { fx_letters: "Rise" }, sample: "नमस्ते दुनिया" }],
   text(ctx, part, info) {
     const style = mfxVal(ctx, part, "fx_letters", "None"), frame = mfxPick(MFX_LETTER_STYLES, style);

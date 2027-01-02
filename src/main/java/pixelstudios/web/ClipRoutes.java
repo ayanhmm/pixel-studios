@@ -32,6 +32,9 @@ public final class ClipRoutes {
         if (sub.equals(List.of("clips")) && m.equals("POST")) return service.add(reel, body);
         // ---- {clips: {clip id: [{audio, at: s into the scene, volume?}]}}: when each scene's SFX play
         if (sub.equals(List.of("sfx-times")) && m.equals("POST")) return service.sfxTimes(reel, body);
+        // ---- (2027-01-02) {scenes: [ids]}: those that drag end sooner (the Dragging scene alert's Trim); {scenes: [{id, length, auto}]}: their lengths back (its undo)
+        if (sub.equals(List.of("trim-ends")) && m.equals("POST")) return service.trimEnds(reel, body);
+        if (sub.equals(List.of("scene-lengths")) && m.equals("POST")) return service.sceneLengths(reel, body);
         if (sub.equals(List.of("order")) && m.equals("POST")) return service.order(reel, body);
         if (sub.equals(List.of("script-from-scenes")) && m.equals("POST")) return service.scriptFromScenes(reel);
         // ---- (2026-12-31) {script}: what saving it would do to the scenes; {parts, how}: pieces of a script as scenes

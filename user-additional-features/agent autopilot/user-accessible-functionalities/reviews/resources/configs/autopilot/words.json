@@ -1,0 +1,32 @@
+{
+  "about": "What Auto-pilot is told about this folder's tools: what each one does (description), the line the chat shows while one runs (progress), and what each of its settings is (parameters; \"pieces.shape\" is the shape of each piece). {{name}} puts in the part of that name. The tools themselves, their settings, their types and who may use them stay in the code, found by id. A tool whose words are missing isn't offered, and the log says which. A change shows after a restart.",
+  "tools": [
+    {
+      "id": "list_reviews",
+      "description": "The owner's review comments on a video: each {id, clip (a scene's id, \"\" = the whole video), at (seconds into that scene, or into the final video; null = no time), text, status, comments: [{id, text, by owner|agent, picked, resolved}]}. status open = the agent has not picked it up (or the owner added a new comment) - these are the ones to fix; picked = the agent did it, waiting for the owner; resolved = done, never touch. By default only the open ones.",
+      "progress": "Read the reviews of",
+      "parameters": {
+        "video_id": "The video's id",
+        "open": "1 for only the open ones (the default), 0 for every review"
+      }
+    },
+    {
+      "id": "pick_review",
+      "description": "Mark a review (or a comment in it) as picked by the agent, after you fixed it, with a note saying what you did and where (it is added to the thread as your comment, so the owner can check it). Only the owner marks a review resolved: never try to. If the owner then adds another comment in the thread, it is open again: fix it the same way.",
+      "parameters": {
+        "video_id": "The video's id",
+        "review_id": "The review's id",
+        "note": "What you changed, in a sentence or two (≤ 500)"
+      }
+    },
+    {
+      "id": "comment_on_review",
+      "description": "Add your comment to a review's thread (a question to the owner, or what you found), without marking it picked.",
+      "parameters": {
+        "video_id": "The video's id",
+        "review_id": "The review's id",
+        "text": "Your comment (≤ 500)"
+      }
+    }
+  ]
+}

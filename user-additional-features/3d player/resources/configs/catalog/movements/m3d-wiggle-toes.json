@@ -1,0 +1,10 @@
+{
+  "id": "m3d-wiggle-toes",
+  "order": 170,
+  "name": "Wiggle toes",
+  "description": "3D: the toes curl and stretch (bare feet).",
+  "tags": ["3d"],
+  "type": "3d",
+  "steps": [{"part": "toes-l", "kind": "swing", "amount": 3}, {"part": "toes-r", "kind": "swing", "amount": 3, "phase": 0.5}],
+  "when": "always"
+}

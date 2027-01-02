@@ -57,7 +57,7 @@ function vsmDialog(x = null) {
   modal(`<h2>${x ? `Edit “${esc(x.name)}”` : "New voice sample"}</h2>
     <div class="vsm-form"><div class="dl-l">The recording ${help("library.voice-sample.recording")}</div><div class="vsm-main"></div>
       <label class="dl-l" for="vsm-said">What it says ${help("library.voice-sample.words")}</label><textarea id="vsm-said" class="vsm-said" rows="2" maxlength="600" placeholder="The words in the recording (optional)">${esc(main.said)}</textarea>
-      <div class="row" style="gap:8px"><label for="vsm-lang">Language</label><select id="vsm-lang" class="vsm-lang" style="width:auto"><option value="">Not said</option>${optionList(RO().languages || [], x?.language || "")}</select></div>
+      <div class="row" style="gap:8px"><label for="vsm-lang">Language</label><select id="vsm-lang" class="vsm-lang" style="width:auto"><option value="">Not said</option>${optionList(LANGS(), x?.language || "")}</select></div>
       <label class="check"><input type="checkbox" class="vsm-ok" ${x?.sample_ok ? "checked" : ""}> It's my own voice, or I have permission to use it</label>
       <details class="vsm-more"><summary>Variants</summary><p class="muted dl-words">The same person in one dialogue delivery each, such as whisper or angry. A line said that way uses its recording.</p><div class="vsm-list"></div><button type="button" class="ghost small vsm-add">＋ Add a variant</button></details></div>
     ${detailsBoard({ name: x?.name || "", namePlaceholder: "e.g. Grandfather", nameMax: 60, about: x?.description || "", aboutLabel: "Who speaks and how they sound", aboutHint: "age, pitch, accent and manner, like: an old man with a low, husky voice, slow and kind", aboutMax: 300, tags: (x?.tags || []).join(", ") })}

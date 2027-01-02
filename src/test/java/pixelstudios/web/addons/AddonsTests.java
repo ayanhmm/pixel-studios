@@ -44,7 +44,9 @@ final class AddonsTests {
             check(icon.startsWith("/addons/") && Support.status(icon) == 200, i, icon);
         }
         String studios = Support.filesUnder(TestEnvironment.ROOT.resolve("src/main/resources/configs")).stream()
-                .filter(f -> f.toString().endsWith(".json")).map(Text::read).collect(java.util.stream.Collectors.joining("\n"));
+                .filter(f -> f.toString().endsWith(".json")).map(Text::read)
+                .map(t -> t.replaceAll("\"headings\"\\s*:\\s*\\[[^\\]]*\\]", ""))   // (2027-01-02) the Guides menu's headings name parts of the guide, not an open API
+                .collect(java.util.stream.Collectors.joining("\n"));
         check(studios.contains("\"Kling\"") && List.of("commonsApi", "openverseApi", "lottieApi", "nasaApi", "wikidataApi", "\"Openverse\"", "\"LottieFiles\"").stream().noneMatch(studios::contains), "an open API is back in the studio's configs");
         // (2026-12-10, owner: "make sure all open apis codes are only saved there") no built-in open API is listed outside the add-on
         check(Text.search("\"type\"\\s*:\\s*\"api\"", studios) == null, "an open API's file is back in the studio's configs");

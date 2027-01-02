@@ -32,6 +32,11 @@ The owner: whenever something is touched, the test studio is updated too. The bu
 
 ## A built-in list, card, preset or menu entry
 Its name, description, order and values go in a config file, and the page only draws it: [config-or-code.md](config-or-code.md) says what goes where and how.
+- **A limit both sides check** (2027-01-02): an entry in `configs/lists/limits.json`, its id with today's number and highest in `config/Limits.java` (`KNOWN`), `Limits.value("id")` where the server checks and `studioLimit("id")` on the page. `LimitsTest` fails until all four are there.
+- **A font** (2027-01-02): an entry in `configs/lists/fonts.json` with `use` `drawn` (and its `weight`, `mac` and `windows` file names) or `notes` (the families the browser tries). Nothing else: the server and the page read it.
+- **A built-in Catalog card** (2027-01-02): a file `configs/catalog/<kind>/<id>.json` (the studio's, or the add-on's own `resources/configs/catalog/`), named after its id, with the fields the Catalog shows and an `"order"` number between its neighbours'. Nothing in code: the studio marks it built in. The unit test `CardFilesTest` counts each kind: raise its number.
+- **A new video's default** (2027-01-02): a value in `configs/lists/video-defaults.json` and the same in `Records.BUILT_IN` (the fallback), checked like a video's own setting.
+- **A ready colour theme** (2027-01-02): an entry in `configs/lists/colour-themes.json` with a new id and its three colours each side. Nothing else.
 
 ## An add-on
 | Update | Where |
@@ -50,15 +55,16 @@ Its name, description, order and values go in a config file, and the page only d
 | Update | Where |
 |---|---|
 | The tool: a folder with `addon.json` and a `Part` | `agent autopilot/user-accessible-functionalities/<name>/` |
+| **Its words** (2027-01-02): the description, each setting's words (`pieces.shape` for a field of a list's items) and, for a route tool, the line shown while it runs | the folder's `resources/configs/autopilot/words.json`, by the tool's id. The code only names the tool, its group and its settings' types: `AutopilotTools.tool(id, group, schema(name, type, required, …))`. `AutopilotWordsTest` fails on a tool without its words or words without their tool, and the layout guard on words written in code |
 | **The folder's switch** | `feature-flags.json` (`autopilot-<name>`) |
-| Its permission group: an existing one, or a new `ToolGroup` with a safe start (Ask me for whatever changes rules, deletes or costs; Never for posting) | `server/api/ToolGroup.java`; **its name in the Permissions list of `docs/guide/06`**; **the expected modes in `AutopilotTests`** |
+| Its permission group: an existing one, or a new `ToolGroup` with a safe start (Ask me for whatever changes rules, deletes or costs; Never for posting) | `server/api/ToolGroup.java` (id and first permission), **its name and line in the add-on's `resources/configs/autopilot/words.json` (`groups`)**; **its name in the Permissions list of `docs/guide/06`**; **the expected modes in `AutopilotTests`** |
 | The add-on it works through | `needs()` on the part, or its route in `AutopilotAddOnNeeds.ROUTES` |
 | Whether an assistant over **MCP** gets the group from the start | `McpData.READ_GROUPS` / `EDIT_GROUPS`; the list in guide 06. Leave out what builds, deletes or changes rules. Page work needs nothing more: `McpToolbox` waits for it. A list of objects is declared `"objects"` in `AutopilotTools.schema`, not `"array"` (that says strings) |
 | **Workflows**: nothing. A step's list of tool groups is read from the server | (check that it shows on a node) |
 | A new picture it saves needs a description and tags | `NEW_ITEM`, `NEW_3D` or `NEW_VIEW` in `AutopilotRouteTools` |
 | How long its words are: they are sent with every message of every chat | Keep the description to a line; one tool with a choice in it, rather than one for each kind |
 | A test case where an agent uses it, when it does something a person can see | `dev test studio/test-cases/auto-pilot.json` |
-| What the model is told | the tool's own description first; `AutopilotPrompt` only for something every chat needs |
+| What the model is told | the tool's own description first; the chat's instructions (`parts.instructions` in the add-on's words file) only for something every chat needs |
 
 **Work only a page can do** (WebGL, a canvas, the page's import): add a `PageJobKind` in Java and **the same id in `JOBS`** in `page/page-jobs.js`, which calls the add-on's own function. Never a second copy of how the maker does it.
 
@@ -102,6 +108,8 @@ Its name, description, order and values go in a config file, and the page only d
 | A kind of section or card | the lists in `static/styles/shell/section-shading.css`, so it is shaded like the rest; when it is a grid, `cards-keep-their-width.css` too, so nothing in it hangs over its edge (an add-on's card says `grid-template-columns: minmax(0, 1fr)` itself) |
 | A colour or shade | a variable in `themes-and-basics.css` (**a name that isn't there fails**; write `var(--warn)`, with no spare colour after a comma), in the dark **and both light blocks, which must be equal** |
 | A local or online model's logo | a 128 px PNG in the add-on's `logos/`, named by `"logo"` in `pixel-host.json` or `online-model.json` |
+| A connection's logo (2027-01-02) | a 128 px PNG in `static/graphics/site-logos/` (one connection's) or `company-logos/` (a company's that several show), or its add-on's `logos/`; `"logo"` in its config names it (a short name: small letters, numbers and dashes). Only from the company's own site or press page. `GraphicsTest` fails on a built-in connection with none |
+| A picture of the studio itself | the right folder of `static/graphics/` (see its README); never a new folder at the top of `static/`; an address that moves gets a line in `configs/lists/old-addresses.json` |
 | An icon | `static/js/ui/line-icons.js`; no emoji in names |
 | A script or style file of the studio | `static/index.html`, in the order it is needed; also `3d player/page/look.html` and the node tests, when a script they load on its own uses it; **no style sheet writes a rule for `[hidden]`** (case `hidden-things-stay-hidden`) |
 | A setting | Site Settings, its default, import and export of settings, the guide, a test case that turns it on and off |
@@ -121,7 +129,7 @@ Its name, description, order and values go in a config file, and the page only d
 | A route | the area's `…Routes` class, `agents/api.md`; **its layer (web, service, dao) as `layout_guard` wants** |
 | A stored field | [data-and-names.md](data-and-names.md); optional, so old files open; import, export, duplicate, backup |
 | An outside address | a config file under `resources/configs/`, never in the code |
-| A warning (alert) | an entry in `configs/lists/warnings.json` (its add-on's own file for an add-on): a rule when it is simple, or `"check": "code"` and code that calls `WarningList.warn("<id>", …)` (page: `warnText("<id>", …)`). Never change a warning's id or name: a turned-off alert is saved by its name. The `unit` tests fail on an entry with no code or code with no entry |
+| A warning (alert) | an entry in the file of its group in `configs/lists/warnings/` (its add-on's own file for an add-on): a rule when it is simple, or `"check": "code"` and code that calls `WarningList.warn("<id>", …)` (page: `warnText("<id>", …)`). Never change a warning's id or name: a turned-off alert is saved by its name. The `unit` tests fail on an entry with no code or code with no entry |
 | A test group | its `…Groups.java` and `runner/Order.java` |
 
 ## The one place each shared thing lives
@@ -159,7 +167,8 @@ Look here before you write something that may exist. If you need it slightly dif
 | Both kinds of 3D world: builder, walk, flights, preview, saving | `3d player/page/worlds/` |
 | Writing a `.glb`; movements from key moments; a prop's live preview; a movement tried on a character | `glb-file.js`, `key-moments.js`, `prop-preview.js` in `3d player/page/` |
 | Bringing a pack's cards in | `spkImport` in `studio packs/page/pack-import.js` |
-| Auto-pilot's groups and their first permission | `server/api/ToolGroup.java` (the page, workflows and MCP all read it) |
+| Auto-pilot's groups and their first permission | `server/api/ToolGroup.java` (the page, workflows and MCP all read it); their names and lines in the add-on's `resources/configs/autopilot/words.json` |
+| What Auto-pilot is told (tools, settings, progress lines, the chat's and MCP's instructions) | each folder's `resources/configs/autopilot/words.json`, read by `dao/AutopilotWords` |
 | Page jobs and their words | `server/tools/PageJobKind.java` |
 | What a world may hold | `server/tools/WorldChoices.java` and the two catalog files |
 | Field names on the server | `util/Keys.java`, an add-on's `…Keys.java` |

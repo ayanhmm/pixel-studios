@@ -1,0 +1,18 @@
+{
+  "id": "hip-hop",
+  "order": 60,
+  "name": "Hip-hop",
+  "about": "A boom bap beat under soft piano chords, about 90 beats a minute: a beat to rap or talk over.",
+  "key": "A",
+  "tempo": 90,
+  "instruments": ["piano", "pad"],
+  "scale": [0, 2, 3, 5, 7, 8, 10],
+  "chords": [[0, 3, 7, 10], [8, 0, 3], [3, 7, 10], [10, 2, 5]],
+  "chord_bars": 2,
+  "tabla": "D...g...",
+  "reverb": 0.2,
+  "tabla_volume": 0.8,
+  "piano_density": 0.35,
+  "deep_piano_bars": false,
+  "beat": "boom-bap"
+}

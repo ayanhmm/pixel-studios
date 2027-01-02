@@ -1,0 +1,31 @@
+{
+  "about": "What Auto-pilot is told about this folder's tools: what each one does (description), the line the chat shows while one runs (progress), and what each of its settings is (parameters; \"pieces.shape\" is the shape of each piece). {{name}} puts in the part of that name. The tools themselves, their settings, their types and who may use them stay in the code, found by id. A tool whose words are missing isn't offered, and the log says which. A change shows after a restart.",
+  "tools": [
+    {
+      "id": "save_watermark",
+      "description": "Make or change a watermark: {id?, name, kind: text|picture, text?, color?, font?, style?, folder?, place?, places?}. Put it on a project or video with its brand setting.",
+      "progress": "Saved the watermark",
+      "parameters": {
+        "fields": "The watermark"
+      }
+    },
+    {
+      "id": "watermark_folder",
+      "description": "Add a watermark folder {name}, or rename {name, from}.",
+      "progress": "Saved the watermark folder",
+      "parameters": {
+        "name": "Its name",
+        "from": "The old name, to rename"
+      }
+    },
+    {
+      "id": "watermark_from_picture",
+      "description": "Use a Catalog picture as a picture watermark's image.",
+      "progress": "Gave a watermark a picture",
+      "parameters": {
+        "watermark_id": "The watermark's id",
+        "from_image": "The Catalog picture's id"
+      }
+    }
+  ]
+}

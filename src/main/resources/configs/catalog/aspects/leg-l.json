@@ -1,0 +1,8 @@
+{
+  "id": "leg-l",
+  "order": 70,
+  "name": "Leg, left",
+  "description": "Walks; turns at its top (the hip).",
+  "tags": ["character"],
+  "pivot": "top"
+}

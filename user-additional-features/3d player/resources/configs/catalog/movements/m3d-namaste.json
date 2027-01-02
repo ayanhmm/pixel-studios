@@ -1,0 +1,10 @@
+{
+  "id": "m3d-namaste",
+  "order": 370,
+  "name": "Namaste",
+  "description": "3D: palms joined in front of the chest, head bowed a little.",
+  "tags": ["3d"],
+  "type": "3d",
+  "steps": [{"part": "arm-r", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "deg": 6.0, "swing": 8.0, "twist": -24.0}, {"at": 1.0, "deg": 6.0, "swing": 8.0, "twist": -24.0}]}, {"part": "forearm-r", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "deg": 21.0, "swing": -22.0, "twist": -42.0}, {"at": 1.0, "deg": 21.0, "swing": -22.0, "twist": -42.0}]}, {"part": "hand-r", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "deg": -32.0, "swing": -49.0, "twist": -20.0}, {"at": 1.0, "deg": -32.0, "swing": -49.0, "twist": -20.0}]}, {"part": "arm-l", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "deg": -6.0, "swing": 8.0, "twist": 24.0}, {"at": 1.0, "deg": -6.0, "swing": 8.0, "twist": 24.0}]}, {"part": "forearm-l", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "deg": -21.0, "swing": -22.0, "twist": 42.0}, {"at": 1.0, "deg": -21.0, "swing": -22.0, "twist": 42.0}]}, {"part": "hand-l", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "deg": 32.0, "swing": -49.0, "twist": 20.0}, {"at": 1.0, "deg": 32.0, "swing": -49.0, "twist": 20.0}]}, {"part": "head", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "swing": 9.0}, {"at": 1.0, "swing": 9.0}]}],
+  "when": "always"
+}

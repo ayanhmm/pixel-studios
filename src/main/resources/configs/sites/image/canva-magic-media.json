@@ -1,6 +1,7 @@
 {
   "id": "canva-magic-media",
   "name": "Canva Magic Media",
+  "logo": "canva-magic-media",
   "url": "https://www.canva.com/ai-image-generator/",
   "description": "Handy for putting an AI picture straight into a thumbnail layout. Small free allowance; Canva claims no copyright on the outputs.",
   "plan": "free + paid",

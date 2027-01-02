@@ -1,6 +1,7 @@
 {
   "id": "subtitlebee",
   "name": "SubtitleBee",
+  "logo": "subtitlebee",
   "url": "https://subtitlebee.com",
   "description": "One video a month to try, but downloading without a watermark needs a paid plan.",
   "plan": "paid",

@@ -29,7 +29,7 @@ $$("[data-menu]").forEach((b) => b.onclick = () => {
 // Deleting in the studio moves the files into user-data/work/bin/; they stay there until deleted for good here.
 const BIN_KIND = { project: ["📁", "Project"], video: ["🎬", "Video"], clip: ["🎞", "Scene"], image: ["🖼", "Image"], "catalog-video": ["📹", "Catalog video"], audio: ["🎵", "Audio"], idea: ["💡", "Idea"],
   instruction: ["📋", "Instruction"], style: ["🎨", "Creation style"], card: ["🖼", "Image card"], watermark: ["💧", "Watermark"], template: ["▤", "Template"], block: ["🧩", "Motion block"],
-  guide: ["📖", "Guide"], movement: ["🕺", "Movement"], delivery: ["🎙", "Dialogue delivery"], "voice-sample": ["🎙", "Voice sample"], aspect: ["🦴", "Movable part"], file: ["📄", "File"], "video-card": ["📹", "Video card"], library: ["#️⃣", "Caption / hashtag card"], "local-model": ["🖥", "Local model"], "idea-picture": ["💡", "Idea picture"], site: ["🌐", "Site"], "voice-preset": ["🎙", "Voice tuning"], thumbnail: ["🖼", "Thumbnail"], "post-save": ["🎞", "Post production video"] };
+  guide: ["📖", "Guide"], movement: ["🕺", "Movement"], delivery: ["🎙", "Dialogue delivery"], "sound-cue": ["🔔", "Sound cue"], "voice-sample": ["🎙", "Voice sample"], aspect: ["🦴", "Movable part"], file: ["📄", "File"], "video-card": ["📹", "Video card"], library: ["#️⃣", "Caption / hashtag card"], "local-model": ["🖥", "Local model"], "idea-picture": ["💡", "Idea picture"], site: ["🌐", "Site"], "voice-preset": ["🎙", "Voice tuning"], thumbnail: ["🖼", "Thumbnail"], "post-save": ["🎞", "Post production video"] };
 async function binDialog(keep = {}) {
   const d = await call("GET", "bin").catch(() => null);
   if (!d) return;

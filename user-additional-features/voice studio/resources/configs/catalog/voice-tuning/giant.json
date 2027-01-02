@@ -1,0 +1,9 @@
+{
+  "id": "giant",
+  "order": 50,
+  "name": "Giant",
+  "picture": "👹",
+  "voice": {"pitch": -7, "bass": 4, "echo": "hall"},
+  "description": "Very deep, with a big hall around it. For giants, demons and gods.",
+  "tags": ["character", "story"]
+}

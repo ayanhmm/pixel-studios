@@ -21,8 +21,7 @@ import java.util.Map;
 public final class Guides {
     private Guides() {}
 
-    static final List<String> GROUPS = List.of("Characters & rigs", "Animals & things", "Places & scenes", "Movement & timing", "Other");
-    public static final CardLibrary LIB = new CardLibrary("guides", "gd", "group", "topics", "topic", GROUPS, List.of("title", "text", "group", "when", "by"),
+    public static final CardLibrary LIB = new CardLibrary("guides", "gd", "group", "topics", "topic", List.of("title", "text", "group", "when", "by"),
             0, "the guide", true, "guide", "sample-guides.md", Util.obj(Keys.GROUP, "Other", Keys.BY, "you"));
     static {
         LIB.changed = Guides::writeText;

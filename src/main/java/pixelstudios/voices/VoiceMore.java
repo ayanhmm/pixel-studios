@@ -222,7 +222,7 @@ public final class VoiceMore {
         }
         Map<String, Object> e = ProjectVoices.modelFor(reel, model);
         if (e == null && !Models.installed()) return Response.err(404, Models.NO_MODELS);   // (2026-12-13) voices are spoken by a model on this Mac: the locally hosted models add-on isn't there
-        if (e == null) return Response.err(400, "No voice model to speak it: add one in Connections → Audio → Locally hosted (goonj, Kokoro…), or upload or record it.");
+        if (e == null) return Response.err(400, "No voice model to speak it: add one in Connections → Audio → Locally hosted" + Models.offered(ModelRole.VOICE) + ", or upload or record it.");
         if (voice.isBlank() && !Util.list(e.get(Keys.VOICES)).isEmpty()) voice = String.valueOf(Util.list(e.get(Keys.VOICES)).get(0));
         String bad = Models.ensure(Util.str(e, Keys.ID));
         if (bad != null) return Response.err(502, bad);

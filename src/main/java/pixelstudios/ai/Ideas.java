@@ -1,19 +1,17 @@
 package pixelstudios.ai;
 
+import pixelstudios.ai.api.IdeaStore;
 import pixelstudios.util.Keys;
-import pixelstudios.store.dao.IdeaDao;
-import pixelstudios.store.Store;
-import pixelstudios.store.StoreFiles;
 import pixelstudios.util.Util;
-import java.nio.file.Path;
+import pixelstudios.util.Who;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** The Idea Board: notes with text and pictures for future videos. One file per idea in user-data/work/ideas/,
- *  pictures in user-data/media/images/ideas/. Routes under /api/ideas
+/** The Idea Board: notes with text and pictures for future videos, kept by the {@link IdeaStore} (since 2027-01-02; its
+ *  files are user-data/work/ideas/, as before), pictures in user-data/media/images/ideas/. Routes under /api/ideas
  *  ({@code ai.service.IdeaServiceImpl}); called under Store.LOCK. */
 public final class Ideas {
     private Ideas() {}
@@ -30,10 +28,6 @@ public final class Ideas {
                 .replaceAll("[ \\t]+\\n", "\n").replaceAll("\\n{3,}", "\n\n");
         return t.strip();
     }
-
-    static Path path(String id) { return IdeaDao.file(id); }
-
-    public static void save(Map<String, Object> idea) { StoreFiles.writeJson(path(Util.str(idea, Keys.ID)), idea); }
 
     /* Pinned first, then the most recently changed. */
     /** Ideas for the board's list: notes cut to a short plain preview (GET /api/ideas/<id> has them in full). */
@@ -68,7 +62,8 @@ public final class Ideas {
     }
 
     public static List<Object> list() {
-        List<Map<String, Object>> all = new ArrayList<>(Store.IDEAS.values());
+        List<Map<String, Object>> all = new ArrayList<>();
+        for (IdeaStore.Stored s : IdeaStore.get().all(Who.OWNER)) all.add(s.idea());
         all.sort(Comparator.comparing((Map<String, Object> i) -> !Util.truthy(i, Keys.PINNED))
                 .thenComparing(Comparator.comparing((Map<String, Object> i) -> Util.str(i, Keys.UPDATED)).reversed()));
         return new ArrayList<>(all);

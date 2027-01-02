@@ -1,7 +1,6 @@
 package pixelstudios.config;
 
 import pixelstudios.util.Util;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -12,20 +11,20 @@ import java.util.Map;
 final class SiteConfigReader {
     private SiteConfigReader() {}
 
-    /** A site's file: the site, its place in the list, and its default limit, watermarks and usage notes (null or "" when it says none). */
-    record Entry(Site site, long order, Map<String, Object> limits, Map<String, Object> watermarks, String usageNotes) {}
+    /** A site's file: the site, its place in the list, and its default limit, watermarks, usage notes and logo (null or "" when it says none). */
+    record Entry(Site site, long order, Map<String, Object> limits, Map<String, Object> watermarks, String usageNotes, String logo) {}
 
     private static final List<String> FIELDS = List.of("id", "name", "url", "description", "freePlan", "notes", "plan", "domains", "order",
-            "kind", "type", "media", "testUrl", "testBody", "status", "checkedOn", "limits", "watermarks", "usageNotes");
+            "kind", "type", "media", "testUrl", "testBody", "status", "checkedOn", "limits", "watermarks", "usageNotes", "logo");
     private static final List<String> PERIODS = List.of("hour", "day", "week", "month");
 
     /** The sites of one configs folder, by their "order" (sites with the same one, or none, by their file's path). */
-    static List<Entry> read(ConfigFolder folder) {
+    static List<Entry> read(ConfigSource src, String owner) {
         Map<String, String> fileOf = new LinkedHashMap<>();
         List<Entry> out = new ArrayList<>();
-        for (Path file : folder.files("sites").values()) {
-            String where = ConfigFolder.name(file);
-            Entry e = entry(ConfigObject.of(ConfigFolder.read(file), where), file.getFileName().toString().replaceFirst("\\.json$", ""));
+        for (ConfigEntry c : src.all(owner, "sites")) {
+            String where = c.from();
+            Entry e = entry(ConfigObject.of(c.value(), where), c.id());
             String other = fileOf.put(e.site().id(), where);
             if (other != null) throw new ConfigException(where + ": \"id\" " + e.site().id() + " is already used by " + other);
             out.add(e);
@@ -43,7 +42,9 @@ final class SiteConfigReader {
                 o.has("media") ? o.texts("media") : null, o.text("testUrl"), o.text("testBody"));
         SiteValidator.check(site, fileId, o);
         for (String note : List.of("notes", "status", "checkedOn")) o.text(note);   // for the reader: only checked to be text
-        return new Entry(site, o.number("order", Long.MAX_VALUE), limits(o.object("limits")), watermarks(o.object("watermarks")), String.join("\n", o.texts("usageNotes")));
+        String logo = o.text("logo");   // (2027-01-02) its picture, by a short name (connections.Logos finds the file)
+        if (!logo.isEmpty() && !logo.matches("[a-z0-9-]+")) throw o.bad("logo", "is a short name: small letters, numbers and dashes (the picture's file name without .png)");
+        return new Entry(site, o.number("order", Long.MAX_VALUE), limits(o.object("limits")), watermarks(o.object("watermarks")), String.join("\n", o.texts("usageNotes")), logo);
     }
 
     private static Map<String, Object> limits(ConfigObject l) {

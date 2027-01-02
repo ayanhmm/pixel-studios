@@ -1,5 +1,10 @@
 # Status
 
+## 2027-01-02: data instead of code (PR #46, draft)
+- Alerts, menus, guide pages, card folders, connections' logos, limits, fonts, colour themes, new-video defaults, built-in Catalog cards, the voice studio's moods and starters, the 3D makers' looks, lands and towns, and Auto-pilot's words (tools, settings, groups, instructions) are config files now, read once at start through `ConfigSource`. Each was compared before and after, by id and field; Auto-pilot sends the same text, character for character.
+- Permissions, secrets and checks stay in code. What wasn't moved is listed in config-or-code.md → Not moved yet.
+- Tested with GitHub's runs and the changed groups here (`unit`, `layout_guard`, `addons`, `addons_3d`, `prop_maker`, `autopilot_mcp`, `autopilot_workflows`, `autopilot_missing_group`). Not tested: a live test video, compile and before/after pictures; light, dark and phone checks. Needs a restart (Java and config files).
+
 ## 2027-01-01: IndexTTS, a voice that borrows its emotion
 - New locally hosted voice model `indextts-voice` (port 9118, English): the voice card's sample says who speaks, and a line's or scene's **Emotion recording** (`emotion_sample`) how. With none, Qwen3-TTS voice design acts all the scene's lines first, is let go of, and IndexTTS borrows from those. Core: `voices.VoiceEmotions`; `ModelHost.rest` lets a model go.
 - On the owner's Mac its folder was copied from the earlier test, not downloaded. The Set up button's download has not been run.
@@ -719,7 +724,7 @@ The owner: "Fix 1–6" (layout-review-2026-12-10.md). Behaviour unchanged.
 - **Full suite (2026-12-09, a scratch copy with the autopilot group added, standard ports):** 145 passed, 1 failed (`test_map`: the map doesn't know the new group and files yet; rebuild it once the runner work is in), 1 part skipped (3D builder: no MakeHuman data in the copy).
 - **Keys:** never returned to the page; provider errors are cleaned of the key, Bearer values and token=… (`AutopilotLlm.clean`, tested with a provider echoing the key); keys.json is 0600 and stays out of backups (only a video's own add-on files are backed up). `PIXEL_STUDIOS_AUTOPILOT_REMOTE_PORTS` is a test-only switch and does nothing unless set. Ask me / Never are checked on the server when a tool call comes back (Never tools aren't offered either).
 - **Not tested:** any real provider (Groq, Gemini, Anthropic…: only stand-ins); a real build through a page job (the runner calls `makeAllScenes`; the job routes are tested); desktop notices; (start.sh now follows the shared add-on pattern: a private studio on the add-on's user-data, port 8771; checked by `rv50_start`).
-- **Live studio:** Java changed (add-on server): the live studio on 8765 needs a restart for Auto-pilot; until then its page shows an error box and AI agents stays "Loading…" (app.js is already live). The test map already knows the new group and files (rebuilt 2026-12-09). It also still lists `static/icons/autopilot.svg`, now moved to the add-on's `page/icons/` (2026-12-09): the rebuild fixes that too (test-map.json is held back by the supervisor).
+- **Live studio:** Java changed (add-on server): the live studio on 8765 needs a restart for Auto-pilot; until then its page shows an error box and AI agents stays "Loading…" (app.js is already live). The test map already knows the new group and files (rebuilt 2026-12-09). It also still lists `static/graphics/app-icons/autopilot.svg`, now moved to the add-on's `page/icons/` (2026-12-09): the rebuild fixes that too (test-map.json is held back by the supervisor).
 
 *Updated 2026-12-08 (code review 2026-12-08 findings 46–51 and the new tests committed as 685e47b).*
 

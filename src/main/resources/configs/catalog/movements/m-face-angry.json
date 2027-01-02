@@ -1,0 +1,9 @@
+{
+  "id": "m-face-angry",
+  "order": 160,
+  "name": "Angry (face)",
+  "description": "Brows down, eyes narrowed, teeth gritted. Needs ps-brows-angry, ps-eyes-narrow, ps-mouth-angry (each part only if drawn).",
+  "tags": ["face", "expression", "angry"],
+  "steps": [{"part": "brows", "kind": "show", "position": "angry", "duration": 2.0}, {"part": "eyes", "kind": "show", "position": "narrow", "duration": 2.0}, {"part": "mouth", "kind": "show", "position": "angry", "duration": 2.0}],
+  "when": "always"
+}

@@ -191,7 +191,7 @@ export default async function (check) {
     if (!ADDONS["blocky-world"]?.page || !maker) return true;   // not in this install
     const was = S.images, edit = maker.editModel, got = [];
     try {
-      const pic = (S.images || [])[0]?.url || "icons/images.svg";
+      const pic = (S.images || [])[0]?.url || "graphics/app-icons/images.svg";
       S.images = ["character", "world", "prop"].map((k) => ({ id: "selftest-" + k, name: k, url: pic, model: k === "world" ? undefined : "media/selftest.glb", tags: ["blocky " + k], created: "2026-12-25" }));
       maker.editModel = (x) => { got.push(x.id); };
       go("addon", "blocky-world"); await wait(100);

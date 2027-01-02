@@ -33,7 +33,7 @@ async function soundMaker(opts = {}) {
       <div class="sx-tools"><button type="button" class="ghost small sx-vary" data-tip="The same kind of sound, a little different each time">Try a variation</button><button type="button" class="ghost small sx-undo" disabled>${lineIcon("undo", 16)} Undo</button>
         <label class="check"><input type="checkbox" role="switch" class="sx-auto" ${prefs.soundAuto === false ? "" : "checked"}> Play after each change</label><span class="muted sx-state" role="status"></span></div></div>
     <div class="sd-card sx-whole"></div>
-    <div class="sd-card"><div class="row between" style="flex-wrap:wrap;gap:8px"><h3 class="sd-h" style="margin:0">Layers</h3><div class="row" style="gap:6px;flex-wrap:wrap;align-items:center"><span class="muted" style="font-size:var(--size-small)">Add</span>${["sine", "square", "noise-white", "noise-brown"].map((k) => `<button type="button" class="ghost small sx-add" data-add="${k}">＋ ${SX_SOURCES[k][0]}</button>`).join("")}</div></div>
+    <div class="sd-card"><div class="row between" style="flex-wrap:wrap;gap:8px"><h3 class="sd-h" style="margin:0">Layers</h3><div class="row" style="gap:6px;flex-wrap:wrap;align-items:center"><span class="muted" style="font-size:var(--size-small)">Add</span>${["sine", "square", "noise-white", "noise-brown"].map((k) => `<button type="button" class="ghost small sx-add" data-add="${k}">＋ ${sxSources()[k][0]}</button>`).join("")}</div></div>
       <div class="sx-layers"></div><div class="sx-times" aria-hidden="true"></div><div class="sx-panel"></div></div>
     ${detailsBoard({ name: opts.name || "", nameCls: "sx-name", namePlaceholder: "Name this sound", tags: "", own: ["sound effect", "made from a recipe", "sfx"], buttons: `<button value="cancel" class="ghost" formnovalidate>Close</button><button type="button" class="sx-save" data-save data-tip="Keeps it with your audios in the library: any video can use it, as music, a voice or a sound effect">Save to library</button>` })}`, () => true, { cls: "wide xwide" });
   const root = $("#modal-body"), q = (c) => root.querySelector(c), named = suggestName(q(".sx-name")), say = (t) => { q(".sx-state").textContent = t; }; wireTagEditors(root); sdEnter(root);
@@ -71,7 +71,7 @@ async function soundMaker(opts = {}) {
     $$(".sx-add", root).forEach((b) => { b.disabled = st.layers.length >= 8; });
   };
   const panel = () => {
-    const l = st.layers[sel]; sdRedraw(q(".sx-panel"), sxPanelHtml(l, sel)); q(".sx-panel").style.setProperty("--c", SX_SOURCES[l.source][1]);
+    const l = st.layers[sel]; sdRedraw(q(".sx-panel"), sxPanelHtml(l, sel)); q(".sx-panel").style.setProperty("--c", sxSources()[l.source][1]);
     $$("[data-part]", q(".sx-panel")).forEach((box) => sdSliders(box, SX_KEYS[box.dataset.part], (f, v, done) => {
       const at = f.g ? l[f.g] : l; if (f.k === "start") v = Math.min(v, st.length);
       if (v === undefined) delete at[f.k]; else at[f.k] = v;

@@ -1,0 +1,9 @@
+{
+  "id": "pose-pray",
+  "order": 40,
+  "name": "Pray",
+  "description": "Hands joined in front of the chest, head bowed a little.",
+  "type": "rigged-2d",
+  "tags": ["gesture", "pray"],
+  "joints": [{"part": "arm-l", "deg": -22.0}, {"part": "forearm-l", "deg": -118.0}, {"part": "arm-r", "deg": 22.0}, {"part": "forearm-r", "deg": 118.0}, {"part": "head", "y": 3.0}]
+}

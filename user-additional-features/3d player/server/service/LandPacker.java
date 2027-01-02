@@ -33,6 +33,7 @@ final class LandPacker {
     /** The scripts, ready to stand in a script element. page: the 3D player's own page folder. */
     static String scripts(String html, Path page) throws IOException {
         StringBuilder code = new StringBuilder("(function () {\nconst S = { images: [] }, ADDONS = {}, prefs = {};\n");
+        code.append(RenderLists.script());   // (2027-01-02) the lands', looks' and towns' values, as the page has them
         code.append(Files.readString(Config.staticDir().resolve("js/ui/setting-rows.js"))).append('\n');
         for (String part : WORLDS) code.append(Files.readString(page.resolve("worlds/" + part + ".js"))).append('\n');
         for (String part : PICTURES_ON) code.append(Files.readString(page.resolve("pictures-on/" + part + ".js"))).append('\n');

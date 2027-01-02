@@ -1,0 +1,29 @@
+{
+  "about": "The fonts, one list for the page and the server (util/Fonts.java, ui/rich-text.js). \"use\" says where each can be picked: \"drawn\" (text the studio draws into a picture or video: thumbnails, templates' font settings, text watermarks; offered only when its file is on this computer: \"mac\" in /System/Library/Fonts/Supplemental/, \"windows\" in the Windows Fonts folder, empty when that computer hasn't got it) or \"notes\" (the rich text of a note or a card, shown by the browser: \"css\" is the list of families it tries in turn). Never change or reuse an id: saved settings use it.",
+  "fonts": [
+    {"id": "arial-bold", "name": "Arial Bold", "css": "Arial", "weight": 700, "mac": "Arial Bold.ttf", "windows": "arialbd.ttf", "use": ["drawn"]},
+    {"id": "arial", "name": "Arial", "css": "Arial", "weight": 400, "mac": "Arial.ttf", "windows": "arial.ttf", "use": ["drawn"]},
+    {"id": "arial-black", "name": "Arial Black", "css": "Arial Black", "weight": 900, "mac": "Arial Black.ttf", "windows": "ariblk.ttf", "use": ["drawn"]},
+    {"id": "arial-rounded", "name": "Arial Rounded", "css": "Arial Rounded MT Bold", "weight": 700, "mac": "Arial Rounded Bold.ttf", "windows": "ARLRDBD.TTF", "use": ["drawn"]},
+    {"id": "impact", "name": "Impact", "css": "Impact", "weight": 400, "mac": "Impact.ttf", "windows": "impact.ttf", "use": ["drawn"]},
+    {"id": "din-condensed", "name": "DIN Condensed", "css": "DIN Condensed", "weight": 700, "mac": "DIN Condensed Bold.ttf", "windows": "", "use": ["drawn"]},
+    {"id": "verdana-bold", "name": "Verdana Bold", "css": "Verdana", "weight": 700, "mac": "Verdana Bold.ttf", "windows": "verdanab.ttf", "use": ["drawn"]},
+    {"id": "trebuchet-bold", "name": "Trebuchet Bold", "css": "Trebuchet MS", "weight": 700, "mac": "Trebuchet MS Bold.ttf", "windows": "trebucbd.ttf", "use": ["drawn"]},
+    {"id": "tahoma-bold", "name": "Tahoma Bold", "css": "Tahoma", "weight": 700, "mac": "Tahoma Bold.ttf", "windows": "tahomabd.ttf", "use": ["drawn"]},
+    {"id": "georgia-bold", "name": "Georgia Bold", "css": "Georgia", "weight": 700, "mac": "Georgia Bold.ttf", "windows": "georgiab.ttf", "use": ["drawn"]},
+    {"id": "times-bold", "name": "Times Bold", "css": "Times New Roman", "weight": 700, "mac": "Times New Roman Bold.ttf", "windows": "timesbd.ttf", "use": ["drawn"]},
+    {"id": "courier-bold", "name": "Courier Bold", "css": "Courier New", "weight": 700, "mac": "Courier New Bold.ttf", "windows": "courbd.ttf", "use": ["drawn"]},
+    {"id": "comic-bold", "name": "Comic Sans Bold", "css": "Comic Sans MS", "weight": 700, "mac": "Comic Sans MS Bold.ttf", "windows": "comicbd.ttf", "use": ["drawn"]},
+    {"id": "brush", "name": "Brush Script", "css": "Brush Script MT", "weight": 400, "mac": "Brush Script.ttf", "windows": "BRUSHSCI.TTF", "use": ["drawn"]},
+    {"id": "chalkduster", "name": "Chalkduster", "css": "Chalkduster", "weight": 400, "mac": "Chalkduster.ttf", "windows": "", "use": ["drawn"]},
+    {"id": "sans", "name": "Sans-serif", "css": "-apple-system, \"Helvetica Neue\", Arial, sans-serif", "use": ["notes"]},
+    {"id": "serif", "name": "Serif", "css": "Georgia, \"Times New Roman\", serif", "use": ["notes"]},
+    {"id": "typewriter", "name": "Typewriter", "css": "\"American Typewriter\", \"Courier New\", monospace", "use": ["notes"]},
+    {"id": "mono", "name": "Monospace", "css": "Menlo, Monaco, \"Courier New\", monospace", "use": ["notes"]},
+    {"id": "handwriting", "name": "Handwriting", "css": "\"Bradley Hand\", \"Segoe Print\", \"Comic Sans MS\", cursive", "use": ["notes"]},
+    {"id": "marker", "name": "Marker", "css": "\"Marker Felt\", \"Chalkboard SE\", fantasy", "use": ["notes"]},
+    {"id": "display", "name": "Display", "css": "Futura, \"Avenir Next Condensed\", \"Trebuchet MS\", sans-serif", "use": ["notes"]},
+    {"id": "rounded", "name": "Rounded", "css": "ui-rounded, \"SF Pro Rounded\", \"Arial Rounded MT Bold\", sans-serif", "use": ["notes"]},
+    {"id": "elegant", "name": "Elegant", "css": "Didot, \"Bodoni 72\", \"Palatino\", serif", "use": ["notes"]}
+  ]
+}

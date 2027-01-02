@@ -178,6 +178,8 @@ function sceneBigText(ctx) {
     if (ctx.LY.text?.hide) return "";
     const d = num("big_text", "delay", 0.3), look = `${fontCss("big_text")};color:${val("big_text", "colour")};font-size:${num("big_text", "size", 6)}cqh;`;
     EV.text = d;
+    ctx.textWords = text.trim().split(/\s+/u).length;   // (2027-01-02) read at the Dragging scene alert's pace, from when it is all in:
+    ctx.textShown = bt.motion === "lower-third" ? 1 : bt.motion === "punch" ? 0.8 : d + 0.8;   // (the typewriter's below)
     if (bt.motion === "lower-third") {
       const fx = sceneTextFx(ctx, "big_text", { text, start: 0.6, motion: bt.motion, lower: true });
       textHtml = `<div class="t lower" style="${look}${zt}background:${val("big_text", "bar")};${anims([A("t", "from{transform:translateX(-110%)}to{transform:none}", 0.6, 0.4, { easing: "cubic-bezier(.2,.8,.3,1)" }), ...fx.anims])}">${fx.wrap(fx.inner ?? esc(text))}</div>`;
@@ -191,6 +193,7 @@ function sceneBigText(ctx) {
         const letters = typeof Intl !== "undefined" && Intl.Segmenter ? [...new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(text)].map((x) => x.segment) : Array.from(text);
         const step = 1 / num("big_text", "speed", 18);
         kf.push(`@keyframes ${id}-ty{from{opacity:0}to{opacity:1}}`);
+        ctx.textShown = 0.3 + letters.length * step;   // (2027-01-02) the last letter is in
         inner = letters.map((ch, i) => /\s/.test(ch) ? esc(ch) : `<i style="animation:${id}-ty .01s linear ${(0.3 + i * step).toFixed(3)}s both">${esc(ch)}</i>`).join("");
       }
       const fx = sceneTextFx(ctx, "big_text", { text, start: bt.motion === "punch" ? 0.2 : bt.motion === "type" ? 0.3 : d, motion: bt.motion });
@@ -273,9 +276,11 @@ function sceneCamera(ctx) {
   const { cam, val, num, A, xs, size } = ctx;
   const camAnims = [ctx.CU("camera", "cam")].filter(Boolean);
   let camOrigin = "";
-  const startAt = (secs) => { const w = val("camera", "when"); if (!w || !CAM_WHEN.includes(cam.motion)) return secs;
+  if (camAnims.length) ctx.camEnd = ctx.D;   // (2027-01-02) a camera of its own: its end isn't known here, so it counts as moving to the end (Dragging scene)
+  const startAt0 = (secs) => { const w = val("camera", "when"); if (!w || !CAM_WHEN.includes(cam.motion)) return secs;
     const t = ctx.at(w, num("camera", "offset", 0)); if (t != null) return t;
     ctx.camMiss = { when: w, used: secs }; return secs; };
+  const startAt = (secs) => { const t = startAt0(secs), d = { push: 5, pull: 5, pan: 5, face: 1.2, shake: 0.6 }[cam.motion]; if (d) ctx.camEnd = Math.max(ctx.camEnd || 0, t + num("camera", "duration", d)); return t; };   // when its move ends
   if (cam.motion === "push" || cam.motion === "pull") { const a = 1 + num("camera", "amount", 8) / 100; camAnims.push(A("cam", `from{transform:scale(${cam.motion === "push" ? 1 : a})}to{transform:scale(${cam.motion === "push" ? a : 1})}`, num("camera", "duration", 5), startAt(0))); }
   if (cam.motion === "pan") { const d = (val("camera", "direction") === "right" ? 1 : -1) * num("camera", "distance", 8); camAnims.push(A("cam", `from{transform:scale(1.15) translateX(0)}to{transform:scale(1.15) translateX(${d}%)}`, num("camera", "duration", 5), startAt(0))); }
   if (cam.motion === "face") { camOrigin = `transform-origin:${xs[0] ?? 50}% ${100 - size * 0.78}%;`; camAnims.push(A("cam", `from{transform:scale(1)}to{transform:scale(${1 + num("camera", "amount", 30) / 100})}`, num("camera", "duration", 1.2), startAt(num("camera", "delay", 1)))); }

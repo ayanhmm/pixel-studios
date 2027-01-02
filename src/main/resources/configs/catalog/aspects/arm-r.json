@@ -1,0 +1,8 @@
+{
+  "id": "arm-r",
+  "order": 60,
+  "name": "Arm, right",
+  "description": "Swings and waves; turns at its top (the shoulder).",
+  "tags": ["character"],
+  "pivot": "top"
+}

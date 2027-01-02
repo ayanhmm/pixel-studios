@@ -1,0 +1,47 @@
+{
+  "about": "What Auto-pilot is told about this folder's tools: what each one does (description), the line the chat shows while one runs (progress), and what each of its settings is (parameters; \"pieces.shape\" is the shape of each piece). {{name}} puts in the part of that name. The tools themselves, their settings, their types and who may use them stay in the code, found by id. A tool whose words are missing isn't offered, and the log says which. A change shows after a restart.",
+  "tools": [
+    {
+      "id": "search_ideas",
+      "description": "Ideas whose title, notes or captions have the words.",
+      "progress": "Searched the ideas for",
+      "parameters": {
+        "q": "Words"
+      }
+    },
+    {
+      "id": "open_idea",
+      "description": "One idea in full.",
+      "progress": "Opened the idea",
+      "parameters": {
+        "idea_id": "The idea's id"
+      }
+    },
+    {
+      "id": "add_idea",
+      "description": "Add an idea: {title?, text?, color?, pinned?, project_id?}.",
+      "progress": "Added the idea",
+      "parameters": {
+        "fields": "The idea"
+      }
+    },
+    {
+      "id": "change_idea",
+      "description": "Change an idea's fields.",
+      "progress": "Changed the idea",
+      "parameters": {
+        "idea_id": "The idea's id",
+        "fields": "The fields"
+      }
+    },
+    {
+      "id": "idea_to_video",
+      "description": "Make a script-only video from an idea {project_id?, prompts?}.",
+      "progress": "Made a video from the idea",
+      "parameters": {
+        "idea_id": "The idea's id",
+        "fields": "{project_id?, prompts?}"
+      }
+    }
+  ]
+}

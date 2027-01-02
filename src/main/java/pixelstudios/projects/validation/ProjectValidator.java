@@ -65,7 +65,8 @@ public final class ProjectValidator {
             if (custom) { out.put(Keys.WIDTH, (long) Util.num(v, Keys.WIDTH)); out.put(Keys.HEIGHT, (long) Util.num(v, Keys.HEIGHT)); }
             vs.add(out);
         }
-        if (vs.size() > 4) return "At most 4 extra crop versions.";
+        int most = pixelstudios.config.Limits.value("crop-versions");   // configs/lists/limits.json
+        if (vs.size() > most) return "At most " + most + " extra crop versions.";
         body.put(Keys.CROPS, vs);
         return null;
     }

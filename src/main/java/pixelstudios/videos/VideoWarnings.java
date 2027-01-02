@@ -21,7 +21,7 @@ import java.util.Map;
 /**
  * (2026-12-15) A video's warnings that need no drawing: scenes left out, missing pictures, pictures that aren't the video's
  * own, a voice that is gone or out of date, a missing scene file, and (video level) no cover or covers. (2027-01-01) Their
- * names, words and must-fix are in configs/lists/warnings.json (catalog.WarningList); the plain ones are rules there over the
+ * names, words and must-fix are in configs/lists/warnings/ (catalog.WarningList); the plain ones are rules there over the
  * scene's facts (see {@link #facts}), the rest are worked out here by their id. The page shows these and keeps only the checks
  * that need the scenes drawn (overlaps, words, framing), so each warning is said once. Each warning is {scene: its label ("Clip 2"), scene_id ("" for the whole video), kind, text, must_fix}; "Left out"
  * and "Missing pictures" are must_fix (the video would come out without something). build_makes: true marks one that a
@@ -79,7 +79,8 @@ public final class VideoWarnings {
     private static void delivery(Map<String, Object> reel, Map<String, Object> clip, String label, String id, List<Map<String, Object>> out) {
         Map<String, Object> project = Records.project(reel);
         if (!Util.str(Records.effective(project, reel), Keys.VOICE_STYLE).equals("expressive")) return;
-        for (String n : Deliveries.pickedBy(clip)) if (!Deliveries.resolved(project, reel, clip).containsKey(n))
+        Map<String, Object> table = Deliveries.resolved(project, reel, clip);
+        for (String n : Deliveries.pickedBy(clip)) if (!table.containsKey(Deliveries.readAs(table, n)))
             out.add(warn(label, id, "dialogue-delivery", "", "delivery", n));
     }
 
@@ -105,9 +106,11 @@ public final class VideoWarnings {
             out.add(alert.equals("left-out-made-missing") ? buildMakes(w) : w);
         }
         pictures(reel, clip, t, label, id, out);
+        DraggingScenes.Drag drag = DraggingScenes.of(reel, clip, c);   // (2027-01-02) nothing new happens for a while after its words
+        if (drag != null) { Map<String, Object> w = Util.obj("scene", label, "scene_id", id); w.putAll(DraggingScenes.warning(drag)); out.add(w); }
     }
 
-    /** (2027-01-01) What the list's rules may ask of a scene (the facts in configs/lists/warnings.json). c: Model.clipOut. */
+    /** (2027-01-01) What the list's rules may ask of a scene (the facts in configs/lists/warnings/). c: Model.clipOut. */
     public static Map<String, Object> facts(Map<String, Object> reel, Map<String, Object> clip, Map<String, Object> c) {
         Map<String, Object> f = new java.util.LinkedHashMap<>();
         f.put("scenes_silent", AudioMix.scenesSilent(reel));

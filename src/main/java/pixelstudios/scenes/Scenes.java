@@ -5,7 +5,6 @@ import pixelstudios.util.Keys;
 import pixelstudios.store.SiteData;
 import pixelstudios.store.Records;
 import pixelstudios.catalog.Story;
-import pixelstudios.store.StoreFiles;
 import pixelstudios.templates.TemplateNeeds;
 import pixelstudios.templates.CameraMoves;
 import pixelstudios.templates.TemplateScene;
@@ -31,26 +30,21 @@ import java.util.Map;
  * <p><b>Each video and each project</b> may have: {@code language} (en | hi | hinglish), {@code voice}, {@code subtitles}
  * (words drawn on the video by the renderer; not a caption site), {@code template}, {@code music_mood}, and the
  * scene defaults {@code maker} and {@code camera}. A video's own value wins, else its project's, else the studio's
- * default; a scene's maker and camera win over the video's. Suggestions for the text ones are in
- * src/main/resources/configs/options/render-options.json (any text is allowed, so new voices and templates need no code change).
+ * default; a scene's maker and camera win over the video's. The languages are in configs/lists/languages.json
+ * ({@link Languages}, 2027-01-02; until then options/render-options.json, whose unused voice, music mood, camera and maker
+ * suggestions were removed: the page offers the Catalog's camera moves, the voice models' voices and its own three makers).
  */
 public final class Scenes {
     private Scenes() {}
 
     /** What a scene has besides its idea (prompt). */
     public static final List<String> SCENE_KEYS = List.of("narration", "on_screen_text", "caption_text", "camera", "length", "maker", "emotion", "intensity", "speed", "pause_after", "lines", "emotions", "video_style", "video_style_settings", "direction", "emotion_sample", "time_marks");   // emotion…emotions: an expressive voice (see Voice; emotions: its own versions of dialogue deliveries); video_style…: the scene's own video style (2026-12-27); direction: how to say it, for voice models that act (2026-12-29); time_marks: named lists of times an add-on wrote (TimeMarks, 2026-12-30)
-    public static final List<String> LANGUAGES = List.of("en", "hi", "hinglish");
     static final List<String> MAKERS = List.of("site", "render", "custom");
 
-    private static Map<String, Object> options;
-
-    /** Suggestions shown in the page (voices, templates, music moods, camera moves, languages). */
-    public static synchronized Map<String, Object> options() {
-        if (options == null) {
-            options = StoreFiles.readJson(Config.options().resolve("render-options.json"), new LinkedHashMap<>());
-            options.remove(Keys._NOTE);
-        }
-        return options;
+    /** /api/state's render_options (kept for whatever reads it): the languages as [[id, name]…]. The page reads them
+     *  from configs/lists/languages.json, once, when it opens. */
+    public static Map<String, Object> options() {
+        return Util.obj(Languages.LIST, Languages.pairs());
     }
 
     /** Why a maker can't be used, or null: site, render, custom, or site:&lt;a generation or clipping site&gt;. */
@@ -95,7 +89,7 @@ public final class Scenes {
             if (!body.containsKey(k) || body.get(k) == null) continue;
             Object v = body.get(k);
             String bad = switch (k) {
-                case "language" -> LANGUAGES.contains(String.valueOf(v)) || "".equals(v) ? null : "language must be en, hi or hinglish";
+                case "language" -> Languages.known(v) || "".equals(v) ? null : Languages.error();
                 case "subtitles" -> v instanceof Boolean ? null : "subtitles must be true or false";
                 case "voice_style" -> "".equals(v) || Voice.STYLES.contains(String.valueOf(v)) ? null : "voice_style must be plain or expressive";
                 case "maker" -> "".equals(v) ? null : makerError(v);

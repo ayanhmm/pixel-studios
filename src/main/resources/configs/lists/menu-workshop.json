@@ -1,0 +1,25 @@
+{
+  "about": "The Workshop's tools (2027-01-02): its sections in order, and each tool's section, name, picture (js/ui/tab-symbol-pictures.js: a line icon, or a page's picture by its address) and the line on its card. The Workshop page, its side column and ⌘K read it. What a tool opens, its tabs and their buttons stay in ui/workshop-menu.js (WS_TOOL_CODE), found by the tool's id; a tool whose code is missing is left out. Never change an id: it is the tool's address, /workshop/<id>.",
+  "sections": [
+    {"id": "sound", "name": "Sound"},
+    {"id": "pictures", "name": "Pictures"},
+    {"id": "video", "name": "Video"},
+    {"id": "3d-player", "name": "3D player"},
+    {"id": "miscellaneous", "name": "Miscellaneous"}
+  ],
+  "pages": [
+    {"id": "voice-studio", "section": "sound", "name": "Music studio", "picture": "mic", "about": "Record voiceovers, take after take, and polish them."},
+    {"id": "music-beds", "section": "sound", "name": "Music beds", "picture": "/audio", "about": "Quiet music for under a voice, made on this Mac."},
+    {"id": "sound-effects", "section": "sound", "name": "Sound effects", "picture": "speaker", "about": "Whooshes, hits, rain and other sounds for a scene."},
+    {"id": "drawing-desk", "section": "pictures", "name": "SVG art", "picture": "nib", "about": "Draw characters, things and places, with parts that can move."},
+    {"id": "cover-maker", "section": "pictures", "name": "Cover maker", "picture": "/thumbnails", "about": "Lay out a thumbnail from pictures and a title."},
+    {"id": "watermarks", "section": "pictures", "name": "Watermark maker", "picture": "/watermarks", "about": "Make the small mark that sits on your videos."},
+    {"id": "film-editor", "section": "video", "name": "Film editor", "picture": "clapper", "about": "Cut and join clips, sound and text on a timeline."},
+    {"id": "template-editor", "section": "video", "name": "Template editor", "picture": "/templates", "about": "Decide how a scene looks and moves, part by part."},
+    {"id": "3d-player", "section": "3d-player", "name": "Basic art", "picture": "cube", "about": "3D people, worlds, things and movements for your scenes: make them, turn them, try their moves."},
+    {"id": "blocky-world", "section": "3d-player", "name": "Blocky art", "picture": "blocky", "about": "Blocky people, toy-style people, animals, lands and things, in styles of our own."},
+    {"id": "3d-scenes", "section": "3d-player", "name": "3D scenes", "picture": "film", "about": "Your 3D characters walking and talking in a town, filmed with camera cuts."},
+    {"id": "ideas-keeper", "section": "miscellaneous", "name": "Ideas keeper", "picture": "ideas", "about": "Keep ideas for later: its Overview is your idea board, its Idea board tab writes a new one."},
+    {"id": "studio-packs", "section": "miscellaneous", "name": "Studio packs", "picture": "shop", "about": "Packs of guides, styles, pictures and sounds to add to your own."}
+  ]
+}

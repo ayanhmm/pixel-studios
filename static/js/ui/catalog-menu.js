@@ -2,36 +2,44 @@
 // (owner: "the catalog page, let's turn it into the workshop style … a second collapsible side menu", with every page named as in the
 // template editor, and every category a page of its own) The word Catalog at the bottom of the left menu, above Workshop, opens Browse all, and on every Catalog
 // page the second side column (#sub-rail, drawn by ui/workshop-menu.js's sideColumn) lists the groups below. The Library keeps its own menu. ⌘K reads the same list (RAIL_GROUPS.catalog, ui/rail-flyout.js).
-// A page: {id (its address after /catalog/, "" for Templates), name, pic (a line icon)}. A block kind's page is named by kindName, as the
-// template editor names it. An add-on's tab with several pages gives them itself: pages() → [[id, name, line icon]] (/catalog/<tab>/<id>).
-const CATALOG_KIND_PIC = { layout: "templates", character: "person", things: "cube", background: "land", bg_element: "sun", big_text: "letter", captions: "captions", camera: "clip", transition: "fade", sound: "music" };
-// (2026-12-29, owner: "can we have another card for equaliser, existing one can be named Baseline audio") Audio has two pages, so the first has a name of its own.
-const CATALOG_KIND_NAME = { sound: "Baseline audio" };
-const catalogKind = (k) => ({ id: k, name: CATALOG_KIND_NAME[k] || kindName(k), pic: CATALOG_KIND_PIC[k] });
+// A page: {id (its address after /catalog/, "" for Templates), name, pic (a line icon)}. An add-on's tab with several pages gives them
+// itself: pages() → [[id, name, line icon]] (/catalog/<tab>/<id>).
+// (2027-01-02, the owner: "one list per menu … what an entry opens stays in code, by id") The sections, the groups in order (name,
+// picture, the line on its card) and each group's pages are configs/lists/menu-catalog.json. Here stays what comes from code: a block
+// kind's name (kindName, as the template editor names it), an add-on tab's own name and pages, and the two groups whose pages an
+// add-on gives (CATALOG_GROUP_PAGES). An add-on's tab the list doesn't place is a group of its own under More.
 const catalogTabPages = (key, tab) => (tab?.pages?.() || []).map(([id, name, pic]) => ({ id: `${key}/${id}`, name, pic: pic || tab.line || "effects" }));
-const CATALOG_IN_CAMERA = "video-styles";   // (the add-on's page that stands in Camera, as it does in the template editor)
-const CATALOG_IN_AUDIO = ["voice-tuning", "equalisers"];   // (the voice studio's pages that stand in Audio)
+const CATALOG_GROUP_PAGES = {
+  overlays: (pages) => ADDONS["explainer-blocks"]?.pages ? catalogTabPages("explainers", ADDONS["explainer-blocks"]) : pages,   // the add-on's own pages, else its one page
+  "motion-effects": (pages) => pages.length ? [...pages, ...catalogTabPages("motion-effects", TPL_ADDON_TABS["motion-effects"])] : [],   // All effects, then each effect (the add-on names them)
+};
+const catalogList = () => { const m = LISTS_NOW()["menu-catalog"]; return m && typeof m === "object" ? m : {}; };
+/** A page of the list as the column and the tabs show it, or null when it can't show (an add-on tab that isn't installed). */
+function catalogPage(p) {
+  if (!p) return null;
+  if (p.add_on_tab) { const t = TPL_ADDON_TABS[p.id]; return t ? { id: p.id, name: t.label, pic: t.line || "effects" } : null; }
+  if (p.needs_tab && !TPL_ADDON_TABS[p.needs_tab]) return null;
+  return { id: typeof p.address === "string" ? p.address : p.id, name: p.block_kind ? p.name || kindName(p.id) : p.name, pic: p.picture };
+}
+/** A block kind's Catalog page: its id, name and picture (the Catalog's own page of that kind shows them). */
+const catalogKind = (k) => catalogPage((catalogList().pages || []).find((p) => p && p.id === k && p.block_kind)) || { id: k, name: kindName(k), pic: undefined };
 // (2026-12-27, owner: "single pages from the left tab and then upper tabs inside them") The column's entries are these groups; the pages of
 // one are the row of tabs at its top (catalogTabs), and Browse all is the page with every group as a card, as the Workshop's All tools.
 // A group: {section, id, name, pic, say (one plain line for its card), pages}.
 const CATALOG_ALL = "browse-all";
 function catalogGroups() {
-  const overlays = ADDONS["explainer-blocks"], effects = TPL_ADDON_TABS["motion-effects"], tab = (key) => TPL_ADDON_TABS[key] && { id: key, name: TPL_ADDON_TABS[key].label, pic: TPL_ADDON_TABS[key].line || "effects" };
-  const group = (section, id, name, pic, say, pages) => ({ section, id, name, pic, say, pages: pages.filter(Boolean) });
-  return [   // (2026-12-27, owner: "divide it into sections, similar to how we have in workshop") section: the heading it stands under, in the column and on Browse all
-    group("Ready-made", "templates", "Templates", "all", "Whole looks for a scene, ready to use.", [{ id: "", name: "Templates", pic: "all" }]),
-    group("In the scene", "staging", "Staging", "templates", "Where everyone stands, and who and what is in the scene.", ["layout", "character", "things"].map(catalogKind)),
-    group("In the scene", "backdrop", "Backdrop", "land", "How the background moves, and what moves in it.", ["background", "bg_element"].map(catalogKind)),
-    group("In the scene", "rigging", "Rigging", "movement", "How characters move: movements, poses and the parts that can move.", [{ id: "movements", name: "Movements", pic: "movement" }, { id: "poses", name: "Poses", pic: "pose" }, { id: "aspects", name: "Movable aspects", pic: "aspects" }]),
-    group("In the scene", "overlays", "Smart overlays", "explainer", "Quizzes, charts, maps and clips drawn over a scene.", overlays?.pages ? catalogTabPages("explainers", overlays) : [{ id: "explainers", name: "Smart overlays", pic: "explainer" }]),
-    // (2026-12-27, owner) a section for words: the effects, each a tab (the add-on names them), and the letters themselves
-    group("Text", "motion-effects", "Motion effects", "effects", "Letters, lines, shapes and paths that make words move.", effects ? [{ id: "motion-effects", name: "All effects", pic: "effects" }, ...catalogTabPages("motion-effects", effects)] : []),
-    group("Text", "typography", "Typography", "letter", "How the big words and the captions look.", ["big_text", "captions"].map(catalogKind)),
-    group("Camera and sound", "camera", "Camera", "clip", "Camera moves, the cut to the next scene, and whole video looks.", [...["camera", "transition"].map(catalogKind), tab(CATALOG_IN_CAMERA)]),
-    group("Camera and sound", "audio", "Audio", "music", "How a scene uses music and sound, who speaks, and how its lines are said.", [catalogKind("sound"), { id: "deliveries", name: "Dialogue delivery", pic: "mic" }, { id: "voice-samples", name: "Voice samples", pic: "person" }, ...CATALOG_IN_AUDIO.map(tab)]),
-    // another add-on's tab: a group of its own
-    ...Object.entries(TPL_ADDON_TABS).filter(([k]) => ![CATALOG_IN_CAMERA, ...CATALOG_IN_AUDIO, "motion-effects"].includes(k)).map(([k, x]) => group("More", k, x.label, x.line || "effects", x.say || "", x.pages ? catalogTabPages(k, x) : [tab(k)])),
-  ].filter((g) => g.pages.length);
+  const m = catalogList(), sections = Object.fromEntries(menuPlace(m.sections).map((x) => [x.id, x.name]));
+  const pages = Object.fromEntries((Array.isArray(m.pages) ? m.pages : []).filter((p) => p && typeof p.id === "string").map((p) => [p.id, p]));
+  const placed = new Set((Array.isArray(m.pages) ? m.pages : []).flatMap((p) => p?.add_on_tab ? [p.id] : p?.needs_tab ? [p.needs_tab] : []));
+  const more = sections.more || "More";
+  const listed = menuPlace(m.groups).map((g) => {   // (2026-12-27, owner: "divide it into sections, similar to how we have in workshop")
+    const own = (Array.isArray(g.pages) ? g.pages : []).map((id) => catalogPage(pages[id])).filter(Boolean);
+    return { section: sections[g.section] || more, id: g.id, name: g.name, pic: g.picture, say: g.about || "", pages: CATALOG_GROUP_PAGES[g.id] ? CATALOG_GROUP_PAGES[g.id](own) : own };
+  });
+  // another add-on's tab: a group of its own
+  const others = Object.entries(TPL_ADDON_TABS).filter(([k]) => !placed.has(k)).map(([k, x]) => ({ section: more, id: k, name: x.label, pic: x.line || "effects", say: x.say || "",
+    pages: x.pages ? catalogTabPages(k, x) : [{ id: k, name: x.label, pic: x.line || "effects" }] }));
+  return listed.concat(others).filter((g) => g.pages.length);
 }
 /** [[a section, its groups]], in order. */
 const catalogSections = (groups = catalogGroups()) => [...new Set(groups.map((g) => g.section))].map((name) => [name, groups.filter((g) => g.section === name)]);

@@ -1,0 +1,29 @@
+{
+  "about": "What Auto-pilot is told about this folder's tools: what each one does (description), the line the chat shows while one runs (progress), and what each of its settings is (parameters; \"pieces.shape\" is the shape of each piece). {{name}} puts in the part of that name. The tools themselves, their settings, their types and who may use them stay in the code, found by id. A tool whose words are missing isn't offered, and the log says which. A change shows after a restart.",
+  "tools": [
+    {
+      "id": "investigate_chat",
+      "description": "Look into one Auto-pilot chat (a workflow step's chat too): its state, the tool steps that failed and why, tools that kept failing, the longest quiet gaps, what it waits on, its last lines, and a one-line verdict on where it got stuck. Read-only.",
+      "progress": "Looked into the chat",
+      "parameters": {
+        "chat": "The chat's id (ch-…) or words of its title"
+      }
+    },
+    {
+      "id": "investigate_run",
+      "description": "Look into one workflow run: each step's state, tries and time, the step chats that failed or were sent back (with their own verdicts), what it waits on, its last lines, and a one-line verdict. Read-only.",
+      "progress": "Looked into the run",
+      "parameters": {
+        "run": "The run's id (run-…), or a workflow's id or name for its newest run"
+      }
+    },
+    {
+      "id": "list_chats",
+      "description": "Find chats by words in their title or log (newest first): their ids, titles and states.",
+      "progress": "Listed the chats",
+      "parameters": {
+        "q": "Words to look for, or leave out for all"
+      }
+    }
+  ]
+}

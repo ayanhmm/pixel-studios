@@ -3,20 +3,7 @@
 
 const WB_SEA = 5.35;
 /** The lands: ground colours (low, high), rock on steep places, how rough (amp), how thick the trees stand and which (plants.js: [tree, weight]…), ground plants' colour. */
-const WB_BIOMES = {
-  meadow: { name: "Meadow", ground: ["#7dbb4f", "#92c95d"], rock: "#8f8a7d", density: 0.05, trees: [["round", 4], ["pine", 1]] },
-  forest: { name: "Forest", ground: ["#4f8a3c", "#639f47"], rock: "#77756a", density: 0.17, trees: [["pine", 3], ["round", 3], ["tall", 2]] },
-  birch: { name: "Birch wood", ground: ["#7fb558", "#98c96a"], rock: "#97948a", density: 0.14, trees: [["birch", 5], ["round", 1]] },
-  autumn: { name: "Autumn wood", ground: ["#a89a4a", "#bda652"], rock: "#8a8072", density: 0.13, trees: [["amber", 4], ["russet", 3], ["pine", 1]] },
-  blossom: { name: "Blossom garden", ground: ["#86c063", "#a0d077"], rock: "#a39d96", density: 0.09, trees: [["blossom", 5], ["round", 1]] },
-  beach: { name: "Tropical beach", ground: ["#f0dca4", "#7fbf5a"], rock: "#a89c84", density: 0.06, sandy: 1.6, trees: [["palm", 1]] },
-  desert: { name: "Desert", ground: ["#e2bd78", "#efd08e"], rock: "#c08a55", density: 0.025, sandy: 9, dunes: true, trees: [["cactus", 4], ["palm", 1]] },
-  canyon: { name: "Red canyon", ground: ["#c9764a", "#d98b58"], rock: "#a9512f", density: 0.014, amp: 1.7, steps: 2.4, sandy: 9, trees: [["cactus", 3], ["dead", 2]] },
-  savanna: { name: "Savanna", ground: ["#c9b055", "#d8c169"], rock: "#a28d62", density: 0.03, trees: [["acacia", 5]] },
-  snow: { name: "Snow", ground: ["#e6eef6", "#f8fbff"], rock: "#8d99a8", density: 0.07, ice: true, trees: [["snowpine", 5]] },
-  mountains: { name: "Mountains", ground: ["#6d9a4b", "#82ac58"], rock: "#83817c", density: 0.07, amp: 2, peaks: true, trees: [["pine", 5]] },
-  volcanic: { name: "Volcanic", ground: ["#4a4346", "#5b5154"], rock: "#322c30", density: 0.03, amp: 1.5, lava: true, sandy: 0.2, trees: [["dead", 1]] },
-};
+const WB_BIOMES = wdList("3d-basic-lands", "lands");   // (2027-01-02) resources/configs/lists/3d-basic-lands.json
 const WB_WATERS = { none: "None", river: "River", lake: "Lake", sea: "Sea behind", island: "Island" };
 const WB_SIZES = { 32: "Small", 40: "Medium", 56: "Large" };
 

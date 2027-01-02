@@ -1,0 +1,11 @@
+{
+  "id": "conch",
+  "order": 10,
+  "name": "Conch",
+  "description": "A conch shell blown: for the start of a battle or a prayer.",
+  "tags": ["instrument", "hit"],
+  "volume": 15,
+  "match": ["conch", "shankh", "shankha", "panchajanya"],
+  "en": ["conch", "conch shell", "blew the conch", "blow the conch"],
+  "hi": ["शंख", "शंखनाद", "पांचजन्य", "पाञ्चजन्य", "shankh", "shankha", "shankhnaad", "shankhnad", "panchajanya"]
+}

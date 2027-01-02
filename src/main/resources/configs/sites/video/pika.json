@@ -1,6 +1,7 @@
 {
   "id": "pika",
   "name": "Pika",
+  "logo": "pika",
   "url": "https://pika.art/",
   "freePlan": "Small free allowance; playful effects (squish, explode, swap).",
   "plan": "free + paid",

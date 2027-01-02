@@ -3,7 +3,6 @@
 // pressing a card plays it there. A card's ⋮ has ✎ Change and try (its settings, words of your own, played as you
 // change them) and ＋ Make a block with it (a title text or captions block of your own with this look set); ＋ at the top
 // does the same from a list of looks. An effect is also set in any block's Settings tab, or on a cast member's path.
-if (typeof cardFields === "function") cardFields("motion-effects", [["effect", "Which effect it belongs to"], ["needs", "Where it is set"], ["created", "Created time", true]]);   // (2026-12-24) Contents
 const MFX_WHERE = { big_text: "Title text", captions: "Captions", cast: "a cast member's path (Staging → Cast)" };
 const MFX_SAMPLE = "Make it move";
 // The scene the cards play: the studio's Story card template with its Gold fade big text (any template and any big

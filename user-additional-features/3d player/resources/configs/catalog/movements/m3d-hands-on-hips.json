@@ -1,0 +1,10 @@
+{
+  "id": "m3d-hands-on-hips",
+  "order": 350,
+  "name": "Hands on hips",
+  "description": "3D: both hands on the hips: confident, waiting, telling off.",
+  "tags": ["3d"],
+  "type": "3d",
+  "steps": [{"part": "arm-r", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "deg": -20.0, "swing": 34.0, "twist": -22.0}, {"at": 1.0, "deg": -20.0, "swing": 34.0, "twist": -22.0}]}, {"part": "forearm-r", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "deg": 56.0, "swing": -34.0, "twist": 24.0}, {"at": 1.0, "deg": 56.0, "swing": -34.0, "twist": 24.0}]}, {"part": "hand-r", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "deg": -16.0, "swing": -12.0, "twist": 4.0}, {"at": 1.0, "deg": -16.0, "swing": -12.0, "twist": 4.0}]}, {"part": "arm-l", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "deg": 20.0, "swing": 34.0, "twist": 22.0}, {"at": 1.0, "deg": 20.0, "swing": 34.0, "twist": 22.0}]}, {"part": "forearm-l", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "deg": -56.0, "swing": -34.0, "twist": -24.0}, {"at": 1.0, "deg": -56.0, "swing": -34.0, "twist": -24.0}]}, {"part": "hand-l", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "deg": 16.0, "swing": -12.0, "twist": -4.0}, {"at": 1.0, "deg": 16.0, "swing": -12.0, "twist": -4.0}]}, {"part": "fingers-l", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "deg": 25.0}, {"at": 1.0, "deg": 25.0}]}, {"part": "fingers-r", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "deg": 25.0}, {"at": 1.0, "deg": 25.0}]}],
+  "when": "always"
+}

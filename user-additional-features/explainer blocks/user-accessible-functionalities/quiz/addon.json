@@ -1,6 +1,7 @@
 {
   "id": "explainer-quiz",
   "name": "Quiz",
+  "order": 10,
   "what": "A question with 2 to 4 options that pop in one by one, a countdown ring, then the answer shown: the right option lights up with a tick and the others fade. The answer can come on a word of the narration. Part of the smart overlays add-on.",
   "scripts": ["page/quiz.js"]
 }

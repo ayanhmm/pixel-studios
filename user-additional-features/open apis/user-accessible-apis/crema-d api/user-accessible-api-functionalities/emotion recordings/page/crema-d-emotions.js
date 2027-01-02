@@ -1,13 +1,12 @@
 // CREMA-D emotion recordings: the search box under ＋ Add → Online libraries (2026-12-31). Real actors' short recordings, found by
 // emotion, the clearest first. The studio searches and downloads; ▶ plays a recording straight from the service.
 // CR.q is the emotion (the shared search needs one word to search for); CR.words is what is said in it.
-const CR = { q: "angry", words: "", gender: "", strength: "30", page: 1, results: null, busy: false, error: "", count: 0, pages: 0 };
-const CR_EMOTIONS = [["angry", "Angry"], ["sad", "Sad"], ["fear", "Afraid"], ["happy", "Happy"], ["disgust", "Disgusted"], ["neutral", "Calm"]];
+const CR = { q: libDefault("cremad", "emotion"), words: "", gender: libDefault("cremad", "gender"), strength: libDefault("cremad", "strength"), page: 1, results: null, busy: false, error: "", count: 0, pages: 0 };
 function cremaDBox() {
   return srcFrame("cremad", { title: "🎭 CREMA-D: actors' emotions", about: help("cremad-emotions.search"),
-    results: cremaDResults(), body: srcQuery("cremad", CR.words, "words they say (optional), e.g. eleven o'clock", `${srcPick("cremad-emotion", CR_EMOTIONS, CR.q, "The emotion to look for")}
-      ${srcPick("cremad-gender", [["", "Women and men"], ["female", "Women"], ["male", "Men"]], CR.gender)}
-      ${srcPick("cremad-strength", [["30", "Any strength"], ["60", "Clear"], ["80", "Very clear"]], CR.strength, "How clearly listeners heard this emotion")}`) });
+    results: cremaDResults(), body: srcQuery("cremad", CR.words, "words they say (optional), e.g. eleven o'clock", `${libPick("cremad", "emotion", "cremad-emotion", CR.q)}
+      ${libPick("cremad", "gender", "cremad-gender", CR.gender)}
+      ${libPick("cremad", "strength", "cremad-strength", CR.strength)}`) });
 }
 function cremaDResults() {
   const top = srcStates(CR, "Searching CREMA-D… the first search can take half a minute.");

@@ -1,0 +1,20 @@
+{
+  "about": "The studio's alerts (warnings): see README.md in the lists folder (this list is every file in this folder, read in name order). name is also what is saved when one is turned off, so never change a name or an id. text may hold {placeholders}; a text given as an object has one wording per form (one, many, ...), picked by the code. A rule is checked on the server only, from the facts below; check: code means its code works it out (found by its id).",
+  "facts": [
+    {"name": "scenes_silent", "kind": "yes_no", "unit": "yes or no", "about": "The video's scenes keep silent (no voices are heard in it)."},
+    {"name": "camera_note", "kind": "text", "unit": "text", "about": "What the scene's camera moment says went wrong; missing when nothing did."},
+    {"name": "voice_missing", "kind": "yes_no", "unit": "yes or no", "about": "The scene's voice recording is gone (moved to Recently deleted, or its file is missing)."},
+    {"name": "has_voice", "kind": "yes_no", "unit": "yes or no", "about": "The scene has a voice recording."},
+    {"name": "voice_stale", "kind": "yes_no", "unit": "yes or no", "about": "The scene's words changed since its voice was made."},
+    {"name": "voice_remake", "kind": "yes_no", "unit": "yes or no", "about": "The scene's voice is marked Needs remake."},
+    {"name": "file_missing", "kind": "yes_no", "unit": "yes or no", "about": "The scene's video file is missing."},
+    {"name": "rendered", "kind": "yes_no", "unit": "yes or no", "about": "The scene's video was made by the studio, not downloaded or added."}
+  ],
+  "groups": [
+    {"id": "scene", "name": "Scenes"},
+    {"id": "pictures", "name": "Pictures"},
+    {"id": "words", "name": "Words and framing"},
+    {"id": "compiled", "name": "The compiled video"},
+    {"id": "video", "name": "The whole video"}
+  ]
+}

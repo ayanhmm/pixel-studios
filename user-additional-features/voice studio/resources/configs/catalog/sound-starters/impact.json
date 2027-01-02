@@ -1,0 +1,16 @@
+{
+  "id": "impact",
+  "order": 40,
+  "name": "Impact",
+  "about": "A heavy hit: rumbling low noise, a deep falling tone and a sharp crack.",
+  "recipe": {
+    "length": 2.5,
+    "reverb": 25,
+    "seed": 1,
+    "layers": [
+      {"source": "noise-brown", "attack": 0.002, "decay": 0.5, "gain": 80, "filter": {"type": "low", "freq": 400, "freq_end": 120}},
+      {"freq": 70, "freq_end": 35, "attack": 0.002, "decay": 0.5, "gain": 80},
+      {"source": "noise-white", "attack": 0.001, "decay": 0.04, "gain": 25, "filter": {"type": "high", "freq": 1500}}
+    ]
+  }
+}

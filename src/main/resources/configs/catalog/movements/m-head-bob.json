@@ -1,0 +1,9 @@
+{
+  "id": "m-head-bob",
+  "order": 90,
+  "name": "Head bob",
+  "description": "The head bobs up and down, like keeping a beat.",
+  "tags": ["head"],
+  "steps": [{"part": "head", "kind": "bob"}],
+  "when": "always"
+}

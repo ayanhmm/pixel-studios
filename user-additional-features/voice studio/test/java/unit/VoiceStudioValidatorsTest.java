@@ -3,6 +3,7 @@ package addontests.voicestudio.unit;
 import pixelstudios.addons.voicestudio.api.Equalisers;
 import pixelstudios.addons.voicestudio.render.EqualiserFilters;
 import pixelstudios.addons.voicestudio.validation.EqualiserValidator;
+import pixelstudios.addons.voicestudio.validation.ReadyEqualisers;
 import pixelstudios.addons.voicestudio.validation.MusicSettingsValidator;
 import pixelstudios.addons.voicestudio.validation.RecipeValidator;
 import pixelstudios.addons.voicestudio.validation.SfxrValidator;
@@ -77,12 +78,12 @@ public final class VoiceStudioValidatorsTest {
         eq(refused(() -> EqualiserValidator.eq("bright")), "An equaliser is {bands, gain}.");
         eq(EqualiserValidator.nameError("x".repeat(41)), "Give the equaliser a name of 1 to 40 characters.");
         check(EqualiserValidator.isOwnId("eq-0a1b2c") && !EqualiserValidator.isOwnId("voice_clarity"));
-        for (Map<String, Object> ready : Equalisers.READY.values()) {
+        for (Map<String, Object> ready : ReadyEqualisers.all().values()) {
             String t = EqualiserFilters.text(EqualiserValidator.eq(ready));
             check(t.isEmpty() || t.matches("[a-z0-9=:.,_|-]{1,2000}"), ready.get("id"), t);
         }
-        check(EqualiserFilters.text(EqualiserValidator.eq(Equalisers.READY.get("voice_clarity"))).startsWith("highpass=f=80:poles=2,equalizer=f=250"));
-        eq(EqualiserFilters.text(EqualiserValidator.eq(Equalisers.READY.get("flat"))), "");
+        check(EqualiserFilters.text(EqualiserValidator.eq(ReadyEqualisers.all().get("voice_clarity"))).startsWith("highpass=f=80:poles=2,equalizer=f=250"));
+        eq(EqualiserFilters.text(EqualiserValidator.eq(ReadyEqualisers.all().get("flat"))), "");
         eq(EqualiserFilters.forId("off"), null);
         eq(EqualiserFilters.forId("flat"), null);   // changes nothing: left out of a video's sound
         check(EqualiserFilters.forId("voice_clarity").startsWith("highpass"));

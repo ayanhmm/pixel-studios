@@ -44,7 +44,7 @@ public final class VariantParts {
     public static String warning(Map<String, Object> img, List<?> have) {
         List<String> miss = Variants.missing(img, have);
         if (miss.isEmpty()) return "";
-        if (have == null || have.isEmpty()) return WarningList.text("variant-lacks-parts", "none", Map.of());   // (2027-01-01) words in configs/lists/warnings.json
+        if (have == null || have.isEmpty()) return WarningList.text("variant-lacks-parts", "none", Map.of());   // (2027-01-01) words in configs/lists/warnings/
         List<String> w = words(miss, have);
         return WarningList.text("variant-lacks-parts", w.size() == 1 ? "one" : "many", Map.of("parts", anyOf(w)));
     }

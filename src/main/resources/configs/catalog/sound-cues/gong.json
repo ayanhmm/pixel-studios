@@ -1,0 +1,11 @@
+{
+  "id": "gong",
+  "order": 40,
+  "name": "Gong",
+  "description": "A gong struck once.",
+  "tags": ["instrument", "hit"],
+  "volume": 13,
+  "match": ["gong", "ghadiyal"],
+  "en": ["gong"],
+  "hi": ["घड़ियाल", "ghadiyal", "ghadiyaal"]
+}

@@ -6,21 +6,24 @@
 // each on or off; folders are "topics") and Creation style (styles kept like skills; folders are "headers", and a project
 // picks one per header). The page, the samples pop-up, the folder-name pop-up and the card pop-up are shared; LIBS says
 // what differs.
-const UI_GROUPS = ["Language & voice", "Tools & models", "Pictures & media", "Scripts & style", "Projects & videos", "Posting & safety", "Other"];
-// each folder's line icon and colour (js/ui/side-folders.js): a folder of your own gets the plain folder
-const UI_LOOK = { "Language & voice": ["mic", "#6aa8ff"], "Tools & models": ["chip", "#4fbf7a"], "Pictures & media": ["photo", "#e0a33a"], "Scripts & style": ["script", "#d6609a"], "Projects & videos": ["clip", "#9b7ae0"], "Posting & safety": ["shield", "#e5604f"] };
+// The built-in folders of each library, in order, with their line icon and colour (js/ui/side-folders.js; a folder of your own
+// gets the plain folder): configs/lists/card-folders.json (2027-01-02), which the server reads too (catalog/CardFolders.java).
+// A card saves its folder by name. An entry without a name is left out.
+const cardFolders = (lib) => { const xs = (LISTS_NOW()["card-folders"] || {})[lib]; return (Array.isArray(xs) ? xs : []).filter((f) => f && typeof f.name === "string" && f.name.trim()); };
+const folderLooks = (lib) => Object.fromEntries(cardFolders(lib).filter((f) => f.picture && f.colour).map((f) => [f.name, [f.picture, f.colour]]));
+const UI_GROUPS = cardFolders("instructions").map((f) => f.name);
+const UI_LOOK = folderLooks("instructions");
 const uiTopics = () => S.instruction_topics || UI_GROUPS;   // the built-in topics, then your own
-const ST_LOOK = { "Visual style": ["palette", "#d6609a"], "Character design": ["person", "#e0a33a"], "Colour & light": ["sun", "#e0a33a"], "Places & backgrounds": ["land", "#4fbf7a"], "Camera & framing": ["clip", "#6aa8ff"], "Animation & motion": ["movement", "#9b7ae0"],
-  "Narration & tone": ["mic", "#6aa8ff"], "Story & script": ["script", "#d6609a"], "Music & sound": ["music", "#4fbf7a"], "Pacing & editing": ["scissors", "#e5604f"], "Text & captions": ["captions", "#9b7ae0"], "Thumbnails & covers": ["thumbnail", "#e5604f"] };
-const ST_BUILTIN = Object.keys(ST_LOOK);
+const ST_LOOK = folderLooks("styles");
+const ST_BUILTIN = cardFolders("styles").map((f) => f.name);
 const stHeaders = () => S.style_headers || ST_BUILTIN;
 // Guides (2026-12-01): how-to knowledge for every project, read by agents when a task needs it (not always-on rules,
 // not a style a project picks one of)
-const GD_GROUPS = ["Characters & rigs", "Animals & things", "Places & scenes", "Movement & timing", "Other"];
-const GD_LOOK = { "Characters & rigs": ["person", "#e0a33a"], "Animals & things": ["cube", "#4fbf7a"], "Places & scenes": ["land", "#6aa8ff"], "Movement & timing": ["movement", "#9b7ae0"] };
+const GD_GROUPS = cardFolders("guides").map((f) => f.name);
+const GD_LOOK = folderLooks("guides");
 const gdTopics = () => S.guide_topics || GD_GROUPS;
 const stUsers = (x) => (S.projects || []).filter((p) => Object.values(p.styles || {}).includes(x.id));
-const BY_DATE = { newest: ["Newest first", (a, b) => (b.created || "").localeCompare(a.created || "")], changed: ["Recently changed", (a, b) => (b.updated || "").localeCompare(a.updated || "")] };
+const BY_DATE = { newest: [sortName("newest"), (a, b) => (b.created || "").localeCompare(a.created || "")], changed: [sortName("changed"), (a, b) => (b.updated || "").localeCompare(a.updated || "")] };
 const lookOf = (looks, g) => looks[g] || ["folder", "#8a93a3"];
 /** The picture of a Creation style header (a project's Prompts tab shows it too). */
 const stylePic = (h) => folderPic(...lookOf(ST_LOOK, h), 16);
@@ -50,7 +53,7 @@ const LIBS = {
     api: "guides", key: "group", folder: "topic", Folder: "Topic", noun: "guide", Noun: "Guide", title: "Guides", pic: "script", tab: "guides",
     groups: gdTopics, builtin: GD_GROUPS, look: (g) => lookOf(GD_LOOK, g),
     items: () => S.guides || [], textMax: 0, rows: 14, searchKey: "guides", when: true, noSamples: true,
-    sorts: { group: ["By topic", () => 0], ...BY_DATE, title: ["Title A–Z", (a, b) => (a.title || "").localeCompare(b.title || "")] }, filters: { all: ["All", () => true] },
+    sorts: { group: ["By topic", () => 0], ...BY_DATE, title: [sortName("title"), (a, b) => (a.title || "").localeCompare(b.title || "")] }, filters: { all: ["All", () => true] },
     builtinAdd: true, showEmptyBuiltin: false,
     help: "pages.guides",   // its "?" (static/help-texts/pages.json)
     lead: "How-to knowledge. An agent opens a guide only when a task needs it, and improves it when it finds something missing.",
@@ -70,7 +73,7 @@ const LIBS = {
     api: "styles", key: "header", folder: "header", Folder: "Header", noun: "style", Noun: "Style", title: "Creation style", pic: "effects", tab: "styles",
     groups: stHeaders, builtin: ST_BUILTIN, look: (h) => lookOf(ST_LOOK, h),
     items: () => S.styles || [], textMax: 0, rows: 10, searchKey: "styles",
-    sorts: { header: ["By header", () => 0], ...BY_DATE, title: ["Title A–Z", (a, b) => (a.title || "").localeCompare(b.title || "")] },
+    sorts: { header: ["By header", () => 0], ...BY_DATE, title: [sortName("title"), (a, b) => (a.title || "").localeCompare(b.title || "")] },
     filters: { all: ["All", () => true], used: ["Picked by a project", (x) => stUsers(x).length > 0], unused: ["Not picked", (x) => !stUsers(x).length] },
     builtinAdd: true, showEmptyBuiltin: true,
     help: "pages.creation-style",   // its "?" (static/help-texts/pages.json)

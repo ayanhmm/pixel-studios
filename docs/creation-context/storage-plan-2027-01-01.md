@@ -1,4 +1,4 @@
-# Plan: configs and ideas behind a storage layer (2027-01-01, waiting for the owner's approval)
+# Plan: configs and ideas behind a storage layer (2027-01-01; approved with the owner's spec of 2027-01-01, done 2027-01-02 in the PR after #45)
 
 **Why.** The owner wants to host the studio one day, and to change configs without updating the code. For now no database: the code asks a storage class for things, and that class reads today's JSON files. A database version can take its place later.
 
@@ -10,13 +10,12 @@ Two parts, each its own commit: **A. Configs**, then **B. Ideas**, the first kin
 
 ### Today
 - `ConfigRegistry` reads each configs folder once at start, through `ConfigFolder`. A file in `user-data/configs/` replaces the shipped one whole; the tests' folder wins over both.
-- Six places open config files by themselves:
+- Five places open config files by themselves:
 
 | Reader | File | When it reads |
 |---|---|---|
-| `Scenes` | `options/render-options.json` | once, when first needed |
-| `SoundTriggers` | `options/sound-triggers.json` | once, when first needed |
-| `VoiceActing` | `options/voice-directions.json` | once, when first needed |
+| `Scenes` | `lists/languages.json` (2027-01-02, was `options/render-options.json`) | at start, with the lists |
+| `SoundTriggers` | `catalog/sound-cues/` (2027-01-02, was `options/sound-triggers.json`) | at start, and the person's own when they change |
 | `AutopilotMemory` | the add-on's `memory.json` | every time |
 | `AutopilotIssues` | the add-on's `issues.json` | every time |
 | `IndexDao` (semantic search) | the add-on's `semantic-index.json` | every time |
@@ -25,7 +24,7 @@ Two parts, each its own commit: **A. Configs**, then **B. Ideas**, the first kin
 ```java
 /** Where config entries come from. */
 public interface ConfigSource {
-    Optional<ConfigEntry> one(String owner, String name);   // "" = the studio, or an add-on; "options/render-options"
+    Optional<ConfigEntry> one(String owner, String name);   // "" = the studio, or an add-on; "features/feature-flags"
     List<ConfigEntry> all(String owner, String kind);       // every entry under "sites", in name order
 }
 /** from: how an error names it, such as the file's path. */

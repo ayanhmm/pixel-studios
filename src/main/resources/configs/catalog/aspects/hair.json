@@ -1,0 +1,8 @@
+{
+  "id": "hair",
+  "order": 170,
+  "name": "Hair",
+  "description": "Long hair hanging behind: stirs a little by itself, and the Wind movements blow it. Turns at its top.",
+  "tags": ["character"],
+  "pivot": "top"
+}

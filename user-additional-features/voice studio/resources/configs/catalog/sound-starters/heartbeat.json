@@ -1,0 +1,15 @@
+{
+  "id": "heartbeat",
+  "order": 80,
+  "name": "Heartbeat",
+  "about": "Lub-dub, lub-dub: two low thumps, twice.",
+  "recipe": {
+    "length": 2.2,
+    "reverb": 5,
+    "seed": 1,
+    "layers": [
+      {"freq": 60, "harmonics": 2, "attack": 0.004, "decay": 0.1, "gain": 90, "release": 0.05, "dur": 0.3, "repeat": {"count": 2, "every": 1.1}},
+      {"freq": 50, "harmonics": 2, "start": 0.28, "attack": 0.004, "decay": 0.1, "gain": 70, "release": 0.05, "dur": 0.3, "repeat": {"count": 2, "every": 1.1}}
+    ]
+  }
+}

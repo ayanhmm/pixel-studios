@@ -40,43 +40,51 @@ public final class Deliveries {
     public static Path dir() { return Config.ud().resolve("catalog").resolve("deliveries"); }
     public static void load() { own.clear(); StoreLoader.loadDir(dir(), "id", own, "the dialogue deliveries"); }
 
-    private static Map<String, Object> ready(String name, String words, double speed, double pitch, double volume, double reverb, double pause, String... tags) {
-        return Collections.unmodifiableMap(Util.obj(Keys.ID, "dl-" + name.replace(' ', '-'), Keys.NAME, name, Keys.DESCRIPTION, words, Keys.SPEED, speed, Keys.PITCH, pitch, Keys.VOLUME, volume,
-                Keys.REVERB, reverb, Keys.PAUSE, pause, Keys.TAGS, new ArrayList<Object>(List.of(tags)), Keys.BUILTIN, true));
+    /** The studio's own (2027-01-02: files, configs/catalog/deliveries/&lt;id&gt;.json, read by Config.builtinCards), by name. The
+     *  first ten have the numbers they had in the old emotion table, so older videos sound the same. (2026-12-30, owner) The words
+     *  suit Qwen's voice design: the feeling, then pitch, pace and loudness in concrete words, short, and never the speaker's age or
+     *  gender (the voice card says those). The two singing ones are the owner's picks of 39 takes; their sound is left alone. A
+     *  card whose name or values a person's own delivery couldn't have is left out and named in the log. */
+    private static Map<String, Map<String, Object>> ready() {
+        List<Map<String, Object>> cards = Config.builtinCards("deliveries");
+        if (cards != readFrom) {
+            Map<String, Map<String, Object>> out = new LinkedHashMap<>();
+            for (Map<String, Object> b : cards) {
+                String name = Util.str(b, Keys.NAME), bad = nameError(name);
+                if (bad == null) bad = valuesError(b, name);
+                if (bad == null && !SOUND.stream().allMatch(k -> b.get(k) instanceof Number)) bad = "emotion '" + name + "' needs each of " + SOUND;
+                if (bad != null) { pixelstudios.util.Log.warn("Built-in cards: configs/catalog/deliveries/" + Util.str(b, Keys.ID) + ".json: " + bad + "; left out"); continue; }
+                out.putIfAbsent(name, b);
+            }
+            readyByName = Collections.unmodifiableMap(out);
+            readFrom = cards;
+        }
+        return readyByName;
+    }
+    private static volatile List<Map<String, Object>> readFrom;
+    private static volatile Map<String, Map<String, Object>> readyByName = Map.of();
+    /** The sound of a name only an owner has: neutral's; with no neutral card, no change at all (the voice as it is, the usual pause). */
+    private static Object neutral(String k) {
+        Map<String, Object> n = ready().get(Keys.NEUTRAL);
+        return n != null ? n.get(k) : Map.of(Keys.SPEED, 1.0, Keys.PITCH, 0.0, Keys.VOLUME, 0.0, Keys.REVERB, 0.0, Keys.PAUSE, 0.25).get(k);
     }
 
-    /** The studio's own. The first ten have the numbers they had in the old emotion table, so older videos sound the same.
-     *  (2026-12-30, owner) The words suit Qwen's voice design: the feeling, then pitch, pace and loudness in concrete words, short, and never the
-     *  speaker's age or gender (the voice card says those). The two singing ones are the owner's picks of 39 takes; their sound is left alone. */
-    static final List<Map<String, Object>> BUILTIN = List.of(
-        ready("neutral", "Natural, even speech with clear words, at the voice's own pitch, pace and volume. No strong emotion.", 1.0, 0, 0, 0, 0.25, "plain"),
-        ready("happy", "Cheerful, with a smile you can hear. Slightly high, bright pitch that lifts at the ends of phrases; an easy, slightly quick pace; medium volume.", 1.06, 1, 1, 0, 0.25, "bright"),
-        ready("excited", "Thrilled and breathless. High pitch with big jumps, fast pace, loud and bright, with the most important words pushed out strongest.", 1.12, 2, 2, 0, 0.2, "bright", "loud"),
-        ready("curious", "Full of wonder, leaning in. Medium-high pitch that rises as if asking; an easy pace with a short pause before the surprising part; medium-soft volume.", 1.0, 1, 0, 0, 0.35, "bright"),
-        ready("calm", "Relaxed and reassuring. Medium-low, even pitch, slow pace, soft volume, with steady breathing and phrases that settle gently at the end.", 0.92, -0.5, -1, 0.1, 0.45, "quiet"),
-        ready("sad", "Grieving, close to tears. Low pitch that falls at the end of each phrase, slow pace, soft and slightly trembling, the last words almost fading away.", 0.86, -1.5, -2, 0.1, 0.6, "quiet"),
-        ready("serious", "Firm and direct, no smile. Low, flat pitch, steady pace, medium volume, with a clear stop after each thought.", 0.95, -1, 0, 0, 0.4, "firm"),
-        ready("dramatic", "Intense, like a storyteller at the big moment. Low pitch that climbs, slow pace, volume building up, with a held pause before the last words.", 0.9, -1, 1, 0.25, 0.7, "story"),
-        ready("whisper", "Whispering close to the microphone, secretive and tense. Breathy, almost no tone in the voice, very soft, slow pace with short phrases.", 0.92, 0, -6, 0.05, 0.35, "quiet", "story"),
-        ready("angry", "Furious, almost shouting. Loud, hard, tense voice, fast pace, clipped words, pitch jumping up on the strongest ones.", 1.08, -0.5, 3, 0, 0.2, "loud"),
-        ready("warm", "Kind and affectionate, with a soft smile. Medium-low, mellow pitch, unhurried pace, medium-soft volume, close to the microphone, as if to a dear friend.", 0.97, -0.5, 0, 0, 0.35, "quiet"),
-        ready("gentle", "Tender and careful, as if to a sleepy child. Soft, light voice, medium pitch with small movements, slow pace, quiet beginnings and endings.", 0.92, 0, -2, 0.05, 0.4, "quiet"),
-        ready("energetic", "Confident and lively, full of drive. High, bright pitch that moves a lot, quick pace with a strong beat, loud and clear.", 1.1, 0.5, 2, 0, 0.2, "bright", "loud"),
-        ready("mysterious", "Uneasy, as if sharing a secret at night. Low, hushed, breathy voice, slow pace, soft volume, with short pauses between phrases.", 0.9, -1, -2, 0.2, 0.6, "story", "quiet"),
-        ready("surprised", "Astonished and disbelieving. A quick breath in, then the pitch jumps high; fast at first, slower on the surprising word, loud and bright.", 1.05, 1.5, 1.5, 0, 0.3, "bright"),
-        ready("frightened", "Terrified. High, shaking voice with short, quick breaths; uneven pace that rushes and then stops short, low volume, as if trying not to be heard.", 1.05, 1, -1, 0.05, 0.35, "story"),
-        ready("singing ballad", "Belting out the big ballad of the show, soaring melody, every line climbing higher, long notes with vibrato.", 1.0, 0, 0, 0, 0.4, "singing", "loud"),
-        ready("singing theatre", "pitch: high, wide range, soaring. speed: very slow, long held notes. volume: loud, projecting. style: Broadway musical ballad, belting, sung with vibrato. emotion: passionate, triumphant.", 1.0, 0, 0, 0, 0.4, "singing", "loud"));
+    /** (2027-01-02) Names older scenes used for a delivery that has another name now: "fear" is read as "frightened" (the old
+     *  voice-directions table had both). Saved scenes keep the old name; a delivery of that name of the person's own wins. */
+    public static final Map<String, String> READ_AS = Map.of("fear", "frightened");
 
-    private static final Map<String, Map<String, Object>> READY = new LinkedHashMap<>();
-    static { for (Map<String, Object> b : BUILTIN) READY.put(Util.str(b, Keys.NAME), b); }
+    /** The delivery a picked name means in this table (a name in it, else the one it is read as, else the name as it is). */
+    public static String readAs(Map<String, Object> table, Object picked) {
+        String n = nameOf(picked);
+        return table.containsKey(n) ? n : READ_AS.getOrDefault(n, n);
+    }
 
     /** How a delivery is named wherever it is picked: small letters, no spaces around it. */
     public static String nameOf(Object o) { return o == null ? "" : String.valueOf(o).toLowerCase(java.util.Locale.ROOT).strip(); }
 
     /** All of them by name, the studio's own first, then the owner's. */
     public static Map<String, Object> byName() {
-        Map<String, Object> out = new LinkedHashMap<>(READY);
+        Map<String, Object> out = new LinkedHashMap<>(ready());
         for (Map<String, Object> m : own.values()) { Map<String, Object> o = new LinkedHashMap<>(m); o.put(Keys.BUILTIN, false); out.put(Util.str(m, Keys.NAME), o); }
         return out;
     }
@@ -99,7 +107,7 @@ public final class Deliveries {
 
     private static Map<String, Object> bare() {
         Map<String, Object> m = new LinkedHashMap<>();
-        for (String k : SOUND) m.put(k, READY.get(Keys.NEUTRAL).get(k));
+        for (String k : SOUND) m.put(k, neutral(k));
         m.put(Keys.DESCRIPTION, "");
         return m;
     }
@@ -148,7 +156,7 @@ public final class Deliveries {
         Map<String, Object> library = byName();
         for (Map.Entry<String, Object> e : Util.map(body.get(Keys.EMOTIONS)).entrySet()) {
             Map<String, Object> row = cleanValues(Util.map(e.getValue()));
-            if (!library.containsKey(e.getKey())) for (String k : SOUND) { Object v = row.remove(k); row.put(k, v == null ? READY.get(Keys.NEUTRAL).get(k) : v); }   // its own, not in the Catalog: nothing else to follow
+            if (!library.containsKey(e.getKey())) for (String k : SOUND) { Object v = row.remove(k); row.put(k, v == null ? neutral(k) : v); }   // its own, not in the Catalog: nothing else to follow
             out.put(e.getKey(), row);
         }
         if (out.isEmpty()) target.remove(Keys.EMOTIONS); else target.put(Keys.EMOTIONS, out);

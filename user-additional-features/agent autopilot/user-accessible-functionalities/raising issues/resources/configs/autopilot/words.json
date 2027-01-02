@@ -1,0 +1,20 @@
+{
+  "about": "What Auto-pilot is told about this folder's tools: what each one does (description), the line the chat shows while one runs (progress), and what each of its settings is (parameters; \"pieces.shape\" is the shape of each piece). {{name}} puts in the part of that name. The tools themselves, their settings, their types and who may use them stay in the code, found by id. A tool whose words are missing isn't offered, and the log says which. A change shows after a restart.",
+  "tools": [
+    {
+      "id": "raise_issue",
+      "description": "Raise an issue about something that went wrong in the studio or in Auto-pilot (asks the owner first). Give a one-line title and details: what happened, where it got stuck (the chat or run id), what was expected. Never put keys, passwords or personal details in it.",
+      "progress": "Raised the issue",
+      "parameters": {
+        "title": "One line: what went wrong (at most 120 characters)",
+        "details": "What happened, where it got stuck, what was expected, and the chat or run id",
+        "source": "The chat or run it is about (ch-… or run-…)"
+      }
+    },
+    {
+      "id": "list_issues",
+      "description": "The issues raised so far, newest first: title, when, and whether each was sent to the issue form.",
+      "progress": "Listed the issues"
+    }
+  ]
+}

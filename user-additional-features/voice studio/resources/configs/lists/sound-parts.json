@@ -1,0 +1,20 @@
+{
+  "about": "The voice studio's instruments (music beds) and sound sources (a sound effect's layers), by the id the server plays them by: their names and what each is, as the page shows them. Each one's picture stays in the page (music-beds.js, sound-layers.js), found by its id. Never change an id: saved music beds and recipes use it.",
+  "instruments": [
+    {"id": "tanpura", "name": "Tanpura drone", "about": "a steady hum"},
+    {"id": "pad", "name": "Soft pad", "about": "a warm blanket"},
+    {"id": "flute", "name": "Flute", "about": "a light tune"},
+    {"id": "tabla", "name": "Tabla drums", "about": "a soft beat"},
+    {"id": "bass", "name": "Bass", "about": "low and deep"},
+    {"id": "piano", "name": "Piano", "about": "clear notes"}
+  ],
+  "sources": [
+    {"id": "sine", "name": "Pure tone", "about": "A clean, round note: bells, drums, beeps"},
+    {"id": "triangle", "name": "Soft tone", "about": "Soft and hollow, like a flute"},
+    {"id": "square", "name": "Buzz", "about": "Buzzy, like an old game"},
+    {"id": "saw", "name": "Bright buzz", "about": "Bright and rough, like a synth"},
+    {"id": "noise-white", "name": "Hiss", "about": "Sharp air: whooshes, cymbals, steam"},
+    {"id": "noise-pink", "name": "Soft wind", "about": "Softer air: wind, rain, waves"},
+    {"id": "noise-brown", "name": "Rumble", "about": "Deep noise: thunder, engines, hits"}
+  ]
+}

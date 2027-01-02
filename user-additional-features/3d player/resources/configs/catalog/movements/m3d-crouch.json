@@ -1,0 +1,10 @@
+{
+  "id": "m3d-crouch",
+  "order": 440,
+  "name": "Crouch",
+  "description": "3D: knees deeply bent, body low, leaning forward: hiding, ready to spring.",
+  "tags": ["3d"],
+  "type": "3d",
+  "steps": [{"part": "body", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "y": 18.0}, {"at": 1.0, "y": 18.0}]}, {"part": "leg-l", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "swing": -58.0}, {"at": 1.0, "swing": -58.0}]}, {"part": "leg-r", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "swing": -58.0}, {"at": 1.0, "swing": -58.0}]}, {"part": "shin-l", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "swing": 104.0}, {"at": 1.0, "swing": 104.0}]}, {"part": "shin-r", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "swing": 104.0}, {"at": 1.0, "swing": 104.0}]}, {"part": "foot-l", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "swing": -46.0}, {"at": 1.0, "swing": -46.0}]}, {"part": "foot-r", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "swing": -46.0}, {"at": 1.0, "swing": -46.0}]}, {"part": "spine", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "swing": 24.0}, {"at": 1.0, "swing": 24.0}]}, {"part": "head", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "swing": -16.0}, {"at": 1.0, "swing": -16.0}]}, {"part": "arm-l", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "swing": -30.0}, {"at": 1.0, "swing": -30.0}]}, {"part": "arm-r", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "swing": -30.0}, {"at": 1.0, "swing": -30.0}]}, {"part": "forearm-l", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "swing": -40.0}, {"at": 1.0, "swing": -40.0}]}, {"part": "forearm-r", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "swing": -40.0}, {"at": 1.0, "swing": -40.0}]}],
+  "when": "always"
+}

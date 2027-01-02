@@ -1,0 +1,11 @@
+{
+  "id": "heartbeat",
+  "order": 320,
+  "name": "Heartbeat",
+  "description": "A heartbeat for fear and nerves.",
+  "tags": ["feeling", "under speech"],
+  "volume": 9,
+  "match": ["heartbeat", "heart"],
+  "en": ["heart", "heartbeat", "fear", "afraid", "nervous", "scared"],
+  "hi": ["दिल", "धड़कन", "डर", "भय", "dil", "dhadkan", "darr", "bhay"]
+}

@@ -1,0 +1,12 @@
+{
+  "id": "dl-angry",
+  "order": 100,
+  "name": "angry",
+  "description": "Furious, almost shouting. Loud, hard, tense voice, fast pace, clipped words, pitch jumping up on the strongest ones.",
+  "speed": 1.08,
+  "pitch": -0.5,
+  "volume": 3.0,
+  "reverb": 0.0,
+  "pause": 0.2,
+  "tags": ["loud"]
+}

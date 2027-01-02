@@ -1,6 +1,6 @@
 // ---- Catalog → Audios: your music and voiceovers (user-data/media/audio/). They play only when you press play.
-const AUD_SORTS = { newest: ["Newest first", (a, b) => (b.created || "").localeCompare(a.created || "")], name: ["Name A–Z", (a, b) => a.name.localeCompare(b.name)],
-  short: ["Shortest first", (a, b) => a.duration - b.duration], long: ["Longest first", (a, b) => b.duration - a.duration] };
+const AUD_SORTS = { newest: [sortName("newest"), (a, b) => (b.created || "").localeCompare(a.created || "")], name: [sortName("az"), (a, b) => a.name.localeCompare(b.name)],
+  short: [sortName("shortest"), (a, b) => a.duration - b.duration], long: [sortName("longest"), (a, b) => b.duration - a.duration] };
 const audKind = (a) => a.kind === "voice" ? ["🎙", "Voiceover"] : a.kind === "effect" ? ["🔊", "Sound effect"] : ["🎵", "Music"];
 // Your audio as cards (the same files in Catalog → Audios): its kind, length, a play
 // button (nothing loads until you press it), its licence and credit; ⋮ for the rest.
@@ -8,7 +8,7 @@ const audKind = (a) => a.kind === "voice" ? ["🎙", "Voiceover"] : a.kind === "
 // "scene voice"; searching a video's title finds its voices.
 const isSceneVoice = (a) => a.kind === "voice" && (!!a.reel || / · scene \d+ voice$/.test(a.name || ""));
 const sceneVoiceVideo = (a) => (a.reel && reelOf(a.reel)?.title) || String(a.name || "").replace(/ · scene \d+ voice$/, "") || "Other";
-const AUD_AUTO = ["music", "sound effect", "voiceover", "scene voice", "openverse", "needs credit"];
+const AUD_AUTO = ["music", "sound effect", "voiceover", "scene voice", ...libraryTags("audio"), "needs credit"];   // (2027-01-02) the libraries' tags from sources.json
 const audTagsOf = (a) => [audKind(a)[1].toLowerCase(), ...(isSceneVoice(a) ? ["scene voice"] : []), ...srcTagsOf(a),
   ...(a.license && !["cc0", "pdm"].includes(a.license) ? ["needs credit"] : []), ...(a.tags || [])];
 // What a word search reads of a sound (the studio reads the same: catalog/MediaFindText.java).

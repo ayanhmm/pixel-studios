@@ -1,0 +1,9 @@
+{
+  "id": "m-arm-swing",
+  "order": 100,
+  "name": "Arms swing",
+  "description": "Both arms swing gently, taking turns.",
+  "tags": ["arms"],
+  "steps": [{"part": "arm-l", "kind": "swing", "amount": 0.6}, {"part": "arm-r", "kind": "swing", "amount": 0.6, "mirror": true}],
+  "when": "always"
+}

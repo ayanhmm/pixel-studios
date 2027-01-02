@@ -144,7 +144,7 @@ final class CoverFieldTests {
         // Branding → Thumbnails: the tab, its icon, ADDON_ASK without the add-on; the page's sizes, drag, variant and pose
         String app = Api.pageSource();
         check(app.contains("[\"thumbnails\", \"Thumbnails\", \"thumbnails\"") && app.contains("function renderThumbnails()") && afterRender(app).contains("ADDON_ASK"));
-        check(Files.isRegularFile(TestEnvironment.ROOT.resolve("static/icons/thumbnails.svg")));
+        check(Files.isRegularFile(TestEnvironment.ROOT.resolve("static/graphics/app-icons/thumbnails.svg")));
         String cmjs = Api.addonSource("cover maker");
         for (String part : List.of("\"yt-shorts\", \"YouTube Shorts / Reels cover\", 1080, 1920", "\"ig-post\", \"Instagram post\", 1080, 1080",
                 "\"ig-portrait\", \"Instagram portrait\", 1080, 1350", "\"fb-link\", \"Facebook / X link\", 1200, 630", "\"pin\", \"Pinterest pin\", 1000, 1500",

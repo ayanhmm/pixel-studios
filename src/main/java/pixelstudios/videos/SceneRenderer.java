@@ -64,7 +64,7 @@ public final class SceneRenderer {
     /** POST /reels/&lt;rid&gt;/clips/&lt;cid&gt;/render {html, duration, fps?, quality?}: the scene (HTML and CSS animations,
      *  as the page builds it from its template, or any scene an agent wrote) is sent to the clip's local renderer at the
      *  project's frame size, and the MP4 it gives back becomes the clip's video (cropped and probed like any other).
-     *  Pictures it points at inside the studio (/user-data/…, /template-samples/…) are put inside the HTML first, so a
+     *  Pictures it points at inside the studio (/user-data/…, /graphics/template-samples/…, or the old /template-samples/…) are put inside the HTML first, so a
      *  renderer never needs to reach the studio. One heavy job at a time. */
     public static Response renderClip(String rid, String cid, Map<String, Object> body) {
         Map<String, Object> reel, clip, e;
@@ -210,7 +210,7 @@ public final class SceneRenderer {
         return out.toString();
     }
 
-    private static final java.util.regex.Pattern PICTURE_REF = java.util.regex.Pattern.compile("(?<=[\"'(])/(user-data|template-samples)/([^\"')?#\s]+)(?:[?#][^\"')\s]*)?");
+    private static final java.util.regex.Pattern PICTURE_REF = java.util.regex.Pattern.compile("(?<=[\"'(])/(user-data|template-samples|graphics/template-samples)/([^\"')?#\s]+)(?:[?#][^\"')\s]*)?");
 
     /** Pictures the scene points at inside the studio, put inside it as data: addresses. */
     static String inlinePictures(String html) throws IOException {
@@ -219,7 +219,7 @@ public final class SceneRenderer {
         Map<String, String> done = new java.util.HashMap<>();
         while (m.find()) {
             String rel = java.net.URLDecoder.decode(m.group(2).replace("+", "%2B"), StandardCharsets.UTF_8);
-            Path root = m.group(1).equals("user-data") ? Config.ud() : Config.staticDir().resolve("template-samples");
+            Path root = m.group(1).equals("user-data") ? Config.ud() : Config.staticDir().resolve("graphics/template-samples");   // (2027-01-02) a scene saved with the old address too
             Path f = root.resolve(rel).normalize();
             String type = switch (FileTypes.ext(f)) { case ".png" -> "image/png"; case ".jpg", ".jpeg" -> "image/jpeg"; case ".webp" -> "image/webp"; case ".gif" -> "image/gif"; case ".svg" -> "image/svg+xml"; default -> ""; };
             String rep = m.group();

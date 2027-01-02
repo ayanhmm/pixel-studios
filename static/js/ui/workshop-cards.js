@@ -7,10 +7,10 @@
 // prefs (the sort, the Show choice, the Contents choices), and old saved data is untouched.
 const wsWhen = (x) => String(x?.created ?? x?.created_at ?? x?.made ?? x?.added ?? x?.changed ?? "");
 const WS_SORTS = {
-  newest: ["Newest first", (a, b) => wsWhen(b).localeCompare(wsWhen(a))],
-  oldest: ["Oldest first", (a, b) => wsWhen(a).localeCompare(wsWhen(b))],
-  az: ["Name A–Z", (a, b) => lsName(a).localeCompare(lsName(b))],
-  za: ["Name Z–A", (a, b) => lsName(b).localeCompare(lsName(a))],
+  newest: [sortName("newest"), (a, b) => wsWhen(b).localeCompare(wsWhen(a))],
+  oldest: [sortName("oldest"), (a, b) => wsWhen(a).localeCompare(wsWhen(b))],
+  az: [sortName("az"), (a, b) => lsName(a).localeCompare(lsName(b))],
+  za: [sortName("za"), (a, b) => lsName(b).localeCompare(lsName(a))],
 };
 // key: the list's own name (its search and sort are kept under "ws-" + key); items: what to show; card(x): one card's HTML (give it
 // data-ct="…" parts named in fields, and ctWhen(x) for its created time); fields: its Contents list ([part, label]); filters: the

@@ -1,0 +1,8 @@
+{
+  "id": "cloth",
+  "order": 180,
+  "name": "Loose cloth",
+  "description": "A cape, a scarf's end, a flag, a skirt's hem: stirs a little by itself, and the Wind movements blow it. Turns at its top.",
+  "tags": ["character", "thing", "place"],
+  "pivot": "top"
+}

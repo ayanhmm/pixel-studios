@@ -1,0 +1,11 @@
+{
+  "id": "thunder",
+  "order": 200,
+  "name": "Thunder",
+  "description": "Thunder, lightning and storms.",
+  "tags": ["nature", "hit"],
+  "volume": 12,
+  "match": ["thunder", "lightning", "storm"],
+  "en": ["thunder", "lightning", "storm", "rumble"],
+  "hi": ["बिजली", "गरज", "गड़गड़ाहट", "वज्र", "तूफ़ान", "तूफान", "bijli", "garaj", "vajra", "toofan", "tufan"]
+}

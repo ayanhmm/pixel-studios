@@ -1,0 +1,10 @@
+{
+  "id": "m3d-cheer",
+  "order": 110,
+  "name": "Cheer, both arms up",
+  "description": "3D: both arms thrown up and pumping: joy, victory.",
+  "tags": ["3d"],
+  "type": "3d",
+  "steps": [{"part": "arm-l", "kind": "keys", "duration": 0.7, "keys": [{"at": 0.0, "deg": 128.0}, {"at": 0.5, "deg": 148.0}, {"at": 1.0, "deg": 128.0}]}, {"part": "arm-r", "kind": "keys", "duration": 0.7, "keys": [{"at": 0.0, "deg": -128.0}, {"at": 0.5, "deg": -148.0}, {"at": 1.0, "deg": -128.0}]}, {"part": "body", "kind": "keys", "duration": 0.7, "keys": [{"at": 0.0, "y": 0.0}, {"at": 0.5, "y": -2.0}, {"at": 1.0, "y": 0.0}]}],
+  "when": "always"
+}

@@ -6,29 +6,15 @@
 // A page's cards can carry ctWhen(item) (created time) and mark their picture data-ct="preview".
 // (2026-12-19, owner) a card with a picture or a thumbnail can hide it too ("preview"), and every page can show when each card
 // was made ("created", off at first: a third item true means a part starts hidden until it is ticked).
-const CT_PREVIEW = ["preview", "Preview"], CT_CREATED = ["created", "Created time", true];
-const CARD_FIELDS = {
-  movements: [["desc", "Description"], ["tags", "Tags"], ["parts", "Movable aspects"], ["steps", "Number of steps"], ["creator", "Made by (built in or yours)"], ["type", "2D or 3D"], CT_CREATED],
-  poses: [["desc", "Description"], ["tags", "Tags"], ["parts", "Joints it sets"], ["creator", "Made by (built in or yours)"], ["type", "2D or 3D"], CT_CREATED],
-  aspects: [["id", "Id in drawings (ps-…)"], ["desc", "Description"], ["tags", "Tags"], ["positions", "Positions"], ["creator", "Made by (built in or yours)"], CT_CREATED],
-  templates: [["desc", "Description"], ["tags", "Tags"], ["needs", "What it needs"], ["creator", "Made by (built in or yours)"], ["used", "Projects using it"], CT_CREATED],
-  blocks: [["desc", "Description"], ["tags", "Tags"], ["creator", "Made by (built in or yours)"], CT_CREATED],
-  deliveries: [["desc", "How it is said"], ["sound", "Its sound"], ["tags", "Tags"], ["creator", "Made by (built in or yours)"], CT_CREATED],
-  "voice-samples": [["desc", "Who speaks and how they sound"], ["variants", "Its variants"], ["tags", "Tags"], ["length", "Language and length"], CT_CREATED],
-  images: [CT_PREVIEW, ["tags", "Tags"], ["source", "Kind and source"], ["accuracy", "Accuracy score"], ["variants", "Variants"], ["warnings", "Alerts"], CT_CREATED],
-  videos: [CT_PREVIEW, ["length", "Length"], ["tags", "Tags"], ["source", "Quality, size and source"], ["accuracy", "Accuracy score"], ["warnings", "Alerts"], CT_CREATED],
-  audio: [["kind", "Kind"], ["length", "Length"], ["tags", "Tags"], ["licence", "Licence and credit"], ["accuracy", "Accuracy score"], ["warnings", "Alerts"], CT_CREATED],
-  watermarks: [CT_PREVIEW, ["details", "Font, style and places"], ["folder", "Folder menu"], CT_CREATED],
-  captions: [["text", "The text"], ["tags", "Tags"], ["example", "Example badge"], CT_CREATED],
-  hashtags: [["text", "The hashtags"], ["tags", "Tags"], ["example", "Example badge"], CT_CREATED],
-  // (2026-12-24, owner) every page with Filters and Sort has Contents: the Prompts pages and the idea board
-  instructions: [["text", "The instruction"], ["sub", "Status, who suggested it and date"], CT_CREATED],
-  styles: [["text", "How it's done"], ["sub", "Who picked it and date"], CT_CREATED],
-  guides: [["text", "The guide"], ["sub", "When to read it and date"], CT_CREATED],
-  ideas: [["pics", "Pictures"], ["text", "The notes"], ["sub", "Videos, pictures and date"], CT_CREATED],
-  // (2026-12-19, owner) a project's videos and All generations: the video cards
-  generations: [CT_PREVIEW, ["project", "Project (All generations)"], ["clips", "Clips, ready and length"], ["status", "Status and where it's posted"], ["actions", "Buttons (open project, export, edit)"], CT_CREATED],
-};
+// (2027-01-02, the owner: "move each option's id, name … the pages that have it, whether it shows at first … to config files")
+// The pages and their parts come from configs/lists/page-menus.json "contents" (an add-on adds its own pages in its
+// resources/configs/lists/page-menus.json); a part given by id alone takes its name from "card_parts". Each part is kept here as
+// [id, name, starts hidden]. A part without an id or a name is left out and named once in the console.
+const ctPart = (p) => { const c = { ...((LISTS_NOW()["page-menus"]?.card_parts || {})[p?.id] || {}), ...(p || {}) };
+  return typeof c.id === "string" && typeof c.name === "string" ? (c.hidden ? [c.id, c.name, true] : [c.id, c.name]) : (console.warn(`page-menus: card part ${JSON.stringify(p?.id ?? p)} is left out`), null); };
+const CT_PREVIEW = ctPart({ id: "preview" }) || ["preview", "Preview"], CT_CREATED = ctPart({ id: "created" }) || ["created", "Created time", true];
+const CT_PAGES = LISTS_NOW()["page-menus"]?.contents || {};
+const CARD_FIELDS = Object.fromEntries(Object.entries(CT_PAGES).filter(([, pg]) => Array.isArray(pg?.parts)).map(([k, pg]) => [k, pg.parts.map(ctPart).filter(Boolean)]));
 function cardFields(page, fields) { CARD_FIELDS[page] = fields; ctStyle(); }
 // what is turned off on a page: what was saved (true off, false on), else each part's own start (off for a third item true)
 // (2026-12-21) with the parts every card can show (CT_EXTRA, ui/menu-options.js, loaded after this file)

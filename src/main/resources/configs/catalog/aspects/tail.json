@@ -1,0 +1,8 @@
+{
+  "id": "tail",
+  "order": 90,
+  "name": "Tail",
+  "description": "Wags side to side; turns at the end that joins the body.",
+  "tags": ["character", "thing"],
+  "pivot": "left"
+}

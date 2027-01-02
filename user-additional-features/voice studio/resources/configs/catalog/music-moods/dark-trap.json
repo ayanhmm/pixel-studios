@@ -1,0 +1,18 @@
+{
+  "id": "dark-trap",
+  "order": 70,
+  "name": "Dark trap",
+  "about": "A trap beat with a deep sliding 808 and a dark pad, about 140 beats a minute.",
+  "key": "E",
+  "tempo": 140,
+  "instruments": ["pad", "piano"],
+  "scale": [0, 1, 3, 5, 7, 8, 10],
+  "chords": [[0, 3, 7], [1, 5, 8], [0, 3, 7], [8, 0, 3]],
+  "chord_bars": 2,
+  "tabla": "g..g..k.",
+  "reverb": 0.28,
+  "tabla_volume": 0.8,
+  "piano_density": 0.15,
+  "deep_piano_bars": false,
+  "beat": "trap"
+}

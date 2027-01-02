@@ -1,5 +1,6 @@
 package pixelstudios.addons.voicestudio.service;
 
+import pixelstudios.addons.voicestudio.validation.ReadyEqualisers;
 import pixelstudios.addons.voicestudio.api.EqualiserService;
 import pixelstudios.addons.voicestudio.api.Equalisers;
 import pixelstudios.addons.voicestudio.api.VoiceStudioKeys;
@@ -31,7 +32,7 @@ import java.util.Map;
 public final class EqualiserServiceImpl implements EqualiserService {
     @Override public Response list() {
         List<Object> all = new ArrayList<>();
-        for (Map<String, Object> e : Equalisers.READY.values()) { Map<String, Object> x = new LinkedHashMap<>(e); x.put(VoiceStudioKeys.BUILT_IN, true); all.add(x); }
+        for (Map<String, Object> e : ReadyEqualisers.all().values()) { Map<String, Object> x = new LinkedHashMap<>(e); x.put(VoiceStudioKeys.BUILT_IN, true); all.add(x); }
         synchronized (Store.LOCK) { all.addAll(EqualiserDao.list()); }
         return Response.ok(Util.obj(VoiceStudioKeys.EQUALISERS, all, VoiceStudioKeys.TYPES, new ArrayList<Object>(Equalisers.TYPES),
                 VoiceStudioKeys.LIMITS, Util.obj(VoiceStudioKeys.BANDS, Equalisers.MAX_BANDS, VoiceStudioKeys.FREQ, List.of(Equalisers.MIN_FREQ, Equalisers.MAX_FREQ),
@@ -45,14 +46,14 @@ public final class EqualiserServiceImpl implements EqualiserService {
         synchronized (Store.LOCK) {
             List<Map<String, Object>> all = new ArrayList<>(EqualiserDao.list());
             String id = Util.str(b, Keys.ID);
-            if (Equalisers.READY.containsKey(id)) return Response.err(400, "A ready-made equaliser can't be changed: keep it under a name of your own.");
+            if (ReadyEqualisers.all().containsKey(id)) return Response.err(400, "A ready-made equaliser can't be changed: keep it under a name of your own.");
             Map<String, Object> was = id.isEmpty() ? null : all.stream().filter(e -> Util.str(e, Keys.ID).equals(id)).findFirst().orElse(null);
             if (!id.isEmpty() && was == null) return Response.err(404, "There's no equaliser " + id + ".");
             String name = b.containsKey(Keys.NAME) ? Util.str(b, Keys.NAME).strip() : Util.str(was, Keys.NAME);
             String badName = EqualiserValidator.nameError(name);
             if (badName != null) return Response.err(400, badName);
             boolean taken = all.stream().anyMatch(e -> e != was && Util.str(e, Keys.NAME).equalsIgnoreCase(name))
-                    || Equalisers.READY.values().stream().anyMatch(e -> Util.str(e, Keys.NAME).equalsIgnoreCase(name));
+                    || ReadyEqualisers.all().values().stream().anyMatch(e -> Util.str(e, Keys.NAME).equalsIgnoreCase(name));
             if (taken) return Response.err(409, "There's already an equaliser called “" + name + "”.");
             if (was == null && all.size() >= Equalisers.MAX_OWN) return Response.err(400, "You can keep at most " + Equalisers.MAX_OWN + " equalisers: delete one first.");
             Map<String, Object> eq = EqualiserValidator.eq(Util.obj(VoiceStudioKeys.BANDS, b.containsKey(VoiceStudioKeys.BANDS) ? b.get(VoiceStudioKeys.BANDS) : was == null ? List.of() : was.get(VoiceStudioKeys.BANDS),
@@ -70,7 +71,7 @@ public final class EqualiserServiceImpl implements EqualiserService {
     @Override public Response remove(String id) {
         synchronized (Store.LOCK) {
             List<Map<String, Object>> all = new ArrayList<>(EqualiserDao.list());
-            if (!all.removeIf(e -> Util.str(e, Keys.ID).equals(id))) return Response.err(404, Equalisers.READY.containsKey(id) ? "A ready-made equaliser can't be deleted." : "There's no equaliser " + id + ".");
+            if (!all.removeIf(e -> Util.str(e, Keys.ID).equals(id))) return Response.err(404, ReadyEqualisers.all().containsKey(id) ? "A ready-made equaliser can't be deleted." : "There's no equaliser " + id + ".");
             EqualiserDao.write(all);
             return Response.ok(Util.obj(VoiceStudioKeys.EQUALISERS, all));
         }

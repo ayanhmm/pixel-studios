@@ -19,7 +19,6 @@
   const wfWhen = (iso) => iso ? new Date(iso).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }) : "";
   const RUN_STATES = { running: "Running", waiting: "Waits for you", done: "Done", stopped: "Stopped", failed: "Stopped at a gate" };
   const runBadge = (r) => r ? `<span class="badge wf-st-${esc(r.state)}" data-tip="${esc(r.status || "")}">${esc(RUN_STATES[r.state] || r.state)}</span>` : "";
-  if (typeof cardFields === "function") cardFields("workflows", [["desc", "Description"], ["steps", "Steps"], ["tags", "Tags"], ["alerts", "Alerts"], ["run", "Last run"], ["created", "Created time", true]]);
 
   async function wfLoadList() {
     const r = await wfApi("GET", "");

@@ -21,9 +21,9 @@ import java.util.Map;
  */
 public final class AutopilotDraftTools implements AddOns.Server, AutopilotTools.Part {
     static final List<AutopilotTools.Tool> TOOLS = List.of(
-        new AutopilotTools.Tool("write_video_document", "drafting", "Have the writing model write a whole video document (title, script, setup, scenes…) from a brief, following the format and the owner's rules. It is checked against the project and kept as a draft (draft id); nothing is made yet. Give a fix to change an existing draft.", AutopilotTools.schema("project_id", "string", "The project it is for", true, "brief", "string", "What the video is: topic, length, characters, style, anything the owner said", true, "draft_id", "string", "An existing draft to change instead", false, "fix", "string", "What to change in that draft", false, "video_id", "string", "An existing video to start from (its document is the starting point)", false)),
-        new AutopilotTools.Tool("check_video_document", "drafting", "Check a draft against a project (new video) or an existing video, without changing anything: the summary and every issue with its default fix.", AutopilotTools.schema("draft_id", "string", "The draft (leave out to read a video's own warnings, with video_id)", false, "project_id", "string", "For a new video: the project", false, "video_id", "string", "For an existing video: its id", false)),
-        new AutopilotTools.Tool("show_draft", "drafting", "Read a draft's JSON (long ones in parts).", AutopilotTools.schema("draft_id", "string", "The draft", true, "part", "integer", "Which part (1, 2…)", false)));
+        AutopilotTools.tool("write_video_document", "drafting", AutopilotTools.schema("project_id", "string", true, "brief", "string", true, "draft_id", "string", false, "fix", "string", false, "video_id", "string", false)),
+        AutopilotTools.tool("check_video_document", "drafting", AutopilotTools.schema("draft_id", "string", false, "project_id", "string", false, "video_id", "string", false)),
+        AutopilotTools.tool("show_draft", "drafting", AutopilotTools.schema("draft_id", "string", true, "part", "integer", false)));
     @Override public List<AutopilotTools.Tool> tools() { return TOOLS; }
 
     @Override public String summary(String name, Map<String, Object> a) {

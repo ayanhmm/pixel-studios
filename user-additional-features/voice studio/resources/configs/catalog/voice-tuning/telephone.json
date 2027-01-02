@@ -1,0 +1,9 @@
+{
+  "id": "telephone",
+  "order": 80,
+  "name": "Telephone",
+  "picture": "☎",
+  "voice": {"look": "telephone"},
+  "description": "As if on the other end of a phone call.",
+  "tags": ["device"]
+}

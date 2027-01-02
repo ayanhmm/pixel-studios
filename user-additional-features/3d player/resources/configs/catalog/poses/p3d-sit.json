@@ -1,0 +1,9 @@
+{
+  "id": "p3d-sit",
+  "order": 10,
+  "name": "Sit (3D)",
+  "description": "3D: sits, thighs forward and knees bent, lowered to a seat's height.",
+  "type": "3d",
+  "tags": ["3d", "rest", "sit"],
+  "joints": [{"part": "body", "y": 21.0}, {"part": "leg-l", "swing": -86.0}, {"part": "leg-r", "swing": -86.0}, {"part": "shin-l", "swing": 86.0}, {"part": "shin-r", "swing": 86.0}]
+}

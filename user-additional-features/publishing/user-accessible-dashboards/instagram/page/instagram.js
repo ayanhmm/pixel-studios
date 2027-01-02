@@ -67,13 +67,12 @@
     }),
   };
 
-  // the guide (⚙ ▾ → How to use → Connect Instagram), second in the row of guides
-  DOC_PAGES.instagram = { title: "Connect Instagram", file: "instagram",
-    blurb: "Every step, from switching to a Creator account to pasting the token, plus what to do when something goes wrong. The same as <code>user-additional-features/publishing/user-accessible-dashboards/instagram/docs/CONNECT-INSTAGRAM.md</code>." };
+  // the guide (⚙ ▾ → How to use → Connect Instagram), second in the row of guides: its title, words and place are in this add-on's
+  // resources/configs/lists/menu-guides.json (2027-01-02); its address and its mark stay here. (review 2026-12-23) the mark is
+  // the factory, not one of its answers: icon() gives each mark its own gradient id, so the guide tab and the heading differ.
+  GUIDE_AT.instagram = "help-instagram";
+  GUIDE_MARKS.instagram = () => icon(20);
   docQuery.instagram = "";
-  // (review 2026-12-23) the factory, not one of its answers: icon() gives each mark its own gradient id, but a single
-  // answer kept here was drawn in two places (the guide tab and the page's heading), so both held id "igg1".
-  GUIDES.splice(1, 0, ["help-instagram", "instagram", "Connect Instagram", () => icon(20)]);
   docsShown = "";   // a guide on screen is drawn again, with this one in its row
   renderAlerts();
 })();

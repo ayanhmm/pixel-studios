@@ -16,7 +16,7 @@ async function xbManimStatus(again = false) {
   return XB_MANIM.status;
 }
 xbRegister({
-  id: "manim-clips", name: "Manim clip", icon: "∑", order: 60,
+  id: "manim-clips", icon: "∑",
   aspect: (d, lk) => (Number(d.width) > 0 && Number(d.height) > 0 ? Number(d.width) / Number(d.height) : 16 / 9) / (lk?.sz("height") || 1),
   panel: false,   // (what is drawn in the clip was coloured when Manim made it)
   colours: () => [["back", "Behind the clip", "#000000"], ["edges", "Edge", "#ffffff"]],

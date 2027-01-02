@@ -1,0 +1,101 @@
+{
+  "about": "What Auto-pilot is told about this folder's tools: what each one does (description), the line the chat shows while one runs (progress), and what each of its settings is (parameters; \"pieces.shape\" is the shape of each piece). {{name}} puts in the part of that name. The tools themselves, their settings, their types and who may use them stay in the code, found by id. A tool whose words are missing isn't offered, and the log says which. A change shows after a restart.",
+  "tools": [
+    {
+      "id": "make_scene_voice",
+      "description": "Make a scene's voice on this Mac's voice model from its narration: {style?, language?, voice?, model?, pick? (a voice card)}. connection_notes (kind audio) says what each voice sounds like.",
+      "progress": "Made the voice of a scene in",
+      "parameters": {
+        "video_id": "The video's id",
+        "scene_id": "The scene's (clip's) id",
+        "fields": "Voice settings (all optional)"
+      }
+    },
+    {
+      "id": "retime_scene_voice",
+      "description": "Time a scene voice's words again.",
+      "progress": "Timed again the voice of a scene in",
+      "parameters": {
+        "video_id": "The video's id",
+        "scene_id": "The scene's (clip's) id"
+      }
+    },
+    {
+      "id": "set_voice_pieces",
+      "description": "A scene's voice pieces after its voice (≤ 5): {pieces: [{audio, start: after | a moment, offset?, text?}]}.",
+      "progress": "Set the voice pieces of a scene in",
+      "parameters": {
+        "video_id": "The video's id",
+        "scene_id": "The scene's (clip's) id",
+        "fields": "{pieces}"
+      }
+    },
+    {
+      "id": "speak_voice_piece",
+      "description": "Speak words on the voice model with the scene's voice card (or pick) and save them as an audio for a voice piece.",
+      "progress": "Spoke a voice piece for",
+      "parameters": {
+        "video_id": "The video's id",
+        "scene_id": "The scene's (clip's) id",
+        "text": "The words",
+        "pick": "A voice card id",
+        "direction": "How to say it (at most 300 characters), for a voice model that takes written directions; others leave it out"
+      }
+    },
+    {
+      "id": "dialogue_deliveries",
+      "description": "The dialogue deliveries (Catalog → Audio → Dialogue delivery): the ways of saying a line that a scene's or a line's emotion names. Each: {id, name, description (how it is said), speed, pitch, volume, reverb, pause, tags, builtin}.",
+      "progress": "Read the dialogue deliveries"
+    },
+    {
+      "id": "save_delivery",
+      "description": "Make or change a dialogue delivery in the Catalog: {id? (one of the owner's own; built-in ones can't be changed, copy them under a new name), name, description (≤ 300 characters: the feeling, then pitch, pace and loudness in concrete words, 2–3 short sentences; no age or gender, the voice card says those; for any line, so no particular words), speed 0.5–2, pitch -6–6, volume -12–12 dB, reverb 0–1, pause 0–3 s, tags}. For one project or video only, send emotions {name: {what differs}} with set_project_settings or set_video_settings instead.",
+      "progress": "Saved the dialogue delivery",
+      "parameters": {
+        "fields": "The delivery"
+      }
+    },
+    {
+      "id": "voice_presets",
+      "description": "The owner's own voice tunings (Catalog → Audio → Voice tuning): the voice studio's Voice and Clean settings under a name, with a description of what they do to a voice.",
+      "progress": "Read the voice presets"
+    },
+    {
+      "id": "save_voice_preset",
+      "description": "Make or change a voice tuning (Catalog → Audio → Voice tuning): {id?, name, description? (≤ 300: what it does to a voice, and when to use it), tags? (a list), clean?, voice?}.",
+      "progress": "Saved the voice preset",
+      "parameters": {
+        "fields": "The tuning"
+      }
+    },
+    {
+      "id": "voice_samples",
+      "description": "The voice samples (Catalog → Audio → Voice samples): recordings of one person each, with a description of the voice and variants said in one dialogue delivery each. A voice card's sample names one by its id: a voice model that copies a voice gets the recording (the variant of the line's delivery, if there is one), one that makes a voice from words gets the description.",
+      "progress": "Read the voice samples"
+    },
+    {
+      "id": "save_voice_sample",
+      "description": "Make or change a voice sample from sounds in the Library: {id?, name, description (≤ 300: who speaks and how the voice sounds: age, pitch, texture, accent, pace; not a feeling), tags, language, audio (a Library sound's id), from?, to? (seconds; 1 to 30 s are kept), said? (its words), variants?: [{id?, delivery, audio, from?, to?, said?}] (the whole list; one per dialogue delivery), sample_ok: true}. sample_ok means it is the owner's own voice, or used with permission: only when the owner says so.",
+      "progress": "Saved the voice sample",
+      "parameters": {
+        "fields": "The voice sample"
+      }
+    },
+    {
+      "id": "voice_studio_preview",
+      "description": "Render a voice-studio plan as a preview: {plan: {pieces: [{audio, from?, to?, gap?, volume?}], clean: {...}, voice: {pitch, speed, echo, ...}}}. Guide: local-models.md.",
+      "progress": "Tried voice effects",
+      "parameters": {
+        "fields": "{plan}"
+      }
+    },
+    {
+      "id": "voice_studio_save",
+      "description": "Save a voice-studio plan into Catalog → Audios, and optionally as a scene's voice: {plan, name, tags, reel?, clip?}.",
+      "progress": "Saved a voice from the voice studio",
+      "parameters": {
+        "fields": "{plan, name, tags, reel?, clip?}"
+      }
+    }
+  ]
+}

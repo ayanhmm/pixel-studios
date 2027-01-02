@@ -1,0 +1,12 @@
+{
+  "id": "dl-energetic",
+  "order": 130,
+  "name": "energetic",
+  "description": "Confident and lively, full of drive. High, bright pitch that moves a lot, quick pace with a strong beat, loud and clear.",
+  "speed": 1.1,
+  "pitch": 0.5,
+  "volume": 2.0,
+  "reverb": 0.0,
+  "pause": 0.2,
+  "tags": ["bright", "loud"]
+}

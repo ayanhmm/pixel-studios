@@ -117,6 +117,6 @@ public final class Cards {
     public static void save(Map<String, Object> owner, boolean reel) { if (reel) StoreSaves.saveReel(owner); else StoreSaves.saveProject(owner); }
 
     /** How many characters and things a template or a scene may have (2026-11-30: "any number"; these keep a frame drawable). */
-    public static final int MAX_CHARS = 20;
-    public static final int MAX_THINGS = 30;
+    public static final int MAX_CHARS = pixelstudios.config.Limits.value("characters");   // configs/lists/limits.json
+    public static final int MAX_THINGS = pixelstudios.config.Limits.value("things");
 }

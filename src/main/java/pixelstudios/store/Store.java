@@ -57,9 +57,7 @@ public final class Store {
     public static final Map<String, Map<String, Object>> REELS = Collections.unmodifiableMap(reels);
     private static final Map<String, Map<String, Object>> customSites = new LinkedHashMap<>();
     public static final Map<String, Map<String, Object>> CUSTOM_SITES = Collections.unmodifiableMap(customSites);
-    /** The Idea Board: id -> idea (user-data/work/ideas/<id>.json). */
-    private static final Map<String, Map<String, Object>> ideas = new LinkedHashMap<>();
-    public static final Map<String, Map<String, Object>> IDEAS = Collections.unmodifiableMap(ideas);
+    // (2027-01-02) The Idea Board's ideas are kept by ai.api.IdeaStore (ai.JsonIdeaStore), not here.
     /** {folders: [names in menu order, empty ones too], order: [project ids in menu order]}; the folder itself is on each project. */
     private static final Map<String, Object> layout = new LinkedHashMap<>();
     public static final Map<String, Object> LAYOUT = Collections.unmodifiableMap(layout);
@@ -150,9 +148,6 @@ public final class Store {
     public static void putCustomSite(String id, Map<String, Object> value) { customSites.put(id, value); }
     /** What was there, or null. */
     public static Map<String, Object> removeCustomSite(String id) { return customSites.remove(id); }
-    public static void putIdea(String id, Map<String, Object> value) { ideas.put(id, value); }
-    /** What was there, or null. */
-    public static Map<String, Object> removeIdea(String id) { return ideas.remove(id); }
     public static void putWatermark(String id, Map<String, Object> value) { watermarks.put(id, value); }
     /** What was there, or null. */
     public static Map<String, Object> removeWatermark(String id) { return watermarks.remove(id); }
@@ -203,7 +198,7 @@ public final class Store {
     }
     /** Everything out of memory, before it is read again. */
     public static void clearAll() {
-        projects.clear(); reels.clear(); customSites.clear(); ideas.clear(); layout.clear();
+        projects.clear(); reels.clear(); customSites.clear(); layout.clear();
         siteMarks.clear(); siteShapeMarks.clear(); siteTrims.clear(); watermarks.clear(); wmFolders.clear();
         siteSettings.clear(); siteUsage.clear(); library.clear(); audio.clear(); images.clear(); videos.clear();
     }

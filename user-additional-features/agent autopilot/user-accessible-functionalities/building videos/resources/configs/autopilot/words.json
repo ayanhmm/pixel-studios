@@ -1,0 +1,77 @@
+{
+  "about": "What Auto-pilot is told about this folder's tools: what each one does (description), the line the chat shows while one runs (progress), and what each of its settings is (parameters; \"pieces.shape\" is the shape of each piece). {{name}} puts in the part of that name. The tools themselves, their settings, their types and who may use them stay in the code, found by id. A tool whose words are missing isn't offered, and the log says which. A change shows after a restart.",
+  "tools": [
+    {
+      "id": "build_video",
+      "description": "Make the video's scenes on this Mac (voices, generated cards) and compile it. An Auto-pilot page does it (the studio opens a hidden one itself when none is open); the build then waits its turn in the build queue. Check build_status after. It first reads the video's warnings (as video_warnings lists them) and isn't started while one is MUST FIX (a scene left out, a missing picture) or it has a voice but no music under it: put those right first, or pass anyway: true when the owner wants it built as it is.",
+      "parameters": {
+        "video_id": "The video",
+        "anyway": "true only when the owner wants it built despite its warnings"
+      }
+    },
+    {
+      "id": "check_built_video",
+      "description": "Facts about a compiled video, with no model: length against the target, loudness and peak, scene lengths, blank-looking scenes, the studio's findings, and sounds used next to the credit. Run it once build_status says compiled.",
+      "parameters": {
+        "video_id": "The video's id (r-…)",
+        "look": "true: also show 3 pictures of each scene to the picture model (costs tokens)"
+      }
+    },
+    {
+      "id": "save_video_copy",
+      "description": "Save a copy of a built video ({what: final | a format id | clip:<scene id>, speed?: 1–3, quiet?}).",
+      "progress": "Saved a copy of",
+      "parameters": {
+        "video_id": "The video's id",
+        "fields": "{what, speed?, quiet?}"
+      }
+    },
+    {
+      "id": "render_scene",
+      "description": "Render one scene on a local renderer (a scene whose maker is a local model).",
+      "progress": "Rendered a scene of",
+      "parameters": {
+        "video_id": "The video's id",
+        "scene_id": "The scene's id",
+        "fields": "Options (optional)"
+      }
+    },
+    {
+      "id": "picture_queues",
+      "description": "Card pictures waiting in each connection's line (on this Mac one at a time, online at once), and the failed ones with why.",
+      "progress": "Looked at the picture queues"
+    },
+    {
+      "id": "voices_plan",
+      "description": "Which scenes of a video still need a voice (missing or out of date), per connection: lines, rough time, cost where the service charges.",
+      "progress": "Looked at the voices still to make in",
+      "parameters": {
+        "video_id": "The video's id"
+      }
+    },
+    {
+      "id": "make_all_voices",
+      "description": "Put every missing or out-of-date voice of a video in its connection's line (this Mac's models one at a time, online ones at their limits, waiting out a daily limit). Use this, never one voice at a time. Check voices_progress after.",
+      "progress": "Put in line the voices of",
+      "parameters": {
+        "video_id": "The video's id"
+      }
+    },
+    {
+      "id": "voices_progress",
+      "description": "How far a video's voices in line are: made, waiting, failed with why, and when a line carries on after a daily limit.",
+      "progress": "Looked at the voices being made for",
+      "parameters": {
+        "video_id": "The video's id"
+      }
+    },
+    {
+      "id": "cancel_build",
+      "description": "Cancel a video's build at any stage.",
+      "progress": "Cancelled the build of",
+      "parameters": {
+        "video_id": "The video's id"
+      }
+    }
+  ]
+}

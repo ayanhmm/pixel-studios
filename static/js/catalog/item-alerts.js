@@ -9,8 +9,8 @@ const alertsCopy = (al) => ({ all_off: !!al?.all_off, off: [...(al?.off || [])],
 /** As it is saved: null when there is nothing to say (every alert on, none of one's own). */
 const alertsSaved = (al) => al.all_off || al.off.length || al.on?.length || al.own.length ? { ...(al.all_off ? { all_off: true } : {}), ...(al.off.length ? { off: al.off } : {}), ...(al.on?.length ? { on: al.on } : {}), ...(al.own.length ? { own: al.own } : {}) } : null;
 /** One alert: a switch, its name, its words. key: what turning it off names (own: the id of the owner's own). lines: the same kind may say several things. */
-const alertRow = ({ key, own = "", kind, lines, on }, allOff) => `<li data-nodirty class="al-row ${on && !allOff ? "" : "is-off"}"><input type="checkbox" role="switch" class="al-sw" ${own ? `data-own="${esc(own)}"` : `data-key="${esc(key)}"`} ${on ? "checked" : ""} ${allOff ? "disabled" : ""} aria-label="${esc(kind)}: on or off">
-    <span class="al-t"><b>${esc(kind)}</b>${lines.map((l) => `<span>${esc(l)}</span>`).join("")}</span>${own ? `<button type="button" class="ghost small al-del" data-own="${esc(own)}" data-tip="Delete this alert of yours">Delete</button>` : ""}</li>`;
+const alertRow = ({ key, own = "", kind, lines, on, fix = null }, allOff) => `<li data-nodirty class="al-row ${on && !allOff ? "" : "is-off"}"><input type="checkbox" role="switch" class="al-sw" ${own ? `data-own="${esc(own)}"` : `data-key="${esc(key)}"`} ${on ? "checked" : ""} ${allOff ? "disabled" : ""} aria-label="${esc(kind)}: on or off">
+    <span class="al-t"><b>${esc(kind)}</b>${lines.map((l) => `<span>${esc(l)}</span>`).join("")}</span>${typeof alertFixButton === "function" ? alertFixButton(fix) : ""}${own ? `<button type="button" class="ghost small al-del" data-own="${esc(own)}" data-tip="Delete this alert of yours">Delete</button>` : ""}</li>`;
 const ALERT_EG = { made: "e.g. The second scene is too fast: slow it down", picture: "e.g. Its left hand is drawn wrong: don't show it close up", sound: "e.g. It clicks at the end: fade it out", video: "e.g. A logo shows in its last second: leave that part out" };
 const alertAdd = (what, scenes = "") => `<div class="al-add" ${what === "made" ? "data-nodirty" : ""}><label>Add an alert of your own</label><div class="al-add-row"><input class="al-new" maxlength="300" placeholder="${esc(ALERT_EG[what] || "What it should say")}" aria-label="Your alert">${scenes}<button type="button" class="ghost small al-go">Add</button></div></div>`;
 const alertAll = (al, what) => `<label class="check al-all" data-nodirty><input type="checkbox" role="switch" class="al-allsw" ${al.all_off ? "" : "checked"}><span>Alerts for this ${what}<small class="muted">Off: it shows no alerts at all, and none come back until you turn this on.</small></span></label>`;
@@ -27,7 +27,7 @@ function wireAlerts(root, al, changed) {
   });
   const add = () => {
     const box = $(".al-new", root), text = box.value.trim(); if (!text) { toast("Write what the alert says first."); return box.focus(); }
-    if (al.own.length >= 20) return toast("At most 20 alerts of your own here.");
+    if (al.own.length >= studioLimit("own-alerts")) return toast(`At most ${studioLimit("own-alerts")} alerts of your own here.`);
     const scene = $(".al-scene", root)?.value || "";
     al.own.push({ id: `a-${Date.now().toString(36)}`, text, ...(scene ? { scene_id: scene } : {}) });
     changed("list"); $(".al-new", root)?.focus();

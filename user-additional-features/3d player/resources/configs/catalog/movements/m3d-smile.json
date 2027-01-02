@@ -1,0 +1,10 @@
+{
+  "id": "m3d-smile",
+  "order": 300,
+  "name": "Smile (3D face)",
+  "description": "3D face: smiling. Needs a face with a smile shape (every built character has one).",
+  "tags": ["3d"],
+  "type": "3d",
+  "steps": [{"part": "mouth", "kind": "show", "position": "smile", "duration": 2.5}, {"part": "f-mouth-corner-puller", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "deg": 100.0}, {"at": 1.0, "deg": 100.0}]}, {"part": "f-mouth-elevation", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "deg": 35.0}, {"at": 1.0, "deg": 35.0}]}, {"part": "f-eye-slit-l", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "deg": 35.0}, {"at": 1.0, "deg": 35.0}]}, {"part": "f-eye-slit-r", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "deg": 35.0}, {"at": 1.0, "deg": 35.0}]}],
+  "when": "always"
+}

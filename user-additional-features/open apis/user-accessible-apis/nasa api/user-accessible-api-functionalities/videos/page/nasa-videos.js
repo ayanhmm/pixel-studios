@@ -1,6 +1,6 @@
 // NASA videos: the search box under ＋ Add → Online libraries (an open API of its own, 2026-12-27).
 // NASA's search doesn't say how long or how big a video is: each card asks when it comes into view, a few at a time.
-const NAV = { q: "", shape: "any", rights: "nasa", from: "", to: "", tags: "", page: 1, pages: 0, count: 0, hidden: 0, results: null, busy: false, error: "" };
+const NAV = { q: "", shape: libDefault("nasa", "shape"), rights: libDefault("nasa", "rights"), from: "", to: "", tags: "", page: 1, pages: 0, count: 0, hidden: 0, results: null, busy: false, error: "" };
 const navSizes = new Map(), navWaiting = [];   // a video's id → {duration, sizes: {quality: bytes}} or {error}
 let navAsking = 0;
 const NAV_MOST = 600 * 1024 * 1024;   // what the studio downloads at most (Videos.MAX_DOWNLOAD)

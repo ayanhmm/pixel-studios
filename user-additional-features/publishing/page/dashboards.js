@@ -38,12 +38,12 @@ function toPostText() {
 
 // ------------------------------------------------------------ Dashboards: one per platform, an account menu at the top
 const DASH_SORTS = {
-  newest: ["Newest first", (a, b) => (b.created || "").localeCompare(a.created || "")],
+  newest: [sortName("newest"), (a, b) => (b.created || "").localeCompare(a.created || "")],
   posted: ["Recently posted", (a, b) => (b._x.posted_at || "").localeCompare(a._x.posted_at || "")],
   views: ["Most views", (a, b) => (b._x.stats?.views ?? -1) - (a._x.stats?.views ?? -1)],
   likes: ["Most likes", (a, b) => (b._x.stats?.likes ?? -1) - (a._x.stats?.likes ?? -1)],
   comments: ["Most comments", (a, b) => (b._x.stats?.comments ?? -1) - (a._x.stats?.comments ?? -1)],
-  title: ["Title A–Z", (a, b) => a.title.localeCompare(b.title)],
+  title: [sortName("title"), (a, b) => a.title.localeCompare(b.title)],
 };
 const DASH_FILTERS = {
   todo: ["To post", (r) => ["ready", "failed"].includes(r._x.state)], posted: ["Posted", (r) => r._x.state === "posted"],

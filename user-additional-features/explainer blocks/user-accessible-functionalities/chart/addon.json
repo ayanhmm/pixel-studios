@@ -1,6 +1,7 @@
 {
   "id": "explainer-chart",
   "name": "Chart",
+  "order": 30,
   "what": "Bars that grow one by one, a line that draws itself point by point, or one big number that counts up, each value able to come on a word of the narration. Self-built, after ideas from Chart.js and D3 (MIT). Part of the smart overlays add-on.",
   "scripts": ["page/chart.js"]
 }

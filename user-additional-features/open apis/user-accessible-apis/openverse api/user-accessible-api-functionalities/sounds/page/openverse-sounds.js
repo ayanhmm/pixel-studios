@@ -2,18 +2,18 @@
 // ---- Openverse (openverseApi in its addresses.json): free, openly licensed music, sound effects and ambience. The studio
 // searches and downloads (the page never talks to Openverse); saved files go into your audio with their licence and
 // credit. Only licences that allow commercial use and changes are shown unless you tick "all licences".
-const OV = { q: "", category: "", length: "", all: false, page: 1, results: null, busy: false, error: "", count: 0, pages: 0, source: "", exclude: "", ext: "", ltype: false, related: "" };
+const OV = { q: "", category: libDefault("ov", "category"), length: libDefault("ov", "length"), all: libDefault("ov", "all"), page: 1, results: null, busy: false, error: "", count: 0, pages: 0, source: libDefault("ov", "source"), exclude: "", ext: libDefault("ov", "ext"), ltype: libDefault("ov", "ltype"), related: "" };
 function openverseBox() {
   return srcFrame("ov", { title: "🔎 Openverse: free music &amp; sounds", about: help("openverse-sounds.search"), results: ovResults(), body: `<div class="ov-ctl">${ovControls()}</div>` });
 }
-const ovControls = () => `${srcQuery("ov", OV.q, "e.g. temple bells, calm flute, whoosh", `${srcPick("ov-cat", [["", "Everything"], ["music", "Music"], ["sound_effect", "Sound effects"]], OV.category)}
-    ${srcPick("ov-len", [["", "Any length"], ["short", "Short (under 30 s)"], ["medium", "Medium (30 s–2 min)"], ["long", "Long (over 2 min)"]], OV.length)}
-    ${srcTick("ov-all", OV.all, "All licences", "Also show licences with limits (non-commercial, no changes, share-alike). They're marked, and saving one asks first.")}`)}
+const ovControls = () => `${srcQuery("ov", OV.q, "e.g. temple bells, calm flute, whoosh", `${libPick("ov", "category", "ov-cat", OV.category)}
+    ${libPick("ov", "length", "ov-len", OV.length)}
+    ${libTickBox("ov", "all", "ov-all", OV.all)}`)}
   ${srcMore([OV.source, OV.exclude, OV.ext, OV.ltype], `
-      <label>From</label><span class="row" style="gap:6px;flex-wrap:wrap"><select class="ov-src" style="width:auto">${optionList([["", "Any source"], ["jamendo", "Jamendo (music)"], ["freesound", "Freesound (sound effects)"], ["wikimedia_audio", "Wikimedia"]], OV.source)}${OV.source && !["jamendo", "freesound", "wikimedia_audio"].includes(OV.source) ? `<option selected>${esc(OV.source)}</option>` : ""}</select>
+      <label>${libLabel("ov", "source")}</label><span class="row" style="gap:6px;flex-wrap:wrap"><select class="ov-src" style="width:auto">${optionList(libChoices("ov", "source"), OV.source)}${OV.source && !libChoices("ov", "source").some(([v]) => v && v === OV.source) ? `<option selected>${esc(OV.source)}</option>` : ""}</select>
         <input class="ov-ex" placeholder="leave out sources, e.g. freesound" value="${esc(OV.exclude)}" style="flex:1;min-width:150px"></span>
-      <label>File type</label>${srcPick("ov-ext", [["", "Any"], ["mp3", "MP3"], ["wav", "WAV"], ["ogg", "OGG"], ["flac", "FLAC"]], OV.ext)}
-      <label>Use</label>${srcTick("ov-lt", OV.ltype, "commercial use and changes allowed", "Only licences that allow monetised videos and changes (matters when All licences is ticked)")}`)}`;
+      <label>${libLabel("ov", "ext")}</label>${libPick("ov", "ext", "ov-ext", OV.ext)}
+      <label>${libLabel("ov", "ltype")}</label>${libTickBox("ov", "ltype", "ov-lt", OV.ltype)}`)}`;
 function ovResults() {
   const top = srcStates(OV, "Searching Openverse…");
   if (top) return top;

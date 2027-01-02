@@ -86,13 +86,14 @@ const WARN_CACHE = {};
 // (2026-12-29) sorted by what the owner turned off (builds/video-alerts.js): reelAlerts gives {on, off}, reelWarnings what is on.
 const reelWarnings = async (r, opts) => (await reelAlerts(r, opts)).on;
 // (2027-01-01) The warnings that need no drawing (left out, camera, voice, a missing file, missing pictures, pictures that aren't
-// the video's…) are the studio's (videos/VideoWarnings.java, words in configs/lists/warnings.json): taken from it and shown in
+// the video's…) are the studio's (videos/VideoWarnings.java, words in configs/lists/warnings/): taken from it and shown in
 // the same places as before. The page measures only what needs the scenes drawn, with the words of the same list (warnText).
 const SERVER_EARLY = ["left-out-site", "left-out-no-template", "camera", "voice-missing", "left-out-made-missing", "left-out-file-missing", "voice-stale"];
 const SERVER_PICS = ["missing-pictures", "not-own-pictures"];
-const SERVER_LATE = ["picture-warning", "movement-cant-play", "dialogue-delivery"];
+const SERVER_LATE = ["picture-warning", "movement-cant-play", "dialogue-delivery", "dragging-scene"];
 async function reelAlerts(r, { force = false } = {}) {
   const site = siteOf(reelProject(r)?.site), out = [], checks = force || videoChecksOn(r);
+  await sendSceneBeats(r);   // (2027-01-02) first, the scenes the studio hasn't measured as they are now (the Dragging scene alert)
   const whole = await fetch(`/api/reels/${encodeURIComponent(r.id)}/warnings`).then((x) => x.json()).catch(() => null);
   const mine = (w, off) => ({ scene: w.scene, kind: w.kind, text: w.text, clip: w.scene_id || "", ...(off ? { _off: true } : {}) });
   const server = (id, alerts) => [...(whole?.warnings || []).filter((w) => w.scene_id === id && alerts.includes(w.alert)).map((w) => mine(w, false)),
@@ -126,7 +127,7 @@ async function reelAlerts(r, { force = false } = {}) {
   // (2026-12-18) the warnings of the pictures its scenes show (a rigged character with no eyes…), from the same place
   const said = (w, list) => {
     const i = w.scene_id ? (r.clips || []).findIndex((c) => c.id === w.scene_id) : -1;
-    if (!w.scene_id || (i >= 0 && (w.own || SERVER_LATE.includes(w.alert)))) list.push({ scene: i >= 0 ? clipLabel(r.clips[i], i) : w.scene, kind: w.kind, text: w.text, clip: w.scene_id || "", ...(w.own ? { own: w.id } : {}) });
+    if (!w.scene_id || (i >= 0 && (w.own || SERVER_LATE.includes(w.alert)))) list.push({ scene: i >= 0 ? clipLabel(r.clips[i], i) : w.scene, kind: w.kind, text: w.text, clip: w.scene_id || "", ...(w.own ? { own: w.id } : {}), ...(w.fix ? { fix: w.fix } : {}) });
   };
   const own = [], muted = [], al = r.alerts || {}, isOff = (w) => w._off ?? (al.all_off || (al.off || []).includes(videoAlertKey(w)));
   (whole?.warnings || []).forEach((w) => said(w, w.own ? own : out));

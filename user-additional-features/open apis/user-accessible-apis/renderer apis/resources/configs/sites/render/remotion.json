@@ -1,6 +1,7 @@
 {
   "id": "remotion",
   "name": "Remotion",
+  "logo": "remotion",
   "url": "https://www.remotion.dev/docs/",
   "description": "Open source: React code to video, rendered on your Mac. Free for individuals and companies of up to 3. Cloud rendering runs in your own AWS account (you pay AWS).",
   "plan": "free + paid",

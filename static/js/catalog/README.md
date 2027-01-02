@@ -2,6 +2,7 @@
 
 - `audios.js`: Catalog → Audios
 - `deliveries.js`: Catalog → Audio → Dialogue delivery: what applies where, its settings as fields, the picker
+- `sound-cues-page.js`: (2027-01-02) Catalog → Audio → Sound cues: the cards, the sounds each fits with ▶, and the window; the list comes from GET sound-cues
 - `deliveries-page.js`: that page: the cards, the play area and the window; `deliveries.js` keeps the values, the fields and the picker
 - `voice-samples.js`: Catalog → Audio → Voice samples: reading them, playing them, the picker
 - `voice-samples-page.js`: that page: the cards, the play area and the window

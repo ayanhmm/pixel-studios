@@ -1,0 +1,8 @@
+{
+  "id": "talk",
+  "order": 10,
+  "name": "Talk",
+  "description": "The mouth opens and closes with each spoken word; the first character in a scene speaks. Needs ps-mouth-open (and ps-mouth-closed).",
+  "tags": ["face", "speech"],
+  "action": "talk"
+}

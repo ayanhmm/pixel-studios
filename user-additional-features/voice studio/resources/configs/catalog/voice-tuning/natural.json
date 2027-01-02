@@ -1,0 +1,9 @@
+{
+  "id": "natural",
+  "order": 10,
+  "name": "Natural",
+  "picture": "🙂",
+  "voice": {},
+  "description": "The voice as it was recorded or made, with nothing changed.",
+  "tags": ["plain"]
+}

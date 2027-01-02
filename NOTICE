@@ -35,7 +35,7 @@ sources into user-data/models/ and are not part of this repository.
 The lip-sync mouth shapes (A to H, X) follow the naming of Rhubarb Lip Sync by
 Daniel Wolf (MIT). None of its code is used or copied.
 
-The site logos in static/site-logos/, and the logos of Wikimedia Commons, Openverse and
+The site logos in static/graphics/site-logos/, and the logos of Wikimedia Commons, Openverse and
 LottieFiles under user-additional-features/open apis/ (each in a folder named logos),
 belong to their companies and are shown
 only to name each site. They are not covered by this project's licence.

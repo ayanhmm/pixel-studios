@@ -1,0 +1,11 @@
+{
+  "id": "sword",
+  "order": 290,
+  "name": "Sword",
+  "description": "Swords clashing, a blade slashing.",
+  "tags": ["battle", "hit"],
+  "volume": 11,
+  "match": ["sword", "blade", "clash", "slash"],
+  "en": ["sword", "swords", "blade", "clash", "slash", "slashed"],
+  "hi": ["तलवार", "तलवारें", "खड्ग", "talwar", "talvar", "khadag", "khadga"]
+}

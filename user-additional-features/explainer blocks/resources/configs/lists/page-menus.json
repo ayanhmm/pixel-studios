@@ -1,0 +1,24 @@
+{
+ "contents": {
+  "explainers": {
+   "name": "Explainers",
+   "parts": [
+    {
+     "id": "what",
+     "name": "What it does"
+    },
+    {
+     "id": "made",
+     "name": "How a sample is made"
+    },
+    {
+     "id": "needs",
+     "name": "Where it is set"
+    },
+    {
+     "id": "created"
+    }
+   ]
+  }
+ }
+}

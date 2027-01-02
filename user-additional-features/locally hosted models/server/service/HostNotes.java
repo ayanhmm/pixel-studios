@@ -73,6 +73,29 @@ public final class HostNotes {
         return m == null ? Map.of() : m;
     }
 
+    private static volatile Map<String, List<String>> offered;
+
+    /** (2027-01-02) The short names of the models that come with the app for a role, read once: the first word of each one's name. */
+    public static List<String> offered(String role) {
+        if (offered == null) offered = AddOns.folder("locally-hosted-models") == null ? Map.of() : offered(LocalModels.hosts());
+        return offered.getOrDefault(role, List.of());
+    }
+
+    /** By role: the short names of the hosts in this folder (each subfolder's pixel-host.json), by folder name, each once. */
+    public static Map<String, List<String>> offered(Path hosts) {
+        Map<String, java.util.LinkedHashSet<String>> by = new java.util.LinkedHashMap<>();
+        try (java.util.stream.Stream<Path> s = Files.list(hosts)) {
+            for (Path d : s.sorted().toList()) {
+                Map<String, Object> m = json(d);
+                String name = m == null ? "" : Util.str(m, Keys.NAME).strip().split("[ ,(]", 2)[0];
+                if (!name.isEmpty()) by.computeIfAbsent(Util.str(m, "role"), k -> new java.util.LinkedHashSet<>()).add(name);
+            }
+        } catch (java.io.IOException | java.io.UncheckedIOException e) { return Map.of(); }
+        Map<String, List<String>> out = new java.util.LinkedHashMap<>();
+        by.forEach((k, v) -> out.put(k, List.copyOf(v)));
+        return out;
+    }
+
     private static Map<String, Object> json(Path folder) {
         return folder != null && Files.isRegularFile(folder.resolve(FILE)) ? StoreFiles.readJson(folder.resolve(FILE)) : null;
     }

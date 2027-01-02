@@ -1,0 +1,11 @@
+{
+  "id": "footsteps",
+  "order": 280,
+  "name": "Footsteps",
+  "description": "Footsteps of someone walking or coming closer.",
+  "tags": ["movement"],
+  "volume": 8,
+  "match": ["footstep", "footsteps", "steps", "walk"],
+  "en": ["walk", "walked", "walking", "footsteps", "approached", "stepped"],
+  "hi": ["क़दम", "कदम", "चला", "चली", "चले", "kadam", "chala", "chali", "chale"]
+}

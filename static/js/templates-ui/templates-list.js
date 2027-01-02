@@ -9,6 +9,7 @@ function renderTemplates() {
   if (tab === "poses") return renderPoses();
   if (tab === "aspects") return renderAspects();
   if (tab === "deliveries") return renderDeliveries();
+  if (tab === "sound-cues") return renderSoundCues();
   if (tab === "voice-samples") return renderVoiceSamples();
   if (renderTemplates.tab !== tab) TP_PLAYING = "";   // another tab: nothing carries on
   renderTemplates.tab = tab;

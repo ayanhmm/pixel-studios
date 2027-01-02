@@ -23,7 +23,7 @@ function sceneDoc(slots, settings = {}, content = {}, opts = {}) {
   // written, since the look's own @keyframes go in with the rest.
   const look = sceneAddOnLook(ctx), css = sceneCss(ctx, back.bgm.css);
   const html = sceneHtml(ctx, css + look.css, back, { charHtml, ...things, addHtml, textHtml, capHtml, wmHtml, ...cam, ...tr, sndHtml, look });
-  return { html, duration: ctx.D, events: ctx.EV, voices: ctx.voices, loopStart: ctx.loopStart || {}, camMiss: ctx.camMiss || null, moveSfx: ctx.moveSfx.sort((a, b) => a.at - b.at), order: ctx.order.sort((a, b) => a.z - b.z), hold: Math.max(0.1, Math.min(tr.tat, ...ctx.exitsAt) - 0.05) };   // hold: the last moment all are in, before anyone leaves and before the transition out   // order: its pictures back to front (the Layers tab)
+  return { html, duration: ctx.D, events: ctx.EV, voices: ctx.voices, loopStart: ctx.loopStart || {}, camMiss: ctx.camMiss || null, moveSfx: ctx.moveSfx.sort((a, b) => a.at - b.at), camEnd: ctx.camEnd || 0, textShown: ctx.textShown || 0, textWords: ctx.textWords || 0, order: ctx.order.sort((a, b) => a.z - b.z), hold: Math.max(0.1, Math.min(tr.tat, ...ctx.exitsAt) - 0.05) };   // hold: the last moment all are in, before anyone leaves and before the transition out   // order: its pictures back to front (the Layers tab)
 }
 // (2026-12-13, the owner: smart overlays) what add-ons draw in a scene (ADDONS[id].sceneLayer(ctx) → HTML), above its
 // things and below its text; one may add moments of its own to ctx.EV (a quiz's answer shown). One going wrong draws

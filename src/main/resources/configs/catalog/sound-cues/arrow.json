@@ -1,0 +1,11 @@
+{
+  "id": "arrow",
+  "order": 300,
+  "name": "Arrow",
+  "description": "An arrow shot, an archer.",
+  "tags": ["battle", "hit"],
+  "volume": 11,
+  "match": ["arrow", "arrows", "bow"],
+  "en": ["arrow", "arrows", "archer", "shot", "shoot"],
+  "hi": ["बाण", "तीर", "धनुष", "गांडीव", "गाण्डीव", "baan", "teer", "dhanush", "gandiv", "gandiva"]
+}

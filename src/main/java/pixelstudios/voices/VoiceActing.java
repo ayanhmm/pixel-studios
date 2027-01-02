@@ -1,9 +1,7 @@
 package pixelstudios.voices;
 
 import pixelstudios.catalog.VoiceSamples;
-import pixelstudios.config.Config;
 import pixelstudios.store.Store;
-import pixelstudios.store.StoreFiles;
 import pixelstudios.store.Bin;
 import pixelstudios.util.Json;
 import pixelstudios.util.Keys;
@@ -72,12 +70,21 @@ public final class VoiceActing {
     public boolean takesDirections() { return directions; }
     public boolean borrowsFeeling() { return feeling; }
 
-    /** The direction sent for a piece: its own, else its delivery's description as it applies to the scene (2026-12-30), with a
-     *  low intensity said in words, else the emotion in plain words ("" when no delivery was picked). */
+    /** The direction sent for a piece: its own, else its delivery's description as it applies to the scene (2026-12-30), or
+     *  "Say it <name>." for one with none (2027-01-02), with a low intensity said in words; "" for neutral and no delivery. */
     String directionFor(VoiceLines.Piece pc) {
         if (!directions) return "";
         if (!pc.direction().isBlank()) return pc.direction();
-        return pc.described().isBlank() ? plain(pc.emotion(), pc.intensity()) : withIntensity(pc.described(), pc.intensity());
+        return pc.described().isBlank() ? "" : withIntensity(pc.described(), pc.intensity());
+    }
+
+    /** (2027-01-02) The name of this emotion as the model declares it: "fear" for frightened when it declares that and not the
+     *  other; null when it doesn't act it. */
+    String declared(String emotion) {
+        if (emotion == null || emotion.isBlank()) return null;
+        if (emotions.contains(emotion)) return emotion;
+        for (Map.Entry<String, String> a : pixelstudios.catalog.Deliveries.READ_AS.entrySet()) if (a.getValue().equals(emotion) && emotions.contains(a.getKey())) return a.getKey();
+        return null;
     }
 
     /** A description is written for full strength: below it, how much to hold back is added (left out where it wouldn't fit). */
@@ -90,7 +97,7 @@ public final class VoiceActing {
 
     /** It says this piece the way it should itself: the studio adds no emotion sound. */
     boolean acts(VoiceLines.Piece pc) {
-        return !directionFor(pc).isBlank() || (!pc.emotion().isBlank() && emotions.contains(pc.emotion()));
+        return !directionFor(pc).isBlank() || declared(pc.emotion()) != null;
     }
 
     /** The piece as the studio shapes it for this model: an acted one keeps its pause and own speed, and loses the emotion's sound. */
@@ -105,7 +112,8 @@ public final class VoiceActing {
 
     /** The extra fields this model gets for one piece, added to the old request (which stays as it was). */
     void addTo(Map<String, Object> req, VoiceLines.Piece pc, Map<String, Object> card, String sampleB64) {
-        if (!pc.emotion().isBlank() && emotions.contains(pc.emotion())) { req.put(Keys.EMOTION, pc.emotion()); req.put(Keys.INTENSITY, Util.round3(pc.intensity())); }
+        String named = declared(pc.emotion());
+        if (named != null) { req.put(Keys.EMOTION, named); req.put(Keys.INTENSITY, Util.round3(pc.intensity())); }
         String d = directionFor(pc);
         if (!d.isBlank()) req.put(Keys.DIRECTION, d);
         if (description && !VoiceSamples.described(card).isBlank()) req.put(Keys.VOICE_DESCRIPTION, VoiceSamples.described(card));   // its own, else its voice sample's
@@ -118,20 +126,6 @@ public final class VoiceActing {
         if (card == null) return 0;
         if (card.get(Keys.SEED) instanceof Number n) return n.longValue();
         return Integer.toUnsignedLong(Util.str(card, Keys.ID).hashCode()) % 2_147_483_647L;
-    }
-
-    // ------------------------------------------------------------ emotion and intensity in plain words
-    private static Map<String, Object> table;
-
-    /** "Say it happily." from voice-directions.json: per emotion three phrases, for a low, middle and high intensity. */
-    static synchronized String plain(String emotion, double intensity) {
-        if (table == null) {
-            Path dir = Config.options();
-            table = dir == null ? Map.of() : StoreFiles.readJson(dir.resolve("voice-directions.json"), new LinkedHashMap<>());
-        }
-        List<Object> ph = Util.list(table.get(emotion == null ? "" : emotion.toLowerCase(Locale.ROOT).strip()));
-        if (ph.size() < 3) return "";
-        return String.valueOf(ph.get(intensity < 0.4 ? 0 : intensity > 0.8 ? 2 : 1));
     }
 
     // ------------------------------------------------------------ the voice sample

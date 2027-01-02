@@ -1,0 +1,11 @@
+{
+  "id": "crowd",
+  "order": 210,
+  "name": "Crowd",
+  "description": "A crowd cheering, a court or an assembly.",
+  "tags": ["people", "under speech"],
+  "volume": 6,
+  "match": ["crowd", "people"],
+  "en": ["crowd", "cheer", "cheered", "cheering", "court", "assembly"],
+  "hi": ["भीड़", "सभा", "दरबार", "जनता", "प्रजा", "bheed", "bhid", "sabha", "darbar", "darbaar", "janta", "praja"]
+}

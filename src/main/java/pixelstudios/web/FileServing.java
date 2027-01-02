@@ -69,6 +69,8 @@ final class FileServing {
         if (path.equals("/intro.html")) { HttpDoor.redirect(ex, "/intro"); return; }
         String name = path.equals("/") ? "index.html" : path.equals("/intro") || path.equals("/intro/") ? "intro.html" : path.substring(1);
         Path target = Config.staticDir().resolve(name);
+        String moved = Files.isRegularFile(target) || FileTypes.ext(target).isEmpty() ? null : OldAddresses.moved(path);
+        if (moved != null) { HttpDoor.redirect(ex, moved); return; }   // (2027-01-02) a picture that moved to static/graphics/
         if (!Files.isRegularFile(target) && FileTypes.ext(target).isEmpty()) target = Config.staticDir().resolve("index.html");
         file(ex, target, List.of(Config.staticDir()));
     }

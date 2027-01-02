@@ -27,6 +27,7 @@ import pixelstudios.scenes.Scenes;
 import pixelstudios.store.Store;
 import pixelstudios.store.StoreChanges;
 import pixelstudios.store.StoreLoader;
+import pixelstudios.store.AlertLimits;
 import pixelstudios.templates.Templates;
 import pixelstudios.videos.Extras;
 import pixelstudios.videos.Model;
@@ -35,7 +36,7 @@ import pixelstudios.config.Config;
 import pixelstudios.instructions.Guides;
 import pixelstudios.instructions.Instructions;
 import pixelstudios.instructions.Styles;
-import pixelstudios.util.Fonts;
+import pixelstudios.config.Fonts;
 import pixelstudios.util.Util;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -215,6 +216,7 @@ public final class ApiState {
                 Keys.CUSTOM_SIZES, Util.list(s.get(Keys.CUSTOM_SIZES)), Keys.UNSAVED, (long) StoreChanges.unsaved(), Keys.SAVED_AT, StoreChanges.savedAt(),
                 Keys.INBOX, VideoFiles.get().downloads(null).toString(), Keys.USER_DATA, Config.ud().toString(), Keys.APP_DIR, Config.app().toString(), Keys.PAGE_VERSION, pageVersion());
         c.putAll(AddOnData.config());   // what add-ons add (the script inbox's count)
+        c.put(AlertLimits.KEY, Util.map(s.get(AlertLimits.KEY)));   // (2027-01-02) the owner's alert limits (Site Settings), over the alerts list's
         c.put("features", FeatureFlagRoutes.featuresNow());   // (2026-12-24) built-in features on in this run (Developer tools)
         return c;
     }

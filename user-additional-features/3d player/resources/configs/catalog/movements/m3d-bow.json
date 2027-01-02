@@ -1,0 +1,11 @@
+{
+  "id": "m3d-bow",
+  "order": 100,
+  "name": "Bow",
+  "description": "3D: bends forward from the waist, holds a moment and comes up.",
+  "tags": ["3d"],
+  "type": "3d",
+  "steps": [{"part": "spine", "kind": "keys", "duration": 2.4, "keys": [{"at": 0.0, "swing": 0.0}, {"at": 0.3, "swing": 42.0}, {"at": 0.7, "swing": 42.0}, {"at": 1.0, "swing": 0.0}]}, {"part": "head", "kind": "keys", "duration": 2.4, "keys": [{"at": 0.0, "swing": 0.0}, {"at": 0.3, "swing": 14.0}, {"at": 0.7, "swing": 14.0}, {"at": 1.0, "swing": 0.0}]}],
+  "when": "always",
+  "once": true
+}

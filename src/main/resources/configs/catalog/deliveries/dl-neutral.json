@@ -1,0 +1,12 @@
+{
+  "id": "dl-neutral",
+  "order": 10,
+  "name": "neutral",
+  "description": "Natural, even speech with clear words, at the voice's own pitch, pace and volume. No strong emotion.",
+  "speed": 1.0,
+  "pitch": 0.0,
+  "volume": 0.0,
+  "reverb": 0.0,
+  "pause": 0.25,
+  "tags": ["plain"]
+}

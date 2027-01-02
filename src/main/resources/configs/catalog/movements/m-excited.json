@@ -1,0 +1,9 @@
+{
+  "id": "m-excited",
+  "order": 120,
+  "name": "Excited",
+  "description": "The head bobs and pulses while both arms swing: a happy, bouncy mood.",
+  "tags": ["mood", "happy"],
+  "steps": [{"part": "head", "kind": "bob", "amount": 1.2}, {"part": "head", "kind": "pulse", "amount": 0.8}, {"part": "arm-l", "kind": "swing", "amount": 1.2}, {"part": "arm-r", "kind": "swing", "amount": 1.2, "mirror": true}],
+  "when": "talking"
+}

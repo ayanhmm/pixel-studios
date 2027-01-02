@@ -1,6 +1,7 @@
 {
   "id": "youtube-audio-library",
   "name": "YouTube Audio Library",
+  "logo": "google",
   "url": "https://studio.youtube.com",
   "description": "Music: free music and sound effects in YouTube Studio > Audio Library. Not claimed by Content ID and fine to monetise on YouTube; credit Creative Commons tracks (or filter Attribution not required). Safest for Shorts.",
   "plan": "free",

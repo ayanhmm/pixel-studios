@@ -1,0 +1,8 @@
+{
+  "warnings": [
+    {"id": "cover-none", "name": "Cover", "group": "video", "check": "code", "must_fix": false, "on": true,
+      "text": "It has no cover (the design of its thumbnail): add one, so it has a thumbnail."},
+    {"id": "covers-none", "name": "Cover", "group": "video", "check": "code", "must_fix": false, "on": true,
+      "text": "It has no covers (one or two more designs of its thumbnail, e.g. for other sizes): add one or two."}
+  ]
+}

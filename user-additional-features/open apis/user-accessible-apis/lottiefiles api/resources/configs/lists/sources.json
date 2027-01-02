@@ -1,0 +1,5 @@
+{
+  "sources": [
+    { "id": "lottiefiles", "name": "LottieFiles", "tag": "lottiefiles", "also": ["lottie"], "library_tag_in": ["images"], "older_saves_tagged": true }
+  ]
+}

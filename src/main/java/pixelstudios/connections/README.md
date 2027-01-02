@@ -24,3 +24,4 @@ What the studio keeps about outside sites: their settings, limits and icons, and
 API tests: `src/test/java/pixelstudios/web/connections/` (`SitesTests`, `SiteUsageTests`); scheduling is in `src/test/java/pixelstudios/web/publishing/` (`ScheduleTests`). Unit tests: `src/test/java/pixelstudios/connections/` (`KeysFileTest`), `…/service/` and `src/test/java/pixelstudios/connections/validation/`.
 
 Sub-packages: `api` (what can be asked), `validation` (checks), `service` (carrying it out).
+- `Logos` (2027-01-02): a connection's picture: the owner's own icon, else the logo its config names (`AddOns.logo`: an add-on's `logos/`, then `static/graphics/company-logos/`, `site-logos/`), else a model on this computer's own.

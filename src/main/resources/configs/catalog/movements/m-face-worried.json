@@ -1,0 +1,9 @@
+{
+  "id": "m-face-worried",
+  "order": 190,
+  "name": "Worried (face)",
+  "description": "Brows up in the middle, a frown. Needs ps-brows-worried, ps-mouth-frown (each only if drawn).",
+  "tags": ["face", "expression", "sad"],
+  "steps": [{"part": "brows", "kind": "show", "position": "worried", "duration": 2.0}, {"part": "mouth", "kind": "show", "position": "frown", "duration": 2.0}],
+  "when": "always"
+}

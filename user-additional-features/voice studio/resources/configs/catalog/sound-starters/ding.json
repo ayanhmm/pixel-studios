@@ -1,0 +1,15 @@
+{
+  "id": "ding",
+  "order": 60,
+  "name": "Coin ding",
+  "about": "Two bright notes one after the other: a pickup, a reward.",
+  "recipe": {
+    "length": 1.4,
+    "reverb": 10,
+    "seed": 1,
+    "layers": [
+      {"freq": 1318, "decay": 0.35, "gain": 60},
+      {"freq": 1975, "start": 0.08, "decay": 0.6, "gain": 60}
+    ]
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "about": "What Auto-pilot is told about this folder's tools: what each one does (description), the line the chat shows while one runs (progress), and what each of its settings is (parameters; \"pieces.shape\" is the shape of each piece). {{name}} puts in the part of that name. The tools themselves, their settings, their types and who may use them stay in the code, found by id. A tool whose words are missing isn't offered, and the log says which. A change shows after a restart.",
+  "tools": [
+    {
+      "id": "list_movements",
+      "description": "Every movement (built-in and yours) with its steps.",
+      "progress": "Read the movements"
+    },
+    {
+      "id": "save_movement",
+      "description": "Make or change a movement: {id?, from?, name, description?, tags?, steps: [{name?, part, kind, amount?, speed?, mirror?}], when?} or {id, variants}. Guide: media.md.",
+      "progress": "Saved the movement",
+      "parameters": {
+        "fields": "The movement"
+      }
+    },
+    {
+      "id": "list_aspects",
+      "description": "The named movable parts drawings may have (Catalog → Templates → Movable aspects).",
+      "progress": "Read the movable aspects"
+    },
+    {
+      "id": "save_aspect",
+      "description": "Make or change a movable aspect: {id, name, description?, tags, pivot?, positions?}.",
+      "progress": "Saved the movable aspect",
+      "parameters": {
+        "fields": "The aspect"
+      }
+    },
+    {
+      "id": "set_picture_movements",
+      "description": "A rigged picture's Movements (moves; null clears). Guide: media.md → Rigged pictures.",
+      "progress": "Set the movements of",
+      "parameters": {
+        "image_id": "The Catalog picture's id",
+        "moves": "The movements"
+      }
+    }
+  ]
+}

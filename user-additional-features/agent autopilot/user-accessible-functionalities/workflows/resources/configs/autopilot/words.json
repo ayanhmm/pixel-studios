@@ -1,0 +1,71 @@
+{
+  "about": "What Auto-pilot is told about this folder's tools: what each one does (description), the line the chat shows while one runs (progress), and what each of its settings is (parameters; \"pieces.shape\" is the shape of each piece). {{name}} puts in the part of that name. The tools themselves, their settings, their types and who may use them stay in the code, found by id. A tool whose words are missing isn't offered, and the log says which. A change shows after a restart.",
+  "parts": {
+    "workflow": "A workflow: {name, description?, tags?, inputs?: [{name, type, required?, description?}], nodes?: [{id, kind: start | step | condition, name, x, y; a step: instruction, prompts? (step-wise prompts, in order, at most 20), groups (tool groups), models? (provider/model), guides? (gd-…), inputs?: [{from: node id, field: name or *, optional?}], output?: [{name, type, required?, description?}], pause_before?, max_steps?, fresh? (true: a reader who isn't told the brief or of earlier tries; give it no groups), one_by_one? (one of its input fields, read line by line); a condition: from, field, op (is, is_not, contains, more_than, less_than, is_empty, not_empty), value}], links?: [{from, to, when?: yes | no (from a condition), back?: true (a send-back to an earlier step), max?: 1–5}]}. Read the guide's Workflows part first."
+  },
+  "tools": [
+    {
+      "id": "list_workflows",
+      "description": "Every workflow: its id, name, tags, steps, its alerts' counts and its last run.",
+      "progress": "Listed the workflows"
+    },
+    {
+      "id": "read_workflow",
+      "description": "One workflow whole (nodes, links, inputs), its alerts (must = fix before it can run, should = worth a look) and its runs.",
+      "progress": "Read the workflow",
+      "parameters": {
+        "workflow_id": "The workflow's id (wf-…)"
+      }
+    },
+    {
+      "id": "create_workflow",
+      "description": "Make a new workflow. {{workflow}} Or {from: a workflow id} to copy one.",
+      "progress": "Made the workflow",
+      "parameters": {
+        "fields": "The workflow"
+      }
+    },
+    {
+      "id": "update_workflow",
+      "description": "Change a workflow: send only what changes; nodes and links are sent whole. {{workflow}} The answer lists its alerts.",
+      "progress": "Changed the workflow",
+      "parameters": {
+        "workflow_id": "The workflow's id (wf-…)",
+        "fields": "What changes"
+      }
+    },
+    {
+      "id": "run_workflow",
+      "description": "Start a run of a workflow (asks the owner first): each step is a chat of its own that only uses its step's tools. Refused while a must-fix alert is left.",
+      "progress": "Started a run of",
+      "parameters": {
+        "workflow_id": "The workflow's id (wf-…)",
+        "inputs": "The run's inputs, by the workflow's input names"
+      }
+    },
+    {
+      "id": "list_workflow_runs",
+      "description": "The runs, newest first (of one workflow when given).",
+      "progress": "Listed the runs",
+      "parameters": {
+        "workflow": "A workflow's id (wf-…), or leave out for all"
+      }
+    },
+    {
+      "id": "workflow_run_status",
+      "description": "One run: its state, each step's state, output and chat, and what it waits on.",
+      "progress": "Read the run",
+      "parameters": {
+        "run_id": "The run's id (run-…)"
+      }
+    },
+    {
+      "id": "stop_workflow_run",
+      "description": "Stop a run: its working steps stop, the rest don't start.",
+      "progress": "Stopped the run",
+      "parameters": {
+        "run_id": "The run's id (run-…)"
+      }
+    }
+  ]
+}

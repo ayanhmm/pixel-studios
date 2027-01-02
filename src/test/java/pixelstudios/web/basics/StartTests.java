@@ -55,6 +55,7 @@ final class StartTests {
     }
 
     static void security(TestContext ctx) {
+        serverConfigsStayOff();
         // other websites can't use the API (DNS rebinding / CSRF)
         eq(Http.call("GET", "/api/state", null, Map.of("Host", "evil.example")).status(), 403, "evil host allowed");
         eq(Http.call("POST", "/api/settings", JsonValue.obj("watch_folders", JsonValue.arr()), Map.of("Origin", "https://evil.example")).status(), 403);
@@ -184,5 +185,32 @@ final class StartTests {
         eq(s.get("sites").byId("old-pics").str("kind"), "images");
         eq(Text.json(d.resolve("connections/sites/old-pics.json")).str("kind"), "images");
         eq(Text.json(d.resolve("settings/layout.json")).num("layout"), 3);
+    }
+
+    /** (2027-01-02) Nothing in a config entry marked SERVER (ConfigKinds) reaches the page: no web address from one is in
+     *  /api/state. The shipped files are read here as they are, the studio's and each add-on's. */
+    private static void serverConfigsStayOff() {
+        String all = state().toString();
+        List<Path> roots = new java.util.ArrayList<>(List.of(Path.of("src/main/resources/configs")));
+        try (var s = Files.list(Path.of("user-additional-features"))) {
+            s.map(d -> d.resolve("resources/configs")).filter(Files::isDirectory).forEach(roots::add);
+        } catch (java.io.IOException e) { throw new java.io.UncheckedIOException(e); }
+        int checked = 0;
+        List<String> seen = new java.util.ArrayList<>();
+        for (Path root : roots) {
+            try (var files = Files.walk(root)) {
+                for (Path f : files.filter(x -> x.toString().endsWith(".json")).toList()) {
+                    String name = root.relativize(f).toString().replace('\\', '/').replaceAll("\\.json$", "");
+                    if (pixelstudios.config.ConfigKinds.seen(name) != pixelstudios.config.ConfigKinds.Seen.SERVER) continue;
+                    java.util.regex.Matcher m = java.util.regex.Pattern.compile("\"(https?://[^\"\\s]{8,})\"").matcher(Files.readString(f));
+                    while (m.find()) { if (all.contains(m.group(1))) seen.add(name + ": " + m.group(1)); checked++; }
+                }
+            } catch (java.io.IOException e) { throw new java.io.UncheckedIOException(e); }
+        }
+        check(seen.isEmpty(), "a SERVER config's address is in /api/state", seen);
+        check(checked > 0, "no SERVER config addresses were found to check");
+        eq(pixelstudios.config.ConfigKinds.seen("sites/video/kling"), pixelstudios.config.ConfigKinds.Seen.PAGE);
+        eq(pixelstudios.config.ConfigKinds.seen("catalog/sound-cues/conch"), pixelstudios.config.ConfigKinds.Seen.SERVER);
+        eq(pixelstudios.config.ConfigKinds.seen("a-new-kind/x"), pixelstudios.config.ConfigKinds.Seen.SERVER);
     }
 }

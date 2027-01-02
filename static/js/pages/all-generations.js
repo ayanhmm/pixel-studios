@@ -1,8 +1,8 @@
 // ------------------------------------------------------------ All generations (overview; publishing happens in the dashboards)
 const SORTS = {
-  newest: ["Newest first", (a, b) => (b.created || "").localeCompare(a.created || "")],
-  oldest: ["Oldest first", (a, b) => (a.created || "").localeCompare(b.created || "")],
-  title: ["Title A–Z", (a, b) => a.title.localeCompare(b.title)],
+  newest: [sortName("newest"), (a, b) => (b.created || "").localeCompare(a.created || "")],
+  oldest: [sortName("oldest"), (a, b) => (a.created || "").localeCompare(b.created || "")],
+  title: [sortName("title"), (a, b) => a.title.localeCompare(b.title)],
   project: ["Project", (a, b) => (projectOf(a.project_id)?.name || "").localeCompare(projectOf(b.project_id)?.name || "")],
   views: ["Most views (all accounts)", (a, b) => totalViews(b) - totalViews(a)],
   likes: ["Most likes (all accounts)", (a, b) => totalLikes(b) - totalLikes(a)],

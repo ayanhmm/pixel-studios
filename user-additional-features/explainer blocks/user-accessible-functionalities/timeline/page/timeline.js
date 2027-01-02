@@ -3,7 +3,7 @@
 // (4), the line slides along so the newest point stays in view.
 const XB_TL_VIEW = 4;
 xbRegister({
-  id: "timeline", name: "Timeline", icon: "🕰", order: 20,
+  id: "timeline", icon: "🕰",
   sample: { title: "Flight", points: [{ date: "1903", label: "First powered flight" }, { date: "1927", label: "Across the Atlantic" }, { date: "1969", label: "Moon landing" }, { date: "2004", label: "Private spaceflight" }, { date: "2021", label: "Flight on Mars" }] },
   moments: (d) => (d.points || []).map((p, k) => [`point:${k}`, `When ${p.date || `point ${k + 1}`} shows`]),
   colours: (d, th, got) => [...(d.title ? [["title", "Title", th.text]] : []), ["dates", "Dates", th.accent], ["line", "Line", th.accent], ["points", "Points", got("line", th.accent)], ["ring", "Ring round the points", th.panel === "transparent" ? "rgba(0,0,0,.35)" : th.panel], ["labels", "What happened", th.soft]],

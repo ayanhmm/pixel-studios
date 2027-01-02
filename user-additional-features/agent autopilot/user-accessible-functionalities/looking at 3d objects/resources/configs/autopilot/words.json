@@ -1,0 +1,14 @@
+{
+  "about": "What Auto-pilot is told about this folder's tools: what each one does (description), the line the chat shows while one runs (progress), and what each of its settings is (parameters; \"pieces.shape\" is the shape of each piece). {{name}} puts in the part of that name. The tools themselves, their settings, their types and who may use them stay in the code, found by id. A tool whose words are missing isn't offered, and the log says which. A change shows after a restart.",
+  "tools": [
+    {
+      "id": "look_at_3d_object",
+      "description": "Look at a 3D prop or character from several sides before using it in a scene. views: comma-separated front, right, left, back, top, bottom, three-quarter, or H:V or H:V:L degrees (H turns it, V sees it from above, L leans it over; up to 12; default front,right,back,top). The picture is shown in the chat and described by a model that can see. Changes nothing.",
+      "parameters": {
+        "image_id": "The 3D object's picture id (img-…)",
+        "question": "What to check",
+        "views": "The views"
+      }
+    }
+  ]
+}

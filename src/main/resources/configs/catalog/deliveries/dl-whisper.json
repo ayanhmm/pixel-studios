@@ -1,0 +1,12 @@
+{
+  "id": "dl-whisper",
+  "order": 90,
+  "name": "whisper",
+  "description": "Whispering close to the microphone, secretive and tense. Breathy, almost no tone in the voice, very soft, slow pace with short phrases.",
+  "speed": 0.92,
+  "pitch": 0.0,
+  "volume": -6.0,
+  "reverb": 0.05,
+  "pause": 0.35,
+  "tags": ["quiet", "story"]
+}

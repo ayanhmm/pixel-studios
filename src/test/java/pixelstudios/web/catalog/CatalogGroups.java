@@ -27,6 +27,7 @@ public final class CatalogGroups {
         groups.put("svg_images", SvgImagesTests::svgImages);
         groups.put("videos", VideosTests::videos);
         groups.put("sound_suggestions", SoundSuggestionsTests::soundSuggestions);
+        groups.put("sound_cues", SoundCuesTests::soundCues);   // (2027-01-02) Catalog → Audio → Sound cues
         groups.put("media_details", MediaDetailsTests::mediaDetails);
         groups.put("rigged_pictures", RiggedPicturesTests::riggedPictures);
         groups.put("movements_catalog", RiggedPicturesTests::movementsCatalog);

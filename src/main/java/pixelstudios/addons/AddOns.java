@@ -262,6 +262,8 @@ public final class AddOns {
         List<Object> list();
         /** Read the entries again (one came back from Recently deleted). */
         void reload();
+        /** (2027-01-02) The short names of the models that come with the app for a role (its id), in order: for the studio's messages. */
+        default List<String> offered(String role) { return List.of(); }
     }
 
     /** The 3D player's: a scene about to be rendered gets what its 3D characters need (the runtime, three.js, the models) put inside it. */
@@ -318,9 +320,17 @@ public final class AddOns {
 
 
 
-    /** An installed add-on's logo for a Connections entry (its logos/<id>.png) as the page asks for it, or "". */
-    public static String logo(String id) {
-        for (AddOn a : ON.values()) if (a.problem() == null && Files.isRegularFile(a.folder().resolve("logos").resolve(id + ".png"))) return "/addons/" + a.id() + "/logos/" + id + ".png";
+    /** The folders of static/graphics/ a logo is looked for in, after the add-ons' own (2027-01-02). */
+    public static final List<String> LOGO_FOLDERS = List.of("company-logos", "site-logos");
+
+    /** (2027-01-02, the owner: "One shared server function finds the picture, in this order: … the add-on's logos/,
+     *  static/graphics/company-logos/, static/graphics/site-logos/…") A logo by its short name (a Connections entry's "logo"),
+     *  as the page asks for it, or "" when none has it. connections.Logos puts the owner's own icon first. */
+    public static String logo(String name) {
+        if (name == null || !name.matches("[a-z0-9-]+")) return "";
+        for (AddOn a : ON.values()) if (a.problem() == null && Files.isRegularFile(a.folder().resolve("logos").resolve(name + ".png"))) return "/addons/" + a.id() + "/logos/" + name + ".png";
+        for (String folder : LOGO_FOLDERS)
+            if (Files.isRegularFile(pixelstudios.config.Config.staticDir().resolve("graphics").resolve(folder).resolve(name + ".png"))) return "/graphics/" + folder + "/" + name + ".png";
         return "";
     }
 

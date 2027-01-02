@@ -2,7 +2,7 @@ package pixelstudios.videos;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
-import pixelstudios.util.Fonts;
+import pixelstudios.config.Fonts;
 import pixelstudios.util.Util;
 import testsupport.helpers.TestEnvironment;
 

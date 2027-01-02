@@ -1,6 +1,7 @@
 {
   "id": "suno",
   "name": "Suno",
+  "logo": "suno",
   "url": "https://suno.com/create",
   "description": "Music: AI songs with daily free credits, but free songs are non-commercial and Suno owns them. Subscribe before making music for monetised videos (upgrading later doesn't cover old songs).",
   "plan": "free + paid",

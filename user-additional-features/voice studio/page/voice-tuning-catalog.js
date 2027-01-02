@@ -2,9 +2,9 @@
 // out like the Catalog's other pages. Pressing a card plays a voice with it in the play area, tuned or as it was.
 const TUNE_PAGE = { original: false };
 async function tuneLoad() {   // yours may have changed since (made by an agent, restored): drawn again only when they have
-  const was = JSON.stringify(VS.mine), d = await fetch("/api/voice-studio/voices").then((x) => x.ok ? x.json() : null).catch(() => null);
-  if (!d || JSON.stringify(d.voices) === was) return;
-  VS.mine = d.voices; if (onCatalog() && catalogNow() === "voice-tuning") renderVoiceTuning();
+  const was = JSON.stringify([VS.mine, VS.ready]), d = await fetch("/api/voice-studio/voices").then((x) => x.ok ? x.json() : null).catch(() => null);
+  if (!d || JSON.stringify([d.voices, d.ready || VS.ready]) === was) return;
+  VS.mine = d.voices; if (d.ready) VS.ready = d.ready; if (onCatalog() && catalogNow() === "voice-tuning") renderVoiceTuning();
 }
 function renderVoiceTuning() {
   tuneLoad();
@@ -59,5 +59,4 @@ function tunePanel(box, stage, x) {
   $(".tune-edit", box).onclick = () => tuneDialog(x, { copy: x.builtin });
   $(".tune-ab", box).onclick = (e) => { const b = e.target.closest("[data-by]"); if (!b) return; TUNE_PAGE.original = b.dataset.by === "1"; $$("[data-by]", box).forEach((y) => { y.classList.toggle("on", y === b); y.setAttribute("aria-pressed", String(y === b)); }); stage._hear(); };
 }
-cardFields("voice-tuning", [["desc", "Description"], ["sound", "What it changes"], ["tags", "Tags"], ["creator", "Made by (built in or yours)"], ["created", "Created time", true]]);
 addOnTplTab("voice-tuning", { icon: "🎭", label: "Voice tuning", line: "aspects", say: "Make a voice deeper, higher, or like a radio or a cave.", render: renderVoiceTuning });

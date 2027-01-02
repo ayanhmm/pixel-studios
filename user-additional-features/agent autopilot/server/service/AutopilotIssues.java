@@ -3,7 +3,6 @@ package pixelstudios.addons.autopilot.service;
 import pixelstudios.addons.AddOns;
 import pixelstudios.addons.autopilot.dao.AutopilotData;
 import pixelstudios.config.Config;
-import pixelstudios.util.Json;
 import pixelstudios.util.Keys;
 import pixelstudios.util.Log;
 import pixelstudios.util.Net;
@@ -34,12 +33,8 @@ public final class AutopilotIssues {
 
     /** The settings: send (boolean), form_url, fields {title, details, source} → the form's own field names. */
     public static Map<String, Object> config() {
-        try {
-            Path shipped = AddOns.folder("agent-autopilot").resolve("resources").resolve("configs").resolve("issues.json");
-            Path mine = Config.ud() == null ? null : Config.ud().resolve("configs").resolve("addons").resolve("agent autopilot").resolve("issues.json");
-            Path use = mine != null && Files.isRegularFile(mine) ? mine : shipped;
-            if (Files.isRegularFile(use)) return Util.map(Json.parse(Files.readString(use)));
-        } catch (IOException | RuntimeException e) { Log.warn("Auto-pilot issues.json can't be read: " + e.getMessage()); }
+        try { return Config.map(Config.owner(AddOns.folder("agent-autopilot")), "issues", new LinkedHashMap<>()); }
+        catch (RuntimeException e) { Log.warn("Auto-pilot issues.json can't be read: " + e.getMessage()); }
         return new LinkedHashMap<>();
     }
 

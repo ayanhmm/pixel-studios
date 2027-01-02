@@ -1,6 +1,7 @@
 {
   "id": "kapwing",
   "name": "Kapwing",
+  "logo": "kapwing",
   "url": "https://www.kapwing.com/",
   "description": "Free: 720p, watermark, 4 minutes per export, 30 export-minutes a month, a few AI subtitle minutes. Full editor.",
   "plan": "free + paid",

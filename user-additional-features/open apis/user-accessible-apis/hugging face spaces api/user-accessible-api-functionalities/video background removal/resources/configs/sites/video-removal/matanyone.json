@@ -1,6 +1,7 @@
 {
   "id": "matanyone",
   "name": "MatAnyone",
+  "logo": "matanyone",
   "url": "https://huggingface.co/spaces/PeiqingYang/MatAnyone",
   "description": "Mark the person on the first frame and it gives the foreground and an alpha matte video. Its licence (S-Lab 1.0) is non-commercial only: not for monetised videos. Running when checked.",
   "plan": "free",

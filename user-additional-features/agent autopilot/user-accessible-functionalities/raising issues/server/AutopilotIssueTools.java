@@ -11,12 +11,11 @@ import java.util.List;
  */
 public final class AutopilotIssueTools extends AutopilotTools.RoutePart {
     static final List<AutopilotTools.RouteTool> ROUTES = List.of(
-        AutopilotTools.rt("raise_issue", "issues", "Raised the issue", "Raise an issue about something that went wrong in the studio or in Auto-pilot (asks the owner first). "
-            + "Give a one-line title and details: what happened, where it got stuck (the chat or run id), what was expected. Never put keys, passwords or personal details in it.",
+        AutopilotTools.rt("raise_issue", "issues",
             "POST", "autopilot/issues", null,
-            "title", "string", "One line: what went wrong (at most 120 characters)", true,
-            "details", "string", "What happened, where it got stuck, what was expected, and the chat or run id", true,
-            "source", "string", "The chat or run it is about (ch-… or run-…)", false),
-        AutopilotTools.rt("list_issues", "issues", "Listed the issues", "The issues raised so far, newest first: title, when, and whether each was sent to the issue form.", "GET", "autopilot/issues", null));
+            "title", "string", true,
+            "details", "string", true,
+            "source", "string", false),
+        AutopilotTools.rt("list_issues", "issues", "GET", "autopilot/issues", null));
     @Override public List<AutopilotTools.RouteTool> routes() { return ROUTES; }
 }

@@ -1,0 +1,10 @@
+{
+  "id": "m3d-obj-shake",
+  "order": 230,
+  "name": "Shake (3D)",
+  "description": "3D: the whole model trembles side to side.",
+  "tags": ["3d"],
+  "type": "3d",
+  "steps": [{"part": "whole", "kind": "shake"}],
+  "when": "always"
+}

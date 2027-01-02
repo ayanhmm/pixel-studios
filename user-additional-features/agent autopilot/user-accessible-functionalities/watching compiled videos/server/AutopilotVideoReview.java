@@ -32,11 +32,8 @@ public final class AutopilotVideoReview implements AddOns.Server, AutopilotTools
     static final int MAX_SCENES = 12, PER_LOOK = 6, HEIGHT = 400;   // (2026-12-24: 240 before, too small to see a badly drawn face)
 
     static final List<AutopilotTools.Tool> TOOLS = List.of(
-        new AutopilotTools.Tool("review_video", "pictures", "After a video is compiled (build_status says compiled), watch it before telling the owner it's done: "
-                + "the studio's checks (loudness, voice over music, dead air, black or still picture), the warnings the video page lists (words cut off or too small, captions over faces, overlaps), "
-                + "and three pictures of each scene judged by a model that sees against the scene's words. Changes nothing: fix what it finds, build_video again, and review again. "
-                + "It counts its reviews for each owner message and says when the last one is used.",
-            AutopilotTools.schema("video_id", "string", "The video's id (r-…)", true, FOCUS, "string", "Anything to look at closely (\"the chart in scene 3\")", false)));
+        AutopilotTools.tool("review_video", "pictures",
+            AutopilotTools.schema("video_id", "string", true, FOCUS, "string", false)));
 
     @Override public List<AutopilotTools.Tool> tools() { return TOOLS; }
 

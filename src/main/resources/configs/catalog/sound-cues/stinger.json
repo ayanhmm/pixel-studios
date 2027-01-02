@@ -1,0 +1,11 @@
+{
+  "id": "stinger",
+  "order": 120,
+  "name": "Stinger",
+  "description": "A short sharp sound for a sudden shock or a reveal.",
+  "tags": ["hit", "surprise"],
+  "volume": 12,
+  "match": ["stinger", "sting"],
+  "en": ["suddenly", "sudden", "shock", "shocked", "reveal", "revealed", "surprise", "betrayal", "betrayed"],
+  "hi": ["अचानक", "सच", "धोखा", "विश्वासघात", "achanak", "sach", "dhokha", "vishwasghat"]
+}

@@ -7,8 +7,6 @@ import pixelstudios.util.Json;
 import pixelstudios.util.Keys;
 import pixelstudios.util.Util;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -36,12 +34,8 @@ public final class AutopilotMemory {
 
     public static Values config() {
         Map<String, Object> m = new LinkedHashMap<>();
-        try {
-            Path shipped = AddOns.folder("agent-autopilot").resolve("resources").resolve("configs").resolve("memory.json");
-            Path mine = Config.ud() == null ? null : Config.ud().resolve("configs").resolve("addons").resolve("agent autopilot").resolve("memory.json");
-            Path use = mine != null && Files.isRegularFile(mine) ? mine : shipped;
-            if (Files.isRegularFile(use)) m = Util.map(Json.parse(Files.readString(use)));
-        } catch (java.io.IOException | RuntimeException e) { /* the defaults below */ }
+        try { m = Config.map(Config.owner(AddOns.folder("agent-autopilot")), "memory", m); }
+        catch (RuntimeException e) { /* the defaults below */ }
         return new Values(num(m, "sticky_cooldown_seconds", 300), (int) num(m, "switch_keep_messages", 6), num(m, "gemini_cache_ttl_seconds", 3600), num(m, "cache_denied_seconds", 3600), num(m, "failed_provider_rest_seconds", 90),
                 num(m, "short_answer_seconds", 90), num(m, "answer_seconds", 180), num(m, "long_answer_seconds", 300), num(m, "workflow_wait_seconds", 3600));
     }

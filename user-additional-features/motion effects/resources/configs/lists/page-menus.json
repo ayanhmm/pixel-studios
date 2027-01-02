@@ -1,0 +1,20 @@
+{
+ "contents": {
+  "motion-effects": {
+   "name": "Motion effects",
+   "parts": [
+    {
+     "id": "effect",
+     "name": "Which effect it belongs to"
+    },
+    {
+     "id": "needs",
+     "name": "Where it is set"
+    },
+    {
+     "id": "created"
+    }
+   ]
+  }
+ }
+}

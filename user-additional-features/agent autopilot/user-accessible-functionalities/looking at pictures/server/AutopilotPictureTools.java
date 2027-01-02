@@ -26,8 +26,8 @@ import java.util.Map;
  */
 public final class AutopilotPictureTools implements AddOns.Server, AutopilotTools.Part {
     static final List<AutopilotTools.Tool> TOOLS = List.of(
-        new AutopilotTools.Tool("look_at_picture", "pictures", "Look at a Catalog picture (PNG, JPEG, WebP, or an SVG drawing: drawn as a picture first) with a model that can see, and answer a question about it. Use it after drawing or changing a picture, to check it before you finish.",
-            AutopilotTools.schema("image_id", "string", "The picture's id (img-…), or a video's or project's own copy of one (s-…)", true, "question", "string", "What to look for", true, "variant", "string", "A variant's id or name (else the default look)", false)));
+        AutopilotTools.tool("look_at_picture", "pictures",
+            AutopilotTools.schema("image_id", "string", true, "question", "string", true, "variant", "string", false)));
     @Override public List<AutopilotTools.Tool> tools() { return TOOLS; }
 
     @Override public String summary(String name, Map<String, Object> a) { return name.equals("look_at_picture") ? "Looked at picture " + Util.str(a, Keys.IMAGE_ID) : null; }

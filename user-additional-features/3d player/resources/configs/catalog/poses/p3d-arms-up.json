@@ -1,0 +1,9 @@
+{
+  "id": "p3d-arms-up",
+  "order": 60,
+  "name": "Arms up (3D)",
+  "description": "3D: both arms thrown up: joy, victory.",
+  "type": "3d",
+  "tags": ["3d", "gesture", "happy"],
+  "joints": [{"part": "arm-l", "deg": 138.0}, {"part": "arm-r", "deg": -138.0}]
+}

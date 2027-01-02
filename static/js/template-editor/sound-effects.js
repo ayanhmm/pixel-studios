@@ -148,7 +148,7 @@ function sfxTimes(events, sfx) {
 }
 // Before a build, the page tells the studio when every studio-made scene's SFX play (it alone knows the moments).
 async function sendSfxTimes(r) {
-  const clips = {}, camera_notes = {}, missed = [], voices = {};
+  const clips = {}, camera_notes = {}, missed = [], voices = {}, beats = {};
   for (const c of r.clips || []) {
     const p = sceneParts(r, c);
     if (!p) { if ((c.voice_more || []).length || c.voice_times) voices[c.id] = voiceChain(c).filter((x) => (S.audio || []).some((a) => a.id === x.audio)); continue; }   // (2026-12-08) not drawn by a template: its pieces one after another
@@ -158,10 +158,11 @@ async function sendSfxTimes(r) {
     const cm = doc.camMiss, note = cm ? `The camera's moment “${cm.when}” isn't in this scene, so it started at ${Math.round(cm.used * 100) / 100} s instead.` : "";
     if (note || c.camera_note) { camera_notes[c.id] = note; if (note) missed.push(clipLabel(c, (r.clips || []).indexOf(c))); }
     if ((doc.voices || []).length || c.voice_times) voices[c.id] = (doc.voices || []).filter((x) => (S.audio || []).some((a) => a.id === x.audio));   // (2026-12-08) its voice pieces after the first
+    if (c.voice?.duration > 0) beats[c.id] = sceneBeatsOf(doc, times);   // (2027-01-02) when things happen in it: the Dragging scene alert (builds/scene-beats.js)
     if (!times.length && !c.sfx_times) continue;
     clips[c.id] = times;
   }
-  if (Object.keys(clips).length || Object.keys(camera_notes).length || Object.keys(voices).length) await call("POST", `reels/${r.id}/sfx-times`, { clips, ...(Object.keys(camera_notes).length ? { camera_notes } : {}), ...(Object.keys(voices).length ? { voices } : {}) }).catch(() => null);
+  if (Object.keys(clips).length || Object.keys(camera_notes).length || Object.keys(voices).length || Object.keys(beats).length) await call("POST", `reels/${r.id}/sfx-times`, { clips, ...(Object.keys(camera_notes).length ? { camera_notes } : {}), ...(Object.keys(voices).length ? { voices } : {}), ...(Object.keys(beats).length ? { beats } : {}) }).catch(() => null);
   if (missed.length) Object.keys(WARN_CACHE).forEach((k) => delete WARN_CACHE[k]);   // (its note shows in the video's ⚠)
 }
 

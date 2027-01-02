@@ -1,0 +1,32 @@
+{
+ "contents": {
+  "workflows": {
+   "name": "Workflows",
+   "parts": [
+    {
+     "id": "desc",
+     "name": "Description"
+    },
+    {
+     "id": "steps",
+     "name": "Steps"
+    },
+    {
+     "id": "tags",
+     "name": "Tags"
+    },
+    {
+     "id": "alerts",
+     "name": "Alerts"
+    },
+    {
+     "id": "run",
+     "name": "Last run"
+    },
+    {
+     "id": "created"
+    }
+   ]
+  }
+ }
+}

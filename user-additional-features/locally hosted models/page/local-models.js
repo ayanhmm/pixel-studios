@@ -3,8 +3,13 @@
 // role answers (How to use → Local models). Models live in their own folders (user-data/models/<name>/ by default) with a
 // small host and a pixel-host.json describing them. The studio's own static/js/connections/local-models.js draws the
 // section through ADDONS["locally-hosted-models"] (below), and says the add-on can't connect when this isn't loaded.
-const LM_ROLES = { voice: ["🎙", "Voice"], timing: ["⏱", "Word timing"], render: ["🎬", "Renderer"], image: ["🖼", "Image maker"], music: ["🎵", "Music maker"], score: ["⭐", "Scorer"], cutout: ["✂", "Background remover"], embedder: ["🧭", "Embedder"], other: ["⚙", "Other"] };
+// (2027-01-02, the owner: "model kinds into config, with a test against ModelRole") What each role is called and its picture, in the
+// order of the "What it does" list: this add-on's resources/configs/lists/model-roles.json. A role it hasn't got shows as Other.
+const lmRoleList = () => { const xs = (LISTS_NOW()["model-roles"] || {}).roles; return (Array.isArray(xs) ? xs : []).filter((r) => r && typeof r.id === "string" && typeof r.name === "string"); };
+const LM_ROLES = Object.fromEntries(lmRoleList().map((r) => [r.id, ["", r.name]]));
+if (!LM_ROLES.other) LM_ROLES.other = ["", "Other"];   // (the fallback every lookup uses)
 const LM_SECTION = (role) => ({ voice: "audio", music: "audio", timing: "captions", image: "images", score: "scoring", cutout: "background-removal", embedder: "semantic-index" })[role] || "video";   // the role decides where it's shown
+// (2027-01-02: left in code for now: the server decides the section, pixelstudios.ai.ModelRole, and differs for a renderer)
 const LM_STATUS = { running: ["ready", "running"], starting: ["waiting", "starting…"], busy: ["waiting", "working…"], stopped: ["", "stopped"], error: ["error", "problem"] };
 const localList = (kind) => (S.local_models || []).filter((x) => !x.online && x.show_in === kind && (!CONN_MEDIUM || (x.media?.length ? x.media : ["image"]).includes(CONN_MEDIUM)));
 function localSection(kind) {
@@ -151,8 +156,8 @@ function localForm(st, x) {
       ${cnField("Start time limit (seconds)", inp("start_timeout", "Start time limit, in seconds", `type="number" min="5" max="900" class="cn-short"`), "How long to wait until its health check answers. Big models take a while to load.")}</div></details>
     <div class="row window-buttons"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="save">${x ? "Save" : "Add"}</button></div>`;
 }
-const LM_ROLE_OF = { audio: "voice", captions: "timing", images: "image", scoring: "score", "background-removal": "cutout", "semantic-index": "embedder" };
-const localStart = (kind) => ({ name: "", role: LM_ROLE_OF[kind] || "render", type: "service", folder: "", port: "", start: "", health: "/health", page_path: "/", idle_minutes: 10, start_timeout: 120, languages: [], voices: [], note: "" });
+const LM_ROLE_OF = (LISTS_NOW()["model-roles"] || {}).new_model_role || {};   // a new model's role, by the Connections section it is added from
+const localStart = (kind) => ({ name: "", role: LM_ROLE_OF[kind] || LM_ROLE_OF.default || "render", type: "service", folder: "", port: "", start: "", health: "/health", page_path: "/", idle_minutes: 10, start_timeout: 120, languages: [], voices: [], note: "" });
 async function saveLocal(fd, x) {
   const b = Object.fromEntries([...fd]);
   ["port", "idle_minutes", "start_timeout"].forEach((k) => { b[k] = Number(b[k]); });

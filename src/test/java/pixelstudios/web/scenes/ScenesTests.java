@@ -24,7 +24,10 @@ final class ScenesTests {
      */
     static void scenes(TestContext ctx) {
         JsonValue options = state().get("render_options");
-        check(List.of("voices", "music_moods", "cameras", "languages", "makers").stream().allMatch(options::contains), options);
+        // (2027-01-02) only the languages are left, from configs/lists/languages.json, as before; the old suggestions are gone,
+        // and the old voice names, "custom" and any music mood or camera text are still taken (below)
+        eq(options.get("languages").toString(), JsonValue.arr(JsonValue.arr("en", "English"), JsonValue.arr("hi", "Hindi"), JsonValue.arr("hinglish", "Hinglish")).toString());
+        check(List.of("voices", "music_moods", "cameras", "makers").stream().noneMatch(options::contains), options);
         JsonValue p = ok("/api/projects", JsonValue.obj("name", "Sc", "topic", "t", "site", "kling", "format", "vertical"));
         String pid = p.str("id");
         for (JsonValue bad : JsonValue.arr(JsonValue.obj("language", "fr"), JsonValue.obj("subtitles", "yes"), JsonValue.obj("maker", "paint"), JsonValue.obj("maker", "site:nope"), JsonValue.obj("voice", "x".repeat(81)))) {

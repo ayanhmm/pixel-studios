@@ -1,0 +1,10 @@
+{
+  "id": "m3d-look-around",
+  "order": 280,
+  "name": "Look around",
+  "description": "3D: head and shoulders turn to one side, then the other: searching, wary.",
+  "tags": ["3d"],
+  "type": "3d",
+  "steps": [{"part": "head", "kind": "keys", "duration": 4.5, "keys": [{"at": 0.0, "twist": 0.0}, {"at": 0.18, "twist": -38.0}, {"at": 0.38, "twist": -38.0}, {"at": 0.62, "twist": 38.0}, {"at": 0.82, "twist": 38.0}, {"at": 1.0, "twist": 0.0}]}, {"part": "spine", "kind": "keys", "duration": 4.5, "keys": [{"at": 0.0, "twist": 0.0}, {"at": 0.18, "twist": -10.0}, {"at": 0.38, "twist": -10.0}, {"at": 0.62, "twist": 10.0}, {"at": 0.82, "twist": 10.0}, {"at": 1.0, "twist": 0.0}]}],
+  "when": "always"
+}

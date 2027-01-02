@@ -15,7 +15,7 @@ const memberWord = (key) => { const [kind, k] = key.split("."); return `${kind =
 const memberDeleteAsk = (st, key, name) => { const [kind, k] = key.split("."), n = refsToMember(st, kind, Number(k));
   return `Delete ${name || memberWord(key)}? Its place, Visibility, motion, moves and actions go with it, and the ${kind === "characters" ? "characters" : "things"} after it move up one.${n ? ` ${n} moment${n === 1 ? "" : "s"} (sounds, the camera, others' actions) that start${n === 1 ? "s" : ""} at it will start when the scene starts instead.` : ""} Nothing is saved until you press Save.`; };
 const fillMove = (st) => { const v = st.settings.things?.move ?? (blockOf(st.slots.things)?.settings || []).find((x) => x.key === "move")?.default; return v || "still"; };
-const MAX_CHARS = 20, MAX_THINGS = 30;   // per template and per scene (the server checks the same)
+const MAX_CHARS = studioLimit("characters"), MAX_THINGS = studioLimit("things");   // per template and per scene (configs/lists/limits.json; the server checks the same)
 // A template's cast has places of its own (🎭 Staging shows "own").
 const castLaid = (cast) => [...(cast?.characters || []), ...(cast?.things?.items || [])].some((o) => ["x", "lift", "y", "size", "turn", "tilt", "rotate", "opacity", "z"].some((k) => o?.[k] != null)) || !!Object.keys(cast?.layers || {}).length;
 // The template editor's 🎭 Staging → Layers: its own preview screen becomes the stage, with sample pictures;

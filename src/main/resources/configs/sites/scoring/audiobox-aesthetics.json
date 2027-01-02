@@ -1,6 +1,7 @@
 {
   "id": "audiobox-aesthetics",
   "name": "Audiobox Aesthetics",
+  "logo": "hugging-face",
   "url": "https://huggingface.co/spaces/facebook/audiobox-aesthetics",
   "description": "Audio (speech, music, sound): Meta's scores for enjoyment, usefulness, production complexity and production quality (no prompt needed). Running when checked; its Gradio API answers without an account.",
   "notes": "A free Hugging Face Space: it can sleep, move or break.",

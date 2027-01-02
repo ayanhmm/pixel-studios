@@ -1,0 +1,12 @@
+{
+  "id": "dl-happy",
+  "order": 20,
+  "name": "happy",
+  "description": "Cheerful, with a smile you can hear. Slightly high, bright pitch that lifts at the ends of phrases; an easy, slightly quick pace; medium volume.",
+  "speed": 1.06,
+  "pitch": 1.0,
+  "volume": 1.0,
+  "reverb": 0.0,
+  "pause": 0.25,
+  "tags": ["bright"]
+}

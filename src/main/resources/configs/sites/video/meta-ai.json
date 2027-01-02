@@ -1,6 +1,7 @@
 {
   "id": "meta-ai",
   "name": "Meta AI",
+  "logo": "meta-ai",
   "url": "https://www.meta.ai/",
   "freePlan": "Free video generation in the Meta AI app and site, with limits.",
   "plan": "free + paid",

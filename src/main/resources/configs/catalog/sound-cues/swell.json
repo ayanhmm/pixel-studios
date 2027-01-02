@@ -1,0 +1,11 @@
+{
+  "id": "swell",
+  "order": 150,
+  "name": "Swell",
+  "description": "A warm swell for hope, love, glory and victory.",
+  "tags": ["under speech", "feeling"],
+  "volume": 8,
+  "match": ["swell"],
+  "en": ["hope", "love", "glory", "victory"],
+  "hi": ["आशा", "प्रेम", "गौरव", "विजय", "जीत", "asha", "aasha", "prem", "gaurav", "vijay", "jeet"]
+}

@@ -14,13 +14,17 @@ import addontests.filmeditor.unit.FilmDaoTest;
 import addontests.filmeditor.unit.FilmServicesTest;
 import addontests.filmeditor.unit.FilmValidationTest;
 import addontests.localmodels.unit.ModelRunnerTest;
+import addontests.localmodels.unit.ModelRolesTest;
+import addontests.localmodels.unit.OfferedModelsTest;
 import addontests.player3d.unit.ModelServiceTest;
 import addontests.player3d.unit.ModelValidatorTest;
+import addontests.player3d.unit.Lists3dTest;
 import addontests.publishing.instagram.unit.InstagramUnitTest;
 import addontests.publishing.unit.PublishingServicesTest;
 import addontests.publishing.unit.PublishingValidatorsTest;
 import addontests.publishing.youtube.unit.YouTubeUnitTest;
 import addontests.voicestudio.unit.MusicBedBeatTest;
+import addontests.voicestudio.unit.ReadyMadesTest;
 import addontests.voicestudio.unit.VoiceStudioDaoTest;
 import addontests.voicestudio.unit.VoiceStudioServicesTest;
 import addontests.voicestudio.unit.VoiceStudioValidatorsTest;
@@ -88,6 +92,17 @@ public final class UnitGroups {
         FeatureWiring.files();
         try {
             DaoPathsTest.run();
+            pixelstudios.config.ConfigSourceTest.run();
+            pixelstudios.config.SourceListTest.run();   // (2027-01-02) where a Catalog item came from: sources.json and each library's own
+            pixelstudios.catalog.LibraryFiltersTest.run();   // (2027-01-02) the online libraries' search filters, each in its own folder
+            pixelstudios.connections.GraphicsTest.run();   // (2027-01-02) every picture named is in static/graphics/ or an add-on's logos/; every built-in connection names its logo
+            pixelstudios.config.LimitsTest.run();   // (2027-01-02) limits.json: each limit once, read by the page and the server
+            pixelstudios.config.FontsTest.run();   // (2027-01-02) fonts.json: one list of fonts for the page and the server
+            pixelstudios.config.ColourThemesTest.run();   // (2027-01-02) colour-themes.json: the ready colour themes
+            pixelstudios.scenes.VideoDefaultsTest.run();   // (2027-01-02) video-defaults.json: what a new video starts from
+            pixelstudios.scenes.LanguagesTest.run();   // (2027-01-02) languages.json: the languages the server allows and the page offers
+            pixelstudios.config.CardFilesTest.run();   // (2027-01-02) built-in Catalog cards as files (configs/catalog/)
+            pixelstudios.ai.IdeaStoreTest.run();   // (2027-01-02) the ideas' store: on files and in memory, the same rules   // (2027-01-02) the configs through one source: files and memory alike
             pixelstudios.connections.KeysFileTest.run();   // (2027-01-01) every connection's key in one file
             SiteValidatorsTest.run();
             SiteServiceImplTest.run();
@@ -97,13 +112,20 @@ public final class UnitGroups {
             AccuracyTest.run();
             ImageWarningsTest.run();
             AlertsTest.run();
-            pixelstudios.catalog.WarningListTest.run();   // (2027-01-01) the warnings' list: whole, its rules, its words, code and list match
+            pixelstudios.catalog.WarningListTest.run();
+            pixelstudios.catalog.PageMenusTest.run();   // (2027-01-02) the Filters, Sort and Contents menus' list: whole, and its code matches
+            pixelstudios.catalog.MenuGuidesTest.run();   // (2027-01-02) the Guides menu's list: whole, each page has its address, each heading is in the guide (with and without its add-on); the menus' shared reader in node
+            pixelstudios.catalog.CardFoldersTest.run();   // (2027-01-02) the card libraries' built-in folders: one list for the page and the server
+            pixelstudios.catalog.MenusTest.run();   // (2027-01-02) the Catalog's and the Workshop's menus: whole, and their code by id matches
+            pixelstudios.videos.DraggingScenesTest.run();   // (2027-01-02) a scene's beats, and the Dragging scene alert's sums and trim   // (2027-01-01) the warnings' list: whole, its rules, its words, code and list match
             ProjectValidatorsTest.run();
             ProgressReportValidatorTest.run();
             AudioMixTest.run();
             BuildSignatureTest.run();
             FileServingTest.run();
             ModelRunnerTest.run();
+            ModelRolesTest.run();   // (2027-01-02) the locally hosted models' role names and pictures: one list, matching ModelRole
+            OfferedModelsTest.run();   // (2027-01-02) a message that names a model takes the names from the models that come with the app
             ImageToolTest.run(ctx.tmp());
             NetTest.run();
             LogTest.run();
@@ -138,6 +160,7 @@ public final class UnitGroups {
             FilmExportEqualiserTest.run();
             ModelServiceTest.run();
             ModelValidatorTest.run();
+            Lists3dTest.run();
             InstagramUnitTest.run();
             PublishingServicesTest.run();
             PublishingValidatorsTest.run();
@@ -146,6 +169,7 @@ public final class UnitGroups {
             VoiceStudioServicesTest.run();
             VoiceStudioValidatorsTest.run();
             MusicBedBeatTest.run();
+            ReadyMadesTest.run();
             AudioBridgeBeatsTest.run();
             AudioBridgeCutsTest.run();
             WatermarkServicesTest.run();

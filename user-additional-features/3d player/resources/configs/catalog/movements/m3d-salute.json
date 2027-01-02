@@ -1,0 +1,11 @@
+{
+  "id": "m3d-salute",
+  "order": 400,
+  "name": "Salute",
+  "description": "3D: its right hand (left of the screen) to the brow, then down.",
+  "tags": ["3d"],
+  "type": "3d",
+  "steps": [{"part": "arm-l", "kind": "keys", "duration": 2.4, "keys": [{"at": 0.0, "deg": -0.0, "swing": 0.0, "twist": -0.0}, {"at": 0.25, "deg": 45.0, "swing": -96.0, "twist": 26.0}, {"at": 0.75, "deg": 45.0, "swing": -96.0, "twist": 26.0}, {"at": 1.0, "deg": -0.0, "swing": 0.0, "twist": -0.0}]}, {"part": "forearm-l", "kind": "keys", "duration": 2.4, "keys": [{"at": 0.0, "deg": -0.0, "swing": 0.0, "twist": -0.0}, {"at": 0.25, "deg": -14.0, "swing": -48.0, "twist": 41.0}, {"at": 0.75, "deg": -14.0, "swing": -48.0, "twist": 41.0}, {"at": 1.0, "deg": -0.0, "swing": 0.0, "twist": -0.0}]}, {"part": "hand-l", "kind": "keys", "duration": 2.4, "keys": [{"at": 0.0, "deg": -0.0, "swing": 0.0, "twist": -0.0}, {"at": 0.25, "deg": -11.0, "swing": -11.0, "twist": -2.0}, {"at": 0.75, "deg": -11.0, "swing": -11.0, "twist": -2.0}, {"at": 1.0, "deg": -0.0, "swing": 0.0, "twist": -0.0}]}],
+  "when": "always",
+  "once": true
+}

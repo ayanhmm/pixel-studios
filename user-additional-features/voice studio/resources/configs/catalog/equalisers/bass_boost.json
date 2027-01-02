@@ -1,0 +1,8 @@
+{
+  "id": "bass_boost",
+  "order": 70,
+  "name": "Bass boost",
+  "about": "More low end.",
+  "bands": [{"type": "low_shelf", "freq": 110.0, "gain": 6.0}],
+  "gain": -2.0
+}

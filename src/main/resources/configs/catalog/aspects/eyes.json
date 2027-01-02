@@ -1,0 +1,9 @@
+{
+  "id": "eyes",
+  "order": 20,
+  "name": "Eyes",
+  "description": "Both eyes together: they blink every few seconds. Their positions are expressions a movement can show (a show step); open is how they rest (drawn as ps-eyes).",
+  "tags": ["character", "thing"],
+  "pivot": "centre",
+  "positions": [{"id": "open", "name": "Open", "note": "how they rest (the layer ps-eyes)"}, {"id": "wide", "name": "Wide", "note": "surprised, scared"}, {"id": "narrow", "name": "Narrowed", "note": "angry, suspicious"}, {"id": "happy", "name": "Happy", "note": "closed in smiling arcs: laughing"}, {"id": "closed", "name": "Closed", "note": "asleep, wincing"}, {"id": "left", "name": "Looking left", "note": "as seen in the picture"}, {"id": "right", "name": "Looking right", "note": "as seen in the picture"}]
+}

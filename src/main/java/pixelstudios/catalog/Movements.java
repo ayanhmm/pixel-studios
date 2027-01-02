@@ -133,9 +133,11 @@ public final class Movements {
 
 
 
-    /** The studio's own ready ones, and the installed add-ons' (2026-12-03: the 3D player's). */
+    /** The studio's own ready ones, and the installed add-ons' (2026-12-03: the 3D player's). (2027-01-02) The cards are files,
+     *  configs/catalog/movements/&lt;id&gt;.json (Config.builtinCards); an action they name (talk, blink, nod, wave, walk, idle) is
+     *  drawn by the code that knows it. */
     public static List<Map<String, Object>> builtins() {
-        List<Map<String, Object>> out = new ArrayList<>(BuiltinMovements.BUILTIN);
+        List<Map<String, Object>> out = new ArrayList<>(Config.builtinCards("movements"));
         out.addAll(AddOnData.movements());
         return out;
     }

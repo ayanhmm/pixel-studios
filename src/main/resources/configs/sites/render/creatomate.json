@@ -1,6 +1,7 @@
 {
   "id": "creatomate",
   "name": "Creatomate",
+  "logo": "creatomate",
   "url": "https://creatomate.com",
   "description": "Renders video from templates made in its web editor, or from JSON. Free: 50 credits, no card (about 7 credits per 30 s 720p video); free renders capped at 480 px.",
   "plan": "free + paid",

@@ -1,0 +1,115 @@
+{
+  "about": "What Auto-pilot is told about this folder's tools: what each one does (description), the line the chat shows while one runs (progress), and what each of its settings is (parameters; \"pieces.shape\" is the shape of each piece). {{name}} puts in the part of that name. The tools themselves, their settings, their types and who may use them stay in the code, found by id. A tool whose words are missing isn't offered, and the log says which. A change shows after a restart.",
+  "tools": [
+    {
+      "id": "read_drawing",
+      "description": "The SVG of a Catalog drawing (or one of its variants). To draw a new character, start from the closest existing one (search_catalog: jointed, kid, hero, animal…) and change its face, hair, clothes, colours and props: its joints and parts are already right.",
+      "progress": "Read the drawing of",
+      "parameters": {
+        "image_id": "The Catalog picture's id",
+        "variant": "A variant's id or name (else the default look)"
+      }
+    },
+    {
+      "id": "drawing_shapes",
+      "description": "The index of the drawing desk's ready-made shapes (the owner's packs: faces, hair, eyes, mouths, expressions, face details like glasses, bindi and moustache, bodies such as kurta or dress, arms, legs, held items, hero looks, animals, backgrounds, objects): per pack and category its viewBox, per shape its layers and colours. Start here to make a character, place or thing that looks good: put it together from these pieces (compose_from_shapes) rather than drawing from nothing. Without pack: every pack's categories and shape names (use these exact names); with pack (e.g. characters): its shapes' layers and colours, for recolouring.",
+      "progress": "Read the index of the drawing desk's ready-made shapes",
+      "parameters": {
+        "pack": "One pack for its layers and colours (characters, animals, backgrounds, objects, hero-looks)"
+      }
+    },
+    {
+      "id": "get_shapes",
+      "description": "The SVG of chosen ready-made shapes (names from drawing_shapes, separated by |), to see how a piece is drawn or to copy it into a drawing of your own.",
+      "progress": "Read ready-made shapes from",
+      "parameters": {
+        "pack": "The pack's file or name (characters, animals, backgrounds, objects, hero-looks)",
+        "category": "The category's name",
+        "names": "Shape names, separated by |"
+      }
+    },
+    {
+      "id": "compose_from_shapes",
+      "description": "Make a picture from the drawing desk's ready-made pieces and save it to Catalog → Images. kind character: built on the studio's rig (200 x 400) with its movable parts (head with eyes, mouths and expressions inside, arms with what each hand holds, legs); jointed: true also bends arms at the elbows and legs at the knees (forearm, shin). Pick one face, hair, eyes, a closed AND an open mouth (the open one is what talks), an expression set, face details, a body, arms and legs and a held item (a character pack's pieces are already placed on the rig: don't move them; a held item sits in the hand by itself), then give the skin colour once (skin) and recolour each piece's hair and clothes to the brief with colors (old colours are in the index of its pack). Dress people for their time and place: a story from the epics, a legend or old India takes its clothes, hair, legs and arms from the Ancient India pack (no t-shirt, trousers or shoes; old people have white hair or a beard, a king a crown). kind scene: a 540 x 960 place from the scene packs, at least four pieces: a sky, something far away, something in the middle, a ground, something in front. The place must show what its name says (an ashram has huts, a palace has pillars, a river has water), not empty hills; kind object: a 200 x 200 thing. A place's or thing's piece can be moved with move {x, y, scale}. Then look at it (look_at_picture) and fix what's off with change_drawing.",
+      "progress": "Put together from ready-made shapes:",
+      "parameters": {
+        "name": "Its name (≤ 80)",
+        "kind": "character, scene or object",
+        "pieces": "The pieces, back to front",
+        "pieces.pack": "The pack's file or name (drawing_shapes lists them)",
+        "pieces.category": "The category's name",
+        "pieces.shape": "The shape's exact name",
+        "pieces.colors": "Its new colours, each as #old>#new (for example #3f7fd9>#8a2be2); the old ones are in the pack's index",
+        "pieces.move": "Only for a place's or thing's piece: moved by x, y and scaled",
+        "skin": "A character's skin colour (#rrggbb): put on the face, body, arms and legs alike",
+        "jointed": "A character with elbows and knees",
+        "description": "What it shows, 20–2,000 characters: who or what it is, its look, how it is meant to be used (the owner and later chats find and judge it by this)",
+        "tags": "2–12 tags: character, place or thing first, then what it is (boy, grandmother, fox, village, jointed…); never where it came from",
+        "aliases": "Other names to find it by (optional, at most 30)",
+        "image_id": "Redo this Catalog drawing with the pieces (keeps its id) instead of adding a new picture",
+        "new_anyway": "true only after you looked at the Catalog's pictures of the same name and none fits"
+      }
+    },
+    {
+      "id": "draw_picture",
+      "description": "Add a new picture to Catalog → Images drawn as SVG (see-through background). Before drawing a character or animal, read the owner's guides for it (read_guide: Characters & rigs → Jointed characters, Animals & things → moving parts) and media.md → Rigged pictures: movable parts are groups with ids ps-head, ps-arm-l, ps-forearm-l, ps-leg-l, ps-shin-l, ps-tail, ps-mouth, ps-eye-l… drawn so each turns at its joint. Then look at it (look_at_picture) and fix it (change_drawing) before you finish.",
+      "progress": "Drew",
+      "parameters": {
+        "name": "Its name (≤ 80)",
+        "svg": "The whole SVG",
+        "description": "What it shows, 20–2,000 characters: who or what it is, its look, how it is meant to be used (the owner and later chats find and judge it by this)",
+        "tags": "2–12 tags: character, place or thing first, then what it is (boy, grandmother, fox, village, jointed…); never where it came from",
+        "aliases": "Other names to find it by (optional, at most 30)",
+        "new_anyway": "true only after you looked at the Catalog's pictures of the same name and none fits"
+      }
+    },
+    {
+      "id": "change_drawing",
+      "description": "Replace a Catalog SVG's drawing ({undo: true} puts the one before back).",
+      "progress": "Changed the drawing",
+      "parameters": {
+        "image_id": "The Catalog picture's id",
+        "svg": "The whole new SVG",
+        "undo": "Put the one before back"
+      }
+    },
+    {
+      "id": "crop_picture",
+      "description": "Crop a Catalog picture to part of it: x, y, w, h as parts of the picture (0–1).",
+      "progress": "Cropped",
+      "parameters": {
+        "image_id": "The Catalog picture's id",
+        "fields": "{x, y, w, h} (0–1)"
+      }
+    },
+    {
+      "id": "add_variant",
+      "description": "Add a variant (another look: side view, pose, clothes, expression) to a Catalog picture, drawn as SVG. Keep the default's movable parts with the same ps-… ids wherever the part can be seen, so its movements work on this look; leave a part out only when the pose or look has none (it is saved, with a warning naming what won't play). Don't save a variant as a picture of its own. Look at it after (look_at_picture with variant).",
+      "progress": "Added a variant to",
+      "parameters": {
+        "image_id": "The Catalog picture's id",
+        "name": "The variant's name",
+        "svg": "Its SVG"
+      }
+    },
+    {
+      "id": "change_variant",
+      "description": "Change a variant's name, SVG or movements. Keep the same ps-… ids for every part that can be seen; leaving one out is saved with a warning.",
+      "progress": "Changed a variant of",
+      "parameters": {
+        "image_id": "The Catalog picture's id",
+        "variant_id": "The variant's id",
+        "fields": "{name?, svg?, moves?}"
+      }
+    },
+    {
+      "id": "default_variant",
+      "description": "Make a variant the picture's default look.",
+      "progress": "Made a variant the default of",
+      "parameters": {
+        "image_id": "The Catalog picture's id",
+        "variant_id": "The variant's id"
+      }
+    }
+  ]
+}

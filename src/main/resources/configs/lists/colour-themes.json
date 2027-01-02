@@ -1,0 +1,10 @@
+{
+  "about": "The ready colour themes of Site Settings → Appearance → Colours (settings/colour-themes.js), after Default, which has no colours (the studio as it always was). Each has an id (fixed: a saved pick uses it), a name, and for each side, dark and light, its main colour (buttons and links), background and text, as #rrggbb; the rest is worked out from them. \"meaning\": the green, amber and red of success, warning and error, each side, which keep their hue on any background.",
+  "themes": [
+    {"id": "forest", "name": "Forest", "dark": {"main": "#5fbf7f", "bg": "#0f1612", "text": "#e3ece5"}, "light": {"main": "#1f7a45", "bg": "#f2f6f1", "text": "#18231b"}},
+    {"id": "sunset", "name": "Sunset", "dark": {"main": "#ff8a5c", "bg": "#1a1210", "text": "#f1e6e1"}, "light": {"main": "#b8461f", "bg": "#fbf4ef", "text": "#2a1a14"}},
+    {"id": "plum", "name": "Plum", "dark": {"main": "#c08cff", "bg": "#15111b", "text": "#ebe5f2"}, "light": {"main": "#6a3fb0", "bg": "#f6f2fa", "text": "#221a2d"}},
+    {"id": "grey", "name": "Plain grey", "dark": {"main": "#b4b8bf", "bg": "#141414", "text": "#e6e6e6"}, "light": {"main": "#4a4f57", "bg": "#f4f4f4", "text": "#1d1d1d"}}
+  ],
+  "meaning": {"dark": {"ok": "#4fbf7a", "warn": "#e0a33a", "bad": "#e5604f"}, "light": {"ok": "#1e8a4c", "warn": "#a86a10", "bad": "#c8412f"}}
+}

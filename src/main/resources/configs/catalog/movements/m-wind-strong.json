@@ -1,0 +1,10 @@
+{
+  "id": "m-wind-strong",
+  "order": 240,
+  "name": "Wind, strong",
+  "description": "A strong wind: it leans with the wind, and its leaves, petals, hair, cape or scarf stream and flutter (whichever it has).",
+  "tags": ["weather", "wind"],
+  "steps": [{"part": "whole", "kind": "keys", "duration": 2.6, "keys": [{"at": 0.0, "deg": 3.0, "x": 0.0, "y": 0.0}, {"at": 0.3, "deg": 6.0, "x": 0.6, "y": 0.0}, {"at": 0.55, "deg": 4.0, "x": 0.2, "y": 0.0}, {"at": 0.8, "deg": 7.0, "x": 0.8, "y": 0.0}, {"at": 1.0, "deg": 3.0, "x": 0.0, "y": 0.0}]}, {"part": "leaves", "kind": "keys", "duration": 0.9, "keys": [{"at": 0.0, "deg": 14.0, "x": 0.0, "y": 0.0}, {"at": 0.3, "deg": 27.0, "x": 0.0, "y": 0.0}, {"at": 0.6, "deg": 17.0, "x": 0.0, "y": 0.0}, {"at": 0.8, "deg": 24.0, "x": 0.0, "y": 0.0}, {"at": 1.0, "deg": 14.0, "x": 0.0, "y": 0.0}]}, {"part": "petals", "kind": "keys", "duration": 1.0, "keys": [{"at": 0.0, "deg": 5.0, "x": 0.0, "y": 0.0}, {"at": 0.5, "deg": 11.0, "x": 0.0, "y": 0.0}, {"at": 1.0, "deg": 5.0, "x": 0.0, "y": 0.0}], "phase": 0.2}, {"part": "hair", "kind": "keys", "duration": 1.1, "keys": [{"at": 0.0, "deg": -4.0, "x": 0.0, "y": 0.0}, {"at": 0.5, "deg": -8.0, "x": 0.0, "y": 0.0}, {"at": 1.0, "deg": -4.0, "x": 0.0, "y": 0.0}], "phase": 0.1}, {"part": "cloth", "kind": "keys", "duration": 0.8, "keys": [{"at": 0.0, "deg": -18.0, "x": 0.0, "y": 0.0}, {"at": 0.35, "deg": -30.0, "x": 0.0, "y": 0.0}, {"at": 0.65, "deg": -21.0, "x": 0.0, "y": 0.0}, {"at": 0.85, "deg": -27.0, "x": 0.0, "y": 0.0}, {"at": 1.0, "deg": -18.0, "x": 0.0, "y": 0.0}], "phase": 0.15}, {"part": "tail", "kind": "keys", "duration": 1.0, "keys": [{"at": 0.0, "deg": -8.0, "x": 0.0, "y": 0.0}, {"at": 0.5, "deg": -16.0, "x": 0.0, "y": 0.0}, {"at": 1.0, "deg": -8.0, "x": 0.0, "y": 0.0}], "phase": 0.1}],
+  "when": "always",
+  "loose": true
+}

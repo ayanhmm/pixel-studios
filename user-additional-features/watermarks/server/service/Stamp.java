@@ -6,7 +6,7 @@ import pixelstudios.util.Keys;
 import pixelstudios.store.Store;
 import pixelstudios.videos.Media;
 import pixelstudios.config.Config;
-import pixelstudios.util.Fonts;
+import pixelstudios.config.Fonts;
 import pixelstudios.util.Util;
 import java.io.IOException;
 import java.nio.file.Files;

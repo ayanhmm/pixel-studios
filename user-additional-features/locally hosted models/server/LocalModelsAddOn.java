@@ -70,4 +70,6 @@ public final class LocalModelsAddOn implements AddOns.Server, AddOns.ModelHost {
     @Override public List<Object> list() { return LocalModels.list(); }
 
     @Override public void reload() { LocalModels.load(); }
+
+    @Override public List<String> offered(String role) { return pixelstudios.addons.localmodels.service.HostNotes.offered(role); }
 }

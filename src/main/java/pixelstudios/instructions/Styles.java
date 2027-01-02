@@ -27,9 +27,7 @@ import java.util.Map;
 public final class Styles {
     private Styles() {}
 
-    static final List<String> HEADERS = List.of("Visual style", "Character design", "Colour & light", "Places & backgrounds", "Camera & framing",
-            "Animation & motion", "Narration & tone", "Story & script", "Music & sound", "Pacing & editing", "Text & captions", "Thumbnails & covers");
-    public static final CardLibrary LIB = new CardLibrary("styles", "cs", "header", "headers", "header", HEADERS, List.of("header", "title", "text", "by"),
+    public static final CardLibrary LIB = new CardLibrary("styles", "cs", "header", "headers", "header", List.of("header", "title", "text", "by"),
             0, "how it's done", false, "style", "sample-creation-styles.md", Util.obj(Keys.BY, "you"));
     static {
         LIB.changed = Styles::writeText;

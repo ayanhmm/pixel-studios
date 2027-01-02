@@ -3,15 +3,17 @@ package pixelstudios.ai.service;
 import pixelstudios.ai.api.AiKeys;
 import pixelstudios.util.Keys;
 import pixelstudios.ai.Ideas;
+import pixelstudios.ai.api.IdeaFiles;
 import pixelstudios.ai.api.IdeaService;
+import pixelstudios.ai.api.IdeaStore;
 import pixelstudios.catalog.Images;
 import pixelstudios.catalog.MediaDetails;
 import pixelstudios.http.Internal;
 import pixelstudios.http.Response;
 import pixelstudios.store.Bin;
 import pixelstudios.store.Store;
-import pixelstudios.store.dao.IdeaDao;
 import pixelstudios.util.Util;
+import pixelstudios.util.Who;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -19,7 +21,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Making, changing and removing ideas and their pictures. */
+/** Making, changing and removing ideas and their pictures. (2027-01-02) Each change is made to a copy from the
+ *  {@link IdeaStore} and kept only when it is saved, so an edit that is refused leaves the idea as it was. */
 public final class IdeaServiceImpl implements IdeaService {
     private static final int MAX_PICTURES = 20;
     private static final int PICTURE_SIDE = 1600;
@@ -68,47 +71,54 @@ public final class IdeaServiceImpl implements IdeaService {
         return img;
     }
 
-    @Override public Response missing(String id) {
-        return Store.IDEAS.get(id) == null ? Response.err(404, "Idea not found") : null;
+    private static IdeaStore store() { return IdeaStore.get(); }
+
+    /** The idea as it is kept now (a copy); the route asked {@link #missing} first. */
+    private static IdeaStore.Stored one(Who who, String id) {
+        return store().one(who, id).orElseThrow(() -> new pixelstudios.util.StorageException("That idea is gone."));
     }
 
-    @Override public Response missingPicture(String id, String pictureId) {
-        return picture(Store.IDEAS.get(id), pictureId) == null ? Response.err(404, "Picture not found") : null;
+    @Override public Response missing(Who who, String id) {
+        return store().one(who, id).isEmpty() ? Response.err(404, "Idea not found") : null;
     }
 
-    @Override public Response create(Map<String, Object> body) throws IOException {
+    @Override public Response missingPicture(Who who, String id, String pictureId) {
+        return store().one(who, id).map(s -> picture(s.idea(), pictureId)).orElse(null) == null ? Response.err(404, "Picture not found") : null;
+    }
+
+    @Override public Response create(Who who, Map<String, Object> body) throws IOException {
         Map<String, Object> idea = Util.obj(Keys.ID, Util.newId("i"), Keys.TITLE, "", Keys.TEXT, "", Keys.COLOR, "", Keys.PINNED, false, Keys.PROJECT_ID, "",
                 Keys.IMAGES, new ArrayList<>(), Keys.CREATED, Util.stamp(), Keys.UPDATED, Util.stamp());
         Map<String, Object> b = new LinkedHashMap<>(body);
         if (Util.truthy(body, AiKeys.EXPECT_PICTURES)) b.put(AiKeys._ALLOW_EMPTY, true);   // pictures follow in the next requests
         Response err = apply(idea, b);
         if (err != null) return err;
-        Store.putIdea(Util.str(idea, Keys.ID), idea);
-        Ideas.save(idea);
-        return Response.ok(idea);
+        return Response.ok(store().add(who, idea).idea());
     }
 
-    @Override public Response edit(String id, Map<String, Object> body) throws IOException {
-        Map<String, Object> idea = Store.IDEAS.get(id);
+    @Override public Response edit(Who who, String id, Map<String, Object> body) throws IOException {
+        IdeaStore.Stored now = one(who, id);
+        Map<String, Object> idea = now.idea();
         Map<String, Object> b = new LinkedHashMap<>(body);
         b.put(AiKeys._ALLOW_EMPTY, true);   // an edit may clear the text while pictures remain; checked below
         Response err = apply(idea, b);
-        if (err != null) return err;
-        return saved(idea);
+        if (err != null) return err;   // only the copy was changed
+        return saved(who, now);
     }
 
-    @Override public Response delete(String id) throws IOException {
-        Map<String, Object> idea = Store.IDEAS.get(id);
-        List<Path> files = new java.util.ArrayList<>(List.of(IdeaDao.file(Util.str(idea, Keys.ID))));   // into Recently deleted
+    @Override public Response delete(Who who, String id) throws IOException {
+        Map<String, Object> idea = one(who, id).idea();
+        List<Path> files = new java.util.ArrayList<>(List.of(IdeaFiles.get().file(Util.str(idea, Keys.ID))));   // into Recently deleted
         for (Map<String, Object> img : Util.maps(idea.get(Keys.IMAGES))) files.add(Images.picture(Util.str(img, Keys.FILE)));
-        Store.removeIdea(Util.str(idea, Keys.ID));
+        store().remove(who, Util.str(idea, Keys.ID));
         String t = Util.str(idea, Keys.TITLE).isBlank() ? Util.str(idea, Keys.TEXT).replaceAll("\\s+", " ").strip() : Util.str(idea, Keys.TITLE);
         Bin.put(Keys.IDEA, t.length() > 80 ? Util.head(t, 80) + "…" : t, files, Util.obj(Keys.ID, Util.str(idea, Keys.ID)));
         return Response.ok(Util.obj(Keys.OK, true));
     }
 
-    @Override public Response addPicture(String id, Path upload, String filename) throws IOException {
-        Map<String, Object> idea = Store.IDEAS.get(id);
+    @Override public Response addPicture(Who who, String id, Path upload, String filename) throws IOException {
+        IdeaStore.Stored now = one(who, id);
+        Map<String, Object> idea = now.idea();
         if (upload == null) return Response.err(400, "Send the picture's bytes.");
         List<Object> images = Util.list(idea.get(Keys.IMAGES));
         if (images.size() >= MAX_PICTURES) return Response.err(400, "An idea can hold up to " + MAX_PICTURES + " pictures.");
@@ -120,29 +130,30 @@ public final class IdeaServiceImpl implements IdeaService {
         }
         images.add(Util.obj(Keys.ID, Util.newId("p"), Keys.FILE, saved, Keys.CAPTION, ""));
         idea.put(Keys.IMAGES, images);
-        return saved(idea);
+        return saved(who, now);
     }
 
-    @Override public Response changePicture(String id, String pictureId, Map<String, Object> body) throws IOException {
-        Map<String, Object> idea = Store.IDEAS.get(id);
-        Map<String, Object> img = picture(idea, pictureId);
+    @Override public Response changePicture(Who who, String id, String pictureId, Map<String, Object> body) throws IOException {
+        IdeaStore.Stored now = one(who, id);
+        Map<String, Object> img = picture(now.idea(), pictureId);
         if (body.containsKey(Keys.CAPTION)) img.put(Keys.CAPTION, Util.str(body, Keys.CAPTION));
-        return saved(idea);
+        return saved(who, now);
     }
 
-    @Override public Response removePicture(String id, String pictureId) throws IOException {
-        Map<String, Object> idea = Store.IDEAS.get(id);
+    @Override public Response removePicture(Who who, String id, String pictureId) throws IOException {
+        IdeaStore.Stored now = one(who, id);
+        Map<String, Object> idea = now.idea();
         Map<String, Object> img = picture(idea, pictureId);
         // (code review 2026-12-08 #6) into Recently deleted, not deleted for good: restoring it puts it back in the idea
         String cap = Util.str(img, Keys.CAPTION).strip(), t = Util.str(idea, Keys.TITLE).strip();
         Bin.put("idea-picture", (cap.isEmpty() ? "A picture" : cap.length() > 60 ? Util.head(cap, 60) + "…" : cap) + (t.isEmpty() ? "" : " (from “" + (t.length() > 40 ? Util.head(t, 40) + "…" : t) + "”)"),
                 java.util.Arrays.asList(Images.picture(Util.str(img, Keys.FILE))), Util.obj(Keys.IDEA, Util.str(idea, Keys.ID), Keys.PICTURE, new java.util.LinkedHashMap<>(img)));
         Util.list(idea.get(Keys.IMAGES)).remove(img);
-        return saved(idea);
+        return saved(who, now);
     }
 
-    @Override public Response toVideo(String id, Map<String, Object> body) throws IOException {
-        Map<String, Object> idea = Store.IDEAS.get(id);
+    @Override public Response toVideo(Who who, String id, Map<String, Object> body) throws IOException {
+        Map<String, Object> idea = one(who, id).idea();
         String pid = Util.truthy(body, Keys.PROJECT_ID) ? Util.str(body, Keys.PROJECT_ID) : Util.str(idea, Keys.PROJECT_ID);
         if (!Store.PROJECTS.containsKey(pid)) return Response.err(400, "Pick a project for the video.");
         Map<String, Object> rb = Util.obj(Keys.PROJECT_ID, pid,
@@ -151,18 +162,17 @@ public final class IdeaServiceImpl implements IdeaService {
         Response r = Internal.call("POST", rb, "reels");
         if (r == null || r.status() != 200) return r;
         String rid = Util.str(Util.map(r.body()), Keys.ID);
-        List<Object> videos = Util.list(idea.get(Keys.VIDEOS));
+        IdeaStore.Stored now = one(who, id);   // read again: making the video may have taken a while
+        List<Object> videos = new ArrayList<>(Util.list(now.idea().get(Keys.VIDEOS)));
         videos.add(rid);
-        idea.put(Keys.VIDEOS, videos);
-        idea.put(Keys.UPDATED, Util.stamp());
-        Ideas.save(idea);
+        now.idea().put(Keys.VIDEOS, videos);
+        saved(who, now);
         return r;
     }
 
-    /** Marks the idea as just changed, saves it and answers with it. */
-    private static Response saved(Map<String, Object> idea) {
-        idea.put(Keys.UPDATED, Util.stamp());
-        Ideas.save(idea);
-        return Response.ok(idea);
+    /** Marks the idea (the copy changed) as just changed, saves it and answers with it. */
+    private static Response saved(Who who, IdeaStore.Stored changed) {
+        changed.idea().put(Keys.UPDATED, Util.stamp());
+        return Response.ok(store().save(who, changed.idea(), changed.version()).idea());
     }
 }

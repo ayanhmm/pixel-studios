@@ -1,0 +1,154 @@
+{
+  "about": "What Auto-pilot is told about this folder's tools: what each one does (description), the line the chat shows while one runs (progress), and what each of its settings is (parameters; \"pieces.shape\" is the shape of each piece). {{name}} puts in the part of that name. The tools themselves, their settings, their types and who may use them stay in the code, found by id. A tool whose words are missing isn't offered, and the log says which. A change shows after a restart.",
+  "tools": [
+    {
+      "id": "delete_video",
+      "description": "Move a video to Recently deleted (it can be restored there).",
+      "parameters": {
+        "video_id": "The video"
+      }
+    },
+    {
+      "id": "delete_scene",
+      "description": "Move a scene to Recently deleted.",
+      "progress": "Deleted a scene of",
+      "parameters": {
+        "video_id": "The video's id",
+        "scene_id": "The scene's id"
+      }
+    },
+    {
+      "id": "delete_video_card",
+      "description": "Take a character, place or thing card off a video.",
+      "progress": "Deleted a card of",
+      "parameters": {
+        "video_id": "The video's id",
+        "card_id": "The card's id"
+      }
+    },
+    {
+      "id": "delete_project_card",
+      "description": "Take a card off a project.",
+      "progress": "Deleted a card of project",
+      "parameters": {
+        "project_id": "The project's id",
+        "card_id": "The card's id"
+      }
+    },
+    {
+      "id": "delete_video_video_card",
+      "description": "Take a moving-background (video) card off a video.",
+      "progress": "Deleted a video card of",
+      "parameters": {
+        "video_id": "The video's id",
+        "card_id": "The card's id (v-…)"
+      }
+    },
+    {
+      "id": "delete_picture",
+      "description": "Move a Catalog picture to Recently deleted (refused while something uses it).",
+      "progress": "Deleted the picture",
+      "parameters": {
+        "image_id": "The picture's id"
+      }
+    },
+    {
+      "id": "delete_variant",
+      "description": "Delete one variant of a Catalog picture.",
+      "progress": "Deleted a variant of",
+      "parameters": {
+        "image_id": "The picture's id",
+        "variant_id": "The variant's id"
+      }
+    },
+    {
+      "id": "delete_audio",
+      "description": "Move a Catalog audio to Recently deleted (refused while something uses it).",
+      "progress": "Deleted the audio",
+      "parameters": {
+        "audio_id": "The audio's id"
+      }
+    },
+    {
+      "id": "delete_delivery",
+      "description": "Move one of your dialogue deliveries to Recently deleted (refused while a project, video or scene uses it).",
+      "progress": "Deleted the dialogue delivery",
+      "parameters": {
+        "delivery_id": "The delivery's id"
+      }
+    },
+    {
+      "id": "delete_voice_sample",
+      "description": "Move a voice sample to Recently deleted (refused while a voice card uses it).",
+      "progress": "Deleted the voice sample",
+      "parameters": {
+        "sample_id": "The voice sample's id (vs-…)"
+      }
+    },
+    {
+      "id": "delete_template",
+      "description": "Move one of your templates to Recently deleted.",
+      "progress": "Deleted the template",
+      "parameters": {
+        "template_id": "The template's id"
+      }
+    },
+    {
+      "id": "delete_block",
+      "description": "Move one of your blocks to Recently deleted.",
+      "progress": "Deleted the block",
+      "parameters": {
+        "block_id": "The block's id"
+      }
+    },
+    {
+      "id": "delete_movement",
+      "description": "Move one of your movements to Recently deleted.",
+      "progress": "Deleted the movement",
+      "parameters": {
+        "movement_id": "The movement's id"
+      }
+    },
+    {
+      "id": "delete_aspect",
+      "description": "Move a movable aspect to Recently deleted.",
+      "progress": "Deleted the movable aspect",
+      "parameters": {
+        "aspect_id": "The aspect's id"
+      }
+    },
+    {
+      "id": "delete_watermark",
+      "description": "Move a watermark to Recently deleted.",
+      "progress": "Deleted the watermark",
+      "parameters": {
+        "watermark_id": "The watermark's id"
+      }
+    },
+    {
+      "id": "delete_idea",
+      "description": "Move an idea to Recently deleted.",
+      "progress": "Deleted the idea",
+      "parameters": {
+        "idea_id": "The idea's id"
+      }
+    },
+    {
+      "id": "delete_film_project",
+      "description": "Move a film editor project to Recently deleted.",
+      "progress": "Deleted the film project",
+      "parameters": {
+        "film_project_id": "Its id"
+      }
+    },
+    {
+      "id": "delete_edit_version",
+      "description": "Delete a saved version of a video's edit.",
+      "progress": "Deleted a saved version of",
+      "parameters": {
+        "video_id": "The video's id",
+        "save_id": "The version's id"
+      }
+    }
+  ]
+}

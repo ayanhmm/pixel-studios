@@ -4,7 +4,7 @@
 // mfxRegister once. Effects never use each other: each one draws its part of a frame from the scene's time and its own
 // settings, and this file puts the parts together in their order.
 //
-// An effect: {id, name, order (smaller first), parts: ["big_text", "captions", "cast"], looks: [{name, settings: {fx_…}}]
+// An effect: {id, parts: ["big_text", "captions", "cast"], looks: [{name, settings: {fx_…}}]
 // (the Catalog's cards; sample: the words a card shows, else "Make it move"), and any of:
 //   text(ctx, part, info) → {inner?, words?, ends?, blockMotion?}   the text itself (letters…): inner for big text, words
 //                                                                    for captions (one HTML per word); ends: when it's all in
@@ -20,8 +20,12 @@ const MFX_EFFECTS = [];
 function mfxRegister(e) {
   if (!e?.id || MFX_EFFECTS.some((x) => x.id === e.id)) return;
   MFX_EFFECTS.push(e);
-  MFX_EFFECTS.sort((a, b) => (a.order ?? 50) - (b.order ?? 50) || a.id.localeCompare(b.id));
 }
+// (2027-01-02) An effect's name, what it does and its order (smaller first) come from its addon.json, in the studio's list of
+// add-ons; its script keeps only its drawing and its looks. The effects in that order.
+const mfxManifest = (id) => ((typeof S === "object" && S ? S.addons || [] : []).find((a) => a.id === id)) || null;
+const mfxOrder = (e) => { const n = mfxManifest(e.id)?.order; return Number.isFinite(n) ? n : 50; };
+const mfxInOrder = () => [...MFX_EFFECTS].sort((a, b) => mfxOrder(a) - mfxOrder(b) || a.id.localeCompare(b.id));
 (globalThis.MFX_WAITING || []).splice(0).forEach(mfxRegister);
 // One of an effect's own looks by the name a setting holds, or undefined: only the table's own entries (a saved value
 // like "constructor" or "toString" is no look).
@@ -42,7 +46,7 @@ function mfxKeyframes(ctx, name, body) {
 function mfxSceneText(ctx, part, info) {
   const out = { anims: [] };
   let cur = { ...info, ends: info.ends ?? info.start ?? 0 }, wraps = [];
-  for (const e of MFX_EFFECTS) {
+  for (const e of mfxInOrder()) {
     if (!(e.parts || []).includes(part)) continue;
     try {
       const r = e.text?.(ctx, part, cur);
@@ -61,8 +65,8 @@ function mfxSceneText(ctx, part, info) {
 }
 // A cast member's path as a curve, when its path asks for one (path.curve) and an effect draws it.
 function mfxCastPath(path, route, at, o) {
-  for (const e of MFX_EFFECTS) if (e.castPath) { const r = e.castPath(path, route, at, o); if (r) return r; }
+  for (const e of mfxInOrder()) if (e.castPath) { const r = e.castPath(path, route, at, o); if (r) return r; }
   return null;
 }
 // The effects, as menus and agents list them (no code): id, name, what, where it shows and its looks.
-const mfxList = () => MFX_EFFECTS.map((e) => ({ id: e.id, name: e.name, pic: e.pic || "effects", what: (S.addons || []).find((a) => a.id === e.id)?.what || e.what || "", parts: e.parts || [], looks: (e.looks || []).map((l) => ({ name: l.name, settings: l.settings, ...(l.sample ? { sample: l.sample } : {}) })) }));
+const mfxList = () => mfxInOrder().map((e) => ({ id: e.id, name: mfxManifest(e.id)?.name || e.id, pic: e.pic || "effects", what: mfxManifest(e.id)?.what || "", parts: e.parts || [], looks: (e.looks || []).map((l) => ({ name: l.name, settings: l.settings, ...(l.sample ? { sample: l.sample } : {}) })) }));

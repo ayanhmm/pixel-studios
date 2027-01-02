@@ -1,0 +1,12 @@
+{
+  "about": "The colour looks a 3D scene's shot can have (the Look menu; page/stages/stage-lens.js draws them): colour is how much colour is left (0 black and white, 1 as it is), contrast and brightness (1 as it is), tint (red, green, blue), corners how dark the corners are, glow how much the bright parts glow. Never change an id: saved scenes use it.",
+  "looks": [
+    {"id": "warm", "name": "Warm", "colour": 1.08, "contrast": 1.03, "brightness": 1.02, "tint": [1.08, 1, 0.86], "corners": 0.12, "glow": 0},
+    {"id": "cold", "name": "Cold", "colour": 0.8, "contrast": 1.04, "brightness": 0.98, "tint": [0.86, 0.98, 1.14], "corners": 0.16, "glow": 0},
+    {"id": "bright", "name": "Bright colours", "colour": 1.32, "contrast": 1.06, "brightness": 1.04, "tint": [1, 1, 1], "corners": 0, "glow": 0},
+    {"id": "grey", "name": "Black and white", "colour": 0, "contrast": 1.12, "brightness": 1, "tint": [1, 1, 1], "corners": 0.22, "glow": 0},
+    {"id": "old", "name": "Old film", "colour": 0.12, "contrast": 1.02, "brightness": 0.98, "tint": [1.14, 0.98, 0.74], "corners": 0.42, "glow": 0},
+    {"id": "dream", "name": "Dreamy", "colour": 1.05, "contrast": 0.94, "brightness": 1.06, "tint": [1.05, 0.98, 1.06], "corners": 0, "glow": 0.55},
+    {"id": "dark", "name": "Dark and tense", "colour": 0.62, "contrast": 1.14, "brightness": 0.74, "tint": [0.86, 0.95, 1.1], "corners": 0.5, "glow": 0}
+  ]
+}

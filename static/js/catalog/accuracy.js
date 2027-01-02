@@ -97,9 +97,7 @@ function accValue(x, formula) {
 // null when the formula reads, else what's wrong with it.
 const accCheck = (f) => { try { accValue({ accuracy: [] }, f); return null; } catch (e) { return e.message; } };
 
-// Source tags: where it came from, in general names (the studio's catalog/Sources.java); older items have one source.
-const SOURCE_GENERAL = { commons: "wikimedia commons", wikimedia: "wikimedia commons", lottie: "lottiefiles", upload: "uploaded", code: "svg code", svg: "svg code",
-  thumbnail: "kept thumbnail", "3d characters": "3d characters builder", "3d model": "imported 3d model", autopilot: "auto-pilot" };
+// Source tags: where it came from, in general names (SOURCE_GENERAL, core/lists.js, as the studio's catalog/Sources.java); older items have one source.
 const sourceGeneral = (s) => { let t = String(s || "").trim().toLowerCase().replace(/\s+/g, " "); const c = t.indexOf(":"); if (c > 0 && !t.startsWith("http")) t = t.slice(0, c).trim(); return SOURCE_GENERAL[t] || t; };
 const srcTagsOf = (x) => [...new Set((Array.isArray(x?.sources) ? x.sources : [x?.source]).map(sourceGeneral).filter(Boolean))];
 // Every source tag in the Catalog, most used first: what the edit pop-up suggests.

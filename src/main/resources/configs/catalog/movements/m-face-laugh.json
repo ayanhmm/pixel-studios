@@ -1,0 +1,9 @@
+{
+  "id": "m-face-laugh",
+  "order": 140,
+  "name": "Laugh (face)",
+  "description": "Laughs: the mouth wide open, the eyes closed in happy arcs, the head bobbing. Needs ps-mouth-laugh and ps-eyes-happy (each part only if drawn).",
+  "tags": ["face", "expression", "happy"],
+  "steps": [{"part": "mouth", "kind": "show", "position": "laugh", "duration": 2.0}, {"part": "eyes", "kind": "show", "position": "happy", "duration": 2.0}, {"part": "head", "kind": "bob", "amount": 0.8}],
+  "when": "always"
+}

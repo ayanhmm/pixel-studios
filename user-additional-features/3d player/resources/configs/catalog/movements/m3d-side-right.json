@@ -1,0 +1,10 @@
+{
+  "id": "m3d-side-right",
+  "order": 50,
+  "name": "Stand side on, facing right",
+  "description": "3D: a side view, facing the screen's right.",
+  "tags": ["3d"],
+  "type": "3d",
+  "steps": [{"part": "body", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "deg": 90.0}, {"at": 1.0, "deg": 90.0}]}],
+  "when": "always"
+}

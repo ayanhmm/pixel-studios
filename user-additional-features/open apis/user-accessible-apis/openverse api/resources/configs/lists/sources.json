@@ -1,0 +1,5 @@
+{
+  "sources": [
+    { "id": "openverse", "name": "Openverse", "tag": "openverse", "library_tag_in": ["images", "audio"], "older_saves_tagged": true }
+  ]
+}

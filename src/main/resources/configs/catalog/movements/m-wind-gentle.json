@@ -1,0 +1,10 @@
+{
+  "id": "m-wind-gentle",
+  "order": 230,
+  "name": "Wind, gentle breeze",
+  "description": "A light wind: it sways a little, and its leaves, petals, hair, cape or scarf stir (ps-leaves, ps-petals, ps-hair, ps-cloth, ps-tail: whichever it has).",
+  "tags": ["weather", "wind"],
+  "steps": [{"part": "whole", "kind": "keys", "duration": 4.0, "keys": [{"at": 0.0, "deg": 0.0, "x": 0.0, "y": 0.0}, {"at": 0.5, "deg": 1.4, "x": 0.0, "y": 0.0}, {"at": 1.0, "deg": 0.0, "x": 0.0, "y": 0.0}]}, {"part": "leaves", "kind": "keys", "duration": 2.2, "keys": [{"at": 0.0, "deg": -2.0, "x": 0.0, "y": 0.0}, {"at": 0.45, "deg": 9.0, "x": 0.0, "y": 0.0}, {"at": 1.0, "deg": -2.0, "x": 0.0, "y": 0.0}]}, {"part": "petals", "kind": "keys", "duration": 2.6, "keys": [{"at": 0.0, "deg": 0.0, "x": 0.0, "y": 0.0}, {"at": 0.5, "deg": 4.0, "x": 0.0, "y": 0.0}, {"at": 1.0, "deg": 0.0, "x": 0.0, "y": 0.0}], "phase": 0.2}, {"part": "hair", "kind": "keys", "duration": 3.0, "keys": [{"at": 0.0, "deg": 0.0, "x": 0.0, "y": 0.0}, {"at": 0.5, "deg": -3.0, "x": 0.0, "y": 0.0}, {"at": 1.0, "deg": 0.0, "x": 0.0, "y": 0.0}], "phase": 0.1}, {"part": "cloth", "kind": "keys", "duration": 2.4, "keys": [{"at": 0.0, "deg": -1.0, "x": 0.0, "y": 0.0}, {"at": 0.5, "deg": -9.0, "x": 0.0, "y": 0.0}, {"at": 1.0, "deg": -1.0, "x": 0.0, "y": 0.0}], "phase": 0.15}, {"part": "tail", "kind": "keys", "duration": 2.8, "keys": [{"at": 0.0, "deg": 0.0, "x": 0.0, "y": 0.0}, {"at": 0.5, "deg": -6.0, "x": 0.0, "y": 0.0}, {"at": 1.0, "deg": 0.0, "x": 0.0, "y": 0.0}], "phase": 0.1}],
+  "when": "always",
+  "loose": true
+}

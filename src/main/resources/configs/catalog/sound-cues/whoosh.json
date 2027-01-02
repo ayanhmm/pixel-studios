@@ -1,0 +1,11 @@
+{
+  "id": "whoosh",
+  "order": 130,
+  "name": "Whoosh",
+  "description": "A whoosh for something flying, rushing past or vanishing.",
+  "tags": ["movement"],
+  "volume": 10,
+  "match": ["whoosh", "swoosh", "swish"],
+  "en": ["fly", "flew", "flying", "swift", "rushed", "vanish", "vanished", "disappeared"],
+  "hi": ["उड़ा", "उड़ान", "ओझल", "गायब", "uda", "udaa", "udaan", "ojhal", "gayab", "gaayab"]
+}

@@ -1,6 +1,7 @@
 {
   "id": "runway",
   "name": "Runway",
+  "logo": "runway",
   "url": "https://app.runwayml.com/",
   "freePlan": "One-time trial credits only.",
   "plan": "free + paid",

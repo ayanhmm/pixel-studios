@@ -1,0 +1,14 @@
+{
+  "id": "zap",
+  "order": 50,
+  "name": "Laser zap",
+  "about": "A quick falling zap: a bright buzzing tone that drops in pitch.",
+  "recipe": {
+    "length": 0.5,
+    "reverb": 0,
+    "seed": 1,
+    "layers": [
+      {"source": "square", "freq": 2200, "freq_end": 180, "attack": 0.001, "decay": 0.15, "gain": 50, "filter": {"type": "low", "freq": 6000}}
+    ]
+  }
+}

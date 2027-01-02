@@ -1,0 +1,9 @@
+{
+  "id": "pose-fight",
+  "order": 50,
+  "name": "Fight stance",
+  "description": "Feet apart, fists up guarding the face.",
+  "type": "rigged-2d",
+  "tags": ["action", "fight"],
+  "joints": [{"part": "arm-l", "deg": 24.0}, {"part": "forearm-l", "deg": -140.0}, {"part": "arm-r", "deg": -24.0}, {"part": "forearm-r", "deg": 140.0}, {"part": "leg-l", "deg": 14.0}, {"part": "leg-r", "deg": -14.0}, {"part": "whole", "y": 3.0}]
+}

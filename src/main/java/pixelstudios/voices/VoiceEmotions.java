@@ -84,7 +84,7 @@ final class VoiceEmotions {
     static String how(VoiceLines.Piece pc) {
         if (!pc.direction().isBlank()) return pc.direction();
         if (pc.emotion().isBlank() || Keys.NEUTRAL.equals(pc.emotion())) return "";
-        return pc.described().isBlank() ? VoiceActing.plain(pc.emotion(), 1) : pc.described();
+        return pc.described();   // (2027-01-02) its description, or "Say it <name>." (VoiceLines.described)
     }
 
     /** The first voice model on this Mac that acts a described voice from a direction, in a language the speaking one has; or null. */

@@ -1,0 +1,11 @@
+{
+  "id": "m3d-waves-stormy",
+  "order": 540,
+  "name": "Waves, stormy (3D)",
+  "description": "3D: tossed by big waves: rises and drops far and rocks hard.",
+  "tags": ["3d"],
+  "type": "3d",
+  "steps": [{"part": "whole", "kind": "keys", "duration": 2.4, "keys": [{"at": 0.0, "deg": 9.0, "y": 0.0, "ease": "linear"}, {"at": 0.0833, "deg": 7.79, "y": -4.04, "ease": "linear"}, {"at": 0.1667, "deg": 4.5, "y": -6.24, "ease": "linear"}, {"at": 0.25, "deg": 0.0, "y": -6.0, "ease": "linear"}, {"at": 0.3333, "deg": -4.5, "y": -4.16, "ease": "linear"}, {"at": 0.4167, "deg": -7.79, "y": -1.96, "ease": "linear"}, {"at": 0.5, "deg": -9.0, "y": 0.0, "ease": "linear"}, {"at": 0.5833, "deg": -7.79, "y": 1.96, "ease": "linear"}, {"at": 0.6667, "deg": -4.5, "y": 4.16, "ease": "linear"}, {"at": 0.75, "deg": 0.0, "y": 6.0, "ease": "linear"}, {"at": 0.8333, "deg": 4.5, "y": 6.24, "ease": "linear"}, {"at": 0.9167, "deg": 7.79, "y": 4.04, "ease": "linear"}, {"at": 1.0, "deg": 9.0, "y": 0.0, "ease": "linear"}], "axis": "sideways"}],
+  "when": "always",
+  "loose": true
+}

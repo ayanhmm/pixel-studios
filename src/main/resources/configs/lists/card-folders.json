@@ -1,0 +1,33 @@
+{
+  "about": "The built-in folders of the card libraries under Concepts (2027-01-02): Global Instructions' topics, Guides' topics and Creation style's headers, in order, each with its line picture and colour (a folder of your own gets the plain folder). The page and the server both read it (instructions/card-library.js, catalog/CardFolders.java). A card saves its folder by name, so never rename one.",
+  "instructions": [
+    {"name": "Language & voice", "picture": "mic", "colour": "#6aa8ff"},
+    {"name": "Tools & models", "picture": "chip", "colour": "#4fbf7a"},
+    {"name": "Pictures & media", "picture": "photo", "colour": "#e0a33a"},
+    {"name": "Scripts & style", "picture": "script", "colour": "#d6609a"},
+    {"name": "Projects & videos", "picture": "clip", "colour": "#9b7ae0"},
+    {"name": "Posting & safety", "picture": "shield", "colour": "#e5604f"},
+    {"name": "Other"}
+  ],
+  "guides": [
+    {"name": "Characters & rigs", "picture": "person", "colour": "#e0a33a"},
+    {"name": "Animals & things", "picture": "cube", "colour": "#4fbf7a"},
+    {"name": "Places & scenes", "picture": "land", "colour": "#6aa8ff"},
+    {"name": "Movement & timing", "picture": "movement", "colour": "#9b7ae0"},
+    {"name": "Other"}
+  ],
+  "styles": [
+    {"name": "Visual style", "picture": "palette", "colour": "#d6609a"},
+    {"name": "Character design", "picture": "person", "colour": "#e0a33a"},
+    {"name": "Colour & light", "picture": "sun", "colour": "#e0a33a"},
+    {"name": "Places & backgrounds", "picture": "land", "colour": "#4fbf7a"},
+    {"name": "Camera & framing", "picture": "clip", "colour": "#6aa8ff"},
+    {"name": "Animation & motion", "picture": "movement", "colour": "#9b7ae0"},
+    {"name": "Narration & tone", "picture": "mic", "colour": "#6aa8ff"},
+    {"name": "Story & script", "picture": "script", "colour": "#d6609a"},
+    {"name": "Music & sound", "picture": "music", "colour": "#4fbf7a"},
+    {"name": "Pacing & editing", "picture": "scissors", "colour": "#e5604f"},
+    {"name": "Text & captions", "picture": "captions", "colour": "#9b7ae0"},
+    {"name": "Thumbnails & covers", "picture": "thumbnail", "colour": "#e5604f"}
+  ]
+}

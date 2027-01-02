@@ -26,7 +26,7 @@ Keep this folder directly at `Pixel Studios/user-additional-features/3d player/`
 
 Beyond the jointed parts: `thumb-`, `index-`, `middle-`, `ring-`, `pinky-l/-r` and `fingers-l/-r` (curl: `deg`), `toe1-…toe5-`, `toes-l/-r`, `body`
 (the whole character: `deg` turns it round, 90 faces the screen's right) and, on a built character, every small face shape `f-<name>` (0 to 100).
-The player brings ready movements to Catalog → Templates → Movements (`server/movements/Player3dMovements.java`): walking and running side on, standing side
+The player brings ready movements to Catalog → Templates → Movements (`resources/configs/catalog/movements/`, one file each): walking and running side on, standing side
 on or three-quarter, turning round, bowing, cheering, jumping, sitting, fists, pointing, wiggling fingers and toes, a wink, an eyebrow, a pout;
 and (2026-12-03) head gestures, four face expressions, explaining, hands on hips, thinking, namaste, clapping, raising a hand, saluting,
 shrugging, punching, kicking, crouching, kneeling and dancing.

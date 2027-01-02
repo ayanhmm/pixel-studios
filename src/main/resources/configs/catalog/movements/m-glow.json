@@ -1,0 +1,9 @@
+{
+  "id": "m-glow",
+  "order": 210,
+  "name": "Glow",
+  "description": "A part (ps-glow) fades softly in and out, like a light.",
+  "tags": ["light"],
+  "steps": [{"part": "glow", "kind": "glow"}],
+  "when": "always"
+}

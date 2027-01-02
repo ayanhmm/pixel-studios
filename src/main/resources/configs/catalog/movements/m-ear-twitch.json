@@ -1,0 +1,9 @@
+{
+  "id": "m-ear-twitch",
+  "order": 110,
+  "name": "Ear twitch",
+  "description": "The ears flick now and then.",
+  "tags": ["animal", "ears"],
+  "steps": [{"part": "ear-l", "kind": "nod"}, {"part": "ear-r", "kind": "nod", "mirror": true}],
+  "when": "always"
+}

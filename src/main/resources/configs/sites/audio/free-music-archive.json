@@ -1,6 +1,7 @@
 {
   "id": "free-music-archive",
   "name": "Free Music Archive",
+  "logo": "free-music-archive",
   "url": "https://freemusicarchive.org",
   "description": "Music: free, but each track has its own Creative Commons licence. For monetised videos use only CC BY or CC0 tracks, and credit the artist.",
   "plan": "free",

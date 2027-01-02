@@ -1,0 +1,8 @@
+{
+  "id": "head",
+  "order": 10,
+  "name": "Head",
+  "description": "The head (with hair and face). Nods and tilts while talking; turns at its bottom (the neck).",
+  "tags": ["character"],
+  "pivot": "bottom"
+}

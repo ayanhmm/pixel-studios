@@ -1,0 +1,11 @@
+{
+  "id": "m3d-shake-no",
+  "order": 260,
+  "name": "Shake head no",
+  "description": "3D: the head turns side to side: refusing, disbelief.",
+  "tags": ["3d"],
+  "type": "3d",
+  "steps": [{"part": "head", "kind": "keys", "duration": 1.5, "keys": [{"at": 0.0, "twist": 0.0}, {"at": 0.16, "twist": -28.0}, {"at": 0.4, "twist": 28.0}, {"at": 0.62, "twist": -22.0}, {"at": 0.82, "twist": 14.0}, {"at": 1.0, "twist": 0.0}]}],
+  "when": "always",
+  "once": true
+}

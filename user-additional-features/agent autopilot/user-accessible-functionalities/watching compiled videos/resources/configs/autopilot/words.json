@@ -1,0 +1,13 @@
+{
+  "about": "What Auto-pilot is told about this folder's tools: what each one does (description), the line the chat shows while one runs (progress), and what each of its settings is (parameters; \"pieces.shape\" is the shape of each piece). {{name}} puts in the part of that name. The tools themselves, their settings, their types and who may use them stay in the code, found by id. A tool whose words are missing isn't offered, and the log says which. A change shows after a restart.",
+  "tools": [
+    {
+      "id": "review_video",
+      "description": "After a video is compiled (build_status says compiled), watch it before telling the owner it's done: the studio's checks (loudness, voice over music, dead air, black or still picture), the warnings the video page lists (words cut off or too small, captions over faces, overlaps), and three pictures of each scene judged by a model that sees against the scene's words. Changes nothing: fix what it finds, build_video again, and review again. It counts its reviews for each owner message and says when the last one is used.",
+      "parameters": {
+        "video_id": "The video's id (r-…)",
+        "focus": "Anything to look at closely (\"the chart in scene 3\")"
+      }
+    }
+  ]
+}

@@ -5,7 +5,7 @@
 // (#sub-rail, styles/shell/workshop.css) lists the tools. Before, it was a drop-down, and a row of tabs on the pages of a group.
 // Everything that lists the tools (the column, the page, ⌘K) reads WORKSHOP below.
 //
-// A tool: {id, name, pic (js/ui/tab-symbol-pictures.js), say (one plain line)}, and when it has them:
+// A tool: {id, name, pic (js/ui/tab-symbol-pictures.js), say (one plain line)}: from configs/lists/menu-workshop.json; and when it has them (WS_TOOL_CODE):
 //   does: buttons for its card: a button's words on the tool's own page (pressed for you once the page is there), or [words, what to run].
 //   tabs: a row of tabs under the top bar, after Overview (the tool's own page). (2026-12-25, owner: each tool here that makes things
 //     has them.) A tab: {name, run (opens it; without it, the button called `button` is pressed)}, and:
@@ -23,59 +23,55 @@ const wsDesk = (id, name) => ({ name, href: () => `/workshop/${id}?desk=1`, at: 
 const drawDesk = () => ADDONS["drawing-desk"];
 const m3dHost = () => ADDONS["3d-player"], filmDesk = () => ADDONS["film-editor"];
 const WS_OVERVIEW = "Overview";
-const WORKSHOP = [
-  ["Sound", [   // three tools on the voice studio's one page, each showing its own kind (its `part`)
-    { id: "voice-studio", name: "Music studio", pic: "mic", say: "Record voiceovers, take after take, and polish them.",
-      tabs: [{ name: "Voice studio", button: "Record a new voice" }, { name: "Equaliser", button: "Equaliser" },
-        { name: "Audio bridge", addon: "audio-bridge", holds: ".ab-desk", ways: [["Find the beats", () => ADDONS["audio-bridge"].desk(), "audio-bridge"], ["Cut a video to a song", () => ADDONS["audio-bridge"].cutDesk(), "audio-bridge"]] }] },
-    { id: "music-beds", on: "voice-studio", part: "music", name: "Music beds", pic: "/audio", say: "Quiet music for under a voice, made on this Mac.",
-      tabs: [{ name: "Make a music bed", button: "Make a music bed" }] },
-    { id: "sound-effects", on: "voice-studio", part: "effects", name: "Sound effects", pic: "speaker", say: "Whooshes, hits, rain and other sounds for a scene.",
-      tabs: [{ name: "SFX desk", button: "Make a sound effect" }, { name: "Sound from text", button: "Sound from text" }] },
-  ]],
-  ["Pictures", [
-    { id: "drawing-desk", name: "SVG art", pic: "nib", say: "Draw characters, things and places, with parts that can move.", tabs: [
-      { name: "Drawing desk", button: "Make an SVG", holds: ".dc-svg", ways: [["Character", () => drawDesk().start("draw")], ["Scene", () => drawDesk().start("scene")], ["Object", () => drawDesk().start("object")]] },
-      { name: "Build from skeleton", ways: [["Simple character", () => drawDesk().start("simple")], ["Jointed character", () => drawDesk().start("jointed")], ["Scene", () => drawDesk().start("scenebuild")]] },
-      { name: "Movements", ways: [["With sliders", () => drawDesk().start("mv-skeleton")], ["From poses", () => drawDesk().start("mv-poses")], ["Import a movement file", () => drawDesk().start("mv-import")]] },
-      { name: "SVG code", run: () => drawDesk().start("code") },
-    ] },
-    { id: "cover-maker", name: "Cover maker", pic: "/thumbnails", say: "Lay out a thumbnail from pictures and a title.", tabs: [wsDesk("cover-maker", "Cover desk")] },
-    { id: "watermarks", name: "Watermark maker", pic: "/watermarks", say: "Make the small mark that sits on your videos.", tabs: [wsDesk("watermarks", "Watermark desk")] },
-  ]],
-  ["Video", [
-    { id: "film-editor", name: "Film editor", pic: "clapper", say: "Cut and join clips, sound and text on a timeline.", does: ["New project"],
-      tabs: [{ name: "Film desk", run: () => filmDesk().desk(), at: () => !!filmDesk()?.onDesk(), leave: () => filmDesk().leave() }] },
-    { id: "template-editor", name: "Template editor", pic: "/templates", page: "template-editor", say: "Decide how a scene looks and moves, part by part.", does: [["New template", () => { TPED.id = ""; go("template", "new"); }]] },
-  ]],
-  ["3D player", [
-    { id: "3d-player", name: "Basic art", pic: "cube", say: "3D people, worlds, things and movements for your scenes: make them, turn them, try their moves.", does: ["Import a 3D model"], tabs: [
-      { name: "Characters", addon: "3d-characters", run: () => ADDONS["3d-characters"].build() },
-      { name: "Worlds", addon: "basic-world", run: () => ADDONS["basic-world"].build() },
-      { name: "Walk around", addon: "basic-world", holds: ".wd-walkdesk", run: () => ADDONS["basic-world"].walkDesk() },
-      { name: "Props", any: ["prop-maker", "sculta-prop-maker"], button: "Make a prop", ways: [
-        ["Prop maker: with sliders", () => m3dHost().makeProp({ engine: "builtin" }), "prop-maker"], ["Prop maker: from shapes", () => m3dHost().drawProp({ engine: "builtin" }), "prop-maker"],
-        ["Sculta: with sliders", () => m3dHost().makeProp({ engine: "sculta" }), "sculta-prop-maker"], ["Sculta: from shapes", () => m3dHost().drawProp({ engine: "sculta" }), "sculta-prop-maker"]] },
-      { name: "3D words", addon: "3d-words", run: () => ADDONS["3d-words"].build() },
-      { name: "Movements", addon: "movement-maker", button: "Make a movement", run: () => m3dHost().makeMovement({ mode: "make" }) },
-    ] },
-    { id: "blocky-world", name: "Blocky art", pic: "blocky", or: "blocky-characters", say: "Blocky people, toy-style people, animals, lands and things, in styles of our own.", tabs: [
-      { name: "Characters", addon: "blocky-characters", run: () => ADDONS["blocky-characters"].build() },
-      { name: "Worlds", addon: "blocky-world", button: "Build a blocky world" },
-      { name: "Walk around", addon: "blocky-world", holds: ".wd-walkdesk", run: () => ADDONS["blocky-world"].walkDesk() },
-      { name: "Props", addon: "blocky-world", button: "Make blocky props" },
-      { name: "Movements", addon: "blocky-characters", run: () => ADDONS["blocky-characters"].moves ? ADDONS["blocky-characters"].moves() : showError("Blocky movements isn't loaded yet: Pixel Studios has to be restarted once to load it.") },
-    ] },
-    { id: "3d-scenes", name: "3D scenes", pic: "film", say: "Your 3D characters walking and talking in a town, filmed with camera cuts.", tabs: [
-      { name: "Scene desk", addon: "3d-scenes", button: "Make a 3D scene", run: () => ADDONS["3d-scenes"].build() },
-    ] },
-  ]],
-  ["Miscellaneous", [
-    { id: "ideas-keeper", name: "Ideas keeper", pic: "ideas", sitePage: "ideas", say: "Keep ideas for later: its Overview is your idea board, its Idea board tab writes a new one.",
-      tabs: [{ name: "Idea board", run: () => newIdeaDialog() }] },
-    { id: "studio-packs", name: "Studio packs", pic: "shop", say: "Packs of guides, styles, pictures and sounds to add to your own.", does: ["Make a pack from your own cards"] },
-  ]],
-];
+const WS_TOOL_CODE = {
+  "voice-studio": {
+    tabs: [{ name: "Voice studio", button: "Record a new voice" }, { name: "Equaliser", button: "Equaliser" },
+      { name: "Audio bridge", addon: "audio-bridge", holds: ".ab-desk", ways: [["Find the beats", () => ADDONS["audio-bridge"].desk(), "audio-bridge"], ["Cut a video to a song", () => ADDONS["audio-bridge"].cutDesk(), "audio-bridge"]] }] },
+  "music-beds": { on: "voice-studio", part: "music", 
+    tabs: [{ name: "Make a music bed", button: "Make a music bed" }] },
+  "sound-effects": { on: "voice-studio", part: "effects", 
+    tabs: [{ name: "SFX desk", button: "Make a sound effect" }, { name: "Sound from text", button: "Sound from text" }] },
+  "drawing-desk": { tabs: [
+    { name: "Drawing desk", button: "Make an SVG", holds: ".dc-svg", ways: [["Character", () => drawDesk().start("draw")], ["Scene", () => drawDesk().start("scene")], ["Object", () => drawDesk().start("object")]] },
+    { name: "Build from skeleton", ways: [["Simple character", () => drawDesk().start("simple")], ["Jointed character", () => drawDesk().start("jointed")], ["Scene", () => drawDesk().start("scenebuild")]] },
+    { name: "Movements", ways: [["With sliders", () => drawDesk().start("mv-skeleton")], ["From poses", () => drawDesk().start("mv-poses")], ["Import a movement file", () => drawDesk().start("mv-import")]] },
+    { name: "SVG code", run: () => drawDesk().start("code") },
+  ] },
+  "cover-maker": { tabs: [wsDesk("cover-maker", "Cover desk")] },
+  "watermarks": { tabs: [wsDesk("watermarks", "Watermark desk")] },
+  "film-editor": { does: ["New project"],
+    tabs: [{ name: "Film desk", run: () => filmDesk().desk(), at: () => !!filmDesk()?.onDesk(), leave: () => filmDesk().leave() }] },
+  "template-editor": { page: "template-editor", does: [["New template", () => { TPED.id = ""; go("template", "new"); }]] },
+  "3d-player": { does: ["Import a 3D model"], tabs: [
+    { name: "Characters", addon: "3d-characters", run: () => ADDONS["3d-characters"].build() },
+    { name: "Worlds", addon: "basic-world", run: () => ADDONS["basic-world"].build() },
+    { name: "Walk around", addon: "basic-world", holds: ".wd-walkdesk", run: () => ADDONS["basic-world"].walkDesk() },
+    { name: "Props", any: ["prop-maker", "sculta-prop-maker"], button: "Make a prop", ways: [
+      ["Prop maker: with sliders", () => m3dHost().makeProp({ engine: "builtin" }), "prop-maker"], ["Prop maker: from shapes", () => m3dHost().drawProp({ engine: "builtin" }), "prop-maker"],
+      ["Sculta: with sliders", () => m3dHost().makeProp({ engine: "sculta" }), "sculta-prop-maker"], ["Sculta: from shapes", () => m3dHost().drawProp({ engine: "sculta" }), "sculta-prop-maker"]] },
+    { name: "3D words", addon: "3d-words", run: () => ADDONS["3d-words"].build() },
+    { name: "Movements", addon: "movement-maker", button: "Make a movement", run: () => m3dHost().makeMovement({ mode: "make" }) },
+  ] },
+  "blocky-world": { or: "blocky-characters", tabs: [
+    { name: "Characters", addon: "blocky-characters", run: () => ADDONS["blocky-characters"].build() },
+    { name: "Worlds", addon: "blocky-world", button: "Build a blocky world" },
+    { name: "Walk around", addon: "blocky-world", holds: ".wd-walkdesk", run: () => ADDONS["blocky-world"].walkDesk() },
+    { name: "Props", addon: "blocky-world", button: "Make blocky props" },
+    { name: "Movements", addon: "blocky-characters", run: () => ADDONS["blocky-characters"].moves ? ADDONS["blocky-characters"].moves() : showError("Blocky movements isn't loaded yet: Pixel Studios has to be restarted once to load it.") },
+  ] },
+  "3d-scenes": { tabs: [
+    { name: "Scene desk", addon: "3d-scenes", button: "Make a 3D scene", run: () => ADDONS["3d-scenes"].build() },
+  ] },
+  "ideas-keeper": { sitePage: "ideas", 
+    tabs: [{ name: "Idea board", run: () => newIdeaDialog() }] },
+  "studio-packs": { does: ["Make a pack from your own cards"] },
+};
+// (2027-01-02, the owner: "one list per menu … what an entry opens stays in code, by id") The sections, and each tool's section, name,
+// picture and line, are configs/lists/menu-workshop.json; WS_TOOL_CODE above is what each tool does. [[section name, [tool]]], in order.
+const WORKSHOP = (() => {
+  const m = LISTS_NOW()["menu-workshop"] || {}, tools = menuPlace(m.pages).filter((t) => WS_TOOL_CODE[t.id] || console.warn(`menu-workshop: "${t.id}" has no code in ui/workshop-menu.js`));
+  return menuPlace(m.sections).map((s) => [s.name, tools.filter((t) => t.section === s.id).map((t) => ({ id: t.id, ...WS_TOOL_CODE[t.id], name: t.name, pic: t.picture, say: t.about || "" }))]).filter(([, xs]) => xs.length);
+})();
 const workshopTools = () => WORKSHOP.flatMap(([, tools]) => tools);
 // the add-ons a tab is made of, and the ways of it that are installed
 const wsTabAddons = (x) => x.any || (x.addon ? [x.addon] : []);

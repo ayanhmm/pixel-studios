@@ -24,20 +24,14 @@ public final class Sources {
     public static final int MAX = 12, MAX_LEN = 40;
     public static final String ERROR = "At most " + MAX + " source tags, each at most " + MAX_LEN + " characters.";
 
-    /** Older or shorter names and the general source name each is kept as. */
-    private static final Map<String, String> NAMES = Map.ofEntries(
-            Map.entry("commons", "wikimedia commons"), Map.entry("wikimedia", "wikimedia commons"), Map.entry("wikimedia commons", "wikimedia commons"),
-            Map.entry("openverse", "openverse"), Map.entry("lottiefiles", "lottiefiles"), Map.entry("lottie", "lottiefiles"),
-            Map.entry("upload", "uploaded"), Map.entry("uploaded", "uploaded"), Map.entry("code", "svg code"), Map.entry("svg", "svg code"),
-            Map.entry("thumbnail", "kept thumbnail"), Map.entry("3d characters", "3d characters builder"), Map.entry("3d model", "imported 3d model"),
-            Map.entry("auto-pilot", "auto-pilot"), Map.entry("autopilot", "auto-pilot"), Map.entry("voice studio", "voice studio"));
+    // (2027-01-02) The older or shorter names and the general source name each is kept as: SourceList.general(), from sources.json.
 
     /** One source in its general name: lower case, single spaces, what follows a colon left out ("background removal: X"). */
     public static String canonical(String raw) {
         String t = raw == null ? "" : raw.strip().toLowerCase(Locale.ROOT).replaceAll("\\s+", " ");
         int colon = t.indexOf(':');
         if (colon > 0 && !t.startsWith("http")) t = t.substring(0, colon).strip();
-        return NAMES.getOrDefault(t, t);
+        return SourceList.general().getOrDefault(t, t);
     }
 
     /** An item's source tags: its sources list, or (older saves) its one source. */

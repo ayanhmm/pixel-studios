@@ -1,0 +1,17 @@
+{
+  "about": "The blocky world's lands (page/world-gen.js): the blocks on top (surface) and under it, how thick the trees stand (density) and where they have them amp, steps and pools. Which trees grow, and how tall, stays in the page (BW_TREES), found by the land's id. The same land and seed always give the same world. Never change an id: saved worlds use it.",
+  "lands": [
+    {"id": "meadow", "name": "Meadow", "surface": "Grass", "under": "Dirt", "density": 0.05},
+    {"id": "forest", "name": "Forest", "surface": "Grass", "under": "Dirt", "density": 0.16},
+    {"id": "birch", "name": "Birch wood", "surface": "Grass", "under": "Dirt", "density": 0.13},
+    {"id": "jungle", "name": "Jungle", "surface": "Jungle grass", "under": "Dirt", "density": 0.2},
+    {"id": "savanna", "name": "Savanna", "surface": "Dry grass", "under": "Dirt", "density": 0.025},
+    {"id": "desert", "name": "Desert", "surface": "Sand", "under": "Sandstone", "density": 0.025},
+    {"id": "mesa", "name": "Red mesa", "surface": "Red sand", "under": "Terracotta", "density": 0.012, "amp": 1.6, "steps": 3},
+    {"id": "snow", "name": "Snow", "surface": "Snow", "under": "Dirt", "density": 0.05},
+    {"id": "swamp", "name": "Swamp", "surface": "Jungle grass", "under": "Dirt", "density": 0.08, "pools": true},
+    {"id": "autumn", "name": "Autumn wood", "surface": "Grass", "under": "Dirt", "density": 0.12},
+    {"id": "cherry", "name": "Cherry grove", "surface": "Grass", "under": "Dirt", "density": 0.09},
+    {"id": "mountains", "name": "Mountains", "surface": "Grass", "under": "Stone", "density": 0.06, "amp": 2.8}
+  ]
+}

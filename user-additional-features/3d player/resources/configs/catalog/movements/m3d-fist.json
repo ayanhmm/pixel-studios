@@ -1,0 +1,10 @@
+{
+  "id": "m3d-fist",
+  "order": 140,
+  "name": "Make fists",
+  "description": "3D: both hands closed.",
+  "tags": ["3d"],
+  "type": "3d",
+  "steps": [{"part": "fingers-l", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "deg": 82.0}, {"at": 1.0, "deg": 82.0}]}, {"part": "fingers-r", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "deg": 82.0}, {"at": 1.0, "deg": 82.0}]}],
+  "when": "always"
+}

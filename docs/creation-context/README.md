@@ -34,7 +34,7 @@
 | [pr-self-review.md](pr-self-review.md) | Reviewing a pull request (merged or open), or your own work before a commit: what to check, shared code, what had to change with it (docs, how-tos, Auto-pilot, MCP), how to run, report and post it. |
 | [sessions.md](sessions.md) | Who else works on the studio (the "script generation" session) and how to talk to it. |
 | **[creating-a-website/](creating-a-website/README.md)** (folder) | **Starting a new website or app**, or asking "how does the owner like this done?": how to work, foundations, look, UI rules, settings, every add-on and why it exists, AI, testing, lessons, a checklist. Start at its README. |
-| [storage-plan-2027-01-01.md](storage-plan-2027-01-01.md) | Putting configs and ideas behind a storage class, so a database can take over later. Waiting for the owner's approval. |
+| [storage-plan-2027-01-01.md](storage-plan-2027-01-01.md) | Putting configs and ideas behind a storage class, so a database can take over later. Done in the PR after #45 (2027-01-02). |
 | [pending.md](pending.md) | Planning: what's next, ideas kept for later, suggested, turned down. |
 
 ## Keep it current

@@ -1,6 +1,7 @@
 {
   "id": "background-removal-not-lain",
   "name": "Background Removal (not-lain)",
+  "logo": "hugging-face",
   "url": "https://huggingface.co/spaces/not-lain/background-removal",
   "description": "BiRefNet as a popular free Space (MIT); Gradio API without an account. Running when checked.",
   "plan": "free",

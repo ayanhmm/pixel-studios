@@ -1,6 +1,7 @@
 package pixelstudios.catalog;
 
 import pixelstudios.config.Lists;
+import pixelstudios.store.AlertLimits;
 import pixelstudios.util.Keys;
 import pixelstudios.util.Log;
 import pixelstudios.util.Util;
@@ -17,7 +18,7 @@ import java.util.regex.Pattern;
 
 /**
  * (2027-01-01, the owner: "warnings in config files … the page and the server read the same wording and limits") The studio's
- * alerts, as the list {@code configs/lists/warnings.json} (and an add-on's of the same name) has them: each one's id, name (the
+ * alerts, as the list {@code configs/lists/warnings/} (and an add-on's of the same name) has them: each one's id, name (the
  * kind that is saved when it's turned off, so it never changes), group, wording with {placeholders}, limits, must fix or only a
  * hint, on or off at first, and the fix its button does. The facts a rule may use are named there too, each with its unit.
  *
@@ -54,7 +55,7 @@ public final class WarningList {
     /** One warning's entry, or null (said once in the log: code naming an id the list hasn't got). */
     public static Map<String, Object> def(String id) {
         for (Map<String, Object> w : warnings()) if (Util.str(w, Keys.ID).equals(id)) return w;
-        if (SAID.add("id " + id)) Log.warn("Warnings: no entry \"" + id + "\" in lists/warnings.json");
+        if (SAID.add("id " + id)) Log.warn("Warnings: no entry \"" + id + "\" in lists/warnings/");
         return null;
     }
 
@@ -66,9 +67,32 @@ public final class WarningList {
 
     /** One of its limits, or the fallback when the list hasn't got it. */
     public static double limit(String id, String name, double fallback) {
-        Map<String, Object> d = def(id);
-        Object v = d == null ? null : Util.map(Util.map(d.get("limits")).get(name)).get("value");
+        Object v = Util.map(limits(id).get(name)).get("value");
         return v instanceof Number n ? n.doubleValue() : fallback;
+    }
+
+    /** (2027-01-02) Its limits as they count now: a value the owner set in Site Settings (user-data) wins over the list's,
+     *  when the list lets that limit change (it has a min and a max) and the value is between them. */
+    public static Map<String, Object> limits(String id) {
+        Map<String, Object> d = def(id);
+        Map<String, Object> out = new LinkedHashMap<>();
+        if (d == null) return out;
+        for (Map.Entry<String, Object> e : Util.map(d.get("limits")).entrySet()) {
+            Map<String, Object> l = new LinkedHashMap<>(Util.map(e.getValue()));
+            Double own = AlertLimits.get(id, e.getKey());
+            if (own != null && limitError(id, e.getKey(), own) == null) l.put("value", own);
+            out.put(e.getKey(), l);
+        }
+        return out;
+    }
+
+    /** Why the owner can't give this limit this value; null when it's fine. */
+    public static String limitError(String id, String name, Object value) {
+        Map<String, Object> l = Util.map(Util.map(Util.map(def(id)).get("limits")).get(name));
+        if (!(l.get("min") instanceof Number lo) || !(l.get("max") instanceof Number hi)) return "the alert " + id + " has no limit " + name + " that can be changed";
+        if (!(value instanceof Number v) || !Double.isFinite(v.doubleValue()) || v.doubleValue() < lo.doubleValue() || v.doubleValue() > hi.doubleValue())
+            return name + " of " + name(id) + " is a number from " + show(lo) + " to " + show(hi);
+        return null;
     }
 
     /** Its wording with the placeholders filled: text(id, vars) for one wording, text(id, form, vars) for one of its forms. */
@@ -79,7 +103,7 @@ public final class WarningList {
         if (d == null) return "";
         Object t = d.get(Keys.TEXT);
         String raw = t instanceof Map<?, ?> m ? String.valueOf(m.containsKey(form) ? m.get(form) : m.values().iterator().next()) : String.valueOf(t);
-        return fill(id, raw, vars, Util.map(d.get("limits")));
+        return fill(id, raw, vars, limits(id));
     }
 
     /** A warning as the alerts lists have it: {kind, text, alert (its id), must_fix}. vars: name, value, name, value… */
@@ -187,6 +211,9 @@ public final class WarningList {
             for (Map.Entry<String, Object> l : limits.entrySet()) {
                 Map<String, Object> x = Util.map(l.getValue());
                 if (!(x.get("value") instanceof Number) || Util.str(x, "unit").isBlank() || Util.str(x, "about").isBlank()) out.add(at + "limit " + l.getKey() + " needs a number value, a unit and an about");
+                boolean lo = x.containsKey("min"), hi = x.containsKey("max");   // (2027-01-02) one the owner may change in Site Settings, between these
+                if (lo != hi || lo && !(x.get("min") instanceof Number a && x.get("max") instanceof Number b && x.get("value") instanceof Number v && a.doubleValue() <= v.doubleValue() && v.doubleValue() <= b.doubleValue()))
+                    out.add(at + "limit " + l.getKey() + " has a min and a max together (numbers, with its value between them), or neither");
             }
             boolean code = CHECK_CODE.equals(Util.str(w, "check"));
             if (code == (w.get("rule") != null)) out.add(at + "it has either \"check\": \"code\" or a rule, not both or neither");

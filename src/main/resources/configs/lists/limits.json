@@ -1,0 +1,14 @@
+{
+  "about": "Limits the page and the server both check, each written once (config/Limits.java). The server always checks; the page says it sooner. A value may be lowered here; each has a highest allowed number in code, which is today's. Safety limits (request and download sizes, JSON depth, time limits) aren't here.",
+  "limits": [
+    { "id": "tags", "value": 12, "unit": "tags", "about": "Most tags on one Catalog item, video or caption." },
+    { "id": "tag-length", "value": 30, "unit": "characters", "about": "Longest tag." },
+    { "id": "template-elements", "value": 8, "unit": "elements", "about": "Most elements in one template or one scene." },
+    { "id": "component-elements", "value": 40, "unit": "elements", "about": "Most elements under a project's Components → BG Elements." },
+    { "id": "element-movements", "value": 4, "unit": "movements", "about": "Most movements one rigged element plays." },
+    { "id": "characters", "value": 20, "unit": "characters", "about": "Most characters in one template or one scene." },
+    { "id": "things", "value": 30, "unit": "things", "about": "Most things in one template or one scene." },
+    { "id": "crop-versions", "value": 4, "unit": "versions", "about": "Most extra crop versions of a project (its video cut to other shapes for posting)." },
+    { "id": "own-alerts", "value": 20, "unit": "alerts", "about": "Most alerts of your own on one picture, sound or video." }
+  ]
+}

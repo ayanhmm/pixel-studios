@@ -10,13 +10,14 @@
 // Audios as a voiceover tagged “user recording” (and as the scene's voice when it was opened from a scene). The browser
 // records (MediaRecorder); the server only converts and filters. Opened from a scene's Voice tab → 🎙 Voiceover, and
 // from Library → Audios → ＋ Add audio → 🎙 Voice studio.
-const VS = { st: null, hist: [], fut: [], tab: "clean", preview: null, previewKey: "", busy: false, opts: null, cursor: {}, mine: [], naming: null };
+const VS = { st: null, hist: [], fut: [], tab: "clean", preview: null, previewKey: "", busy: false, opts: null, cursor: {}, mine: [], ready: [], naming: null };
 // (2026-12-08, owner) your own voices: named settings of the Voice and Clean tabs (GET/POST/DELETE voice-studio/voices),
 // listed with the ready-made ones in the Voice tab's dropdown. Picking one copies its settings (changing it later changes
 // nothing already set). VS.naming: the name box under it ({mode: "new" | "rename", id}).
 async function vsLoadMine(root) {
   const d = await fetch("/api/voice-studio/voices").then((x) => x.ok ? x.json() : null).catch(() => null);   // (2026-12-24) not call(): it redraws the page, and the studio in the Clips editor is drawn again by that
   VS.mine = d?.voices || [];
+  if (d?.ready) VS.ready = d.ready;
   if (root?.isConnected) { vsTakes(root); if (VS.tab === "voice") vsPolish(root); }   // (a take's row names yours too)
 }
 const vsMineOf = (id) => VS.mine.find((v) => v.id === id);
@@ -30,18 +31,9 @@ const vsAc = () => (VS_AC ||= new (window.AudioContext || window.webkitAudioCont
 const VS_CLEAN0 = { trim_silence: false, denoise: "off", rumble: false, gate: false, deess: false, compress: false, normalize: false };
 const VS_VOICE0 = { pitch: 0, speed: 1, echo: "none", look: "none", bass: 0, treble: 0, autotune: "off", key: "auto", scale: "auto" };   // (2026-12-02) autotune finds the key itself unless one is picked
 const VS_KEYS = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
-// the ready-made tunings: [id, name, the settings that differ, what it does, tags] (their cards: ../voice-tuning.js)
-const VS_PRESETS = [["natural", "🙂 Natural", {}, "The voice as it was recorded or made, with nothing changed.", ["plain"]],
-  ["deeper", "🐻 Deeper", { pitch: -3, bass: 3 }, "A lower, fuller voice. Good for a grown-up, a villain or a voice that sounds too thin.", ["character"]],
-  ["higher", "🐦 Higher", { pitch: 3, treble: 2 }, "A lighter, brighter voice. Good for a younger character.", ["character"]],
-  ["narrator", "🎙 Narrator", { pitch: -1, bass: 2, treble: 1 }, "A little lower, warmer and clearer, as storytellers sound. Good for a whole video.", ["story"]],
-  ["giant", "👹 Giant", { pitch: -7, bass: 4, echo: "hall" }, "Very deep, with a big hall around it. For giants, demons and gods.", ["character", "story"]],
-  ["chipmunk", "🐿 Chipmunk", { pitch: 7, speed: 1.1 }, "Very high and a little fast. For small animals and jokes.", ["character", "funny"]],
-  ["radio", "📻 Radio", { look: "radio" }, "Thin and a little rough, as if from an old radio. For news, history and memories.", ["device"]],
-  ["telephone", "☎ Telephone", { look: "telephone" }, "As if on the other end of a phone call.", ["device"]],
-  ["robot", "🤖 Robot", { look: "robot" }, "A metal, machine-like voice.", ["character", "device"]],
-  ["cave", "🕳 Cave", { echo: "cave" }, "Long echoes, as if in a cave or an empty temple. Good for slow, short lines.", ["place"]],
-  ["autotune", "🎵 Autotune", { autotune: "hard" }, "Snaps a sung voice onto the notes of its key, for the robotic pop sound.", ["singing"]]];
+// the ready-made tunings: [id, name with its picture, the settings that differ, what it does, tags] (their cards: ../voice-tuning.js).
+// (2027-01-02) They are cards in resources/configs/catalog/voice-tuning/, sent with yours by GET voice-studio/voices ("ready").
+const VS_PRESETS_NOW = () => (VS.ready || []).map((t) => [t.id, `${t.picture ? `${t.picture} ` : ""}${t.name}`, t.voice || {}, t.description || "", t.tags || []]);
 const VS_CLEAN_ROWS = [["trim_silence", "Cut the silence at the start and end", "The quiet before you start speaking and after you stop is cut away."],
   ["rumble", "Remove rumble", "Cuts the low hum of fans, traffic and desk knocks (below 80 Hz): your voice stays as it is."],
   ["gate", "Noise gate", "Silences the quiet hiss between your words."],
@@ -129,7 +121,7 @@ const vsPlanOf = (st) => ({
   finish: st.finish, sfx: st.sfx.filter((x) => x.audio), ...(st.eq && st.eq !== "off" ? { eq: st.eq } : {}), ...(st.backing?.audio ? { backing: st.backing } : {}) });
 // what a take's settings do, in a few words (shown on its row)
 const vsSummary = (p) => { const c = p.clean || {}, v = p.voice || {}, on = VS_CLEAN_ROWS.filter(([k]) => c[k]).length + (c.denoise && c.denoise !== "off" ? 1 : 0);
-  const pr = VS_PRESETS.find(([k]) => k === p.preset && k !== "natural"), my = vsMineOf(p.preset);
+  const pr = VS_PRESETS_NOW().find(([k]) => k === p.preset && k !== "natural"), my = vsMineOf(p.preset);
   const vo = pr ? pr[1] : my ? `★ ${my.name}` : [v.pitch ? `${v.pitch > 0 ? "+" : ""}${v.pitch} st` : "", v.speed && v.speed !== 1 ? `${v.speed}×` : "", v.echo && v.echo !== "none" ? v.echo : "", v.look && v.look !== "none" ? v.look : "", v.autotune && v.autotune !== "off" ? `autotune ${v.autotune}${v.scale === "chromatic" ? " chromatic" : (v.key || "auto") === "auto" && (v.scale || "auto") === "auto" ? " (finds the key)" : ` ${(v.key || "auto") === "auto" ? "key found" : v.key} ${(v.scale || "auto") === "auto" ? "" : v.scale}`.trimEnd()}` : ""].filter(Boolean).join(" · ");
   return [on ? `✨ ${on} clean` : "", vo ? `🎭 ${vo}` : ""].filter(Boolean).join("  ") || "as recorded"; };
 function vsSnap() { VS.hist.push(JSON.stringify(VS.st)); if (VS.hist.length > 60) VS.hist.shift(); VS.fut.length = 0; }

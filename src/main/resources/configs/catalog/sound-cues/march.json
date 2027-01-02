@@ -1,0 +1,11 @@
+{
+  "id": "march",
+  "order": 270,
+  "name": "March",
+  "description": "An army marching, soldiers' feet.",
+  "tags": ["battle", "movement"],
+  "volume": 8,
+  "match": ["march", "army", "soldiers"],
+  "en": ["march", "marched", "marching", "army", "armies", "soldiers", "troops"],
+  "hi": ["सेना", "सैनिक", "फ़ौज", "फौज", "कूच", "sena", "sainik", "fauj", "kooch"]
+}

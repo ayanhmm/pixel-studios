@@ -1,6 +1,7 @@
 {
   "id": "erase-bg",
   "name": "Erase.bg",
+  "logo": "erase-bg",
   "url": "https://www.erase.bg",
   "description": "Free background removal up to high resolution.",
   "plan": "free",

@@ -1,0 +1,11 @@
+{
+  "id": "chime",
+  "order": 340,
+  "name": "Chime",
+  "description": "A light chime for an idea or a memory.",
+  "tags": ["hit", "thinking"],
+  "volume": 10,
+  "match": ["chime"],
+  "en": ["idea", "remember", "remembered", "realised", "realized"],
+  "hi": ["याद", "विचार", "समझ", "yaad", "vichar", "vichaar"]
+}

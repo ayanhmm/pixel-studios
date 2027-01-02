@@ -1,0 +1,15 @@
+{
+  "id": "wind",
+  "order": 70,
+  "name": "Wind bed",
+  "about": "A slow wind: two layers of soft noise swelling and fading, their filters drifting.",
+  "recipe": {
+    "length": 8.0,
+    "reverb": 20,
+    "seed": 1,
+    "layers": [
+      {"source": "noise-pink", "attack": 2, "hold": 3, "decay": 3, "release": 2, "gain": 70, "filter": {"type": "band", "freq": 250, "freq_end": 900, "q": 0.7}},
+      {"source": "noise-pink", "start": 1, "attack": 2, "hold": 3, "decay": 3, "release": 2, "gain": 40, "filter": {"type": "band", "freq": 900, "freq_end": 400, "q": 0.7}}
+    ]
+  }
+}

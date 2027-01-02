@@ -1,5 +1,7 @@
 package pixelstudios.web.basics;
 
+import pixelstudios.util.Json;
+import pixelstudios.util.Util;
 import testsupport.helpers.TestEnvironment;
 
 import java.io.IOException;
@@ -7,6 +9,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -15,32 +18,29 @@ import static testsupport.helpers.Check.check;
 
 /**
  * The user guide (README.md and docs/guide/, 2026-12-15): what the app's help pages rely on. Every "## " part that
- * {@code static/js/pages/guides.js} names is in the joined guide, every relative link and picture in the files points at
+ * {@code configs/lists/menu-guides.json} names is in the joined guide, every relative link and picture in the files points at
  * something (and at a heading that is there), and the joined guide has no link that works only on GitHub.
  */
 final class GuideChecks {
     private GuideChecks() {}
 
     private static final Pattern LINK = Pattern.compile("!?\\[[^\\]]*\\]\\(([^)\\s]+)\\)");
-    private static final Pattern SECTION = Pattern.compile("section:\\s*(\\[[^\\]]*\\]|\"[^\"]*\")");
-    private static final Pattern QUOTED = Pattern.compile("\"([^\"]+)\"");
 
     /** {@code joined} is what GET /api/docs/human answers. */
     static void run(String joined) throws IOException {
         List<String> problems = new ArrayList<>();
-        // the parts the help pages show, by the start of their heading
-        Matcher s = SECTION.matcher(Files.readString(TestEnvironment.ROOT.resolve("static/js/pages/guides.js")));
+        // the parts the help pages show, by the start of their heading (2027-01-02: in the Guides menu's list, no longer in guides.js)
         int named = 0;
-        while (s.find()) {
-            Matcher q = QUOTED.matcher(s.group(1));
-            while (q.find()) {
+        for (Map<String, Object> g : Util.maps(Util.map(Json.parse(Files.readString(TestEnvironment.ROOT.resolve("src/main/resources/configs/lists/menu-guides.json")))).get("pages"))) {
+            if (!"human".equals(Util.str(g, "guide"))) continue;
+            for (Object h : Util.list(g.get("headings"))) {
                 named++;
                 int at = 0, count = 0;
-                while ((at = joined.indexOf("\n## " + q.group(1), at)) >= 0) { count++; at++; }
-                if (count != 1) problems.add("guides.js names the part '" + q.group(1) + "', found " + count + " times in the guide (once is right)");
+                while ((at = joined.indexOf("\n## " + h, at)) >= 0) { count++; at++; }
+                if (count != 1) problems.add("menu-guides.json names the part '" + h + "', found " + count + " times in the guide (once is right)");
             }
         }
-        if (named < 10) problems.add("only " + named + " parts named in guides.js: the check can't read it");
+        if (named < 10) problems.add("only " + named + " parts named in menu-guides.json: the check can't read it");
         // links and pictures of the files
         List<Path> files = new ArrayList<>(List.of(TestEnvironment.ROOT.resolve("README.md")));
         try (Stream<Path> s2 = Files.list(TestEnvironment.ROOT.resolve("docs/guide"))) { s2.filter(p -> p.toString().endsWith(".md")).sorted().forEach(files::add); }

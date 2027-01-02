@@ -23,7 +23,7 @@ final class LocalRun {
     JsonValue project;
     String rr, c1, c2;
     /** The HTML of a scene. */
-    static final String SCENE = "<div class=\"ps-scene\" style=\"position:absolute;inset:0;background:url('/template-samples/place.svg') center/cover\"><img src=\"/template-samples/character-a.svg\"></div>";
+    static final String SCENE = "<div class=\"ps-scene\" style=\"position:absolute;inset:0;background:url('/graphics/template-samples/place.svg') center/cover\"><img src=\"/graphics/template-samples/character-a.svg\"></div>";
 
     LocalRun(TestContext ctx) { this.ctx = ctx; }
 

@@ -1,0 +1,8 @@
+{
+  "id": "leaves",
+  "order": 160,
+  "name": "Leaves",
+  "description": "Sway in a breeze: a plant's leaves, or leaves a character wears. The Wind movements blow them.",
+  "tags": ["thing", "place", "character"],
+  "pivot": "bottom"
+}

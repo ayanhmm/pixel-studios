@@ -1,0 +1,16 @@
+{
+  "warnings": [
+    {"id": "words-cut-off", "name": "Words cut off", "group": "words", "check": "code", "where": "page", "must_fix": false, "on": true,
+      "text": "{what} “{text}” runs off the {sides} of the frame. Make it shorter or smaller, or move it (✎ its template)."},
+    {"id": "words-too-small", "name": "Words too small", "group": "words", "check": "code", "where": "page", "must_fix": false, "on": true,
+      "limits": {"small_share": {"value": 0.025, "unit": "share of the frame's height", "about": "Words under this are hard to read on a phone."}},
+      "text": {"title": "The title text “{text}” is about {pct}% of the frame's height, hard to read on a phone (keep words at {small_pct}% or more). Make it bigger (✎ its template).",
+        "captions": "Its captions are about {pct}% of the frame's height, hard to read on a phone (keep words at {small_pct}% or more). Make them bigger (✎ its template)."}},
+    {"id": "caption-over-face", "name": "Caption over a face", "group": "words", "check": "code", "where": "page", "must_fix": false, "on": true,
+      "text": "A caption covers about {share}% of {key} ({name})'s face (estimated from the top of its picture). Move the captions (top, middle or bottom) or the character."},
+    {"id": "cut-off-by-frame", "name": "Cut off by the frame", "group": "words", "check": "code", "where": "page", "must_fix": false, "on": true,
+      "limits": {"head": {"value": 0.35, "unit": "share of the head", "about": "The share of a head outside the frame that is said."},
+        "hand": {"value": 0.5, "unit": "share of the hand or held thing", "about": "The share of a hand or a held thing outside the frame that is said."}},
+      "text": "{name}'s {what} ({key}) is {share}% outside the picture at {at} s. Move them in, make them smaller, or zoom the camera less."}
+  ]
+}

@@ -1,6 +1,7 @@
 {
   "id": "hailuo-minimax",
   "name": "Hailuo (MiniMax)",
+  "logo": "hailuo-minimax",
   "url": "https://hailuoai.video/",
   "freePlan": "Some free clips (daily or one-time, sources disagree), watermark. Good physics, no sound.",
   "plan": "free + paid",

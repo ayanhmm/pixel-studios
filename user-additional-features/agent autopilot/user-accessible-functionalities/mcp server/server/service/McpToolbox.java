@@ -1,5 +1,6 @@
 package pixelstudios.addons.autopilot.mcp.service;
 
+import pixelstudios.addons.autopilot.dao.AutopilotWords;
 import pixelstudios.addons.autopilot.api.AutopilotKeys;
 import pixelstudios.addons.autopilot.api.ToolGroup;
 import pixelstudios.addons.autopilot.chat.AutopilotPageJobs;
@@ -51,10 +52,8 @@ public final class McpToolbox {
     static final Set<String> READ_ONLY = Set.of("reading", "guides", "pictures", "look3d");
 
     /** MCP's own tool: a document the assistant wrote, kept as a draft of its session (the writing model does this in a chat). */
-    static final Tool SAVE_DRAFT = new Tool("save_draft", "drafting",
-            "Keep a video document you wrote (the JSON format read_guide video-json.md describes) as a draft of this session, and get its draft id for "
-            + "check_video_document, create_video and update_video. Nothing is made yet. Give draft_id to replace a draft of this session.",
-            AutopilotTools.schema("document", "object", "The whole video document (title, script, setup, scenes…)", true, "draft_id", "string", "A draft of this session to replace", false));
+    static final Tool SAVE_DRAFT = AutopilotTools.tool("save_draft", "drafting",
+            AutopilotTools.schema("document", "object", true, "draft_id", "string", false));
 
     /** The tools offered now, in Auto-pilot's own order (save_draft after the drafting group's). */
     public static List<Tool> offered() {
@@ -65,7 +64,7 @@ public final class McpToolbox {
             if (HELD_BACK.containsKey(t.name()) || !GROUPS.contains(t.group()) || !chosen.contains(t.group())) continue;
             if (AutopilotToolOffering.mode(ap, t).equals("allowed")) out.add(t);
         }
-        if (chosen.contains("drafting") && AutopilotToolOffering.installed().contains("drafting") && AutopilotToolOffering.mode(ap, SAVE_DRAFT).equals("allowed")) {
+        if (SAVE_DRAFT.description() != null && chosen.contains("drafting") && AutopilotToolOffering.installed().contains("drafting") && AutopilotToolOffering.mode(ap, SAVE_DRAFT).equals("allowed")) {
             int at = 0;
             for (int i = 0; i < out.size(); i++) if (out.get(i).group().equals("drafting")) at = i + 1;
             out.add(at, SAVE_DRAFT);
@@ -155,7 +154,7 @@ public final class McpToolbox {
         List<Map<String, Object>> out = new ArrayList<>();
         for (ToolGroup g : ToolGroup.ALL) {
             String perm = Util.str(Util.map(ap.get(AutopilotKeys.PERMISSIONS)), g.id());
-            out.add(Util.obj(Keys.ID, g.id(), Keys.NAME, g.name(), "what", g.what(), "over_mcp", GROUPS.contains(g.id()), "builds", McpData.BUILD_GROUPS.contains(g.id()), "installed", have.contains(g.id()),
+            out.add(Util.obj(Keys.ID, g.id(), Keys.NAME, AutopilotWords.groupName(g.id()), "what", AutopilotWords.groupWhat(g.id()), "over_mcp", GROUPS.contains(g.id()), "builds", McpData.BUILD_GROUPS.contains(g.id()), "installed", have.contains(g.id()),
                     "chosen", chosen.contains(g.id()), "permission", perm.isBlank() ? g.mode() : perm, "tools", (long) counts.getOrDefault(g.id(), 0)));
         }
         return out;

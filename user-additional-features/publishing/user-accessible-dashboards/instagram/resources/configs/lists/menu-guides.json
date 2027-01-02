@@ -1,0 +1,12 @@
+{
+ "pages": [
+  {
+   "id": "instagram",
+   "after": "human",
+   "name": "Connect Instagram",
+   "title": "Connect Instagram",
+   "guide": "instagram",
+   "about": "Every step, from switching to a Creator account to pasting the token, plus what to do when something goes wrong. The same as `user-additional-features/publishing/user-accessible-dashboards/instagram/docs/CONNECT-INSTAGRAM.md`."
+  }
+ ]
+}

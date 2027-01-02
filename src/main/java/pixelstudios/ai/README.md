@@ -14,7 +14,8 @@ Talks to AI models and tools, and holds what is made with their help: pictures f
 - `Embedders`: the embedder role's question (texts in, numbers out: `POST /embed`), asked through `Models`, and its Test.
 - `ModelRole`: the kinds of model (voice, timing, render, image, score, cutout…) and what each is asked; add a role here.
 - `Models`: the common way to ask a model running on this Mac: find one for a role, ask it, mark it used. The models themselves are the locally hosted models add-on (`user-additional-features/locally hosted models/`, reached through `AddOns.ModelHost`); without it `Models` says "Locally hosted models cannot connect. Ask the administrator." (`NO_MODELS`).
-- `Ideas`: the Idea Board's notes.
+- `Ideas`: the Idea Board's notes: the list, its previews and the search, from the `IdeaStore`.
+- `JsonIdeaStore` (2027-01-02): the ideas' store (`api.IdeaStore`) on JSON files, one per idea in `user-data/work/ideas/` as before, kept in memory once read; hands out copies, with a version each.
 - `IdeaFilesImpl`: where an idea's record is, for other features (`api.IdeaFiles`).
 - `Reviews`: comments pinned to a time in a video.
 

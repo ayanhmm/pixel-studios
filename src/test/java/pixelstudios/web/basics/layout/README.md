@@ -6,6 +6,8 @@ Reads the source files so the `layout_guard` group can check the code's shape.
 
 - `Sources`: lists source files, their packages, what they use and how long they are; page files that write a ? button by hand.
 - `FeatureData`: finds a feature's DAO used by anyone else.
+- `ConfigFiles` (2027-01-02): finds code outside the package config that opens a file under a configs folder itself, instead of asking `Config.source()` or `Config.map(...)`.
+- `WordsInCode` (2027-01-02): finds Auto-pilot's words written in code again (a tool, a route tool or a text block made outside `tools/AutopilotTools.java`; the fresh reader's instructions are the one exception), and any page script or Java file holding a copy of a text from a words file (`resources/configs/autopilot/words.json`) or a built-in card file (`configs/catalog/`).
 - `SharedState`: finds a public static field that can be set again, or a collection others could change.
 - `AddOnIndependence`: finds an add-on's code naming a sibling add-on's folder, Java package or served files, or an `addon.json` that requires something (add-ons stay independent; only an add-on's own inner folders may need it).
 - `FixedColours` (2026-12-30): counts the colours written by hand (a hex colour, an rgb() or rgba()) in each folder of the page scripts and styles, and in each add-on's style sheets; none may have more than it had after the colour themes' step 8.

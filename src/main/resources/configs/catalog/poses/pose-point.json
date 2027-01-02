@@ -1,0 +1,9 @@
+{
+  "id": "pose-point",
+  "order": 30,
+  "name": "Point",
+  "description": "The arm on the screen's right points straight out.",
+  "type": "rigged-2d",
+  "tags": ["gesture", "point"],
+  "joints": [{"part": "arm-r", "deg": -88.0}, {"part": "forearm-r", "deg": -4.0}]
+}

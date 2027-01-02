@@ -12,13 +12,11 @@ import java.util.List;
  */
 public final class AutopilotDebugTools extends AutopilotTools.RoutePart {
     static final List<AutopilotTools.RouteTool> ROUTES = List.of(
-        AutopilotTools.rt("investigate_chat", "debugging", "Looked into the chat", "Look into one Auto-pilot chat (a workflow step's chat too): its state, the tool steps that failed and why, tools that kept failing, "
-            + "the longest quiet gaps, what it waits on, its last lines, and a one-line verdict on where it got stuck. Read-only.", "GET", "autopilot/debug/chat?chat", null,
-            "chat", "string", "The chat's id (ch-…) or words of its title", true),
-        AutopilotTools.rt("investigate_run", "debugging", "Looked into the run", "Look into one workflow run: each step's state, tries and time, the step chats that failed or were sent back (with their own verdicts), "
-            + "what it waits on, its last lines, and a one-line verdict. Read-only.", "GET", "autopilot/debug/run?run", null,
-            "run", "string", "The run's id (run-…), or a workflow's id or name for its newest run", true),
-        AutopilotTools.rt("list_chats", "debugging", "Listed the chats", "Find chats by words in their title or log (newest first): their ids, titles and states.", "GET", "autopilot/chats?q", null,
-            "q", "string", "Words to look for, or leave out for all", false));
+        AutopilotTools.rt("investigate_chat", "debugging", "GET", "autopilot/debug/chat?chat", null,
+            "chat", "string", true),
+        AutopilotTools.rt("investigate_run", "debugging", "GET", "autopilot/debug/run?run", null,
+            "run", "string", true),
+        AutopilotTools.rt("list_chats", "debugging", "GET", "autopilot/chats?q", null,
+            "q", "string", false));
     @Override public List<AutopilotTools.RouteTool> routes() { return ROUTES; }
 }

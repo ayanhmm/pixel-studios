@@ -1,7 +1,6 @@
 // What the NASA search boxes share (an open API of its own, 2026-12-27): their filters and a result's card.
-const NASA_RIGHTS = [["nasa", "NASA's own"], ["all", "With other owners' too"]];
-const nasaFilters = (pre, st) => `${srcPick(`${pre}-shape`, [["any", "Any shape"], ["tall", "Tall (for 9:16)"], ["wide", "Wide"], ["square", "Square-ish"]], st.shape, "Its shape: a scene crops it to fill")}
-  ${srcPick(`${pre}-rights`, NASA_RIGHTS, st.rights, "Whose: an item that names another owner is left out, or shown and marked")}`;
+const nasaFilters = (pre, st) => `${libPick("nasa", "shape", `${pre}-shape`, st.shape)}
+  ${libPick("nasa", "rights", `${pre}-rights`, st.rights)}`;
 const nasaYears = (pre, st) => srcMore([st.from, st.to], `<label>Years</label><span class="row" style="gap:6px"><input class="${pre}-from" type="number" min="1900" max="2099" placeholder="from" value="${esc(st.from)}" style="width:90px"> to <input class="${pre}-to" type="number" min="1900" max="2099" placeholder="to" value="${esc(st.to)}" style="width:90px"></span>`);
 const nasaRead = (pre, st, box) => Object.assign(st, { q: $(`.${pre}-q`, box).value.trim(), shape: $(`.${pre}-shape`, box).value, rights: $(`.${pre}-rights`, box).value, from: $(`.${pre}-from`, box).value.trim(), to: $(`.${pre}-to`, box).value.trim() });
 const nasaParams = (st, page) => ({ q: st.q, page: String(page), shape: st.shape, rights: st.rights, ...(st.from ? { from: st.from } : {}), ...(st.to ? { to: st.to } : {}) });

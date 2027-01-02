@@ -69,6 +69,22 @@ public final class FinishedChecks {
         out.put(Keys.ON, on(reel));
         Map<String, Object> plan = StoreFiles.readJson(VideoDao.dir(reel).resolve(PLAN));   // each scene's time, for pictures of it (Auto-pilot)
         if (plan != null && Util.str(plan, Keys.BUILT).equals(built)) out.put(Keys.SCENES, plan.get(Keys.SCENES));
+        if (out.containsKey(Keys.SCENES) && !Util.truthy(out, Keys.STALE)) out.put(VideoKeys.FINDINGS, notDragging(reel, Util.maps(out.get(Keys.SCENES)), Util.maps(out.get(VideoKeys.FINDINGS))));
+        return out;
+    }
+
+    /** (2027-01-02) Dead air or a still picture inside a scene's Dragging scene stretch is the same thing said twice: the
+     *  scene's alert says it, with its Trim, so those findings are left out. */
+    static List<Object> notDragging(Map<String, Object> reel, List<Map<String, Object>> scenes, List<Map<String, Object>> found) {
+        List<Object> out = new ArrayList<>();
+        for (Map<String, Object> f : found) {
+            Map<String, Object> clip = List.of("dead-air", "picture-not-moving").contains(Util.str(f, "alert")) ? Records.findClip(reel, Util.str(f, Keys.CLIP)) : null;
+            DraggingScenes.Drag d = clip == null ? null : DraggingScenes.of(reel, clip, Model.clipOut(reel, clip));
+            Map<String, Object> at = null;
+            for (Map<String, Object> s : scenes) if (Util.str(s, Keys.ID).equals(Util.str(f, Keys.CLIP))) at = s;
+            if (d != null && at != null && Util.num(f, Keys.FROM) - Util.num(at, Keys.START) >= d.still() - 0.3) continue;
+            out.add(f);
+        }
         return out;
     }
 

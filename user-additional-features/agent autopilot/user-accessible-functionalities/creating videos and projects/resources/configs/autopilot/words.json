@@ -1,0 +1,49 @@
+{
+  "about": "What Auto-pilot is told about this folder's tools: what each one does (description), the line the chat shows while one runs (progress), and what each of its settings is (parameters; \"pieces.shape\" is the shape of each piece). {{name}} puts in the part of that name. The tools themselves, their settings, their types and who may use them stay in the code, found by id. A tool whose words are missing isn't offered, and the log says which. A change shows after a restart.",
+  "tools": [
+    {
+      "id": "create_video",
+      "description": "Make a new video in a project from a draft (after checking it). choices: issue id → choice, for issues you want fixed otherwise than the default.",
+      "parameters": {
+        "draft_id": "The draft",
+        "project_id": "The project",
+        "choices_json": "Optional JSON object of issue id → choice",
+        "as_is": "true only when the owner asked for still characters or an emoji-like icon picture"
+      }
+    },
+    {
+      "id": "start_video",
+      "description": "Make an empty video in a project, to build with step_guide.",
+      "parameters": {
+        "project_id": "The project",
+        "title": "The video's title"
+      }
+    },
+    {
+      "id": "update_video",
+      "description": "Import a draft into an existing video (mode update: change matching scenes and add new ones; append: add scenes at the end). The video as it was is kept so this chat can be reverted.",
+      "parameters": {
+        "draft_id": "The draft",
+        "video_id": "The video",
+        "mode": "update (default) or append",
+        "choices_json": "Optional JSON object of issue id → choice",
+        "as_is": "true only when the owner asked for still characters or an emoji-like icon picture"
+      }
+    },
+    {
+      "id": "create_project",
+      "description": "Make a new project from a project document (format pixel-studios-project; see read_guide video-json.md → A whole new project). Checked first; made when it has no blocking issue.",
+      "parameters": {
+        "document_json": "The project document as JSON",
+        "apply": "false = only check (default true)"
+      }
+    },
+    {
+      "id": "undo_turn",
+      "description": "Undo what you did for the owner's last message (which: this) or the one before (previous): changed videos go back, what you made goes to Recently deleted. For a regression that's harder to fix forward; say what you undid.",
+      "parameters": {
+        "which": "this (default) or previous"
+      }
+    }
+  ]
+}

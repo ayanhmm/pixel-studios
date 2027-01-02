@@ -7,8 +7,6 @@ import pixelstudios.addons.player3d.api.LookService;
 import pixelstudios.addons.player3d.api.ModelService;
 import pixelstudios.addons.player3d.api.SceneEmbedder;
 import pixelstudios.addons.player3d.dao.ModelFiles;
-import pixelstudios.addons.player3d.movements.Player3dMovements;
-import pixelstudios.addons.player3d.movements.Player3dPoses;
 import pixelstudios.addons.player3d.service.LookServiceImpl;
 import pixelstudios.addons.player3d.service.ModelServiceImpl;
 import pixelstudios.addons.player3d.service.PreviewServiceImpl;
@@ -42,12 +40,10 @@ public final class Player3dAddOn implements AddOns.Server, AddOns.SceneHtml {
         return method.equals("POST") && parts.equals(List.of("3d-player", "upload"));
     }
 
-    @Override public void start() { models.restorePosters(); }
+    @Override public void start() { models.restorePosters(); pixelstudios.addons.player3d.service.RenderLists.check(); }   // (2027-01-02) a wrong 3D list entry is named in the log
 
-    @Override public List<Map<String, Object>> movements() { return Player3dMovements.all(); }
-    @Override public List<Map<String, Object>> poses() { return Player3dPoses.poses(); }
-
-    @Override public List<Map<String, Object>> aspects() { return Player3dPoses.aspects(); }
+    // (2027-01-02) The 3D movements, poses and parts are cards in resources/configs/catalog/ (movements/, poses/, aspects/),
+    // which the studio reads with its own (Config.builtinCards), and which go with this add-on.
 
     @Override public Map<String, Path> served() { return Map.of(".glb", ModelFiles.modelsDir(), ".gltf", ModelFiles.modelsDir()); }
 

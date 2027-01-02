@@ -5,6 +5,16 @@
 // "page") or a stack of offsets (paging: ["offsets", 0]).
 // No background (for props): a search result's transparent, true | false | null (not checked).
 const bareBadge = (x) => x.transparent === true ? `<span class="badge ready" data-tip="No background: it can be a prop (a scene's thing or character)">no background</span>` : x.transparent === false ? `<span class="badge" data-tip="It has a background: fine for a place, not for a prop">has background</span>` : "";
+// (2027-01-02, the owner: "each library's own config holds… its search filters (id, label, choices, default, tip)") A box's filters,
+// from library-filters.json: each library's in its own folder, the choices several share in the studio's. How each is read and sent
+// stays with the library. A filter the list hasn't got shows no choices and is named in the console.
+const SRC_FILTERS = () => LISTS_NOW()["library-filters"] || {};
+const libFilter = (box, id) => (SRC_FILTERS().filters?.[box] || []).find((f) => f && f.id === id) || (console.warn(`library-filters.json has no filter ${box}.${id}`), {});
+const libChoices = (box, id) => { const c = libFilter(box, id).choices; return Array.isArray(c) ? c : SRC_FILTERS().shared?.[c] || []; };
+const libDefault = (box, id) => libFilter(box, id).default ?? "";
+const libLabel = (box, id) => esc(libFilter(box, id).label || "");
+const libPick = (box, id, cls, v) => srcPick(cls, libChoices(box, id), v, libFilter(box, id).tip || "");
+const libTickBox = (box, id, cls, on) => srcTick(cls, on, esc(libFilter(box, id).tick || ""), libFilter(box, id).tip || "");
 // How many of a box's narrower filters are set (shown beside "More filters").
 const moreCount = (xs) => xs.filter(Boolean).length ? ` <span class="badge">set</span>` : "";
 // A search box's own frame and its parts. pre: the source's class prefix (oi, cm, lt…).

@@ -1,5 +1,6 @@
 package pixelstudios.addons.autopilot.mcp.service;
 
+import pixelstudios.addons.autopilot.dao.AutopilotWords;
 import pixelstudios.addons.autopilot.api.AutopilotKeys;
 import pixelstudios.addons.autopilot.mcp.dao.McpData;
 import pixelstudios.addons.autopilot.tools.AutopilotToolOffering;
@@ -28,10 +29,9 @@ public final class McpProtocol {
     /** What to send back: an HTTP status, a JSON body (null: nothing), and the session to name in the header (null: none). */
     public record Reply(int status, Object body, String session) {}
 
-    static final String INSTRUCTIONS = """
-            Pixel Studios is a video studio running on this computer. These are its Auto-pilot tools that the owner allows: read projects, videos and the Catalog, read the guides, and make and change videos, pictures and 3D things (words, props, characters, worlds, scenes).
-            Start with studio_overview, and read_guide main.md for how the studio works. To make a video, read_guide video-json.md, write the video document yourself, keep it with save_draft, check it with check_video_document, then create_video (or update_video for an existing one).
-            Everything you change shows in the studio straight away. 3D things are drawn by a studio page: such a call can take up to a minute, and says when to call wait_for_page_jobs. Tools that need Auto-pilot's own models aren't offered here.""";
+    /** (2027-01-02) What an assistant is told first: words, in this folder's resources/configs/autopilot/words.json
+     *  (parts.mcp_instructions, one line each). */
+    static String instructions() { return AutopilotWords.part("mcp_instructions"); }
 
     /** A message as read (a request, a notification, a batch of them, or JSON that wasn't readable: null). */
     public static Reply handle(Object msg, String session) {
@@ -65,7 +65,7 @@ public final class McpProtocol {
             return new Reply(200, result(id, Util.obj("protocolVersion", VERSIONS.contains(asked) ? asked : FALLBACK,
                     "capabilities", Util.obj("tools", Util.obj("listChanged", false)),
                     "serverInfo", Util.obj("name", "pixel-studios", "title", "Pixel Studios", "version", "1.0"),
-                    "instructions", INSTRUCTIONS)), s.id());
+                    "instructions", instructions())), s.id());
         }
         Reply gone = noSession(id, session);
         if (gone != null) return gone;

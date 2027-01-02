@@ -1,0 +1,923 @@
+{
+ "about": "The Filters, Sort and Contents menus above a list (Site Settings → Page menus): each option's id, name, picture, order and whether it shows at first. How an option reads, filters or sorts an item stays in the page's code (ui/menu-options.js, ui/filters-menu.js), found by its id. Never change an id: what a person picked is saved by it.",
+ "filters": [
+  {
+   "id": "collection",
+   "name": "Collection (the page's tabs)",
+   "from_page": true
+  },
+  {
+   "id": "tags",
+   "name": "Tags",
+   "from_page": true
+  },
+  {
+   "id": "accuracy",
+   "name": "Accuracy",
+   "from_page": true
+  },
+  {
+   "id": "hidden",
+   "name": "Show hidden / Hide faulty",
+   "from_page": true
+  },
+  {
+   "id": "meaning",
+   "name": "Semantic search",
+   "from_page": true
+  },
+  {
+   "id": "show",
+   "name": "Show / Status menus",
+   "from_page": true
+  },
+  {
+   "id": "project",
+   "name": "Project",
+   "from_page": true
+  },
+  {
+   "id": "created",
+   "name": "Created",
+   "from_page": true
+  },
+  {
+   "id": "perpage",
+   "name": "Per page",
+   "from_page": true
+  },
+  {
+   "id": "hastags",
+   "name": "Has tags",
+   "icon": "tagfilter",
+   "choices": [
+    {
+     "id": "yes",
+     "name": "Has tags"
+    },
+    {
+     "id": "no",
+     "name": "No tags"
+    }
+   ]
+  },
+  {
+   "id": "tagcount",
+   "name": "Number of tags",
+   "icon": "tagfilter",
+   "choices": [
+    {
+     "id": "1",
+     "name": "1 tag",
+     "at_least": 1,
+     "at_most": 1
+    },
+    {
+     "id": "2-4",
+     "name": "2 to 4",
+     "at_least": 2,
+     "at_most": 4
+    },
+    {
+     "id": "5+",
+     "name": "5 or more",
+     "at_least": 5
+    }
+   ]
+  },
+  {
+   "id": "desc",
+   "name": "Description",
+   "icon": "contents",
+   "choices": [
+    {
+     "id": "yes",
+     "name": "Has a description"
+    },
+    {
+     "id": "no",
+     "name": "No description"
+    }
+   ]
+  },
+  {
+   "id": "letter",
+   "name": "Name starts with",
+   "icon": "all",
+   "choices": [
+    {
+     "id": "A",
+     "name": "A"
+    },
+    {
+     "id": "B",
+     "name": "B"
+    },
+    {
+     "id": "C",
+     "name": "C"
+    },
+    {
+     "id": "D",
+     "name": "D"
+    },
+    {
+     "id": "E",
+     "name": "E"
+    },
+    {
+     "id": "F",
+     "name": "F"
+    },
+    {
+     "id": "G",
+     "name": "G"
+    },
+    {
+     "id": "H",
+     "name": "H"
+    },
+    {
+     "id": "I",
+     "name": "I"
+    },
+    {
+     "id": "J",
+     "name": "J"
+    },
+    {
+     "id": "K",
+     "name": "K"
+    },
+    {
+     "id": "L",
+     "name": "L"
+    },
+    {
+     "id": "M",
+     "name": "M"
+    },
+    {
+     "id": "N",
+     "name": "N"
+    },
+    {
+     "id": "O",
+     "name": "O"
+    },
+    {
+     "id": "P",
+     "name": "P"
+    },
+    {
+     "id": "Q",
+     "name": "Q"
+    },
+    {
+     "id": "R",
+     "name": "R"
+    },
+    {
+     "id": "S",
+     "name": "S"
+    },
+    {
+     "id": "T",
+     "name": "T"
+    },
+    {
+     "id": "U",
+     "name": "U"
+    },
+    {
+     "id": "V",
+     "name": "V"
+    },
+    {
+     "id": "W",
+     "name": "W"
+    },
+    {
+     "id": "X",
+     "name": "X"
+    },
+    {
+     "id": "Y",
+     "name": "Y"
+    },
+    {
+     "id": "Z",
+     "name": "Z"
+    },
+    {
+     "id": "0-9",
+     "name": "0–9"
+    },
+    {
+     "id": "other",
+     "name": "Other"
+    }
+   ]
+  },
+  {
+   "id": "length",
+   "name": "Length",
+   "icon": "compiling",
+   "unit": "seconds",
+   "choices": [
+    {
+     "id": "s",
+     "name": "Under 30 s",
+     "under": 30
+    },
+    {
+     "id": "m",
+     "name": "30 s to 2 min",
+     "at_least": 30,
+     "under": 120
+    },
+    {
+     "id": "l",
+     "name": "2 to 10 min",
+     "at_least": 120,
+     "at_most": 600
+    },
+    {
+     "id": "xl",
+     "name": "Over 10 min",
+     "over": 600
+    }
+   ]
+  },
+  {
+   "id": "kind",
+   "name": "Kind",
+   "icon": "listshow",
+   "choices_from_items": true
+  },
+  {
+   "id": "shape",
+   "name": "Shape",
+   "icon": "listshow",
+   "choices_from_items": true
+  },
+  {
+   "id": "changed",
+   "name": "Last changed",
+   "icon": "compiling",
+   "unit": "days ago",
+   "choices": [
+    {
+     "id": "today",
+     "name": "Today",
+     "under": 1
+    },
+    {
+     "id": "week",
+     "name": "Last 7 days",
+     "at_most": 7
+    },
+    {
+     "id": "month",
+     "name": "Last 30 days",
+     "at_most": 30
+    },
+    {
+     "id": "older",
+     "name": "Over 30 days ago",
+     "over": 30
+    }
+   ]
+  },
+  {
+   "id": "picture",
+   "name": "Picture",
+   "icon": "eye",
+   "choices": [
+    {
+     "id": "yes",
+     "name": "Has a picture"
+    },
+    {
+     "id": "no",
+     "name": "No picture"
+    }
+   ]
+  },
+  {
+   "id": "maker",
+   "name": "Made by",
+   "icon": "projects",
+   "choices": [
+    {
+     "id": "builtin",
+     "name": "Built in"
+    },
+    {
+     "id": "yours",
+     "name": "Yours"
+    }
+   ]
+  },
+  {
+   "id": "size",
+   "name": "File size",
+   "icon": "listshow",
+   "unit": "bytes",
+   "choices": [
+    {
+     "id": "s",
+     "name": "Under 1 MB",
+     "under": 1000000
+    },
+    {
+     "id": "m",
+     "name": "1 to 10 MB",
+     "at_least": 1000000,
+     "at_most": 10000000
+    },
+    {
+     "id": "l",
+     "name": "Over 10 MB",
+     "over": 10000000
+    }
+   ]
+  }
+ ],
+ "sorts": [
+  {
+   "id": "",
+   "name": "Default order",
+   "plain": true
+  },
+  {
+   "id": "az",
+   "name": "Name A–Z",
+   "also": [
+    "name"
+   ],
+   "plain": true,
+   "more": true
+  },
+  {
+   "id": "za",
+   "name": "Name Z–A",
+   "plain": true,
+   "more": true
+  },
+  {
+   "id": "newest",
+   "name": "Newest first",
+   "plain": true,
+   "more": true
+  },
+  {
+   "id": "oldest",
+   "name": "Oldest first",
+   "plain": true,
+   "more": true
+  },
+  {
+   "id": "changed",
+   "name": "Recently changed",
+   "more": true
+  },
+  {
+   "id": "longest",
+   "name": "Longest first",
+   "also": [
+    "long"
+   ],
+   "more": true
+  },
+  {
+   "id": "shortest",
+   "name": "Shortest first",
+   "also": [
+    "short"
+   ],
+   "more": true
+  },
+  {
+   "id": "mosttags",
+   "name": "Most tags first",
+   "more": true
+  },
+  {
+   "id": "largest",
+   "name": "Largest file first",
+   "more": true
+  },
+  {
+   "id": "namelen",
+   "name": "Shortest name first",
+   "more": true
+  },
+  {
+   "id": "title",
+   "name": "Title A–Z"
+  }
+ ],
+ "card_parts": {
+  "preview": {
+   "name": "Preview"
+  },
+  "created": {
+   "name": "Created time",
+   "hidden": true
+  }
+ },
+ "every_card": [
+  {
+   "id": "x-id",
+   "name": "Id",
+   "hidden": true
+  },
+  {
+   "id": "x-changed",
+   "name": "Last changed",
+   "hidden": true
+  },
+  {
+   "id": "x-size",
+   "name": "File size",
+   "hidden": true
+  },
+  {
+   "id": "x-dims",
+   "name": "Picture size",
+   "hidden": true
+  },
+  {
+   "id": "x-words",
+   "name": "Number of words",
+   "hidden": true
+  }
+ ],
+ "contents": {
+  "movements": {
+   "name": "Movements",
+   "parts": [
+    {
+     "id": "desc",
+     "name": "Description"
+    },
+    {
+     "id": "tags",
+     "name": "Tags"
+    },
+    {
+     "id": "parts",
+     "name": "Movable aspects"
+    },
+    {
+     "id": "steps",
+     "name": "Number of steps"
+    },
+    {
+     "id": "creator",
+     "name": "Made by (built in or yours)"
+    },
+    {
+     "id": "type",
+     "name": "2D or 3D"
+    },
+    {
+     "id": "created"
+    }
+   ]
+  },
+  "poses": {
+   "name": "Poses",
+   "parts": [
+    {
+     "id": "desc",
+     "name": "Description"
+    },
+    {
+     "id": "tags",
+     "name": "Tags"
+    },
+    {
+     "id": "parts",
+     "name": "Joints it sets"
+    },
+    {
+     "id": "creator",
+     "name": "Made by (built in or yours)"
+    },
+    {
+     "id": "type",
+     "name": "2D or 3D"
+    },
+    {
+     "id": "created"
+    }
+   ]
+  },
+  "aspects": {
+   "name": "Aspects",
+   "parts": [
+    {
+     "id": "id",
+     "name": "Id in drawings (ps-…)"
+    },
+    {
+     "id": "desc",
+     "name": "Description"
+    },
+    {
+     "id": "tags",
+     "name": "Tags"
+    },
+    {
+     "id": "positions",
+     "name": "Positions"
+    },
+    {
+     "id": "creator",
+     "name": "Made by (built in or yours)"
+    },
+    {
+     "id": "created"
+    }
+   ]
+  },
+  "templates": {
+   "name": "Templates",
+   "parts": [
+    {
+     "id": "desc",
+     "name": "Description"
+    },
+    {
+     "id": "tags",
+     "name": "Tags"
+    },
+    {
+     "id": "needs",
+     "name": "What it needs"
+    },
+    {
+     "id": "creator",
+     "name": "Made by (built in or yours)"
+    },
+    {
+     "id": "used",
+     "name": "Projects using it"
+    },
+    {
+     "id": "created"
+    }
+   ]
+  },
+  "blocks": {
+   "name": "Block pages",
+   "parts": [
+    {
+     "id": "desc",
+     "name": "Description"
+    },
+    {
+     "id": "tags",
+     "name": "Tags"
+    },
+    {
+     "id": "creator",
+     "name": "Made by (built in or yours)"
+    },
+    {
+     "id": "created"
+    }
+   ]
+  },
+  "deliveries": {
+   "name": "Deliveries",
+   "parts": [
+    {
+     "id": "desc",
+     "name": "How it is said"
+    },
+    {
+     "id": "sound",
+     "name": "Its sound"
+    },
+    {
+     "id": "tags",
+     "name": "Tags"
+    },
+    {
+     "id": "creator",
+     "name": "Made by (built in or yours)"
+    },
+    {
+     "id": "created"
+    }
+   ]
+  },
+  "sound-cues": {
+   "name": "Sound cues",
+   "parts": [
+    {
+     "id": "desc",
+     "name": "What it is for"
+    },
+    {
+     "id": "words",
+     "name": "Words said in English and Hindi"
+    },
+    {
+     "id": "fits",
+     "name": "Sounds it fits"
+    },
+    {
+     "id": "level",
+     "name": "Level"
+    },
+    {
+     "id": "tags",
+     "name": "Tags"
+    },
+    {
+     "id": "creator",
+     "name": "Made by (built in or yours)"
+    },
+    {
+     "id": "created"
+    }
+   ]
+  },
+  "voice-samples": {
+   "name": "Voice samples",
+   "parts": [
+    {
+     "id": "desc",
+     "name": "Who speaks and how they sound"
+    },
+    {
+     "id": "variants",
+     "name": "Its variants"
+    },
+    {
+     "id": "tags",
+     "name": "Tags"
+    },
+    {
+     "id": "length",
+     "name": "Language and length"
+    },
+    {
+     "id": "created"
+    }
+   ]
+  },
+  "images": {
+   "name": "Images",
+   "parts": [
+    {
+     "id": "preview"
+    },
+    {
+     "id": "tags",
+     "name": "Tags"
+    },
+    {
+     "id": "source",
+     "name": "Kind and source"
+    },
+    {
+     "id": "accuracy",
+     "name": "Accuracy score"
+    },
+    {
+     "id": "variants",
+     "name": "Variants"
+    },
+    {
+     "id": "warnings",
+     "name": "Alerts"
+    },
+    {
+     "id": "created"
+    }
+   ]
+  },
+  "videos": {
+   "name": "Videos",
+   "parts": [
+    {
+     "id": "preview"
+    },
+    {
+     "id": "length",
+     "name": "Length"
+    },
+    {
+     "id": "tags",
+     "name": "Tags"
+    },
+    {
+     "id": "source",
+     "name": "Quality, size and source"
+    },
+    {
+     "id": "accuracy",
+     "name": "Accuracy score"
+    },
+    {
+     "id": "warnings",
+     "name": "Alerts"
+    },
+    {
+     "id": "created"
+    }
+   ]
+  },
+  "audio": {
+   "name": "Audio",
+   "parts": [
+    {
+     "id": "kind",
+     "name": "Kind"
+    },
+    {
+     "id": "length",
+     "name": "Length"
+    },
+    {
+     "id": "tags",
+     "name": "Tags"
+    },
+    {
+     "id": "licence",
+     "name": "Licence and credit"
+    },
+    {
+     "id": "accuracy",
+     "name": "Accuracy score"
+    },
+    {
+     "id": "warnings",
+     "name": "Alerts"
+    },
+    {
+     "id": "created"
+    }
+   ]
+  },
+  "watermarks": {
+   "name": "Watermarks",
+   "parts": [
+    {
+     "id": "preview"
+    },
+    {
+     "id": "details",
+     "name": "Font, style and places"
+    },
+    {
+     "id": "folder",
+     "name": "Folder menu"
+    },
+    {
+     "id": "created"
+    }
+   ]
+  },
+  "captions": {
+   "name": "Captions",
+   "parts": [
+    {
+     "id": "text",
+     "name": "The text"
+    },
+    {
+     "id": "tags",
+     "name": "Tags"
+    },
+    {
+     "id": "example",
+     "name": "Example badge"
+    },
+    {
+     "id": "created"
+    }
+   ]
+  },
+  "hashtags": {
+   "name": "Hashtags",
+   "parts": [
+    {
+     "id": "text",
+     "name": "The hashtags"
+    },
+    {
+     "id": "tags",
+     "name": "Tags"
+    },
+    {
+     "id": "example",
+     "name": "Example badge"
+    },
+    {
+     "id": "created"
+    }
+   ]
+  },
+  "instructions": {
+   "name": "Instructions",
+   "parts": [
+    {
+     "id": "text",
+     "name": "The instruction"
+    },
+    {
+     "id": "sub",
+     "name": "Status, who suggested it and date"
+    },
+    {
+     "id": "created"
+    }
+   ]
+  },
+  "styles": {
+   "name": "Styles",
+   "parts": [
+    {
+     "id": "text",
+     "name": "How it's done"
+    },
+    {
+     "id": "sub",
+     "name": "Who picked it and date"
+    },
+    {
+     "id": "created"
+    }
+   ]
+  },
+  "guides": {
+   "name": "Guides",
+   "parts": [
+    {
+     "id": "text",
+     "name": "The guide"
+    },
+    {
+     "id": "sub",
+     "name": "When to read it and date"
+    },
+    {
+     "id": "created"
+    }
+   ]
+  },
+  "ideas": {
+   "name": "Ideas",
+   "parts": [
+    {
+     "id": "pics",
+     "name": "Pictures"
+    },
+    {
+     "id": "text",
+     "name": "The notes"
+    },
+    {
+     "id": "sub",
+     "name": "Videos, pictures and date"
+    },
+    {
+     "id": "created"
+    }
+   ]
+  },
+  "generations": {
+   "name": "Videos and All generations",
+   "parts": [
+    {
+     "id": "preview"
+    },
+    {
+     "id": "project",
+     "name": "Project (All generations)"
+    },
+    {
+     "id": "clips",
+     "name": "Clips, ready and length"
+    },
+    {
+     "id": "status",
+     "name": "Status and where it's posted"
+    },
+    {
+     "id": "actions",
+     "name": "Buttons (open project, export, edit)"
+    },
+    {
+     "id": "created"
+    }
+   ]
+  }
+ }
+}

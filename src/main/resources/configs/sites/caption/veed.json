@@ -1,6 +1,7 @@
 {
   "id": "veed",
   "name": "VEED",
+  "logo": "veed",
   "url": "https://www.veed.io/tools/auto-subtitle-generator-online",
   "description": "Free: 10 minutes of auto-subtitles a month and unlimited exports, but a VEED watermark and reportedly 720p.",
   "plan": "free + paid",

@@ -1,0 +1,8 @@
+{
+  "id": "warm_narrator",
+  "order": 30,
+  "name": "Warm narrator",
+  "about": "A fuller, softer voice for calm narration.",
+  "bands": [{"type": "low_cut", "freq": 70.0, "slope": 12}, {"type": "low_shelf", "freq": 180.0, "gain": 2.5}, {"type": "bell", "freq": 3500.0, "gain": 1.0, "q": 1.0}, {"type": "high_shelf", "freq": 9000.0, "gain": -2.0}],
+  "gain": 0.0
+}

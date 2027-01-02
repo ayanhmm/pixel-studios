@@ -3,7 +3,7 @@
 ## Classes
 
 - `LocalModels`: the saved models (cards in `user-data/connections/local-models/`, folders in `user-data/models/`), and where the hosts that come with the app are (`user-accessible-models/`; a start command naming their old place is pointed there).
-- `HostNotes`: a model's built-in usage notes, from its folder's `pixel-host.json`, else the app's own host of the same folder name; for a model run from the app (`{hosts}`), the app's file.
+- `HostNotes`: a model's built-in usage notes, from its folder's `pixel-host.json`, else the app's own host of the same folder name; for a model run from the app (`{hosts}`), the app's file. (2027-01-02) `offered(role)`: the short names of the models that come with the app for a role (the first word of each one's name), read once, for the studio's messages.
 - `HostSettings`: a model's own settings (its `pixel-host.json` lists them; the entry keeps what was picked; its program gets `PS_SET_<KEY>`).
 - `ModelSetup`: the Set up button: runs the app's `setup.py` for one model once the owner has agreed, follows it, and adds the model to Connections.
 - `FreeMemory`: how much memory is free for a model now.

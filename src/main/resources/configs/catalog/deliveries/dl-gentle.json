@@ -1,0 +1,12 @@
+{
+  "id": "dl-gentle",
+  "order": 120,
+  "name": "gentle",
+  "description": "Tender and careful, as if to a sleepy child. Soft, light voice, medium pitch with small movements, slow pace, quiet beginnings and endings.",
+  "speed": 0.92,
+  "pitch": 0.0,
+  "volume": -2.0,
+  "reverb": 0.05,
+  "pause": 0.4,
+  "tags": ["quiet"]
+}

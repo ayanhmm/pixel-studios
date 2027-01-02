@@ -1,0 +1,9 @@
+{
+  "id": "pose-sit",
+  "order": 10,
+  "name": "Sit",
+  "description": "Sits cross-legged: lowered, knees out, feet in, hands resting on the knees.",
+  "type": "rigged-2d",
+  "tags": ["rest", "sit"],
+  "joints": [{"part": "whole", "y": 12.0}, {"part": "leg-l", "deg": 38.0}, {"part": "leg-r", "deg": -38.0}, {"part": "shin-l", "deg": -70.0}, {"part": "shin-r", "deg": 70.0}, {"part": "arm-l", "deg": 22.0}, {"part": "arm-r", "deg": -22.0}, {"part": "forearm-l", "deg": -18.0}, {"part": "forearm-r", "deg": 18.0}]
+}

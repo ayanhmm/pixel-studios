@@ -61,29 +61,13 @@ public final class Poses {
     }
 
     /** The studio's own, for drawn (2D) jointed characters seen from the front: arms and legs hang from shoulders and hips
-     *  (ps-arm-*, ps-forearm-* inside its arm, ps-leg-*, ps-shin-*), as the drawing desk draws them. */
-    static final List<Map<String, Object>> BUILTIN = List.of(
-        pose("pose-sit", "Sit", "Sits cross-legged: lowered, knees out, feet in, hands resting on the knees.", "rigged-2d", List.of("rest", "sit"),
-            List.of(moved("whole", 0, 12), joint("leg-l", 38), joint("leg-r", -38), joint("shin-l", -70), joint("shin-r", 70),
-                joint("arm-l", 22), joint("arm-r", -22), joint("forearm-l", -18), joint("forearm-r", 18))),
-        pose("pose-run", "Run", "Mid-stride: elbows bent, one knee up, the other leg pushing off.", "rigged-2d", List.of("action", "run"),
-            List.of(joint("arm-l", 28), joint("forearm-l", -95), joint("arm-r", -34), joint("forearm-r", 80),
-                joint("leg-l", -14), joint("shin-l", 48), joint("leg-r", 16), joint("shin-r", -8), moved("whole", 0, -3))),
-        pose("pose-point", "Point", "The arm on the screen's right points straight out.", "rigged-2d", List.of("gesture", "point"),
-            List.of(joint("arm-r", -88), joint("forearm-r", -4))),
-        pose("pose-pray", "Pray", "Hands joined in front of the chest, head bowed a little.", "rigged-2d", List.of("gesture", "pray"),
-            List.of(joint("arm-l", -22), joint("forearm-l", -118), joint("arm-r", 22), joint("forearm-r", 118), moved("head", 0, 3))),
-        pose("pose-fight", "Fight stance", "Feet apart, fists up guarding the face.", "rigged-2d", List.of("action", "fight"),
-            List.of(joint("arm-l", 24), joint("forearm-l", -140), joint("arm-r", -24), joint("forearm-r", 140),
-                joint("leg-l", 14), joint("leg-r", -14), moved("whole", 0, 3))),
-        pose("pose-arms-up", "Arms up", "Both arms thrown up: joy, victory.", "rigged-2d", List.of("gesture", "happy"),
-            List.of(joint("arm-l", 155), joint("arm-r", -155), joint("forearm-l", 10), joint("forearm-r", -10))),
-        pose("pose-hands-on-hips", "Hands on hips", "Elbows out, hands on the hips: confident, waiting, telling off.", "rigged-2d", List.of("rest", "attitude"),
-            List.of(joint("arm-l", 42), joint("forearm-l", -105), joint("arm-r", -42), joint("forearm-r", 105))));
+     *  (ps-arm-*, ps-forearm-* inside its arm, ps-leg-*, ps-shin-*), as the drawing desk draws them. (2027-01-02) Files:
+     *  configs/catalog/poses/&lt;id&gt;.json (Config.builtinCards). */
+    static List<Map<String, Object>> studio() { return Config.builtinCards("poses"); }
 
     /** The studio's own and the installed add-ons' (the 3D player's). */
     public static List<Map<String, Object>> builtins() {
-        List<Map<String, Object>> out = new ArrayList<>(BUILTIN);
+        List<Map<String, Object>> out = new ArrayList<>(studio());
         out.addAll(AddOnData.poses());
         return out;
     }

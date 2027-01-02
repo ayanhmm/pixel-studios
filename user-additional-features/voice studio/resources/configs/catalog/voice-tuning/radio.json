@@ -1,0 +1,9 @@
+{
+  "id": "radio",
+  "order": 70,
+  "name": "Radio",
+  "picture": "📻",
+  "voice": {"look": "radio"},
+  "description": "Thin and a little rough, as if from an old radio. For news, history and memories.",
+  "tags": ["device"]
+}

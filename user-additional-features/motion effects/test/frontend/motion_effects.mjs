@@ -9,9 +9,12 @@ const here = path.dirname(fileURLToPath(import.meta.url)), addon = path.join(her
 const fx = path.join(addon, "user-accessible-functionalities");
 const fxDirs = () => fs.readdirSync(fx).filter((d) => fs.statSync(path.join(fx, d)).isDirectory()).sort();   // (each effect's folder; not the README)
 const load = (ctx, f) => vm.runInContext(fs.readFileSync(f, "utf8"), ctx, { filename: f });
+// (2027-01-02) The studio's list of add-ons as the page gets it (AddOnData.out): each effect's id, name, what it does and order,
+// from its addon.json: where the effects' names and order come from now.
+const listed = () => fxDirs().map((d) => JSON.parse(fs.readFileSync(path.join(fx, d, "addon.json"), "utf8"))).map((m) => ({ id: m.id, name: m.name, what: m.what, ...(Number.isFinite(m.order) ? { order: m.order } : {}) }));
 // A page with the studio's scene drawing of text and cast paths, and (with) the add-on and its effects.
 function page(withAddOn) {
-  const c = { console, Intl, Math, JSON, Number, String, Object, Array, Set, Map, isFinite, S: { addons: [] }, ADDONS: {},
+  const c = { console, Intl, Math, JSON, Number, String, Object, Array, Set, Map, isFinite, S: { addons: withAddOn ? listed() : [] }, ADDONS: {},
     EASES: { linear: "linear", springy: "cubic-bezier(.34,1.56,.64,1)", gentle: "ease-in-out", snappy: "cubic-bezier(.7,0,.2,1)" }, CAST_ENTER: {}, CAST_EXIT: {} };
   vm.createContext(c);
   vm.runInContext(`const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));`, c);
@@ -202,6 +205,10 @@ for (const e of effects) for (const f of filesOf(path.join(fx, e.d))) {
   for (const o of effects) if (o !== e) for (const w of [o.id, o.name.toLowerCase(), o.d]) assert(!txt.includes(w), `${path.relative(fx, f)} names another effect: ${w}`);
 }
 assert(!/letter-by-letter|drawn-lines|motion-paths|"morph"/.test(["core/timing.js", "core/geometry.js", "core/registry.js", "page/catalog-tab.js", "page/motion-effects.js"].map((f) => fs.readFileSync(path.join(addon, f), "utf8")).join("")), "the add-on's own code names no effect");
+
+// ---- (2027-01-02) the effects' names and order come from their addon.json, as they were in their scripts
+assert.deepStrictEqual(plainJson(P.mfxList().map((e) => [e.id, e.name])),
+  [["letter-by-letter", "Letter by letter"], ["drawn-lines", "Drawn lines"], ["morph", "Morph"], ["motion-paths", "Motion paths"]], "the effects' names and order, from their files");
 
 // ---- an effect whose script loads before the list of effects still registers
 const early = { console, Intl, Math, JSON, Number, String, Object, Array, Set, Map, isFinite, S: { addons: [] }, ADDONS: {} };

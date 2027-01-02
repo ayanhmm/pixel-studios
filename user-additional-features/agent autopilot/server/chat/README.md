@@ -8,7 +8,7 @@ The chats and their one worker: the owner's message, the model, the tools it cal
 - `AutopilotChatContext`: the running chat as its tools see it (model calls counted against its caps).
 - `AutopilotOwnerActions`: start, send, stop, continue, answer an approval.
 - `AutopilotTurn`: one turn (model, tools, model) and keeping long chats small. A tool's answer is kept in the chat's log up to 20,000 characters (`LOG_DETAIL`; it was 1,500), so a review can be read back later.
-- `AutopilotPrompt`: the standing instructions sent to the model.
+- `AutopilotPrompt`: the standing instructions sent to the model (2027-01-02: their words are `parts.instructions` in `resources/configs/autopilot/words.json`; the owner's rules and the chat's summary are added here).
 - `AutopilotWriteDocument`: writing a video document and checking it.
 - `AutopilotSpending`: paid models, caps and costs.
 - `AutopilotPageJobs`: builds the open page does, Revert, deleting a chat.

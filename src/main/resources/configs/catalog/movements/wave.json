@@ -1,0 +1,8 @@
+{
+  "id": "wave",
+  "order": 40,
+  "name": "Wave hello",
+  "description": "An arm swings up and waves, then comes down (a scene's character block Wave hello). Needs ps-arm-l or ps-arm-r.",
+  "tags": ["arms", "greeting"],
+  "action": "wave"
+}

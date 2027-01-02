@@ -3,9 +3,9 @@
 // a mood, a key, a tempo, a length and the instruments. Best at ambient and drone beds (tanpura and pad) and simple
 // rhythmic ones (tabla and bass); it sounds like a synthesiser, not a recording. GET/POST voice-studio/music/…
 const MB = { moods: null };
-const MB_INS = { tanpura: ["Tanpura drone", "a steady hum", '<path d="M12 3v11"/><circle cx="12" cy="17.500" r="3.500"/><path d="M10 5h4M10 8h4"/>'], pad: ["Soft pad", "a warm blanket", '<path d="M3 15c3-6 6-6 9 0s6 6 9 0"/><path d="M3 10c3-6 6-6 9 0s6 6 9 0"/>'],
-  flute: ["Flute", "a light tune", '<path d="M4 17L19 5l1.500 2L5.500 19z"/><path d="M10 13.500h.01M13 11h.01M16 8.700h.01"/>'], tabla: ["Tabla drums", "a soft beat", '<ellipse cx="12" cy="8" rx="7" ry="3"/><path d="M5 8l1.500 9c1 2.500 10 2.500 11 0L19 8"/>'],
-  bass: ["Bass", "low and deep", '<path d="M4 9v6M8 6v12M12 9v6M16 4v16M20 10v4"/>'], piano: ["Piano", "clear notes", '<rect x="3.500" y="5" width="17" height="14" rx="1.500"/><path d="M9 5v8M15 5v8M9 13v6M15 13v6"/>'] };
+// (2027-01-02) each instrument's picture, found by its id; its name and what it is: lists/sound-parts.json (/lists.js)
+const MB_LOOK = { tanpura: '<path d="M12 3v11"/><circle cx="12" cy="17.500" r="3.500"/><path d="M10 5h4M10 8h4"/>', pad: '<path d="M3 15c3-6 6-6 9 0s6 6 9 0"/><path d="M3 10c3-6 6-6 9 0s6 6 9 0"/>', flute: '<path d="M4 17L19 5l1.500 2L5.500 19z"/><path d="M10 13.500h.01M13 11h.01M16 8.700h.01"/>', tabla: '<ellipse cx="12" cy="8" rx="7" ry="3"/><path d="M5 8l1.500 9c1 2.500 10 2.500 11 0L19 8"/>', bass: '<path d="M4 9v6M8 6v12M12 9v6M16 4v16M20 10v4"/>', piano: '<rect x="3.500" y="5" width="17" height="14" rx="1.500"/><path d="M9 5v8M15 5v8M9 13v6M15 13v6"/>' };
+const mbIns = () => Object.fromEntries((LISTS_NOW()["sound-parts"]?.instruments || []).map((x) => [x.id, [x.name, x.about, MB_LOOK[x.id]]]));
 // a mood's picture: a line of the feel it has, in its own colour (2026-12-30: the two moods with a beat use the theme's colours)
 const MB_PIC = { calm: ["#5b8def", "M0 24C20 10 30 10 50 24S80 38 100 24S130 10 150 24S180 38 200 24"], tense: ["#8d6bd6", "M0 28L18 24 30 30 44 16 56 34 70 20 84 32 98 10 112 36 126 18 140 30 154 14 168 32 182 22 200 28"],
   epic: ["#e0823a", "M0 40L30 28 52 34 84 10 104 24 128 4 156 28 176 20 200 40"], playful: ["#2fae7a", "M0 36Q14 4 28 36Q42 8 56 36Q70 2 84 36Q98 10 112 36Q126 4 140 36Q154 8 168 36Q182 6 200 36"], devotional: ["#d6a021", "M0 36C40 36 60 30 78 20C88 14 96 4 100 2C104 4 112 14 122 20C140 30 160 36 200 36"],
@@ -35,7 +35,7 @@ async function musicBed(opts = {}) {
       <div class="sx-tools"><button type="button" class="ghost small mb-dice" data-tip="The same mood and settings with other notes">Another tune</button><span class="muted mb-state" role="status"></span></div></div>
     <div class="mb-two">
       <div class="sd-card"><h3 class="sd-h">Instruments ${help("voice-studio.music-bed.instruments")}</h3>
-        <div class="mb-inss">${cat.instruments.map((i) => `<button type="button" class="mb-ins" data-i="${esc(i)}" aria-pressed="false"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${MB_INS[i]?.[2] || '<circle cx="12" cy="12" r="6"/>'}</svg><span><b>${esc(MB_INS[i]?.[0] || i)}</b><small class="muted">${esc(MB_INS[i]?.[1] || "")}</small></span></button>`).join("")}</div></div>
+        <div class="mb-inss">${cat.instruments.map((i) => `<button type="button" class="mb-ins" data-i="${esc(i)}" aria-pressed="false"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${mbIns()[i]?.[2] || '<circle cx="12" cy="12" r="6"/>'}</svg><span><b>${esc(mbIns()[i]?.[0] || i)}</b><small class="muted">${esc(mbIns()[i]?.[1] || "")}</small></span></button>`).join("")}</div></div>
       <div class="sd-card mb-how"><h3 class="sd-h">Speed, length and key ${help("voice-studio.music-bed.speed-key")}</h3>
         <div class="mb-sls"></div>
         <div class="mb-line"><label>Key <select class="mb-key">${cat.keys.map((k) => `<option>${esc(k)}</option>`).join("")}</select></label><label>Track number <input type="number" class="mb-seed" min="0" max="2147483647"></label></div></div></div>

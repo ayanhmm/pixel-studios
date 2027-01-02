@@ -30,7 +30,7 @@ It has two tabs (2026-11-30): **🧭 Global Instructions** (the rules below, eac
 
 ## Idea Board
 
-![The Idea Board: cards with their projects, pinned ones first](../../static/guide/idea-board.jpg)
+![The Idea Board: cards with their projects, pinned ones first](../../static/graphics/guide/idea-board.jpg)
 
 **Idea Board** (just under All generations) is a place for things you might make later.
 

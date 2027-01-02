@@ -67,6 +67,17 @@
       "quality"
     ]
   },
+  "library.sound-cues": {
+    "title": "Sound cues",
+    "where": "Catalog → Audio → Sound cues",
+    "short": "Words in a scene, in English or Hindi, that suggest a sound effect, such as “conch” or “शंख”.",
+    "points": [
+      "When a scene says a cue's words, the Library's sounds it fits are suggested at that moment.",
+      "A sound fits a cue when its name, other names or tags have one of the cue's sound words. A sound's own trigger words win.",
+      "Click a card to hear the sounds it fits in the play area on the right."
+    ],
+    "more": "Built-in ones can't be changed: copy one to make your own, and your copy is used in its place until you delete it. A change works at once, with no restart."
+  },
   "library.dialogue-delivery": {
     "title": "Dialogue delivery",
     "where": "Catalog → Audio → Dialogue delivery",

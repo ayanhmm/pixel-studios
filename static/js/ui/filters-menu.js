@@ -19,7 +19,8 @@ const FX_ROWS = [
 const SORT_SEL = ".f-csort, .au-sort, .lt-sort, .ls-sort, select[aria-label=Sort]";
 // (2026-12-18, owner: a Sort button on every page that has Filters) A list that had no order of its own gets one here: sortSelect(key, items)
 // draws the menu (made into the Sort button above), sortList(key, items) puts the items in the order picked. Kept per list in prefs.
-const LIST_SORTS = { "": "Default order", az: "Name A–Z", za: "Name Z–A", newest: "Newest first", oldest: "Oldest first" };
+// (2027-01-02) the orders marked "plain" in page-menus.json "sorts", in their order: { id: name }
+const LIST_SORTS = Object.fromEntries(SORT_LIST().filter((s) => s.plain).map((s) => [s.id, s.name]));
 const lsName = (x) => String(x?.name ?? x?.title ?? x?.label ?? x?.id ?? "");
 const lsWhen = (x) => String(x?.created ?? x?.created_at ?? x?.made ?? x?.added ?? "");
 const lsKinds = (items, whenOf = lsWhen) => Object.keys(LIST_SORTS).filter((k) => !/newest|oldest/.test(k) || (items || []).some((x) => whenOf(x)));

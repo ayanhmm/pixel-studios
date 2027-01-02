@@ -34,7 +34,7 @@
     "points": [
       "The language and voice of the narration, the words on the video, and the template.",
       "The baseline audio: the Audio card its scenes play.",
-      "How scenes are made (on the video site, from a template, or a custom scene by Claude) and their camera move."
+      "How scenes are made (on the video site, or by the studio from a template) and their camera move."
     ],
     "more": "The camera move also goes into prompts copied to video sites.",
     "go": { "say": "Open a project → Default settings → Voice" },

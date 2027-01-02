@@ -5,7 +5,7 @@ import pixelstudios.addons.voicestudio.api.SoundRecipeService;
 import pixelstudios.addons.voicestudio.api.VoiceStudioKeys;
 import pixelstudios.addons.voicestudio.dao.StudioFiles;
 import pixelstudios.addons.voicestudio.synth.RecipeSynth;
-import pixelstudios.addons.voicestudio.synth.SoundStarters;
+import pixelstudios.addons.voicestudio.validation.ReadySounds;
 import pixelstudios.addons.voicestudio.validation.RecipeValidator;
 import pixelstudios.addons.voicestudio.validation.SoundNameValidator;
 import pixelstudios.catalog.MediaDetails;
@@ -43,7 +43,7 @@ public final class SoundRecipeServiceImpl implements SoundRecipeService {
 
     private static Map<String, Object> catalog() {
         List<Object> out = new ArrayList<>();
-        for (Map<String, Object> s : SoundStarters.STARTERS) out.add(Util.obj(Keys.ID, s.get(Keys.ID), Keys.NAME, s.get(Keys.NAME), VoiceStudioKeys.ABOUT, s.get(VoiceStudioKeys.ABOUT), Keys.RECIPE, RecipeValidator.recipe(Util.map(s.get(Keys.RECIPE)))));
+        out.addAll(ReadySounds.all());   // (2027-01-02) from resources/configs/catalog/sound-starters/
         return Util.obj(VoiceStudioKeys.STARTERS, out, VoiceStudioKeys.SOURCES, new ArrayList<Object>(RecipeFormat.SOURCES), VoiceStudioKeys.FILTERS, new ArrayList<Object>(RecipeFormat.FILTERS),
                 VoiceStudioKeys.LIMITS, Util.obj(Keys.LENGTH, List.of(0.1, 10), Keys.LAYERS, RecipeFormat.MAX_LAYERS));
     }

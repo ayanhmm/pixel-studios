@@ -1,0 +1,12 @@
+{
+  "id": "dl-calm",
+  "order": 50,
+  "name": "calm",
+  "description": "Relaxed and reassuring. Medium-low, even pitch, slow pace, soft volume, with steady breathing and phrases that settle gently at the end.",
+  "speed": 0.92,
+  "pitch": -0.5,
+  "volume": -1.0,
+  "reverb": 0.1,
+  "pause": 0.45,
+  "tags": ["quiet"]
+}

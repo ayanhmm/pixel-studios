@@ -1,6 +1,7 @@
 {
   "id": "google-vids",
   "name": "Google Vids",
+  "logo": "google",
   "url": "https://vids.google.com/",
   "freePlan": "About 6 free AI videos a month.",
   "plan": "free + paid",

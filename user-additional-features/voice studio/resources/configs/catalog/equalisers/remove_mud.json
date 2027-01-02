@@ -1,0 +1,8 @@
+{
+  "id": "remove_mud",
+  "order": 50,
+  "name": "Remove mud",
+  "about": "Less of the boomy, boxy sound near 300 Hz.",
+  "bands": [{"type": "bell", "freq": 300.0, "gain": -4.0, "q": 1.4}],
+  "gain": 0.0
+}

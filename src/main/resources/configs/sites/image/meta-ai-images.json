@@ -1,6 +1,7 @@
 {
   "id": "meta-ai-images",
   "name": "Meta AI images",
+  "logo": "meta-ai",
   "url": "https://www.meta.ai",
   "description": "Free and quick with a Meta login, but pictures get a visible \"Imagined with AI\" mark. Better for drafts than final thumbnails.",
   "plan": "free",

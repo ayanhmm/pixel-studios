@@ -1,17 +1,10 @@
 // ------------------------------------------------------------ Rich text (fonts) for Idea Board notes
 // Notes are kept as a small, filtered piece of HTML (html) plus a plain copy (text) for search, scripts and agents.
-const FONTS = {
-  "": ["Default", ""],
-  sans: ["Sans-serif", '-apple-system, "Helvetica Neue", Arial, sans-serif'],
-  serif: ["Serif", 'Georgia, "Times New Roman", serif'],
-  typewriter: ["Typewriter", '"American Typewriter", "Courier New", monospace'],
-  mono: ["Monospace", 'Menlo, Monaco, "Courier New", monospace'],
-  handwriting: ["Handwriting", '"Bradley Hand", "Segoe Print", "Comic Sans MS", cursive'],
-  marker: ["Marker", '"Marker Felt", "Chalkboard SE", fantasy'],
-  display: ["Display", 'Futura, "Avenir Next Condensed", "Trebuchet MS", sans-serif'],
-  rounded: ["Rounded", 'ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", sans-serif'],
-  elegant: ["Elegant", 'Didot, "Bodoni 72", "Palatino", serif'],
-};
+// (2027-01-02, the owner: "one list of fonts for the page and the server") The fonts a note's rich text offers: the ones marked
+// "notes" in configs/lists/fonts.json, as [name, the families the browser tries]; "" (Default) is the note's own font.
+const FONTS = Object.fromEntries([["", ["Default", ""]], ...(LISTS_NOW().fonts?.fonts || [])
+  .filter((f) => f && typeof f.id === "string" && f.id && typeof f.name === "string" && typeof f.css === "string" && (f.use || []).includes("notes"))
+  .map((f) => [f.id, [f.name, f.css]])]);
 const SIZES = [["", "Size"], ["2", "Small"], ["3", "Normal"], ["5", "Large"], ["6", "Huge"], ["7", "Giant"]];   // an array: keeps this order
 const ALLOWED_TAGS = new Set(["B", "STRONG", "I", "EM", "U", "S", "STRIKE", "SPAN", "BR", "DIV", "P", "UL", "OL", "LI", "A", "H1", "H2", "H3", "BLOCKQUOTE"]);
 const ALLOWED_STYLE = ["font-family", "font-size", "color", "background-color", "font-weight", "font-style", "text-decoration", "text-decoration-line", "text-align"];

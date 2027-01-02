@@ -1,15 +1,15 @@
 // Openverse pictures: the search box under ＋ Add → Online libraries (an open API of its own, 2026-12-03).
 // ---- Openverse pictures (Catalog → Images): free photos, illustrations and artwork, saved into your images with their
 // licence, credit and tags. Searched and saved by the studio (GET openverse/images/search, POST openverse/images/save).
-const OI = { q: "", category: "", shape: "", size: "", ext: "", all: false, source: "", exclude: "", tags: "", page: 1, pages: 0, count: 0, results: null, busy: false, error: "", related: "", bare: false, hidden: 0 };
+const OI = { q: "", category: libDefault("oi", "category"), shape: libDefault("oi", "shape"), size: libDefault("oi", "size"), ext: libDefault("oi", "ext"), all: libDefault("oi", "all"), source: "", exclude: "", tags: "", page: 1, pages: 0, count: 0, results: null, busy: false, error: "", related: "", bare: libDefault("oi", "bare"), hidden: 0 };
 function ovImagesBox() {
-  return srcFrame("oi", { title: "Openverse: free photos &amp; illustrations", about: help("openverse-pictures.search"), site: outLink(S.config?.openverse_site), results: oiResults(), body: `${srcQuery("oi", OI.q, "e.g. temple at night, banana, planet", `${srcPick("oi-cat", [["", "Any kind"], ["photograph", "Photos"], ["illustration", "Illustrations"], ["digitized_artwork", "Artwork"]], OI.category)}
-      ${srcPick("oi-shape", [["", "Any shape"], ["tall", "Tall (for 9:16)"], ["wide", "Wide"], ["square", "Square"]], OI.shape, "Tall ones fit 9:16 backgrounds")}
-      ${srcPick("oi-size", [["", "Any size"], ["large", "Large"], ["medium", "Medium"], ["small", "Small"]], OI.size)}
-      ${srcTick("oi-all", OI.all, "All licences", "Also show licences with limits (non-commercial, no changes, share-alike). They're marked, and saving one asks first.")}`)}
+  return srcFrame("oi", { title: "Openverse: free photos &amp; illustrations", about: help("openverse-pictures.search"), site: outLink(S.config?.openverse_site), results: oiResults(), body: `${srcQuery("oi", OI.q, "e.g. temple at night, banana, planet", `${libPick("oi", "category", "oi-cat", OI.category)}
+      ${libPick("oi", "shape", "oi-shape", OI.shape)}
+      ${libPick("oi", "size", "oi-size", OI.size)}
+      ${libTickBox("oi", "all", "oi-all", OI.all)}`)}
     ${srcMore([OI.ext, OI.source, OI.exclude, OI.bare], `
-        <label>For props</label>${srcTick("oi-bare", OI.bare, "Background-less only", "Only pictures without a background, to use as a scene's thing or character: SVGs, and PNGs whose edges are see-through (each is checked once; a slower search). Pick PNG or SVG as the file type for more of them.")}
-        <label>File type</label>${srcPick("oi-ext", [["", "Any"], ["jpg", "JPEG"], ["png", "PNG"], ["svg", "SVG"], ["gif", "GIF"]], OI.ext)}
+        <label>${libLabel("oi", "bare")}</label>${libTickBox("oi", "bare", "oi-bare", OI.bare)}
+        <label>${libLabel("oi", "ext")}</label>${libPick("oi", "ext", "oi-ext", OI.ext)}
         <label>From</label><span class="row" style="gap:6px;flex-wrap:wrap"><input class="oi-src" placeholder="only these sources, e.g. flickr,wikimedia" value="${esc(OI.source)}" style="flex:1;min-width:150px">
           <input class="oi-ex" placeholder="leave out sources" value="${esc(OI.exclude)}" style="flex:1;min-width:120px"></span>`)}
     ${srcTags("oi", OI.tags)}` });

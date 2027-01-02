@@ -65,15 +65,68 @@ public final class Config {
 
     /** What each built-in site is good for and how to use it, in the words of its config file ("usageNotes"), by site id. */
     public static Map<String, String> siteUsageNotes() { return registry == null ? Map.of() : registry.usageNotes(); }
+    /** (2027-01-02) A built-in site id → its config's "logo", a short name that connections.Logos finds the picture of. */
+    public static Map<String, String> siteLogos() { return registry == null ? Map.of() : registry.logos(); }
 
     /** The AI providers this add-on's providers.json offers, in its order. */
     public static List<Provider> providers(Path addOnFolder) { return registry == null ? List.of() : registry.providers(addOnFolder); }
 
     /** (2027-01-01) Every shared list by name (lists/<name>.json, the studio's with the add-ons' added): see {@link Lists}. Without the
      *  config files loaded (unit tests), the studio's own files alone. */
+    /** (2027-01-01) Where config entries come from (today the JSON files under the configs folders): ask it for an entry
+     *  rather than opening a file under configs/. Without the config files loaded (unit tests), the studio's own files. */
+    public static ConfigSource source() {
+        if (registry != null) return registry.source();
+        Path shipped = app == null ? Path.of(CONFIGS) : app.resolve(CONFIGS);
+        return new JsonConfigSource(shipped, List.of(), app == null ? null : AddOnFolders.dir());
+    }
+
+    /**
+     * (2027-01-02) One config file as a JSON object, read through {@link #source()} (so the owner's copy in user-data/configs/
+     * wins), or dflt when it's missing, can't be read, isn't valid JSON or isn't an object: what the readers that fall back
+     * to their defaults did before. name has no ".json" ("features/feature-flags"). The map is a fresh copy.
+     */
+    public static Map<String, Object> map(String owner, String name, Map<String, Object> dflt) {
+        try {
+            Object v = source().one(owner, name).map(ConfigEntry::value).orElse(null);
+            if (v instanceof Map<?, ?>) return new LinkedHashMap<>(Util.map(v));
+        } catch (RuntimeException e) { Log.warn(name + ".json can't be read: " + e.getMessage()); }
+        return dflt;
+    }
+
+    /** An add-on's name as a config owner: its folder under user-additional-features/ ("agent autopilot"). */
+    public static String owner(Path addOnFolder) {
+        return AddOnFolders.dir().toAbsolutePath().normalize().relativize(addOnFolder.toAbsolutePath().normalize()).toString().replace('\\', '/');
+    }
+
+    /** Whether an owner names a folder inside user-additional-features/, never one outside it. */
+    static boolean safeOwner(String owner) {
+        if (owner.isEmpty() || owner.startsWith("/") || owner.contains("\\")) return false;
+        for (String part : owner.split("/")) if (part.isEmpty() || part.equals(".") || part.equals("..")) return false;
+        return true;
+    }
+
+    private static volatile Path listsRead;
+    private static volatile Map<String, Map<String, Object>> listsWithoutLoad = Map.of();
+
+    /** The shared lists. Before the config files are loaded (the unit tests), the studio's and the add-ons' lists read from the
+     *  app folder, once for each app folder used (the studio reads them once, at start). */
     public static Map<String, Map<String, Object>> lists() {
         if (registry != null) return registry.lists();
-        return app == null ? Map.of() : Lists.readCore(app.resolve(CONFIGS));
+        if (app == null) return Map.of();
+        if (!app.equals(listsRead)) { listsWithoutLoad = Collections.unmodifiableMap(Lists.readAll(app.resolve(CONFIGS))); listsRead = app; }
+        return listsWithoutLoad;
+    }
+
+    private static volatile Path cardsRead;
+    private static volatile Map<String, List<Map<String, Object>>> cardsWithoutLoad = Map.of();
+    /** (2027-01-02) The built-in Catalog cards of one kind ("movements", "poses"…), the studio's then the add-ons', in their order,
+     *  each marked builtin: {@link CardFiles}. Without the config files loaded (unit tests), read now the same way. */
+    public static List<Map<String, Object>> builtinCards(String kind) {
+        if (registry != null) return registry.cards().getOrDefault(kind, List.of());
+        if (app == null) return List.of();
+        if (!app.equals(cardsRead)) { cardsWithoutLoad = Collections.unmodifiableMap(CardFiles.readAll(app.resolve(CONFIGS)).cards()); cardsRead = app; }
+        return cardsWithoutLoad.getOrDefault(kind, List.of());
     }
 
     public static void load() {

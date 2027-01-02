@@ -1,0 +1,9 @@
+{
+  "id": "p3d-run",
+  "order": 20,
+  "name": "Run (3D)",
+  "description": "3D: mid-stride, elbows bent, leaning into it.",
+  "type": "3d",
+  "tags": ["3d", "action", "run"],
+  "joints": [{"part": "leg-l", "swing": -48.0}, {"part": "leg-r", "swing": 38.0}, {"part": "shin-l", "swing": 20.0}, {"part": "shin-r", "swing": 105.0}, {"part": "arm-l", "swing": 45.0}, {"part": "arm-r", "swing": -45.0}, {"part": "forearm-l", "swing": -80.0}, {"part": "forearm-r", "swing": -80.0}, {"part": "spine", "swing": 10.0}, {"part": "fingers-l", "deg": 48.0}, {"part": "fingers-r", "deg": 48.0}]
+}

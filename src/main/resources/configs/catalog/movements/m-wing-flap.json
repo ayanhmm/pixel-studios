@@ -1,0 +1,9 @@
+{
+  "id": "m-wing-flap",
+  "order": 80,
+  "name": "Wing flap",
+  "description": "Both wings flap together.",
+  "tags": ["bird", "wings"],
+  "steps": [{"part": "wing-l", "kind": "swing", "amount": 1.5}, {"part": "wing-r", "kind": "swing", "amount": 1.5, "mirror": true}],
+  "when": "always"
+}

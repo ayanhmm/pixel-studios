@@ -1,0 +1,10 @@
+{
+  "id": "m3d-surprised",
+  "order": 310,
+  "name": "Surprised (3D face)",
+  "description": "3D face: surprised, leaning back a little.",
+  "tags": ["3d"],
+  "type": "3d",
+  "steps": [{"part": "mouth", "kind": "show", "position": "surprised", "duration": 2.5}, {"part": "f-eyebrows-up-l", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "deg": 100.0}, {"at": 1.0, "deg": 100.0}]}, {"part": "f-eyebrows-up-r", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "deg": 100.0}, {"at": 1.0, "deg": 100.0}]}, {"part": "f-eyebrows-extern-up-l", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "deg": 70.0}, {"at": 1.0, "deg": 70.0}]}, {"part": "f-eyebrows-extern-up-r", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "deg": 70.0}, {"at": 1.0, "deg": 70.0}]}, {"part": "f-eye-opened-up-l", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "deg": 100.0}, {"at": 1.0, "deg": 100.0}]}, {"part": "f-eye-opened-up-r", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "deg": 100.0}, {"at": 1.0, "deg": 100.0}]}, {"part": "f-mouth-open", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "deg": 35.0}, {"at": 1.0, "deg": 35.0}]}, {"part": "spine", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "swing": -5.0}, {"at": 1.0, "swing": -5.0}]}, {"part": "head", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "swing": -6.0}, {"at": 1.0, "swing": -6.0}]}],
+  "when": "always"
+}

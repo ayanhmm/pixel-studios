@@ -1,0 +1,9 @@
+{
+  "id": "brows",
+  "order": 30,
+  "name": "Eyebrows",
+  "description": "Both eyebrows together, above the eyes, inside the head. Their positions are expressions a movement can show; rest is how they sit.",
+  "tags": ["character"],
+  "pivot": "centre",
+  "positions": [{"id": "rest", "name": "Rest", "note": "how they sit"}, {"id": "raised", "name": "Raised", "note": "surprised, curious"}, {"id": "angry", "name": "Angry", "note": "inner ends down"}, {"id": "worried", "name": "Worried", "note": "inner ends up: sad, scared"}]
+}

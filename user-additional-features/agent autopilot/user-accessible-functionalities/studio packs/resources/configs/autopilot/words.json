@@ -1,0 +1,21 @@
+{
+  "about": "What Auto-pilot is told about this folder's tools: what each one does (description), the line the chat shows while one runs (progress), and what each of its settings is (parameters; \"pieces.shape\" is the shape of each piece). {{name}} puts in the part of that name. The tools themselves, their settings, their types and who may use them stay in the code, found by id. A tool whose words are missing isn't offered, and the log says which. A change shows after a restart.",
+  "tools": [
+    {
+      "id": "list_studio_packs",
+      "description": "The studio packs there are: id, name, what is in it, who made it and how many cards of each kind. With pack (an id), that pack's cards: kind and title.",
+      "parameters": {
+        "pack": "A pack's id, to see its cards"
+      }
+    },
+    {
+      "id": "import_studio_pack",
+      "description": "Import cards from a studio pack into the owner's library (list_studio_packs shows them). Cards the owner has already (the same name) are passed over. kinds or titles choose which; with neither, everything except agent instructions, guides, creation styles and workflows, which come only when kinds names them (they change what agents follow; instructions arrive switched off). Each card is tagged from studio pack; Revert doesn't take them back out. Then wait_for_page_jobs.",
+      "parameters": {
+        "pack": "The pack's id",
+        "kinds": "Only these kinds, e.g. images, movements, templates",
+        "titles": "Only the cards with these titles"
+      }
+    }
+  ]
+}

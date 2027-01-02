@@ -1,0 +1,11 @@
+{
+  "filters": {
+    "lt": [
+      {"id": "sort", "choices": [["best", "Best match"], ["downloads", "Most downloaded"], ["likes", "Most liked"]], "tip": "The order of the results on this page", "default": "best"},
+      {"id": "ui", "tick": "UI animations too", "tip": "Also show user-interface animations: loaders, spinners, buttons, ticks, progress bars.", "default": false},
+      {"id": "brands", "tick": "Brands too", "tip": "Also show ones that look like a brand, logo or famous character. They're marked, and saving one asks first.", "default": false},
+      {"id": "maxkb", "label": "File size", "choices": [["", "Up to 3 MB"], ["1024", "Up to 1 MB"], ["300", "Up to 300 KB"], ["100", "Up to 100 KB"]], "tip": "Smaller files load and render faster", "default": ""},
+      {"id": "minfps", "label": "Smoothness", "choices": [["", "Any"], ["24", "24 frames a second or more"], ["30", "30 or more"], ["60", "60 (very smooth)"]], "default": ""}
+    ]
+  }
+}

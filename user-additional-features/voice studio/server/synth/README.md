@@ -11,7 +11,6 @@ Music beds and sound effects made sample by sample in Java, written as WAV files
 - `BedDrums`: (2026-12-30) the drums, made from sine waves and noise.
 - `Reverb`: the small reverb.
 - `RecipeSynth`: a sound effect from its recipe.
-- `SoundStarters`: the ready recipes.
 - `SfxrSynth`: the retro sound synthesiser.
 - `SfxrPresets`: a random sfxr sound of one kind.
 

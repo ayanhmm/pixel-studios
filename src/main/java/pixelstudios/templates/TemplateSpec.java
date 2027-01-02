@@ -6,7 +6,7 @@ import pixelstudios.store.Records;
 import pixelstudios.catalog.Story;
 import pixelstudios.catalog.Cards;
 import pixelstudios.store.Store;
-import pixelstudios.util.Fonts;
+import pixelstudios.config.Fonts;
 import pixelstudios.util.Util;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -26,7 +26,7 @@ public final class TemplateSpec {
             if (v instanceof Double d && d == Math.floor(d)) shown = String.valueOf(d.longValue());
             if (Util.str(s, Keys.TYPE).equals("image")) shown = shown.isEmpty() ? "(none: use the place)" : shown + " (" + Util.str(Store.IMAGES.getOrDefault(shown, Util.obj()), Keys.NAME) + ")";
             if (Util.str(s, Keys.TYPE).equals("audio")) shown = shown.isEmpty() ? "(none: choose by mood)" : shown + " (" + Util.str(Store.AUDIO.getOrDefault(shown, Util.obj()), Keys.NAME) + "; the studio plays it at Compile, so the scene itself has no music)";
-            if (Util.str(s, Keys.TYPE).equals("font")) for (String[] f : Fonts.ALL) if (f[0].equals(shown)) shown = f[1];
+            if (Util.str(s, Keys.TYPE).equals("font")) for (String[] f : Fonts.all()) if (f[0].equals(shown)) shown = f[1];
             text = text.replace("{" + k + "}", shown);
         }
         return text;

@@ -1,10 +1,10 @@
 // ------------------------------------------------------------ Voice tuning (2026-12-31, owner: the Voice tab's drop-down "as cards from a new
-// tab in the sound catalog, 'Voice Tuning'"). A tuning is a named set of the Voice and Clean tabs' settings: the ready-made ones (VS_PRESETS,
+// tab in the sound catalog, 'Voice Tuning'"). A tuning is a named set of the Voice and Clean tabs' settings: the ready-made ones (VS_PRESETS_NOW,
 // studio/open.js) and yours (VS.mine, kept by the add-on). Here: every one as a card, hearing one, choosing one in the studio, and the window
 // that makes or changes one. Its Catalog page is voice-tuning-catalog.js. Choosing one copies its settings: changing it later changes nothing
 // that already has them.
 const tuneName = (label) => String(label || "").replace(/^[^\p{L}\p{N}]+/u, "");   // the ready-made ones' names, without their picture
-const tuneReady = () => VS_PRESETS.map(([id, label, voice, description, tags]) => ({ id, name: tuneName(label), voice, clean: {}, description, tags, builtin: true }));
+const tuneReady = () => VS_PRESETS_NOW().map(([id, label, voice, description, tags]) => ({ id, name: tuneName(label), voice, clean: {}, description, tags, builtin: true }));
 const tuneAll = () => [...[...VS.mine].sort((a, b) => a.name.localeCompare(b.name)), ...tuneReady()];
 const tuneOf = (id) => tuneAll().find((x) => x.id === id) || null;
 /** What it does, in plain words: "3 semitones deeper · more bass" */

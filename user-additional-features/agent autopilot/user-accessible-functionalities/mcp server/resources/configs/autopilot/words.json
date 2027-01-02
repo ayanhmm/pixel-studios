@@ -1,0 +1,20 @@
+{
+  "about": "What Auto-pilot is told about this folder's tools: what each one does (description), the line the chat shows while one runs (progress), and what each of its settings is (parameters; \"pieces.shape\" is the shape of each piece). {{name}} puts in the part of that name. The tools themselves, their settings, their types and who may use them stay in the code, found by id. A tool whose words are missing isn't offered, and the log says which. A change shows after a restart. parts.mcp_instructions is what an assistant connected over MCP is told first.",
+  "parts": {
+    "mcp_instructions": [
+      "Pixel Studios is a video studio running on this computer. These are its Auto-pilot tools that the owner allows: read projects, videos and the Catalog, read the guides, and make and change videos, pictures and 3D things (words, props, characters, worlds, scenes).",
+      "Start with studio_overview, and read_guide main.md for how the studio works. To make a video, read_guide video-json.md, write the video document yourself, keep it with save_draft, check it with check_video_document, then create_video (or update_video for an existing one).",
+      "Everything you change shows in the studio straight away. 3D things are drawn by a studio page: such a call can take up to a minute, and says when to call wait_for_page_jobs. Tools that need Auto-pilot's own models aren't offered here."
+    ]
+  },
+  "tools": [
+    {
+      "id": "save_draft",
+      "description": "Keep a video document you wrote (the JSON format read_guide video-json.md describes) as a draft of this session, and get its draft id for check_video_document, create_video and update_video. Nothing is made yet. Give draft_id to replace a draft of this session.",
+      "parameters": {
+        "document": "The whole video document (title, script, setup, scenes…)",
+        "draft_id": "A draft of this session to replace"
+      }
+    }
+  ]
+}

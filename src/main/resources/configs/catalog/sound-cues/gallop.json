@@ -1,0 +1,11 @@
+{
+  "id": "gallop",
+  "order": 260,
+  "name": "Gallop",
+  "description": "Horses galloping, cavalry.",
+  "tags": ["battle", "movement"],
+  "volume": 6,
+  "match": ["gallop", "horse", "hooves"],
+  "en": ["horse", "horses", "gallop", "galloped", "steed", "cavalry", "rode"],
+  "hi": ["घोड़ा", "घोड़े", "अश्व", "घुड़सवार", "ghoda", "ghode", "ashwa", "ashva", "ghudsawar"]
+}

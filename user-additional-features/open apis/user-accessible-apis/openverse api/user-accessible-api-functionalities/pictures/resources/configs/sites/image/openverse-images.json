@@ -1,6 +1,7 @@
 {
   "id": "openverse-images",
   "name": "Openverse images",
+  "logo": "openverse-images",
   "url": "https://openverse.org/search/image",
   "description": "Hundreds of millions of openly licensed photos and illustrations (Flickr, museums, Wikimedia and more). Search and save them in Catalog > Images > Openverse (no account, no key): only CC0, public domain and CC BY unless you ask, with the credit line kept.",
   "plan": "free",

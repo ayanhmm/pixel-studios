@@ -1,0 +1,8 @@
+{
+  "id": "flame",
+  "order": 210,
+  "name": "Flame",
+  "description": "Flickers: a candle, a fire, a torch.",
+  "tags": ["thing", "place"],
+  "pivot": "bottom"
+}

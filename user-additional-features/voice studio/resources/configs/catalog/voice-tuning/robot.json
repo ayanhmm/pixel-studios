@@ -1,0 +1,9 @@
+{
+  "id": "robot",
+  "order": 90,
+  "name": "Robot",
+  "picture": "🤖",
+  "voice": {"look": "robot"},
+  "description": "A metal, machine-like voice.",
+  "tags": ["character", "device"]
+}

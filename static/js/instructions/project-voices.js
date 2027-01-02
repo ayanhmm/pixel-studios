@@ -8,7 +8,7 @@ function pvCards(p) {
 function projectVoices(p, o = {}) {
   const isV = o.kind === "reels", proj = isV ? o.project : p, pm = isV ? (p.voice_model || proj?.voice_model || "") : p.voice_model, whose = isV ? "the video" : "the project";
   const vs = pvCards(p), models = (S.local_models || []).filter((x) => x.role === "voice");
-  const langs = RO().languages || [];
+  const langs = LANGS();
   // (2026-12-02) the model a card really speaks with: its own, else the project's, else the first voice model (as its
   // Model menu says); its Voice is a menu of that model's voices (it was a typed box whose hints were often empty)
   const modelOf = (v) => models.find((x) => x.id === v.model) || models.find((x) => x.id === pm) || models.find((x) => !x.online);

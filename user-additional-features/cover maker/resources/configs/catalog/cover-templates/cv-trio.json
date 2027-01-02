@@ -1,0 +1,7 @@
+{
+  "id": "cv-trio",
+  "order": 50,
+  "name": "The whole cast",
+  "description": "Up to three characters side by side over the scene's place, the title above them.",
+  "layout": {"bg": "place", "dim": 15, "title": {"x": 50.0, "y": 18.0, "w": 92.0, "size": 12.0, "color": "#ffffff", "outline": "#1a1a1a", "band": "", "caps": true, "align": "center"}, "chars": [{"x": 20.0, "y": 100.0, "h": 66.0}, {"x": 50.0, "y": 100.0, "h": 72.0}, {"x": 80.0, "y": 100.0, "h": 66.0, "flip": true}]}
+}

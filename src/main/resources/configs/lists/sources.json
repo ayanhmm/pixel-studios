@@ -1,0 +1,13 @@
+{
+  "about": "Where a Catalog picture, sound or video came from. id: what an item saves as its source (never change it); name: how the studio shows it (none: the id as saved); tag: its source tag, the general name a filter finds; also: other names it was saved or typed under, kept as that tag. An online library adds its own entry in its folder's resources/configs/lists/sources.json, with library_tag_in: the Catalog parts where its tag is given by the library, not picked. Read by catalog/SourceList.java and the page (catalog/accuracy.js, dialogs/edit-item.js).",
+  "sources": [
+    { "id": "upload", "name": "Uploaded", "tag": "uploaded" },
+    { "id": "code", "name": "SVG code", "tag": "svg code", "also": ["svg"] },
+    { "id": "thumbnail", "name": "Kept thumbnail", "tag": "kept thumbnail" },
+    { "id": "background removal", "name": "Background removal", "tag": "background removal" },
+    { "id": "3d characters", "name": "3D characters builder", "tag": "3d characters builder" },
+    { "id": "3d model", "name": "Imported 3D model", "tag": "imported 3d model" },
+    { "id": "voice studio", "name": "Voice studio", "tag": "voice studio" },
+    { "id": "autopilot", "tag": "auto-pilot" }
+  ]
+}

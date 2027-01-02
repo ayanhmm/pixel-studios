@@ -1,8 +1,6 @@
 package pixelstudios.catalog;
 
-import pixelstudios.store.StoreFiles;
 import pixelstudios.util.Util;
-import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -20,18 +18,25 @@ public final class SoundTriggersTest {
         return a;
     }
 
+    private static Map<String, Object> without(Map<String, Object> m, String key) { Map<String, Object> o = new LinkedHashMap<>(m); o.remove(key); return o; }
+
     private static List<Object> said(String text) { return List.of((Object[]) text.split(" ")); }
 
     public static void run() {
-        SoundTriggers d = SoundTriggers.of(StoreFiles.readJson(Path.of("src/main/resources/configs/options/sound-triggers.json"), new LinkedHashMap<>()));
-        // every concept has English and Hindi words (Devanagari and Roman) and a level between 1 and 20 %
-        Map<String, Object> raw = StoreFiles.readJson(Path.of("src/main/resources/configs/options/sound-triggers.json"), new LinkedHashMap<>());
+        // (2027-01-02) the studio's sound cues are cards now (configs/catalog/sound-cues/), the same 38 as sound-triggers.json was
+        SoundCues.load();
+        SoundTriggers d = SoundTriggers.of(SoundCues.dictionary());
+        eq(SoundCues.builtins().size(), 38);
+        eq(SoundTriggers.dictionary().triggersOf(effect("aud-0", "Conch (synth)")).volume(), 15);   // the studio's dictionary is made from them
+        Map<String, Object> raw = SoundCues.dictionary();
+        // every concept has English and Hindi words (Devanagari and Roman) and a level between 1 and 20 %, a name and tags
         for (Object o : Util.list(raw.get("concepts"))) {
             Map<String, Object> c = Util.map(o);
             List<Object> hi = Util.list(c.get("hi"));
             check(!Util.list(c.get("en")).isEmpty() && !Util.list(c.get("match")).isEmpty(), "English words and match words", c.get("id"));
             check(hi.stream().anyMatch(w -> String.valueOf(w).chars().anyMatch(ch -> ch >= 0x0900 && ch <= 0x097F)) && hi.stream().anyMatch(w -> String.valueOf(w).matches("[a-z ]+")), "Hindi in both scripts", c.get("id"));
             check(Util.num(c, "volume") >= 1 && Util.num(c, "volume") <= 20, "a level for a word", c.get("id"));
+            check(!Util.str(c, "name").isEmpty() && !Util.str(c, "description").isEmpty() && !Util.list(c.get("tags")).isEmpty() && SoundCues.error(without(c, "builtin")) == null, "a name, description and tags", c.get("id"));
         }
 
         // words compared: case, punctuation, nukta and chandrabindu don't matter

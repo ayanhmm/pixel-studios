@@ -1,0 +1,9 @@
+{
+  "id": "cave",
+  "order": 100,
+  "name": "Cave",
+  "picture": "🕳",
+  "voice": {"echo": "cave"},
+  "description": "Long echoes, as if in a cave or an empty temple. Good for slow, short lines.",
+  "tags": ["place"]
+}

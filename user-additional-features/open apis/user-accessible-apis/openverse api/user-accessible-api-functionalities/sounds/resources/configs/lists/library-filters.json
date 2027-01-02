@@ -1,0 +1,12 @@
+{
+  "filters": {
+    "ov": [
+      {"id": "category", "choices": [["", "Everything"], ["music", "Music"], ["sound_effect", "Sound effects"]], "default": ""},
+      {"id": "length", "choices": [["", "Any length"], ["short", "Short (under 30 s)"], ["medium", "Medium (30 s–2 min)"], ["long", "Long (over 2 min)"]], "default": ""},
+      {"id": "all", "tick": "All licences", "tip": "Also show licences with limits (non-commercial, no changes, share-alike). They're marked, and saving one asks first.", "default": false},
+      {"id": "source", "label": "From", "choices": [["", "Any source"], ["jamendo", "Jamendo (music)"], ["freesound", "Freesound (sound effects)"], ["wikimedia_audio", "Wikimedia"]], "default": ""},
+      {"id": "ext", "label": "File type", "choices": [["", "Any"], ["mp3", "MP3"], ["wav", "WAV"], ["ogg", "OGG"], ["flac", "FLAC"]], "default": ""},
+      {"id": "ltype", "label": "Use", "tick": "commercial use and changes allowed", "tip": "Only licences that allow monetised videos and changes (matters when All licences is ticked)", "default": false}
+    ]
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "about": "The languages a project, a video or a voice sample can be in (2027-01-02; until then the languages of options/render-options.json). The server allows only these ids (scenes/Languages.java); the page offers them by name. Never change or reuse an id: projects and videos save it.",
+  "languages": [
+    {"id": "en", "name": "English"},
+    {"id": "hi", "name": "Hindi"},
+    {"id": "hinglish", "name": "Hinglish"}
+  ]
+}

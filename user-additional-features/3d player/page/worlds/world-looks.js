@@ -28,14 +28,13 @@ const wdMix = (a, b, t) => a + (b - a) * Math.max(0, Math.min(1, t));
 const wdLabel = (v) => (Array.isArray(v) ? v[0] : typeof v === "object" ? v.name : v);
 const wdPick = (list, r) => list[Math.floor(r() * list.length)];
 
-const WD_TIMES = {   // sky: top and horizon colours; tint: what the blocks are multiplied by; stars: night
-  dawn: { name: "Dawn", top: "#5d63ad", bottom: "#ffb89c", tint: [1, 0.82, 0.8], fog: "#ffb89c" },
-  morning: { name: "Morning", top: "#79aee6", bottom: "#ffd9a8", tint: [1, 0.92, 0.84], fog: "#ffd9a8" },
-  noon: { name: "Noon", top: "#4ea0ee", bottom: "#cde9ff", tint: [1, 1, 1], fog: "#cde9ff" },
-  golden: { name: "Golden hour", top: "#5f86d0", bottom: "#ffc873", tint: [1, 0.87, 0.64], fog: "#ffcf86" },
-  evening: { name: "Evening", top: "#3a3f96", bottom: "#ff8e50", tint: [1, 0.72, 0.62], fog: "#ff9a64" },
-  night: { name: "Night", top: "#050a22", bottom: "#1d2c60", tint: [0.36, 0.44, 0.78], fog: "#1d2c60", stars: true },
-};
+// (2027-01-02, the owner: "looks, lands, towns, times of day, material presets… names and plain values") The 3D add-ons' lists, in
+// their resources/configs/lists/3d-*.json: the page gets them from /lists.js, a rendered scene carries the same ones (server/service/
+// RenderLists). wdList(name, field): a list's entries by id ({id: the rest}), in the list's order; what each value does stays here.
+const wdLists = () => globalThis.LISTS || {};
+const wdList = (name, field) => Object.fromEntries((wdLists()[name]?.[field] || []).filter((x) => x && typeof x.id === "string" && x.id).map(({ id, from, ...v }) => [id, v]));
+/** The times of day (lists/3d-times-of-day.json): sky: top and horizon colours; tint: what the blocks are multiplied by; stars: night. */
+const WD_TIMES = wdList("3d-times-of-day", "times");
 /** Weather changes the sky, the light and the fog, and rain or snow is drawn over the picture. */
 const WD_WEATHER = { clear: "Clear", cloudy: "Cloudy", rain: "Rain", snow: "Snowfall", fog: "Fog" };
 function wdWeatherOf(t, weather) {

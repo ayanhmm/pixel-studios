@@ -1,0 +1,23 @@
+{
+  "about": "What Auto-pilot is told about this folder's tools: what each one does (description), the line the chat shows while one runs (progress), and what each of its settings is (parameters; \"pieces.shape\" is the shape of each piece). {{name}} puts in the part of that name. The tools themselves, their settings, their types and who may use them stay in the code, found by id. A tool whose words are missing isn't offered, and the log says which. A change shows after a restart.",
+  "tools": [
+    {
+      "id": "list_cover_templates",
+      "description": "The cover templates there are (the Cover maker's and the owner's): id, name, what it is, its size in pixels and how many characters it places. Read it before make_cover."
+    },
+    {
+      "id": "make_cover",
+      "description": "Make a cover (a YouTube thumbnail, a Shorts or Instagram cover) from a template, and save it to Catalog → Images with the tag thumbnail, so it can be picked as any video's thumbnail. place is the background's picture id and characters the characters' picture ids, in the template's order (pictures with a see-through background); look at them first. Then wait_for_page_jobs for its picture id, and look at it.",
+      "parameters": {
+        "name": "Its name (≤ 80)",
+        "template": "A template id from list_cover_templates",
+        "title": "The words on it (≤ 120); left out = none",
+        "place": "The background's picture id",
+        "characters": "Picture ids for the character places, in order",
+        "description": "What it shows, 20–2,000 characters",
+        "tags": "2–12 tags: what it is about",
+        "aliases": "Other names"
+      }
+    }
+  ]
+}

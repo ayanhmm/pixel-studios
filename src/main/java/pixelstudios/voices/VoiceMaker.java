@@ -121,7 +121,7 @@ public final class VoiceMaker {
         if (pcs.isEmpty()) return Response.err(400, "This scene has no narration to speak.");
         Map<String, Object> e = ProjectVoices.modelFor(reel, Util.str(body, Keys.MODEL));
         if (e == null && !Models.installed()) return Response.err(404, Models.NO_MODELS);   // (2026-12-13) voices are spoken by a model on this Mac: the locally hosted models add-on isn't there
-        if (e == null) return Response.err(400, "No voice model to speak it: add one in Connections → Audio → Locally hosted (goonj, Kokoro…), or choose another.");
+        if (e == null) return Response.err(400, "No voice model to speak it: add one in Connections → Audio → Locally hosted" + Models.offered(ModelRole.VOICE) + ", or choose another.");
         if (voice.isBlank() && !Util.list(e.get(Keys.VOICES)).isEmpty()) voice = String.valueOf(Util.list(e.get(Keys.VOICES)).get(0));
         String bad = Models.ensure(Util.str(e, Keys.ID));
         if (bad != null) return Response.err(502, bad);

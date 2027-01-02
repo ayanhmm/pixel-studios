@@ -1,5 +1,6 @@
 package pixelstudios.addons.autopilot.characters3d;
 
+import pixelstudios.addons.autopilot.dao.AutopilotWords;
 import pixelstudios.addons.autopilot.api.AutopilotKeys;
 import pixelstudios.addons.autopilot.tools.AutopilotContext;
 import pixelstudios.addons.autopilot.tools.AutopilotRouteTools;
@@ -20,14 +21,13 @@ import java.util.Map;
  * opens by itself (AutopilotPageRunner).
  */
 public final class AutopilotCharacter3dTools extends AutopilotTools.RoutePart {
-    static final AutopilotTools.Tool SAVE = new AutopilotTools.Tool("save_3d_character", "characters3d",
-        "Save a 3D character built from a spec (as character_parts describes: sliders, colors, tints, pieces) to Catalog → Images as a .glb with its poster. Give image_id to change one you made before. Try the spec with try_3d_character first. Then call wait_for_page_jobs: it gives the saved picture's id; look at it with look_at_picture and, if it's off, save again with image_id.",
-        AutopilotTools.schema("name", "string", "Its name (≤ 80)", true, "spec", "object", "The builder's spec", true, "image_id", "string", "A 3D character to change (optional)", false,
-            "description", "string", "What it shows, 20–2,000 characters: who it is, look, clothes, how it is meant to be used (required for a new one)", false, "tags", "array", "2–12 tags: character first, then what it is (girl, grandmother, village…), and 3d (required for a new one)", false, "aliases", "array", "Other names to find it by (optional)", false));
+    static final AutopilotTools.Tool SAVE = AutopilotTools.tool("save_3d_character", "characters3d",
+        AutopilotTools.schema("name", "string", true, "spec", "object", true, "image_id", "string", false,
+            "description", "string", false, "tags", "array", false, "aliases", "array", false));
     static final List<AutopilotTools.RouteTool> ROUTES = List.of(
-        AutopilotTools.rt("character_parts", "characters3d", "Read the 3D builder's parts", "The 3D character builder's parts: sliders, colours, clothes, hair, face shapes; what a spec may hold.", "GET", "3d-characters/catalog", null),
-        AutopilotTools.rt("ornament_places", "characters3d", "Read where the worn props sat", "Where each saved 3D prop last sat on a character (places.<prop picture id>.spots.<spot>, a spot like head or wrist-l, with x y z rx ry rz size): copy those numbers into a spec's ornaments to wear it the same way on another character.", "GET", "3d-characters/ornament-places", null),
-        AutopilotTools.rt("try_3d_character", "characters3d", "Tried a 3D character", "Make a body from a spec to check it builds (nothing saved). Its answer is a .glb file, which can't be looked at: to see it, save it (save_3d_character), wait_for_page_jobs, then look_at_picture on the picture id.", "POST", "3d-characters/build", null, "spec", "object", "The builder's spec", true));
+        AutopilotTools.rt("character_parts", "characters3d", "GET", "3d-characters/catalog", null),
+        AutopilotTools.rt("ornament_places", "characters3d", "GET", "3d-characters/ornament-places", null),
+        AutopilotTools.rt("try_3d_character", "characters3d", "POST", "3d-characters/build", null, "spec", "object", true));
     @Override public List<AutopilotTools.RouteTool> routes() { return ROUTES; }
     @Override public List<AutopilotTools.Tool> tools() { List<AutopilotTools.Tool> l = new ArrayList<>(super.tools()); l.add(SAVE); return l; }
 
@@ -38,29 +38,15 @@ public final class AutopilotCharacter3dTools extends AutopilotTools.RoutePart {
      * builder ignores, and saved the default young man in jeans) what a spec holds, sent with the parts list; a spec with
      * keys or ids the builder doesn't know is refused, saying which.
      */
-    static final String SPEC_HELP = """
-            How a spec looks (only these keys; anything else is ignored by the builder, so it is refused here):
-            {"name": "…",
-             "sliders": {"gender": 0-1 (0 woman, 1 man), "age": years (1-90), "height": 0-1, "weight": 0-1 (0.5 average, 0.8 plump), "muscle": 0-1, "proportions": 0-1,
-                         "african": 0-1, "asian": 0-1, "caucasian": 0-1 (mix; South Asian ≈ asian 0.6 + caucasian 0.4),
-                         and any detail's key from "details" below, e.g. "head/head-age-decr|incr": -1 to 1 (a range: -1 = the first end, 1 = the second)},
-             "colors": {"hair": "#rrggbb", "skin": "#rrggbb"},
-             "tints": {"skin": "#rrggbb", "<a clothes id>": "#rrggbb" (colours that piece of clothing)},
-             "clothes": [clothes ids from "clothes"; one "covers": "full", or a "top" with a "bottom"; shoes too],
-             "hair": a "hair" id, "eyebrows": an "eyebrows" id, "eyes": an "eyes" id, "skin": a "skins" id or "auto", "body": a "bodies" id,
-             "pieces": [{"piece": a "pieces" name, "color": "#rrggbb"}], "arms_down": degrees (24),
-             "ornaments": [{"prop": the picture id of a saved 3D prop (a 3D thing in Catalog → Images), "name": its name, "at": "head" | "face" | "neck" | "chest" | "back" | "waist" | "wrist" | "hand" | "ankle",
-                            "side": "l" | "r" (wrist, hand, ankle; "l" is the left of the screen), "size": 1 (fits the spot; 2 twice as big), "x", "y", "z": moved right / up / forward in % of the height (usually 0),
-                            "rx", "ry", "rz": turned, degrees (usually 0)}] (at most 12; they move with the body. A prop changed later shows only after the character is saved again)}
-            Always choose "clothes" and "hair" yourself: left out, the builder puts on its defaults (a casual suit or T-shirt and jeans, long or short hair), whatever the brief says. Tint the clothes ("tints") to the brief's colours.
-            Nothing in the lists below fits exactly (no saree, no bun)? Take the closest (a saree ≈ the long full skirt with a top, both tinted; a bun ≈ the ponytail or bob, in the hair colour) and say so; the owner's guide on adding new things to 3D characters says how more can be added.
-            """;
+    /** (2027-01-02) How a spec looks, as the builder's tools answer it: words, in this folder's resources/configs/autopilot/words.json
+     *  (parts.builder_help, one line each). */
+    static String specHelp() { return AutopilotWords.part("builder_help"); }
     static final java.util.Set<String> SPEC_KEYS = java.util.Set.of("name", "sliders", "colors", "tints", "clothes", "hair", "eyebrows", "eyelashes", "eyes", "skin", "body", "pieces", "ornaments", "arms_down", "outfit", "outfit_colors");
 
     static String specProblem(Map<String, Object> spec) throws IOException {
         List<String> bad = new ArrayList<>();
         for (String k : spec.keySet()) if (!SPEC_KEYS.contains(k)) bad.add(k);
-        if (!bad.isEmpty()) return "The builder doesn't know " + bad + ". " + SPEC_HELP;
+        if (!bad.isEmpty()) return "The builder doesn't know " + bad + ". " + specHelp();
         for (String k : List.of("colors", "tints")) for (var e : Util.map(spec.get(k)).entrySet())
             if (!String.valueOf(e.getValue()).matches("#[0-9a-fA-F]{6}")) bad.add(k + "." + e.getKey() + " must be a colour like #a1b2c3");
         for (var e : Util.map(spec.get(AutopilotKeys.SLIDERS)).entrySet()) if (!(e.getValue() instanceof Number)) bad.add("sliders." + e.getKey() + " must be a number");
@@ -98,7 +84,7 @@ public final class AutopilotCharacter3dTools extends AutopilotTools.RoutePart {
             Response r = AutopilotTools.api("GET", null, "3d-characters", "catalog");
             if (r.status() != 200) return AutopilotTools.Out.err(AutopilotTools.bad(r));
             Map<String, Object> cat = Util.map(r.body());
-            StringBuilder t = new StringBuilder(SPEC_HELP).append("\nThe parts (ids to use):\n");
+            StringBuilder t = new StringBuilder(specHelp()).append("\nThe parts (ids to use):\n");
             List<String> cl = new ArrayList<>();
             for (Map<String, Object> c : Util.maps(cat.get(AutopilotKeys.CLOTHES))) cl.add(Util.str(c, Keys.ID) + " (" + Util.str(c, AutopilotKeys.COVERS) + ")");
             t.append("- clothes: ").append(String.join(", ", cl)).append('\n');

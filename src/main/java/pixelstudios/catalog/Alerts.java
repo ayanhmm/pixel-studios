@@ -23,7 +23,7 @@ public final class Alerts {
     private Alerts() {}
 
     public static final String OWN_KIND = "Your alert", OFF = "off", ON = "on", FIELD = CatalogKeys.ALERTS;
-    static final int MAX_OWN = 20, MAX_TEXT = 300, MAX_OFF = 300, MAX_KEY = 160;
+    static final int MAX_OWN = pixelstudios.config.Limits.value("own-alerts"), MAX_TEXT = 300, MAX_OFF = 300, MAX_KEY = 160;
 
     /** What is on (found and the owner's own) and what was found but is turned off. */
     public record Split(List<Map<String, Object>> on, List<Map<String, Object>> off) {}
