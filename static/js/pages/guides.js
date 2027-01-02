@@ -2,32 +2,26 @@
 const DOCS = {};          // kind -> {text, updated}
 let docsShown = "";       // what #main currently shows, so the 2-second refresh doesn't reset scroll or search
 const docQuery = { human: "", agents: "", ideas: "", inbox: "", clipping: "" };
-// Each Instructions page: its title, a line about it, and where its text comes from (a whole guide, or one "## " part of the
-// guide: README.md's opening and docs/guide/*.md, joined by the server).
-const DOC_PAGES = {
-  human: { title: "How to use Pixel Studios", file: "human", blurb: "The full guide, the same as <code>docs/guide/</code> in the app folder." },
-  agents: { title: "Instructions for AI agents", file: "agents",
-    blurb: "What an AI agent (for example Claude Code) needs to run the studio for you: what it may and may not do, the API, and a recipe. The same as the <code>user-additional-features/agent autopilot/agents</code> folder in the app folder (start at <code>agents/main.md</code>)." },
-  ideas: { title: "Idea Board", file: "human", section: "Idea Board", blurb: "How to keep ideas, notes and pictures for later, and turn one into a video. Part of the guide in <code>docs/guide/</code>." },
-  clipping: { title: "Clipping projects", file: "human", section: "Clipping projects",
-    blurb: "How to make shorts from long videos with the clipping sites, and which videos you're allowed to clip. Part of the guide in <code>docs/guide/</code>." },
-  inbox: { title: "AI Scripts", file: "human", section: "AI Scripts", blurb: "How AI agents hand you scripts, and how you review them and make videos. Part of the guide in <code>docs/guide/</code>." },
-  catalog: { title: "Connections", file: "human", section: ["Connections", "Config files", "Sound: music and voiceovers", "Openverse", "Captions: a captioned version"],
-    blurb: "Connections' pages: video, clipping and caption sites, your audio and images, Openverse, and models on your own Mac. Part of the guide in <code>docs/guide/</code>." },
-  local: { title: "Local models", file: "human", section: "Local models", blurb: "Add tools and models that run on your own Mac: roles, the folder each model lives in, pixel-host.json, testing, and step-by-step setups for the ones on this Mac. The guide of the locally hosted models add-on (<code>user-additional-features/locally hosted models/guide/</code>); without it, <code>docs/guide/08-local-models.md</code> says what is missing." },
-  drawing: { title: "Drawing desk", file: "human", section: "Drawing desk", blurb: "How to draw characters, places and things that move: the tools, the layers, a first character step by step. Part of the guide in <code>docs/guide/</code>." },
-  templates: { title: "Catalog: templates", file: "human", section: "Templates", blurb: "The Catalog section: how scenes the studio makes look and move: blocks, templates, what they need, and using them on projects, videos and scenes. Part of the guide in <code>docs/guide/</code>." },
-};
-// The guides, in the order of the row at the top of the page: [page, DOC_PAGES key, label, logo]. (Connect Instagram is
-// added by the Instagram publishing add-on.)
-const GUIDES = [["help", "human", "How to use", appIcon("how-to-use", 20)],
-  ["help-clipping", "clipping", "Clipping projects", appIcon("video-clipping", 20)], ["help-ideas", "ideas", "Idea Board", appIcon("idea-board", 20)],
-  ["help-inbox", "inbox", "AI Scripts", appIcon("script-inbox", 20)], ["help-templates", "templates", "Catalog", appIcon("templates", 20)], ["help-drawing-desk", "drawing", "Drawing desk", appIcon("images", 20)], ["help-catalog", "catalog", "Connections", appIcon("catalog", 20)], ["help-local", "local", "Local models", appIcon("local-models", 20)], ["help-agents", "agents", "For AI agents", appIcon("ai-agents", 20)]];
+// (2027-01-02, the owner: "the title, opening line and headings of each page go in the data with the Guides menu") Each guide page
+// and the row of guides at the top of a guide's page come from configs/lists/menu-guides.json (core/menus.js arranges it; an add-on
+// adds its own page in its resources/configs/lists/menu-guides.json). Here stays what each opens: its address, by id (an add-on
+// adds its own to GUIDE_AT), and a mark an add-on draws itself (GUIDE_MARKS). A page with no address here is left out.
+const GUIDE_AT = { human: "help", clipping: "help-clipping", ideas: "help-ideas", inbox: "help-inbox", templates: "help-templates",
+  drawing: "help-drawing-desk", catalog: "help-catalog", local: "help-local", agents: "help-agents" };
+const GUIDE_MARKS = {};
+const GUIDE_SAID = new Set();
+// The guides, in the order of the row at the top of the page: [page, guide id, label, logo]
+const guidesRow = () => menuOf("guides").pages.filter((g) => GUIDE_AT[g.id] || (!GUIDE_SAID.has(g.id) && (GUIDE_SAID.add(g.id), console.warn(`menu-guides: "${g.id}" has no address in pages/guides.js`)), false))
+  .map((g) => [GUIDE_AT[g.id], g.id, g.name, GUIDE_MARKS[g.id] || (g.picture ? appIcon(g.picture, 20) : "")]);
+// One Instructions page: its title, a line about it (Markdown: `code`), which guide and which of its "## " parts it shows
+const docPage = (kind) => { const g = menuOf("guides").pages.find((x) => x.id === kind) || { id: kind, name: kind };
+  return { title: g.title || g.name, file: typeof g.guide === "string" && /^[a-z0-9-]+$/.test(g.guide) ? g.guide : "human", section: Array.isArray(g.headings) && g.headings.length ? g.headings : null, blurb: inlineMd(String(g.about || "")) }; };
 // One "## <name>…" part of a guide, up to the next "## ".
 function docSection(text, name) {
   if (Array.isArray(name)) return name.map((n) => docSection(text, n)).join("\n\n");   // several sections, in this order
   const lines = text.split("\n"), start = lines.findIndex((l) => l.startsWith("## " + name));
-  if (start < 0) return text;
+  // (2027-01-02, the owner) a heading that isn't in the guide: this part is said to be missing, with a link to the whole guide
+  if (start < 0) return `## ${name}\n\nThis part of the guide wasn't found in this copy of Pixel Studios. [Open the whole guide](/help)`;
   let end = lines.findIndex((l, i) => i > start && l.startsWith("## "));
   if (end < 0) end = lines.length;
   return lines.slice(start, end).join("\n");
@@ -118,10 +112,10 @@ function mdToHtml(md) {
 // one has a gradient) is drawn afresh wherever it shows: one kept answer drawn twice put the same id on the page twice.
 const guideIcon = (ic) => (typeof ic === "function" ? ic() : ic) || "";
 // The row of guides at the top of a guide's page.
-const guideTabs = (kind) => `<nav class="guide-tabs" aria-label="Guides"><a href="/home" class="guide-tab guide-home"><img src="/logo.svg" alt="" width="20" height="20"><span>Home</span></a>${GUIDES.map(([pg, k, label, ic]) =>
+const guideTabs = (kind) => `<nav class="guide-tabs" aria-label="Guides"><a href="/home" class="guide-tab guide-home"><img src="/logo.svg" alt="" width="20" height="20"><span>Home</span></a>${guidesRow().map(([pg, k, label, ic]) =>
   `<a href="/${pg}" class="guide-tab ${k === kind ? "on" : ""}" ${k === kind ? 'aria-current="page"' : ""}>${guideIcon(ic)}<span>${esc(label)}</span></a>`).join("")}</nav>`;
 async function renderDocs(kind) {
-  const page = DOC_PAGES[kind];
+  const page = docPage(kind);
   const off = kind === "agents" && !agentsOn();
   if (!off && (!DOCS[page.file] || docsShown === "")) {
     const at = location.pathname, left = () => location.pathname !== at;   // another page may be open by the time it comes: then it isn't drawn over that one
@@ -135,7 +129,7 @@ async function renderDocs(kind) {
   const doc = { ...whole, text: page.section ? docSection(whole.text, page.section) : whole.text };
   const agentPath = `${S.config.app_dir || ""}/${AGENT_DOCS}/main.md`;
   const handoff = `Read ${agentPath} and follow it, and my own instructions in ${S.config.app_dir || ""}/user-data/work/user-instructions.md (follow every one there). Pixel Studios runs at http://127.0.0.1:${location.port || 80}. Never post anything unless I ask for that specific video and platform.`;
-  const icon = guideIcon((GUIDES.find(([, k]) => k === kind) || [])[3]);
+  const icon = guideIcon((guidesRow().find(([, k]) => k === kind) || [])[3]);
   $("#main").innerHTML = `
     ${guideTabs(kind)}
     <div class="doc-hero">

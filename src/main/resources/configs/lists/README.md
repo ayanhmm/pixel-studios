@@ -31,3 +31,16 @@ The Filters, Sort and Contents menus above a list (2027-01-02), read by the page
 - `card_parts`: parts many pages' cards have (`preview`, `created`), with `name` and `hidden` (starts hidden until ticked).
 - `every_card`: parts every card can show, added to every page, hidden at first.
 - `contents`: each page's cards, by the page's id: its `name` (in Site Settings → Page menus) and `parts` in order (`id`, `name`, `hidden`; a part given by `id` alone is one of `card_parts`). An add-on adds its own pages in its `resources/configs/lists/page-menus.json`.
+
+## menu-<name>.json: menus that lead to a page
+
+One list per menu (2027-01-02), read by the page when it opens and arranged by one shared reader, `static/js/core/menus.js` (plain functions, tested in node by `src/test/frontend/menus.mjs`). Reordering, renaming or regrouping entries here changes the menu; what an entry opens stays in the page's code, found by its `id`. Never change an id.
+
+- `sections`: `id`, `name`, in order.
+- `groups`: `id`, `section`, `name`, `picture` (an app icon's name), `about`, and `pages` (page ids, in order).
+- `pages`: `id`, `name`, `picture`, `about`, and what the menu needs besides (`tabs`, or for the Guides menu `title`, `guide` and `headings`).
+- An add-on adds its own entries in its `resources/configs/lists/menu-<name>.json`, each saying where it goes: `group` (which group it joins) and `after` (the entry it follows). One whose place isn't there goes last, under **More**, so it is never lost.
+
+### menu-guides.json
+
+The guides in the row at the top of a guide's page (⚙ ▾ → How to use), read by `pages/guides.js`. Each page: `id`, `name` (its tab), `picture`, `title`, `about` (the line under the title; `` `code` `` in backticks), `guide` (which guide it shows: `human` is `README.md` with `docs/guide/`) and `headings` (the `## ` parts of that guide it shows, in order; none shows the whole guide). A heading that isn't in the guide shows a notice with a link to the whole guide. Each page's address stays in `pages/guides.js` (`GUIDE_AT`); an add-on adds its own address there from its page code. `MenuGuidesTest` checks every heading against the guide, without add-ons and with each add-on's own chapters.

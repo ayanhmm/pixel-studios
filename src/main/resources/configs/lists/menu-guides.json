@@ -1,0 +1,102 @@
+{
+ "about": "The Guides menu: the row of guides at the top of a guide's page, in this order, and each guide page's title, opening line (about, with `code` in backticks) and the headings of the guide it shows (each a \"## \" heading of docs/guide/ or an add-on's guide/, in this order; none: the whole guide). guide: which guide's text (human: README.md's opening and docs/guide/, joined by the server; agents: the agents' guide). The address each opens stays in the page's code (pages/guides.js GUIDE_AT), found by the id. An add-on adds its guide page in its own resources/configs/lists/menu-guides.json, with \"after\".",
+ "pages": [
+  {
+   "id": "human",
+   "name": "How to use",
+   "picture": "how-to-use",
+   "title": "How to use Pixel Studios",
+   "guide": "human",
+   "about": "The full guide, the same as `docs/guide/` in the app folder."
+  },
+  {
+   "id": "clipping",
+   "name": "Clipping projects",
+   "picture": "video-clipping",
+   "title": "Clipping projects",
+   "guide": "human",
+   "headings": [
+    "Clipping projects"
+   ],
+   "about": "How to make shorts from long videos with the clipping sites, and which videos you're allowed to clip. Part of the guide in `docs/guide/`."
+  },
+  {
+   "id": "ideas",
+   "name": "Idea Board",
+   "picture": "idea-board",
+   "title": "Idea Board",
+   "guide": "human",
+   "headings": [
+    "Idea Board"
+   ],
+   "about": "How to keep ideas, notes and pictures for later, and turn one into a video. Part of the guide in `docs/guide/`."
+  },
+  {
+   "id": "inbox",
+   "name": "AI Scripts",
+   "picture": "script-inbox",
+   "title": "AI Scripts",
+   "guide": "human",
+   "headings": [
+    "AI Scripts"
+   ],
+   "about": "How AI agents hand you scripts, and how you review them and make videos. Part of the guide in `docs/guide/`."
+  },
+  {
+   "id": "templates",
+   "name": "Catalog",
+   "picture": "templates",
+   "title": "Catalog: templates",
+   "guide": "human",
+   "headings": [
+    "Templates"
+   ],
+   "about": "The Catalog section: how scenes the studio makes look and move: blocks, templates, what they need, and using them on projects, videos and scenes. Part of the guide in `docs/guide/`."
+  },
+  {
+   "id": "drawing",
+   "name": "Drawing desk",
+   "picture": "images",
+   "title": "Drawing desk",
+   "guide": "human",
+   "headings": [
+    "Drawing desk"
+   ],
+   "about": "How to draw characters, places and things that move: the tools, the layers, a first character step by step. Part of the guide in `docs/guide/`."
+  },
+  {
+   "id": "catalog",
+   "name": "Connections",
+   "picture": "catalog",
+   "title": "Connections",
+   "guide": "human",
+   "headings": [
+    "Connections",
+    "Config files",
+    "Sound: music and voiceovers",
+    "Openverse",
+    "Captions: a captioned version"
+   ],
+   "about": "Connections' pages: video, clipping and caption sites, your audio and images, Openverse, and models on your own Mac. Part of the guide in `docs/guide/`."
+  },
+  {
+   "id": "local",
+   "name": "Local models",
+   "picture": "local-models",
+   "title": "Local models",
+   "guide": "human",
+   "headings": [
+    "Local models"
+   ],
+   "about": "Add tools and models that run on your own Mac: roles, the folder each model lives in, pixel-host.json, testing, and step-by-step setups for the ones on this Mac. The guide of the locally hosted models add-on (`user-additional-features/locally hosted models/guide/`); without it, `docs/guide/08-local-models.md` says what is missing."
+  },
+  {
+   "id": "agents",
+   "name": "For AI agents",
+   "picture": "ai-agents",
+   "title": "Instructions for AI agents",
+   "guide": "agents",
+   "about": "What an AI agent (for example Claude Code) needs to run the studio for you: what it may and may not do, the API, and a recipe. The same as the `user-additional-features/agent autopilot/agents` folder in the app folder (start at `agents/main.md`)."
+  }
+ ]
+}
