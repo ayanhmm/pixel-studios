@@ -4,6 +4,7 @@ import pixelstudios.util.Keys;
 import pixelstudios.videos.api.VideoKeys;
 import pixelstudios.store.Records;
 import pixelstudios.store.Store;
+import pixelstudios.videos.SceneBeats;
 import pixelstudios.voices.VoiceMore;
 import pixelstudios.util.Util;
 import java.util.List;
@@ -13,7 +14,7 @@ import java.util.Map;
 public final class SfxTimesValidator {
     private SfxTimesValidator() {}
 
-    /** {clips, voices?, camera_notes?}: the 400 message, or null. */
+    /** {clips, voices?, camera_notes?, beats?}: the 400 message, or null. */
     public static String error(Map<String, Object> reel, Map<String, Object> body) {
         Map<String, Object> by = Util.map(body.get(Keys.CLIPS));
         for (var e : by.entrySet()) {
@@ -33,6 +34,11 @@ public final class SfxTimesValidator {
         for (var e : notes.entrySet()) {
             if (Records.findClip(reel, e.getKey()) == null) return "no scene " + e.getKey();
             if (!(e.getValue() instanceof String) || Util.str(notes, e.getKey()).length() > 300) return "a camera note is text (at most 300)";
+        }
+        for (var e : Util.map(body.get(SceneBeats.KEY)).entrySet()) {   // (2027-01-02) {clip id: when things happen in it, as drawn}
+            if (Records.findClip(reel, e.getKey()) == null) return "no scene " + e.getKey();
+            String bad = SceneBeats.error(e.getValue());
+            if (bad != null) return bad;
         }
         return null;
     }

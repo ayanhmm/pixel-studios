@@ -105,6 +105,8 @@ public final class VideoWarnings {
             out.add(alert.equals("left-out-made-missing") ? buildMakes(w) : w);
         }
         pictures(reel, clip, t, label, id, out);
+        DraggingScenes.Drag drag = DraggingScenes.of(reel, clip, c);   // (2027-01-02) nothing new happens for a while after its words
+        if (drag != null) { Map<String, Object> w = Util.obj("scene", label, "scene_id", id); w.putAll(DraggingScenes.warning(drag)); out.add(w); }
     }
 
     /** (2027-01-01) What the list's rules may ask of a scene (the facts in configs/lists/warnings/). c: Model.clipOut. */

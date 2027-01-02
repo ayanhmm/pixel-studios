@@ -139,6 +139,7 @@ public final class Model {
                 : fullPrompt(project, Util.str(clip, Keys.PROMPT)) + (story.isEmpty() ? "" : ". " + story) + (camera.isEmpty() ? "" : ". Camera: " + camera));
         out.put(Keys.FILE, Util.truthy(clip, Keys.ORIGINAL) ? "user-data/" + Util.str(clip, Keys.ORIGINAL) : "");   // the clip as downloaded; it's cropped at Build
         out.put(VideoKeys.ORIGINAL_FILE, Util.truthy(clip, Keys.ORIGINAL) ? "user-data/" + Util.str(clip, Keys.ORIGINAL) : "");
+        if (out.remove(SceneBeats.KEY) != null) out.put("beats_fresh", SceneBeats.fresh(reel, clip) != null);   // (2027-01-02) measured as it is now: the page needn't send them again
         return out;
     }
 

@@ -39,7 +39,7 @@ public final class ClipCopies {
      *  copied, so a field added later is copied too: its template's own settings, cast (each one's place and size),
      *  layers, morphs, variants, SFX, elements, background, voice pick, words, watermark choice. */
     static final List<String> NOT_COPIED = List.of("id", "status", "original", "error", "source_name", "source_site", "rendered", "rendering",
-            "duration", "width", "height", "edit", "crop", "voice", "voice_remake", "voice_missing", "sfx_times", "voice_times", "camera_note", "waiting_since", "_v", "_at");
+            "duration", "width", "height", "edit", "crop", "voice", "voice_remake", "voice_missing", "sfx_times", "voice_times", "camera_note", "beats", "waiting_since", "_v", "_at");
     public static Map<String, Object> duplicate(Map<String, Object> clip) {
         @SuppressWarnings("unchecked") Map<String, Object> copy = (Map<String, Object>) Json.parse(Json.write(clip));
         NOT_COPIED.forEach(copy::remove);

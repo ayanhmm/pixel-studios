@@ -12,6 +12,8 @@ public interface ClipService {
 
     /** {clips: {clip id: [{audio, at: s into the scene, volume?}]}, voices?, camera_notes?}: when each scene's SFX play. */
     Response sfxTimes(Map<String, Object> reel, Map<String, Object> body);
+    Response trimEnds(Map<String, Object> reel, Map<String, Object> body);
+    Response sceneLengths(Map<String, Object> reel, Map<String, Object> body);
 
     /** {clip_ids}: the scenes in a new order. */
     Response order(Map<String, Object> reel, Map<String, Object> body);

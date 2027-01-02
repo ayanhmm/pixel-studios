@@ -22,6 +22,8 @@ import java.util.Map;
 import pixelstudios.videos.Builds;
 import pixelstudios.videos.ClipCopies;
 import pixelstudios.videos.Model;
+import pixelstudios.videos.SceneBeats;
+import pixelstudios.videos.DraggingScenes;
 import pixelstudios.videos.api.ClipService;
 import pixelstudios.videos.validation.SfxTimesValidator;
 
@@ -64,7 +66,39 @@ public final class ClipServiceImpl implements ClipService {
             if (ts.isEmpty()) c.remove(Keys.VOICE_TIMES); else c.put(Keys.VOICE_TIMES, ts);
             StoreSaves.saveClip(reel, c);
         }
+        for (var e : Util.map(body.get(SceneBeats.KEY)).entrySet()) {   // (2027-01-02) after its voice times: they are part of what it was measured with
+            Map<String, Object> c = Records.findClip(reel, e.getKey());
+            SceneBeats.put(reel, c, Util.map(e.getValue()));
+            StoreSaves.saveClip(reel, c);
+        }
         return Response.ok(Util.obj(Keys.OK, true, Keys.CLIPS, by.size()));
+    }
+
+    /** (2027-01-02) {scenes: [scene id…]}: each that still drags ends sooner (DraggingScenes, checked again now). */
+    @Override public Response trimEnds(Map<String, Object> reel, Map<String, Object> body) {
+        List<Object> ids = Util.list(body.get("scenes"));
+        if (ids.isEmpty() || ids.size() > Scenes.MAX_SCENES) return Response.err(400, "scenes is a list of the scenes' ids to trim");
+        List<Object> done = new ArrayList<>(), skipped = new ArrayList<>();
+        for (Object o : ids) {
+            Map<String, Object> c = Records.findClip(reel, String.valueOf(o));
+            if (c == null) return Response.err(400, "no scene " + o);
+            Map<String, Object> r = DraggingScenes.trim(reel, c);
+            (r.containsKey("reason") ? skipped : done).add(r);
+        }
+        return Response.ok(Util.obj("trimmed", done, "skipped", skipped));
+    }
+
+    /** (2027-01-02) {scenes: [{id, length, auto}]}: their lengths put back (the undo of a trim). */
+    @Override public Response sceneLengths(Map<String, Object> reel, Map<String, Object> body) {
+        List<Map<String, Object>> list = Util.maps(body.get("scenes"));
+        if (list.isEmpty() || list.size() > Scenes.MAX_SCENES) return Response.err(400, "scenes is a list of {id, length, auto}");
+        for (Map<String, Object> x : list) {
+            if (Records.findClip(reel, Util.str(x, Keys.ID)) == null) return Response.err(400, "no scene " + Util.str(x, Keys.ID));
+            if (!(x.get(Keys.LENGTH) instanceof Number n) || n.doubleValue() < 0.5 || n.doubleValue() > 600) return Response.err(400, "a scene's length is 0.5–600 s");
+            if (x.get("auto") != null && !(x.get("auto") instanceof Boolean)) return Response.err(400, "auto is true or false");
+        }
+        for (Map<String, Object> x : list) DraggingScenes.set(reel, Records.findClip(reel, Util.str(x, Keys.ID)), Util.round3(Util.num(x, Keys.LENGTH)), Boolean.TRUE.equals(x.get("auto")));
+        return Response.ok(Util.obj(Keys.OK, true));
     }
 
     @Override public Response order(Map<String, Object> reel, Map<String, Object> body) {

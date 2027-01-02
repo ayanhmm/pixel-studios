@@ -8,6 +8,8 @@ import pixelstudios.http.Response;
 import pixelstudios.http.Routes;
 import pixelstudios.ai.Ideas;
 import pixelstudios.store.Store;
+import pixelstudios.store.AlertLimits;
+import pixelstudios.catalog.WarningList;
 import pixelstudios.store.StoreFiles;
 import pixelstudios.store.StoreLoader;
 import pixelstudios.videos.Media;
@@ -102,7 +104,22 @@ public final class StudioRoutes {
                 long a = body.get(Keys.AUTOSAVE) instanceof Number n ? n.longValue() : Long.parseLong(body.get(Keys.AUTOSAVE).toString());
                 s.put(Keys.AUTOSAVE, Math.max(0, Math.min(3600, a)));
             }
+            if (body.containsKey(AlertLimits.KEY)) {   // (2027-01-02) the owner's alert limits, {alert id: {limit: number, or null for the list's}}
+                Map<String, Object> limits = new java.util.LinkedHashMap<>(Util.map(s.get(AlertLimits.KEY)));
+                for (var a : Util.map(body.get(AlertLimits.KEY)).entrySet()) {
+                    Map<String, Object> mine = new java.util.LinkedHashMap<>(Util.map(limits.get(a.getKey())));
+                    for (var l : Util.map(a.getValue()).entrySet()) {
+                        if (l.getValue() == null) { mine.remove(l.getKey()); continue; }
+                        String bad = WarningList.limitError(a.getKey(), l.getKey(), l.getValue());
+                        if (bad != null) return Response.err(400, bad);
+                        mine.put(l.getKey(), Util.round3(((Number) l.getValue()).doubleValue()));
+                    }
+                    if (mine.isEmpty()) limits.remove(a.getKey()); else limits.put(a.getKey(), mine);
+                }
+                s.put(AlertLimits.KEY, limits);
+            }
             StoreFiles.writeJson(SettingsDao.file(), s);
+            AlertLimits.reset();
             return Response.ok(Util.map(ApiState.publicState().get(Keys.CONFIG)));
         }
         if (q.is("POST", "reveal-data")) {

@@ -8,7 +8,12 @@ const warnDef = (id) => (LISTS_NOW().warnings?.warnings || []).find((w) => w.id 
 /** A value as the wording shows it (as the server's WarningList.show: 2, 2.5). */
 const warnShow = (v) => typeof v === "number" ? String(Number.isInteger(v) ? v : Number(v.toPrecision(12))) : String(v ?? "");
 /** One of its limits (the fallback when the list hasn't got it). */
-const warnLimit = (id, name, fallback) => { const v = warnDef(id)?.limits?.[name]?.value; return typeof v === "number" ? v : fallback; };
+// (2027-01-02) the owner's own value (Site Settings → Alerts, S.config.alert_limits) wins when it is within the list's min and max
+const warnLimit = (id, name, fallback) => {
+  const l = warnDef(id)?.limits?.[name], own = (typeof S !== "undefined" ? S.config?.alert_limits : null)?.[id]?.[name];
+  if (typeof own === "number" && typeof l?.min === "number" && typeof l?.max === "number" && own >= l.min && own <= l.max) return own;
+  return typeof l?.value === "number" ? l.value : fallback;
+};
 /** Its name: the kind the alerts show and a turned-off alert saves. */
 const warnName = (id) => warnDef(id)?.name || id;
 /** On at first (one that starts off shows only once turned on). */
@@ -17,5 +22,5 @@ const warnOn = (id) => warnDef(id)?.on !== false;
 function warnText(id, vars = {}, form = "") {
   const d = warnDef(id); if (!d) return "";
   const t = typeof d.text === "string" ? d.text : (d.text[form] ?? Object.values(d.text)[0]);
-  return String(t).replace(/\{([a-z_]+)}/g, (m, k) => k in vars ? warnShow(vars[k]) : d.limits?.[k] ? warnShow(d.limits[k].value) : m);
+  return String(t).replace(/\{([a-z_]+)}/g, (m, k) => k in vars ? warnShow(vars[k]) : d.limits?.[k] ? warnShow(warnLimit(id, k, d.limits[k].value)) : m);
 }
