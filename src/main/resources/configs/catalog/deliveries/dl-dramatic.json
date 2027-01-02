@@ -1,0 +1,12 @@
+{
+  "id": "dl-dramatic",
+  "order": 80,
+  "name": "dramatic",
+  "description": "Intense, like a storyteller at the big moment. Low pitch that climbs, slow pace, volume building up, with a held pause before the last words.",
+  "speed": 0.9,
+  "pitch": -1.0,
+  "volume": 1.0,
+  "reverb": 0.25,
+  "pause": 0.7,
+  "tags": ["story"]
+}

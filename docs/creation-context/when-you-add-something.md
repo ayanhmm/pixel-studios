@@ -32,6 +32,11 @@ The owner: whenever something is touched, the test studio is updated too. The bu
 
 ## A built-in list, card, preset or menu entry
 Its name, description, order and values go in a config file, and the page only draws it: [config-or-code.md](config-or-code.md) says what goes where and how.
+- **A limit both sides check** (2027-01-02): an entry in `configs/lists/limits.json`, its id with today's number and highest in `config/Limits.java` (`KNOWN`), `Limits.value("id")` where the server checks and `studioLimit("id")` on the page. `LimitsTest` fails until all four are there.
+- **A font** (2027-01-02): an entry in `configs/lists/fonts.json` with `use` `drawn` (and its `weight`, `mac` and `windows` file names) or `notes` (the families the browser tries). Nothing else: the server and the page read it.
+- **A built-in Catalog card** (2027-01-02): a file `configs/catalog/<kind>/<id>.json` (the studio's, or the add-on's own `resources/configs/catalog/`), named after its id, with the fields the Catalog shows and an `"order"` number between its neighbours'. Nothing in code: the studio marks it built in. The unit test `CardFilesTest` counts each kind: raise its number.
+- **A new video's default** (2027-01-02): a value in `configs/lists/video-defaults.json` and the same in `Records.BUILT_IN` (the fallback), checked like a video's own setting.
+- **A ready colour theme** (2027-01-02): an entry in `configs/lists/colour-themes.json` with a new id and its three colours each side. Nothing else.
 
 ## An add-on
 | Update | Where |

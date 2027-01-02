@@ -1,0 +1,9 @@
+{
+  "id": "m-face-surprised",
+  "order": 180,
+  "name": "Surprised (face)",
+  "description": "Brows up, eyes wide, a round o of a mouth. Needs ps-brows-raised, ps-eyes-wide, ps-mouth-surprised (each only if drawn).",
+  "tags": ["face", "expression", "surprised"],
+  "steps": [{"part": "brows", "kind": "show", "position": "raised", "duration": 1.5}, {"part": "eyes", "kind": "show", "position": "wide", "duration": 1.5}, {"part": "mouth", "kind": "show", "position": "surprised", "duration": 1.5}],
+  "when": "always"
+}

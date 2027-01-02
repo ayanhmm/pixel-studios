@@ -1,0 +1,21 @@
+{
+  "about": "What a new video and project start from (2027-01-02): each setting of a video that neither it nor its project has set. The page shows these as the level above the project (Setup → Voice and style), and the server uses them when it makes a video. Each is checked at start as a video's own setting is (scenes/VideoDefaults.java); a wrong one keeps its built-in value, and the log names it. null means not set (subtitles: the template decides; video_style_settings: none).",
+  "defaults": {
+    "language": "",
+    "voice": "",
+    "subtitles": null,
+    "template": "",
+    "music_mood": "",
+    "maker": "site",
+    "camera": "",
+    "voice_style": "plain",
+    "voice_model": "",
+    "voice_volume": 100,
+    "loudness": "off",
+    "video_checks": "off",
+    "equaliser": "off",
+    "auto_ducking": "off",
+    "video_style": "",
+    "video_style_settings": null
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "id": "m3d-obj-bob",
+  "order": 210,
+  "name": "Bob up and down (3D)",
+  "description": "3D: the whole model rises and settles: floating, hovering.",
+  "tags": ["3d"],
+  "type": "3d",
+  "steps": [{"part": "whole", "kind": "bob"}],
+  "when": "always"
+}

@@ -118,6 +118,17 @@ public final class Config {
         return listsWithoutLoad;
     }
 
+    private static volatile Path cardsRead;
+    private static volatile Map<String, List<Map<String, Object>>> cardsWithoutLoad = Map.of();
+    /** (2027-01-02) The built-in Catalog cards of one kind ("movements", "poses"…), the studio's then the add-ons', in their order,
+     *  each marked builtin: {@link CardFiles}. Without the config files loaded (unit tests), read now the same way. */
+    public static List<Map<String, Object>> builtinCards(String kind) {
+        if (registry != null) return registry.cards().getOrDefault(kind, List.of());
+        if (app == null) return List.of();
+        if (!app.equals(cardsRead)) { cardsWithoutLoad = Collections.unmodifiableMap(CardFiles.readAll(app.resolve(CONFIGS)).cards()); cardsRead = app; }
+        return cardsWithoutLoad.getOrDefault(kind, List.of());
+    }
+
     public static void load() {
         app = Path.of(env("PIXEL_STUDIOS_APP", appFolder())).toAbsolutePath().normalize();
         statics = app.resolve("static");

@@ -1,5 +1,6 @@
 package pixelstudios.addons.voicestudio.render;
 
+import pixelstudios.addons.voicestudio.validation.ReadyEqualisers;
 import pixelstudios.addons.voicestudio.api.Equalisers;
 import pixelstudios.addons.voicestudio.api.VoiceStudioKeys;
 import pixelstudios.addons.voicestudio.dao.EqualiserDao;
@@ -44,7 +45,7 @@ public final class EqualiserFilters {
 
     /** A ready-made equaliser or one of the owner's, by id, or null. */
     public static Map<String, Object> byId(String id) {
-        if (Equalisers.READY.containsKey(id)) return Equalisers.READY.get(id);
+        if (ReadyEqualisers.all().containsKey(id)) return ReadyEqualisers.all().get(id);
         if (!EqualiserValidator.isOwnId(id)) return null;
         synchronized (Store.LOCK) { return EqualiserDao.list().stream().filter(e -> Util.str(e, Keys.ID).equals(id)).findFirst().orElse(null); }
     }

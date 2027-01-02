@@ -93,6 +93,6 @@ public final class LibraryFiltersTest {
     }
 
     private static List<Path> files(Path dir, String ending) throws IOException {
-        try (Stream<Path> s = Files.walk(dir)) { return s.filter(p -> p.toString().endsWith(ending)).sorted().toList(); }
+        try (Stream<Path> s = Files.walk(dir)) { return s.filter(p -> p.toString().replace('\\', '/').endsWith(ending)).sorted().toList(); }   // (on Windows too)
     }
 }

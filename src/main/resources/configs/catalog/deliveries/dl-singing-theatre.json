@@ -1,0 +1,12 @@
+{
+  "id": "dl-singing-theatre",
+  "order": 180,
+  "name": "singing theatre",
+  "description": "pitch: high, wide range, soaring. speed: very slow, long held notes. volume: loud, projecting. style: Broadway musical ballad, belting, sung with vibrato. emotion: passionate, triumphant.",
+  "speed": 1.0,
+  "pitch": 0.0,
+  "volume": 0.0,
+  "reverb": 0.0,
+  "pause": 0.4,
+  "tags": ["singing", "loud"]
+}

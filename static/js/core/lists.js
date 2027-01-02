@@ -41,4 +41,8 @@ const libraryTags = (part) => SOURCE_LIST().filter((s) => (s.library_tag_in || [
 
 // (2027-01-02, the owner: "messages that name a model… take the names from the models really offered for that job")
 // " (whisper.cpp)": the models that come with the app for a role (ListsScript), for a message; "" when none are.
+// (2027-01-02, the owner: "limits written twice… put each once in configs/lists/limits.json; both sides read it") A limit the
+// page and the server both check, by its id, with the number the server uses (config/Limits.java via /lists.js). The server
+// always checks; the page only says it sooner.
+const studioLimit = (id) => (window.LIMITS || {})[id];
 const offeredModels = (role) => { const n = (window.OFFERED_MODELS || {})[role] || []; return n.length ? ` (${n.map(esc).join(", ")})` : ""; };

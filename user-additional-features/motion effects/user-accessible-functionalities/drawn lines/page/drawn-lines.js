@@ -26,7 +26,7 @@ const mfxSweep = (p) => {
 };
 
 (globalThis.mfxRegister || ((e) => (globalThis.MFX_WAITING ||= []).push(e)))({   // (see core/registry.js)
-  id: "drawn-lines", pic: "pen", name: "Drawn lines", order: 20, parts: ["big_text", "captions"],
+  id: "drawn-lines", pic: "pen", parts: ["big_text", "captions"],
   looks: Object.keys(MFX_LINES).map((n) => ({ name: n, settings: { fx_line: n } })),
   wrap(ctx, part, info, html) {
     const kind = mfxVal(ctx, part, "fx_line", "None"), L = mfxPick(MFX_LINES, kind);

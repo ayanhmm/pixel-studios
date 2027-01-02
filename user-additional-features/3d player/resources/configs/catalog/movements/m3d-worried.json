@@ -1,0 +1,10 @@
+{
+  "id": "m3d-worried",
+  "order": 330,
+  "name": "Worried (3D face)",
+  "description": "3D face: worried, head down and to one side.",
+  "tags": ["3d"],
+  "type": "3d",
+  "steps": [{"part": "mouth", "kind": "show", "position": "worried", "duration": 2.5}, {"part": "f-eyebrows-inner-up-l", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "deg": 100.0}, {"at": 1.0, "deg": 100.0}]}, {"part": "f-eyebrows-inner-up-r", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "deg": 100.0}, {"at": 1.0, "deg": 100.0}]}, {"part": "f-mouth-depression", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "deg": 85.0}, {"at": 1.0, "deg": 85.0}]}, {"part": "head", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "swing": 10.0}, {"at": 1.0, "swing": 10.0}]}, {"part": "head", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "deg": 9.0}, {"at": 1.0, "deg": 9.0}]}],
+  "when": "always"
+}

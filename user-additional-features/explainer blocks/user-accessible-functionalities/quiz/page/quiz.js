@@ -2,7 +2,7 @@
 // then the answer shown (the right option turns the accent colour with a tick, the others fade). The answer can be
 // pinned to a moment of the scene (a word: "the answer is…"); else it comes after the countdown.
 xbRegister({
-  id: "quiz", name: "Quiz", icon: "❓", order: 10,
+  id: "quiz", icon: "❓",
   sample: { question: "Which planet is the largest?", options: ["Earth", "Jupiter", "Mars", "Venus"], answer: 1, think: 3 },
   moments: (d) => [["reveal", "When the answer shows"], ...(d.options || []).map((_, k) => [`option:${k}`, `When option ${k + 1} pops in`])],
   colours: (d, th, got) => [["question", "Question", th.text], ["options", "Options' words", th.text], ["option_back", "Behind the options", "transparent"], ["edges", "Options' edges", th.line], ["letters", "Circles", th.line], ["letter_text", "A B C D", got("options", th.text)],

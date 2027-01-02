@@ -21,4 +21,11 @@ public interface ConfigSource {
 
     /** Every entry under this kind (a folder: "sites", "lists"), at any depth, in name order. */
     List<ConfigEntry> all(String owner, String kind);
+
+    /** (2027-01-02) Like {@link #all}, for a kind whose entries are each used on their own (the built-in cards): one that can't be
+     *  read is left out and named in {@code problems}, and the others are still given. */
+    default List<ConfigEntry> allReadable(String owner, String kind, List<String> problems) {
+        try { return all(owner, kind); }
+        catch (ConfigException e) { problems.add(e.getMessage()); return List.of(); }
+    }
 }

@@ -1,0 +1,10 @@
+{
+  "id": "m3d-point",
+  "order": 150,
+  "name": "Point (one arm out)",
+  "description": "3D: the arm on the screen's right goes out and the index finger points.",
+  "tags": ["3d"],
+  "type": "3d",
+  "steps": [{"part": "thumb-r", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "deg": 35.0}, {"at": 1.0, "deg": 35.0}]}, {"part": "index-r", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "deg": 0.0}, {"at": 1.0, "deg": 0.0}]}, {"part": "middle-r", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "deg": 82.0}, {"at": 1.0, "deg": 82.0}]}, {"part": "ring-r", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "deg": 82.0}, {"at": 1.0, "deg": 82.0}]}, {"part": "pinky-r", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "deg": 82.0}, {"at": 1.0, "deg": 82.0}]}, {"part": "arm-r", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "deg": -62.0}, {"at": 1.0, "deg": -62.0}]}, {"part": "arm-r", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "swing": -35.0}, {"at": 1.0, "swing": -35.0}]}],
+  "when": "always"
+}

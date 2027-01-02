@@ -24,11 +24,11 @@ public final class CoverTemplateServiceImpl implements CoverTemplateService {
         own.sort((a, b) -> Util.str(b, Keys.CREATED).compareTo(Util.str(a, Keys.CREATED)));
         List<Object> out = new ArrayList<>();
         for (Map<String, Object> m : own) { Map<String, Object> o = new LinkedHashMap<>(m); o.put(Keys.BUILTIN, false); out.add(o); }
-        out.addAll(BuiltinCovers.ALL);
+        out.addAll(BuiltinCovers.all());
         return out;
     }
     private Map<String, Object> get(String id) {
-        for (Map<String, Object> b : BuiltinCovers.ALL) if (Util.str(b, Keys.ID).equals(id)) return b;
+        for (Map<String, Object> b : BuiltinCovers.all()) if (Util.str(b, Keys.ID).equals(id)) return b;
         return mine.get(id);
     }
 

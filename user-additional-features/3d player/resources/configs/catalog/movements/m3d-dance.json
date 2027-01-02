@@ -1,0 +1,10 @@
+{
+  "id": "m3d-dance",
+  "order": 460,
+  "name": "Dance",
+  "description": "3D: bouncing, swaying, arms swinging up in turn.",
+  "tags": ["3d"],
+  "type": "3d",
+  "steps": [{"part": "body", "kind": "keys", "duration": 1.2, "keys": [{"at": 0.0, "y": 0.0}, {"at": 0.25, "y": 2.4}, {"at": 0.5, "y": 0.0}, {"at": 0.75, "y": 2.4}, {"at": 1.0, "y": 0.0}]}, {"part": "spine", "kind": "keys", "duration": 1.2, "keys": [{"at": 0.0, "deg": -9.0}, {"at": 0.5, "deg": 9.0}, {"at": 1.0, "deg": -9.0}]}, {"part": "head", "kind": "keys", "duration": 1.2, "keys": [{"at": 0.0, "deg": 7.0}, {"at": 0.5, "deg": -7.0}, {"at": 1.0, "deg": 7.0}]}, {"part": "arm-r", "kind": "keys", "duration": 1.2, "keys": [{"at": 0.0, "deg": -20.0}, {"at": 0.5, "deg": -115.0}, {"at": 1.0, "deg": -20.0}]}, {"part": "arm-l", "kind": "keys", "duration": 1.2, "keys": [{"at": 0.0, "deg": 115.0}, {"at": 0.5, "deg": 20.0}, {"at": 1.0, "deg": 115.0}]}, {"part": "forearm-r", "kind": "keys", "duration": 1.2, "keys": [{"at": 0.0, "swing": -80.0}, {"at": 0.5, "swing": -45.0}, {"at": 1.0, "swing": -80.0}]}, {"part": "forearm-l", "kind": "keys", "duration": 1.2, "keys": [{"at": 0.0, "swing": -45.0}, {"at": 0.5, "swing": -80.0}, {"at": 1.0, "swing": -45.0}]}, {"part": "shin-l", "kind": "keys", "duration": 1.2, "keys": [{"at": 0.0, "swing": 4.0}, {"at": 0.25, "swing": 26.0}, {"at": 0.5, "swing": 4.0}, {"at": 1.0, "swing": 4.0}]}, {"part": "shin-r", "kind": "keys", "duration": 1.2, "keys": [{"at": 0.0, "swing": 4.0}, {"at": 0.5, "swing": 4.0}, {"at": 0.75, "swing": 26.0}, {"at": 1.0, "swing": 4.0}]}],
+  "when": "always"
+}

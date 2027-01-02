@@ -1,0 +1,10 @@
+{
+  "id": "m3d-pec-bounce",
+  "order": 470,
+  "name": "Pec bounce",
+  "description": "3D, grown-up built characters only: the chest goes up and down one side at a time, right, left, right.",
+  "tags": ["3d"],
+  "type": "3d",
+  "steps": [{"part": "breast-r", "kind": "keys", "duration": 0.9, "keys": [{"at": 0.0, "y": 0.0}, {"at": 0.14, "y": -2.3}, {"at": 0.3, "y": 0.5}, {"at": 0.42, "y": 0.0}, {"at": 1.0, "y": 0.0}]}, {"part": "breast-l", "kind": "keys", "duration": 0.9, "keys": [{"at": 0.0, "y": 0.0}, {"at": 0.14, "y": -2.3}, {"at": 0.3, "y": 0.5}, {"at": 0.42, "y": 0.0}, {"at": 1.0, "y": 0.0}], "phase": 0.5}],
+  "when": "always"
+}

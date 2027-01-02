@@ -13,6 +13,7 @@ Whether what was sent can be used, and the settings filled in where something wa
 - `SoundNameValidator`: the name a made sound is saved under.
 - `VoicePresetValidator`: one of the owner's own voices.
 - `EqualiserValidator`: an equaliser and its bands.
+- `ReadyEqualisers` (2027-01-02): the ready-made equalisers, from `resources/configs/catalog/equalisers/`, each checked as a person's own is; a wrong one is left out and named in the log.
 
 ## Depends on
 

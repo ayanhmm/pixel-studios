@@ -2,6 +2,7 @@ package pixelstudios.addons.voicestudio.service;
 
 import pixelstudios.addons.voicestudio.api.VoicePresetService;
 import pixelstudios.addons.voicestudio.dao.VoicePresetDao;
+import pixelstudios.addons.voicestudio.validation.ReadyTunings;
 import pixelstudios.addons.voicestudio.validation.VoicePresetValidator;
 import pixelstudios.catalog.MediaDetails;
 import pixelstudios.http.Response;
@@ -20,7 +21,7 @@ public final class VoicePresetServiceImpl implements VoicePresetService {
     // Picking one copies its settings onto the take (or a voice card's effects): changing or deleting it later changes
     // nothing already set. Kept in user-data/settings/voice-studio-voices.json (on its own: this folder's user-data/).
     @Override public Response list() {
-        synchronized (Store.LOCK) { return Response.ok(Util.obj(Keys.VOICES, new ArrayList<>(VoicePresetDao.list()))); }
+        synchronized (Store.LOCK) { return Response.ok(Util.obj(Keys.VOICES, new ArrayList<>(VoicePresetDao.list()), "ready", ReadyTunings.all())); }   // (2027-01-02) and the ready-made ones
     }
 
     @Override public Response remove(String id) {

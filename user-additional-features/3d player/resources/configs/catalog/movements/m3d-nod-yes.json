@@ -1,0 +1,11 @@
+{
+  "id": "m3d-nod-yes",
+  "order": 250,
+  "name": "Nod yes",
+  "description": "3D: two quick nods of the head: agreeing.",
+  "tags": ["3d"],
+  "type": "3d",
+  "steps": [{"part": "head", "kind": "keys", "duration": 1.3, "keys": [{"at": 0.0, "swing": 0.0}, {"at": 0.2, "swing": 18.0}, {"at": 0.4, "swing": -3.0}, {"at": 0.62, "swing": 16.0}, {"at": 1.0, "swing": 0.0}]}],
+  "when": "always",
+  "once": true
+}

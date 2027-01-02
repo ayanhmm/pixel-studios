@@ -13,7 +13,7 @@ import pixelstudios.store.Bin;
 import pixelstudios.store.Store;
 import pixelstudios.store.StoreSaves;
 import pixelstudios.config.Config;
-import pixelstudios.util.Fonts;
+import pixelstudios.config.Fonts;
 import pixelstudios.util.Json;
 import pixelstudios.util.Util;
 import java.io.IOException;

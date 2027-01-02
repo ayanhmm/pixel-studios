@@ -1,0 +1,8 @@
+{
+  "id": "walk",
+  "order": 50,
+  "name": "Walk in",
+  "description": "Legs and arms swing as it walks in (character block Walk in). Needs ps-leg-l and ps-leg-r.",
+  "tags": ["legs"],
+  "action": "walk"
+}

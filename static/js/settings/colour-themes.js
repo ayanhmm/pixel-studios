@@ -9,16 +9,17 @@ const CT_HEX = /^#[0-9a-f]{6}$/i;
 const CT_VALUE = /^(#[0-9a-f]{6}|rgba\(\d{1,3}, \d{1,3}, \d{1,3}, (0|1|0?\.\d{1,3})\)|linear-gradient\(180deg, #[0-9a-f]{6}, #[0-9a-f]{6}\))$/i;
 const CT_KEY = /^--[a-z][a-z0-9-]{0,23}$/;
 const CT_MORE = ["panel", "line", "muted", "two"];   // "More colours"
-// the ready themes: [id, name, {dark, light}] (Default has no colours: it is the studio as it always was)
-const CT_READY = [
-  ["default", "Default", null],
-  ["forest", "Forest", { dark: { main: "#5fbf7f", bg: "#0f1612", text: "#e3ece5" }, light: { main: "#1f7a45", bg: "#f2f6f1", text: "#18231b" } }],
-  ["sunset", "Sunset", { dark: { main: "#ff8a5c", bg: "#1a1210", text: "#f1e6e1" }, light: { main: "#b8461f", bg: "#fbf4ef", text: "#2a1a14" } }],
-  ["plum", "Plum", { dark: { main: "#c08cff", bg: "#15111b", text: "#ebe5f2" }, light: { main: "#6a3fb0", bg: "#f6f2fa", text: "#221a2d" } }],
-  ["grey", "Plain grey", { dark: { main: "#b4b8bf", bg: "#141414", text: "#e6e6e6" }, light: { main: "#4a4f57", bg: "#f4f4f4", text: "#1d1d1d" } }],
-];
-// the meaning colours of Default, each side: they keep their hue on any background
-const CT_MEANING = { dark: { ok: "#4fbf7a", warn: "#e0a33a", bad: "#e5604f" }, light: { ok: "#1e8a4c", warn: "#a86a10", bad: "#c8412f" } };
+// the ready themes: [id, name, {dark, light}] (Default has no colours: it is the studio as it always was). (2027-01-02) The others
+// are in configs/lists/colour-themes.json, read when the page opens (/lists.js); one with a wrong colour is left out (the server
+// names it in the log: config/ColourThemes.java).
+const CT_SIDES = ["dark", "light"], CT_THREE = ["main", "bg", "text"];
+const ctWhole = (t) => t && typeof t.id === "string" && /^[a-z0-9-]{1,40}$/.test(t.id) && t.id !== "default" && typeof t.name === "string" && t.name.trim()
+  && CT_SIDES.every((k) => CT_THREE.every((c) => CT_HEX.test(String(t[k]?.[c] ?? ""))));
+const CT_READY = [["default", "Default", null], ...(LISTS_NOW()["colour-themes"]?.themes || []).filter(ctWhole)
+  .map((t) => [t.id, t.name, Object.fromEntries(CT_SIDES.map((k) => [k, Object.fromEntries(CT_THREE.map((c) => [c, t[k][c]]))]))])];
+// the meaning colours of Default, each side: they keep their hue on any background (a wrong one is left as the styles have it)
+const CT_MEANING = Object.fromEntries(CT_SIDES.map((k) => [k, Object.fromEntries(Object.entries(LISTS_NOW()["colour-themes"]?.meaning?.[k] || {})
+  .filter(([n, v]) => ["ok", "warn", "bad"].includes(n) && CT_HEX.test(String(v))))]));
 
 // ---- colour sums ----
 const ctRgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));

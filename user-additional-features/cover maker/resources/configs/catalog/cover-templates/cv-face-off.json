@@ -1,0 +1,7 @@
+{
+  "id": "cv-face-off",
+  "order": 30,
+  "name": "Face-off",
+  "description": "Two characters facing each other, the title on a band across the top.",
+  "layout": {"bg": "place", "dim": 20, "title": {"x": 50.0, "y": 14.0, "w": 100.0, "size": 11.0, "color": "#ffffff", "outline": "", "band": "#c0262d", "caps": true, "align": "center"}, "chars": [{"x": 24.0, "y": 100.0, "h": 80.0}, {"x": 76.0, "y": 100.0, "h": 80.0, "flip": true}]}
+}

@@ -1,0 +1,10 @@
+{
+  "id": "m3d-look-down",
+  "order": 290,
+  "name": "Look down",
+  "description": "3D: head bowed and shoulders dropped: sad, ashamed.",
+  "tags": ["3d"],
+  "type": "3d",
+  "steps": [{"part": "head", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "swing": 24.0}, {"at": 1.0, "swing": 24.0}]}, {"part": "spine", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "swing": 8.0}, {"at": 1.0, "swing": 8.0}]}],
+  "when": "always"
+}

@@ -1,0 +1,8 @@
+{
+  "id": "voice_clarity",
+  "order": 20,
+  "name": "Voice clarity",
+  "about": "A clearer voice: rumble cut, less mud, more presence and air.",
+  "bands": [{"type": "low_cut", "freq": 80.0, "slope": 12}, {"type": "bell", "freq": 250.0, "gain": -2.0, "q": 1.0}, {"type": "bell", "freq": 3000.0, "gain": 3.0, "q": 1.0}, {"type": "high_shelf", "freq": 10000.0, "gain": 2.0}],
+  "gain": 0.0
+}

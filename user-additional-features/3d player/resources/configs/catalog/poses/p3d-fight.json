@@ -1,0 +1,9 @@
+{
+  "id": "p3d-fight",
+  "order": 50,
+  "name": "Fight stance (3D)",
+  "description": "3D: fists up on guard, feet apart, knees a little bent.",
+  "type": "3d",
+  "tags": ["3d", "action", "fight"],
+  "joints": [{"part": "arm-r", "deg": 15.0, "swing": -17.0, "twist": -18.0}, {"part": "forearm-r", "deg": 11.0, "swing": -58.0, "twist": -32.0}, {"part": "hand-r", "deg": -12.0, "swing": -9.0, "twist": 2.0}, {"part": "arm-l", "deg": -15.0, "swing": -17.0, "twist": 18.0}, {"part": "forearm-l", "deg": -11.0, "swing": -58.0, "twist": 32.0}, {"part": "hand-l", "deg": 12.0, "swing": -9.0, "twist": -2.0}, {"part": "fingers-l", "deg": 82.0}, {"part": "fingers-r", "deg": 82.0}, {"part": "leg-l", "deg": 10.0, "swing": -8.0}, {"part": "leg-r", "deg": -10.0, "swing": -8.0}, {"part": "shin-l", "swing": 16.0}, {"part": "shin-r", "swing": 16.0}, {"part": "body", "y": 2.0}]
+}

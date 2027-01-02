@@ -55,4 +55,15 @@ final class JsonConfigSource implements ConfigSource {
             out.add(new ConfigEntry(e.getKey().substring(0, e.getKey().length() - ".json".length()), ConfigFolder.read(e.getValue()), ConfigFolder.name(e.getValue())));
         return out;
     }
+
+    @Override public List<ConfigEntry> allReadable(String owner, String kind, List<String> problems) {
+        ConfigFolder f = folder(owner);
+        List<ConfigEntry> out = new ArrayList<>();
+        if (f == null) return out;
+        for (Map.Entry<String, Path> e : f.files(kind).entrySet()) {
+            try { out.add(new ConfigEntry(e.getKey().substring(0, e.getKey().length() - ".json".length()), ConfigFolder.read(e.getValue()), ConfigFolder.name(e.getValue()))); }
+            catch (ConfigException x) { problems.add(x.getMessage()); }
+        }
+        return out;
+    }
 }

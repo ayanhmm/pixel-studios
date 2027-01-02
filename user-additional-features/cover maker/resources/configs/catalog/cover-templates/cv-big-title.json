@@ -1,0 +1,7 @@
+{
+  "id": "cv-big-title",
+  "order": 10,
+  "name": "Big title",
+  "description": "A frame of the video, darkened a little, with the title big across the lower half.",
+  "layout": {"bg": "frame", "dim": 30, "title": {"x": 50.0, "y": 70.0, "w": 90.0, "size": 15.0, "color": "#ffffff", "outline": "#000000", "band": "", "caps": true, "align": "center"}, "chars": []}
+}

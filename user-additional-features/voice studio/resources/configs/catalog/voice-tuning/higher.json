@@ -1,0 +1,9 @@
+{
+  "id": "higher",
+  "order": 30,
+  "name": "Higher",
+  "picture": "🐦",
+  "voice": {"pitch": 3, "treble": 2},
+  "description": "A lighter, brighter voice. Good for a younger character.",
+  "tags": ["character"]
+}

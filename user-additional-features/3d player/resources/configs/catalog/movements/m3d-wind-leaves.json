@@ -1,0 +1,10 @@
+{
+  "id": "m3d-wind-leaves",
+  "order": 520,
+  "name": "Leaves in the wind (3D)",
+  "description": "3D characters: a crown and shoulders of green leaves the player draws on it, blown by a strong wind.",
+  "tags": ["3d"],
+  "type": "3d",
+  "steps": [{"part": "worn-leaves", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "deg": 2.0}, {"at": 1.0, "deg": 2.0}]}, {"part": "spine", "kind": "keys", "duration": 3.0, "keys": [{"at": 0.0, "deg": 1.0, "ease": "linear"}, {"at": 0.0833, "deg": 1.2, "ease": "linear"}, {"at": 0.1667, "deg": 1.75, "ease": "linear"}, {"at": 0.25, "deg": 2.5, "ease": "linear"}, {"at": 0.3333, "deg": 3.25, "ease": "linear"}, {"at": 0.4167, "deg": 3.8, "ease": "linear"}, {"at": 0.5, "deg": 4.0, "ease": "linear"}, {"at": 0.5833, "deg": 3.8, "ease": "linear"}, {"at": 0.6667, "deg": 3.25, "ease": "linear"}, {"at": 0.75, "deg": 2.5, "ease": "linear"}, {"at": 0.8333, "deg": 1.75, "ease": "linear"}, {"at": 0.9167, "deg": 1.2, "ease": "linear"}, {"at": 1.0, "deg": 1.0, "ease": "linear"}]}, {"part": "arm-r", "kind": "keys", "duration": 1.6, "keys": [{"at": 0.0, "deg": -14.0, "ease": "linear"}, {"at": 0.0833, "deg": -13.46, "ease": "linear"}, {"at": 0.1667, "deg": -12.0, "ease": "linear"}, {"at": 0.25, "deg": -10.0, "ease": "linear"}, {"at": 0.3333, "deg": -8.0, "ease": "linear"}, {"at": 0.4167, "deg": -6.54, "ease": "linear"}, {"at": 0.5, "deg": -6.0, "ease": "linear"}, {"at": 0.5833, "deg": -6.54, "ease": "linear"}, {"at": 0.6667, "deg": -8.0, "ease": "linear"}, {"at": 0.75, "deg": -10.0, "ease": "linear"}, {"at": 0.8333, "deg": -12.0, "ease": "linear"}, {"at": 0.9167, "deg": -13.46, "ease": "linear"}, {"at": 1.0, "deg": -14.0, "ease": "linear"}]}],
+  "when": "always"
+}

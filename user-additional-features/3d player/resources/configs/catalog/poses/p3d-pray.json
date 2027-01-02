@@ -1,0 +1,9 @@
+{
+  "id": "p3d-pray",
+  "order": 40,
+  "name": "Pray (3D)",
+  "description": "3D: palms joined in front of the chest, head bowed a little.",
+  "type": "3d",
+  "tags": ["3d", "gesture", "pray"],
+  "joints": [{"part": "arm-r", "deg": 6.0, "swing": 8.0, "twist": -24.0}, {"part": "forearm-r", "deg": 21.0, "swing": -22.0, "twist": -42.0}, {"part": "hand-r", "deg": -32.0, "swing": -49.0, "twist": -20.0}, {"part": "arm-l", "deg": -6.0, "swing": 8.0, "twist": 24.0}, {"part": "forearm-l", "deg": -21.0, "swing": -22.0, "twist": 42.0}, {"part": "hand-l", "deg": 32.0, "swing": -49.0, "twist": 20.0}, {"part": "head", "swing": 9.0}]
+}

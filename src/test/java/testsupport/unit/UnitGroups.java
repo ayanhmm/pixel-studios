@@ -94,6 +94,11 @@ public final class UnitGroups {
             pixelstudios.config.SourceListTest.run();   // (2027-01-02) where a Catalog item came from: sources.json and each library's own
             pixelstudios.catalog.LibraryFiltersTest.run();   // (2027-01-02) the online libraries' search filters, each in its own folder
             pixelstudios.connections.GraphicsTest.run();   // (2027-01-02) every picture named is in static/graphics/ or an add-on's logos/; every built-in connection names its logo
+            pixelstudios.config.LimitsTest.run();   // (2027-01-02) limits.json: each limit once, read by the page and the server
+            pixelstudios.config.FontsTest.run();   // (2027-01-02) fonts.json: one list of fonts for the page and the server
+            pixelstudios.config.ColourThemesTest.run();   // (2027-01-02) colour-themes.json: the ready colour themes
+            pixelstudios.scenes.VideoDefaultsTest.run();   // (2027-01-02) video-defaults.json: what a new video starts from
+            pixelstudios.config.CardFilesTest.run();   // (2027-01-02) built-in Catalog cards as files (configs/catalog/)
             pixelstudios.ai.IdeaStoreTest.run();   // (2027-01-02) the ideas' store: on files and in memory, the same rules   // (2027-01-02) the configs through one source: files and memory alike
             pixelstudios.connections.KeysFileTest.run();   // (2027-01-01) every connection's key in one file
             SiteValidatorsTest.run();

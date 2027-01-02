@@ -3,7 +3,7 @@
 // says it), else one after another. Drawn in HTML and SVG; ideas from Chart.js and D3 (both MIT), none of their code.
 const XB_CHART_KINDS = { bar: "Bars", line: "Line", number: "Big number" };
 xbRegister({
-  id: "chart", name: "Chart", icon: "📈", order: 30,
+  id: "chart", icon: "📈",
   sample: { kind: "bar", title: "Phones sold (millions)", values: [{ label: "2021", value: 120 }, { label: "2022", value: 180 }, { label: "2023", value: 150 }, { label: "2024", value: 240 }] },
   moments: (d) => (d.values || []).map((v, k) => [`value:${k}`, `When ${v.label || `value ${k + 1}`} shows`]),
   aspect: null,

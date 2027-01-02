@@ -1,0 +1,8 @@
+{
+  "id": "petals",
+  "order": 150,
+  "name": "Petals",
+  "description": "Breathe open and closed a little.",
+  "tags": ["thing", "place", "character"],
+  "pivot": "bottom"
+}

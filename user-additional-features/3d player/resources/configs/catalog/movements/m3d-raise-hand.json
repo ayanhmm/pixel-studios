@@ -1,0 +1,10 @@
+{
+  "id": "m3d-raise-hand",
+  "order": 390,
+  "name": "Raise a hand",
+  "description": "3D: the arm on the screen's right goes straight up: asking, volunteering, hailing.",
+  "tags": ["3d"],
+  "type": "3d",
+  "steps": [{"part": "arm-r", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "deg": -38.0, "swing": -136.0, "twist": -42.0}, {"at": 1.0, "deg": -38.0, "swing": -136.0, "twist": -42.0}]}, {"part": "forearm-r", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "deg": -9.0, "swing": 17.0, "twist": -42.0}, {"at": 1.0, "deg": -9.0, "swing": 17.0, "twist": -42.0}]}, {"part": "hand-r", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "deg": -2.0, "swing": 4.0, "twist": 19.0}, {"at": 1.0, "deg": -2.0, "swing": 4.0, "twist": 19.0}]}],
+  "when": "always"
+}

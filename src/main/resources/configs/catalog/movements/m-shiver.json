@@ -1,0 +1,9 @@
+{
+  "id": "m-shiver",
+  "order": 130,
+  "name": "Shiver",
+  "description": "Head and arms shake a little: cold or scared.",
+  "tags": ["mood", "scared"],
+  "steps": [{"part": "head", "kind": "shake", "amount": 0.6}, {"part": "arm-l", "kind": "shake", "amount": 0.6}, {"part": "arm-r", "kind": "shake", "amount": 0.6}],
+  "when": "always"
+}

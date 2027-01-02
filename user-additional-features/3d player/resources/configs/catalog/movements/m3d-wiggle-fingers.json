@@ -1,0 +1,10 @@
+{
+  "id": "m3d-wiggle-fingers",
+  "order": 160,
+  "name": "Wiggle fingers",
+  "description": "3D: the fingers move one after another.",
+  "tags": ["3d"],
+  "type": "3d",
+  "steps": [{"part": "index-l", "kind": "swing", "amount": 2.4}, {"part": "middle-l", "kind": "swing", "amount": 2.4, "phase": 0.2}, {"part": "ring-l", "kind": "swing", "amount": 2.4, "phase": 0.4}, {"part": "pinky-l", "kind": "swing", "amount": 2.4, "phase": 0.6}, {"part": "index-r", "kind": "swing", "amount": 2.4}, {"part": "middle-r", "kind": "swing", "amount": 2.4, "phase": 0.2}, {"part": "ring-r", "kind": "swing", "amount": 2.4, "phase": 0.4}, {"part": "pinky-r", "kind": "swing", "amount": 2.4, "phase": 0.6}],
+  "when": "always"
+}

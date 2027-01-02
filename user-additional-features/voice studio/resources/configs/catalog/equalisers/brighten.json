@@ -1,0 +1,8 @@
+{
+  "id": "brighten",
+  "order": 80,
+  "name": "Brighten",
+  "about": "More sparkle on top.",
+  "bands": [{"type": "high_shelf", "freq": 6000.0, "gain": 4.0}],
+  "gain": -1.0
+}

@@ -1,0 +1,8 @@
+{
+  "id": "ear-r",
+  "order": 130,
+  "name": "Ear, right",
+  "description": "Twitches now and then; turns at its bottom.",
+  "tags": ["character"],
+  "pivot": "bottom"
+}

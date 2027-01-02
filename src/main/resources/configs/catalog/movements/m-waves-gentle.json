@@ -1,0 +1,10 @@
+{
+  "id": "m-waves-gentle",
+  "order": 250,
+  "name": "Waves, floating gently",
+  "description": "Floats on calm water: it rises, falls and rocks slowly, like a boat or a swimmer.",
+  "tags": ["weather", "water", "waves"],
+  "steps": [{"part": "whole", "kind": "keys", "duration": 4.0, "keys": [{"at": 0.0, "deg": 2.5, "x": 0.0, "y": 0.0}, {"at": 0.25, "deg": 0.0, "x": 0.0, "y": -2.4}, {"at": 0.5, "deg": -2.5, "x": 0.0, "y": 0.0}, {"at": 0.75, "deg": 0.0, "x": 0.0, "y": 2.4}, {"at": 1.0, "deg": 2.5, "x": 0.0, "y": 0.0}]}],
+  "when": "always",
+  "loose": true
+}

@@ -1,0 +1,10 @@
+{
+  "id": "m3d-tilt-head",
+  "order": 270,
+  "name": "Tilt head",
+  "description": "3D: the head leans to one side: curious, unsure.",
+  "tags": ["3d"],
+  "type": "3d",
+  "steps": [{"part": "head", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "deg": 15.0}, {"at": 1.0, "deg": 15.0}]}],
+  "when": "always"
+}

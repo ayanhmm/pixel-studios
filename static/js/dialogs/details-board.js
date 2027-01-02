@@ -45,7 +45,7 @@ function detailsOf(root) {
   return { name: v(".dt-name"), tags: v('input[type=hidden][name="tags"]').split(",").map((t) => t.trim()).filter(Boolean), about: v(".dt-about") };
 }
 async function keepDetails(kind, item, d, { always = [], edit = false } = {}) {
-  const tags = [...new Set([...always, ...(edit ? [] : item.tags || []), ...d.tags])].slice(0, 12);   // (always first: never the ones cut off)
+  const tags = [...new Set([...always, ...(edit ? [] : item.tags || []), ...d.tags])].slice(0, studioLimit("tags"));   // (always first: never the ones cut off)
   if (!edit && !d.tags.length && !always.length && !d.about) return true;
   try { await call("POST", `${kind}/${item.id}`, { tags: tags.join(", "), ...(d.about || edit ? { description: d.about } : {}) }); item.tags = tags; return true; }
   catch { showError(`“${item.name || "It"}” was saved, but its tags and description couldn't be set. Add them with ✎ Edit in the library.`); return false; }

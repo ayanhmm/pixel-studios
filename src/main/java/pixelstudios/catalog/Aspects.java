@@ -41,47 +41,8 @@ public final class Aspects {
 
     public static Path dir() { return Config.ud().resolve("catalog").resolve("aspects"); }
 
-    private static Map<String, Object> a(String id, String name, String description, List<Object> tags, String pivot, List<Object> positions) {
-        Map<String, Object> m = Util.obj(Keys.ID, id, Keys.NAME, name, Keys.DESCRIPTION, description, Keys.TAGS, tags, Keys.PIVOT, pivot, Keys.BUILTIN, true);
-        if (positions != null) m.put(CatalogKeys.POSITIONS, positions);
-        return m;
-    }
-    private static Map<String, Object> pos(String id, String name, String note) { return Util.obj(Keys.ID, id, Keys.NAME, name, Keys.NOTE, note); }
-
-    static final List<Map<String, Object>> BUILTIN = List.of(
-        a("head", "Head", "The head (with hair and face). Nods and tilts while talking; turns at its bottom (the neck).", List.of("character"), "bottom", null),
-        a("eyes", "Eyes", "Both eyes together: they blink every few seconds. Their positions are expressions a movement can show (a show step); open is how they rest (drawn as ps-eyes).", List.of("character", "thing"), "centre",
-            List.of(pos("open", "Open", "how they rest (the layer ps-eyes)"), pos("wide", "Wide", "surprised, scared"), pos("narrow", "Narrowed", "angry, suspicious"),
-                pos("happy", "Happy", "closed in smiling arcs: laughing"), pos("closed", "Closed", "asleep, wincing"), pos("left", "Looking left", "as seen in the picture"), pos("right", "Looking right", "as seen in the picture"))),
-        a("brows", "Eyebrows", "Both eyebrows together, above the eyes, inside the head. Their positions are expressions a movement can show; rest is how they sit.", List.of("character"), "centre",
-            List.of(pos("rest", "Rest", "how they sit"), pos("raised", "Raised", "surprised, curious"), pos("angry", "Angry", "inner ends down"), pos("worried", "Worried", "inner ends up: sad, scared"))),
-        a("mouth", "Mouth", "Opens and closes with each spoken word, or takes the shape of each sound when its lip-sync positions (a to h, x) are drawn. Its other positions are expressions a movement can show (a show step); while one is shown it stays, words or not.", List.of("character"), "centre",
-            List.of(pos("closed", "Closed", "shown when not speaking"), pos("open", "Open", "shown while a word is spoken"), pos("smile", "Smile", "a wide smile"), pos("grin", "Grin", "teeth showing"),
-                pos("laugh", "Laugh", "wide open, teeth and tongue"), pos("angry", "Angry", "gritted teeth"), pos("shout", "Shout", "wide open, yelling"), pos("surprised", "Surprised", "a round o"), pos("frown", "Frown", "turned down"),
-                // (2026-12-11, owner) lip sync: the nine mouth shapes of Rhubarb Lip Sync's scheme, one per kind of sound; a
-                // character with some of them drawn speaks with them (a missing one is stood in for by the nearest drawn)
-                pos("a", "Lip sync A", "lips pressed together: M, B, P"), pos("b", "Lip sync B", "a little open, teeth together: K, S, T, EE"),
-                pos("c", "Lip sync C", "open: EH, AE"), pos("d", "Lip sync D", "wide open: AA"), pos("e", "Lip sync E", "a little rounded: AO, ER"),
-                pos("f", "Lip sync F", "puckered: OO, W"), pos("g", "Lip sync G", "upper teeth on the lower lip: F, V"), pos("h", "Lip sync H", "tongue up behind the teeth: L"),
-                pos("x", "Lip sync X", "at rest, between words"))),
-        a("arm-l", "Arm, left", "Swings and waves; turns at its top (the shoulder).", List.of("character"), "top", null),
-        a("arm-r", "Arm, right", "Swings and waves; turns at its top (the shoulder).", List.of("character"), "top", null),
-        a("leg-l", "Leg, left", "Walks; turns at its top (the hip).", List.of("character"), "top", null),
-        a("leg-r", "Leg, right", "Walks; turns at its top (the hip).", List.of("character"), "top", null),
-        a("tail", "Tail", "Wags side to side; turns at the end that joins the body.", List.of("character", "thing"), "left", null),
-        a("wing-l", "Wing, left", "Flaps; turns where it joins the body.", List.of("character", "thing"), "right", null),
-        a("wing-r", "Wing, right", "Flaps; turns where it joins the body.", List.of("character", "thing"), "left", null),
-        a("ear-l", "Ear, left", "Twitches now and then; turns at its bottom.", List.of("character"), "bottom", null),
-        a("ear-r", "Ear, right", "Twitches now and then; turns at its bottom.", List.of("character"), "bottom", null),
-        a("fin", "Fin", "Sways like a fish's fin.", List.of("character", "thing"), "left", null),
-        a("petals", "Petals", "Breathe open and closed a little.", List.of("thing", "place", "character"), "bottom", null),
-        a("leaves", "Leaves", "Sway in a breeze: a plant's leaves, or leaves a character wears. The Wind movements blow them.", List.of("thing", "place", "character"), "bottom", null),
-        // (2026-12-29, owner: "add some movable parts like leaves or something in characters")
-        a("hair", "Hair", "Long hair hanging behind: stirs a little by itself, and the Wind movements blow it. Turns at its top.", List.of("character"), "top", null),
-        a("cloth", "Loose cloth", "A cape, a scarf's end, a flag, a skirt's hem: stirs a little by itself, and the Wind movements blow it. Turns at its top.", List.of("character", "thing", "place"), "top", null),
-        a("spin", "Spinning part", "Turns round and round: a wheel, a fan, a windmill's sails.", List.of("thing", "place"), "centre", null),
-        a("glow", "Glow", "Fades softly in and out: a lamp, a halo, a magic light.", List.of("thing", "place"), "centre", null),
-        a("flame", "Flame", "Flickers: a candle, a fire, a torch.", List.of("thing", "place"), "bottom", null));
+    /** The studio's own parts (2027-01-02: files, configs/catalog/aspects/&lt;id&gt;.json, read by Config.builtinCards). */
+    static List<Map<String, Object>> studio() { return Config.builtinCards("aspects"); }
 
     public static void load() {
         own.clear();
@@ -90,7 +51,7 @@ public final class Aspects {
 
     /** The studio's own parts, and the installed add-ons' (the 3D player's, of type "3d"). */
     static List<Map<String, Object>> builtins() {
-        List<Map<String, Object>> out = new ArrayList<>(BUILTIN);
+        List<Map<String, Object>> out = new ArrayList<>(studio());
         out.addAll(AddOnData.aspects());
         return out;
     }

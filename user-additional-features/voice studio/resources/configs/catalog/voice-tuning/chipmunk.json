@@ -1,0 +1,9 @@
+{
+  "id": "chipmunk",
+  "order": 60,
+  "name": "Chipmunk",
+  "picture": "🐿",
+  "voice": {"pitch": 7, "speed": 1.1},
+  "description": "Very high and a little fast. For small animals and jokes.",
+  "tags": ["character", "funny"]
+}

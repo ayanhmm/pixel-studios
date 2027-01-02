@@ -1,0 +1,8 @@
+{
+  "id": "wing-r",
+  "order": 110,
+  "name": "Wing, right",
+  "description": "Flaps; turns where it joins the body.",
+  "tags": ["character", "thing"],
+  "pivot": "left"
+}

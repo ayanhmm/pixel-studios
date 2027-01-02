@@ -1,0 +1,9 @@
+{
+  "id": "narrator",
+  "order": 40,
+  "name": "Narrator",
+  "picture": "🎙",
+  "voice": {"pitch": -1, "bass": 2, "treble": 1},
+  "description": "A little lower, warmer and clearer, as storytellers sound. Good for a whole video.",
+  "tags": ["story"]
+}

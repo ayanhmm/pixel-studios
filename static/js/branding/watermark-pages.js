@@ -44,7 +44,7 @@ async function saveSizes(list) {
   S.config = { ...S.config, custom_sizes: d.custom_sizes || [] };
   return d;
 }
-const MAX_VERSIONS = 4;
+const MAX_VERSIONS = studioLimit("crop-versions");   // extra crop versions (configs/lists/limits.json)
 const mainShapeNote = (fmt) => SHAPES[fmt][0] + (fmt === "landscape" ? " · YouTube videos" : " · Instagram Reels, YouTube Shorts") + " · the project's shape, used for posting";
 const cropSummary = (c = {}) => EDGES.some((k) => Number(c[k] || 0)) ? EDGES.map((k) => `${k} ${+Number(c[k] || 0).toFixed(1)}%`).join(" · ") : "nothing cut off";
 const cropsSummary = (crop, crops = []) => cropSummary(crop) + (crops.length ? ` · +${crops.length} version${crops.length === 1 ? "" : "s"}` : "");

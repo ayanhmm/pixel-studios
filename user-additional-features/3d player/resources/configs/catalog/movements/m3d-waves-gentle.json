@@ -1,0 +1,11 @@
+{
+  "id": "m3d-waves-gentle",
+  "order": 530,
+  "name": "Waves, floating gently (3D)",
+  "description": "3D: floats on calm water: rises, falls and rocks slowly. For characters, boats and things.",
+  "tags": ["3d"],
+  "type": "3d",
+  "steps": [{"part": "whole", "kind": "keys", "duration": 4.0, "keys": [{"at": 0.0, "deg": 3.0, "y": 0.0, "ease": "linear"}, {"at": 0.0833, "deg": 2.6, "y": -1.1, "ease": "linear"}, {"at": 0.1667, "deg": 1.5, "y": -1.91, "ease": "linear"}, {"at": 0.25, "deg": 0.0, "y": -2.2, "ease": "linear"}, {"at": 0.3333, "deg": -1.5, "y": -1.91, "ease": "linear"}, {"at": 0.4167, "deg": -2.6, "y": -1.1, "ease": "linear"}, {"at": 0.5, "deg": -3.0, "y": 0.0, "ease": "linear"}, {"at": 0.5833, "deg": -2.6, "y": 1.1, "ease": "linear"}, {"at": 0.6667, "deg": -1.5, "y": 1.91, "ease": "linear"}, {"at": 0.75, "deg": 0.0, "y": 2.2, "ease": "linear"}, {"at": 0.8333, "deg": 1.5, "y": 1.91, "ease": "linear"}, {"at": 0.9167, "deg": 2.6, "y": 1.1, "ease": "linear"}, {"at": 1.0, "deg": 3.0, "y": 0.0, "ease": "linear"}], "axis": "sideways"}],
+  "when": "always",
+  "loose": true
+}

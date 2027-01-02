@@ -1,0 +1,7 @@
+{
+  "id": "cv-band",
+  "order": 40,
+  "name": "Bottom band",
+  "description": "A frame of the video, one character on the left, the title on a dark band at the bottom.",
+  "layout": {"bg": "frame", "dim": 0, "title": {"x": 58.0, "y": 84.0, "w": 80.0, "size": 10.0, "color": "#ffffff", "outline": "", "band": "#111111", "caps": false, "align": "center"}, "chars": [{"x": 18.0, "y": 100.0, "h": 75.0}]}
+}

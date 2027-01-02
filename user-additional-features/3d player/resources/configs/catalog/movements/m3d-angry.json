@@ -1,0 +1,10 @@
+{
+  "id": "m3d-angry",
+  "order": 320,
+  "name": "Angry (3D face)",
+  "description": "3D face: angry, chin down, fists closed.",
+  "tags": ["3d"],
+  "type": "3d",
+  "steps": [{"part": "mouth", "kind": "show", "position": "angry", "duration": 2.5}, {"part": "f-eyebrows-down-l", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "deg": 100.0}, {"at": 1.0, "deg": 100.0}]}, {"part": "f-eyebrows-down-r", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "deg": 100.0}, {"at": 1.0, "deg": 100.0}]}, {"part": "f-mouth-compression", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "deg": 70.0}, {"at": 1.0, "deg": 70.0}]}, {"part": "f-nose-elevation-l", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "deg": 60.0}, {"at": 1.0, "deg": 60.0}]}, {"part": "f-nose-elevation-r", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "deg": 60.0}, {"at": 1.0, "deg": 60.0}]}, {"part": "f-eye-slit-l", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "deg": 30.0}, {"at": 1.0, "deg": 30.0}]}, {"part": "f-eye-slit-r", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "deg": 30.0}, {"at": 1.0, "deg": 30.0}]}, {"part": "head", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "swing": 9.0}, {"at": 1.0, "swing": 9.0}]}, {"part": "fingers-l", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "deg": 80.0}, {"at": 1.0, "deg": 80.0}]}, {"part": "fingers-r", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "deg": 80.0}, {"at": 1.0, "deg": 80.0}]}],
+  "when": "always"
+}

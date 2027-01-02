@@ -22,7 +22,7 @@ const MFX_TEXT_PATHS = {
 const mfxTextPathPts = (name) => { const P = MFX_TEXT_PATHS[name], pts = P.pts.map(([x, y]) => ({ x, y })); return P.straight ? pts : mfxSmooth(pts, 14); };
 
 (globalThis.mfxRegister || ((e) => (globalThis.MFX_WAITING ||= []).push(e)))({   // (see core/registry.js)
-  id: "motion-paths", pic: "path", name: "Motion paths", order: 40, parts: ["big_text", "cast"],
+  id: "motion-paths", pic: "path", parts: ["big_text", "cast"],
   looks: Object.keys(MFX_TEXT_PATHS).map((n) => ({ name: n, settings: { fx_path: n } })),
   anims(ctx, part, info) {
     const name = mfxVal(ctx, part, "fx_path", "None");

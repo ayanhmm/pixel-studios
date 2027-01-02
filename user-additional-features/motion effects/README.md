@@ -37,9 +37,9 @@ effect's setting keeps it (unchecked, if it's a number, a short text or true/fal
 
 ## Adding an effect
 
-1. Make `user-accessible-functionalities/<name>/` with an `addon.json` (`id`, `name`, `what`, `order` (where its settings come in a block's Settings tab), `scripts`, and
+1. Make `user-accessible-functionalities/<name>/` with an `addon.json` (`id`, `name`, `what`, `order` (where its settings come in a block's Settings tab, and where it comes in the Catalog and in drawing; since 2027-01-02 the effect's name and order are read only from here), `scripts`, and
    `block_settings` for the kinds it works on: settings like a block's own, keys starting `fx_`) and a README.
-2. In `page/<name>.js` register it as the other effects do (`mfxRegister({ id, order, parts, text?, wrap?, anims?,
+2. In `page/<name>.js` register it as the other effects do (`mfxRegister({ id, pic, parts, text?, wrap?, anims?,
    castPath?, looks })`, see `core/registry.js`). Draw from time and settings only; no `Math.random`, no clock; look up a
    saved name with `mfxPick` (only the table's own entries).
 3. Add its checks to `test/frontend/motion_effects.mjs`.

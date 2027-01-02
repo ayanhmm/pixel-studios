@@ -1,0 +1,9 @@
+{
+  "id": "pose-run",
+  "order": 20,
+  "name": "Run",
+  "description": "Mid-stride: elbows bent, one knee up, the other leg pushing off.",
+  "type": "rigged-2d",
+  "tags": ["action", "run"],
+  "joints": [{"part": "arm-l", "deg": 28.0}, {"part": "forearm-l", "deg": -95.0}, {"part": "arm-r", "deg": -34.0}, {"part": "forearm-r", "deg": 80.0}, {"part": "leg-l", "deg": -14.0}, {"part": "shin-l", "deg": 48.0}, {"part": "leg-r", "deg": 16.0}, {"part": "shin-r", "deg": -8.0}, {"part": "whole", "y": -3.0}]
+}

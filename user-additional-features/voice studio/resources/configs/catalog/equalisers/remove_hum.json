@@ -1,0 +1,8 @@
+{
+  "id": "remove_hum",
+  "order": 90,
+  "name": "Remove hum",
+  "about": "Narrow cuts at 50, 100 and 150 Hz for mains hum.",
+  "bands": [{"type": "notch", "freq": 50.0, "q": 10.0}, {"type": "notch", "freq": 100.0, "q": 10.0}, {"type": "notch", "freq": 150.0, "q": 10.0}],
+  "gain": 0.0
+}

@@ -137,9 +137,9 @@ public final class TemplateElements {
 
     /** Background elements (2026-12-01): [{element: a BG elements block (id or name), image?: a Catalog → Images id,
      *  settings?: {that block's settings}, note?}], at most 8; problem, or null. */
-    public static final int MAX_ELEMENTS = 8;
+    public static final int MAX_ELEMENTS = pixelstudios.config.Limits.value("template-elements");   // configs/lists/limits.json
     /** The movements a rigged element's parts do (2026-12-01): [{movement: a Catalog → Movements id, speed?, amount?}]. */
-    public static final int MAX_ELEMENT_MOVES = 4;
+    public static final int MAX_ELEMENT_MOVES = pixelstudios.config.Limits.value("element-movements");
 
     /** Is this element (the same element with the same picture) in the list? */
     public static boolean sameEl(List<Map<String, Object>> list, Map<String, Object> e) {

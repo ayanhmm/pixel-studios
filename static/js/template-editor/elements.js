@@ -17,8 +17,8 @@ function wireBgMotionPanel(root, ed, changed) {
 // Backdrop → Ambient motion (called Elements until 2026-12-27; 2026-12-01): things moving in the background, each an action (a BG elements block) with a
 // picture and its settings; kept in st.elements [{element, image?, settings?}]. Laid out like the Cast: pick one in
 // "Showing", then its parts in tabs (🖼 Picture: a picture from Catalog → Images; ▶ Action: what it does and how).
-const MAX_ELEMENTS = 8;   // per template and per scene (the server checks the same)
-const MAX_COMP_ELEMENTS = 40, MAX_ELEMENT_MOVES = 4;   // Components → BG Elements; a rigged element's movements
+const MAX_ELEMENTS = studioLimit("template-elements");   // per template and per scene (configs/lists/limits.json; the server checks the same)
+const MAX_COMP_ELEMENTS = studioLimit("component-elements"), MAX_ELEMENT_MOVES = studioLimit("element-movements");   // Components → BG Elements; a rigged element's movements
 // The movements that move some of these parts (Catalog → Templates → Movements; the built-in actions are a character's)
 const movesForParts = (parts) => (S.movements || []).filter((m) => !m.action && moveType(m) === "rigged-2d" && [m, ...(m.variants || [])].some((w) => (w.steps || []).some((x) => parts.includes(x.part))));
 function elementsPanel(ed) {

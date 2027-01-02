@@ -5,7 +5,7 @@ import pixelstudios.addons.AddOnData;
 import pixelstudios.store.TemplateData;
 import pixelstudios.catalog.SoundMoments;
 import pixelstudios.store.Store;
-import pixelstudios.util.Fonts;
+import pixelstudios.config.Fonts;
 import pixelstudios.util.Util;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -46,7 +46,7 @@ public final class TemplateSettingsChecks {
                 }
                 case "colour" -> { if (!(v instanceof String c) || !c.matches("#[0-9a-fA-F]{6}")) return name + " must be a colour like #ffcc00"; }
                 case "select" -> { if (!Util.list(s.get(Keys.OPTIONS)).contains(v)) return name + " must be one of " + Util.list(s.get(Keys.OPTIONS)); }
-                case "font" -> { if (Fonts.ALL.stream().noneMatch(f -> f[0].equals(String.valueOf(v)))) return name + ": unknown font"; }
+                case "font" -> { if (Fonts.all().stream().noneMatch(f -> f[0].equals(String.valueOf(v)))) return name + ": unknown font"; }
                 case "image" -> { if (!"".equals(v) && !Store.IMAGES.containsKey(String.valueOf(v))) return name + ": no such picture in Catalog → Images"; }
                 case "audio" -> { if (!"".equals(v) && !Store.AUDIO.containsKey(String.valueOf(v))) return name + ": no such audio in Catalog → Audios"; }
                 default -> { return name + ": can't be set"; }

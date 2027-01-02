@@ -1,0 +1,8 @@
+{
+  "id": "glow",
+  "order": 200,
+  "name": "Glow",
+  "description": "Fades softly in and out: a lamp, a halo, a magic light.",
+  "tags": ["thing", "place"],
+  "pivot": "centre"
+}

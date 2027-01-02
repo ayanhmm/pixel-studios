@@ -7,7 +7,8 @@
 // equaliser itself is the add-on's; without it the row stays and opens the contact-admin box (needAddOn)
 // auto_ducking (2026-12-18): the music drops under the voice by itself in the sound mix (off or on), through the same add-on
 const SS_KEYS = ["language", "voice", "subtitles", "template", "maker", "camera", "voice_style", "voice_model", "voice_volume", "loudness", "video_checks", "equaliser", "auto_ducking"];
-const SS_DEFAULTS = { language: "", voice: "", subtitles: null, template: "", maker: "site", camera: "", voice_style: "plain", voice_model: "", voice_volume: 100, loudness: "off", video_checks: "off", equaliser: "off", auto_ducking: "off" };
+// (2027-01-02) what a new video starts from: configs/lists/video-defaults.json as the server checked it (/lists.js)
+const SS_DEFAULTS = Object.fromEntries(SS_KEYS.map((k) => [k, (window.VIDEO_DEFAULTS || {})[k] ?? null]));
 const RO = () => S.render_options || {};
 const langName = (v) => (RO().languages || []).find(([k]) => k === v)?.[1] || v || "";
 const makerName = (v) => v === "site" ? "on the project's site" : v === "render" ? "from a template" : v === "custom" ? "custom (Claude)" : String(v || "").startsWith("site:") ? `on ${siteOf(v.slice(5))?.name || v.slice(5)}` : v || "";

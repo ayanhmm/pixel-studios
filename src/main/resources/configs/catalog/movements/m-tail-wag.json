@@ -1,0 +1,9 @@
+{
+  "id": "m-tail-wag",
+  "order": 70,
+  "name": "Tail wag",
+  "description": "The tail swings side to side.",
+  "tags": ["animal", "tail"],
+  "steps": [{"part": "tail", "kind": "swing", "amount": 1.2}],
+  "when": "always"
+}

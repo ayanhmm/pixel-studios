@@ -25,6 +25,9 @@ ask later (`Config.map(owner, name, default)`). No code outside this package ope
 - `AddressConfigReader`: `server/server.json` (host, port, the per-minute limits and `maxBodyBytes` / `maxUploadBytes`) and `addresses.json`.
 - `ProviderConfigReader`, `Provider`: the AI providers in `providers.json`.
 - `AddOnFolders`: where the installed add-ons are, and which of them this run leaves out (server.json switches, Feature flags).
+- `Limits` (2027-01-02): the limits the page and the server both check, from `configs/lists/limits.json`, each held to its highest allowed number; today's number when an entry is missing or wrong.
+- `Fonts` (moved here from util, 2027-01-02): the fonts the studio draws text in, from `configs/lists/fonts.json` (the `drawn` ones), by where macOS or Windows keeps them; the usual one when a font isn't here.
+- `ColourThemes` (2027-01-02): checks `configs/lists/colour-themes.json` at start and names a wrong theme in the log; only the page uses the themes.
 - `FeatureFlags`: `configs/features/feature-flags.json` (an add-on marked false is off for good) and the person's own switches in `user-data/settings/feature-flags.json` (2026-12-21). Since 2026-12-24 also the built-in features (`BUILT_IN`, its `"features"` list; off unless named true), so far Developer tools.
 
 ## Depends on

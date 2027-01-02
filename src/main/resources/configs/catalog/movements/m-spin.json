@@ -1,0 +1,9 @@
+{
+  "id": "m-spin",
+  "order": 220,
+  "name": "Spin",
+  "description": "A part (ps-spin) turns round and round, like a wheel or a fan.",
+  "tags": ["machine"],
+  "steps": [{"part": "spin", "kind": "spin"}],
+  "when": "always"
+}

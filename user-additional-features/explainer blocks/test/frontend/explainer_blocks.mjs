@@ -9,8 +9,12 @@ const here = path.dirname(fileURLToPath(import.meta.url)), addon = path.join(her
 const blocksDir = path.join(addon, "user-accessible-functionalities");
 const dirs = (only) => fs.readdirSync(blocksDir).filter((d) => fs.statSync(path.join(blocksDir, d)).isDirectory() && (!only || only.includes(d))).sort();
 const load = (ctx, f) => vm.runInContext(fs.readFileSync(f, "utf8"), ctx, { filename: f });
+// (2027-01-02) The studio's list of add-ons as the page gets it (AddOnData.out): each block's id, name, what it does, order and
+// the name its card has where that differs, from its addon.json: where the blocks' names and order come from now.
+const listed = (only) => dirs(only).map((d) => JSON.parse(fs.readFileSync(path.join(blocksDir, d, "addon.json"), "utf8")))
+  .map((m) => ({ id: m.id, name: m.name, what: m.what, ...(Number.isFinite(m.order) ? { order: m.order } : {}), ...(m.block_name ? { block_name: m.block_name } : {}) }));
 function page(withAddOn, only) {
-  const c = { console, Intl, Math, JSON, Number, String, Object, Array, Set, Map, Promise, isFinite, setTimeout: () => 0, fetch: async () => ({ ok: false }), S: { addons: [], videos: [] }, ADDONS: {} };
+  const c = { console, Intl, Math, JSON, Number, String, Object, Array, Set, Map, Promise, isFinite, setTimeout: () => 0, fetch: async () => ({ ok: false }), S: { addons: withAddOn ? listed(only) : [], videos: [] }, ADDONS: {} };
   vm.createContext(c);
   load(c, path.join(studio, "scene-render/context.js"));
   if (withAddOn) {
@@ -33,6 +37,8 @@ const draw = (items, o) => { const ctx = ctxOf(items, o); const html = P.sceneAd
 // ---- the six blocks are there, in order, and each sample draws
 const ids = JSON.parse(JSON.stringify(P.XB_BLOCKS.map((b) => b.id)));
 assert.deepStrictEqual(ids, ["quiz", "timeline", "chart", "comic-panels", "map", "manim-clips"], "the six blocks, in their order");
+assert.deepStrictEqual(JSON.parse(JSON.stringify(P.XB_BLOCKS.map((b) => b.name))), ["Quiz", "Timeline", "Chart", "Comic panels", "Map", "Manim clip"],
+  "(2027-01-02) their names from their addon.json, as they were (the Manim card's own name)");
 for (const b of P.XB_BLOCKS) {
   if (!b.sample) continue;
   const one = draw([{ block: b.id, data: b.sample }]), two = draw([{ block: b.id, data: b.sample }]);

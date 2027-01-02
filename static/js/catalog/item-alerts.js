@@ -27,7 +27,7 @@ function wireAlerts(root, al, changed) {
   });
   const add = () => {
     const box = $(".al-new", root), text = box.value.trim(); if (!text) { toast("Write what the alert says first."); return box.focus(); }
-    if (al.own.length >= 20) return toast("At most 20 alerts of your own here.");
+    if (al.own.length >= studioLimit("own-alerts")) return toast(`At most ${studioLimit("own-alerts")} alerts of your own here.`);
     const scene = $(".al-scene", root)?.value || "";
     al.own.push({ id: `a-${Date.now().toString(36)}`, text, ...(scene ? { scene_id: scene } : {}) });
     changed("list"); $(".al-new", root)?.focus();

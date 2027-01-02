@@ -4,7 +4,7 @@ import pixelstudios.addons.watermarks.api.WatermarkKeys;
 import pixelstudios.addons.watermarks.api.WatermarkLooks;
 import pixelstudios.util.Keys;
 import pixelstudios.catalog.Brand;
-import pixelstudios.util.Fonts;
+import pixelstudios.config.Fonts;
 import pixelstudios.util.Util;
 import java.util.List;
 import java.util.Map;
@@ -22,7 +22,7 @@ public final class WatermarkValidator {
         if (!List.of("picture", "text").contains(kind)) return "kind must be 'picture' or 'text'.";
         if (body.containsKey(Keys.TEXT) && Util.str(body, Keys.TEXT).strip().length() > 60) return "Text watermarks are at most 60 characters.";
         if (body.containsKey(Keys.COLOR) && !Util.str(body, Keys.COLOR).matches("#[0-9a-fA-F]{6}")) return "color must look like #ffffff";
-        if (body.containsKey(WatermarkKeys.FONT) && Fonts.ALL.stream().noneMatch(f -> f[0].equals(Util.str(body, WatermarkKeys.FONT))))
+        if (body.containsKey(WatermarkKeys.FONT) && Fonts.all().stream().noneMatch(f -> f[0].equals(Util.str(body, WatermarkKeys.FONT))))
             return "Unknown font '" + Util.str(body, WatermarkKeys.FONT) + "'.";
         if (body.containsKey(Keys.STYLE) && !WatermarkLooks.STYLES.contains(Util.str(body, Keys.STYLE))) return "style must be one of " + WatermarkLooks.STYLES + ".";
         if (body.containsKey(Keys.FOLDER) && Util.str(body, Keys.FOLDER).strip().length() > 40) return "Folder names are at most 40 characters.";

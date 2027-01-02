@@ -1,0 +1,11 @@
+{
+  "id": "m3d-shrug",
+  "order": 410,
+  "name": "Shrug",
+  "description": "3D: forearms out, palms up, head tilted: no idea.",
+  "tags": ["3d"],
+  "type": "3d",
+  "steps": [{"part": "arm-r", "kind": "keys", "duration": 1.8, "keys": [{"at": 0.0, "deg": 0.0, "swing": 0.0, "twist": 0.0}, {"at": 0.25, "deg": 4.0, "swing": 26.0, "twist": -36.0}, {"at": 0.75, "deg": 4.0, "swing": 26.0, "twist": -36.0}, {"at": 1.0, "deg": 0.0, "swing": 0.0, "twist": 0.0}]}, {"part": "forearm-r", "kind": "keys", "duration": 1.8, "keys": [{"at": 0.0, "deg": 0.0, "swing": 0.0, "twist": 0.0}, {"at": 0.25, "deg": -30.0, "swing": -111.0, "twist": 58.0}, {"at": 0.75, "deg": -30.0, "swing": -111.0, "twist": 58.0}, {"at": 1.0, "deg": 0.0, "swing": 0.0, "twist": 0.0}]}, {"part": "hand-r", "kind": "keys", "duration": 1.8, "keys": [{"at": 0.0, "deg": 0.0, "swing": 0.0, "twist": 0.0}, {"at": 0.25, "deg": 16.0, "swing": -23.0, "twist": 18.0}, {"at": 0.75, "deg": 16.0, "swing": -23.0, "twist": 18.0}, {"at": 1.0, "deg": 0.0, "swing": 0.0, "twist": 0.0}]}, {"part": "arm-l", "kind": "keys", "duration": 1.8, "keys": [{"at": 0.0, "deg": -0.0, "swing": 0.0, "twist": -0.0}, {"at": 0.25, "deg": -4.0, "swing": 26.0, "twist": 36.0}, {"at": 0.75, "deg": -4.0, "swing": 26.0, "twist": 36.0}, {"at": 1.0, "deg": -0.0, "swing": 0.0, "twist": -0.0}]}, {"part": "forearm-l", "kind": "keys", "duration": 1.8, "keys": [{"at": 0.0, "deg": -0.0, "swing": 0.0, "twist": -0.0}, {"at": 0.25, "deg": 30.0, "swing": -111.0, "twist": -58.0}, {"at": 0.75, "deg": 30.0, "swing": -111.0, "twist": -58.0}, {"at": 1.0, "deg": -0.0, "swing": 0.0, "twist": -0.0}]}, {"part": "hand-l", "kind": "keys", "duration": 1.8, "keys": [{"at": 0.0, "deg": -0.0, "swing": 0.0, "twist": -0.0}, {"at": 0.25, "deg": -16.0, "swing": -23.0, "twist": -18.0}, {"at": 0.75, "deg": -16.0, "swing": -23.0, "twist": -18.0}, {"at": 1.0, "deg": -0.0, "swing": 0.0, "twist": -0.0}]}, {"part": "head", "kind": "keys", "duration": 1.8, "keys": [{"at": 0.0, "deg": 0.0}, {"at": 0.25, "deg": 12.0}, {"at": 0.75, "deg": 12.0}, {"at": 1.0, "deg": 0.0}]}],
+  "when": "always",
+  "once": true
+}

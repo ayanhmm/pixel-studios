@@ -1,0 +1,8 @@
+{
+  "id": "idle",
+  "order": 60,
+  "name": "Idle loops",
+  "description": "Named parts like a tail, wings, ears, fins, petals or a flame keep their own small loop all through the scene.",
+  "tags": ["loop"],
+  "action": "idle"
+}

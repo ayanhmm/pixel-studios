@@ -29,7 +29,7 @@ public final class ToProject {
     private ToProject() {}
 
     public static final List<String> KINDS = List.of("images", "videos", "elements");
-    public static final int MAX_ELEMENTS = 40;   // Components → BG Elements (the page's MAX_COMP_ELEMENTS)
+    public static final int MAX_ELEMENTS = pixelstudios.config.Limits.value("component-elements");   // Components → BG Elements (the page's MAX_COMP_ELEMENTS)
 
     public static String nameOf(Map<String, Object> x, String kind) {
         String n = Util.str(x, Keys.NAME).strip();

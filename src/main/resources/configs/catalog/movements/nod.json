@@ -1,0 +1,8 @@
+{
+  "id": "nod",
+  "order": 30,
+  "name": "Nod while talking",
+  "description": "The head tilts a little, side to side, while it speaks. Needs ps-head.",
+  "tags": ["head", "speech"],
+  "action": "nod"
+}

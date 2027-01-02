@@ -1,0 +1,9 @@
+{
+  "id": "p3d-point",
+  "order": 30,
+  "name": "Point (3D)",
+  "description": "3D: the arm on the screen's right out, the index finger pointing.",
+  "type": "3d",
+  "tags": ["3d", "gesture", "point"],
+  "joints": [{"part": "arm-r", "deg": -62.0, "swing": -35.0}, {"part": "thumb-r", "deg": 35.0}, {"part": "index-r"}, {"part": "middle-r", "deg": 82.0}, {"part": "ring-r", "deg": 82.0}, {"part": "pinky-r", "deg": 82.0}]
+}

@@ -1,0 +1,12 @@
+{
+  "id": "dl-excited",
+  "order": 30,
+  "name": "excited",
+  "description": "Thrilled and breathless. High pitch with big jumps, fast pace, loud and bright, with the most important words pushed out strongest.",
+  "speed": 1.12,
+  "pitch": 2.0,
+  "volume": 2.0,
+  "reverb": 0.0,
+  "pause": 0.2,
+  "tags": ["bright", "loud"]
+}

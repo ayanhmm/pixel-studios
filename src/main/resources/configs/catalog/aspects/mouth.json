@@ -1,0 +1,9 @@
+{
+  "id": "mouth",
+  "order": 40,
+  "name": "Mouth",
+  "description": "Opens and closes with each spoken word, or takes the shape of each sound when its lip-sync positions (a to h, x) are drawn. Its other positions are expressions a movement can show (a show step); while one is shown it stays, words or not.",
+  "tags": ["character"],
+  "pivot": "centre",
+  "positions": [{"id": "closed", "name": "Closed", "note": "shown when not speaking"}, {"id": "open", "name": "Open", "note": "shown while a word is spoken"}, {"id": "smile", "name": "Smile", "note": "a wide smile"}, {"id": "grin", "name": "Grin", "note": "teeth showing"}, {"id": "laugh", "name": "Laugh", "note": "wide open, teeth and tongue"}, {"id": "angry", "name": "Angry", "note": "gritted teeth"}, {"id": "shout", "name": "Shout", "note": "wide open, yelling"}, {"id": "surprised", "name": "Surprised", "note": "a round o"}, {"id": "frown", "name": "Frown", "note": "turned down"}, {"id": "a", "name": "Lip sync A", "note": "lips pressed together: M, B, P"}, {"id": "b", "name": "Lip sync B", "note": "a little open, teeth together: K, S, T, EE"}, {"id": "c", "name": "Lip sync C", "note": "open: EH, AE"}, {"id": "d", "name": "Lip sync D", "note": "wide open: AA"}, {"id": "e", "name": "Lip sync E", "note": "a little rounded: AO, ER"}, {"id": "f", "name": "Lip sync F", "note": "puckered: OO, W"}, {"id": "g", "name": "Lip sync G", "note": "upper teeth on the lower lip: F, V"}, {"id": "h", "name": "Lip sync H", "note": "tongue up behind the teeth: L"}, {"id": "x", "name": "Lip sync X", "note": "at rest, between words"}]
+}

@@ -69,3 +69,22 @@ The search filters of the online libraries under ＋ Add → Online libraries (2
 
 Where the studio's pictures are since they moved to `static/graphics/` (2027-01-02). `files`: one old address and its new one, first; a logo kept once for several connections sends each removed copy's name to the one kept. `folders`: an old folder and its new one, for every other file. The server asks it only for an address that has no file any more, and answers 301 with the new address (`web/OldAddresses.java`), so a picture saved in a template, a scene or a bookmark keeps working without changing anything saved. `GraphicsTest` fails on one that leads nowhere, or on an old folder that is back.
 
+## limits.json
+
+Limits the page and the server both check (2027-01-02), each written once: `limits`, each with `id` (fixed: code finds it by this), `value` (a whole number), `unit` and `about`. The server reads them with `config/Limits.value(id)` and always checks; the page gets the same numbers from `/lists.js` (`window.LIMITS`, read with `studioLimit(id)` in `core/lists.js`) and only says it sooner. A value may be lowered; code keeps each one's highest allowed number, which is today's, so a file can't raise one past what the drawing and the saved files were made for. A missing or wrong value gives today's number, and the log says so. Limits only the server checks stay where they are, and safety limits (request and download sizes, JSON depth, time limits, picture memory) stay in code and `server/server.json`: they are never here.
+
+## fonts.json
+
+The fonts (2027-01-02), one list for the page and the server. `fonts`, in the order offered, each with `id` (fixed: saved settings use it), `name`, `css` (font families only) and `use`: `drawn` for text the studio draws into a picture or a video (thumbnails, templates' font settings, text watermarks; also `weight`, and `mac` / `windows`, the file's name in that computer's fonts folder, `""` when it hasn't got it), `notes` for a note's rich text, shown by the browser. `config/Fonts.java` reads the drawn ones and offers only those whose file is on this computer; `ui/rich-text.js` offers the notes ones after Default. An unknown or missing font draws in the usual one, as before. A wrong entry is skipped and named in the log.
+
+## colour-themes.json
+
+The ready colour themes of Site Settings → Appearance → Colours (2027-01-02), after Default, which has no colours and is not in the file. `themes`, in the order offered, each with `id` (fixed: a saved pick uses it), `name`, and `dark` and `light`, each with `main` (buttons and links), `bg` and `text` as `#rrggbb`; the rest of the page's colours are worked out from them (`settings/colour-themes.js`). `meaning`: the green, amber and red of success, warning and error, each side; they keep their hue and are only made lighter or darker until they read. A theme with a wrong colour is left out, and `config/ColourThemes` names it in the log.
+
+
+## video-defaults.json
+
+What a new video starts from (2027-01-02), `defaults`: one value for each of a video's own settings (`language`,
+`voice_style`, `voice_volume`, `loudness`, `equaliser`, `maker` and the rest), checked as a video's own setting is. A
+value that is wrong, missing or not a known setting is named in the log and the one in the code (`Records.BUILT_IN`) is
+used. The page gets the same values (`window.VIDEO_DEFAULTS`), so both start alike. A video that has its own value keeps it.

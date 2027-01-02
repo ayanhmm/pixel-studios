@@ -100,7 +100,7 @@ public final class ModelSetupTests {
         JsonValue all = Api.get("/api/local-models/setup");
         check(all.get("models").size() >= 10 && all.get("models").list().stream().noneMatch(m -> m.get("there").truthy() || m.get("added").truthy()), all);
         check(all.get("models").find(m -> m.is("name", "hyperframes-render")).is("show_in", "render"), "a renderer is offered on the Renderers page");
-        check(all.get("models").find(m -> m.is("name", "embeddinggemma-300m")).is("icon", "/addons/locally-hosted-models/logos/google.png"), "a model comes with its logo");
+        check(all.get("models").find(m -> m.is("name", "embeddinggemma-300m")).is("icon", "/graphics/company-logos/google.png"), "a model comes with its logo");
         check(all.get("models").find(m -> m.is("name", "goonj-voice")).is("icon", ""), "one that has no logo says so");
         for (Object agreed : new Object[]{null, false, "yes", 1}) eq(post("/api/local-models/setup", JsonValue.obj("name", "kokoro-voice", "agreed", agreed)), 400, agreed);
         for (String name : List.of("../kokoro-voice", "", "nope", "kokoro-voice/..")) eq(post("/api/local-models/setup", JsonValue.obj("name", name, "agreed", true)), 404, name);

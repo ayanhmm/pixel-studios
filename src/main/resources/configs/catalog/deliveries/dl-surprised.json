@@ -1,0 +1,12 @@
+{
+  "id": "dl-surprised",
+  "order": 150,
+  "name": "surprised",
+  "description": "Astonished and disbelieving. A quick breath in, then the pitch jumps high; fast at first, slower on the surprising word, loud and bright.",
+  "speed": 1.05,
+  "pitch": 1.5,
+  "volume": 1.5,
+  "reverb": 0.0,
+  "pause": 0.3,
+  "tags": ["bright"]
+}

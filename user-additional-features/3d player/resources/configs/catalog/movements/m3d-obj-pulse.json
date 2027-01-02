@@ -1,0 +1,10 @@
+{
+  "id": "m3d-obj-pulse",
+  "order": 220,
+  "name": "Pulse (3D)",
+  "description": "3D: the whole model swells a little and back.",
+  "tags": ["3d"],
+  "type": "3d",
+  "steps": [{"part": "whole", "kind": "pulse"}],
+  "when": "always"
+}

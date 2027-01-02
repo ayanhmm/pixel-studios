@@ -14,7 +14,6 @@ Small tools used everywhere. This package uses nothing else in the studio.
 - `PinnedResolverProvider`: Java's name lookups, with a name `Net` checked for a download pinned to the addresses it checked (so a name server can't answer something else to the download). `run.sh` writes `META-INF/services/java.net.spi.InetAddressResolverProvider` into the build so Java uses it.
 - `Keys`: field names in saved JSON, requests and replies that several parts use. Changing a value changes the saved format.
 - `FileTypes`: what kind of file a path is.
-- `Fonts`: the fonts the studio draws text in, by where macOS or Windows keeps them.
 - `Computer`: which kind of computer this is, and its words (this Mac / this PC, Finder / File Explorer, ⌘ / Ctrl). `PIXEL_STUDIOS_COMPUTER=windows` shows a Mac the Windows words, for checking.
 - `ProgramFinder`: where programs are: Chrome (or Edge on Windows), one by its name on the PATH, Python and a `.venv`'s Python.
 - `Desktop`: opens a page or a folder, or shows a file in Finder or File Explorer.

@@ -1,0 +1,10 @@
+{
+  "id": "m3d-brow",
+  "order": 190,
+  "name": "Raise one eyebrow",
+  "description": "3D face: one eyebrow goes up: doubt, a question.",
+  "tags": ["3d"],
+  "type": "3d",
+  "steps": [{"part": "f-eyebrows-up-r", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "deg": 100.0}, {"at": 1.0, "deg": 100.0}]}, {"part": "f-eyebrows-extern-up-r", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "deg": 100.0}, {"at": 1.0, "deg": 100.0}]}],
+  "when": "always"
+}

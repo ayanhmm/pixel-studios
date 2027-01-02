@@ -1,0 +1,8 @@
+{
+  "id": "spin",
+  "order": 190,
+  "name": "Spinning part",
+  "description": "Turns round and round: a wheel, a fan, a windmill's sails.",
+  "tags": ["thing", "place"],
+  "pivot": "centre"
+}

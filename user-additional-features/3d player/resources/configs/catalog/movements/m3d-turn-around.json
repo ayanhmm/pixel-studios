@@ -1,0 +1,11 @@
+{
+  "id": "m3d-turn-around",
+  "order": 90,
+  "name": "Turn all the way round",
+  "description": "3D: one full turn on the spot.",
+  "tags": ["3d"],
+  "type": "3d",
+  "steps": [{"part": "body", "kind": "keys", "duration": 2.4, "keys": [{"at": 0.0, "deg": 0.0}, {"at": 1.0, "deg": 360.0}]}],
+  "when": "always",
+  "once": true
+}

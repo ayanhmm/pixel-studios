@@ -1,0 +1,9 @@
+{
+  "id": "m-face-wince",
+  "order": 200,
+  "name": "Wince (face)",
+  "description": "Eyes shut, teeth gritted, brows pinched: hit, or straining. Needs ps-eyes-closed, ps-mouth-angry (brows if drawn).",
+  "tags": ["face", "expression", "pain"],
+  "steps": [{"part": "eyes", "kind": "show", "position": "closed", "duration": 1.0}, {"part": "mouth", "kind": "show", "position": "angry", "duration": 1.0}, {"part": "brows", "kind": "show", "position": "worried", "duration": 1.0}],
+  "when": "always"
+}

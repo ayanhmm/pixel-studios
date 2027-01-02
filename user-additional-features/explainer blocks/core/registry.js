@@ -14,11 +14,18 @@
 
 const XB_BLOCKS = [];
 const XB_MAX = 3;
+// (2027-01-02) A block's name and order (smaller first) come from its addon.json, in the studio's list of add-ons
+// ("block_name" where its card's name differs from the add-on's, "order"); its script keeps its drawing. XB_BLOCKS is put in
+// that order again whenever it's listed (xbInOrder), since the list of add-ons can come after the scripts.
+const xbManifest = (id) => ((typeof S === "object" && S ? S.addons || [] : []).find((a) => a.id === `explainer-${id}`)) || null;
 function xbRegister(b) {
   if (!b?.id || XB_BLOCKS.some((x) => x.id === b.id)) return;
+  Object.defineProperty(b, "name", { get: () => { const m = xbManifest(b.id); return m?.block_name || m?.name || b.id; }, enumerable: true, configurable: true });
+  Object.defineProperty(b, "order", { get: () => { const n = xbManifest(b.id)?.order; return Number.isFinite(n) ? n : 50; }, enumerable: true, configurable: true });
   XB_BLOCKS.push(b);
-  XB_BLOCKS.sort((a, c) => (a.order ?? 50) - (c.order ?? 50) || a.id.localeCompare(c.id));
+  xbInOrder();
 }
+function xbInOrder() { XB_BLOCKS.sort((a, c) => a.order - c.order || a.id.localeCompare(c.id)); return XB_BLOCKS; }
 const xbBlock = (id) => XB_BLOCKS.find((b) => b.id === id) || null;
 const XB_PLACE = { x: 50, y: 45, w: 80 };
 const xbPlace = (p = {}) => ({ x: xbClamp(Number.isFinite(+p.x) ? +p.x : XB_PLACE.x, 0, 100), y: xbClamp(Number.isFinite(+p.y) ? +p.y : XB_PLACE.y, 0, 100), w: xbClamp(Number.isFinite(+p.w) ? +p.w : XB_PLACE.w, 10, 100) });
@@ -56,4 +63,4 @@ function xbSceneLayer(ctx) {
   return items.slice(0, XB_MAX).map((it, i) => { try { return xbDrawItem(ctx, it, i); } catch (e) { console.warn(`Smart overlay ${it?.block}:`, e); return ""; } }).join("");
 }
 // The blocks, as menus and agents list them (no code).
-const xbList = () => XB_BLOCKS.map((b) => ({ id: b.id, name: b.name, icon: b.icon || "", what: (typeof S === "object" && (S.addons || []).find((a) => a.id === `explainer-${b.id}`)?.what) || b.what || "" }));
+const xbList = () => xbInOrder().map((b) => ({ id: b.id, name: b.name, icon: b.icon || "", what: xbManifest(b.id)?.what || "" }));

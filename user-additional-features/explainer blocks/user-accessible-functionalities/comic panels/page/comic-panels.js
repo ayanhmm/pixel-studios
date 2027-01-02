@@ -5,7 +5,7 @@
 const xbComicLayout = (n, gap = 2) => { const h = (100 - gap) / 2, z = h + gap;   // (gap: the space between them)
   return { 2: [[0, 0, h, 100], [z, 0, h, 100]], 3: [[0, 0, 100, h], [0, z, h, h], [z, z, h, h]], 4: [[0, 0, h, h], [z, 0, h, h], [0, z, h, h], [z, z, h, h]] }[n]; };
 xbRegister({
-  id: "comic-panels", name: "Comic panels", icon: "💬", order: 40,
+  id: "comic-panels", icon: "💬",
   aspect: (d, lk) => ((d.panels || []).length === 2 ? 1.5 : 1) / (lk?.sz("height") || 1),
   panel: false,   // (its panels are the pictures')
   colours: (d, th) => [["gap", "Between the panels", th.panel === "transparent" ? "transparent" : "#111111"], ["edges", "Panels' edges", "#ffffff"], ["empty", "A panel with no picture", th.accent], ["bubble", "Speech bubbles", "#ffffff"], ["bubble_text", "Bubbles' words", "#111111"], ["caption", "Captions", "#ffe14d"], ["caption_text", "Captions' words", "#111111"]],

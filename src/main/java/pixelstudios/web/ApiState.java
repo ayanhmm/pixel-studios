@@ -36,7 +36,7 @@ import pixelstudios.config.Config;
 import pixelstudios.instructions.Guides;
 import pixelstudios.instructions.Instructions;
 import pixelstudios.instructions.Styles;
-import pixelstudios.util.Fonts;
+import pixelstudios.config.Fonts;
 import pixelstudios.util.Util;
 import java.io.IOException;
 import java.nio.file.Files;

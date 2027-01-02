@@ -9,7 +9,7 @@ What videos are made from: pictures, sounds, videos, cards, movements, poses and
 - Ways of saying a line: `Deliveries` (Catalog → Audio → Dialogue delivery: the built-in ones, the owner's own, and what a project or video changes).
 - `VoiceSamples`: Catalog → Audio → Voice samples: recordings of one person with a description, their variants, and what a voice card takes from them (2026-12-31).
 - Cards: `Cards`, `CardNames` (a card's name read as its id in a scene's Images, and the "use s-xxx" hint), `CardLibrary` (cards in named folders), `Story` (a story's characters, places and things), `CatalogFill` (what a card takes from a Catalog item: Add from catalog).
-- Moving drawings: `LibraryRigs`, `Movements`, `BuiltinMovements`, `Poses`, `Aspects` (the named parts a drawing can have), `SavedAnimations`.
+- Moving drawings: `LibraryRigs`, `Movements`, `Poses`, `Aspects` (the named parts a drawing can have), `SavedAnimations`.
 - `Brand`: the owner's own watermarks.
 - `CatalogFilesImpl`: where the Catalog's files are, for other features (`api.CatalogFiles`).
 - `CatalogNeeds`: what the Catalog needs from other packages; `app.Main` fills it in.
@@ -37,3 +37,8 @@ Sub-packages: `api` (interfaces), `service` (the work behind the routes), `valid
 - `PageMenus` (2027-01-02): checks the Filters, Sort and Contents menus' list (`configs/lists/page-menus.json`) at start and names a wrong entry in the log
 - `CardFolders` (2027-01-02): the built-in folders of the card libraries under Concepts (Global Instructions' and Guides' topics, Creation style's headers), read from `configs/lists/card-folders.json`, which the page reads too; `CardLibrary.builtin()` asks it
 - `SourceList` (2027-01-02): where a Catalog item came from, read from `configs/lists/sources.json` with each online library's own entries; `Sources`, `MediaDetails` and `ItemDetailsValidator` ask it, and the page reads the same list
+
+The built-in movements, poses, parts and dialogue deliveries are files (2027-01-02), one per card, in
+`src/main/resources/configs/catalog/<kind>/`, read once at start by `config/CardFiles` (through the storage layer) and
+given here by `Config.builtinCards(kind)`. The code keeps what each card does and its checks; a card that fails them is
+left out and named in the log.

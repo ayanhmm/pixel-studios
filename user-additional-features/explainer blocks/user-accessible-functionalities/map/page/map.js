@@ -60,7 +60,7 @@ function xbMapLand(rings, v) {
   return parts.join("");
 }
 xbRegister({
-  id: "map", name: "Map", icon: "🗺", order: 50, aspect: (d, lk) => XB_MAP_W / XB_MAP_H / (lk?.sz("height") || 1),
+  id: "map", icon: "🗺", aspect: (d, lk) => XB_MAP_W / XB_MAP_H / (lk?.sz("height") || 1),
   panel: false,   // (its panel is the map)
   colours: (d, th, got) => { const pins = got("pins", th.accent); return [["sea", "Sea", xbColour(d.sea, "#9fc7e6")], ["land", "Land", xbColour(d.land, "#efe6cf")], ["coast", d.borders === false ? "Coast" : "Coast and borders", "rgba(60,50,30,.55)"], ["grid", "Grid lines", "rgba(255,255,255,.45)"], ["route", "Route", th.accent], ["pins", "All pins", th.accent],
     ...(d.pins || []).slice(0, 8).map((p, k) => [`pin_${k + 1}`, `Pin: ${p.label || k + 1}`, pins]), ["pin_edge", "Pins' edge and dot", "#222222"], ["label", "Labels", th.panel === "transparent" ? "rgba(14,16,22,.8)" : th.panel], ["label_text", "Labels' words", th.panel === "transparent" ? "#ffffff" : th.text]]; },

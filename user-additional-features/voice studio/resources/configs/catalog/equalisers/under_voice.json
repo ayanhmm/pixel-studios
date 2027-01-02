@@ -1,0 +1,8 @@
+{
+  "id": "under_voice",
+  "order": 60,
+  "name": "Under a voice",
+  "about": "For music under a voice: room made where the voice is clearest.",
+  "bands": [{"type": "low_cut", "freq": 40.0, "slope": 12}, {"type": "bell", "freq": 2500.0, "gain": -5.0, "q": 0.8}, {"type": "high_shelf", "freq": 9000.0, "gain": -2.0}],
+  "gain": 0.0
+}

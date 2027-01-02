@@ -1,0 +1,9 @@
+{
+  "id": "p3d-hands-on-hips",
+  "order": 70,
+  "name": "Hands on hips (3D)",
+  "description": "3D: both hands on the hips: confident, waiting.",
+  "type": "3d",
+  "tags": ["3d", "rest", "attitude"],
+  "joints": [{"part": "arm-r", "deg": -20.0, "swing": 34.0, "twist": -22.0}, {"part": "forearm-r", "deg": 56.0, "swing": -34.0, "twist": 24.0}, {"part": "hand-r", "deg": -16.0, "swing": -12.0, "twist": 4.0}, {"part": "arm-l", "deg": 20.0, "swing": 34.0, "twist": 22.0}, {"part": "forearm-l", "deg": -56.0, "swing": -34.0, "twist": -24.0}, {"part": "hand-l", "deg": 16.0, "swing": -12.0, "twist": -4.0}, {"part": "fingers-l", "deg": 25.0}, {"part": "fingers-r", "deg": 25.0}]
+}

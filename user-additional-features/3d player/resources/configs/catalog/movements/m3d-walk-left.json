@@ -1,0 +1,10 @@
+{
+  "id": "m3d-walk-left",
+  "order": 20,
+  "name": "Walk, side view (to the left)",
+  "description": "3D: turns side on, facing left, and walks.",
+  "tags": ["3d"],
+  "type": "3d",
+  "steps": [{"part": "body", "kind": "keys", "duration": 1.0, "keys": [{"at": 0.0, "deg": -90.0, "y": 0.0}, {"at": 0.25, "deg": -90.0, "y": -1.2}, {"at": 0.5, "deg": -90.0, "y": 0.0}, {"at": 0.75, "deg": -90.0, "y": -1.2}, {"at": 1.0, "deg": -90.0, "y": 0.0}]}, {"part": "leg-l", "kind": "keys", "duration": 1.0, "keys": [{"at": 0.0, "swing": -28.0}, {"at": 0.5, "swing": 28.0}, {"at": 1.0, "swing": -28.0}]}, {"part": "leg-r", "kind": "keys", "duration": 1.0, "keys": [{"at": 0.0, "swing": 28.0}, {"at": 0.5, "swing": -28.0}, {"at": 1.0, "swing": 28.0}]}, {"part": "shin-l", "kind": "keys", "duration": 1.0, "keys": [{"at": 0.0, "swing": 6.0}, {"at": 0.5, "swing": 6.0}, {"at": 0.75, "swing": 52.0}, {"at": 1.0, "swing": 6.0}]}, {"part": "shin-r", "kind": "keys", "duration": 1.0, "keys": [{"at": 0.0, "swing": 6.0}, {"at": 0.25, "swing": 52.0}, {"at": 0.5, "swing": 6.0}, {"at": 1.0, "swing": 6.0}]}, {"part": "arm-l", "kind": "keys", "duration": 1.0, "keys": [{"at": 0.0, "swing": 24.0}, {"at": 0.5, "swing": -24.0}, {"at": 1.0, "swing": 24.0}]}, {"part": "arm-r", "kind": "keys", "duration": 1.0, "keys": [{"at": 0.0, "swing": -24.0}, {"at": 0.5, "swing": 24.0}, {"at": 1.0, "swing": -24.0}]}, {"part": "forearm-l", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "swing": -18.0}, {"at": 1.0, "swing": -18.0}]}, {"part": "forearm-r", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "swing": -18.0}, {"at": 1.0, "swing": -18.0}]}],
+  "when": "always"
+}

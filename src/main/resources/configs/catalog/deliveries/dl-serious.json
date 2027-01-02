@@ -1,0 +1,12 @@
+{
+  "id": "dl-serious",
+  "order": 70,
+  "name": "serious",
+  "description": "Firm and direct, no smile. Low, flat pitch, steady pace, medium volume, with a clear stop after each thought.",
+  "speed": 0.95,
+  "pitch": -1.0,
+  "volume": 0.0,
+  "reverb": 0.0,
+  "pause": 0.4,
+  "tags": ["firm"]
+}

@@ -43,5 +43,5 @@ public final class SceneElementFields {
     }
 
     /** A project's or video's own elements (Components → Elements, 2026-12-01): ready ones its scenes pick from, each with a name. */
-    public static final int MAX_COMPONENT_ELEMENTS = 40;
+    public static final int MAX_COMPONENT_ELEMENTS = pixelstudios.config.Limits.value("component-elements");   // configs/lists/limits.json
 }

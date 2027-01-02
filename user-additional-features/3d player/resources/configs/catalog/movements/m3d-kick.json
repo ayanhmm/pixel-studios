@@ -1,0 +1,11 @@
+{
+  "id": "m3d-kick",
+  "order": 430,
+  "name": "Kick, side view",
+  "description": "3D: turns side on to the right and kicks forward.",
+  "tags": ["3d"],
+  "type": "3d",
+  "steps": [{"part": "body", "kind": "keys", "duration": 1.5, "keys": [{"at": 0.0, "deg": 0.0}, {"at": 0.15, "deg": 90.0}, {"at": 0.85, "deg": 90.0}, {"at": 1.0, "deg": 0.0}]}, {"part": "leg-r", "kind": "keys", "duration": 1.5, "keys": [{"at": 0.0, "swing": 0.0}, {"at": 0.35, "swing": -35.0}, {"at": 0.52, "swing": -84.0}, {"at": 0.72, "swing": -35.0}, {"at": 1.0, "swing": 0.0}]}, {"part": "shin-r", "kind": "keys", "duration": 1.5, "keys": [{"at": 0.0, "swing": 0.0}, {"at": 0.35, "swing": 95.0}, {"at": 0.52, "swing": 4.0}, {"at": 0.72, "swing": 60.0}, {"at": 1.0, "swing": 0.0}]}, {"part": "spine", "kind": "keys", "duration": 1.5, "keys": [{"at": 0.0, "swing": 0.0}, {"at": 0.52, "swing": -14.0}, {"at": 1.0, "swing": 0.0}]}, {"part": "arm-r", "kind": "keys", "duration": 1.5, "keys": [{"at": 0.0, "swing": 0.0}, {"at": 0.52, "swing": 35.0}, {"at": 1.0, "swing": 0.0}]}, {"part": "arm-l", "kind": "keys", "duration": 1.5, "keys": [{"at": 0.0, "swing": 0.0}, {"at": 0.52, "swing": -45.0}, {"at": 1.0, "swing": 0.0}]}],
+  "when": "always",
+  "once": true
+}

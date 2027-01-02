@@ -1,0 +1,10 @@
+{
+  "id": "m3d-kneel",
+  "order": 450,
+  "name": "Kneel on one knee",
+  "description": "3D: down on one knee, the other foot planted: respect, proposing, tying a lace.",
+  "tags": ["3d"],
+  "type": "3d",
+  "steps": [{"part": "body", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "deg": 38.0}, {"at": 1.0, "deg": 38.0}]}, {"part": "body", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "y": 23.0}, {"at": 1.0, "y": 23.0}]}, {"part": "leg-r", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "swing": -88.0}, {"at": 1.0, "swing": -88.0}]}, {"part": "shin-r", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "swing": 88.0}, {"at": 1.0, "swing": 88.0}]}, {"part": "leg-l", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "swing": 4.0}, {"at": 1.0, "swing": 4.0}]}, {"part": "shin-l", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "swing": 88.0}, {"at": 1.0, "swing": 88.0}]}, {"part": "foot-l", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "swing": 40.0}, {"at": 1.0, "swing": 40.0}]}],
+  "when": "always"
+}

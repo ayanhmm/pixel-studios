@@ -1,0 +1,9 @@
+{
+  "id": "pose-hands-on-hips",
+  "order": 70,
+  "name": "Hands on hips",
+  "description": "Elbows out, hands on the hips: confident, waiting, telling off.",
+  "type": "rigged-2d",
+  "tags": ["rest", "attitude"],
+  "joints": [{"part": "arm-l", "deg": 42.0}, {"part": "forearm-l", "deg": -105.0}, {"part": "arm-r", "deg": -42.0}, {"part": "forearm-r", "deg": 105.0}]
+}

@@ -1,0 +1,10 @@
+{
+  "id": "m3d-think",
+  "order": 360,
+  "name": "Think (hand on chin)",
+  "description": "3D: one hand to the chin, the other across the waist, head tilted.",
+  "tags": ["3d"],
+  "type": "3d",
+  "steps": [{"part": "arm-r", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "deg": 32.0, "swing": -41.0, "twist": 0.0}, {"at": 1.0, "deg": 32.0, "swing": -41.0, "twist": 0.0}]}, {"part": "forearm-r", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "deg": 70.0, "swing": -30.0, "twist": -30.0}, {"at": 1.0, "deg": 70.0, "swing": -30.0, "twist": -30.0}]}, {"part": "hand-r", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "deg": 15.0, "swing": 2.0, "twist": 7.0}, {"at": 1.0, "deg": 15.0, "swing": 2.0, "twist": 7.0}]}, {"part": "arm-l", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "deg": -15.0, "swing": 13.0, "twist": 53.0}, {"at": 1.0, "deg": -15.0, "swing": 13.0, "twist": 53.0}]}, {"part": "forearm-l", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "deg": -26.0, "swing": 6.0, "twist": 28.0}, {"at": 1.0, "deg": -26.0, "swing": 6.0, "twist": 28.0}]}, {"part": "hand-l", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "deg": -2.0, "swing": 12.0, "twist": 19.0}, {"at": 1.0, "deg": -2.0, "swing": 12.0, "twist": 19.0}]}, {"part": "head", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "deg": 7.0}, {"at": 1.0, "deg": 7.0}]}, {"part": "fingers-r", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "deg": 45.0}, {"at": 1.0, "deg": 45.0}]}],
+  "when": "always"
+}

@@ -118,7 +118,7 @@ public final class MediaDetails {
     }
 
     /** At most this many tags, each at most MAX_TAG_LEN characters; TAGS_ERROR says so. */
-    public static final int MAX_TAGS = 12, MAX_TAG_LEN = 30;
+    public static final int MAX_TAGS = pixelstudios.config.Limits.value("tags"), MAX_TAG_LEN = pixelstudios.config.Limits.value("tag-length");   // configs/lists/limits.json
     public static final String TAGS_ERROR = "At most " + MAX_TAGS + " tags, each at most " + MAX_TAG_LEN + " characters.";
 
     /** Tags as given (a list, or text with commas): lower case, trimmed, at most MAX_TAGS of at most MAX_TAG_LEN characters; null if bad. */

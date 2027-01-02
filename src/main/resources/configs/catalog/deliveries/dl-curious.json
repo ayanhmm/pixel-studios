@@ -1,0 +1,12 @@
+{
+  "id": "dl-curious",
+  "order": 40,
+  "name": "curious",
+  "description": "Full of wonder, leaning in. Medium-high pitch that rises as if asking; an easy pace with a short pause before the surprising part; medium-soft volume.",
+  "speed": 1.0,
+  "pitch": 1.0,
+  "volume": 0.0,
+  "reverb": 0.0,
+  "pause": 0.35,
+  "tags": ["bright"]
+}

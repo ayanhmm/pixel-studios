@@ -2,6 +2,7 @@ package pixelstudios.config;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -22,6 +23,8 @@ final class ConfigRegistry {
     private final Map<String, String> logos = new LinkedHashMap<>();   // (2027-01-02) a built-in site id → its "logo" name
     private final Map<Path, List<Provider>> providers = new LinkedHashMap<>();
     private final Map<String, Map<String, Object>> lists = new LinkedHashMap<>();
+    private final Map<String, List<Map<String, Object>>> cards = new LinkedHashMap<>();   // (2027-01-02) the built-in Catalog cards by kind (CardFiles)
+    private final List<String> cardProblems = new ArrayList<>();
     private ConfigSource source;
 
     /** shipped: the studio's configs folder. overrides: the folders over it, the strongest last. */
@@ -40,6 +43,7 @@ final class ConfigRegistry {
         r.values.putAll(AddressConfigReader.addresses(src, core));
         r.addSites(src, core);
         r.addLists(src, core, "");
+        CardFiles.add(r.cards, r.cardProblems, src, core);
         AddOnFolders.use(AddressConfigReader.addOns(src, core, System.getenv()));   // before any add-on folder is read: one turned off here is as if missing
         AddOnFolders.useFlags(FeatureFlags.read(src, Config.ud()));   // (2026-12-21) and the feature flags: features/feature-flags.json, the person's switches
         for (Path folder : AddOnFolders.folders()) {
@@ -48,7 +52,9 @@ final class ConfigRegistry {
             r.addSites(src, owner);
             r.providers.put(key(folder), ProviderConfigReader.read(src, owner));
             r.addLists(src, owner, owner);
+            CardFiles.add(r.cards, r.cardProblems, src, owner);
         }
+        CardFiles.log(r.cardProblems);
         return r;
     }
 
@@ -81,5 +87,6 @@ final class ConfigRegistry {
     Map<String, String> logos() { return Collections.unmodifiableMap(logos); }
     List<Provider> providers(Path addOn) { return providers.getOrDefault(key(addOn), List.of()); }
     Map<String, Map<String, Object>> lists() { return Collections.unmodifiableMap(lists); }
+    Map<String, List<Map<String, Object>>> cards() { return Collections.unmodifiableMap(cards); }
     ConfigSource source() { return source; }
 }

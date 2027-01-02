@@ -40,9 +40,13 @@ public final class Main {
         if (!Config.tool()) Log.toFolder(SettingsDao.logsDir());   // user-data/logs/studio.0.log (a tool on its own writes nothing at start)
         StartUp.loadAll();
         PageMenus.logProblems();   // (2027-01-02) what is wrong in configs/lists/page-menus.json, named in the log
+        pixelstudios.config.ColourThemes.logProblems();   // (2027-01-02) and in colour-themes.json, limits.json and fonts.json
+        pixelstudios.config.Limits.logProblems();
+        pixelstudios.config.Fonts.all();
         Uploads.dropStale();
         AddOns.load();   // (2026-12-03) the add-ons in user-additional-features/ (the voice studio, the drawing desk)
         AddOns.start();
+        pixelstudios.scenes.VideoDefaults.load();   // (2027-01-02) configs/lists/video-defaults.json, checked once the templates and add-ons are in
         if (!Config.tool()) synchronized (Store.LOCK) { OneTimeFixes.run(); }   // (one tool on its own: none of this applies)
         BackgroundJobs.start();
         StoreChanges.startAutosave();

@@ -1,0 +1,10 @@
+{
+  "id": "m3d-run-left",
+  "order": 40,
+  "name": "Run, side view (to the left)",
+  "description": "3D: runs side on, facing left.",
+  "tags": ["3d"],
+  "type": "3d",
+  "steps": [{"part": "body", "kind": "keys", "duration": 0.62, "keys": [{"at": 0.0, "deg": -90.0, "y": 0.0}, {"at": 0.25, "deg": -90.0, "y": -3.5}, {"at": 0.5, "deg": -90.0, "y": 0.0}, {"at": 0.75, "deg": -90.0, "y": -3.5}, {"at": 1.0, "deg": -90.0, "y": 0.0}]}, {"part": "leg-l", "kind": "keys", "duration": 0.62, "keys": [{"at": 0.0, "swing": -48.0}, {"at": 0.5, "swing": 38.0}, {"at": 1.0, "swing": -48.0}]}, {"part": "leg-r", "kind": "keys", "duration": 0.62, "keys": [{"at": 0.0, "swing": 38.0}, {"at": 0.5, "swing": -48.0}, {"at": 1.0, "swing": 38.0}]}, {"part": "shin-l", "kind": "keys", "duration": 0.62, "keys": [{"at": 0.0, "swing": 20.0}, {"at": 0.5, "swing": 30.0}, {"at": 0.75, "swing": 105.0}, {"at": 1.0, "swing": 20.0}]}, {"part": "shin-r", "kind": "keys", "duration": 0.62, "keys": [{"at": 0.0, "swing": 30.0}, {"at": 0.25, "swing": 105.0}, {"at": 0.5, "swing": 20.0}, {"at": 1.0, "swing": 30.0}]}, {"part": "arm-l", "kind": "keys", "duration": 0.62, "keys": [{"at": 0.0, "swing": 45.0}, {"at": 0.5, "swing": -45.0}, {"at": 1.0, "swing": 45.0}]}, {"part": "arm-r", "kind": "keys", "duration": 0.62, "keys": [{"at": 0.0, "swing": -45.0}, {"at": 0.5, "swing": 45.0}, {"at": 1.0, "swing": -45.0}]}, {"part": "forearm-l", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "swing": -80.0}, {"at": 1.0, "swing": -80.0}]}, {"part": "forearm-r", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "swing": -80.0}, {"at": 1.0, "swing": -80.0}]}, {"part": "spine", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "swing": 10.0}, {"at": 1.0, "swing": 10.0}]}, {"part": "fingers-l", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "deg": 48.0}, {"at": 1.0, "deg": 48.0}]}, {"part": "fingers-r", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "deg": 48.0}, {"at": 1.0, "deg": 48.0}]}],
+  "when": "always"
+}

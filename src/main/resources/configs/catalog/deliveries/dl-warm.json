@@ -1,0 +1,12 @@
+{
+  "id": "dl-warm",
+  "order": 110,
+  "name": "warm",
+  "description": "Kind and affectionate, with a soft smile. Medium-low, mellow pitch, unhurried pace, medium-soft volume, close to the microphone, as if to a dear friend.",
+  "speed": 0.97,
+  "pitch": -0.5,
+  "volume": 0.0,
+  "reverb": 0.0,
+  "pause": 0.35,
+  "tags": ["quiet"]
+}

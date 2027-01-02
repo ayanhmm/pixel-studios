@@ -1,0 +1,9 @@
+{
+  "id": "m-face-smile",
+  "order": 150,
+  "name": "Smile (face)",
+  "description": "A wide smile with happy eyes. Needs ps-mouth-smile (ps-eyes-happy if drawn).",
+  "tags": ["face", "expression", "happy"],
+  "steps": [{"part": "mouth", "kind": "show", "position": "smile", "duration": 2.0}, {"part": "eyes", "kind": "show", "position": "happy", "duration": 2.0}],
+  "when": "always"
+}

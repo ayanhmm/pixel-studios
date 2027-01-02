@@ -46,7 +46,7 @@ const VID_AUTO = ["video", "uploaded", ...libraryTags("videos")];
 const imgTagsOf = (x) => [x.kind === "svg" ? "svg" : x.kind === "lottie" ? "animation" : "picture", ...(x.rig ? ["rigged"] : []), ...(x.hidden ? ["hidden"] : []),
   ...srcTagsOf(x), ...(x.tags || [])];   // where it came from: its source tags (2026-12-17: several, in general names), shown as tags here
 let SHOW_HIDDEN = false;   // Catalog → Images: also the hidden ones (pictures without their background, made from another)
-const userTag = (t, auto) => (Array.isArray(t) ? t : t ? [t] : []).filter((x) => !auto.includes(x) && !allSourceTags().includes(x)).slice(0, 12).join(", ");   // the tags picked in the filter that new files can get ("a, b")
+const userTag = (t, auto) => (Array.isArray(t) ? t : t ? [t] : []).filter((x) => !auto.includes(x) && !allSourceTags().includes(x)).slice(0, studioLimit("tags")).join(", ");   // the tags picked in the filter that new files can get ("a, b")
 // Long lists come in pages of 20 (images per section, audio, templates, each folder of Template blocks): only that
 // page's cards are put on the page (and their pictures loaded); changing page lets the old ones go. PG = {list key: page}.
 let PER_PAGE = (Number(prefs.perPage) >= 1 && Number(prefs.perPage) <= 500) ? Number(prefs.perPage) : 20;   // (2026-12-18) chosen in the Filters pop-up ("Per page"), kept in the address as ?per_page=

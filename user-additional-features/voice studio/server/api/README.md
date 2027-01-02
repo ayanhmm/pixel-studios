@@ -17,7 +17,7 @@ The services' interfaces, and the data and fixed lists the other folders share.
 - `Tune`: a tune as read from ABC notation.
 - `RecipeFormat`: a recipe's fixed words and limits.
 - `SfxrFormat`: sfxr's parameters and kinds of sound.
-- `Equalisers`: the equaliser's kinds of band, limits and ready-made equalisers.
+- `Equalisers`: the equaliser's kinds of band and its limits (2027-01-02: the ready-made ones are cards, `resources/configs/catalog/equalisers/`).
 - `VoiceStudioKeys`: names of fields only the voice studio uses.
 
 ## Depends on

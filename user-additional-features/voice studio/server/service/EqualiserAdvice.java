@@ -1,5 +1,6 @@
 package pixelstudios.addons.voicestudio.service;
 
+import pixelstudios.addons.voicestudio.validation.ReadyEqualisers;
 import pixelstudios.addons.voicestudio.api.Equalisers;
 import pixelstudios.addons.voicestudio.api.VoiceStudioKeys;
 import pixelstudios.addons.voicestudio.dao.EqualiserDao;
@@ -45,7 +46,7 @@ final class EqualiserAdvice {
         if (before == null) return Response.err(409, "Nobody speaks in it.");
         List<Map<String, Object>> tried = new ArrayList<>();
         List<double[]> after = new ArrayList<>();
-        List<Map<String, Object>> all = new ArrayList<>(Equalisers.READY.values());
+        List<Map<String, Object>> all = new ArrayList<>(ReadyEqualisers.all().values());
         synchronized (Store.LOCK) { all.addAll(EqualiserDao.list()); }
         for (Map<String, Object> e : all) {
             String id = Util.str(e, Keys.ID), filters = NOT_FOR_VOICES.contains(id) ? null : EqualiserFilters.forId(id);

@@ -1,0 +1,10 @@
+{
+  "id": "m3d-obj-spin",
+  "order": 200,
+  "name": "Spin round (3D)",
+  "description": "3D: turns round on the spot, over and over: a thing shown from every side.",
+  "tags": ["3d"],
+  "type": "3d",
+  "steps": [{"part": "whole", "kind": "spin"}],
+  "when": "always"
+}

@@ -1,0 +1,8 @@
+{
+  "id": "podcast",
+  "order": 40,
+  "name": "Podcast",
+  "about": "A close, even voice: cut low, less boxiness, more presence.",
+  "bands": [{"type": "low_cut", "freq": 90.0, "slope": 12}, {"type": "bell", "freq": 400.0, "gain": -3.0, "q": 1.2}, {"type": "bell", "freq": 2500.0, "gain": 2.5, "q": 0.9}, {"type": "high_shelf", "freq": 8000.0, "gain": 1.5}],
+  "gain": 0.0
+}

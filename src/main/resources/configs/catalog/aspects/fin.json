@@ -1,0 +1,8 @@
+{
+  "id": "fin",
+  "order": 140,
+  "name": "Fin",
+  "description": "Sways like a fish's fin.",
+  "tags": ["character", "thing"],
+  "pivot": "left"
+}

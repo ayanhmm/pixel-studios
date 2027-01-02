@@ -1,0 +1,9 @@
+{
+  "id": "m-face-shout",
+  "order": 170,
+  "name": "Shout (face)",
+  "description": "Brows down, eyes wide, mouth wide open: a battle cry. Needs ps-mouth-shout (brows and eyes if drawn).",
+  "tags": ["face", "expression", "angry"],
+  "steps": [{"part": "brows", "kind": "show", "position": "angry", "duration": 1.5}, {"part": "eyes", "kind": "show", "position": "wide", "duration": 1.5}, {"part": "mouth", "kind": "show", "position": "shout", "duration": 1.5}],
+  "when": "always"
+}

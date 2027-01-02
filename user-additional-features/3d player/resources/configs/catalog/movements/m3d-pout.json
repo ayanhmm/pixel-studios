@@ -1,0 +1,10 @@
+{
+  "id": "m3d-pout",
+  "order": 240,
+  "name": "Pout",
+  "description": "3D face: lips pushed out.",
+  "tags": ["3d"],
+  "type": "3d",
+  "steps": [{"part": "f-mouth-pursing", "kind": "keys", "duration": 2.0, "keys": [{"at": 0.0, "deg": 75.0}, {"at": 1.0, "deg": 75.0}]}],
+  "when": "always"
+}

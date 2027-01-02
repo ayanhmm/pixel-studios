@@ -172,8 +172,9 @@ public final class AddOnData {
             if (a.manifest().get(Keys.BLOCK_SETTINGS) instanceof Map<?, ?> bs && !bs.isEmpty()) o.put(Keys.BLOCK_SETTINGS, bs);   // (what it adds to blocks: agents read it here)
             if (a.manifest().get(Keys.VIDEO_STYLE) instanceof Map<?, ?> vs && !vs.isEmpty()) {   // (2026-12-27) a video style's settings, card and order (the video styles add-on reads them)
                 o.put(Keys.VIDEO_STYLE, vs);
-                if (a.manifest().get(Keys.ORDER) instanceof Number n) o.put(Keys.ORDER, n);
             }
+            if (a.manifest().get(Keys.ORDER) instanceof Number n) o.put(Keys.ORDER, n);   // (2027-01-02) its order, for any add-on listed in order (video styles, motion effects, smart overlays)
+            if (a.manifest().get("block_name") instanceof String bn && !bn.isBlank()) o.put("block_name", bn);   // (a smart overlay whose card's name differs from the add-on's)
             if (a.problem() != null) o.put(Keys.PROBLEM, a.problem());
             out.add(o);
         }
