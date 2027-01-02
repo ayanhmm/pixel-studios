@@ -23,6 +23,7 @@ import addontests.publishing.unit.PublishingServicesTest;
 import addontests.publishing.unit.PublishingValidatorsTest;
 import addontests.publishing.youtube.unit.YouTubeUnitTest;
 import addontests.voicestudio.unit.MusicBedBeatTest;
+import addontests.voicestudio.unit.ReadyMadesTest;
 import addontests.voicestudio.unit.VoiceStudioDaoTest;
 import addontests.voicestudio.unit.VoiceStudioServicesTest;
 import addontests.voicestudio.unit.VoiceStudioValidatorsTest;
@@ -166,6 +167,7 @@ public final class UnitGroups {
             VoiceStudioServicesTest.run();
             VoiceStudioValidatorsTest.run();
             MusicBedBeatTest.run();
+            ReadyMadesTest.run();
             AudioBridgeBeatsTest.run();
             AudioBridgeCutsTest.run();
             WatermarkServicesTest.run();

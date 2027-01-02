@@ -5,6 +5,7 @@ import pixelstudios.addons.voicestudio.api.Mood;
 import pixelstudios.addons.voicestudio.api.Moods;
 import pixelstudios.addons.voicestudio.api.Tune;
 import pixelstudios.addons.voicestudio.api.VoiceStudioKeys;
+import pixelstudios.addons.voicestudio.dao.MoodCards;
 import pixelstudios.util.Keys;
 import pixelstudios.util.Util;
 import java.util.ArrayList;
@@ -34,8 +35,8 @@ public final class MusicSettingsValidator {
             if (!List.of("flute", "piano").contains(melody)) throw new IllegalArgumentException("melody is flute or piano");
         } else if (in.get(VoiceStudioKeys.MELODY) != null) throw new IllegalArgumentException("melody goes with an abc tune");
         String mood = in.get(VoiceStudioKeys.MOOD) == null ? "calm" : String.valueOf(in.get(VoiceStudioKeys.MOOD));
-        Mood m = Moods.MOODS.get(mood);
-        if (m == null) throw new IllegalArgumentException("mood is " + String.join(", ", Moods.MOOD_IDS));
+        Mood m = MoodCards.all().get(mood);
+        if (m == null) throw new IllegalArgumentException("mood is " + String.join(", ", MoodCards.ids()));
         Map<String, Object> beat = BeatSettingsValidator.beat(in, m);   // (2026-12-30) the beat, and each instrument's volume
         Map<String, Object> volumes = BeatSettingsValidator.volumes(in.get(VoiceStudioKeys.VOLUMES));
         String key = in.get(Keys.KEY) == null ? Moods.KEYS.get(tune != null ? tune.tonic() : m.key()) : String.valueOf(in.get(Keys.KEY));

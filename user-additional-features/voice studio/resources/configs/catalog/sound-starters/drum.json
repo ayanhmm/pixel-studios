@@ -1,0 +1,15 @@
+{
+  "id": "drum",
+  "order": 30,
+  "name": "Drum hit",
+  "about": "A low drum: a tone that drops fast, and a short thump of noise.",
+  "recipe": {
+    "length": 1.0,
+    "reverb": 8,
+    "seed": 1,
+    "layers": [
+      {"freq": 160, "freq_end": 45, "harmonics": 2, "attack": 0.001, "decay": 0.18, "gain": 90},
+      {"source": "noise-white", "attack": 0.001, "decay": 0.02, "gain": 30, "filter": {"type": "low", "freq": 3000}}
+    ]
+  }
+}

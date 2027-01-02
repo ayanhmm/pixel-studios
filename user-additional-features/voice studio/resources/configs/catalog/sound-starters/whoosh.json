@@ -1,0 +1,14 @@
+{
+  "id": "whoosh",
+  "order": 20,
+  "name": "Whoosh",
+  "about": "Air rushing past: noise swelling up and fading, its filter sweeping upward.",
+  "recipe": {
+    "length": 1.6,
+    "reverb": 15,
+    "seed": 1,
+    "layers": [
+      {"source": "noise-white", "attack": 0.5, "hold": 0.1, "decay": 0.4, "release": 0.3, "gain": 70, "filter": {"type": "band", "freq": 300, "freq_end": 4000, "q": 1.2}}
+    ]
+  }
+}

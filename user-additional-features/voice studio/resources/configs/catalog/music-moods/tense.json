@@ -1,0 +1,18 @@
+{
+  "id": "tense",
+  "order": 20,
+  "name": "Tense",
+  "about": "A low drone and a dark pad that never settles, a soft pulse underneath: suspense, danger, a secret.",
+  "key": "A",
+  "tempo": 72,
+  "instruments": ["tanpura", "pad", "tabla"],
+  "scale": [0, 1, 3, 5, 7, 8, 10],
+  "chords": [[0, 3, 7, 10], [1, 5, 8], [0, 3, 7, 10], [8, 0, 3]],
+  "chord_bars": 2,
+  "tabla": "g..g..k.",
+  "reverb": 0.3,
+  "tabla_volume": 0.8,
+  "piano_density": 0.3,
+  "deep_piano_bars": false,
+  "beat": null
+}

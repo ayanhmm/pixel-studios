@@ -5,6 +5,7 @@ import pixelstudios.addons.voicestudio.api.Mood;
 import pixelstudios.addons.voicestudio.api.Moods;
 import pixelstudios.addons.voicestudio.api.Tune;
 import pixelstudios.addons.voicestudio.api.VoiceStudioKeys;
+import pixelstudios.addons.voicestudio.dao.MoodCards;
 import pixelstudios.addons.voicestudio.dao.StudioFiles;
 import pixelstudios.util.Keys;
 import java.io.IOException;
@@ -34,7 +35,7 @@ public final class BedSynth {
 
     /** The settings rendered into a new 48 kHz mono WAV in the studio's working folder (16 bit, its peak at -3 dB). */
     public static Path render(Map<String, Object> s) throws IOException {
-        Mood m = Moods.MOODS.get(String.valueOf(s.get(VoiceStudioKeys.MOOD)));
+        Mood m = MoodCards.all().get(String.valueOf(s.get(VoiceStudioKeys.MOOD)));
         int key = Moods.KEYS.indexOf(String.valueOf(s.get(Keys.KEY)));
         double tempo = ((Number) s.get(VoiceStudioKeys.TEMPO)).doubleValue(), secs = ((Number) s.get(Keys.LENGTH)).doubleValue();
         long seed = ((Number) s.get(VoiceStudioKeys.SEED)).longValue();

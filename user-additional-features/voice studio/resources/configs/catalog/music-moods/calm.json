@@ -1,0 +1,18 @@
+{
+  "id": "calm",
+  "order": 10,
+  "name": "Calm",
+  "about": "A soft tanpura and a warm pad over slow chords: for narration that needs to breathe.",
+  "key": "C",
+  "tempo": 60,
+  "instruments": ["tanpura", "pad"],
+  "scale": [0, 2, 4, 7, 9],
+  "chords": [[0, 4, 7, 11], [9, 0, 4, 7], [5, 9, 0, 4], [7, 11, 2, 5]],
+  "chord_bars": 2,
+  "tabla": "D...n...",
+  "reverb": 0.34,
+  "tabla_volume": 0.8,
+  "piano_density": 0.18,
+  "deep_piano_bars": false,
+  "beat": null
+}

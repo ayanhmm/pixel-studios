@@ -132,7 +132,7 @@ final class BedInstruments {
         while (fd < 250) fd *= 2;
         while (fd > 500) fd /= 2;
         String pat = m.tabla();
-        double loud = m.id().equals("epic") ? 1.5 : m.id().equals("playful") ? 1.1 : 0.8;
+        double loud = m.tablaVolume();
         for (int i = 0; i * step < secs; i++) {
             char c = pat.charAt(i % pat.length());
             if (c == '.') continue;
@@ -174,7 +174,7 @@ final class BedInstruments {
             int k = bar ? 0 : rnd.nextInt(chord.length);
             if (k == last && chord.length > 1) k = (k + 1) % chord.length;
             last = k;
-            int octave = bar && m.id().equals("epic") ? 3 : 4 + (rnd.nextInt(5) == 0 ? 1 : 0);
+            int octave = bar && m.deepPianoBars() ? 3 : 4 + (rnd.nextInt(5) == 0 ? 1 : 0);
             double f = hz(key, chord[k], octave), g = (bar ? 0.075 : 0.05) * (0.8 + 0.4 * rnd.nextDouble());
             note(mix, at, 4, f, 8, g, (h, t) -> Math.pow(h, -1.15) * Math.exp(-t / (1.9 / Math.pow(h, 0.55))) * Math.min(1, t / 0.003), null);
         }

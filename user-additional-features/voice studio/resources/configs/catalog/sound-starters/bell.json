@@ -1,0 +1,17 @@
+{
+  "id": "bell",
+  "order": 10,
+  "name": "Bell",
+  "about": "A struck bell: three tones that ring at different lengths, and a tiny click.",
+  "recipe": {
+    "length": 3.5,
+    "reverb": 20,
+    "seed": 1,
+    "layers": [
+      {"freq": 880, "decay": 1.6, "gain": 60},
+      {"freq": 2428, "decay": 0.9, "gain": 30},
+      {"freq": 4752, "decay": 0.4, "gain": 15},
+      {"source": "noise-white", "decay": 0.01, "attack": 0.001, "gain": 25, "filter": {"type": "high", "freq": 3000}}
+    ]
+  }
+}

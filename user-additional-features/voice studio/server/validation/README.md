@@ -14,10 +14,11 @@ Whether what was sent can be used, and the settings filled in where something wa
 - `VoicePresetValidator`: one of the owner's own voices.
 - `EqualiserValidator`: an equaliser and its bands.
 - `ReadyEqualisers` (2027-01-02): the ready-made equalisers, from `resources/configs/catalog/equalisers/`, each checked as a person's own is; a wrong one is left out and named in the log.
+- `ReadySounds` (2027-01-02): the ready sound recipes, from `resources/configs/catalog/sound-starters/`, each recipe checked as a person's own is; a wrong one is left out and named in the log.
 
 ## Depends on
 
-`api`, `abc`, and the studio's `util` and `voices`.
+`api`, `abc`, `dao` (the mood cards), and the studio's `config`, `util` and `voices`.
 
 ## Used by
 
