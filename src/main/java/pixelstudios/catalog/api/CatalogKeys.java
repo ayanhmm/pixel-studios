@@ -14,6 +14,7 @@ public final class CatalogKeys {
     public static final String VARIANT_TAGS = "variant_tags";
     // (2026-12-11) a sound effect's trigger words, and the effects a scene's spoken words suggest
     public static final String BUILT_IN_TRIGGERS = "built_in_triggers", CONCEPTS = "concepts", EN = "en", HI = "hi", MATCH = "match", N = "n";
+    public static final String CUES = "cues", FITS = "fits", REPLACES = "replaces";   // (2027-01-02) sound cues
     public static final String SUGGESTIONS = "suggestions", TRIGGER = "trigger", TRIGGERS = "triggers";
     // (2026-12-13) one search of the Catalog: by meaning or by words, and a match close enough to use as it is
     public static final String CLOSE = "close", LIMIT = "limit", MEANING = "meaning", WORDS = "words";

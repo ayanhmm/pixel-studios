@@ -1,0 +1,11 @@
+{
+  "id": "dawn",
+  "order": 170,
+  "name": "Dawn",
+  "description": "Morning sounds for dawn and sunrise.",
+  "tags": ["nature", "under speech"],
+  "volume": 6,
+  "match": ["dawn", "morning"],
+  "en": ["dawn", "morning", "sunrise", "daybreak"],
+  "hi": ["सुबह", "भोर", "प्रभात", "सूर्योदय", "सवेरा", "subah", "bhor", "prabhat", "suryoday", "savera"]
+}

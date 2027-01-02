@@ -1,0 +1,11 @@
+{
+  "id": "clock",
+  "order": 370,
+  "name": "Clock",
+  "description": "A clock ticking while someone waits.",
+  "tags": ["under speech", "time"],
+  "volume": 8,
+  "match": ["clock", "tick", "ticking"],
+  "en": ["clock", "ticking", "waited", "waiting", "hours"],
+  "hi": ["घड़ी", "इंतज़ार", "इंतजार", "प्रतीक्षा", "ghadi", "intezaar", "intezar", "intazar", "prateeksha"]
+}

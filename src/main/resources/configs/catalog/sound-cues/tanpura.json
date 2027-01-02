@@ -1,0 +1,11 @@
+{
+  "id": "tanpura",
+  "order": 60,
+  "name": "Tanpura",
+  "description": "A tanpura drone under words about singing, ragas and music.",
+  "tags": ["instrument", "under speech", "music"],
+  "volume": 5,
+  "match": ["tanpura", "tambura"],
+  "en": ["song", "sang", "sing", "singing", "raga", "music"],
+  "hi": ["तानपुरा", "राग", "संगीत", "गाना", "गीत", "tanpura", "raag", "sangeet", "gaana", "geet"]
+}

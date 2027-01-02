@@ -1,0 +1,11 @@
+{
+  "id": "sparkle",
+  "order": 330,
+  "name": "Sparkle",
+  "description": "A magic sparkle for blessings, boons and the divine.",
+  "tags": ["magic"],
+  "volume": 10,
+  "match": ["sparkle", "magic", "shimmer", "twinkle"],
+  "en": ["magic", "divine", "blessing", "blessed", "boon", "glow", "glowed", "miracle"],
+  "hi": ["वरदान", "आशीर्वाद", "चमत्कार", "दिव्य", "जादू", "vardaan", "vardan", "aashirwad", "ashirwad", "chamatkar", "divya", "jaadu", "jadu"]
+}

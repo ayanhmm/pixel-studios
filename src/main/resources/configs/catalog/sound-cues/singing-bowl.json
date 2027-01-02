@@ -1,0 +1,11 @@
+{
+  "id": "singing-bowl",
+  "order": 50,
+  "name": "Singing bowl",
+  "description": "A singing bowl under calm, peaceful words: meditation, om, peace.",
+  "tags": ["instrument", "under speech", "calm"],
+  "volume": 8,
+  "match": ["singing bowl", "bowl"],
+  "en": ["meditate", "meditation", "meditating", "om", "peace", "calm"],
+  "hi": ["ध्यान", "ॐ", "ओम", "शांति", "dhyan", "dhyaan", "shanti"]
+}

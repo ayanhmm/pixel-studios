@@ -1,0 +1,11 @@
+{
+  "id": "bell",
+  "order": 30,
+  "name": "Bell",
+  "description": "A temple bell, or a bell tolling.",
+  "tags": ["instrument", "hit"],
+  "volume": 12,
+  "match": ["bell", "ghanta", "ghanti"],
+  "en": ["bell", "temple bell", "toll", "tolled", "tolling"],
+  "hi": ["घंटा", "घंटी", "घण्टा", "घंटियाँ", "ghanta", "ghanti", "ghantiyan"]
+}

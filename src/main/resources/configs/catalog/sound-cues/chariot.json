@@ -1,0 +1,11 @@
+{
+  "id": "chariot",
+  "order": 250,
+  "name": "Chariot",
+  "description": "Chariot wheels rolling.",
+  "tags": ["battle", "movement"],
+  "volume": 6,
+  "match": ["chariot", "wheels", "wheel", "rath"],
+  "en": ["chariot", "chariots", "wheel", "wheels", "charioteer"],
+  "hi": ["रथ", "सारथी", "सारथि", "पहिया", "पहिये", "rath", "saarthi", "sarathi", "pahiya", "pahiye"]
+}

@@ -16,7 +16,7 @@
     {"id": "motion-effects", "section": "text", "name": "Motion effects", "picture": "effects", "about": "Letters, lines, shapes and paths that make words move.", "pages": ["motion-effects"]},
     {"id": "typography", "section": "text", "name": "Typography", "picture": "letter", "about": "How the big words and the captions look.", "pages": ["big_text", "captions"]},
     {"id": "camera", "section": "camera-and-sound", "name": "Camera", "picture": "clip", "about": "Camera moves, the cut to the next scene, and whole video looks.", "pages": ["camera", "transition", "video-styles"]},
-    {"id": "audio", "section": "camera-and-sound", "name": "Audio", "picture": "music", "about": "How a scene uses music and sound, who speaks, and how its lines are said.", "pages": ["sound", "deliveries", "voice-samples", "voice-tuning", "equalisers"]}
+    {"id": "audio", "section": "camera-and-sound", "name": "Audio", "picture": "music", "about": "How a scene uses music and sound, who speaks, and how its lines are said.", "pages": ["sound", "sound-cues", "deliveries", "voice-samples", "voice-tuning", "equalisers"]}
   ],
   "pages": [
     {"id": "templates", "address": "", "name": "Templates", "picture": "all"},
@@ -36,6 +36,7 @@
     {"id": "transition", "block_kind": true, "picture": "fade"},
     {"id": "video-styles", "add_on_tab": true},
     {"id": "sound", "block_kind": true, "name": "Baseline audio", "picture": "music"},
+    {"id": "sound-cues", "name": "Sound cues", "picture": "speaker"},
     {"id": "deliveries", "name": "Dialogue delivery", "picture": "mic"},
     {"id": "voice-samples", "name": "Voice samples", "picture": "person"},
     {"id": "voice-tuning", "add_on_tab": true},

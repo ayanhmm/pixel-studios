@@ -1,0 +1,11 @@
+{
+  "id": "fire",
+  "order": 190,
+  "name": "Fire",
+  "description": "Fire and flames burning.",
+  "tags": ["nature", "under speech"],
+  "volume": 7,
+  "match": ["fire", "flame", "crackle"],
+  "en": ["fire", "flames", "burn", "burning", "burned", "burnt", "blaze"],
+  "hi": ["आग", "अग्नि", "ज्वाला", "aag", "agni", "jwala"]
+}

@@ -15,7 +15,7 @@ Two parts, each its own commit: **A. Configs**, then **B. Ideas**, the first kin
 | Reader | File | When it reads |
 |---|---|---|
 | `Scenes` | `options/render-options.json` | once, when first needed |
-| `SoundTriggers` | `options/sound-triggers.json` | once, when first needed |
+| `SoundTriggers` | `catalog/sound-cues/` (2027-01-02, was `options/sound-triggers.json`) | at start, and the person's own when they change |
 | `VoiceActing` | `options/voice-directions.json` | once, when first needed |
 | `AutopilotMemory` | the add-on's `memory.json` | every time |
 | `AutopilotIssues` | the add-on's `issues.json` | every time |

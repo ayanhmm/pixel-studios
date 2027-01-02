@@ -44,6 +44,7 @@ public final class StudioRoutes {
             InstructionRoutes::guides,   // User's instructions → Guides
             MovementRoutes::route,   // Catalog → Templates → Movements
             DeliveryRoutes::route,   // Catalog → Audio → Dialogue delivery
+            SoundCueRoutes::route,   // (2027-01-02) Catalog → Audio → Sound cues
             PoseRoutes::route,   // Catalog → Templates → Poses
             AspectRoutes::route,   // Catalog → Templates → Movable aspects
             BinRoutes::route,   // Settings → Recently deleted

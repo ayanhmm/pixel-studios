@@ -12,6 +12,7 @@ import pixelstudios.util.Who;
 import pixelstudios.ai.Models;
 import pixelstudios.catalog.Aspects;
 import pixelstudios.catalog.Cards;
+import pixelstudios.catalog.SoundCues;
 import pixelstudios.catalog.MediaStore;
 import pixelstudios.catalog.Movements;
 import pixelstudios.catalog.Deliveries;
@@ -62,6 +63,7 @@ final class Reread {
             case "movement" -> Movements.load();
             case "pose" -> Poses.load();
             case "delivery" -> Deliveries.load();
+            case SoundCues.BIN_KIND -> SoundCues.load();   // (2027-01-02) a sound cue of the person's
             case VoiceSamples.BIN_KIND -> VoiceSamples.load();
             case "aspect" -> Aspects.load();
             case "template", "block" -> Templates.reload();

@@ -1,0 +1,11 @@
+{
+  "id": "sad",
+  "order": 350,
+  "name": "Sad",
+  "description": "A sad sound for grief and tears.",
+  "tags": ["feeling", "under speech"],
+  "volume": 8,
+  "match": ["sad", "grief", "sorrow"],
+  "en": ["sad", "sadness", "grief", "cried", "cry", "tears", "mourn"],
+  "hi": ["दुख", "दुःख", "आँसू", "आंसू", "रोया", "रोई", "शोक", "dukh", "aansu", "aansoo", "roya", "royi", "shok"]
+}

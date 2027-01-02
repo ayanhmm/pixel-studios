@@ -1,0 +1,11 @@
+{
+  "id": "wind",
+  "order": 160,
+  "name": "Wind",
+  "description": "Wind or a breeze: deserts and mountains.",
+  "tags": ["nature", "under speech"],
+  "volume": 7,
+  "match": ["wind", "breeze"],
+  "en": ["wind", "breeze", "desert", "mountain", "mountains"],
+  "hi": ["हवा", "आँधी", "पवन", "वायु", "रेगिस्तान", "पहाड़", "hawa", "aandhi", "pawan", "vayu", "registan", "pahad"]
+}

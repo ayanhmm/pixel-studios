@@ -1,0 +1,11 @@
+{
+  "id": "riser",
+  "order": 140,
+  "name": "Riser",
+  "description": "A sound that builds up, for rising, awakening and power.",
+  "tags": ["under speech", "epic"],
+  "volume": 9,
+  "match": ["riser", "rise", "build up"],
+  "en": ["rise", "rose", "rising", "awaken", "awoke", "power"],
+  "hi": ["उठा", "उठी", "जागा", "जागी", "शक्ति", "utha", "uthi", "jaaga", "jaagi", "shakti"]
+}

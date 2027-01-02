@@ -1,0 +1,11 @@
+{
+  "id": "rain",
+  "order": 180,
+  "name": "Rain",
+  "description": "Rain falling, a monsoon.",
+  "tags": ["nature", "under speech"],
+  "volume": 7,
+  "match": ["rain", "monsoon"],
+  "en": ["rain", "raining", "rained", "monsoon"],
+  "hi": ["बारिश", "वर्षा", "बरसात", "बरसा", "baarish", "barish", "varsha", "barsaat", "barsa"]
+}

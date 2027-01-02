@@ -1,0 +1,11 @@
+{
+  "id": "hush",
+  "order": 380,
+  "name": "Hush",
+  "description": "A hush for silence, quiet and whispers.",
+  "tags": ["under speech", "calm"],
+  "volume": 8,
+  "match": ["hush", "silence", "shh"],
+  "en": ["silence", "silent", "quiet", "hush", "whisper", "whispered", "secret"],
+  "hi": ["चुप", "ख़ामोश", "खामोश", "सन्नाटा", "मौन", "रहस्य", "chup", "khamosh", "sannata", "maun", "rahasya"]
+}

@@ -1,0 +1,11 @@
+{
+  "id": "drone",
+  "order": 70,
+  "name": "Low drone",
+  "description": "A low, long sound under words about legends, fate and destiny.",
+  "tags": ["under speech", "epic"],
+  "volume": 4,
+  "match": ["drone", "pad"],
+  "en": ["epic", "legend", "legendary", "destiny", "fate", "eternal"],
+  "hi": ["नियति", "भाग्य", "गाथा", "महागाथा", "अनंत", "niyati", "bhagya", "gaatha", "gatha", "anant"]
+}

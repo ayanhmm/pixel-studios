@@ -615,6 +615,38 @@
     }
    ]
   },
+  "sound-cues": {
+   "name": "Sound cues",
+   "parts": [
+    {
+     "id": "desc",
+     "name": "What it is for"
+    },
+    {
+     "id": "words",
+     "name": "Words said in English and Hindi"
+    },
+    {
+     "id": "fits",
+     "name": "Sounds it fits"
+    },
+    {
+     "id": "level",
+     "name": "Level"
+    },
+    {
+     "id": "tags",
+     "name": "Tags"
+    },
+    {
+     "id": "creator",
+     "name": "Made by (built in or yours)"
+    },
+    {
+     "id": "created"
+    }
+   ]
+  },
   "voice-samples": {
    "name": "Voice samples",
    "parts": [

@@ -1,0 +1,11 @@
+{
+  "id": "war-drum",
+  "order": 80,
+  "name": "War drum",
+  "description": "War drums for an attack or a charge.",
+  "tags": ["instrument", "hit", "battle"],
+  "volume": 12,
+  "match": ["war drum", "drum", "nagara", "nagada", "dundubhi"],
+  "en": ["drum", "drums", "war", "attack", "charge"],
+  "hi": ["नगाड़ा", "नगाड़े", "दुंदुभि", "युद्ध", "आक्रमण", "हमला", "nagada", "nagaada", "nagara", "dundubhi", "yuddh", "yudh", "aakraman", "hamla"]
+}

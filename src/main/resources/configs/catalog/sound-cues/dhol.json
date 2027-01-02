@@ -1,0 +1,11 @@
+{
+  "id": "dhol",
+  "order": 90,
+  "name": "Dhol",
+  "description": "A dhol for celebrations, festivals, dancing and weddings.",
+  "tags": ["instrument", "celebration"],
+  "volume": 10,
+  "match": ["dhol"],
+  "en": ["celebrate", "celebration", "festival", "dance", "danced", "wedding"],
+  "hi": ["ढोल", "उत्सव", "नाच", "नृत्य", "बारात", "शादी", "dhol", "utsav", "naach", "nritya", "baraat", "shaadi"]
+}

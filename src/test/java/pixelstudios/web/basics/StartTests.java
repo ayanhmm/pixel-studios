@@ -210,7 +210,7 @@ final class StartTests {
         check(seen.isEmpty(), "a SERVER config's address is in /api/state", seen);
         check(checked > 0, "no SERVER config addresses were found to check");
         eq(pixelstudios.config.ConfigKinds.seen("sites/video/kling"), pixelstudios.config.ConfigKinds.Seen.PAGE);
-        eq(pixelstudios.config.ConfigKinds.seen("options/sound-triggers"), pixelstudios.config.ConfigKinds.Seen.SERVER);
+        eq(pixelstudios.config.ConfigKinds.seen("catalog/sound-cues/conch"), pixelstudios.config.ConfigKinds.Seen.SERVER);
         eq(pixelstudios.config.ConfigKinds.seen("a-new-kind/x"), pixelstudios.config.ConfigKinds.Seen.SERVER);
     }
 }

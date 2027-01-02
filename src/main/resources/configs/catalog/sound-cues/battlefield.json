@@ -1,0 +1,11 @@
+{
+  "id": "battlefield",
+  "order": 220,
+  "name": "Battlefield",
+  "description": "The sound of a battle under words about war and fighting.",
+  "tags": ["battle", "under speech"],
+  "volume": 6,
+  "match": ["battlefield", "battle"],
+  "en": ["battle", "battlefield", "war", "fight", "fought", "kurukshetra"],
+  "hi": ["युद्ध", "रणभूमि", "रणक्षेत्र", "कुरुक्षेत्र", "लड़ाई", "संग्राम", "yuddh", "yudh", "ranbhoomi", "rankshetra", "kurukshetra", "ladai", "sangram"]
+}

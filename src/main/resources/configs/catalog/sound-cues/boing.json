@@ -1,0 +1,11 @@
+{
+  "id": "boing",
+  "order": 360,
+  "name": "Boing",
+  "description": "A funny boing for a jump, a bounce or an oops.",
+  "tags": ["funny", "hit"],
+  "volume": 10,
+  "match": ["boing", "bounce"],
+  "en": ["jump", "jumped", "bounce", "bounced", "oops"],
+  "hi": ["कूदा", "कूदी", "उछला", "उछली", "kooda", "koodi", "uchhla", "uchhli"]
+}

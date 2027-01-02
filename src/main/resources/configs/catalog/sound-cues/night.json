@@ -1,0 +1,11 @@
+{
+  "id": "night",
+  "order": 240,
+  "name": "Night",
+  "description": "Night sounds for midnight and darkness.",
+  "tags": ["nature", "under speech"],
+  "volume": 5,
+  "match": ["cricket", "crickets", "night"],
+  "en": ["night", "midnight", "darkness"],
+  "hi": ["रात", "रात्रि", "अंधेरा", "अँधेरा", "raat", "ratri", "andhera"]
+}

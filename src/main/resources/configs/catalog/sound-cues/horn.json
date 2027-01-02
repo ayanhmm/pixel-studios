@@ -1,0 +1,11 @@
+{
+  "id": "horn",
+  "order": 20,
+  "name": "Horn",
+  "description": "A war horn or bugle: for a call to arms or an army arriving.",
+  "tags": ["instrument", "hit"],
+  "volume": 13,
+  "match": ["horn", "war horn", "bugle", "turhi", "narsingha", "ransinga"],
+  "en": ["horn", "war horn", "bugle", "trumpet"],
+  "hi": ["तुरही", "नरसिंगा", "रणसिंगा", "भेरी", "रणभेरी", "turhi", "narsingha", "ransinga", "bheri", "ranbheri"]
+}

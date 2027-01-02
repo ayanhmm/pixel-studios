@@ -1,0 +1,11 @@
+{
+  "id": "impact",
+  "order": 100,
+  "name": "Impact",
+  "description": "A heavy hit: a strike, a crash, a fall.",
+  "tags": ["hit"],
+  "volume": 13,
+  "match": ["impact", "boom", "hit", "thud", "slam"],
+  "en": ["strike", "struck", "crash", "crashed", "fell", "smash", "smashed", "boom", "blast"],
+  "hi": ["प्रहार", "गिरा", "गिरे", "टकराया", "धमाका", "विस्फोट", "prahar", "gira", "giraa", "takraya", "dhamaka", "visphot"]
+}
