@@ -21,7 +21,7 @@ final class FinishedMeasure {
     private FinishedMeasure() {}
 
     /** The limits (2026-12-14): reels sit near -14 to -16 LUFS; the voice wants the music 8 dB or more under it while it speaks. */
-    // (2027-01-01) the limits are in configs/lists/warnings.json, with the words (WarningList); these are the same numbers if it lacks one
+    // (2027-01-01) the limits are in configs/lists/warnings/, with the words (WarningList); these are the same numbers if it lacks one
     static double quietLufs() { return WarningList.limit("too-quiet", "lufs", -20); }
     static double loudLufs() { return WarningList.limit("too-loud", "lufs", -9); }
     static double peakDb() { return WarningList.limit("peaks", "peak_db", -0.1); }

@@ -41,4 +41,4 @@ async function sceneFraming(r, c, parts) {
     return Object.values(worst);
   } finally { stage.remove(); }
 }
-const framingText = (x) => warnText("cut-off-by-frame", { name: x.name, what: x.what, key: x.key, share: Math.round(x.share * 100), at: x.at });   // (2027-01-01) words and limits: configs/lists/warnings.json
+const framingText = (x) => warnText("cut-off-by-frame", { name: x.name, what: x.what, key: x.key, share: Math.round(x.share * 100), at: x.at });   // (2027-01-01) words and limits: configs/lists/warnings/

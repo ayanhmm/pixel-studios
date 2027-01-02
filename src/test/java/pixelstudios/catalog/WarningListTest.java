@@ -23,7 +23,7 @@ import static testsupport.helpers.Check.eq;
 
 /**
  * Unit tests (2027-01-01, the owner: "warnings in config files … an unknown fact or a wrong value kind fails a test"): the list
- * configs/lists/warnings.json is whole, its rules work as written, its words fill as the page's do, and every entry that is worked out
+ * configs/lists/warnings/ is whole, its rules work as written, its words fill as the page's do, and every entry that is worked out
  * by code has that code, and the other way round (a warning in code that the list hasn't got fails).
  */
 public final class WarningListTest {

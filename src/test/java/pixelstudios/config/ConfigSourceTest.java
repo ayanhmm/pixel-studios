@@ -1,5 +1,6 @@
 package pixelstudios.config;
 
+import pixelstudios.util.Util;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -18,6 +19,29 @@ public final class ConfigSourceTest {
         memoryOnly();
         fallsBack();
         names();
+        listFolders();
+    }
+
+    /** (2027-01-02) A list can be a folder of files, joined in path order; an old single file beside the folder is left out. */
+    static void listFolders() {
+        eq(Lists.listOf("lists/warnings"), "warnings");
+        eq(Lists.listOf("lists/warnings/1-scenes"), "warnings");
+        MemoryConfigSource m = new MemoryConfigSource();
+        m.put(ConfigSource.STUDIO, "lists/t/2-b", Map.of("items", List.of("b")));
+        m.put(ConfigSource.STUDIO, "lists/t/1-a", Map.of("items", List.of("a"), "about", "first"));
+        m.put(ConfigSource.STUDIO, "lists/u", Map.of("items", List.of("u")));
+        Map<String, Map<String, Object>> got = new java.util.LinkedHashMap<>();
+        Lists.add(got, m.all(ConfigSource.STUDIO, Lists.FOLDER), "", true);
+        eq(got.get("t").get("items"), List.of("a", "b"));
+        eq(got.get("t").get("about"), "first");
+        eq(got.get("u").get("items"), List.of("u"));
+        m.put(ConfigSource.STUDIO, "lists/t", Map.of("items", List.of("old")));
+        got.clear();
+        Lists.add(got, m.all(ConfigSource.STUDIO, Lists.FOLDER), "", true);
+        eq(got.get("t").get("items"), List.of("a", "b"), "an old lists/t.json beside lists/t/ was read");
+        // the shipped warnings: one list from the folder, the same entries as the one file had
+        Map<String, Object> w = Lists.readCore(shipped()).get("warnings");
+        check(w != null && Util.maps(w.get("warnings")).size() >= 37 && !Util.maps(w.get("groups")).isEmpty(), "the warnings folder wasn't read as one list", w == null ? null : w.keySet());
     }
 
     private static Path shipped() { return Config.app().resolve("src/main/resources/configs"); }

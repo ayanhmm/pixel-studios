@@ -86,7 +86,7 @@ const WARN_CACHE = {};
 // (2026-12-29) sorted by what the owner turned off (builds/video-alerts.js): reelAlerts gives {on, off}, reelWarnings what is on.
 const reelWarnings = async (r, opts) => (await reelAlerts(r, opts)).on;
 // (2027-01-01) The warnings that need no drawing (left out, camera, voice, a missing file, missing pictures, pictures that aren't
-// the video's…) are the studio's (videos/VideoWarnings.java, words in configs/lists/warnings.json): taken from it and shown in
+// the video's…) are the studio's (videos/VideoWarnings.java, words in configs/lists/warnings/): taken from it and shown in
 // the same places as before. The page measures only what needs the scenes drawn, with the words of the same list (warnText).
 const SERVER_EARLY = ["left-out-site", "left-out-no-template", "camera", "voice-missing", "left-out-made-missing", "left-out-file-missing", "voice-stale"];
 const SERVER_PICS = ["missing-pictures", "not-own-pictures"];

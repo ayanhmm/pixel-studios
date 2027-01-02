@@ -1,14 +1,14 @@
 # Shared lists
 
-Lists that the page and the server both read (2027-01-01). One file per list, `<name>.json`. An add-on adds entries with a file of the same name in its own `resources/configs/lists/`; its entries get `"from": "<its folder>"` and go when the add-on goes. The server reads them at start (`config/Lists.java`); the page gets all of them once, in `/lists.js` (`window.LISTS`). A list is data only: nothing in it is ever run as code.
+Lists that the page and the server both read (2027-01-01). One file per list, `<name>.json`, or (2027-01-02) a folder `<name>/` whose files are joined into one list in name order: a list field adds the next file's entries after the last's, anything else keeps the first file's. An override in `user-data/configs/lists/` replaces the file at the same path. Where a list is a folder, a `<name>.json` beside it is left out and named in the log (an override from before the split). An add-on adds entries with a file of the same name in its own `resources/configs/lists/`; its entries get `"from": "<its folder>"` and go when the add-on goes. The server reads them at start (`config/Lists.java`); the page gets all of them once, in `/lists.js` (`window.LISTS`). A list is data only: nothing in it is ever run as code.
 
-## warnings.json
+## warnings/
 
-The studio's alerts. Read by `catalog/WarningList.java` (server) and `static/js/core/lists.js` (page).
+The studio's alerts, one file per group (2027-01-02; until then one file, `warnings.json`, whose override no longer applies): `0-groups-and-facts.json` (`about`, `facts`, `groups`), `1-scenes.json`, `2-pictures.json`, `3-words.json`, `4-compiled.json`, `5-whole-video.json`. The numbers set the reading order. Within a group the order is the order shown. Read by `catalog/WarningList.java` (server) and `static/js/core/lists.js` (page).
 
 - `facts`: what a rule may ask, each with `name`, `kind` (`yes_no`, `number` or `text`), `unit` and `about`.
 - `groups`: `id` and `name` of each group.
-- `warnings`, in the order they are shown. Each has:
+- `warnings`, in each group's file, in the order they are shown. Each has:
   - `id`: fixed; code finds it by this. Never change or reuse one.
   - `name`: the kind shown beside it. A turned-off alert is saved by this name, so never change it.
   - `group`: one of the groups.

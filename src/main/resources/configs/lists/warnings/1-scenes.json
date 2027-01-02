@@ -1,0 +1,26 @@
+{
+  "warnings": [
+    {"id": "left-out-site", "name": "Left out", "group": "scene", "check": "code", "must_fix": true, "on": true,
+      "text": "It's made on {site} and isn't downloaded yet, so Compile leaves it out."},
+    {"id": "left-out-no-template", "name": "Left out", "group": "scene", "check": "code", "must_fix": true, "on": true,
+      "text": {"left_out": "It has no template, so it can't be made, so Compile leaves it out.", "kept": "It has no template, so it can't be made: Compile uses its last video."}},
+    {"id": "camera", "name": "Camera", "group": "scene", "must_fix": false, "on": true, "text": "{camera_note}",
+      "rule": {"fact": "camera_note", "is_missing": false}},
+    {"id": "voice-missing", "name": "Voice", "group": "scene", "must_fix": false, "on": true,
+      "text": "Its voice recording is missing (moved to Recently deleted, or its file is gone): Compile makes it again (a build stops until it's there).",
+      "rule": {"all": [{"fact": "scenes_silent", "is": false}, {"fact": "voice_missing", "is": true}]}},
+    {"id": "left-out-made-missing", "name": "Left out", "group": "scene", "must_fix": true, "on": true,
+      "text": "Its made video is missing: Compile makes the scene again.",
+      "rule": {"all": [{"fact": "file_missing", "is": true}, {"fact": "rendered", "is": true}]}},
+    {"id": "left-out-file-missing", "name": "Left out", "group": "scene", "must_fix": true, "on": true,
+      "text": "Its video file is missing: download or add it again (📎), or it's left out.",
+      "rule": {"all": [{"fact": "file_missing", "is": true}, {"fact": "rendered", "is": false}]}},
+    {"id": "voice-stale", "name": "Voice", "group": "scene", "must_fix": false, "on": true,
+      "text": "Its words changed since its voice was made, and the voice isn't marked Needs remake, so Compile keeps the old voice. Turn on Needs remake in its Voice tab to make it again.",
+      "rule": {"all": [{"fact": "scenes_silent", "is": false}, {"fact": "has_voice", "is": true}, {"fact": "voice_stale", "is": true}, {"fact": "voice_remake", "is": false}]}},
+    {"id": "missing-mark", "name": "Missing mark", "group": "scene", "check": "code", "where": "page", "must_fix": false, "on": true,
+      "text": "Something is timed to {mark}, which this scene doesn't have any more, so it starts as if no time were given (at the start). Pick another moment, or put the marks back."},
+    {"id": "dialogue-delivery", "name": "Dialogue delivery", "group": "scene", "check": "code", "must_fix": false, "on": true,
+      "text": "“{delivery}” isn't one of the dialogue deliveries, so its words are spoken as neutral. Pick another in its Voice tab, or add it in Catalog → Audio → Dialogue delivery."}
+  ]
+}

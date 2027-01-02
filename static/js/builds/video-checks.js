@@ -7,7 +7,7 @@
 // - from the studio (GET /api/reels/<id>/final-checks, FinishedChecks.java): the compiled video measured with ffmpeg after
 //   each Compile: how loud it is, the voice against the music, dead air, black or still picture. Each finding names its scene.
 const VCHK = { fin: {}, wait: {} };
-// (2027-01-01) the limit and the words are in configs/lists/warnings.json (words-too-small…), as the server has them
+// (2027-01-01) the limit and the words are in configs/lists/warnings/ (words-too-small…), as the server has them
 const vcSmall = () => warnLimit("words-too-small", "small_share", 0.025);   // words under 2.5% of the frame's height are hard to read on a phone
 const videoChecksOn = (r) => (r?.setup?.video_checks || "off") === "on";
 

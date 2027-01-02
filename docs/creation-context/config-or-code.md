@@ -16,7 +16,7 @@ Ask: *could someone want to add one, take one away, reorder them or reword one, 
 | A list the page offers: menus, tabs and sections, kinds of a thing, presets, ready-made looks, recipes, fonts, with their names and descriptions | the studio's `src/main/resources/configs/`; an add-on's own in its `resources/configs/` |
 | Outside addresses, limits, on/off switches | the same folders |
 | The words of a "?" | `help-texts` files ([how-to-write-a-question-mark.md](how-to-write-a-question-mark.md)) |
-| A warning (alert): its id, name, group, words with `{placeholders}`, limits, must fix or hint, on at first | `src/main/resources/configs/lists/warnings.json`, or an add-on's `resources/configs/lists/warnings.json` ([its README](../../src/main/resources/configs/lists/README.md)); the server (`catalog.WarningList`) and the page (`core/lists.js`) read the same file |
+| A warning (alert): its id, name, group, words with `{placeholders}`, limits, must fix or hint, on at first | `src/main/resources/configs/lists/warnings/` (one file per group, 2027-01-02), or an add-on's `resources/configs/lists/warnings.json` or `warnings/` ([its README](../../src/main/resources/configs/lists/README.md)); the server (`catalog.WarningList`) and the page (`core/lists.js`) read the same files |
 | A simple warning's condition | a rule in the same entry, over named facts (more than, less than, is, is not, is missing, joined with all/any). Never a script or a formula |
 
 ## In code
@@ -47,7 +47,7 @@ Built 2027-01-01. Every connection's key is in one owner-only file, `user-data/k
 
 ## Shared lists
 
-Built 2027-01-01 with the warnings. A list that the page and the server both need is one file in `configs/lists/<name>.json`. The server reads it at start (`config.Lists`, merged with the add-ons' files of the same name); the page gets every list once, in `GET /lists.js` (`window.LISTS`), before it draws. A rule that needs no drawing runs on the server only, and the page shows the server's answer, so the same warning is never worked out twice.
+Built 2027-01-01 with the warnings. A list that the page and the server both need is one file in `configs/lists/<name>.json`, or (2027-01-02) a folder `configs/lists/<name>/` whose files are joined into one list in name order (the numbers in front set it). The server reads it at start (`config.Lists`, merged with the add-ons' files of the same name); the page gets every list once, in `GET /lists.js` (`window.LISTS`), before it draws. A rule that needs no drawing runs on the server only, and the page shows the server's answer, so the same warning is never worked out twice.
 
 ## Not moved yet
 

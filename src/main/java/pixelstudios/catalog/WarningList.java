@@ -17,7 +17,7 @@ import java.util.regex.Pattern;
 
 /**
  * (2027-01-01, the owner: "warnings in config files … the page and the server read the same wording and limits") The studio's
- * alerts, as the list {@code configs/lists/warnings.json} (and an add-on's of the same name) has them: each one's id, name (the
+ * alerts, as the list {@code configs/lists/warnings/} (and an add-on's of the same name) has them: each one's id, name (the
  * kind that is saved when it's turned off, so it never changes), group, wording with {placeholders}, limits, must fix or only a
  * hint, on or off at first, and the fix its button does. The facts a rule may use are named there too, each with its unit.
  *
@@ -54,7 +54,7 @@ public final class WarningList {
     /** One warning's entry, or null (said once in the log: code naming an id the list hasn't got). */
     public static Map<String, Object> def(String id) {
         for (Map<String, Object> w : warnings()) if (Util.str(w, Keys.ID).equals(id)) return w;
-        if (SAID.add("id " + id)) Log.warn("Warnings: no entry \"" + id + "\" in lists/warnings.json");
+        if (SAID.add("id " + id)) Log.warn("Warnings: no entry \"" + id + "\" in lists/warnings/");
         return null;
     }
 

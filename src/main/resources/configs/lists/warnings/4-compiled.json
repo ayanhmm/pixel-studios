@@ -1,0 +1,28 @@
+{
+  "warnings": [
+    {"id": "black-picture", "name": "Black picture", "group": "compiled", "check": "code", "must_fix": false, "on": true,
+      "limits": {"seconds": {"value": 0.6, "unit": "seconds", "about": "The shortest black stretch that is said."}},
+      "text": "The picture is black ({where}). Check that the scene has its pictures, or that a transition isn't held too long."},
+    {"id": "picture-not-moving", "name": "Picture not moving", "group": "compiled", "check": "code", "must_fix": false, "on": true,
+      "limits": {"seconds": {"value": 4.0, "unit": "seconds", "about": "The shortest still stretch that is said."}},
+      "text": "Nothing in the picture moves ({where}). Give it a movement or a camera move, or make the scene shorter."},
+    {"id": "no-sound", "name": "Loudness", "group": "compiled", "check": "code", "must_fix": false, "on": true,
+      "text": "The compiled video has no sound at all."},
+    {"id": "dead-air", "name": "Dead air", "group": "compiled", "check": "code", "must_fix": false, "on": true,
+      "limits": {"seconds": {"value": 1.0, "unit": "seconds", "about": "The shortest silence that is said."}},
+      "text": "Nothing is heard: no voice, music or sound ({where}). Start the voice sooner, close the gap, or put music under it."},
+    {"id": "too-quiet", "name": "Loudness", "group": "compiled", "check": "code", "must_fix": false, "on": true,
+      "limits": {"lufs": {"value": -20, "unit": "LUFS", "about": "A whole video quieter than this is said."}},
+      "text": "The whole video is quiet: about {lufs} LUFS, where most reels sit near -14 to -16. Phones will play it softly: set Loudness to Levelled (Setup → Voice), or raise the voice volume."},
+    {"id": "too-loud", "name": "Loudness", "group": "compiled", "check": "code", "must_fix": false, "on": true,
+      "limits": {"lufs": {"value": -9, "unit": "LUFS", "about": "A whole video louder than this is said."}},
+      "text": "The whole video is very loud: about {lufs} LUFS, where most reels sit near -14 to -16. Set Loudness to Levelled (Setup → Voice), or lower the music and the voice volume."},
+    {"id": "peaks", "name": "Loudness", "group": "compiled", "check": "code", "must_fix": false, "on": true,
+      "limits": {"peak_db": {"value": -0.1, "unit": "dB", "about": "Loudest moments over this may crackle."}},
+      "text": "Its loudest moments reach {peak} dB and may crackle on phones. Lower the music or the voice volume, or set Loudness to Levelled."},
+    {"id": "voice-and-music", "name": "Voice and music", "group": "compiled", "check": "code", "must_fix": false, "on": true,
+      "limits": {"under_db": {"value": 8, "unit": "dB", "about": "How far under the voice the music should stay while it speaks."},
+        "speaking_lufs": {"value": -40, "unit": "LUFS", "about": "The voice counts as speaking above this."}},
+      "text": "While the voice speaks, the music is only {under} dB under it (keep it {under_db} dB or more under, so the words are easy to follow). Lower the music's volume (Clips editor → Video music, or Components → Audio)."}
+  ]
+}
