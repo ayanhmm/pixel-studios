@@ -17,11 +17,10 @@ public final class ConfigKinds {
             "lists", Seen.PAGE,                    // GET /lists.js (window.LISTS)
             "providers", Seen.PAGE,                // Auto-pilot's providers: names and where to get a key, in Site Settings
             "request-formats", Seen.PAGE,          // Online models: the formats and example addresses on "Any other online model"
-            "options/render-options", Seen.PAGE,   // /api/state render_options
             "sites", Seen.PAGE,                    // /api/state sites: names, plans, domains, limits
             "features", Seen.PAGE);                // /api/state config.features
 
-    /** How an entry is seen, by its name ("options/render-options", "sites/video/kling"). */
+    /** How an entry is seen, by its name ("features/feature-flags", "sites/video/kling"). */
     public static Seen seen(String name) {
         String n = name == null ? "" : name;
         while (true) {

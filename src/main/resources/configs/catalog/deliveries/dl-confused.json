@@ -1,0 +1,12 @@
+{
+  "id": "dl-confused",
+  "order": 165,
+  "name": "confused",
+  "description": "Puzzled and unsure. Rising pitch at the ends of phrases, as if asking; slow, hesitant pace with small stops, as if lost for words.",
+  "speed": 0.95,
+  "pitch": 0.5,
+  "volume": -0.5,
+  "reverb": 0.0,
+  "pause": 0.45,
+  "tags": ["story"]
+}

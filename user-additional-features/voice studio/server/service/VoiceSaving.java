@@ -9,7 +9,7 @@ import pixelstudios.catalog.Library;
 import pixelstudios.catalog.MediaDetails;
 import pixelstudios.catalog.MediaStore;
 import pixelstudios.http.Response;
-import pixelstudios.scenes.Scenes;
+import pixelstudios.scenes.Languages;
 import pixelstudios.store.Store;
 import pixelstudios.util.Keys;
 import pixelstudios.util.Probe;
@@ -61,7 +61,7 @@ final class VoiceSaving {
         List<Object> words = null;
         if (!lyrics.isEmpty()) {
             studio.put(VoiceStudioKeys.LYRICS, lyrics);
-            String lang = Scenes.LANGUAGES.contains(Util.str(body, Keys.LANGUAGE)) ? Util.str(body, Keys.LANGUAGE) : "hinglish";   // (as a scene's, when not said)
+            String lang = Languages.known(Util.str(body, Keys.LANGUAGE)) ? Util.str(body, Keys.LANGUAGE) : "hinglish";   // (as a scene's, when not said)
             words = VoiceMore.time(out, Probe.duration(out), lyrics, lang, "");
         }
         Map<String, Object> rhythm = null;

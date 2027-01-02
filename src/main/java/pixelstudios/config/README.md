@@ -13,7 +13,7 @@ ask later (`Config.map(owner, name, default)`). No code outside this package ope
 
 - `Config`: the folders and the port (`app()`, `ud()`, `port()`…), and what the config files say (`get`, `BUILTIN_SITES`, `siteLimits`, `siteWatermarks`, `providers`).
 - `ConfigRegistry`: loads every file once, the studio's first, then the add-ons' in folder order.
-- `ConfigSource`, `ConfigEntry` (2027-01-02): where config entries come from, by owner (`""` the studio, or an add-on's folder) and name (`"options/render-options"`, no `.json`); one entry's name, value and where it came from.
+- `ConfigSource`, `ConfigEntry` (2027-01-02): where config entries come from, by owner (`""` the studio, or an add-on's folder) and name (`"features/feature-flags"`, no `.json`); one entry's name, value and where it came from.
 - `JsonConfigSource`: the source over the JSON files, in today's order of folders (the shipped one, then user-data/configs/, then the tests' folder).
 - `ConfigKinds`: which entries the page may see (`PAGE`) and which stay on the server (`SERVER`, the default). Today a label with one test.
 - `ConfigFolder`: one configs folder with its overrides over it.

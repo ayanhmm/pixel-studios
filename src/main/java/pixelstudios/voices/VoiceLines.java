@@ -1,5 +1,6 @@
 package pixelstudios.voices;
 
+import pixelstudios.catalog.Deliveries;
 import pixelstudios.util.Keys;
 import pixelstudios.util.Util;
 import java.util.ArrayList;
@@ -38,8 +39,9 @@ final class VoiceLines {
         else for (String l : splitLines(Util.str(clip, Keys.NARRATION))) lines.add(Util.obj(Keys.TEXT, l));
         for (int i = 0; i < lines.size(); i++) {
             Map<String, Object> l = lines.get(i);
-            String emo = Util.str(l, Keys.EMOTION).isBlank() ? Util.str(clip, Keys.EMOTION) : Util.str(l, Keys.EMOTION);
-            Map<String, Object> e = Util.map(table.getOrDefault(emo.toLowerCase(Locale.ROOT).strip(), table.get(Keys.NEUTRAL)));
+            String emo = Deliveries.readAs(table, Util.str(l, Keys.EMOTION).isBlank() ? Util.str(clip, Keys.EMOTION) : Util.str(l, Keys.EMOTION));   // (2027-01-02) "fear": frightened
+            boolean known = table.containsKey(emo);
+            Map<String, Object> e = Util.map(known ? table.get(emo) : table.get(Keys.NEUTRAL));
             double k = l.get(Keys.INTENSITY) instanceof Number n ? n.doubleValue() : clip.get(Keys.INTENSITY) instanceof Number n2 ? n2.doubleValue() : 1;
             double baseSpeed = l.get(Keys.SPEED) instanceof Number n ? n.doubleValue() : clip.get(Keys.SPEED) instanceof Number n2 ? n2.doubleValue() : 1;
             double speed = baseSpeed * (1 + (Util.num(e, Keys.SPEED) - 1) * k);
@@ -58,10 +60,18 @@ final class VoiceLines {
                 double p = parts.get(j)[1] != null ? Math.min(5, Double.parseDouble(parts.get(j)[1])) : j == parts.size() - 1 ? after : 0;
                 if (t.isEmpty()) { if (!out.isEmpty() && p > 0) { Piece q = out.remove(out.size() - 1); out.add(q.withPause(q.pauseAfter() + p)); } continue; }
                 out.add(new Piece(t, Math.max(0.5, Math.min(2, speed)), Util.num(e, Keys.PITCH) * k, Util.num(e, Keys.VOLUME) * k, Math.min(1, Util.num(e, Keys.REVERB) * k), p,
-                        emo.toLowerCase(Locale.ROOT).strip(), k, dir.strip(), Math.max(0.5, Math.min(2, baseSpeed)), emo.isBlank() ? "" : Util.str(e, Keys.DESCRIPTION).strip(), felt.strip()));
+                        emo, k, dir.strip(), Math.max(0.5, Math.min(2, baseSpeed)), described(emo, known, e), felt.strip()));
             }
         }
         return out;
+    }
+
+    /** (2027-01-02) How a line's delivery is put in words for a model that takes them: its description, else "Say it <name>."; none
+     *  for no delivery, a name that isn't one (spoken as neutral) and neutral itself. */
+    static String described(String emo, boolean known, Map<String, Object> e) {
+        if (emo.isBlank() || !known || Keys.NEUTRAL.equals(emo)) return "";
+        String d = Util.str(e, Keys.DESCRIPTION).strip();
+        return d.isEmpty() ? "Say it " + emo + "." : d;
     }
 
     /** Narration as lines: its own line breaks, then each sentence (. ! ? । ॥) on its own. */

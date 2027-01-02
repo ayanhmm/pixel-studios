@@ -255,12 +255,12 @@ const LY_RANGE = { x: [-150, 250], rotate: [-180, 180], turn: [-180, 180], tilt:
 const lyRange = (key, f) => { if (key.startsWith("overlays.")) return f === "size" ? [10, 100] : f === "z" ? LY_RANGE.z : [0, 100];
   const ch = key.startsWith("characters."); return f === "y" ? (ch ? [-30, 60] : [-150, 250]) : f === "size" ? (ch ? [5, 150] : [2, 150]) : LY_RANGE[f]; };
 // Who makes this clip: an online site (copy its prompt and open the site), or this Mac (a local renderer, or the
-// studio from a template, or a custom scene), where there's no site to paste into.
+// studio from a template; a "custom" scene is made the same way, 2027-01-02), where there's no site to paste into.
 function clipMaker(c, site) {
   const m = c.maker_effective || "site";
   const s = m.startsWith("site:") ? siteOf(m.slice(5)) : m === "site" ? site : null;
   if (s && !s.local) return { site: s, here: false };
-  return { site: s, here: true, by: s ? s.name : m === "custom" ? "a custom scene written by Claude" : "the studio, from its template" };
+  return { site: s, here: true, by: s ? s.name : "the studio, from its template" };
 }
 // (2026-12-08, owner) this scene waiting in the build queue or being made on this Mac (its Clip details offer Cancel build)
 const sceneJob = (r, c) => c.rendering || BUILDS.jobs.some((j) => j.kind === "scene" && j.video === r.id && j.clip === c.id);

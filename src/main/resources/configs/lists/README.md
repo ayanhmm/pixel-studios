@@ -88,3 +88,7 @@ What a new video starts from (2027-01-02), `defaults`: one value for each of a v
 `voice_style`, `voice_volume`, `loudness`, `equaliser`, `maker` and the rest), checked as a video's own setting is. A
 value that is wrong, missing or not a known setting is named in the log and the one in the code (`Records.BUILT_IN`) is
 used. The page gets the same values (`window.VIDEO_DEFAULTS`), so both start alike. A video that has its own value keeps it.
+
+## languages.json
+
+The languages a project, a video or a voice sample can be in (2027-01-02; until then in `options/render-options.json`, which is gone). `languages`, in the order offered, each with `id` (fixed: projects and videos save it) and `name`. The server allows only these ids (`scenes/Languages.java`); the page offers them by name (`videos/voice-style.js`). `/api/state` still has them as `render_options.languages`, `[[id, name]…]`, for anything that reads them there. A wrong entry is skipped and named in the log.

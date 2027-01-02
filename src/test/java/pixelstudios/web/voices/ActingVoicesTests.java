@@ -7,7 +7,6 @@ import testsupport.helpers.JsonValue;
 import testsupport.helpers.Programs;
 import testsupport.helpers.Steps;
 import testsupport.helpers.TestContext;
-import testsupport.helpers.TestEnvironment;
 import testsupport.helpers.Text;
 
 import java.nio.file.Files;
@@ -58,10 +57,8 @@ final class ActingVoicesTests {
         return l;
     }
 
-    /** The phrase the studio's table gives an emotion at full intensity (the high one of three). */
-    private static String plain(String emotion) {
-        return Text.json(TestEnvironment.ROOT.resolve("src/main/resources/configs/options/voice-directions.json")).get(emotion).get(2).str();
-    }
+    /** (2027-01-02) What a delivery with no description sends: its name, in plain words. */
+    private static String plain(String emotion) { return "Say it " + emotion + "."; }
 
     /** A delivery's description, as the Catalog has it. */
     private static String words(String delivery) { return Api.state().get("voice_emotions").get(delivery).str("description"); }
@@ -70,7 +67,7 @@ final class ActingVoicesTests {
         Host plain = host(ctx, "av-plain", JsonValue.obj("name", "plain"));
         Host act = host(ctx, "av-act", JsonValue.obj("name", "act", "acting", JsonValue.obj("emotions", JsonValue.arr("sad"),
                 "directions", true, "voice_description", true, "seed", true, "takes_speed", false)));
-        Host tags = host(ctx, "av-tags", JsonValue.obj("name", "tags", "acting", JsonValue.obj("emotions", JsonValue.arr("sad"),
+        Host tags = host(ctx, "av-tags", JsonValue.obj("name", "tags", "acting", JsonValue.obj("emotions", JsonValue.arr("sad", "fear"),
                 "emotions_by_language", JsonValue.obj("hi", JsonValue.arr("calm")), "seed", true, "takes_speed", false)));
         Host copy = host(ctx, "av-copy", JsonValue.obj("name", "copy", "acting", JsonValue.obj("voice_sample", true)));
         Host borrow = host(ctx, "av-borrow", JsonValue.obj("name", "borrow", "acting", JsonValue.obj("voice_sample", true, "emotion_sample", true, "seed", true, "takes_speed", false)));
@@ -169,6 +166,15 @@ final class ActingVoicesTests {
         ok(v[2], JsonValue.obj("emotions", JsonValue.obj("angry", JsonValue.obj("description", "")), "lines", JsonValue.arr(line("One", "emotion", "angry"))));
         ok(v[2] + "/voice", JsonValue.obj());
         check(h.requests().get(0).is("direction", plain("angry")), h.requests());
+        // (2027-01-02) neutral and no delivery send nothing; an old scene's "fear" is read as frightened; "confused" is built in
+        h.forget();
+        ok(v[2], JsonValue.obj("emotions", JsonValue.obj(), "lines", JsonValue.arr(line("One", "emotion", "neutral"), line("Two"), line("Three", "emotion", "fear"), line("Four", "emotion", "confused"))));
+        ok(v[2] + "/voice", JsonValue.obj());
+        q = h.requests();
+        check(q.size() == 4 && !q.get(0).has("direction") && !q.get(1).has("direction"), q);
+        check(q.get(2).is("direction", words("frightened")) && q.get(3).is("direction", words("confused")) && !words("confused").isBlank(), q);
+        JsonValue said = Api.get("/api/reels/" + v[1] + "/warnings").get("warnings");
+        check(!said.any(w -> w.str("kind").equals("Dialogue delivery")), said);
         h.forget();
         ok("/api/deliveries/sample", JsonValue.obj("name", "sad", "values", JsonValue.obj("description", "Tired and low."), "project", v[0]));
         check(h.requests().get(0).is("direction", "Tired and low.") && h.requests().get(0).dbl("speed") == 1, h.requests());
@@ -236,6 +242,11 @@ final class ActingVoicesTests {
         ok(v[2], JsonValue.obj("lines", JsonValue.arr(line("Sad now", "emotion", "sad", "pause_after", 0))));
         JsonValue sad = ok(v[2] + "/voice", JsonValue.obj()).get("voice");
         check(h.requests().get(0).is("emotion", "sad") && sad.dbl("duration") < 1.04, h.requests(), sad);   // acted: no sad tempo
+        // (2027-01-02) a model that declares "fear" hears "fear", for an old scene's word and for frightened alike
+        h.forget();
+        ok(v[2], JsonValue.obj("lines", JsonValue.arr(line("Afraid", "emotion", "frightened", "pause_after", 0), line("Old", "emotion", "fear", "pause_after", 0))));
+        ok(v[2] + "/voice", JsonValue.obj());
+        check(h.requests().size() == 2 && h.requests().stream().allMatch(x -> x.is("emotion", "fear")), h.requests());
         // another language with its own list: calm is acted in Hindi, sad isn't
         h.forget();
         ok(v[2] + "/voice", JsonValue.obj("language", "hi"));

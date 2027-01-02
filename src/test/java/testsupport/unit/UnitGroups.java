@@ -98,6 +98,7 @@ public final class UnitGroups {
             pixelstudios.config.FontsTest.run();   // (2027-01-02) fonts.json: one list of fonts for the page and the server
             pixelstudios.config.ColourThemesTest.run();   // (2027-01-02) colour-themes.json: the ready colour themes
             pixelstudios.scenes.VideoDefaultsTest.run();   // (2027-01-02) video-defaults.json: what a new video starts from
+            pixelstudios.scenes.LanguagesTest.run();   // (2027-01-02) languages.json: the languages the server allows and the page offers
             pixelstudios.config.CardFilesTest.run();   // (2027-01-02) built-in Catalog cards as files (configs/catalog/)
             pixelstudios.ai.IdeaStoreTest.run();   // (2027-01-02) the ideas' store: on files and in memory, the same rules   // (2027-01-02) the configs through one source: files and memory alike
             pixelstudios.connections.KeysFileTest.run();   // (2027-01-01) every connection's key in one file

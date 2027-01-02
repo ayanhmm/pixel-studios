@@ -84,7 +84,7 @@ public final class Config {
     /**
      * (2027-01-02) One config file as a JSON object, read through {@link #source()} (so the owner's copy in user-data/configs/
      * wins), or dflt when it's missing, can't be read, isn't valid JSON or isn't an object: what the readers that fall back
-     * to their defaults did before. name has no ".json" ("options/render-options"). The map is a fresh copy.
+     * to their defaults did before. name has no ".json" ("features/feature-flags"). The map is a fresh copy.
      */
     public static Map<String, Object> map(String owner, String name, Map<String, Object> dflt) {
         try {

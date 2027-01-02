@@ -27,7 +27,7 @@ public final class CardFilesTest {
     private CardFilesTest() {}
 
     /** How many cards of each kind the code had before (2027-01-02): the studio's and the add-ons' together. */
-    static final Map<String, Integer> BEFORE = Map.of("movements", 80, "poses", 14, "aspects", 94, "deliveries", 18,
+    static final Map<String, Integer> BEFORE = Map.of("movements", 80, "poses", 14, "aspects", 94, "deliveries", 19,   // 18, and (2027-01-02) "confused"
             "equalisers", 9, "cover-templates", 5, "voice-tuning", 11);
 
     public static void run() throws IOException {

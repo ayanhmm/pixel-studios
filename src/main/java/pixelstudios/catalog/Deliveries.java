@@ -69,6 +69,16 @@ public final class Deliveries {
         return n != null ? n.get(k) : Map.of(Keys.SPEED, 1.0, Keys.PITCH, 0.0, Keys.VOLUME, 0.0, Keys.REVERB, 0.0, Keys.PAUSE, 0.25).get(k);
     }
 
+    /** (2027-01-02) Names older scenes used for a delivery that has another name now: "fear" is read as "frightened" (the old
+     *  voice-directions table had both). Saved scenes keep the old name; a delivery of that name of the person's own wins. */
+    public static final Map<String, String> READ_AS = Map.of("fear", "frightened");
+
+    /** The delivery a picked name means in this table (a name in it, else the one it is read as, else the name as it is). */
+    public static String readAs(Map<String, Object> table, Object picked) {
+        String n = nameOf(picked);
+        return table.containsKey(n) ? n : READ_AS.getOrDefault(n, n);
+    }
+
     /** How a delivery is named wherever it is picked: small letters, no spaces around it. */
     public static String nameOf(Object o) { return o == null ? "" : String.valueOf(o).toLowerCase(java.util.Locale.ROOT).strip(); }
 

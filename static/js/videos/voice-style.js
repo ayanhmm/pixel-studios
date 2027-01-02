@@ -1,6 +1,6 @@
 // ---- Voice & style: how a video is made by the studio (and the defaults for its scenes). Set on the project (every
 // video's default), on a video (its own, else the project's) and partly on a scene (maker and camera). Any text is
-// allowed for voice, template and camera; the lists are only suggestions (src/main/resources/configs/options/render-options.json).
+// allowed for voice and camera; the voices offered are the voice models' own. The languages: configs/lists/languages.json (/lists.js).
 // voice_volume and loudness (2026-12-02): how loud the voices are mixed (50–300 %), and the finished sound levelled or not
 // video_checks (2026-12-14): the compiled video checked after each Compile (sound, picture, words), shown in ⚠ Alerts
 // equaliser (2026-12-18): the finished sound through one of the voice studio add-on's equalisers (off, or its id). The
@@ -9,9 +9,12 @@
 const SS_KEYS = ["language", "voice", "subtitles", "template", "maker", "camera", "voice_style", "voice_model", "voice_volume", "loudness", "video_checks", "equaliser", "auto_ducking"];
 // (2027-01-02) what a new video starts from: configs/lists/video-defaults.json as the server checked it (/lists.js)
 const SS_DEFAULTS = Object.fromEntries(SS_KEYS.map((k) => [k, (window.VIDEO_DEFAULTS || {})[k] ?? null]));
-const RO = () => S.render_options || {};
-const langName = (v) => (RO().languages || []).find(([k]) => k === v)?.[1] || v || "";
-const makerName = (v) => v === "site" ? "on the project's site" : v === "render" ? "from a template" : v === "custom" ? "custom (Claude)" : String(v || "").startsWith("site:") ? `on ${siteOf(v.slice(5))?.name || v.slice(5)}` : v || "";
+// (2027-01-02) [[id, name]…], from configs/lists/languages.json (it was /api/state's render_options)
+const LANGS = () => (LISTS_NOW().languages?.languages || []).map((x) => [x.id, x.name]);
+const langName = (v) => LANGS().find(([k]) => k === v)?.[1] || v || "";
+// (2027-01-02) "custom" (a scene whose code Claude writes) is made by the studio like "render", and is shown as that
+const MAKERS = [["site", "On the project's video site"], ["render", "Made by the studio"]];
+const makerName = (v) => v === "site" ? "on the project's site" : v === "render" || v === "custom" ? "made by the studio" : String(v || "").startsWith("site:") ? `on ${siteOf(v.slice(5))?.name || v.slice(5)}` : v || "";
 const eqShow = (v) => !v || v === "off" ? "off" : ADDONS["voice-studio"]?.eqName?.(v) || v;
 const ssShow = (k, v) => k === "auto_ducking" ? (v === "on" ? "on" : "off") : k === "equaliser" ? eqShow(v) : k === "video_checks" ? (v === "on" ? "checked after each Compile" : "not checked") : k === "voice_volume" ? `${v ?? 100} %` : k === "loudness" ? (v === "normal" ? "levelled" : "as mixed") : k === "voice_style" ? (v === "expressive" ? "expressive" : "plain") : k === "voice_model" ? (S.local_models || []).find((x) => x.id === v)?.name || "the first voice model" : k === "template" ? tplOf(v)?.name || "none" : k === "language" ? langName(v) || "none" : k === "subtitles" ? (v === false ? "off" : v === true ? "on" : "none") : k === "maker" ? makerName(v) : k === "camera" && cameraMove(v) ? cameraMove(v).name : v || "none";
 const projectSS = (p) => Object.fromEntries(SS_KEYS.map((k) => [k, p?.[k] ?? SS_DEFAULTS[k]]));
@@ -87,8 +90,7 @@ const suggest = (list) => { const id = "dl-" + (++dlN); return [id, `<datalist i
 function makerPick(attrs, cur, firstLabel) {
   const sites = S.sites.filter((x) => ["video", "clipping", "render"].includes(siteKind(x)));
   const other = String(cur || "").startsWith("site:");
-  const makers = RO().makers || [["site", "On the project's video site"], ["render", "Made by the studio from a template"], ["custom", "Custom scene written by Claude"]];
-  return `<span class="maker-pick"><select class="mk-main"><option value="">${esc(firstLabel)}</option>${optionList(makers, cur)}
+  return `<span class="maker-pick"><select class="mk-main"><option value="">${esc(firstLabel)}</option>${optionList(MAKERS, cur === "custom" ? "render" : cur)}
       <option value="other" ${other ? "selected" : ""}>Another video site or model…</option></select>
     <select class="mk-site" ${other ? "" : "hidden"}>${sites.length ? byPlace(sites, (x) => `<option value="site:${esc(x.id)}" ${cur === "site:" + x.id ? "selected" : ""}>${esc(x.name)}</option>`) : `<option value="" disabled selected>No video sites in Connections yet</option>`}</select>
     <input type="hidden" ${attrs} value="${esc(cur || "")}"></span>`;
@@ -108,8 +110,8 @@ function styleFields(own = {}, above = SS_DEFAULTS, aboveName = "the project", p
   const same = (k) => aboveName === null ? (k === "maker" ? "On the project's video site (default)" : "None: decided when it's made") : `Same as ${aboveName} (${ssShow(k, above[k])})`;   // plain text: escaped where it's used (code review 2026-12-08 #46)
   const txt = (k, list, ph) => { const [id, dl] = suggest(list); return `<input data-ss="${k}" list="${id}" maxlength="80" value="${esc(own[k] ?? "")}" placeholder="${aboveName === null ? esc(same(k) + ", or pick or type one") : above[k] ? esc(same(k)) : esc(ph)}">${dl}`; };
   const rows = {
-    language: `<label>Language</label><select data-ss="language"><option value="">${esc(same("language"))}</option>${optionList((RO().languages || []), own.language)}</select>`,
-    voice: `<label>Voice</label>${txt("voice", [...(RO().voices || []), ...localVoices()], "Pick or type a voice")}`,
+    language: `<label>Language</label><select data-ss="language"><option value="">${esc(same("language"))}</option>${optionList(LANGS(), own.language)}</select>`,
+    voice: `<label>Voice</label>${txt("voice", localVoices(), "Pick or type a voice")}`,
     subtitles: `<label>Subtitles</label><select data-ss="subtitles"><option value="">${esc(same("subtitles"))}</option><option value="on" ${own.subtitles === true ? "selected" : ""}>On: the narration is shown as it's spoken</option><option value="off" ${own.subtitles === false ? "selected" : ""}>Off</option></select>`,
     template: `<label>Template ${fromCatalog("")}</label>${tplSelect('data-ss="template"', own.template, aboveName === null ? "None: decided when it's made" : `Same as ${aboveName} (${ssShow("template", above.template)})`, preferred)}`,
     maker: `<label>Scenes are made</label>${makerPick('data-ss="maker"', own.maker, same("maker"))}`,

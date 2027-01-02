@@ -79,7 +79,8 @@ public final class VideoWarnings {
     private static void delivery(Map<String, Object> reel, Map<String, Object> clip, String label, String id, List<Map<String, Object>> out) {
         Map<String, Object> project = Records.project(reel);
         if (!Util.str(Records.effective(project, reel), Keys.VOICE_STYLE).equals("expressive")) return;
-        for (String n : Deliveries.pickedBy(clip)) if (!Deliveries.resolved(project, reel, clip).containsKey(n))
+        Map<String, Object> table = Deliveries.resolved(project, reel, clip);
+        for (String n : Deliveries.pickedBy(clip)) if (!table.containsKey(Deliveries.readAs(table, n)))
             out.add(warn(label, id, "dialogue-delivery", "", "delivery", n));
     }
 

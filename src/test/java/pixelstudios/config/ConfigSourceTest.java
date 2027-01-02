@@ -89,11 +89,11 @@ public final class ConfigSourceTest {
         }
     }
 
-    /** Config.map: a missing entry gives the default; the shipped render options read as before. */
+    /** Config.map: a missing entry gives the default; a shipped entry is read. */
     static void fallsBack() {
         Map<String, Object> d = new java.util.LinkedHashMap<>();
         check(Config.map(ConfigSource.STUDIO, "options/no-such-file", d) == d, "a missing entry didn't give the default");
-        check(Config.map(ConfigSource.STUDIO, "options/render-options", d).size() > 1, "the render options weren't read");
+        check(Config.map(ConfigSource.STUDIO, "features/feature-flags", d) != d, "the feature flags weren't read");
     }
 
     /** An entry's id is the last part of its name. */
