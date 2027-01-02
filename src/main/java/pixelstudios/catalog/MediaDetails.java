@@ -61,12 +61,13 @@ public final class MediaDetails {
         return true;
     }
 
-    /** The tags older saves added for where a file came from (now its source field): taken off, once. */
-    static final Map<String, String> SOURCE_TAGS = Map.of("commons", "wikimedia commons", "openverse", "openverse", "lottiefiles", "lottiefiles");
+    /** The tags older saves added for where a file came from (now its source field): taken off, once. Which libraries did: their
+     *  entries in sources.json marked older_saves_tagged (SourceList). */
 
     public static void dropSourceTags(Map<String, Map<String, Object>> all, java.util.function.Function<String, Path> path) {
+        Map<String, String> olderTags = SourceList.olderSaveTags();
         for (Map<String, Object> e : all.values()) {
-            String t = SOURCE_TAGS.get(Util.str(e, Keys.SOURCE));
+            String t = olderTags.get(Util.str(e, Keys.SOURCE));
             if (t == null || !Util.list(e.get(Keys.TAGS)).contains(t)) continue;
             List<Object> tags = new ArrayList<>(Util.list(e.get(Keys.TAGS)));
             tags.remove(t);

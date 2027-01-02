@@ -1,0 +1,5 @@
+{
+  "sources": [
+    { "id": "nasa", "name": "NASA", "tag": "nasa", "library_tag_in": ["images", "videos"] }
+  ]
+}

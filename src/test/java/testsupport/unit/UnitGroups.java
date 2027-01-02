@@ -90,6 +90,7 @@ public final class UnitGroups {
         try {
             DaoPathsTest.run();
             pixelstudios.config.ConfigSourceTest.run();
+            pixelstudios.config.SourceListTest.run();   // (2027-01-02) where a Catalog item came from: sources.json and each library's own
             pixelstudios.ai.IdeaStoreTest.run();   // (2027-01-02) the ideas' store: on files and in memory, the same rules   // (2027-01-02) the configs through one source: files and memory alike
             pixelstudios.connections.KeysFileTest.run();   // (2027-01-01) every connection's key in one file
             SiteValidatorsTest.run();

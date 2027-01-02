@@ -36,3 +36,4 @@ Sub-packages: `api` (interfaces), `service` (the work behind the routes), `valid
 - `Alerts`: which alerts of an item the owner turned off, and the owner's own (the field `alerts`); sorts what was found into on and off (2026-12-29)
 - `PageMenus` (2027-01-02): checks the Filters, Sort and Contents menus' list (`configs/lists/page-menus.json`) at start and names a wrong entry in the log
 - `CardFolders` (2027-01-02): the built-in folders of the card libraries under Concepts (Global Instructions' and Guides' topics, Creation style's headers), read from `configs/lists/card-folders.json`, which the page reads too; `CardLibrary.builtin()` asks it
+- `SourceList` (2027-01-02): where a Catalog item came from, read from `configs/lists/sources.json` with each online library's own entries; `Sources`, `MediaDetails` and `ItemDetailsValidator` ask it, and the page reads the same list

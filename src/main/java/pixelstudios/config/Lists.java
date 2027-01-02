@@ -70,6 +70,18 @@ public final class Lists {
         return out;
     }
 
+    /** (2027-01-02) The studio's lists with the add-ons' added, read now, as the studio reads them when it starts (the unit tests,
+     *  which don't load the config files, see the same lists as the running studio). Nothing else is loaded or changed. */
+    static Map<String, Map<String, Object>> readAll(Path configs) {
+        Map<String, Map<String, Object>> out = readCore(configs);
+        JsonConfigSource src = new JsonConfigSource(configs, List.of(), AddOnFolders.dir());
+        for (Path folder : AddOnFolders.folders()) {
+            String owner = Config.owner(folder);
+            add(out, src.all(owner, FOLDER), owner, false);
+        }
+        return out;
+    }
+
     /** (2027-01-02) The list an entry belongs to: the first part of its name after lists/. lists/&lt;name&gt;.json and every file
      *  in lists/&lt;name&gt;/ make up one list, joined in path order (the file first, then the folder's files by name). */
     static String listOf(String entry) {

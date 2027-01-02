@@ -29,3 +29,12 @@ function warnText(id, vars = {}, form = "") {
 // An id a page saved under another name ("name" for "az") is in the entry's "also". An id the list hasn't got shows as itself.
 const SORT_LIST = () => (LISTS_NOW()["page-menus"]?.sorts || []).filter((s) => s && typeof s.id === "string" && typeof s.name === "string");
 const sortName = (id) => (SORT_LIST().find((s) => s.id === id || (Array.isArray(s.also) && s.also.includes(id))) || { name: id }).name;
+// ---- (2027-01-02, the owner: "the studio reads library names and tags from there, on the page and on the server") Where a Catalog
+// item came from: sources.json, the studio's entries and each online library's (in its own folder), as catalog/SourceList.java reads it.
+const SOURCE_LIST = () => (LISTS_NOW().sources?.sources || []).filter((s) => s && typeof s.id === "string" && s.id && typeof s.tag === "string" && s.tag);
+/** An item's saved source as the studio shows it ("commons" → "Wikimedia Commons"); one with no name shows as saved. */
+const SOURCE_NAMES = Object.fromEntries(SOURCE_LIST().filter((s) => typeof s.name === "string").map((s) => [s.id, s.name]));
+/** Each saved source and other name → its source tag (the general name): the same map as the server's Sources.canonical. */
+const SOURCE_GENERAL = Object.fromEntries(SOURCE_LIST().flatMap((s) => [s.id, ...(s.also || [])].map((n) => [n, s.tag])));
+/** The source tags the online libraries give in one Catalog part ("images", "audio", "videos"): not picked, so not a filter's tag. */
+const libraryTags = (part) => SOURCE_LIST().filter((s) => (s.library_tag_in || []).includes(part)).map((s) => s.tag);

@@ -104,9 +104,16 @@ public final class Config {
         return true;
     }
 
+    private static volatile Path listsRead;
+    private static volatile Map<String, Map<String, Object>> listsWithoutLoad = Map.of();
+
+    /** The shared lists. Before the config files are loaded (the unit tests), the studio's and the add-ons' lists read from the
+     *  app folder, once for each app folder used (the studio reads them once, at start). */
     public static Map<String, Map<String, Object>> lists() {
         if (registry != null) return registry.lists();
-        return app == null ? Map.of() : Lists.readCore(app.resolve(CONFIGS));
+        if (app == null) return Map.of();
+        if (!app.equals(listsRead)) { listsWithoutLoad = Collections.unmodifiableMap(Lists.readAll(app.resolve(CONFIGS))); listsRead = app; }
+        return listsWithoutLoad;
     }
 
     public static void load() {

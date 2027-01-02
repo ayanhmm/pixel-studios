@@ -8,7 +8,7 @@ const audKind = (a) => a.kind === "voice" ? ["🎙", "Voiceover"] : a.kind === "
 // "scene voice"; searching a video's title finds its voices.
 const isSceneVoice = (a) => a.kind === "voice" && (!!a.reel || / · scene \d+ voice$/.test(a.name || ""));
 const sceneVoiceVideo = (a) => (a.reel && reelOf(a.reel)?.title) || String(a.name || "").replace(/ · scene \d+ voice$/, "") || "Other";
-const AUD_AUTO = ["music", "sound effect", "voiceover", "scene voice", "openverse", "needs credit"];
+const AUD_AUTO = ["music", "sound effect", "voiceover", "scene voice", ...libraryTags("audio"), "needs credit"];   // (2027-01-02) the libraries' tags from sources.json
 const audTagsOf = (a) => [audKind(a)[1].toLowerCase(), ...(isSceneVoice(a) ? ["scene voice"] : []), ...srcTagsOf(a),
   ...(a.license && !["cc0", "pdm"].includes(a.license) ? ["needs credit"] : []), ...(a.tags || [])];
 // What a word search reads of a sound (the studio reads the same: catalog/MediaFindText.java).

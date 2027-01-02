@@ -1,5 +1,6 @@
 package pixelstudios.catalog.validation;
 
+import pixelstudios.catalog.SourceList;
 import pixelstudios.util.Keys;
 import pixelstudios.catalog.MediaDetails;
 import pixelstudios.store.Store;
@@ -22,9 +23,10 @@ public final class ItemDetailsValidator {
 
     static final int MIN_DESCRIPTION = 40, MIN_VARIANT_DESCRIPTION = 12, MIN_TAGS = 4, SAME_TAGS = 3;
     static final List<String> KINDS = List.of("character", "place", "thing");
-    /** Tags that say where it came from or what kind of file it is: fine to give, but they find nothing, so they don't count. */
+    /** Tags that say where it came from or what kind of file it is: fine to give, but they find nothing, so they don't count. The
+     *  online libraries' own tags (wikimedia commons, openverse…) count as these too: SourceList.libraryTags(), from sources.json. */
     static final Set<String> EMPTY_TAGS = Set.of("claude generated", "ai", "ai generated", "generated", "claude picked", "uploaded", "upload", "sfx", "sound", "effect", "audio", "music",
-            "image", "picture", "video", "file", "test", "misc", "wikimedia commons", "openverse", "nasa", "lottiefiles", "anything v3");
+            "image", "picture", "video", "file", "test", "misc", "anything v3");
     static final String HOW = " These details are how a later video, made by someone who never saw this one, finds the item and knows when to use it. Look at (or listen to) this one item and write them for it: "
             + "name = what it is in general words, not a file name, a video's title or a scene number; "
             + "description = what it shows or sounds like, its look, light or feel, and which scenes it suits; "
@@ -69,7 +71,8 @@ public final class ItemDetailsValidator {
     }
 
     private static void tag(List<String> bad, List<Object> tags, String kind, boolean variant) {
-        long real = tags.stream().filter(t -> !EMPTY_TAGS.contains(String.valueOf(t))).count();
+        Set<String> library = SourceList.libraryTags();
+        long real = tags.stream().filter(t -> !EMPTY_TAGS.contains(String.valueOf(t)) && !library.contains(String.valueOf(t))).count();
         int least = variant ? 1 : MIN_TAGS;
         if (tags.isEmpty()) bad.add("it has no tags");
         else if (real < least) bad.add("it needs at least " + least + " tag" + (least == 1 ? "" : "s") + " that say what it is (source and file-kind tags such as “claude generated” or “sfx” don't count)");

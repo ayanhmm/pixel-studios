@@ -45,5 +45,6 @@ animations play; licences and credits are shown: that is the studio's own, for a
 `user-accessible-…` folder that the add-on above names in its `addon.json` (`holds`). A folder put anywhere else is
 ignored (it isn't built either).
 
-Each folder has `addon.json`, and as needed `server/` (Java), `page/` (scripts and styles), `resources/configs/` (`addresses.json`, and
-the Connections cards in `sites/`; the studio's config files win for the same name or id) and `logos/<connection id>.png`.
+Each folder has `addon.json`, and as needed `server/` (Java), `page/` (scripts and styles), `resources/configs/` (`addresses.json`, the
+Connections cards in `sites/`, and (2027-01-02) `lists/sources.json`: the library as a source of Catalog items, its id, name,
+source tag and other names, so adding a library changes none of the studio's own files; the studio's config files win for the same name or id) and `logos/<connection id>.png`.
