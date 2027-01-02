@@ -19,7 +19,7 @@ const ST3_EFFECTS = { fire: "Fire", smoke: "Smoke", dust: "Dust cloud", sparkles
 const ST3_RIDES = { astride: "Astride, as on a horse", sit: "Sitting", stand: "Standing" };
 const ST3_BLURS = { soft: "A little soft", strong: "Very soft" }, ST3_RAYS = { soft: "Soft light rays", strong: "Strong light rays" }, ST3_SHAKES = { light: "A little", strong: "A lot" };
 const ST3_SHADES = { soft: "Soft corner shading", strong: "Deep corner shading" };   // (2026-12-28: where things meet, worked out from what the camera sees)
-const ST3_LOOKS = { warm: "Warm", cold: "Cold", bright: "Bright colours", grey: "Black and white", old: "Old film", dream: "Dreamy", dark: "Dark and tense" };
+const ST3_LOOKS = Object.fromEntries(((globalThis.LISTS || {})["3d-colour-looks"]?.looks || []).filter((l) => l && typeof l.id === "string").map((l) => [l.id, l]).map(([k, l]) => [k, l.name]));   // (2027-01-02) their names: lists/3d-colour-looks.json
 const ST3_CUTS = { fade: "Melts in", black: "Through black", white: "Through a white flash" };   // (left out: a plain cut)
 const ST3_SECS = { walk: 0, talk: 3, wave: 2.2, nod: 1.4, turn: 0.5, face: 0, move: 3, hold: 0.7, give: 0.9, drop: 0.7, wait: 1, look: 0.4, point: 1.8, shake: 1.4, bow: 1.8, jump: 0.9, sit: 0.7, lie: 1, stand: 0.7, show: 0.35, hide: 0.35, ride: 0.9, off: 0.7 };
 const ST3_PACES = { stroll: ["Slowly", 1.5], walk: ["Walking", 2.4], run: ["Running", 4.8] };

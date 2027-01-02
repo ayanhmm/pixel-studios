@@ -1,0 +1,28 @@
+{
+  "about": "What a 3D thing, word or smooth world can be made of (the Surface section, page/worlds/world-surface.js). handmade: the studio's own, drawn from numbers (rough: 1 not shiny; pattern is drawn by the page, found by its name; bump, scale, fuzz). simple: a colour, a metalness (0 to 1) and a roughness (0 to 1), the same ids and values as the prop maker's. Never change an id: saved things use it.",
+  "handmade": [
+    {"id": "paper", "name": "Paper", "rough": 0.88, "pattern": "paper", "bump": 0.55, "scale": 1.4},
+    {"id": "card", "name": "Card", "rough": 0.8, "pattern": "card", "bump": 1, "scale": 1.1},
+    {"id": "felt", "name": "Felt", "rough": 1, "pattern": "felt", "bump": 0.7, "scale": 2.2, "fuzz": 1}
+  ],
+  "simple": [
+    {"id": "steel", "name": "Steel", "color": "#b7bdc8", "metal": 0.9, "rough": 0.28},
+    {"id": "silver", "name": "Silver", "color": "#d6d9de", "metal": 0.95, "rough": 0.2},
+    {"id": "gold", "name": "Gold", "color": "#e0b040", "metal": 0.95, "rough": 0.3},
+    {"id": "bronze", "name": "Bronze", "color": "#b0773a", "metal": 0.85, "rough": 0.38},
+    {"id": "iron", "name": "Iron", "color": "#5d6068", "metal": 0.8, "rough": 0.5},
+    {"id": "copper", "name": "Copper", "color": "#c06a45", "metal": 0.9, "rough": 0.35},
+    {"id": "wood", "name": "Wood", "color": "#8a5a2b", "metal": 0, "rough": 0.75},
+    {"id": "dark wood", "name": "Dark wood", "color": "#4a2e1a", "metal": 0, "rough": 0.7},
+    {"id": "pale wood", "name": "Pale wood", "color": "#c9a56b", "metal": 0, "rough": 0.75},
+    {"id": "stone", "name": "Stone", "color": "#9a9a92", "metal": 0, "rough": 0.9},
+    {"id": "marble", "name": "Marble", "color": "#e4e2dc", "metal": 0, "rough": 0.35},
+    {"id": "leather", "name": "Leather", "color": "#5a3a22", "metal": 0, "rough": 0.8},
+    {"id": "red cloth", "name": "Red cloth", "color": "#a5252b", "metal": 0, "rough": 0.9},
+    {"id": "blue cloth", "name": "Blue cloth", "color": "#27478f", "metal": 0, "rough": 0.9},
+    {"id": "green cloth", "name": "Green cloth", "color": "#2f6b3b", "metal": 0, "rough": 0.9},
+    {"id": "white cloth", "name": "White cloth", "color": "#e8e4da", "metal": 0, "rough": 0.9},
+    {"id": "black", "name": "Black", "color": "#1d1d20", "metal": 0.2, "rough": 0.6},
+    {"id": "glass", "name": "Glass", "color": "#f4d98a", "metal": 0, "rough": 0.15}
+  ]
+}

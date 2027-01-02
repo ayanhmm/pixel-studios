@@ -51,7 +51,7 @@ public final class SceneEmbedderImpl implements SceneEmbedder {
             models.append(models.length() > 1 ? "," : "").append('"').append(e.getValue()).append("\":\"").append(ModelFiles.packed(Path.of(e.getKey()))).append('"');
         models.append('}');
         String b64 = "{\"three\":\"" + ModelFiles.packed(page.resolve("vendor/three.module.js")) + "\",\"gltf\":\"" + ModelFiles.packed(page.resolve("vendor/GLTFLoader.js")) + "\",\"bgu\":\"" + ModelFiles.packed(page.resolve("vendor/BufferGeometryUtils.js")) + "\"}";
-        StringBuilder code = new StringBuilder();
+        StringBuilder code = new StringBuilder(RenderLists.script());   // (2027-01-02) the materials' values, as the page has them (lists/3d-*.json)
         for (String part : SURFACES) code.append(Files.readString(page.resolve("worlds/" + part + ".js"))).append('\n');   // so a model made of something is dressed as it says
         for (String part : RUNTIME) code.append(Files.readString(page.resolve("runtime/" + part + ".js"))).append('\n');
         String runtime = code.toString().replace("</script", "<\\/script"), stages = hasLands ? LandPacker.scripts(html, page) : "", glbs = hasLands ? LandPacker.models(html) : "";

@@ -87,6 +87,8 @@ assert.deepEqual(hinged.map((n) => [n.extras.psPart, n.extras.psPivot || ""]), [
 // Rough (2026-12-27): off, a prop is byte for byte as before; on, it is still a valid prop, closed at its edges, the same each time
 const plain = p3pBuild(recipes[0][1], {}), same = Buffer.from(p3pBuild(recipes[0][1], { rough: 0 })).equals(Buffer.from(plain));
 assert(same, "rough 0 changes nothing");
+// (2027-01-02) the 3D player's lists (its resources/configs/lists/3d-*.json), as the page gets them from /lists.js
+ctx.LISTS = Object.fromEntries(fs.readdirSync(path.join(player, "../resources/configs/lists")).filter((f) => f.endsWith(".json")).map((f) => [f.slice(0, -5), JSON.parse(fs.readFileSync(path.join(player, "../resources/configs/lists", f), "utf8"))]));
 for (const f of ["world-looks.js", "world-motion.js"]) vm.runInContext(fs.readFileSync(path.join(player, "worlds", f), "utf8"), ctx, { filename: f });
 assert(Buffer.from(p3pBuild(recipes[0][1], {})).equals(Buffer.from(plain)), "with the 3D player's code loaded, still nothing changes at rough 0");
 for (const [, r] of recipes.slice(0, 4)) {

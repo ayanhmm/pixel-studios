@@ -5,18 +5,9 @@
 // at none: then nothing is changed. Every picture follows from the surface and a seed: no Math.random, no clock. Names start with wd.
 
 /** The studio's own materials: a pattern drawn here, a shine, and how much they keep the thing's own colours (all of it). */
-const WD_HANDMADE = {
-  paper: { name: "Paper", rough: 0.88, pattern: "paper", bump: 0.55, scale: 1.4 },
-  card: { name: "Card", rough: 0.8, pattern: "card", bump: 1, scale: 1.1 },
-  felt: { name: "Felt", rough: 1, pattern: "felt", bump: 0.7, scale: 2.2, fuzz: 1 },
-};
+const WD_HANDMADE = wdList("3d-materials", "handmade");   // (2027-01-02) lists/3d-materials.json; each pattern is drawn here, by its name
 /** The prop maker's materials, the same ids and values (prop maker/page/prop-engine.js, P3P_MATERIALS: a test keeps the two the same). */
-const WD_PRESETS = {
-  steel: ["Steel", "#b7bdc8", 0.9, 0.28], silver: ["Silver", "#d6d9de", 0.95, 0.2], gold: ["Gold", "#e0b040", 0.95, 0.3], bronze: ["Bronze", "#b0773a", 0.85, 0.38], iron: ["Iron", "#5d6068", 0.8, 0.5],
-  copper: ["Copper", "#c06a45", 0.9, 0.35], wood: ["Wood", "#8a5a2b", 0, 0.75], "dark wood": ["Dark wood", "#4a2e1a", 0, 0.7], "pale wood": ["Pale wood", "#c9a56b", 0, 0.75], stone: ["Stone", "#9a9a92", 0, 0.9], marble: ["Marble", "#e4e2dc", 0, 0.35],
-  leather: ["Leather", "#5a3a22", 0, 0.8], "red cloth": ["Red cloth", "#a5252b", 0, 0.9], "blue cloth": ["Blue cloth", "#27478f", 0, 0.9], "green cloth": ["Green cloth", "#2f6b3b", 0, 0.9], "white cloth": ["White cloth", "#e8e4da", 0, 0.9], black: ["Black", "#1d1d20", 0.2, 0.6],
-  glass: ["Glass", "#f4d98a", 0, 0.15],
-};
+const WD_PRESETS = Object.fromEntries(Object.entries(wdList("3d-materials", "simple")).map(([k, m]) => [k, [m.name, m.color, m.metal, m.rough]]));   // (2027-01-02) lists/3d-materials.json
 const WD_SURFACE_MAX = { worn: 1, dirty: 1, glow: 1 };
 
 /** The page's list of pictures (where the page has one; none in a rendered video), for your saved materials. */

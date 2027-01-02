@@ -52,6 +52,7 @@ export default async function (check) {
     const text = async (list) => (await Promise.all(list.map((u) => fetch(u).then((r) => r.text())))).join("\n"), rows = await text(["/js/ui/setting-rows.js"]);
     for (const kit of ["blocky-world", "basic-world"].filter((k) => WD_KITS[k])) {
       const f = document.createElement("iframe"); f.style.display = "none"; document.body.append(f);
+      f.contentWindow.LISTS = Object.fromEntries(Object.entries(window.LISTS || {}).filter(([k]) => k.startsWith("3d-")));   // (2027-01-02) as a render carries them (RenderLists)
       try { f.contentWindow.eval(await text(runtime)); f.contentWindow.eval(`(function(){const S={images:[]},ADDONS={},prefs={};\n${rows}\n${await text(lands)}\n${await text(urls(kit))}\nwindow.KITS=Object.keys(WD_KITS);})()`); if (f.contentWindow.KITS.join() !== kit) bad.push(`${kit}: not registered`); }
       catch (e) { bad.push(`${kit}: ${e.message}`); } finally { f.remove(); }
     }

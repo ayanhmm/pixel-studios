@@ -7,20 +7,21 @@
 const BW_HEIGHT = 44, BW_SEA = 5;
 
 /** The lands: surface and under block, how many trees, how rough, and the tree each grows (a recipe id and its values). */
-const BW_BIOMES = {
-  meadow: { name: "Meadow", surface: "Grass", under: "Dirt", density: 0.05, tree: (r) => ["oak", { height: 4 + Math.floor(r * 2), crown: 2, leaves: "Leaves", trunk: "Log" }] },
-  forest: { name: "Forest", surface: "Grass", under: "Dirt", density: 0.16, tree: (r) => (r < 0.35 ? ["pine", { height: 7 + Math.floor(r * 10), width: 2, snow: "No", needles: "Pine needles" }] : ["oak", { height: 4 + Math.floor(r * 3), crown: 2, leaves: "Leaves", trunk: "Log" }]) },
-  birch: { name: "Birch wood", surface: "Grass", under: "Dirt", density: 0.13, tree: (r) => ["birch", { height: 5 + Math.floor(r * 5), crown: 2, leaves: "Birch leaves" }] },
-  jungle: { name: "Jungle", surface: "Jungle grass", under: "Dirt", density: 0.2, tree: (r) => ["oak", { height: 6 + Math.floor(r * 6), crown: 3, leaves: "Jungle leaves", trunk: "Log" }] },
-  savanna: { name: "Savanna", surface: "Dry grass", under: "Dirt", density: 0.025, tree: (r) => ["oak", { height: 3 + Math.floor(r * 2), crown: 3, leaves: "Leaves", trunk: "Log" }] },
-  desert: { name: "Desert", surface: "Sand", under: "Sandstone", density: 0.025, tree: (r) => (r < 0.15 ? ["palm", { height: 5 + Math.floor(r * 20), lean: 1, leaves: "Jungle leaves" }] : ["cactus", { height: 2 + Math.floor(r * 4), arms: r < 0.6 ? "One" : "None" }]) },
-  mesa: { name: "Red mesa", surface: "Red sand", under: "Terracotta", density: 0.012, amp: 1.6, steps: 3, tree: (r) => ["cactus", { height: 2 + Math.floor(r * 3), arms: "One" }] },
-  snow: { name: "Snow", surface: "Snow", under: "Dirt", density: 0.05, tree: (r) => ["pine", { height: 6 + Math.floor(r * 6), width: 2, snow: "Yes", needles: "Pine needles" }] },
-  swamp: { name: "Swamp", surface: "Jungle grass", under: "Dirt", density: 0.08, pools: true, tree: (r) => ["oak", { height: 4 + Math.floor(r * 2), crown: 2, leaves: "Jungle leaves", trunk: "Log" }] },
-  autumn: { name: "Autumn wood", surface: "Grass", under: "Dirt", density: 0.12, tree: (r) => ["oak", { height: 4 + Math.floor(r * 3), crown: 2, leaves: r < 0.7 ? "Autumn leaves" : "Birch leaves", trunk: "Log" }] },
-  cherry: { name: "Cherry grove", surface: "Grass", under: "Dirt", density: 0.09, tree: (r) => ["oak", { height: 4 + Math.floor(r * 2), crown: 2, leaves: "Cherry leaves", trunk: "Birch log" }] },
-  mountains: { name: "Mountains", surface: "Grass", under: "Stone", density: 0.06, amp: 2.8, tree: (r) => ["pine", { height: 6 + Math.floor(r * 5), width: 2, snow: "No", needles: "Pine needles" }] },
+const BW_TREES = {   // (2027-01-02) which trees each land grows, by the land's id; its name and values: resources/configs/lists/3d-blocky-lands.json
+  meadow: (r) => ["oak", { height: 4 + Math.floor(r * 2), crown: 2, leaves: "Leaves", trunk: "Log" }],
+  forest: (r) => (r < 0.35 ? ["pine", { height: 7 + Math.floor(r * 10), width: 2, snow: "No", needles: "Pine needles" }] : ["oak", { height: 4 + Math.floor(r * 3), crown: 2, leaves: "Leaves", trunk: "Log" }]),
+  birch: (r) => ["birch", { height: 5 + Math.floor(r * 5), crown: 2, leaves: "Birch leaves" }],
+  jungle: (r) => ["oak", { height: 6 + Math.floor(r * 6), crown: 3, leaves: "Jungle leaves", trunk: "Log" }],
+  savanna: (r) => ["oak", { height: 3 + Math.floor(r * 2), crown: 3, leaves: "Leaves", trunk: "Log" }],
+  desert: (r) => (r < 0.15 ? ["palm", { height: 5 + Math.floor(r * 20), lean: 1, leaves: "Jungle leaves" }] : ["cactus", { height: 2 + Math.floor(r * 4), arms: r < 0.6 ? "One" : "None" }]),
+  mesa: (r) => ["cactus", { height: 2 + Math.floor(r * 3), arms: "One" }],
+  snow: (r) => ["pine", { height: 6 + Math.floor(r * 6), width: 2, snow: "Yes", needles: "Pine needles" }],
+  swamp: (r) => ["oak", { height: 4 + Math.floor(r * 2), crown: 2, leaves: "Jungle leaves", trunk: "Log" }],
+  autumn: (r) => ["oak", { height: 4 + Math.floor(r * 3), crown: 2, leaves: r < 0.7 ? "Autumn leaves" : "Birch leaves", trunk: "Log" }],
+  cherry: (r) => ["oak", { height: 4 + Math.floor(r * 2), crown: 2, leaves: "Cherry leaves", trunk: "Birch log" }],
+  mountains: (r) => ["pine", { height: 6 + Math.floor(r * 5), width: 2, snow: "No", needles: "Pine needles" }],
 };
+const BW_BIOMES = Object.fromEntries(Object.entries(wdList("3d-blocky-lands", "lands")).filter(([k]) => BW_TREES[k]).map(([k, v]) => [k, { ...v, tree: BW_TREES[k] }]));
 const BW_WATERS = { none: "None", river: "River", lake: "Lake", sea: "Sea behind", island: "Island" };
 
 /** Put a prop on the land: x, z where its middle goes, ground height gy (its floor is on gy + 1), rot 0..3 quarter turns. Cells go into the blocks, boxes into w.boxes. */

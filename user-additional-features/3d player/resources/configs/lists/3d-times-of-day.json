@@ -1,0 +1,11 @@
+{
+  "about": "The times of day a 3D land can be lit at (page/worlds/world-looks.js, WD_TIMES): top and bottom are the sky's colours at its top and at the horizon, tint is what the land's colours are multiplied by (red, green, blue), fog its colour, stars: true at night. Never change an id: saved worlds and scenes use it.",
+  "times": [
+    {"id": "dawn", "name": "Dawn", "top": "#5d63ad", "bottom": "#ffb89c", "tint": [1, 0.82, 0.8], "fog": "#ffb89c"},
+    {"id": "morning", "name": "Morning", "top": "#79aee6", "bottom": "#ffd9a8", "tint": [1, 0.92, 0.84], "fog": "#ffd9a8"},
+    {"id": "noon", "name": "Noon", "top": "#4ea0ee", "bottom": "#cde9ff", "tint": [1, 1, 1], "fog": "#cde9ff"},
+    {"id": "golden", "name": "Golden hour", "top": "#5f86d0", "bottom": "#ffc873", "tint": [1, 0.87, 0.64], "fog": "#ffcf86"},
+    {"id": "evening", "name": "Evening", "top": "#3a3f96", "bottom": "#ff8e50", "tint": [1, 0.72, 0.62], "fog": "#ff9a64"},
+    {"id": "night", "name": "Night", "top": "#050a22", "bottom": "#1d2c60", "tint": [0.36, 0.44, 0.78], "fog": "#1d2c60", "stars": true}
+  ]
+}

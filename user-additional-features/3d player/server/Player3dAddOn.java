@@ -40,7 +40,7 @@ public final class Player3dAddOn implements AddOns.Server, AddOns.SceneHtml {
         return method.equals("POST") && parts.equals(List.of("3d-player", "upload"));
     }
 
-    @Override public void start() { models.restorePosters(); }
+    @Override public void start() { models.restorePosters(); pixelstudios.addons.player3d.service.RenderLists.check(); }   // (2027-01-02) a wrong 3D list entry is named in the log
 
     // (2027-01-02) The 3D movements, poses and parts are cards in resources/configs/catalog/ (movements/, poses/, aspects/),
     // which the studio reads with its own (Config.builtinCards), and which go with this add-on.

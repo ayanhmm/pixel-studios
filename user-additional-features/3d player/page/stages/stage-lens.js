@@ -1,10 +1,8 @@
 // 3D scenes: the camera's lens (2026-12-26): a soft background, a colour look, a tilted or hand-held camera, one that circles, and the ways one shot gives way to the next. A shot that uses none of it is
 // drawn exactly as before. No link to the page: it also runs inside a scene being rendered. Names start with st3.
 const ST3_BLUR = { soft: 1, strong: 2.2 }, ST3_RAY = { soft: 0.55, strong: 1.25 }, ST3_SHADE = { soft: 0.55, strong: 1 }, ST3_HAND = { light: 0.45, strong: 1.2 }, ST3_FADE = 0.6;   // seconds from one shot to the next
-const ST3_GRADES = {   // [how much colour is left, contrast, brightness, a tint, how dark the corners are, a glow]
-  warm: [1.08, 1.03, 1.02, [1.08, 1, 0.86], 0.12, 0], cold: [0.8, 1.04, 0.98, [0.86, 0.98, 1.14], 0.16, 0], bright: [1.32, 1.06, 1.04, [1, 1, 1], 0, 0],
-  grey: [0, 1.12, 1, [1, 1, 1], 0.22, 0], old: [0.12, 1.02, 0.98, [1.14, 0.98, 0.74], 0.42, 0], dream: [1.05, 0.94, 1.06, [1.05, 0.98, 1.06], 0, 0.55], dark: [0.62, 1.14, 0.74, [0.86, 0.95, 1.1], 0.5, 0],
-};
+// (2027-01-02) the colour looks' values: lists/3d-colour-looks.json, by id
+const ST3_GRADES = Object.fromEntries(((globalThis.LISTS || {})["3d-colour-looks"]?.looks || []).filter((l) => l && typeof l.id === "string").map((l) => [l.id, l]).map(([k, l]) => [k, [l.colour, l.contrast, l.brightness, l.tint, l.corners, l.glow]]));   // [how much colour is left, contrast, brightness, a tint, how dark the corners are, a glow]
 /** What a shot's own way of filming does to a camera at a moment. even: how far through the shot (0..1). */
 function st3Handled(cam, shot, t, even) {
   let { pos, look } = cam; const out = pos.map((v, i) => v - look[i]);

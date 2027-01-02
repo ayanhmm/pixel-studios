@@ -1,0 +1,12 @@
+{
+  "about": "The 3D scene maker's ready towns (page/desk-parts.js): a name and the recipe of its land (kit: which world maker builds it; the rest as that maker saves a world). Never change an id: saved scenes use it.",
+  "towns": [
+    {"id": "town", "name": "Town street", "land": {"kit": "blocky-world", "seed": 14, "size": 40, "biome": "meadow", "hills": 0.1, "trees": 0.35, "water": "none", "centre": "town", "path": false, "scatter": {"flowers": 1, "bushes": 1}}},
+    {"id": "village", "name": "Little village", "land": {"kit": "blocky-world", "seed": 7, "size": 40, "biome": "meadow", "hills": 0.2, "trees": 0.45, "water": "none", "centre": "village", "path": true, "scatter": {"flowers": 2, "lamps": 1, "fences": 1}}},
+    {"id": "market", "name": "Market square", "land": {"kit": "blocky-world", "seed": 21, "size": 40, "biome": "meadow", "hills": 0.1, "trees": 0.35, "water": "none", "centre": "market", "path": true, "scatter": {"crates": 2, "lamps": 2, "flowers": 1}}},
+    {"id": "farm", "name": "Farm", "land": {"kit": "blocky-world", "seed": 12, "size": 40, "biome": "meadow", "hills": 0.2, "trees": 0.4, "water": "none", "centre": "farm", "path": true, "scatter": {"hay": 2, "pumpkins": 2, "fences": 2}}},
+    {"id": "castle", "name": "Castle green", "land": {"kit": "blocky-world", "seed": 5, "size": 56, "biome": "meadow", "hills": 0.2, "trees": 0.4, "water": "none", "centre": "castle", "path": true, "scatter": {"flags": 2, "flowers": 2}}},
+    {"id": "snow", "name": "Snowy village", "land": {"kit": "blocky-world", "seed": 9, "size": 40, "biome": "snow", "hills": 0.2, "trees": 0.5, "water": "none", "centre": "village", "path": true, "scatter": {"lamps": 2}}},
+    {"id": "smooth", "name": "Smooth village", "land": {"kit": "basic-world", "seed": 7, "size": 40, "biome": "meadow", "hills": 0.3, "trees": 0.5, "water": "none", "centre": "village", "path": true, "scatter": {"flowers": 2}}}
+  ]
+}

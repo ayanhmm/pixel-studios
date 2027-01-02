@@ -5,15 +5,7 @@
 const SC3_TABS = [];
 
 /** Ready towns: a land's recipe each. Any world you saved can be used too. */
-const SC3_TOWNS = [
-  ["town", "Town street", { kit: "blocky-world", seed: 14, size: 40, biome: "meadow", hills: 0.1, trees: 0.35, water: "none", centre: "town", path: false, scatter: { flowers: 1, bushes: 1 } }],
-  ["village", "Little village", { kit: "blocky-world", seed: 7, size: 40, biome: "meadow", hills: 0.2, trees: 0.45, water: "none", centre: "village", path: true, scatter: { flowers: 2, lamps: 1, fences: 1 } }],
-  ["market", "Market square", { kit: "blocky-world", seed: 21, size: 40, biome: "meadow", hills: 0.1, trees: 0.35, water: "none", centre: "market", path: true, scatter: { crates: 2, lamps: 2, flowers: 1 } }],
-  ["farm", "Farm", { kit: "blocky-world", seed: 12, size: 40, biome: "meadow", hills: 0.2, trees: 0.4, water: "none", centre: "farm", path: true, scatter: { hay: 2, pumpkins: 2, fences: 2 } }],
-  ["castle", "Castle green", { kit: "blocky-world", seed: 5, size: 56, biome: "meadow", hills: 0.2, trees: 0.4, water: "none", centre: "castle", path: true, scatter: { flags: 2, flowers: 2 } }],
-  ["snow", "Snowy village", { kit: "blocky-world", seed: 9, size: 40, biome: "snow", hills: 0.2, trees: 0.5, water: "none", centre: "village", path: true, scatter: { lamps: 2 } }],
-  ["smooth", "Smooth village", { kit: "basic-world", seed: 7, size: 40, biome: "meadow", hills: 0.3, trees: 0.5, water: "none", centre: "village", path: true, scatter: { flowers: 2 } }],
-];
+const SC3_TOWNS = (wdLists()["3d-towns"]?.towns || []).filter((t) => t && typeof t.id === "string" && t.land).map(({ id, name, land }) => [id, name, land]);   // (2027-01-02) resources/configs/lists/3d-towns.json
 const sc3Towns = () => SC3_TOWNS.filter(([, , w]) => WD_KITS[w.kit]);
 const sc3World = (recipe) => wdModern({ time: "noon", weather: "clear", shape: "vertical", clouds: true, ...recipe });
 

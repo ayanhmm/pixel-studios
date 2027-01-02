@@ -18,6 +18,7 @@ import addontests.localmodels.unit.ModelRolesTest;
 import addontests.localmodels.unit.OfferedModelsTest;
 import addontests.player3d.unit.ModelServiceTest;
 import addontests.player3d.unit.ModelValidatorTest;
+import addontests.player3d.unit.Lists3dTest;
 import addontests.publishing.instagram.unit.InstagramUnitTest;
 import addontests.publishing.unit.PublishingServicesTest;
 import addontests.publishing.unit.PublishingValidatorsTest;
@@ -159,6 +160,7 @@ public final class UnitGroups {
             FilmExportEqualiserTest.run();
             ModelServiceTest.run();
             ModelValidatorTest.run();
+            Lists3dTest.run();
             InstagramUnitTest.run();
             PublishingServicesTest.run();
             PublishingValidatorsTest.run();
