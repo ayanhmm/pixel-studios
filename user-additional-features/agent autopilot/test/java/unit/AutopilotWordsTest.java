@@ -89,7 +89,7 @@ final class AutopilotWordsTest {
         }
         // each entry: a tool's, with only that tool's parameters and only the fields the code reads
         List<Path> files;
-        try (Stream<Path> s = Files.walk(addOn)) { files = s.filter(p -> p.toString().endsWith(FILE)).sorted().toList(); }
+        try (Stream<Path> s = Files.walk(addOn)) { files = s.filter(p -> p.endsWith(Path.of(FILE))).sorted().toList(); }
         check(files.size() >= 30, "each functionality folder has its words file", files.size());
         for (Path f : files) {
             Map<String, Object> file = Util.map(Json.parse(Files.readString(f)));
@@ -153,7 +153,7 @@ final class AutopilotWordsTest {
         Path app = Files.createTempDirectory("autopilot-words");
         Path copy = app.resolve("user-additional-features/agent autopilot");
         try (Stream<Path> s = Files.walk(addOn)) {
-            for (Path f : s.filter(p -> !p.toString().contains("user-data") && (p.getFileName().toString().equals("addon.json") || p.toString().endsWith(FILE))).toList()) {
+            for (Path f : s.filter(p -> !p.toString().contains("user-data") && (p.getFileName().toString().equals("addon.json") || p.endsWith(Path.of(FILE)))).toList()) {
                 Path to = copy.resolve(addOn.relativize(f).toString());
                 Files.createDirectories(to.getParent());
                 Files.copy(f, to);
