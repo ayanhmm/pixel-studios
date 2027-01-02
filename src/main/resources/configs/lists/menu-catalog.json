@@ -1,0 +1,44 @@
+{
+  "about": "The Catalog's side column and Browse all (2027-01-02): its sections, its groups in order (each with its picture and the line on its card) and each group's pages, the row of tabs at the top of a group's pages. A page is an address after /catalog/ (`address` when it differs from its id). `block_kind`: a kind of block, named as the template editor names it unless it has a `name`. `add_on_tab`: an add-on's tab, named by the add-on, shown only while it is installed. `needs_tab`: shown only while that add-on tab is there. What a page opens, and the pages an add-on adds itself (Smart overlays, Motion effects), stay in ui/catalog-menu.js; an add-on's other tabs go under More.",
+  "sections": [
+    {"id": "ready-made", "name": "Ready-made"},
+    {"id": "in-the-scene", "name": "In the scene"},
+    {"id": "text", "name": "Text"},
+    {"id": "camera-and-sound", "name": "Camera and sound"},
+    {"id": "more", "name": "More"}
+  ],
+  "groups": [
+    {"id": "templates", "section": "ready-made", "name": "Templates", "picture": "all", "about": "Whole looks for a scene, ready to use.", "pages": ["templates"]},
+    {"id": "staging", "section": "in-the-scene", "name": "Staging", "picture": "templates", "about": "Where everyone stands, and who and what is in the scene.", "pages": ["layout", "character", "things"]},
+    {"id": "backdrop", "section": "in-the-scene", "name": "Backdrop", "picture": "land", "about": "How the background moves, and what moves in it.", "pages": ["background", "bg_element"]},
+    {"id": "rigging", "section": "in-the-scene", "name": "Rigging", "picture": "movement", "about": "How characters move: movements, poses and the parts that can move.", "pages": ["movements", "poses", "aspects"]},
+    {"id": "overlays", "section": "in-the-scene", "name": "Smart overlays", "picture": "explainer", "about": "Quizzes, charts, maps and clips drawn over a scene.", "pages": ["explainers"]},
+    {"id": "motion-effects", "section": "text", "name": "Motion effects", "picture": "effects", "about": "Letters, lines, shapes and paths that make words move.", "pages": ["motion-effects"]},
+    {"id": "typography", "section": "text", "name": "Typography", "picture": "letter", "about": "How the big words and the captions look.", "pages": ["big_text", "captions"]},
+    {"id": "camera", "section": "camera-and-sound", "name": "Camera", "picture": "clip", "about": "Camera moves, the cut to the next scene, and whole video looks.", "pages": ["camera", "transition", "video-styles"]},
+    {"id": "audio", "section": "camera-and-sound", "name": "Audio", "picture": "music", "about": "How a scene uses music and sound, who speaks, and how its lines are said.", "pages": ["sound", "deliveries", "voice-samples", "voice-tuning", "equalisers"]}
+  ],
+  "pages": [
+    {"id": "templates", "address": "", "name": "Templates", "picture": "all"},
+    {"id": "layout", "block_kind": true, "picture": "templates"},
+    {"id": "character", "block_kind": true, "picture": "person"},
+    {"id": "things", "block_kind": true, "picture": "cube"},
+    {"id": "background", "block_kind": true, "picture": "land"},
+    {"id": "bg_element", "block_kind": true, "picture": "sun"},
+    {"id": "movements", "name": "Movements", "picture": "movement"},
+    {"id": "poses", "name": "Poses", "picture": "pose"},
+    {"id": "aspects", "name": "Movable aspects", "picture": "aspects"},
+    {"id": "explainers", "name": "Smart overlays", "picture": "explainer"},
+    {"id": "motion-effects", "name": "All effects", "picture": "effects", "needs_tab": "motion-effects"},
+    {"id": "big_text", "block_kind": true, "picture": "letter"},
+    {"id": "captions", "block_kind": true, "picture": "captions"},
+    {"id": "camera", "block_kind": true, "picture": "clip"},
+    {"id": "transition", "block_kind": true, "picture": "fade"},
+    {"id": "video-styles", "add_on_tab": true},
+    {"id": "sound", "block_kind": true, "name": "Baseline audio", "picture": "music"},
+    {"id": "deliveries", "name": "Dialogue delivery", "picture": "mic"},
+    {"id": "voice-samples", "name": "Voice samples", "picture": "person"},
+    {"id": "voice-tuning", "add_on_tab": true},
+    {"id": "equalisers", "add_on_tab": true}
+  ]
+}

@@ -45,6 +45,14 @@ One list per menu (2027-01-02), read by the page when it opens and arranged by o
 
 The guides in the row at the top of a guide's page (⚙ ▾ → How to use), read by `pages/guides.js`. Each page: `id`, `name` (its tab), `picture`, `title`, `about` (the line under the title; `` `code` `` in backticks), `guide` (which guide it shows: `human` is `README.md` with `docs/guide/`) and `headings` (the `## ` parts of that guide it shows, in order; none shows the whole guide). A heading that isn't in the guide shows a notice with a link to the whole guide. Each page's address stays in `pages/guides.js` (`GUIDE_AT`); an add-on adds its own address there from its page code. `MenuGuidesTest` checks every heading against the guide, without add-ons and with each add-on's own chapters.
 
+### menu-catalog.json
+
+The Catalog's side column and Browse all, read by `ui/catalog-menu.js`: `sections`, `groups` (each with its `section`, `picture`, `about`, the line on its card, and `pages` in order: the row of tabs at the top of the group's pages) and `pages`. A page's `id` is its address after `/catalog/` (`address` when it differs: Templates is `""`). `block_kind: true`: a kind of block, named as the template editor names it unless it has a `name`. `add_on_tab: true`: an add-on's tab, named by the add-on, left out while it isn't installed. `needs_tab`: left out while that add-on's tab isn't there. The pages an add-on gives itself (Smart overlays, Motion effects) are added in the code (`CATALOG_GROUP_PAGES`), and an add-on's other tabs are groups of their own under the section `more`. `MenusTest` checks the list.
+
+### menu-workshop.json
+
+The Workshop's tools, read by `ui/workshop-menu.js` (the Workshop page, its side column and ⌘K): `sections`, and `pages`, one per tool, with its `section`, `name`, `picture` and `about` (the line on its card). What a tool opens, its tabs and their buttons stay in the code (`WS_TOOL_CODE`), by the tool's id, which is also its address (`/workshop/<id>`). A tool without code is left out and said in the browser's console; `MenusTest` fails on either side missing.
+
 ## card-folders.json
 
 The built-in folders of the card libraries under Concepts (2027-01-02), one list for the page (`instructions/card-library.js`) and the server (`catalog/CardFolders.java`): `instructions` (Global Instructions' topics), `guides` (Guides' topics) and `styles` (Creation style's headers), each in order. A folder: `name`, and `picture` (a line icon, `ui/line-icons.js`) with `colour` (`#rrggbb`); without them it gets the plain folder. A card saves its folder by name, so never rename a folder here: add one. Where cards go when a folder is removed (`Other`) stays in the code, and `CardFoldersTest` checks that it is in the list.

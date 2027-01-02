@@ -18,6 +18,7 @@ Ask: *could someone want to add one, take one away, reorder them or reword one, 
 | Menus that lead to a page: their sections, groups and pages, each one's name, picture, order and line about it; an add-on's entries with `group` and `after` | `configs/lists/menu-<name>.json` (2027-01-02), arranged by one reader (`core/menus.js`); what an entry opens stays code, by id |
 | The guide pages: each one's title, opening line, which guide and which of its headings it shows, and their order in the Guides row | `configs/lists/menu-guides.json` (2027-01-02), an add-on's page in its own; each page's address stays in `pages/guides.js` |
 | The built-in folders of the card libraries (Global Instructions' and Guides' topics, Creation style's headers): names, order, picture and colour | `configs/lists/card-folders.json` (2027-01-02), read by the page and the server; where cards go when a folder is removed stays code |
+| The Catalog's and the Workshop's side columns: sections, groups and tools in order, each one's name, picture and line | `configs/lists/menu-catalog.json`, `menu-workshop.json` (2027-01-02); what each opens, a Workshop tool's tabs and an add-on's own pages stay code, by id |
 | Outside addresses, limits, on/off switches | the same folders |
 | The words of a "?" | `help-texts` files ([how-to-write-a-question-mark.md](how-to-write-a-question-mark.md)) |
 | A warning (alert): its id, name, group, words with `{placeholders}`, limits, must fix or hint, on at first | `src/main/resources/configs/lists/warnings/` (one file per group, 2027-01-02), or an add-on's `resources/configs/lists/warnings.json` or `warnings/` ([its README](../../src/main/resources/configs/lists/README.md)); the server (`catalog.WarningList`) and the page (`core/lists.js`) read the same files |
@@ -57,7 +58,7 @@ Built 2027-01-01 with the warnings. A list that the page and the server both nee
 
 These are still in page code from before this rule. Move one when you work on it, and compare before and after: nothing on the screen may change.
 - **Connections, first:** `CONN_GROUPS` (`core/dom.js`), `KIND_INFO` and `SITE_KIND_WHAT` (`connections/watermark-areas.js`), `LM_ROLES` (locally hosted models).
-- **Menus and names:** `WORKSHOP` (`ui/workshop-menu.js`), `ADDON_INFO` (`core/addons.js`), the names and groups of `SITE_SETTINGS`, `RAIL_GROUPS`, `SHORTCUTS`.
+- **Menus and names:** the Workshop tools' tabs (their names sit with the code each one runs), `ADDON_INFO` (`core/addons.js`), the names and groups of `SITE_SETTINGS`, `RAIL_GROUPS`, `SHORTCUTS`.
 - **Ready-made things:** looks, lands, towns, blocks and gestures of the 3D makers; sound recipes, music beds and voice presets of the voice studio; letter styles, lines and shapes of the motion effects.
 - **Pickers:** fonts.
 - **Connections (the owner's P3):** model kinds (`LM_ROLES`, `LM_PIC`, `LM_ROLE_OF`); each open API's names and search filters.
