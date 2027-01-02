@@ -55,15 +55,16 @@ Its name, description, order and values go in a config file, and the page only d
 | Update | Where |
 |---|---|
 | The tool: a folder with `addon.json` and a `Part` | `agent autopilot/user-accessible-functionalities/<name>/` |
+| **Its words** (2027-01-02): the description, each setting's words (`pieces.shape` for a field of a list's items) and, for a route tool, the line shown while it runs | the folder's `resources/configs/autopilot/words.json`, by the tool's id. The code only names the tool, its group and its settings' types: `AutopilotTools.tool(id, group, schema(name, type, required, …))`. `AutopilotWordsTest` fails on a tool without its words or words without their tool, and the layout guard on words written in code |
 | **The folder's switch** | `feature-flags.json` (`autopilot-<name>`) |
-| Its permission group: an existing one, or a new `ToolGroup` with a safe start (Ask me for whatever changes rules, deletes or costs; Never for posting) | `server/api/ToolGroup.java`; **its name in the Permissions list of `docs/guide/06`**; **the expected modes in `AutopilotTests`** |
+| Its permission group: an existing one, or a new `ToolGroup` with a safe start (Ask me for whatever changes rules, deletes or costs; Never for posting) | `server/api/ToolGroup.java` (id and first permission), **its name and line in the add-on's `resources/configs/autopilot/words.json` (`groups`)**; **its name in the Permissions list of `docs/guide/06`**; **the expected modes in `AutopilotTests`** |
 | The add-on it works through | `needs()` on the part, or its route in `AutopilotAddOnNeeds.ROUTES` |
 | Whether an assistant over **MCP** gets the group from the start | `McpData.READ_GROUPS` / `EDIT_GROUPS`; the list in guide 06. Leave out what builds, deletes or changes rules. Page work needs nothing more: `McpToolbox` waits for it. A list of objects is declared `"objects"` in `AutopilotTools.schema`, not `"array"` (that says strings) |
 | **Workflows**: nothing. A step's list of tool groups is read from the server | (check that it shows on a node) |
 | A new picture it saves needs a description and tags | `NEW_ITEM`, `NEW_3D` or `NEW_VIEW` in `AutopilotRouteTools` |
 | How long its words are: they are sent with every message of every chat | Keep the description to a line; one tool with a choice in it, rather than one for each kind |
 | A test case where an agent uses it, when it does something a person can see | `dev test studio/test-cases/auto-pilot.json` |
-| What the model is told | the tool's own description first; `AutopilotPrompt` only for something every chat needs |
+| What the model is told | the tool's own description first; the chat's instructions (`parts.instructions` in the add-on's words file) only for something every chat needs |
 
 **Work only a page can do** (WebGL, a canvas, the page's import): add a `PageJobKind` in Java and **the same id in `JOBS`** in `page/page-jobs.js`, which calls the add-on's own function. Never a second copy of how the maker does it.
 
@@ -166,7 +167,8 @@ Look here before you write something that may exist. If you need it slightly dif
 | Both kinds of 3D world: builder, walk, flights, preview, saving | `3d player/page/worlds/` |
 | Writing a `.glb`; movements from key moments; a prop's live preview; a movement tried on a character | `glb-file.js`, `key-moments.js`, `prop-preview.js` in `3d player/page/` |
 | Bringing a pack's cards in | `spkImport` in `studio packs/page/pack-import.js` |
-| Auto-pilot's groups and their first permission | `server/api/ToolGroup.java` (the page, workflows and MCP all read it) |
+| Auto-pilot's groups and their first permission | `server/api/ToolGroup.java` (the page, workflows and MCP all read it); their names and lines in the add-on's `resources/configs/autopilot/words.json` |
+| What Auto-pilot is told (tools, settings, progress lines, the chat's and MCP's instructions) | each folder's `resources/configs/autopilot/words.json`, read by `dao/AutopilotWords` |
 | Page jobs and their words | `server/tools/PageJobKind.java` |
 | What a world may hold | `server/tools/WorldChoices.java` and the two catalog files |
 | Field names on the server | `util/Keys.java`, an add-on's `…Keys.java` |

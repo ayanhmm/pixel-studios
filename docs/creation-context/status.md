@@ -1,5 +1,10 @@
 # Status
 
+## 2027-01-02: data instead of code (PR #46, draft)
+- Alerts, menus, guide pages, card folders, connections' logos, limits, fonts, colour themes, new-video defaults, built-in Catalog cards, the voice studio's moods and starters, the 3D makers' looks, lands and towns, and Auto-pilot's words (tools, settings, groups, instructions) are config files now, read once at start through `ConfigSource`. Each was compared before and after, by id and field; Auto-pilot sends the same text, character for character.
+- Permissions, secrets and checks stay in code. What wasn't moved is listed in config-or-code.md → Not moved yet.
+- Tested with GitHub's runs and the changed groups here (`unit`, `layout_guard`, `addons`, `addons_3d`, `prop_maker`, `autopilot_mcp`, `autopilot_workflows`, `autopilot_missing_group`). Not tested: a live test video, compile and before/after pictures; light, dark and phone checks. Needs a restart (Java and config files).
+
 ## 2027-01-01: IndexTTS, a voice that borrows its emotion
 - New locally hosted voice model `indextts-voice` (port 9118, English): the voice card's sample says who speaks, and a line's or scene's **Emotion recording** (`emotion_sample`) how. With none, Qwen3-TTS voice design acts all the scene's lines first, is let go of, and IndexTTS borrows from those. Core: `voices.VoiceEmotions`; `ModelHost.rest` lets a model go.
 - On the owner's Mac its folder was copied from the earlier test, not downloaded. The Set up button's download has not been run.

@@ -106,6 +106,8 @@ creation-context/   this handover
 - **2026-12-08 (film editor track functions):** a track may have `volume` (0–200, left out at 100), `opacity` (0–100, video only), `color` (red|orange|yellow|green|teal|blue|purple|pink), `size` (small|big), `sync` (true). Solo is page-only (`FE.solo`). A `hide` video track is left out of exports.
 
 ## Auto-pilot's files (2026-12-08)
+Its words (2027-01-02), shipped with the add-on, not user-data: `resources/configs/autopilot/words.json` in the add-on and in each functionality folder, `{about, parts?, groups?, tools: [{id, description, progress?, parameters?: {name or "list.field": text}}]}`; a copy in `user-data/configs/addons/<folder>/autopilot/words.json` is read in its place. Tool and group ids never change.
+
 `user-additional-features/agent autopilot/user-data/autopilot/`: `providers.json`, `settings.json` (jobs, permissions, caps, paid, currency, paused, max_steps, max_switches, prompts [{name, text}] since 2026-12-09), `rules.md` (rules for every chat, 2026-12-09), `usage.json` (31 days, per model), `limits.json` (rests and learned limits), `chats/<ch-xxxxxx>.json` (`chats/deleted/` for deleted ones). Ids: chats `ch-`, drafts `dr-`, approvals `ap-`, page jobs `pj-`; a model is named `<provider id>/<model id>`. Names on screen: **Auto-pilot**, **AI agents** (the Connections group), jobs *Talking and planning*, *Writing video documents*, *Reading and checking*, *Looking at pictures*, *Summarising*.
 
 `user-additional-features/online models/user-data/online-models/` (2027-01-01): `entries.json` (which online models are connected, their model, notes, `fields` such as an account id, and an ElevenLabs account's `account_voices`), and `made/` (what a Make tab made, kept a day: `<16 hex>.<ext>`).
