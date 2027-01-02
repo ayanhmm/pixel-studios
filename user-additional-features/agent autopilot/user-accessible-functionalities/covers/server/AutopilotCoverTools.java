@@ -20,10 +20,10 @@ import java.util.Map;
  */
 public final class AutopilotCoverTools implements AddOns.Server, AutopilotTools.Part {
     static final List<AutopilotTools.Tool> TOOLS = List.of(
-        new AutopilotTools.Tool("list_cover_templates", "images", "The cover templates there are (the Cover maker's and the owner's): id, name, what it is, its size in pixels and how many characters it places. Read it before make_cover.", AutopilotTools.schema()),
-        new AutopilotTools.Tool("make_cover", "images", "Make a cover (a YouTube thumbnail, a Shorts or Instagram cover) from a template, and save it to Catalog → Images with the tag thumbnail, so it can be picked as any video's thumbnail. place is the background's picture id and characters the characters' picture ids, in the template's order (pictures with a see-through background); look at them first. Then wait_for_page_jobs for its picture id, and look at it.",
-            AutopilotTools.schema("name", "string", "Its name (≤ 80)", true, "template", "string", "A template id from list_cover_templates", true, "title", "string", "The words on it (≤ 120); left out = none", false, "place", "string", "The background's picture id", true,
-                "characters", "array", "Picture ids for the character places, in order", false, "description", "string", "What it shows, 20–2,000 characters", true, "tags", "array", "2–12 tags: what it is about", true, "aliases", "array", "Other names", false)));
+        AutopilotTools.tool("list_cover_templates", "images", AutopilotTools.schema()),
+        AutopilotTools.tool("make_cover", "images",
+            AutopilotTools.schema("name", "string", true, "template", "string", true, "title", "string", false, "place", "string", true,
+                "characters", "array", false, "description", "string", true, "tags", "array", true, "aliases", "array", false)));
 
     @Override public List<AutopilotTools.Tool> tools() { return TOOLS; }
     @Override public String needs() { return "cover-maker"; }

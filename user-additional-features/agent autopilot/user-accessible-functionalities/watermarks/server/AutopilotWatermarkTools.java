@@ -11,8 +11,8 @@ import java.util.List;
  */
 public final class AutopilotWatermarkTools extends AutopilotTools.RoutePart {
     static final List<AutopilotTools.RouteTool> ROUTES = List.of(
-        AutopilotTools.rt("save_watermark", "watermarks", "Saved the watermark", "Make or change a watermark: {id?, name, kind: text|picture, text?, color?, font?, style?, folder?, place?, places?}. Put it on a project or video with its brand setting.", "POST", "watermarks", "watermark", "fields", "object", "The watermark", true),
-        AutopilotTools.rt("watermark_folder", "watermarks", "Saved the watermark folder", "Add a watermark folder {name}, or rename {name, from}.", "POST", "watermarks/folders", null, "name", "string", "Its name", true, "from", "string", "The old name, to rename", false),
-        AutopilotTools.rt("watermark_from_picture", "watermarks", "Gave a watermark a picture", "Use a Catalog picture as a picture watermark's image.", "POST", "watermarks/{watermark_id}/image?@from_image", "watermark", "watermark_id", "string", "The watermark's id", true, "from_image", "string", "The Catalog picture's id", true));
+        AutopilotTools.rt("save_watermark", "watermarks", "POST", "watermarks", "watermark", "fields", "object", true),
+        AutopilotTools.rt("watermark_folder", "watermarks", "POST", "watermarks/folders", null, "name", "string", true, "from", "string", false),
+        AutopilotTools.rt("watermark_from_picture", "watermarks", "POST", "watermarks/{watermark_id}/image?@from_image", "watermark", "watermark_id", "string", true, "from_image", "string", true));
     @Override public List<AutopilotTools.RouteTool> routes() { return ROUTES; }
 }

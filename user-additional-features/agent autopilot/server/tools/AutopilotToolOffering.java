@@ -1,5 +1,6 @@
 package pixelstudios.addons.autopilot.tools;
 
+import pixelstudios.addons.autopilot.dao.AutopilotWords;
 import pixelstudios.addons.autopilot.api.AutopilotKeys;
 import pixelstudios.addons.autopilot.api.ToolGroup;
 import pixelstudios.addons.autopilot.dao.AutopilotData;
@@ -29,8 +30,9 @@ public final class AutopilotToolOffering {
     public static List<Tool> tools() {
         List<Tool> out = new ArrayList<>();
         // (2026-12-16) a tool that works through another add-on is left out while that add-on is off or missing (AutopilotAddOnNeeds)
-        for (Part p : parts()) for (Tool t : p.tools()) if (AutopilotAddOnNeeds.groupUsable(t.group()) && AutopilotAddOnNeeds.usable(p, t)) out.add(t);
-        if (!out.isEmpty()) out.add(LOAD);
+        // (2027-01-02) nor a tool whose words are missing from its folder's words file (the log said which at start)
+        for (Part p : parts()) for (Tool t : p.tools()) if (t.description() != null && AutopilotAddOnNeeds.groupUsable(t.group()) && AutopilotAddOnNeeds.usable(p, t)) out.add(t);
+        if (!out.isEmpty() && LOAD.description() != null) out.add(LOAD);
         return out;
     }
     /** Groups that have at least one tool installed (and the add-ons they work through, AutopilotAddOnNeeds). */
@@ -45,20 +47,19 @@ public final class AutopilotToolOffering {
      * starts with the everyday groups; the rest are loaded when the task needs them (load_tools), and stay for that chat.
      */
     static final Set<String> CORE = Set.of("reading", "guides", "pictures", "drafting", "creating");
-    static final Tool LOAD = new Tool("load_tools", "tools", "Load more groups of tools for this chat when the task needs them (they stay loaded). The groups are listed in your instructions under “More tools”.",
-            schema("groups", "array", "Group ids, e.g. [\"drawing\", \"templates\"]", true));
+    static final Tool LOAD = AutopilotTools.tool("load_tools", "tools",
+            schema("groups", "array", true));
 
     /**
      * (2026-12-19) A workflow's step hands its output over with this tool (only a step's chat is offered it; the output is
      * checked against the step's output schema before the next step starts).
      */
-    public static final Tool FINISH = new Tool("finish_step", "steps", "Hand over this step's output when its task is done: an object with exactly the fields your instructions list (ids, yes/no, short text). "
-            + "It is checked; if it's refused, fix what the answer says and call it again. Once it's accepted, end with one short line.",
-            schema("output", "object", "The step's output: {field: value} as the instructions list", true, "summary", "string", "One line: what this step did", false));
+    public static final Tool FINISH = AutopilotTools.tool("finish_step", "steps",
+            schema("output", "object", true, "summary", "string", false));
 
     /** (2026-12-27) How a workflow's step reads one of its inputs line by line (one_by_one; only such a step is offered it). */
-    public static final Tool NEXT_LINE = new Tool("next_line", "steps", "Read the next line. You see one line at a time, as a viewer does. The first call takes nothing; every later one says first what you made of the line you just read. One call an answer.",
-            schema("swipe", "boolean", "Would you swipe away at the line you just read?", false, "expect", "string", "Exactly what you think comes next, your best guess, before you see it", false, "why", "string", "Why you'd swipe or stay, in a few words", false));
+    public static final Tool NEXT_LINE = AutopilotTools.tool("next_line", "steps",
+            schema("swipe", "boolean", false, "expect", "string", false, "why", "string", false));
 
     /** (2026-12-19, 2026-12-21) Tools that ask the owner first even when their group is allowed, until the owner sets them themselves. */
     static final Set<String> ASK_FIRST = Set.of("run_workflow", "raise_issue");   // (2026-12-21) raising an issue sends words out of the studio
@@ -76,7 +77,7 @@ public final class AutopilotToolOffering {
     /** The "More tools" lines for the chat model's instructions. */
     public static String moreTools(Map<String, Object> settings) {
         StringBuilder b = new StringBuilder();
-        for (ToolGroup g : loadable(settings)) b.append("- ").append(g.id()).append(": ").append(g.name()).append(". ").append(g.what()).append("\n");
+        for (ToolGroup g : loadable(settings)) b.append("- ").append(g.id()).append(": ").append(AutopilotWords.groupName(g.id())).append(". ").append(AutopilotWords.groupWhat(g.id())).append("\n");
         return b.toString();
     }
 
@@ -98,10 +99,10 @@ public final class AutopilotToolOffering {
             for (ToolGroup x : ToolGroup.ALL) if (x.id().equals(g)) known = x;
             why.add(known == null ? g + ": no such group"
                     : CORE.contains(g) && have.contains(g) ? g + ": already yours"
-                    : !AutopilotAddOnNeeds.missingFor(g).isEmpty() ? g + " (" + known.name() + "): needs " + AutopilotAddOnNeeds.missingFor(g) + ", which isn't installed in this studio, so its tools aren't available; tell the owner to contact the app administrator"
-                    : !have.contains(g) ? g + " (" + known.name() + "): not installed in this studio, so its tools aren't available; tell the owner it would need adding"
-                    : g.equals(AutopilotKeys.WORKFLOWS) && !Util.truthy(s, AutopilotKeys.WORKFLOWS) ? g + " (" + known.name() + "): Workflows are off; the owner turns them on in Site Settings → Auto-pilot → Workflows"
-                    : g + " (" + known.name() + "): switched off by the owner");
+                    : !AutopilotAddOnNeeds.missingFor(g).isEmpty() ? g + " (" + AutopilotWords.groupName(known.id()) + "): needs " + AutopilotAddOnNeeds.missingFor(g) + ", which isn't installed in this studio, so its tools aren't available; tell the owner to contact the app administrator"
+                    : !have.contains(g) ? g + " (" + AutopilotWords.groupName(known.id()) + "): not installed in this studio, so its tools aren't available; tell the owner it would need adding"
+                    : g.equals(AutopilotKeys.WORKFLOWS) && !Util.truthy(s, AutopilotKeys.WORKFLOWS) ? g + " (" + AutopilotWords.groupName(known.id()) + "): Workflows are off; the owner turns them on in Site Settings → Auto-pilot → Workflows"
+                    : g + " (" + AutopilotWords.groupName(known.id()) + "): switched off by the owner");
         }
         String whyText = String.join("; ", why);
         return ok.isEmpty() ? Out.err("Can't load " + whyText + ". You can load: " + can + ".")
@@ -161,7 +162,7 @@ public final class AutopilotToolOffering {
         List<Map<String, Object>> out = new ArrayList<>();
         for (ToolGroup g : ToolGroup.ALL) if (groups.contains(g.id())) for (Tool t : tools())
             if (t != LOAD && t.group().equals(g.id()) && !mode(settings, t).equals("never")) out.add(Util.obj(Keys.NAME, t.name(), Keys.DESCRIPTION, t.description(), AutopilotKeys.SCHEMA, t.schema()));
-        out.add(Util.obj(Keys.NAME, FINISH.name(), Keys.DESCRIPTION, FINISH.description(), AutopilotKeys.SCHEMA, FINISH.schema()));
+        if (FINISH.description() != null) out.add(Util.obj(Keys.NAME, FINISH.name(), Keys.DESCRIPTION, FINISH.description(), AutopilotKeys.SCHEMA, FINISH.schema()));
         return out;
     }
 

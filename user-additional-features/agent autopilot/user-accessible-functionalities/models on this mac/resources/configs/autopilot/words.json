@@ -1,0 +1,70 @@
+{
+  "about": "What Auto-pilot is told about this folder's tools: what each one does (description), the line the chat shows while one runs (progress), and what each of its settings is (parameters; \"pieces.shape\" is the shape of each piece). {{name}} puts in the part of that name. The tools themselves, their settings, their types and who may use them stay in the code, found by id. A tool whose words are missing isn't offered, and the log says which. A change shows after a restart.",
+  "tools": [
+    {
+      "id": "start_local_model",
+      "description": "Start a model on this Mac (ids in studio_overview → local_models).",
+      "progress": "Started the local model",
+      "parameters": {
+        "model_id": "Its id"
+      }
+    },
+    {
+      "id": "score_catalog_item",
+      "description": "Give a Catalog item an accuracy score and keep it. via: a scorer from list_scorers. A model on this Mac answers at once (start it first if it isn't running); for a scoring website, send output: what the owner says the website answered. Only when the owner asks for a score.",
+      "progress": "Scored",
+      "parameters": {
+        "kind": "images, audio or videos",
+        "id": "The item's id",
+        "via": "The scorer's id",
+        "output": "A website scorer's answer, as the owner gave it"
+      }
+    },
+    {
+      "id": "stop_local_model",
+      "description": "Stop a model on this Mac.",
+      "progress": "Stopped the local model",
+      "parameters": {
+        "model_id": "Its id"
+      }
+    },
+    {
+      "id": "check_local_model",
+      "description": "Is it running?",
+      "progress": "Checked the local model",
+      "parameters": {
+        "model_id": "Its id"
+      }
+    },
+    {
+      "id": "local_model_memory",
+      "description": "The free memory a local model wants and what is free now, in GB.",
+      "progress": "Read the memory needs of",
+      "parameters": {
+        "model_id": "Its id"
+      }
+    },
+    {
+      "id": "set_local_model_settings",
+      "description": "Change a local model's own settings (studio_overview → local_models → own_settings lists each key and its choices), such as Qwen's memory. Only when the owner asks. A running model takes it up the next time it is used.",
+      "progress": "Changed the settings of the local model",
+      "parameters": {
+        "id": "Its id",
+        "settings": "{key: choice value}"
+      }
+    },
+    {
+      "id": "list_model_setups",
+      "description": "The models that come with the app: the exact version of each, its licence, the room and memory it needs, whether it is set up and in Connections, and how a setup that is running is going. You can't start a setup: it downloads files, so the owner does it (Connections, the model's page, Set up).",
+      "progress": "Read which models can be set up"
+    },
+    {
+      "id": "local_model_log",
+      "description": "The last lines a local model printed.",
+      "progress": "Read the log of",
+      "parameters": {
+        "model_id": "Its id"
+      }
+    }
+  ]
+}

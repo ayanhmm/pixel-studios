@@ -1,0 +1,63 @@
+{
+  "about": "What Auto-pilot is told about this folder's tools: what each one does (description), the line the chat shows while one runs (progress), and what each of its settings is (parameters; \"pieces.shape\" is the shape of each piece). {{name}} puts in the part of that name. The tools themselves, their settings, their types and who may use them stay in the code, found by id. A tool whose words are missing isn't offered, and the log says which. A change shows after a restart.",
+  "tools": [
+    {
+      "id": "set_instagram_caption",
+      "description": "A video's Instagram caption for one account.",
+      "progress": "Set the Instagram caption of",
+      "parameters": {
+        "video_id": "The video's id",
+        "account_id": "The account",
+        "caption": "The caption"
+      }
+    },
+    {
+      "id": "set_youtube_details",
+      "description": "A video's YouTube details: {title?, description?, tags?, privacy?, category?, made_for_kids?, synthetic?}.",
+      "progress": "Set the YouTube details of",
+      "parameters": {
+        "video_id": "The video's id",
+        "account_id": "The account",
+        "fields": "The details"
+      }
+    },
+    {
+      "id": "post_video",
+      "description": "Upload a built video to a linked account (platform: instagram or youtube).",
+      "progress": "Posted",
+      "parameters": {
+        "video_id": "The video's id",
+        "platform": "instagram or youtube",
+        "account_id": "The account"
+      }
+    },
+    {
+      "id": "mark_posted",
+      "description": "Mark a video as posted there by hand {posted, url?}.",
+      "progress": "Marked as posted",
+      "parameters": {
+        "video_id": "The video's id",
+        "platform": "instagram or youtube",
+        "account_id": "The account",
+        "posted": "Posted or not",
+        "url": "Its address"
+      }
+    },
+    {
+      "id": "fetch_stats",
+      "description": "Fetch the numbers for everything posted on a platform.",
+      "progress": "Fetched the numbers for",
+      "parameters": {
+        "platform": "instagram or youtube"
+      }
+    },
+    {
+      "id": "save_caption",
+      "description": "Captions & hashtags: {id?, kind: caption|hashtags, name, text, tags?}.",
+      "progress": "Saved the caption card",
+      "parameters": {
+        "fields": "The card"
+      }
+    }
+  ]
+}

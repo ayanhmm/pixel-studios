@@ -41,10 +41,8 @@ final class AutopilotBuiltVideoCheck {
     static final int MAX_SCENES = 40, LOOK_SCENES = 12, PER_LOOK = 6;
     private static final Pattern YMIN = Pattern.compile("lavfi\\.signalstats\\.YMIN=([\\d.]+)"), YMAX = Pattern.compile("lavfi\\.signalstats\\.YMAX=([\\d.]+)");
 
-    static final AutopilotTools.Tool TOOL = new AutopilotTools.Tool("check_built_video", "reading",   // it only reads: allowed like the reading tools
-           
-            "Facts about a compiled video, with no model: length against the target, loudness and peak, scene lengths, blank-looking scenes, the studio's findings, and sounds used next to the credit. Run it once build_status says compiled.",
-            AutopilotTools.schema("video_id", "string", "The video's id (r-…)", true, LOOK, "boolean", "true: also show 3 pictures of each scene to the picture model (costs tokens)", false));
+    static final AutopilotTools.Tool TOOL = AutopilotTools.tool("check_built_video", "reading",   // it only reads: allowed like the reading tools
+            AutopilotTools.schema("video_id", "string", true, LOOK, "boolean", false));
 
     static AutopilotTools.Out run(AutopilotContext ctx, String rid, boolean look) throws IOException {
         Response g = AutopilotTools.api("GET", null, "reels", rid);

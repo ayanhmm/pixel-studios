@@ -1,0 +1,64 @@
+{
+  "about": "What Auto-pilot is told about this folder's tools: what each one does (description), the line the chat shows while one runs (progress), and what each of its settings is (parameters; \"pieces.shape\" is the shape of each piece). {{name}} puts in the part of that name. The tools themselves, their settings, their types and who may use them stay in the code, found by id. A tool whose words are missing isn't offered, and the log says which. A change shows after a restart.",
+  "parts": {
+    "test_rules": " Follow cases on a private copy of the studio with its own data, never the live one, with no paid model."
+  },
+  "tools": [
+    {
+      "id": "list_test_cases",
+      "description": "The Dev test studio's test cases: id, name, folders and how each stands (pass, fail, blocked, or stale: not run in the last 30 days or changed since). With folder, only that folder's and those of the folders inside it.{{test_rules}}",
+      "parameters": {
+        "folder": "A folder, e.g. Workshop/Drawing desk",
+        "state": "Only pass, fail, blocked or stale",
+        "words": "Only cases with these words",
+        "part": "Which part of a long answer"
+      }
+    },
+    {
+      "id": "open_test_case",
+      "description": "One test case in full: what it checks and why, the starting point, the steps, what should be seen, the clean up, and its last results.{{test_rules}}",
+      "parameters": {
+        "id": "The case's id"
+      }
+    },
+    {
+      "id": "save_test_result",
+      "description": "Save what you saw after following a test case. pass: you saw what the case says you should see. fail: you followed it and saw something else. blocked: a step couldn't be done. The answer says where a screenshot can be sent.",
+      "parameters": {
+        "id": "The case's id",
+        "result": "pass, fail or blocked",
+        "reason": "One line: what you saw instead, or what stopped you (needed unless it passed)",
+        "by": "Who ran it, e.g. Claude Code"
+      }
+    },
+    {
+      "id": "add_test_case",
+      "description": "Write a new test case, for something that should be checked again and again.",
+      "parameters": {
+        "name": "What it checks, in a few words",
+        "description": "What it checks and why it is here (what went wrong once, and when)",
+        "folders": "The folders it is in, e.g. Workshop/Drawing desk; a case can be in several",
+        "start": "The page to open and what must be there first",
+        "steps": "3 to 8 steps, one plain thing to do in each",
+        "expect": "What should be seen, so clear that anyone can tell a pass from a fail",
+        "clean_up": "What to delete afterwards",
+        "covers": "The parts of the studio it covers"
+      }
+    },
+    {
+      "id": "change_test_case",
+      "description": "Change a test case: only the fields you give. One that comes with the studio is kept as the owner's own copy.",
+      "parameters": {
+        "id": "The case's id",
+        "name": "What it checks, in a few words",
+        "description": "What it checks and why it is here (what went wrong once, and when)",
+        "folders": "The folders it is in, e.g. Workshop/Drawing desk; a case can be in several",
+        "start": "The page to open and what must be there first",
+        "steps": "3 to 8 steps, one plain thing to do in each",
+        "expect": "What should be seen, so clear that anyone can tell a pass from a fail",
+        "clean_up": "What to delete afterwards",
+        "covers": "The parts of the studio it covers"
+      }
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 package pixelstudios.addons.autopilot.service;
 
+import pixelstudios.addons.autopilot.dao.AutopilotWords;
 import pixelstudios.addons.autopilot.api.AutopilotKeys;
 import pixelstudios.addons.autopilot.api.AutopilotService;
 import pixelstudios.addons.autopilot.api.ToolGroup;
@@ -63,7 +64,7 @@ public final class AutopilotServiceImpl implements AutopilotService {
         // (2026-12-09) every group, and whether its folder (user-accessible-functionalities/…) is installed
         List<Object> groups = new ArrayList<>();
         java.util.Set<String> have = AutopilotToolOffering.installed();
-        for (ToolGroup g : ToolGroup.ALL) groups.add(Util.obj(Keys.ID, g.id(), Keys.NAME, g.name(), Keys.DEFAULT, g.mode(), Keys.WHAT, g.what(), AutopilotKeys.INSTALLED, have.contains(g.id()),
+        for (ToolGroup g : ToolGroup.ALL) groups.add(Util.obj(Keys.ID, g.id(), Keys.NAME, AutopilotWords.groupName(g.id()), Keys.DEFAULT, g.mode(), Keys.WHAT, AutopilotWords.groupWhat(g.id()), AutopilotKeys.INSTALLED, have.contains(g.id()),
                 AutopilotKeys.NEEDS, AutopilotToolOffering.needs(g.id())));   // (2026-12-16) "" or the add-on it works through, which is missing
         List<Object> jobs = new ArrayList<>();
         AutopilotData.JOB_NAMES.forEach((k, v) -> jobs.add(Util.obj(Keys.ID, k, Keys.NAME, v)));

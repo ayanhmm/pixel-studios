@@ -70,8 +70,10 @@ final class AutopilotFixesUnitTest {
     /** (2026-12-24, owner) The chat and the two video workflows hold the same rules for a video, so neither falls behind the other. */
     private static void sameVideoRules() throws IOException {
         java.nio.file.Path addOn = java.nio.file.Path.of(System.getProperty("ps.root", "."), "user-additional-features", "agent autopilot");
-        for (String f : List.of("server/chat/AutopilotPrompt.java", "resources/workflows/make-a-video.json", "resources/workflows/make-a-short-from-an-idea.json")) {
-            String text = java.nio.file.Files.readString(addOn.resolve(f));
+        // (2027-01-02) the chat's instructions are words now: parts.instructions of the add-on's words file
+        for (String f : List.of("resources/configs/autopilot/words.json", "resources/workflows/make-a-video.json", "resources/workflows/make-a-short-from-an-idea.json")) {
+            String text = f.endsWith("words.json") ? String.join("\n", Util.list(Util.map(Util.map(pixelstudios.util.Json.parse(java.nio.file.Files.readString(addOn.resolve(f)))).get("parts")).get("instructions")).stream().map(String::valueOf).toList())
+                    : java.nio.file.Files.readString(addOn.resolve(f));
             for (String rule : List.of("55 to 65 spoken words", "the turn of the story", "never only told", "over 70", "obody smiles in a sad, frightening or angry scene",
                     "m-face-worried", "about the same size", "feet on ground, not on water", "Expressions", "visibly moves in every scene", "Nothing happens"))
                 check(text.contains(rule), f + " doesn't say: " + rule);

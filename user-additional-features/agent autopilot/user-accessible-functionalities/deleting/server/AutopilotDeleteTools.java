@@ -16,29 +16,30 @@ import java.util.Map;
  * Permissions tab says to contact the app administrator. Everything goes to Recently deleted (never deleted for good).
  */
 public final class AutopilotDeleteTools extends AutopilotTools.RoutePart {
-    static final AutopilotTools.Tool VIDEO = new AutopilotTools.Tool("delete_video", "deleting", "Move a video to Recently deleted (it can be restored there).", AutopilotTools.schema("video_id", "string", "The video", true));
+    static final AutopilotTools.Tool VIDEO = AutopilotTools.tool("delete_video", "deleting", AutopilotTools.schema("video_id", "string", true));
     static final List<AutopilotTools.RouteTool> ROUTES = List.of(
-        del("delete_scene", "a scene of", "Move a scene to Recently deleted.", "reels/{video_id}/clips/{scene_id}", "video", "video_id", "The video's id", "scene_id", "The scene's id"),
-        del("delete_video_card", "a card of", "Take a character, place or thing card off a video.", "reels/{video_id}/images/{card_id}", "video", "video_id", "The video's id", "card_id", "The card's id"),
-        del("delete_project_card", "a card of project", "Take a card off a project.", "projects/{project_id}/images/{card_id}", "project", "project_id", "The project's id", "card_id", "The card's id"),
-        del("delete_video_video_card", "a video card of", "Take a moving-background (video) card off a video.", "reels/{video_id}/videos/{card_id}", "video", "video_id", "The video's id", "card_id", "The card's id (v-…)"),
-        del("delete_picture", "the picture", "Move a Catalog picture to Recently deleted (refused while something uses it).", "images/{image_id}", "image", "image_id", "The picture's id"),
-        del("delete_variant", "a variant of", "Delete one variant of a Catalog picture.", "images/{image_id}/variants/{variant_id}", "image", "image_id", "The picture's id", "variant_id", "The variant's id"),
-        del("delete_audio", "the audio", "Move a Catalog audio to Recently deleted (refused while something uses it).", "audio/{audio_id}", "audio", "audio_id", "The audio's id"),
-        del("delete_delivery", "the dialogue delivery", "Move one of your dialogue deliveries to Recently deleted (refused while a project, video or scene uses it).", "deliveries/{delivery_id}", null, "delivery_id", "The delivery's id"),
-        del("delete_voice_sample", "the voice sample", "Move a voice sample to Recently deleted (refused while a voice card uses it).", "voice-samples/{sample_id}", null, "sample_id", "The voice sample's id (vs-…)"),
-        del("delete_template", "the template", "Move one of your templates to Recently deleted.", "templates/{template_id}", "template", "template_id", "The template's id"),
-        del("delete_block", "the block", "Move one of your blocks to Recently deleted.", "templates/blocks/{block_id}", "block", "block_id", "The block's id"),
-        del("delete_movement", "the movement", "Move one of your movements to Recently deleted.", "movements/{movement_id}", "movement", "movement_id", "The movement's id"),
-        del("delete_aspect", "the movable aspect", "Move a movable aspect to Recently deleted.", "aspects/{aspect_id}", "aspect", "aspect_id", "The aspect's id"),
-        del("delete_watermark", "the watermark", "Move a watermark to Recently deleted.", "watermarks/{watermark_id}", "watermark", "watermark_id", "The watermark's id"),
-        del("delete_idea", "the idea", "Move an idea to Recently deleted.", "ideas/{idea_id}", "idea", "idea_id", "The idea's id"),
-        del("delete_film_project", "the film project", "Move a film editor project to Recently deleted.", "film-editor/projects/{film_project_id}", "film project", "film_project_id", "Its id"),
-        del("delete_edit_version", "a saved version of", "Delete a saved version of a video's edit.", "film-editor/reel/{video_id}/saves/{save_id}", "video", "video_id", "The video's id", "save_id", "The version's id"));
-    private static AutopilotTools.RouteTool del(String name, String label, String desc, String path, String kind, String... ids) {
+        del("delete_scene", "reels/{video_id}/clips/{scene_id}", "video", "video_id", "scene_id"),
+        del("delete_video_card", "reels/{video_id}/images/{card_id}", "video", "video_id", "card_id"),
+        del("delete_project_card", "projects/{project_id}/images/{card_id}", "project", "project_id", "card_id"),
+        del("delete_video_video_card", "reels/{video_id}/videos/{card_id}", "video", "video_id", "card_id"),
+        del("delete_picture", "images/{image_id}", "image", "image_id"),
+        del("delete_variant", "images/{image_id}/variants/{variant_id}", "image", "image_id", "variant_id"),
+        del("delete_audio", "audio/{audio_id}", "audio", "audio_id"),
+        del("delete_delivery", "deliveries/{delivery_id}", null, "delivery_id"),
+        del("delete_voice_sample", "voice-samples/{sample_id}", null, "sample_id"),
+        del("delete_template", "templates/{template_id}", "template", "template_id"),
+        del("delete_block", "templates/blocks/{block_id}", "block", "block_id"),
+        del("delete_movement", "movements/{movement_id}", "movement", "movement_id"),
+        del("delete_aspect", "aspects/{aspect_id}", "aspect", "aspect_id"),
+        del("delete_watermark", "watermarks/{watermark_id}", "watermark", "watermark_id"),
+        del("delete_idea", "ideas/{idea_id}", "idea", "idea_id"),
+        del("delete_film_project", "film-editor/projects/{film_project_id}", "film project", "film_project_id"),
+        del("delete_edit_version", "film-editor/reel/{video_id}/saves/{save_id}", "video", "video_id", "save_id"));
+    /** A delete route: its name, path, what it deletes, and its ids (each a required text). Its words: the words file. */
+    private static AutopilotTools.RouteTool del(String name, String path, String kind, String... ids) {
         List<Object> props = new ArrayList<>();
-        for (int i = 0; i + 1 < ids.length; i += 2) props.addAll(List.of(ids[i], "string", ids[i + 1], true));
-        return AutopilotTools.rt(name, "deleting", "Deleted " + label, desc, "DELETE", path, kind, props.toArray());
+        for (String id : ids) props.addAll(List.of(id, "string", true));
+        return AutopilotTools.rt(name, "deleting", "DELETE", path, kind, props.toArray());
     }
     @Override public List<AutopilotTools.RouteTool> routes() { return ROUTES; }
     @Override public List<AutopilotTools.Tool> tools() { List<AutopilotTools.Tool> l = new ArrayList<>(List.of(VIDEO)); l.addAll(super.tools()); return l; }

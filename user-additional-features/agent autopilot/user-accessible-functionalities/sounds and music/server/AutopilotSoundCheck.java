@@ -22,9 +22,8 @@ import java.util.Map;
 final class AutopilotSoundCheck {
     private AutopilotSoundCheck() {}
 
-    static final AutopilotTools.Tool TOOL = new AutopilotTools.Tool("sound_check", "sounds",
-            "A video's whole sound in one read, changing nothing: its background music (name, volume), voice volume, equaliser, auto-ducking and levelling (the video's own or its project's), and each scene's voice and sound effects, then what's missing with the tool that adds it. Run it after making or changing a video, before build_video, and do what it lists unless the owner said otherwise.",
-            AutopilotTools.schema("video_id", "string", "The video's id", true));
+    static final AutopilotTools.Tool TOOL = AutopilotTools.tool("sound_check", "sounds",
+            AutopilotTools.schema("video_id", "string", true));
 
     static AutopilotTools.Out run(Map<String, Object> a) {
         String id = Util.str(a, Keys.VIDEO_ID).strip();

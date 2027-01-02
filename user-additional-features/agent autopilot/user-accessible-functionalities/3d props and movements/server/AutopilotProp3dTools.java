@@ -33,29 +33,23 @@ public final class AutopilotProp3dTools implements AddOns.Server, AutopilotTools
     /** The movement maker's kinds: BoneDry's first, then the ones that write their own keys (2026-12-11). */
     static final List<String> MOVES = List.of("walk", "run", "jump", "dodge", "crouch", "sword", "hit", "idle",
             "raise", "wave", "point", "nod", "clap", "bow", "sit", "turn", "shrug", "reach", "pose");
-    static final String OWN_VALUES = "raise (a hand) {hand: right|left|both, high: 0-100, then: back|keep, stay: seconds}; wave {hand: right|left|both, speed: 0.5-2, times: 1-6}; "
-            + "point {way: right|left|forward|up (right and left are the screen's), hand: right|left, then: back|keep, stay}; nod {which: nod|shake, far: 5-40 degrees, times: 1-6}; "
-            + "clap {speed: 0.5-2.5, claps: 1-6, height: 0-100}; bow {depth: 10-80 degrees, stay: 0-5}; sit (down and stand up) {height: 0-100 seat height, stay: seconds, then: back (stands up)|keep (stays seated)}; "
-            + "turn {angle: -360 to 360, time: 0.3-4, then: keep|back, stay}; shrug {size: 0.3-1.3}; reach (and pick up) {level: low|middle|high, hand: right|left, then: keep (keeps holding it)|back}; "
-            + "pose (any parts) {parts: [{part: body|head|neck|spine|hips|arm-l|arm-r|forearm-l|forearm-r|hand-l|hand-r|fingers-l|fingers-r|leg-l|leg-r|shin-l|shin-r|foot-l|foot-r|toes-l|toes-r (-l is the screen's left, the character's own right), "
-            + "deg: [start, end], swing: [start, end], twist: [start, end] (body also x and y)}], length: 0.2-8 seconds, then: back|keep|loop}";
 
     static final List<AutopilotTools.Tool> TOOLS = List.of(
-        new AutopilotTools.Tool("list_prop_recipes", "props3d", "The 3D prop recipes there are, by maker (engine builtin = Pixel Studios 3D props maker, sculta = Sculta prop maker), each with its sliders (the values make_3d_prop takes).", AutopilotTools.schema()),
-        new AutopilotTools.Tool("put_pictures_on_3d", "props3d", "Put 2D pictures, or text, on a saved 3D thing: a smooth character, a prop (blocky or not) or an imported model; they replace any it had, and an empty list takes them all off. pictures (up to 8): [" + PicturesOn.SAYS + "]. A person's chest: side front, y about 22, size about 12. For a blocky character use make_blocky_character's own pictures; for a land, the world's pictures. Then look_at_3d_object, to see where they landed.",
-            AutopilotTools.schema(Keys.IMAGE_ID, "string", "The 3D thing's picture id", true, "pictures", "objects", "The pictures and where they go", true)),
-        new AutopilotTools.Tool("make_3d_prop", "props3d", "Make a 3D prop and save it to Catalog → Images. Give either recipe (an id from list_prop_recipes, with values for its sliders) or shapes (to draw it from scratch: up to 30 of {shape: box|cylinder|cone|ball|ring, x (-1.5 to 1.5, left/right), y (0 to 3, height of its middle), z (back/front), w, h, d (0.02 to 2), rx, ry, rz (degrees), color \"#rrggbb\", finish: matte|shiny|metal|glow, hole: true (engine sculta only: cuts it out), part: a name a movement can turn (lid, door), pivot: \"\"|top|bottom|left|right (turns about that edge, like a hinge)}). pictures puts text or your own pictures on it (a label on a bottle). save_recipe true also keeps it as a recipe to use again. Engine builtin values also take rough (0-1, small bumps; 0 smooth) and bumps (0.02-1 m wide), made (paper, card, felt or a material), worn, dirty and glow (0-1). Then wait_for_page_jobs for its picture id, and look_at_3d_object from several sides.",
-            AutopilotTools.schema("name", "string", "Its name (≤ 40)", true, "engine", "string", "builtin (default) or sculta", false, "recipe", "string", "A recipe id", false, "values", "object", "The recipe's slider values", false, "shapes", "objects", "Shapes to draw it from", false, "save_recipe", "boolean", "Also keep it as a recipe", false, "pictures", "objects", PicturesOn.ON_IT, false,
-                "description", "string", "What it shows, 20–2,000 characters", true, "tags", "array", "2–12 tags: thing first, then what it is, and 3d", true, "aliases", "array", "Other names", false)),
-        new AutopilotTools.Tool("make_3d_words", "props3d", "Make words in a 3D font and save them to Catalog → Images as a 3D thing: stand them in a 3D scene (make_3d_scene's things), in a 3D world (its models) or in any scene. font: blocks (small cubes, for blocky lands), bubble (soft and playful), carved (gold or stone, classic), neon (glowing tubes), title (tall movie title with deep sides). Any language. A person is about 2 blocks tall, and size is a capital letter's height in blocks. Leave the look out for the font's own.",
-            AutopilotTools.schema("text", "string", "The words: up to 40 letters, on at most 3 lines", true, "font", "string", "blocks, bubble, carved, neon or title", true, "look", "object", "{colour: #rrggbb, side: #rrggbb, finish: matte|shiny|metal|glow, size: 0.3-6, depth: 0.05-1.5 (thickness), board: none|wood|dark|white, rough: 0-1 (small bumps; 0 smooth), bumps: 0.02-1 (how wide one is), made: paper|card|felt or a material, worn, dirty, glow: 0-1}", false, "name", "string", "Its name (≤ 40); left out: the words", false,
-                "description", "string", "What it shows, 20–2,000 characters", true, "tags", "array", "2–12 tags: thing first, then what it is, and 3d", true, "aliases", "array", "Other names", false)),
-        new AutopilotTools.Tool("save_prop_recipe", "props3d", "Keep a new prop recipe (a data file, no code) so it can be used again: {engine: builtin|sculta, recipe: {name (≤ 40), params: [up to 16 sliders {key, label, type: number|choice|color, def, …}], parts: [1–80 shapes], materials}}. Start from one list_prop_recipes shows.",
-            AutopilotTools.schema("engine", "string", "builtin or sculta", false, "recipe", "object", "The recipe", true)),
-        new AutopilotTools.Tool("make_3d_movement", "props3d", "Make a 3D movement from sliders, fitted on one of the 3D characters, and save it as a movement. kind: walk, run, jump, dodge (roll), crouch (walk), sword (swing), hit (reaction), idle (breathing), or one of these with their values (hands are the character's own): " + OWN_VALUES + ". values: that kind's slider values (left out = its defaults; pose needs parts). Then wait_for_page_jobs for the movement's id.",
-            AutopilotTools.schema("name", "string", "The movement's name (≤ 80)", true, "model", "string", "A 3D character's picture id, to fit it on", true, "kind", "string", "walk, run, jump, dodge, crouch, sword, hit, idle, raise, wave, point, nod, clap, bow, sit, turn, shrug, reach or pose", true, "values", "object", "Slider values", false)),
-        new AutopilotTools.Tool("import_3d_clip", "props3d", "Fit a rigged clip file (.glb, up to 8 MB and 20 s) that is already in the studio's user data onto a 3D character and save it as a movement. The file's bones must be named pelvis, head, thigh_L/R, shin_L/R, foot_L/R, upper_arm_L/R, forearm_L/R. The owner puts the file there; you can't download one.",
-            AutopilotTools.schema("name", "string", "The movement's name (≤ 80)", true, "model", "string", "A 3D character's picture id", true, "file", "string", "The .glb's path inside user-data", true, "once", "boolean", "Plays once (left out = loops if it ends where it began)", false)));
+        AutopilotTools.tool("list_prop_recipes", "props3d", AutopilotTools.schema()),
+        AutopilotTools.tool("put_pictures_on_3d", "props3d",
+            AutopilotTools.schema(Keys.IMAGE_ID, "string", true, "pictures", "objects", true)),
+        AutopilotTools.tool("make_3d_prop", "props3d",
+            AutopilotTools.schema("name", "string", true, "engine", "string", false, "recipe", "string", false, "values", "object", false, "shapes", "objects", false, "save_recipe", "boolean", false, "pictures", "objects", false,
+                "description", "string", true, "tags", "array", true, "aliases", "array", false)),
+        AutopilotTools.tool("make_3d_words", "props3d",
+            AutopilotTools.schema("text", "string", true, "font", "string", true, "look", "object", false, "name", "string", false,
+                "description", "string", true, "tags", "array", true, "aliases", "array", false)),
+        AutopilotTools.tool("save_prop_recipe", "props3d",
+            AutopilotTools.schema("engine", "string", false, "recipe", "object", true)),
+        AutopilotTools.tool("make_3d_movement", "props3d",
+            AutopilotTools.schema("name", "string", true, "model", "string", true, "kind", "string", true, "values", "object", false)),
+        AutopilotTools.tool("import_3d_clip", "props3d",
+            AutopilotTools.schema("name", "string", true, "model", "string", true, "file", "string", true, "once", "boolean", false)));
 
     @Override public List<AutopilotTools.Tool> tools() { return TOOLS; }
 

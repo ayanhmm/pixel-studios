@@ -11,10 +11,10 @@ import java.util.List;
  */
 public final class AutopilotMovementTools extends AutopilotTools.RoutePart {
     static final List<AutopilotTools.RouteTool> ROUTES = List.of(
-        AutopilotTools.rt("list_movements", "movements", "Read the movements", "Every movement (built-in and yours) with its steps.", "GET", "movements", null),
-        AutopilotTools.rt("save_movement", "movements", "Saved the movement", "Make or change a movement: {id?, from?, name, description?, tags?, steps: [{name?, part, kind, amount?, speed?, mirror?}], when?} or {id, variants}. Guide: media.md.", "POST", "movements", "movement", "fields", "object", "The movement", true),
-        AutopilotTools.rt("list_aspects", "movements", "Read the movable aspects", "The named movable parts drawings may have (Catalog → Templates → Movable aspects).", "GET", "aspects", null),
-        AutopilotTools.rt("save_aspect", "movements", "Saved the movable aspect", "Make or change a movable aspect: {id, name, description?, tags, pivot?, positions?}.", "POST", "aspects", "aspect", "fields", "object", "The aspect", true),
-        AutopilotTools.rt("set_picture_movements", "movements", "Set the movements of", "A rigged picture's Movements (moves; null clears). Guide: media.md → Rigged pictures.", "POST", "images/{image_id}", "image", "image_id", "string", "The Catalog picture's id", true, "moves", "object", "The movements", true));
+        AutopilotTools.rt("list_movements", "movements", "GET", "movements", null),
+        AutopilotTools.rt("save_movement", "movements", "POST", "movements", "movement", "fields", "object", true),
+        AutopilotTools.rt("list_aspects", "movements", "GET", "aspects", null),
+        AutopilotTools.rt("save_aspect", "movements", "POST", "aspects", "aspect", "fields", "object", true),
+        AutopilotTools.rt("set_picture_movements", "movements", "POST", "images/{image_id}", "image", "image_id", "string", true, "moves", "object", true));
     @Override public List<AutopilotTools.RouteTool> routes() { return ROUTES; }
 }

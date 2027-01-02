@@ -1,0 +1,34 @@
+{
+  "about": "What Auto-pilot is told about this folder's tools: what each one does (description), the line the chat shows while one runs (progress), and what each of its settings is (parameters; \"pieces.shape\" is the shape of each piece). {{name}} puts in the part of that name. The tools themselves, their settings, their types and who may use them stay in the code, found by id. A tool whose words are missing isn't offered, and the log says which. A change shows after a restart.",
+  "tools": [
+    {
+      "id": "list_guides",
+      "description": "The guide files for AI agents (how the studio works, the video document format, media, rules) and the owner's own how-to guides."
+    },
+    {
+      "id": "read_guide",
+      "description": "Read one guide file (e.g. video-json.md) or one of the owner's guides by id (gd-…). Long files come in parts.",
+      "parameters": {
+        "name": "File name or guide id",
+        "part": "Which part (1, 2…)"
+      }
+    },
+    {
+      "id": "step_guide",
+      "description": "Build a video stage by stage instead of in one document: setup (video, voice, cards), audio, scenes (one at a time, with the story so far), check. Each answer is that stage's rules and what the video has so far. For long videos; short ones can still go whole through write_video_document.",
+      "parameters": {
+        "stage": "setup, audio, scenes or check",
+        "video_id": "The video (once it exists)",
+        "project_id": "The project (before the video exists)"
+      }
+    },
+    {
+      "id": "ask_guides",
+      "description": "Ask a question about the studio's guides; a reading model reads the files and answers, so you don't have to read them whole.",
+      "parameters": {
+        "question": "What you want to know",
+        "files": "Guide files to read (e.g. video-json.md, media.md); the main ones when left out"
+      }
+    }
+  ]
+}

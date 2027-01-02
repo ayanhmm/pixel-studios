@@ -1,0 +1,103 @@
+{
+  "about": "What Auto-pilot is told about this folder's tools: what each one does (description), the line the chat shows while one runs (progress), and what each of its settings is (parameters; \"pieces.shape\" is the shape of each piece). {{name}} puts in the part of that name. The tools themselves, their settings, their types and who may use them stay in the code, found by id. A tool whose words are missing isn't offered, and the log says which. A change shows after a restart.",
+  "tools": [
+    {
+      "id": "open_edit",
+      "description": "A video's edit: {doc (tracks, cuts, overlays), scenes, saved, …}. Guide: api.md → film editor.",
+      "progress": "Opened the edit of",
+      "parameters": {
+        "video_id": "The video's id"
+      }
+    },
+    {
+      "id": "save_edit",
+      "description": "Save a video's edit list {doc}.",
+      "progress": "Saved the edit of",
+      "parameters": {
+        "video_id": "The video's id",
+        "doc": "The edit list"
+      }
+    },
+    {
+      "id": "render_edit",
+      "description": "Render a video's edit as a video.",
+      "progress": "Rendered the edit of",
+      "parameters": {
+        "video_id": "The video's id"
+      }
+    },
+    {
+      "id": "use_edit",
+      "description": "Use the edited cut (edited: true) or the compiled one as the video's final.",
+      "progress": "Chose which cut to use for",
+      "parameters": {
+        "video_id": "The video's id",
+        "edited": "Use the edit"
+      }
+    },
+    {
+      "id": "save_edit_version",
+      "description": "Save the edit as a version of its own.",
+      "progress": "Saved a version of the edit of",
+      "parameters": {
+        "video_id": "The video's id",
+        "name": "Its name"
+      }
+    },
+    {
+      "id": "edit_progress",
+      "description": "How a film-editor job goes (key: reel:<id> or project:<id>).",
+      "progress": "Checked the film editor's progress",
+      "parameters": {
+        "key": "reel:<id> or project:<id>"
+      }
+    },
+    {
+      "id": "film_projects",
+      "description": "The film editor's own projects.",
+      "progress": "Read the film editor's projects"
+    },
+    {
+      "id": "new_film_project",
+      "description": "A new film editor project {name, ratio: vertical|landscape|square|portrait}.",
+      "progress": "Made the film project",
+      "parameters": {
+        "name": "Its name",
+        "ratio": "vertical, landscape, square or portrait"
+      }
+    },
+    {
+      "id": "open_film_project",
+      "description": "One film editor project.",
+      "progress": "Opened the film project",
+      "parameters": {
+        "film_project_id": "Its id (fp-…)"
+      }
+    },
+    {
+      "id": "save_film_project",
+      "description": "Save a film editor project's doc.",
+      "progress": "Saved the film project",
+      "parameters": {
+        "film_project_id": "Its id",
+        "doc": "The edit list"
+      }
+    },
+    {
+      "id": "render_film_project",
+      "description": "Render a film editor project as a video.",
+      "progress": "Rendered the film project",
+      "parameters": {
+        "film_project_id": "Its id"
+      }
+    },
+    {
+      "id": "film_frame",
+      "description": "One frame of the edit as a picture (to check it).",
+      "progress": "Looked at a frame",
+      "parameters": {
+        "fields": "What the guide says it takes"
+      }
+    }
+  ]
+}

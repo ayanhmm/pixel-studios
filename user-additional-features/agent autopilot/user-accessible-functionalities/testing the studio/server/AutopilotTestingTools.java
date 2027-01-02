@@ -18,28 +18,25 @@ import java.util.Map;
  */
 public final class AutopilotTestingTools implements AddOns.Server, AutopilotTools.Part {
     private static final String STUDIO = "dev-test-studio", CASES = "cases", GROUP = "testing", FOLDER = "folder", FOLDERS = "folders", LAST = "last", RESULT = "result", WORDS = "words";
-    private static final String RULES = " Follow cases on a private copy of the studio with its own data, never the live one, with no paid model.";
 
     static final List<AutopilotTools.Tool> TOOLS = List.of(
-        new AutopilotTools.Tool("list_test_cases", GROUP, "The Dev test studio's test cases: id, name, folders and how each stands (pass, fail, blocked, or stale: not run in the last 30 days or changed since). With folder, only that folder's and those of the folders inside it." + RULES,
-            AutopilotTools.schema(FOLDER, "string", "A folder, e.g. Workshop/Drawing desk", false, "state", "string", "Only pass, fail, blocked or stale", false, WORDS, "string", "Only cases with these words", false, Keys.PART, "integer", "Which part of a long answer", false)),
-        new AutopilotTools.Tool("open_test_case", GROUP, "One test case in full: what it checks and why, the starting point, the steps, what should be seen, the clean up, and its last results." + RULES,
-            AutopilotTools.schema(Keys.ID, "string", "The case's id", true)),
-        new AutopilotTools.Tool("save_test_result", GROUP, "Save what you saw after following a test case. pass: you saw what the case says you should see. fail: you followed it and saw something else. blocked: a step couldn't be done. The answer says where a screenshot can be sent.",
-            AutopilotTools.schema(Keys.ID, "string", "The case's id", true, RESULT, "string", "pass, fail or blocked", true, "reason", "string", "One line: what you saw instead, or what stopped you (needed unless it passed)", false, "by", "string", "Who ran it, e.g. Claude Code", true)),
-        new AutopilotTools.Tool("add_test_case", GROUP, "Write a new test case, for something that should be checked again and again.", AutopilotTools.schema(fields(true))),
-        new AutopilotTools.Tool("change_test_case", GROUP, "Change a test case: only the fields you give. One that comes with the studio is kept as the owner's own copy.", AutopilotTools.schema(withId(fields(false)))));
+        AutopilotTools.tool("list_test_cases", GROUP,
+            AutopilotTools.schema(FOLDER, "string", false, "state", "string", false, WORDS, "string", false, Keys.PART, "integer", false)),
+        AutopilotTools.tool("open_test_case", GROUP,
+            AutopilotTools.schema(Keys.ID, "string", true)),
+        AutopilotTools.tool("save_test_result", GROUP,
+            AutopilotTools.schema(Keys.ID, "string", true, RESULT, "string", true, "reason", "string", false, "by", "string", true)),
+        AutopilotTools.tool("add_test_case", GROUP, AutopilotTools.schema(fields(true))),
+        AutopilotTools.tool("change_test_case", GROUP, AutopilotTools.schema(withId(fields(false)))));
 
     private static Object[] fields(boolean all) {
-        return new Object[] {Keys.NAME, "string", "What it checks, in a few words", all, Keys.DESCRIPTION, "string", "What it checks and why it is here (what went wrong once, and when)", all,
-            FOLDERS, "array", "The folders it is in, e.g. Workshop/Drawing desk; a case can be in several", false, "start", "string", "The page to open and what must be there first", false,
-            "steps", "array", "3 to 8 steps, one plain thing to do in each", all, "expect", "string", "What should be seen, so clear that anyone can tell a pass from a fail", all,
-            "clean_up", "string", "What to delete afterwards", false, "covers", "array", "The parts of the studio it covers", false};
+        return new Object[] {Keys.NAME, "string", all, Keys.DESCRIPTION, "string", all, FOLDERS, "array", false, "start", "string", false,
+            "steps", "array", all, "expect", "string", all, "clean_up", "string", false, "covers", "array", false};
     }
     private static Object[] withId(Object[] f) {
-        Object[] out = new Object[f.length + 4];
-        System.arraycopy(new Object[] {Keys.ID, "string", "The case's id", true}, 0, out, 0, 4);
-        System.arraycopy(f, 0, out, 4, f.length);
+        Object[] out = new Object[f.length + 3];
+        System.arraycopy(new Object[] {Keys.ID, "string", true}, 0, out, 0, 3);
+        System.arraycopy(f, 0, out, 3, f.length);
         return out;
     }
 

@@ -11,8 +11,8 @@ import java.util.List;
  */
 public final class AutopilotInstructionTools extends AutopilotTools.RoutePart {
     static final List<AutopilotTools.RouteTool> ROUTES = List.of(
-        AutopilotTools.rt("save_instruction", "instructions", "Saved the instruction", "Add or change a User's instruction card: {id?, title, text, group?, topic?, project?, on?}.", "POST", "instructions", "instruction", "fields", "object", "The card", true),
-        AutopilotTools.rt("save_style", "instructions", "Saved the Creation style", "Add or change a Creation style card: {id?, header, title, text, by}.", "POST", "styles", "style", "fields", "object", "The card", true),
-        AutopilotTools.rt("save_guide", "instructions", "Saved the guide", "Add or change one of your guides: {id?, title, text, group?, when?}.", "POST", "guides", "guide", "fields", "object", "The guide", true));
+        AutopilotTools.rt("save_instruction", "instructions", "POST", "instructions", "instruction", "fields", "object", true),
+        AutopilotTools.rt("save_style", "instructions", "POST", "styles", "style", "fields", "object", true),
+        AutopilotTools.rt("save_guide", "instructions", "POST", "guides", "guide", "fields", "object", true));
     @Override public List<AutopilotTools.RouteTool> routes() { return ROUTES; }
 }

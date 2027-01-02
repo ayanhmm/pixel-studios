@@ -20,16 +20,14 @@ import java.util.Map;
  */
 public final class AutopilotReviewTools extends AutopilotTools.RoutePart {
     static final List<AutopilotTools.RouteTool> ROUTES = List.of(
-        AutopilotTools.rt("list_reviews", "reviews", "Read the reviews of", "The owner's review comments on a video: each {id, clip (a scene's id, \"\" = the whole video), at (seconds into that scene, or into the final video; null = no time), text, status, comments: [{id, text, by owner|agent, picked, resolved}]}. status open = the agent has not picked it up (or the owner added a new comment) - these are the ones to fix; picked = the agent did it, waiting for the owner; resolved = done, never touch. By default only the open ones.", "GET", "reels/{video_id}/reviews?open", null, "video_id", "string", "The video's id", true, "open", "string", "1 for only the open ones (the default), 0 for every review", false));
+        AutopilotTools.rt("list_reviews", "reviews", "GET", "reels/{video_id}/reviews?open", null, "video_id", "string", true, "open", "string", false));
 
     @Override public List<AutopilotTools.RouteTool> routes() { return ROUTES; }
 
-    static final AutopilotTools.Tool PICK = new AutopilotTools.Tool("pick_review", "reviews",
-        "Mark a review (or a comment in it) as picked by the agent, after you fixed it, with a note saying what you did and where (it is added to the thread as your comment, so the owner can check it). Only the owner marks a review resolved: never try to. If the owner then adds another comment in the thread, it is open again: fix it the same way.",
-        AutopilotTools.schema("video_id", "string", "The video's id", true, "review_id", "string", "The review's id", true, "note", "string", "What you changed, in a sentence or two (≤ 500)", true));
-    static final AutopilotTools.Tool COMMENT = new AutopilotTools.Tool("comment_on_review", "reviews",
-        "Add your comment to a review's thread (a question to the owner, or what you found), without marking it picked.",
-        AutopilotTools.schema("video_id", "string", "The video's id", true, "review_id", "string", "The review's id", true, "text", "string", "Your comment (≤ 500)", true));
+    static final AutopilotTools.Tool PICK = AutopilotTools.tool("pick_review", "reviews",
+        AutopilotTools.schema("video_id", "string", true, "review_id", "string", true, "note", "string", true));
+    static final AutopilotTools.Tool COMMENT = AutopilotTools.tool("comment_on_review", "reviews",
+        AutopilotTools.schema("video_id", "string", true, "review_id", "string", true, "text", "string", true));
 
     @Override public List<AutopilotTools.Tool> tools() { List<AutopilotTools.Tool> l = new java.util.ArrayList<>(super.tools()); l.add(PICK); l.add(COMMENT); return l; }
 

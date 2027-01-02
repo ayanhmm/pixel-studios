@@ -1,0 +1,29 @@
+{
+  "about": "What Auto-pilot is told about this folder's tools: what each one does (description), the line the chat shows while one runs (progress), and what each of its settings is (parameters; \"pieces.shape\" is the shape of each piece). {{name}} puts in the part of that name. The tools themselves, their settings, their types and who may use them stay in the code, found by id. A tool whose words are missing isn't offered, and the log says which. A change shows after a restart.",
+  "tools": [
+    {
+      "id": "save_instruction",
+      "description": "Add or change a User's instruction card: {id?, title, text, group?, topic?, project?, on?}.",
+      "progress": "Saved the instruction",
+      "parameters": {
+        "fields": "The card"
+      }
+    },
+    {
+      "id": "save_style",
+      "description": "Add or change a Creation style card: {id?, header, title, text, by}.",
+      "progress": "Saved the Creation style",
+      "parameters": {
+        "fields": "The card"
+      }
+    },
+    {
+      "id": "save_guide",
+      "description": "Add or change one of your guides: {id?, title, text, group?, when?}.",
+      "progress": "Saved the guide",
+      "parameters": {
+        "fields": "The guide"
+      }
+    }
+  ]
+}

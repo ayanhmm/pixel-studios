@@ -1,0 +1,33 @@
+{
+  "about": "What Auto-pilot is told about this folder's tools: what each one does (description), the line the chat shows while one runs (progress), and what each of its settings is (parameters; \"pieces.shape\" is the shape of each piece). {{name}} puts in the part of that name. The tools themselves, their settings, their types and who may use them stay in the code, found by id. A tool whose words are missing isn't offered, and the log says which. A change shows after a restart.",
+  "tools": [
+    {
+      "id": "write_video_document",
+      "description": "Have the writing model write a whole video document (title, script, setup, scenes…) from a brief, following the format and the owner's rules. It is checked against the project and kept as a draft (draft id); nothing is made yet. Give a fix to change an existing draft.",
+      "parameters": {
+        "project_id": "The project it is for",
+        "brief": "What the video is: topic, length, characters, style, anything the owner said",
+        "draft_id": "An existing draft to change instead",
+        "fix": "What to change in that draft",
+        "video_id": "An existing video to start from (its document is the starting point)"
+      }
+    },
+    {
+      "id": "check_video_document",
+      "description": "Check a draft against a project (new video) or an existing video, without changing anything: the summary and every issue with its default fix.",
+      "parameters": {
+        "draft_id": "The draft (leave out to read a video's own warnings, with video_id)",
+        "project_id": "For a new video: the project",
+        "video_id": "For an existing video: its id"
+      }
+    },
+    {
+      "id": "show_draft",
+      "description": "Read a draft's JSON (long ones in parts).",
+      "parameters": {
+        "draft_id": "The draft",
+        "part": "Which part (1, 2…)"
+      }
+    }
+  ]
+}

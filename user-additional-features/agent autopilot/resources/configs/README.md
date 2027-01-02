@@ -43,3 +43,7 @@ Where Auto-pilot's `raise_issue` tool sends an issue (see `server/service/Autopi
 - `form_url`: the form's address that takes answers (for a Google form, the one that ends in `/formResponse`). The address lives only here, never in the code.
 - `fields`: the form's own names for its title, details and source questions (for a Google form, the `entry.…` names of its questions).
 - `lists/page-menus.json` (2027-01-02): the Workflows page's parts in the Contents menu above its cards.
+
+## autopilot/words.json (2027-01-02)
+
+What Auto-pilot is told: the instructions every chat starts with, the Permissions tab's group names, and the words of the add-on's own tools. Each functionality folder has its own `resources/configs/autopilot/words.json` for its tools. Text only: the tools, their types and every permission stay in the code. See `autopilot/README.md`.

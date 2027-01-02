@@ -1,5 +1,6 @@
 package addontests.autopilot.unit;
 
+import pixelstudios.addons.autopilot.dao.AutopilotWords;
 import pixelstudios.addons.autopilot.api.ToolGroup;
 import pixelstudios.addons.autopilot.tools.PageJobKind;
 import pixelstudios.config.AddOnFolders;
@@ -57,7 +58,7 @@ final class AutopilotInStepTest {
     }
 
     private static void groups(String guide) {
-        List<String> missing = ToolGroup.ALL.stream().map(ToolGroup::name).filter(n -> !guide.contains("*" + n + "*")).toList();
+        List<String> missing = ToolGroup.ALL.stream().map(g -> AutopilotWords.groupName(g.id())).filter(n -> !guide.contains("*" + n + "*")).toList();
         check(missing.isEmpty(), "tool groups the user guide's Permissions list doesn't name", missing);
     }
 }

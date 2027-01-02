@@ -1,0 +1,250 @@
+{
+  "about": "What Auto-pilot is told about this folder's tools: what each one does (description), the line the chat shows while one runs (progress), and what each of its settings is (parameters; \"pieces.shape\" is the shape of each piece). {{name}} puts in the part of that name. The tools themselves, their settings, their types and who may use them stay in the code, found by id. A tool whose words are missing isn't offered, and the log says which. A change shows after a restart.",
+  "tools": [
+    {
+      "id": "search_open_sounds",
+      "description": "Search Openverse for music or sound effects.",
+      "progress": "Searched Openverse sounds for",
+      "parameters": {
+        "q": "Words",
+        "category": "music or sound_effect",
+        "length": "short, medium or long",
+        "page": "Page"
+      }
+    },
+    {
+      "id": "save_open_sound",
+      "description": "Save an Openverse file into Catalog → Audios: {id, kind?: music|effect|voice, allow?}.",
+      "progress": "Saved an Openverse sound",
+      "parameters": {
+        "id": "The Openverse id",
+        "fields": "{kind?, allow?}"
+      }
+    },
+    {
+      "id": "music_moods",
+      "description": "The music-bed moods (calm, tense, epic, playful, devotional, and with a beat hip-hop and dark-trap) with their key, tempo, instruments and ready beat, the beat's rows (kick, snare, clap, hat, open_hat, bass808, dhol, shaker) and ready patterns (boom-bap, trap, dholak, four-on-the-floor, slow-and-sparse), and the limits: tempo 40–160, length 5–120 s, instruments tanpura, pad, flute, tabla, bass, piano. Needs the voice studio add-on.",
+      "progress": "Read the music moods"
+    },
+    {
+      "id": "render_music_bed",
+      "description": "Make a music bed as a preview, on this Mac: {settings: {mood?, key?, tempo?, length?, instruments?, seed?, abc? (a tune as ABC notation, ≤ 8000 characters; check it with check_abc_tune first), melody? (flute|piano, only with abc), beat? ({bars: 1–4, swing: 0–50, rows: {row: 16 steps a bar of . 1 2 3, and r t rolls on hat}}, or null for none; a ready pattern's beat from music_moods), volumes? ({instrument or row: 0–200 percent, 0 muted})}} → {url, duration, settings}. What's left out comes from the mood; the same settings (with the seed given back) make the same track. Best as slow drone and pad beds (calm, devotional). Nothing is saved: use save_music_bed.",
+      "progress": "Tried a music bed",
+      "parameters": {
+        "settings": "The settings"
+      }
+    },
+    {
+      "id": "save_music_bed",
+      "description": "Save a music bed into Catalog → Audios (kind music): {settings (as render_music_bed, abc and melody too), name (≤ 80), tags?}. Use its id as a video's music: background_music {track: <audio id>, volume: 8–15 (a percent, 0–100; 12 when left out)} in the script JSON. Keep it under the voice.",
+      "progress": "Saved a music bed",
+      "parameters": {
+        "settings": "The settings (as render_music_bed)",
+        "name": "The bed's name",
+        "tags": "Tags"
+      }
+    },
+    {
+      "id": "sfx_starters",
+      "description": "The sound-effect recipes to start from (whoosh, thud, chime…), each a full recipe to change. Needs the voice studio add-on.",
+      "progress": "Read the sound-effect starters"
+    },
+    {
+      "id": "render_sound_effect",
+      "description": "Make a sound effect from a recipe as a preview, on this Mac: {recipe: {length, reverb?, seed?, layers: 1–8 of {source: sine|triangle|square|saw|noise-white|noise-pink|noise-brown, freq, freq_end?, harmonics?, wobble?, start, dur, attack, hold, decay, release, gain, filter?, echo?, repeat?}}} → {url, duration}. The full format and its error messages: agents/api.md, \"sound effects from recipes\". Nothing is saved: use save_sound_effect.",
+      "progress": "Tried a sound effect",
+      "parameters": {
+        "recipe": "The recipe"
+      }
+    },
+    {
+      "id": "save_sound_effect",
+      "description": "Save a sound effect into Catalog → Audios (kind effect; its recipe is kept): {recipe, name, tags?}. Effects sit about 18 dB under the voice: set a scene's effect volume low.",
+      "progress": "Saved a sound effect",
+      "parameters": {
+        "recipe": "The recipe (as render_sound_effect)",
+        "name": "The effect's name",
+        "tags": "Tags"
+      }
+    },
+    {
+      "id": "check_abc_tune",
+      "description": "Check a tune in ABC notation for a music bed: {abc} → {title, key, tonic, tempo, notes, voices, chords, beats}, or an error naming the line. Supported: headers X T C M L Q K V, notes, accidentals, octaves, lengths, rests, bars, repeats, chords [CEG], ties, > <, tuplets, up to 3 voices, chord symbols in quotes (\"Am\"); refused: K/M/L/Q changes inside the tune, numbered endings, inline fields. Nothing is run.",
+      "progress": "Checked an ABC tune",
+      "parameters": {
+        "abc": "The tune"
+      }
+    },
+    {
+      "id": "sfxr_presets",
+      "description": "Game-style sound presets (coin, laser, explosion, powerup, hit, jump, blip) and the sfxr parameters with their ranges. Needs the voice studio add-on.",
+      "progress": "Read the sfxr presets"
+    },
+    {
+      "id": "make_sfxr_sound",
+      "description": "A random sound of one kind as sfxr parameters: {preset: coin|laser|explosion|powerup|hit|jump|blip, seed?} → {params, seed}. Change params, then render_sfxr_sound.",
+      "progress": "Made an sfxr sound",
+      "parameters": {
+        "preset": "coin, laser, explosion, powerup, hit, jump or blip",
+        "seed": "Seed"
+      }
+    },
+    {
+      "id": "render_sfxr_sound",
+      "description": "Render sfxr parameters (the jsfxr JSON: wave_type 0 square, 1 saw, 2 sine, 3 noise; p_* values 0–1 or −1–1; left out = neutral) as a preview: {params} → {url, duration, params}. Wrong names or numbers are refused saying which. Good for pickups, shots, booms and jumps; use the recipe tools for bells and whooshes.",
+      "progress": "Tried an sfxr sound",
+      "parameters": {
+        "params": "The parameters"
+      }
+    },
+    {
+      "id": "save_sfxr_sound",
+      "description": "Save an sfxr sound into Catalog → Audios (kind effect): {params, name (≤ 80), tags?}. Keep it low under the voice.",
+      "progress": "Saved an sfxr sound",
+      "parameters": {
+        "params": "The parameters",
+        "name": "The sound's name",
+        "tags": "Tags"
+      }
+    },
+    {
+      "id": "suggest_sound_effects",
+      "description": "The Catalog's sound effects a scene's spoken words name, at the word (changes nothing): {words: [word or {word, start?}] (the scene's voice.words, else its narration split into words), sfx?: [the scene's sounds now]} -> {suggestions: [{n, word, at?, audio, name, volume, when: \"word:<n>\", trigger}]}. Pin one with change_scene's sfx: {audio, when, volume}. Effects sit about 18 dB under the voice: keep the suggested volume.",
+      "progress": "Asked for sound effects at the words",
+      "parameters": {
+        "words": "Words, or [{word, start?}] with the word's start second in the scene",
+        "sfx": "[{audio, when, offset?, volume?}] the scene already has"
+      }
+    },
+    {
+      "id": "change_audio",
+      "description": "Change a Catalog sound's details: {name?, description?, tags?, aliases?, source?, note?, kind?: music|effect|voice, triggers?: the words that, said in a scene, suggest it there (at most 40 of at most 40 characters; [] = back to the built-in ones), alerts?: {off: [kind], own: [{text}]}, only when the owner asks}.",
+      "progress": "Changed the sound",
+      "parameters": {
+        "audio_id": "The audio's id",
+        "fields": "The details to change"
+      }
+    },
+    {
+      "id": "equalisers",
+      "description": "The voice studio's equalisers: the ready-made ones (flat, voice_clarity, warm_narrator, podcast, remove_mud, under_voice for music under a voice, bass_boost, brighten, remove_hum) and the owner's own (eq-…), each {id, name, about?, bands, gain}, with the kinds of band and the limits. A video's sound uses one with set_video_settings {equaliser: <id> | off}; a voice card with its effects.eq. Needs the voice studio add-on.",
+      "progress": "Read the equalisers"
+    },
+    {
+      "id": "try_equaliser",
+      "description": "Hear a Catalog audio through an equaliser, as a preview (nothing is saved or changed): {audio, eq: an equaliser's id, from? (s), length? (1–60 s, default 60)} → {url, duration, filters}.",
+      "progress": "Tried an equaliser on",
+      "parameters": {
+        "audio": "The Catalog audio's id",
+        "eq": "The equaliser's id (equalisers lists them)",
+        "from": "Start at this second",
+        "length": "Seconds, 1–60"
+      }
+    },
+    {
+      "id": "suggest_equaliser",
+      "description": "Compare the equalisers made for a voice on a video's own voices (or one Catalog audio) and get the one nearest to clear recorded speech: {video or audio} → {suggested: an equaliser's id, or off when the voices are best as they are, about: what it changes, tried: [{id, name, off: dB away from clear speech}]}. Nothing is changed: set it with set_video_settings {equaliser}. It measures; it doesn't listen, so say so to the owner.",
+      "progress": "Compared the equalisers on",
+      "parameters": {
+        "video": "The video's id (r-…), its voices made",
+        "audio": "Or one Catalog audio's id"
+      }
+    },
+    {
+      "id": "equalise_audio",
+      "description": "Save a Catalog audio through an equaliser as a NEW audio of the same kind, tagged \"equalised\" (the first stays as it was): {audio, eq: an equaliser's id, name (≤ 80), tags?}. Flat can't be saved (it changes nothing).",
+      "progress": "Equalised",
+      "parameters": {
+        "audio": "The Catalog audio's id",
+        "eq": "The equaliser's id",
+        "name": "The new audio's name",
+        "tags": "Tags"
+      }
+    },
+    {
+      "id": "save_equaliser",
+      "description": "Keep an equaliser of the owner's (new, or one of theirs changed with its id; ready-made ones can't be changed): {id?, name (≤ 40, not a ready-made one's), bands: 0–8 of {type: low_cut|low_shelf|bell|notch|high_shelf|high_cut, freq: 20–20000 Hz, gain: -18–18 dB (shelves and bell), q: 0.1–10 (bell and notch), slope: 12|24 (cuts), on?}, gain?: output -12–12 dB} → {equaliser, equalisers}. For a voice: low_cut 80, a small cut near 250–400 Hz, a small rise near 3 kHz.",
+      "progress": "Kept an equaliser",
+      "parameters": {
+        "id": "One of the owner's equalisers to change (eq-…)",
+        "name": "Its name",
+        "bands": "The bands",
+        "gain": "Output gain in dB"
+      }
+    },
+    {
+      "id": "set_project_sounds",
+      "description": "Components → Audio: the sounds a project uses (audio ids).",
+      "progress": "Set the sounds of project",
+      "parameters": {
+        "id": "The project's id",
+        "audios": "Audio ids"
+      }
+    },
+    {
+      "id": "find_beats",
+      "description": "Find a Catalog song's beats (one at a time, up to 10 min; then beat_job until done): {audio, bar?: 3|4|6|7|8, default 4}. Needs the Audio bridge add-on.",
+      "progress": "Started finding the beats of",
+      "parameters": {
+        "audio": "The Catalog song's id",
+        "bar": "Beats in a bar"
+      }
+    },
+    {
+      "id": "beat_job",
+      "description": "How find_beats is going: {state: idle|working|done|failed|cancelled, progress, error?}.",
+      "progress": "Read how finding beats is going"
+    },
+    {
+      "id": "read_beats",
+      "description": "A song's kept beats {tempo, bar, beats, strong, confidence: clear|check, say} or {none: true}. On check, ask the owner to check them by ear (Catalog → Audios → Edit → Beats).",
+      "progress": "Read the beats of",
+      "parameters": {
+        "audio_id": "The Catalog song's id"
+      }
+    },
+    {
+      "id": "video_beat_cuts",
+      "description": "A video's scenes on its song, as its strip shows them: {audio_bridge: {audio, from, to, bar, snap} or null, scenes, song, beats, strong, changed, other_music}.",
+      "progress": "Read the song cuts of",
+      "parameters": {
+        "video_id": "The video's id"
+      }
+    },
+    {
+      "id": "suggest_beat_cuts",
+      "description": "Suggested scene lengths on the video's song (or audio, one not used yet), saved nowhere: {every: 0 (nearest beat)|1|2|4|8 beats, shortest?: s (1.5), keep?: [scene ids]} → {lengths}. No scene is shorter than its voice. Apply with cut_to_beats.",
+      "progress": "Asked for cuts on the beat for",
+      "parameters": {
+        "video_id": "The video's id",
+        "every": "Beats a cut: 0, 1, 2, 4 or 8",
+        "audio": "A song not used yet",
+        "from": "Start in that song (s)",
+        "shortest": "Shortest scene in seconds",
+        "keep": "Scene ids to keep"
+      }
+    },
+    {
+      "id": "cut_to_beats",
+      "description": "Make a song (beats found) the video's music and end each scene on a beat, never inside its voice unless lengths say so: {audio, from, to?, snap: all|strong|off, keep?, lengths? (from suggest_beat_cuts), replace?}. A 409 names music it would replace: ask the owner first.",
+      "progress": "Cut to the song's beats",
+      "parameters": {
+        "video_id": "The video's id",
+        "audio": "The song's id",
+        "from": "Start in the song (s)",
+        "to": "End in the song (s)",
+        "snap": "all, strong or off",
+        "keep": "Scene ids to keep",
+        "lengths": "Lengths by scene id",
+        "replace": "Replace other music"
+      }
+    },
+    {
+      "id": "sound_check",
+      "description": "A video's whole sound in one read, changing nothing: its background music (name, volume), voice volume, equaliser, auto-ducking and levelling (the video's own or its project's), and each scene's voice and sound effects, then what's missing with the tool that adds it. Run it after making or changing a video, before build_video, and do what it lists unless the owner said otherwise.",
+      "parameters": {
+        "video_id": "The video's id"
+      }
+    }
+  ]
+}

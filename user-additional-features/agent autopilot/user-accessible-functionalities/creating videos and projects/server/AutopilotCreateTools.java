@@ -23,12 +23,12 @@ import java.util.Map;
  */
 public final class AutopilotCreateTools implements AddOns.Server, AutopilotTools.Part {
     static final List<AutopilotTools.Tool> TOOLS = List.of(
-        new AutopilotTools.Tool("create_video", "creating", "Make a new video in a project from a draft (after checking it). choices: issue id → choice, for issues you want fixed otherwise than the default.", AutopilotTools.schema("draft_id", "string", "The draft", true, "project_id", "string", "The project", true, "choices_json", "string", "Optional JSON object of issue id → choice", false, "as_is", "boolean", "true only when the owner asked for still characters or an emoji-like icon picture", false)),
-        new AutopilotTools.Tool("start_video", "creating", "Make an empty video in a project, to build with step_guide.", AutopilotTools.schema("project_id", "string", "The project", true, "title", "string", "The video's title", true)),
-        new AutopilotTools.Tool("update_video", "creating", "Import a draft into an existing video (mode update: change matching scenes and add new ones; append: add scenes at the end). The video as it was is kept so this chat can be reverted.", AutopilotTools.schema("draft_id", "string", "The draft", true, "video_id", "string", "The video", true, "mode", "string", "update (default) or append", false, "choices_json", "string", "Optional JSON object of issue id → choice", false, "as_is", "boolean", "true only when the owner asked for still characters or an emoji-like icon picture", false)),
-        new AutopilotTools.Tool("create_project", "creating", "Make a new project from a project document (format pixel-studios-project; see read_guide video-json.md → A whole new project). Checked first; made when it has no blocking issue.", AutopilotTools.schema("document_json", "string", "The project document as JSON", true, "apply", "boolean", "false = only check (default true)", false)),
+        AutopilotTools.tool("create_video", "creating", AutopilotTools.schema("draft_id", "string", true, "project_id", "string", true, "choices_json", "string", false, "as_is", "boolean", false)),
+        AutopilotTools.tool("start_video", "creating", AutopilotTools.schema("project_id", "string", true, "title", "string", true)),
+        AutopilotTools.tool("update_video", "creating", AutopilotTools.schema("draft_id", "string", true, "video_id", "string", true, "mode", "string", false, "choices_json", "string", false, "as_is", "boolean", false)),
+        AutopilotTools.tool("create_project", "creating", AutopilotTools.schema("document_json", "string", true, "apply", "boolean", false)),
         // (2026-12-17) its own undo, for when a change made things worse
-        new AutopilotTools.Tool("undo_turn", "creating", "Undo what you did for the owner's last message (which: this) or the one before (previous): changed videos go back, what you made goes to Recently deleted. For a regression that's harder to fix forward; say what you undid.", AutopilotTools.schema("which", "string", "this (default) or previous", false)));
+        AutopilotTools.tool("undo_turn", "creating", AutopilotTools.schema("which", "string", false)));
     @Override public List<AutopilotTools.Tool> tools() { return TOOLS; }
 
     @Override public String summary(String name, Map<String, Object> a) {

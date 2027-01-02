@@ -42,8 +42,8 @@ final class AutopilotFreshReader {
 
     /** A step's tools, with next_line when it reads line by line. */
     static List<Map<String, Object>> tools(Map<String, Object> c, List<Map<String, Object>> offered) {
-        if (!hasLines(c)) return offered;
         AutopilotTools.Tool t = AutopilotToolOffering.NEXT_LINE;
+        if (!hasLines(c) || t.description() == null) return offered;   // (2027-01-02) not without its words
         List<Map<String, Object>> out = new ArrayList<>(offered);
         out.add(Util.obj(Keys.NAME, t.name(), Keys.DESCRIPTION, t.description(), AutopilotKeys.SCHEMA, t.schema()));
         return out;

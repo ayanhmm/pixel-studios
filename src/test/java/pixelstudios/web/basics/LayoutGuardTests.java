@@ -3,6 +3,7 @@ package pixelstudios.web.basics;
 import pixelstudios.web.basics.layout.AddOnIndependence;
 import pixelstudios.web.basics.layout.CardColumns;
 import pixelstudios.web.basics.layout.ConfigFiles;
+import pixelstudios.web.basics.layout.WordsInCode;
 import pixelstudios.web.basics.layout.PageNames;
 import pixelstudios.web.basics.layout.SharedState;
 import pixelstudios.web.basics.layout.FeatureData;
@@ -99,6 +100,16 @@ final class LayoutGuardTests {
         eq((long) ConfigFiles.of("A.java", "ai", "read(\"resources/configs/memory.json\");").size(), 1L);
         eq((long) ConfigFiles.of("A.java", "config", "Path p = app.resolve(\"configs\");").size(), 0L);
         eq((long) ConfigFiles.of("A.java", "ai", "// resources/configs/memory.json\nConfig.map(owner, \"memory\", d); String u = \"https://a.example/configs\";").size(), 0L);
+        // (2027-01-02) Auto-pilot's words and the built-in cards are written once, in their files
+        String ap = "user-additional-features/agent autopilot/user-accessible-functionalities/x/server/X.java";
+        eq((long) WordsInCode.of(ap, "Tool t = new AutopilotTools.Tool(\"a\", \"reading\", \"Does a.\", s);").size(), 1L);
+        eq((long) WordsInCode.of(ap, "String s = \"\"\"\n  words\n  \"\"\";").size(), 1L);
+        eq((long) WordsInCode.of(ap, "Tool t = AutopilotTools.tool(\"a\", \"reading\", s); // new Tool( in a comment \nString w = \"new Tool(\";").size(), 0L);
+        eq((long) WordsInCode.of("src/main/java/pixelstudios/a/X.java", "Tool t = new Tool(1);").size(), 0L);
+        Map<String, String> long40 = WordsInCode.texts("w.json", pixelstudios.util.Json.parse("{\"tools\": [{\"id\": \"an id that is long enough to be forty letters\", \"description\": \"Look at a picture in the Catalog and say what it shows, {{part}} then more\"}]}"));
+        eq(long40.keySet().stream().toList(), List.of("Look at a picture in the Catalog and say"));
+        eq((long) WordsInCode.copies("a.js", "const d = 'Look at a picture in the Catalog and say what it shows';", long40).size(), 1L);
+        eq((long) WordsInCode.copies("a.js", "const d = 'Look at a picture';", long40).size(), 0L);
 
         Map<String, String> pages = Map.of("0-studio.js", "function card() {}", "a.js", "const mine = (x) => card(x) + theirs(x);", "b.js", "function theirs() {}\nfunction card() {}");
         List<String> shared = PageNames.problems(new TreeMap<>(pages), Map.of("0-studio.js", PageNames.CORE, "a.js", "a", "b.js", "b"));
@@ -159,6 +170,7 @@ final class LayoutGuardTests {
         problems.addAll(PageNames.problems());
         problems.addAll(FeatureData.problems());
         problems.addAll(ConfigFiles.problems());
+        problems.addAll(WordsInCode.problems());
         problems.addAll(SharedState.problems());
         // (2026-12-30) a colour written by hand where a variable belongs, so a colour theme can change it (step 8 of the colour themes)
         eq((long) FixedColours.count("a { color: #fff; border: 1px solid rgba(0,0,0,.2) } /* #123456 */ b { color: var(--text) } [id=\"#top\"] &#160;"), 2L);

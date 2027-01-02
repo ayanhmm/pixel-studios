@@ -23,9 +23,9 @@ public final class AutopilotPackTools implements AddOns.Server, AutopilotTools.P
     static final List<String> RULES = List.of("instructions", "guides", "styles", "workflows");
 
     static final List<AutopilotTools.Tool> TOOLS = List.of(
-        new AutopilotTools.Tool("list_studio_packs", "reading", "The studio packs there are: id, name, what is in it, who made it and how many cards of each kind. With pack (an id), that pack's cards: kind and title.", AutopilotTools.schema("pack", "string", "A pack's id, to see its cards", false)),
-        new AutopilotTools.Tool("import_studio_pack", "packs", "Import cards from a studio pack into the owner's library (list_studio_packs shows them). Cards the owner has already (the same name) are passed over. kinds or titles choose which; with neither, everything except agent instructions, guides, creation styles and workflows, which come only when kinds names them (they change what agents follow; instructions arrive switched off). Each card is tagged from studio pack; Revert doesn't take them back out. Then wait_for_page_jobs.",
-            AutopilotTools.schema("pack", "string", "The pack's id", true, "kinds", "array", "Only these kinds, e.g. images, movements, templates", false, "titles", "array", "Only the cards with these titles", false)));
+        AutopilotTools.tool("list_studio_packs", "reading", AutopilotTools.schema("pack", "string", false)),
+        AutopilotTools.tool("import_studio_pack", "packs",
+            AutopilotTools.schema("pack", "string", true, "kinds", "array", false, "titles", "array", false)));
 
     @Override public List<AutopilotTools.Tool> tools() { return TOOLS; }
     @Override public String needs() { return "studio-packs"; }

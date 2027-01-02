@@ -1,0 +1,14 @@
+{
+  "about": "What Auto-pilot is told about this folder's tools: what each one does (description), the line the chat shows while one runs (progress), and what each of its settings is (parameters; \"pieces.shape\" is the shape of each piece). {{name}} puts in the part of that name. The tools themselves, their settings, their types and who may use them stay in the code, found by id. A tool whose words are missing isn't offered, and the log says which. A change shows after a restart.",
+  "tools": [
+    {
+      "id": "look_at_picture",
+      "description": "Look at a Catalog picture (PNG, JPEG, WebP, or an SVG drawing: drawn as a picture first) with a model that can see, and answer a question about it. Use it after drawing or changing a picture, to check it before you finish.",
+      "parameters": {
+        "image_id": "The picture's id (img-…), or a video's or project's own copy of one (s-…)",
+        "question": "What to look for",
+        "variant": "A variant's id or name (else the default look)"
+      }
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "about": "What Auto-pilot is told about this folder's tools: what each one does (description), the line the chat shows while one runs (progress), and what each of its settings is (parameters; \"pieces.shape\" is the shape of each piece). {{name}} puts in the part of that name. The tools themselves, their settings, their types and who may use them stay in the code, found by id. A tool whose words are missing isn't offered, and the log says which. A change shows after a restart. parts.builder_help is how a character's spec looks, as the builder's tools answer it.",
+  "parts": {
+    "builder_help": [
+      "How a spec looks (only these keys; anything else is ignored by the builder, so it is refused here):",
+      "{\"name\": \"…\",",
+      " \"sliders\": {\"gender\": 0-1 (0 woman, 1 man), \"age\": years (1-90), \"height\": 0-1, \"weight\": 0-1 (0.5 average, 0.8 plump), \"muscle\": 0-1, \"proportions\": 0-1,",
+      "             \"african\": 0-1, \"asian\": 0-1, \"caucasian\": 0-1 (mix; South Asian ≈ asian 0.6 + caucasian 0.4),",
+      "             and any detail's key from \"details\" below, e.g. \"head/head-age-decr|incr\": -1 to 1 (a range: -1 = the first end, 1 = the second)},",
+      " \"colors\": {\"hair\": \"#rrggbb\", \"skin\": \"#rrggbb\"},",
+      " \"tints\": {\"skin\": \"#rrggbb\", \"<a clothes id>\": \"#rrggbb\" (colours that piece of clothing)},",
+      " \"clothes\": [clothes ids from \"clothes\"; one \"covers\": \"full\", or a \"top\" with a \"bottom\"; shoes too],",
+      " \"hair\": a \"hair\" id, \"eyebrows\": an \"eyebrows\" id, \"eyes\": an \"eyes\" id, \"skin\": a \"skins\" id or \"auto\", \"body\": a \"bodies\" id,",
+      " \"pieces\": [{\"piece\": a \"pieces\" name, \"color\": \"#rrggbb\"}], \"arms_down\": degrees (24),",
+      " \"ornaments\": [{\"prop\": the picture id of a saved 3D prop (a 3D thing in Catalog → Images), \"name\": its name, \"at\": \"head\" | \"face\" | \"neck\" | \"chest\" | \"back\" | \"waist\" | \"wrist\" | \"hand\" | \"ankle\",",
+      "                \"side\": \"l\" | \"r\" (wrist, hand, ankle; \"l\" is the left of the screen), \"size\": 1 (fits the spot; 2 twice as big), \"x\", \"y\", \"z\": moved right / up / forward in % of the height (usually 0),",
+      "                \"rx\", \"ry\", \"rz\": turned, degrees (usually 0)}] (at most 12; they move with the body. A prop changed later shows only after the character is saved again)}",
+      "Always choose \"clothes\" and \"hair\" yourself: left out, the builder puts on its defaults (a casual suit or T-shirt and jeans, long or short hair), whatever the brief says. Tint the clothes (\"tints\") to the brief's colours.",
+      "Nothing in the lists below fits exactly (no saree, no bun)? Take the closest (a saree ≈ the long full skirt with a top, both tinted; a bun ≈ the ponytail or bob, in the hair colour) and say so; the owner's guide on adding new things to 3D characters says how more can be added.",
+      ""
+    ]
+  },
+  "tools": [
+    {
+      "id": "character_parts",
+      "description": "The 3D character builder's parts: sliders, colours, clothes, hair, face shapes; what a spec may hold.",
+      "progress": "Read the 3D builder's parts"
+    },
+    {
+      "id": "ornament_places",
+      "description": "Where each saved 3D prop last sat on a character (places.<prop picture id>.spots.<spot>, a spot like head or wrist-l, with x y z rx ry rz size): copy those numbers into a spec's ornaments to wear it the same way on another character.",
+      "progress": "Read where the worn props sat"
+    },
+    {
+      "id": "try_3d_character",
+      "description": "Make a body from a spec to check it builds (nothing saved). Its answer is a .glb file, which can't be looked at: to see it, save it (save_3d_character), wait_for_page_jobs, then look_at_picture on the picture id.",
+      "progress": "Tried a 3D character",
+      "parameters": {
+        "spec": "The builder's spec"
+      }
+    },
+    {
+      "id": "save_3d_character",
+      "description": "Save a 3D character built from a spec (as character_parts describes: sliders, colors, tints, pieces) to Catalog → Images as a .glb with its poster. Give image_id to change one you made before. Try the spec with try_3d_character first. Then call wait_for_page_jobs: it gives the saved picture's id; look at it with look_at_picture and, if it's off, save again with image_id.",
+      "parameters": {
+        "name": "Its name (≤ 80)",
+        "spec": "The builder's spec",
+        "image_id": "A 3D character to change (optional)",
+        "description": "What it shows, 20–2,000 characters: who it is, look, clothes, how it is meant to be used (required for a new one)",
+        "tags": "2–12 tags: character first, then what it is (girl, grandmother, village…), and 3d (required for a new one)",
+        "aliases": "Other names to find it by (optional)"
+      }
+    }
+  ]
+}

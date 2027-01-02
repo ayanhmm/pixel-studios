@@ -1,0 +1,96 @@
+{
+  "about": "What Auto-pilot is told about this folder's tools: what each one does (description), the line the chat shows while one runs (progress), and what each of its settings is (parameters; \"pieces.shape\" is the shape of each piece). {{name}} puts in the part of that name. The tools themselves, their settings, their types and who may use them stay in the code, found by id. A tool whose words are missing isn't offered, and the log says which. A change shows after a restart.",
+  "tools": [
+    {
+      "id": "set_video_settings",
+      "description": "Change a video's settings: title, script, stage, crop, brand (watermarks), language, voice, emotions (its own versions of dialogue deliveries: {name: {what differs here}}), subtitles, template, sound (its baseline audio: an Audio card's id or name), maker, camera, voice_volume (50–300), loudness (off|normal), video_checks (off|on), equaliser (off or an equaliser's id: see equalisers; needs the voice studio add-on), auto_ducking (off|on: the music drops under the voice; needs the voice studio add-on), scenes_silent (true: the scenes' own voices are neither made nor heard, for a video with one long voice in audio.tracks; their words stay), video_style (none or a style's id from studio_resources) and video_style_settings ({key: value}; needs the video styles add-on) (null = the project's), alerts ({off: [\"scene id|kind\"], own: [{text, scene_id?}]}: only when the owner asks to turn one off or add one). Guide: api.md (POST /reels/<rid>).",
+      "progress": "Changed the settings of",
+      "parameters": {
+        "video_id": "The video's id",
+        "fields": "The fields to change"
+      }
+    },
+    {
+      "id": "add_scene",
+      "description": "Add a scene (clip) at the end of a video.",
+      "progress": "Added a scene to",
+      "parameters": {
+        "video_id": "The video's id",
+        "prompt": "What the scene shows"
+      }
+    },
+    {
+      "id": "change_scene",
+      "description": "Change one scene: prompt, name, description, narration, on_screen_text, caption_text (captions of its own instead of the narration: send narration null with it; null = the narration again), camera, length, maker, crop, brand, template, video_style (a whole look for this scene, ids and settings in studio_resources; none = no style), video_style_settings, cast, images (place, characters, things take the video's card ids, s-…; a card's name or a Catalog picture's id or name is turned into its card id; with layers, morphs, variants), sfx, elements, bg, voice_pick, emotion and lines (dialogue deliveries by name), emotions (this scene's own versions of them: {name: {what differs: description, speed, pitch, volume, reverb, pause}})… (null takes a field away). Voice timing and dead air are fixed here too: length (null: follows its voice again), pause_after, [pause …] in lines, speed, direction (how to say it, ≤300, scene or line, for voice models that act), voice_more pieces' start and offset, voice_remake: true. Guides: video-json.md, templates.md.",
+      "progress": "Changed a scene of",
+      "parameters": {
+        "video_id": "The video's id",
+        "scene_id": "The scene's (clip's) id",
+        "fields": "The scene's fields to change"
+      }
+    },
+    {
+      "id": "duplicate_scene",
+      "description": "A copy of a scene right after it.",
+      "progress": "Copied a scene of",
+      "parameters": {
+        "video_id": "The video's id",
+        "scene_id": "The scene's (clip's) id"
+      }
+    },
+    {
+      "id": "reorder_scenes",
+      "description": "Put a video's scenes in a new order (list every scene id once).",
+      "progress": "Reordered the scenes of",
+      "parameters": {
+        "video_id": "The video's id",
+        "clip_ids": "Every scene id, in the new order"
+      }
+    },
+    {
+      "id": "scene_template_spec",
+      "description": "Exactly what a scene's template will draw: frame, needs, notes, cast, slots and the scene's pictures. Read before changing a scene's cast or template settings.",
+      "progress": "Read what this scene's template draws:",
+      "parameters": {
+        "video_id": "The video's id",
+        "scene_id": "The scene's (clip's) id"
+      }
+    },
+    {
+      "id": "video_warnings",
+      "description": "A video's warnings that need no drawing, all of them, as the studio computes them: Left out and Missing pictures (MUST FIX: the video would come out without something), Not the video's own, Voice, Camera, and the whole video's Cover (no cover, no covers). The save and edit tools already add the lines for what they changed; use this after a build or when a long list was cut. only: \"video\" = only the whole video's.",
+      "progress": "Read the warnings of",
+      "parameters": {
+        "video_id": "The video's id",
+        "only": "video: only the whole video's warnings"
+      }
+    },
+    {
+      "id": "trim_scene_ends",
+      "description": "End scenes that drag (their Dragging scene warning) sooner, keeping every word, movement, sound and ending. Only scenes the owner's page has drawn since they changed can be trimmed; the answer lists the rest with why.",
+      "progress": "Trimmed the ends of scenes of",
+      "parameters": {
+        "video_id": "The video's id",
+        "scenes": "The scenes' ids"
+      }
+    },
+    {
+      "id": "move_card_to_project",
+      "description": "Move one of a video's own cards (images, videos or elements) into its project so every video can use it.",
+      "progress": "Moved a card into its project:",
+      "parameters": {
+        "video_id": "The video's id",
+        "fields": "{kind: images|videos|elements, id or index, clash?: use|both}"
+      }
+    },
+    {
+      "id": "set_project_settings",
+      "description": "Change a project's settings: name, topic, description, clip_length, format, voice, emotions (its own versions of dialogue deliveries: {name: {what differs here}}), template, sound (its videos' baseline audio: an Audio card's id or name), video_style, video_style_settings (new videos only), brand (watermarks), styles (Creation style picks), audios… Send its id.",
+      "progress": "Changed the project",
+      "parameters": {
+        "id": "The project's id",
+        "fields": "The fields to change"
+      }
+    }
+  ]
+}
