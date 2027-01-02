@@ -65,6 +65,8 @@ public final class Config {
 
     /** What each built-in site is good for and how to use it, in the words of its config file ("usageNotes"), by site id. */
     public static Map<String, String> siteUsageNotes() { return registry == null ? Map.of() : registry.usageNotes(); }
+    /** (2027-01-02) A built-in site id → its config's "logo", a short name that connections.Logos finds the picture of. */
+    public static Map<String, String> siteLogos() { return registry == null ? Map.of() : registry.logos(); }
 
     /** The AI providers this add-on's providers.json offers, in its order. */
     public static List<Provider> providers(Path addOnFolder) { return registry == null ? List.of() : registry.providers(addOnFolder); }

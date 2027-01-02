@@ -1,6 +1,7 @@
 {
   "id": "background-remover-in-the-browser",
   "name": "Background remover in the browser",
+  "logo": "hugging-face",
   "url": "https://huggingface.co/spaces/Xenova/remove-background-web",
   "description": "Runs the model in your own browser (Transformers.js): the picture never leaves your Mac. Free. Running when checked.",
   "plan": "free",

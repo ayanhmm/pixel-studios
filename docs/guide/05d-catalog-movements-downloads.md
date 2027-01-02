@@ -21,7 +21,7 @@ An SVG thing can also have **moving parts**, like a rigged character: groups wit
 | `ps-glow` | glows brighter and dimmer | |
 | `ps-flame` | flickers | its centre |
 
-Add `data-pivot="x y"` (in the SVG's own units) to turn a part around another point; that's best for tails and wings. Draw it as it's seen in the scene (side-on for animals), filling its square. It's worth it for things that come back often, like a project's mascot animal; most things are fine with **Moves** alone. The sample bird (`static/template-samples/thing-bird.svg`) shows how.
+Add `data-pivot="x y"` (in the SVG's own units) to turn a part around another point; that's best for tails and wings. Draw it as it's seen in the scene (side-on for animals), filling its square. It's worth it for things that come back often, like a project's mascot animal; most things are fine with **Moves** alone. The sample bird (`static/graphics/template-samples/thing-bird.svg`) shows how.
 
 **Wind and waves as movements** (2026-12-29): Catalog → Rigging → Movements has **Wind, gentle breeze**, **Wind, strong**, **Waves, floating gently** and **Waves, stormy**, each for 2D and for 3D. The wind blows to the right of the screen. They fit any picture that moves: in the wind the whole picture leans, and its leaves, petals, hair, cape, scarf or tail stream, whichever it has; on the waves it rises, falls and rocks like a boat. In 3D, **Leaves in the wind (3D)** also puts a crown and shoulders of leaves on a character.
 *How to give a character something that moves in the wind:* Workshop → Drawing desk → build a character → **Moves in the wind**: leaves on the head, a scarf or a cape. Long hair and a braid move too. Save it, then its **✎ Edit → Movements** → add a Wind movement. For a 3D character add **Leaves in the wind (3D)**.
@@ -67,11 +67,11 @@ Add `data-pivot="x y"` (in the SVG's own units) to turn a part around another po
 - **Each scene is checked against its template:** "needs 2 characters, has 1", "needs a place", "needs on-screen text", or "Krishna has no picture yet". **AI Scripts** shows the same check for each scene before you create the video.
 - A template in use can't be deleted; neither can a block one of your templates uses.
 
-![Resources → Templates](../../static/guide/templates.jpg)
+![Resources → Templates](../../static/graphics/guide/templates.jpg)
 
-![A template on its own page: its blocks, the template playing, what it needs](../../static/guide/template-editor.jpg)
+![A template on its own page: its blocks, the template playing, what it needs](../../static/graphics/guide/template-editor.jpg)
 
-![⑂ Split into clips: the script's parts become clips on the scene board](../../static/guide/split-script.mp4)
+![⑂ Split into clips: the script's parts become clips on the scene board](../../static/graphics/guide/split-script.mp4)
 
 1. Pick a project → **＋** (beside **Edit project**) for a **New video**. Type a title, an optional **script** (voiceover, on-screen text, notes), and one clip idea per line (most videos are 3–6 clips of 5 seconds). Then either:
    - **Create & start making clips**, or
@@ -86,7 +86,7 @@ Add `data-pivot="x y"` (in the SVG's own units) to turn a part around another po
 
 **Resources → Branding → Watermarks** (the **watermarks add-on**: see **Add-ons**) is where watermarks are made, edited and sorted. Each is a **card** with its preview; the bar above filters them (text, pictures, waiting), searches and sorts. **Click a card** to edit it on **a page of its own**, with its name and folder in a bar on top, two side tabs (**What it is**, **Where it sits**) and a large preview with the shapes above it; **Save watermark** keeps it, and changes not saved yet wait while you look elsewhere. **＋** opens **Workshop → Watermark maker** (also at the foot of a video's **Branding → Crop & watermark**), where **Made from** has two ways: the **Watermark creator** (made here) or **Create externally**, which describes a logo and has an image site from Connections draw it: the prompt is copied, the site opens, and the first picture you download from it becomes the watermark (white made see-through if that is on). **Drag** a watermark onto a folder to move it in, or onto the list to take it out. The **Watermark creator** makes a **picture** (a PNG with a see-through background works best; kept in `user-data/branding/watermarks/pictures/`, apart from Catalog → Images) or a line of **text** with a **font** (the Mac's own fonts), **colour** and **style** (shadow, outline, dark box or plain), with a live preview. **Where it sits** sets its default place, size and opacity for every video shape: pick a shape (9:16, 4:5, 1:1, 16:9, 2:3, 4:3) to see it there, and tick **Only for this shape** to give that shape its own place. Folders (the folder button; rename or remove on hover) group them; each watermark's folder menu moves it.
 
-![A watermark's own page: what it is, a large canvas, where it sits](../../static/guide/watermark-editor.jpg)
+![A watermark's own page: what it is, a large canvas, where it sits](../../static/graphics/guide/watermark-editor.jpg)
 
 **One crop and watermark for the whole video.** The card **Crop & watermark for this video** sets them for this video only: choose **One crop for every clip of this video** and drag the box, so all its clips are cut to the same size, and pick its own watermark (or **None**). Both start as the project's (**The project's crop**, **Same as the project**).
 

@@ -5,7 +5,7 @@ The logo of each model that comes with the app, or of who makes it: 128 px PNGs 
 | File | Whose | Used by |
 |---|---|---|
 | `draw-things.png` | the Draw Things app, which runs them | Anything V3, DreamShaper 8 |
-| `google.png` | Google | EmbeddingGemma |
+| `google.png` | Google: kept once with the studio, in `static/graphics/company-logos/` (2027-01-02: it was the same file) | EmbeddingGemma |
 | `apple.png` | Apple (github.com/apple) | Apple Vision background removal |
 | `ggml.png` | ggml, who make whisper.cpp (github.com/ggml-org) | whisper.cpp word timings |
 | `hexgrad.png` | hexgrad, who makes Kokoro (huggingface.co/hexgrad) | Kokoro voice |

@@ -1,6 +1,7 @@
 {
   "id": "editframe",
   "name": "Editframe",
+  "logo": "editframe",
   "url": "https://www.editframe.com",
   "description": "Renders HTML and web components to video, in the browser or with a CLI. Free for teams of up to 3, no account, local renders not metered; cloud rendering is paid.",
   "plan": "free + paid",

@@ -1,6 +1,7 @@
 {
   "id": "google-flow-veo",
   "name": "Google Flow (Veo)",
+  "logo": "google-flow-veo",
   "url": "https://labs.google/fx/tools/flow",
   "freePlan": "50 free credits a day; enough for Veo Fast clips, not the top Veo model. Can add sound.",
   "plan": "free + paid",

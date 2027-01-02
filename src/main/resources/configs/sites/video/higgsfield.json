@@ -1,6 +1,7 @@
 {
   "id": "higgsfield",
   "name": "Higgsfield",
+  "logo": "higgsfield",
   "url": "https://higgsfield.ai/",
   "freePlan": "Some free credits; camera-move presets (crash zoom, dolly) on top of other models.",
   "plan": "free + paid",

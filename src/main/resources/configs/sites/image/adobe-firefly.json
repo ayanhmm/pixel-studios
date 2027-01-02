@@ -1,6 +1,7 @@
 {
   "id": "adobe-firefly",
   "name": "Adobe Firefly",
+  "logo": "adobe-firefly",
   "url": "https://firefly.adobe.com",
   "description": "Trained on licensed content, so the safest for commercial use; a few free generations a month. Check whether free images get a visible mark.",
   "plan": "free + paid",

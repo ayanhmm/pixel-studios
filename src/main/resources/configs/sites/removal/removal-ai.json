@@ -1,6 +1,7 @@
 {
   "id": "removal-ai",
   "name": "Removal.ai",
+  "logo": "removal-ai",
   "url": "https://removal.ai",
   "description": "Free preview-size result; full resolution with credits.",
   "plan": "free + paid",

@@ -90,7 +90,7 @@
       "group": "Pictures & media",
       "data": {
         "title": "SVG things: draw them with moving parts",
-        "text": "When you make an SVG for a scene's thing (an animal, object or prop), prefer drawing it with named moving parts so it comes alive in the video: groups with ids ps-tail, ps-wing-l / ps-wing-r, ps-head, ps-eyes (or ps-eye-l / ps-eye-r), ps-ear-l / ps-ear-r, ps-leg-l / ps-leg-r, ps-fin, ps-petals, ps-leaves, ps-spin, ps-glow or ps-flame, each with data-pivot=\"x y\" at its joint (see static/template-samples/thing-bird.svg). Draw it side-on, filling a square viewBox, big and detailed rather than icon-like. Also set the Things block's Moves setting (sway, float, breathe, wiggle, spin, tilt, pulse or auto) so nothing sits still. Give it the tags thing and rigged, and reuse it rather than drawing it again.",
+        "text": "When you make an SVG for a scene's thing (an animal, object or prop), prefer drawing it with named moving parts so it comes alive in the video: groups with ids ps-tail, ps-wing-l / ps-wing-r, ps-head, ps-eyes (or ps-eye-l / ps-eye-r), ps-ear-l / ps-ear-r, ps-leg-l / ps-leg-r, ps-fin, ps-petals, ps-leaves, ps-spin, ps-glow or ps-flame, each with data-pivot=\"x y\" at its joint (see static/graphics/template-samples/thing-bird.svg). Draw it side-on, filling a square viewBox, big and detailed rather than icon-like. Also set the Things block's Moves setting (sway, float, breathe, wiggle, spin, tilt, pulse or auto) so nothing sits still. Give it the tags thing and rigged, and reuse it rather than drawing it again.",
         "group": "Pictures & media"
       }
     },

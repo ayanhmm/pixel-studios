@@ -54,3 +54,4 @@ No unit tests of its own. The API tests are all in `src/test/java/pixelstudios/w
 
 - Routes read the request, call into other packages (mostly a service behind an `api` interface; `app.Main` supplies it) and reply. A few small things, such as saving the general settings in `StudioRoutes`, are done in the route itself.
 - Requests are routed only here. The `layout_guard` test fails on a route method anywhere else, except in `addons`, where add-ons plug in their own routes (`addons.AddOns.route` and `openApi`).
+- `OldAddresses` (2027-01-02): where a picture that moved to `static/graphics/` is now (`configs/lists/old-addresses.json`); `FileServing` sends the browser on (301) when the old address has no file.

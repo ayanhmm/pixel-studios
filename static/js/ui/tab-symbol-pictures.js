@@ -39,7 +39,7 @@ const linePicture = (name, [a, b]) => `<svg viewBox="0 0 64 64" fill="none" stro
 // The picture of a name in the two lists: a file's image, or the disc drawn from its shapes ("" when there is none)
 function tabPicture(name) {
   if (!name) return "";
-  if (name.startsWith("/")) return `<img src="/icons${esc(name)}.svg" alt="">`;
+  if (name.startsWith("/")) return `<img src="/graphics/app-icons${esc(name)}.svg" alt="">`;
   const p = TAB_PICTURES[name]; if (!p) return "";
   return `<svg viewBox="0 0 64 64" fill="#fff" stroke-linecap="round" stroke-linejoin="round" style="background:linear-gradient(135deg, ${p[0]}, ${p[1]})">${p[2].replace(/"C"/g, `"${p[1]}"`)}</svg>`;
 }

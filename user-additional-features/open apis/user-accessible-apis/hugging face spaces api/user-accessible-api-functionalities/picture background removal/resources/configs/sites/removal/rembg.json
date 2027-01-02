@@ -1,6 +1,7 @@
 {
   "id": "rembg",
   "name": "RemBG",
+  "logo": "hugging-face",
   "url": "https://huggingface.co/spaces/KenjieDec/RemBG",
   "description": "rembg's open models (u2net, isnet) as a free Space; Gradio API without an account. Running when checked.",
   "plan": "free",

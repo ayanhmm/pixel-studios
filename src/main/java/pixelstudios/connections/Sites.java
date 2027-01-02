@@ -27,7 +27,7 @@ import java.util.Map;
  * <p>Limits come from each built-in site's config file ("limits", estimated from each free plan); the owner's own (for a subscription)
  * are kept in user-data/catalog/site-settings/&lt;id&gt;.json. {count: 0} means no limit. Usage is every video, captioned version
  * or picture that arrived from the site, plus what the owner adds by hand, in user-data/catalog/site-usage/&lt;id&gt;.json.
- * Icons: the owner's own (user-data/catalog/site-icons/), else the site's logo kept with the app (static/site-logos/&lt;id&gt;.png) or with its add-on (logos/).
+ * Icons: the owner's own (user-data/catalog/site-icons/), else the logo its config names, found by {@link Logos}.
  */
 public final class Sites {
     private Sites() {}
@@ -125,8 +125,7 @@ public final class Sites {
         o.put(ConnectionKeys.LIMIT_OWN, !SiteSettings.limit(id).isEmpty());
         o.put(Keys.USED, used(id, Util.str(l, ConnectionKeys.PER).isEmpty() ? "day" : Util.str(l, ConnectionKeys.PER)));
         String own = SiteSettings.icon(id);
-        o.put(Keys.ICON, !own.isEmpty() && Files.isRegularFile(Config.ud().resolve(own)) ? "/user-data/" + own
-                : Files.isRegularFile(Config.staticDir().resolve("site-logos").resolve(id + ".png")) ? "/site-logos/" + id + ".png" : Util.truthy(o, Keys.LOCAL) ? Util.str(o, Keys.ICON) : AddOns.logo(id));   // a model on this computer brings its own
+        o.put(Keys.ICON, Logos.forSite(id, o));   // (2027-01-02) the one shared lookup: his own icon, the logo its config names, a model on this computer's own
         o.put(ConnectionKeys.ICON_OWN, !own.isEmpty());
         if (!Util.truthy(o, Keys.LOCAL)) UsageNotes.addOut(o, SiteSettings.usageNotes(id), Config.siteUsageNotes().getOrDefault(id, ""));   // a model on this computer brings its own
         Object t = SiteSettings.lastTest(id);

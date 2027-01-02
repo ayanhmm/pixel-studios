@@ -19,6 +19,7 @@ final class ConfigRegistry {
     private final Map<String, Map<String, Object>> sites = new LinkedHashMap<>();
     private final Map<String, Object> limits = new LinkedHashMap<>(), watermarks = new LinkedHashMap<>();
     private final Map<String, String> usageNotes = new LinkedHashMap<>();
+    private final Map<String, String> logos = new LinkedHashMap<>();   // (2027-01-02) a built-in site id → its "logo" name
     private final Map<Path, List<Provider>> providers = new LinkedHashMap<>();
     private final Map<String, Map<String, Object>> lists = new LinkedHashMap<>();
     private ConfigSource source;
@@ -58,6 +59,7 @@ final class ConfigRegistry {
             if (e.limits() != null) limits.put(id, e.limits());
             if (e.watermarks() != null) watermarks.put(id, e.watermarks());
             if (!e.usageNotes().isEmpty()) usageNotes.put(id, e.usageNotes());
+            if (!e.logo().isEmpty()) logos.put(id, e.logo());
         }
     }
 
@@ -76,6 +78,7 @@ final class ConfigRegistry {
     Map<String, Object> limits() { return Collections.unmodifiableMap(limits); }
     Map<String, Object> watermarks() { return Collections.unmodifiableMap(watermarks); }
     Map<String, String> usageNotes() { return Collections.unmodifiableMap(usageNotes); }
+    Map<String, String> logos() { return Collections.unmodifiableMap(logos); }
     List<Provider> providers(Path addOn) { return providers.getOrDefault(key(addOn), List.of()); }
     Map<String, Map<String, Object>> lists() { return Collections.unmodifiableMap(lists); }
     ConfigSource source() { return source; }

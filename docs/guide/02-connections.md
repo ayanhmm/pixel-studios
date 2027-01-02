@@ -103,11 +103,11 @@ The built-in open APIs: Openverse and CREMA-D (audio), Wikimedia Commons, Lottie
 
 The 17 built-in sites: Kling, Seedance (Dreamina), PixVerse, Hailuo (MiniMax), Google Flow (Veo), Google Vids, Wan (Alibaba), Vidu, Krea, Leonardo, Pika, Luma Dream Machine, Runway, Higgsfield, Grok Imagine, Meta AI, Hedra.
 
-![Connections: one page, a menu at the top for its kinds](../../static/guide/catalog.jpg)
+![Connections: one page, a menu at the top for its kinds](../../static/graphics/guide/catalog.jpg)
 
-![A site's pop-up: its limit, how much is used, and where its watermark is](../../static/guide/site-popup.jpg)
+![A site's pop-up: its limit, how much is used, and where its watermark is](../../static/graphics/guide/site-popup.jpg)
 
-**Connections** shows each site as a small card with its logo (kept with the app in `static/site-logos/`, or with its open API's folder), its plan and how much of its limit is used. Click a card to open the site in a pop-up: **Limit** and **Usage notes** on top, then two closed sections, **Its watermark** and **Projects and downloads** (which projects use it, and where downloads are recognised from). Click its icon to give it your own picture (**↺ icon** goes back to its logo; yours are kept in `user-data/connections/site-icons/`).
+**Connections** shows each site as a small card with its logo (kept with the app in `static/graphics/site-logos/`, or with its open API's folder), its plan and how much of its limit is used. Click a card to open the site in a pop-up: **Limit** and **Usage notes** on top, then two closed sections, **Its watermark** and **Projects and downloads** (which projects use it, and where downloads are recognised from). Click its icon to give it your own picture (**↺ icon** goes back to its logo; yours are kept in `user-data/connections/site-icons/`).
 
 **Limits:** every site has a limit, like *6 a day* or *2 a week*, so you know when to stop and switch sites. Defaults are estimates from each free plan (`limits` in its config file); change one in the site's pop-up if you pay for more (**Use the default** goes back; empty or 0 = no limit; yours are kept in `user-data/connections/site-settings/`). Everything that arrives from a site counts (videos, captioned versions, pictures); in the pop-up, **Made today** has **−** and **+** for things made outside the studio, or type the number (uses on another device, or before you started); it is kept at once. **The most you can make** is the limit itself: change it and **Save limit** appears. The counts stay current by themselves: a download that arrives, or an hour or day going by, shows within half a minute, on the cards and in an open pop-up. Day and month counts start at midnight and on the 1st; hour and week counts are the last 60 minutes and 7 days. At the limit, its card turns red and **Copy prompt & open** asks before going on.
 

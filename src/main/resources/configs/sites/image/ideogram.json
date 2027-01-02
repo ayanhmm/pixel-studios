@@ -1,6 +1,7 @@
 {
   "id": "ideogram",
   "name": "Ideogram",
+  "logo": "ideogram",
   "url": "https://ideogram.ai",
   "description": "The best at readable text inside pictures, good for thumbnails. Free: 30 credits a week, and free images are public.",
   "plan": "free + paid",

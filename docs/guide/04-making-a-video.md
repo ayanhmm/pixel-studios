@@ -2,13 +2,13 @@
 
 ## Making a video
 
-![How a video is made: you write, copy and generate; the studio picks it up, builds and posts](../../static/guide/how-a-video-is-made.svg)
+![How a video is made: you write, copy and generate; the studio picks it up, builds and posts](../../static/graphics/guide/how-a-video-is-made.svg)
 
 The video's page is laid out like an editor:
 
-![The video page: script on the left, the monitor in the middle, the tabs on the right, the scenes along the bottom](../../static/guide/video-editor.svg)
+![The video page: script on the left, the monitor in the middle, the tabs on the right, the scenes along the bottom](../../static/graphics/guide/video-editor.svg)
 
-![The same page with a built video](../../static/guide/video-editor.jpg)
+![The same page with a built video](../../static/graphics/guide/video-editor.jpg)
 
 - **Top bar** (2026-12-18: the video page has no header of its own any more): the project's name (click it to go back to the project) and the video's title. Right under it, pinned as you scroll, are **the video's tabs** (Clips editor, Setup, Branding…, below; the first was called Timeline until 2026-12-19). The title is renamed in **Setup → Details**, where **Delete video** is too (2026-12-31).
 - **🎞 Clips editor tab** (called Timeline until 2026-12-19; only its name changed): the scenes along the top, and its header starts with **Script | Produce** (2026-12-31, in place of **Start making clips** and **Back to script only**): Script is for writing, with the making tools hidden; Produce is for building scenes and compiling. Nothing is deleted either way, Undo takes it back, and what you typed in the writing desk is saved when you switch to Produce. Then come the phase, **⚠ Alerts** (a list by scene: each has a switch to turn it off, kept at once, and you can add alerts of your own about a scene or the whole video; called Warnings until 2026-12-29; it also says when a scene uses a movement its picture's variant has no part for) and **🎬 Compile** (joins the ready scenes into the finished video, with their voices, music, crop and watermarks, through the **build queue**; it's what the guide calls **Build**). Under the scenes: the monitor and the clip panel.
@@ -81,13 +81,13 @@ Choose how its **Scenes** go in (into this video's scenes in order, or by their 
 
 **Images: characters, places and things** (every video): **Components → Images** keeps a video's **characters, places and things** for continuity: each with a picture and a short description of how it looks. A project can keep **common** ones too (its page → **Images**, with **＋ From your images** too): every video in it shows them in Components → Images and can tick them on its clips, next to its own. (There's no 📖 Story button or story switch any more: every video works this way.) Each has three buttons: **📁** uploads a picture from your Mac, **🖼** opens your images in a pop-up to choose one (search, tag filter; ones tagged with its kind first), and **🎨** makes it on an image website from Connections: the prompt (from its name, description and the project's style words) is copied, the site opens, and the next picture you download from that site is used. **Add from catalog** (2026-12-15), the small button under **Add** on the Images cards and on the Videos cards (a video's Components and a project's): pick one of your Catalog images (the ones tagged with the kind you chose in the box come first) or one of your Catalog videos, and the card is made already filled in: its **name**, its **description** (as the card's notes, so you needn't describe it again), its **kind** (from the picture's tags: character, place or thing) and its picture or video, linked to the Catalog item (the card uses that file; nothing is made again). A name you typed in the box before pressing it is kept; what the Catalog doesn't know stays blank for you to fill in. **Undo** takes the card off again. (**＋ From your images** at the top does the same for pictures.) The audio parts of Components (Background music, Audio, a project's Audio) aren't cards: they already pick straight from Catalog → Audios, with nothing to describe. On each clip, its **Images** tab (and **BG** for the place) picks who and what is in it, and their descriptions are added to its prompt, so they look the same in every clip. (The older **In this scene** ticks in the Idea tab are gone since 2026-11-29: what was ticked was moved into each scene's Images on start, where that scene had none of that kind yet.) Pictures are kept in the video's folder (`images/`); a project's common ones in `user-data/media/images/project-images/<project>/`.
 
-![A video's images: its characters and places](../../static/guide/editor-story.jpg)
+![A video's images: its characters and places](../../static/graphics/guide/editor-story.jpg)
 
-![The crop box: what's kept, what's cut off, and where the watermarks are](../../static/guide/crop-box.svg)
+![The crop box: what's kept, what's cut off, and where the watermarks are](../../static/graphics/guide/crop-box.svg)
 
-![The Crop & watermark tab: the box on the video, the controls beside it](../../static/guide/editor-crop.jpg)
+![The Crop & watermark tab: the box on the video, the controls beside it](../../static/graphics/guide/editor-crop.jpg)
 
-![Dragging the crop box on the video, then hiding it with 👁](../../static/guide/crop-on-the-video.mp4)
+![Dragging the crop box on the video, then hiding it with 👁](../../static/graphics/guide/crop-on-the-video.mp4)
 
 **Crop & watermark on the video itself:** with **Branding → Crop & watermark** open, the monitor shows a clip of this video with the video's crop box, the site's watermark areas and your watermarks on it: drag the box, click a watermark to pick it and drag it. The tab holds only the controls (whose crop, the numbers, ⌖ Site's marks, your watermarks). **👁** at the top right of the monitor hides or shows everything drawn over the video, so you can watch it as it is; the choice is remembered.
 

@@ -1,6 +1,7 @@
 {
   "id": "krea",
   "name": "Krea",
+  "logo": "krea",
   "url": "https://www.krea.ai/video",
   "freePlan": "100 free units a day; runs several models (Kling, Wan, Hailuo and more) in one place.",
   "plan": "free + paid",

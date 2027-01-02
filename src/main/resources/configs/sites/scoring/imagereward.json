@@ -1,6 +1,7 @@
 {
   "id": "imagereward",
   "name": "ImageReward",
+  "logo": "hugging-face",
   "url": "https://huggingface.co/spaces/zai-org/ImageReward",
   "description": "Images: a human-preference score for a picture and its prompt (which of several a person would pick). Not running when checked (build error).",
   "notes": "A free Hugging Face Space: it can sleep, move or break.",

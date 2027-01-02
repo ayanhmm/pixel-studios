@@ -1,0 +1,39 @@
+{
+ "about": "(2027-01-02) The studio's pictures moved to static/graphics/. An old address still works: the server sends the browser on to the new one (301). files: one old address → its new one, first (a picture kept once for several connections sends each old name to the one kept). folders: an old folder → its new one, for every other file in it. Read by web.OldAddresses; only for a file the old folder no longer has.",
+ "files": {
+  "/logo.svg": "/graphics/brand/logo.svg",
+  "/site-logos/audiobox-aesthetics.png": "/graphics/company-logos/hugging-face.png",
+  "/site-logos/background-removal-not-lain.png": "/graphics/company-logos/hugging-face.png",
+  "/site-logos/background-remover-in-the-browser.png": "/graphics/company-logos/hugging-face.png",
+  "/site-logos/birefnet.png": "/graphics/company-logos/hugging-face.png",
+  "/site-logos/bria-rmbg-2-0.png": "/graphics/company-logos/hugging-face.png",
+  "/site-logos/canva-background-remover.png": "/graphics/site-logos/canva-magic-media.png",
+  "/site-logos/capcut-captions.png": "/graphics/site-logos/capcut.png",
+  "/site-logos/clipscore.png": "/graphics/company-logos/hugging-face.png",
+  "/site-logos/creatomate-api.png": "/graphics/site-logos/creatomate.png",
+  "/site-logos/google-flow-images.png": "/graphics/site-logos/google-flow-veo.png",
+  "/site-logos/google-vids.png": "/graphics/company-logos/google.png",
+  "/site-logos/hpsv2.png": "/graphics/company-logos/hugging-face.png",
+  "/site-logos/hugging-face-spaces-api.png": "/graphics/company-logos/hugging-face.png",
+  "/site-logos/imagereward.png": "/graphics/company-logos/hugging-face.png",
+  "/site-logos/kapwing-subtitler.png": "/graphics/site-logos/kapwing.png",
+  "/site-logos/kapwing-templates.png": "/graphics/site-logos/kapwing.png",
+  "/site-logos/krea-images.png": "/graphics/site-logos/krea.png",
+  "/site-logos/meta-ai-images.png": "/graphics/site-logos/meta-ai.png",
+  "/site-logos/pickscore.png": "/graphics/company-logos/hugging-face.png",
+  "/site-logos/rembg.png": "/graphics/company-logos/hugging-face.png",
+  "/site-logos/shotstack-api.png": "/graphics/site-logos/shotstack.png",
+  "/site-logos/vbench-leaderboard.png": "/graphics/company-logos/hugging-face.png",
+  "/site-logos/video-background-removal.png": "/graphics/company-logos/hugging-face.png",
+  "/site-logos/videoscore-2.png": "/graphics/company-logos/hugging-face.png",
+  "/site-logos/vqascore.png": "/graphics/company-logos/hugging-face.png",
+  "/site-logos/youtube-audio-library.png": "/graphics/company-logos/google.png"
+ },
+ "folders": {
+  "/brand/": "/graphics/brand/",
+  "/icons/": "/graphics/app-icons/",
+  "/guide/": "/graphics/guide/",
+  "/template-samples/": "/graphics/template-samples/",
+  "/site-logos/": "/graphics/site-logos/"
+ }
+}

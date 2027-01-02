@@ -1,6 +1,7 @@
 {
   "id": "kapwing-video-background-remover",
   "name": "Kapwing video background remover",
+  "logo": "kapwing-video-background-remover",
   "url": "https://www.kapwing.com/tools/remove-background",
   "description": "One-click AI video background remover in Kapwing Studio. Free after email sign-up, but free exports carry a watermark, max 720p and 4 minutes per export (30 min a month).",
   "plan": "free + paid",

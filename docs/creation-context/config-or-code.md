@@ -22,6 +22,8 @@ Ask: *could someone want to add one, take one away, reorder them or reword one, 
 | Where a Catalog item came from: each source's saved id, shown name, source tag and other names; which tags an online library gives | `configs/lists/sources.json` (2027-01-02), each online library's own in its folder; read by the page and the server. Licence checks and how a library is called stay code |
 | An online library's search filters: id, label, choices, default, tip, in order; choices several libraries share alike | `configs/lists/library-filters.json` (2027-01-02), each library's own in its folder; what a choice sends and how the library is asked stay code |
 | The model names a message offers (“add one (goonj, Kokoro)”) | the models that come with the app, by role: each host's `pixel-host.json` in the locally hosted models add-on (`Models.offered`, `window.OFFERED_MODELS`), 2027-01-02 |
+| A connection's logo | its config's `"logo"` (2027-01-02), a short name; the picture in `static/graphics/site-logos/`, `company-logos/` or the add-on's `logos/`; the one lookup that finds it (`AddOns.logo`, `connections.Logos`) stays code |
+| Where a moved picture is now (an old address → the new one) | `configs/lists/old-addresses.json` (2027-01-02); sending the browser on stays code (`web/OldAddresses`) |
 | What a model on this Mac does (its role's name and picture), and the role a new model gets by its Connections section | the locally hosted models add-on's `resources/configs/lists/model-roles.json` (2027-01-02); `ModelRolesTest` checks it against `ai.ModelRole` |
 | Outside addresses, limits, on/off switches | the same folders |
 | The words of a "?" | `help-texts` files ([how-to-write-a-question-mark.md](how-to-write-a-question-mark.md)) |

@@ -1,6 +1,7 @@
 {
   "id": "luma-dream-machine",
   "name": "Luma Dream Machine",
+  "logo": "luma-dream-machine",
   "url": "https://dream-machine.lumalabs.ai/",
   "freePlan": "Limited free use; smooth camera moves, keyframes.",
   "plan": "free + paid",

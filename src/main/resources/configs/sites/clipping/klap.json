@@ -1,6 +1,7 @@
 {
   "id": "klap",
   "name": "Klap",
+  "logo": "klap",
   "url": "https://klap.app/",
   "description": "One trial video; downloading and posting clips needs a paid plan.",
   "plan": "paid",

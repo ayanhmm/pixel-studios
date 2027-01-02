@@ -1,6 +1,7 @@
 {
   "id": "adobe-express",
   "name": "Adobe Express",
+  "logo": "adobe-express",
   "url": "https://www.adobe.com/express/feature/image/remove-background",
   "description": "Free background remover (an Adobe account to download).",
   "plan": "free",

@@ -1,6 +1,7 @@
 {
   "id": "nasa-videos",
   "name": "NASA videos",
+  "logo": "nasa-videos",
   "url": "https://images.nasa.gov",
   "description": "Free videos from NASA's Image and Video Library (launches, spacewalks, the Earth from space, animations of planets, old missions), no account or key. Search and save them in Catalog > Videos > NASA at the quality you choose, as a scene's background (BG tab). Each card says how much is downloaded; NASA's own smaller copies are used. Kept without sound.",
   "plan": "free",

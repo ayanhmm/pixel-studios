@@ -5,7 +5,7 @@ function renderHome() {
   const first = S.projects[0];
   $("#main").innerHTML = `
     <section class="home-hero">
-      <img src="/logo.svg" alt="" width="72" height="72">
+      <img src="/graphics/brand/logo.svg" alt="" width="72" height="72">
       <div>
         <h2>Make short AI videos, keep them in one place, post them everywhere.</h2>
         <p class="muted">Use free AI video sites by hand, and Pixel Studios does the rest: it picks up your downloads, crops and joins the clips, and publishes to Instagram and YouTube.</p>

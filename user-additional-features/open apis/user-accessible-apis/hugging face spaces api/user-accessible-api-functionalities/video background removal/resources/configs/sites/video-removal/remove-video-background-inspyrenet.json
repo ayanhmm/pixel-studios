@@ -1,6 +1,7 @@
 {
   "id": "remove-video-background-inspyrenet",
   "name": "Remove Video Background (InSPyReNet)",
+  "logo": "remove-video-background-inspyrenet",
   "url": "https://huggingface.co/spaces/amirgame197/Remove-Video-Background",
   "description": "The transparent-background (InSPyReNet) model, fast or normal mode, giving a coloured or transparent WebM. The Space states no licence (the model's package is MIT); running when checked. Free Space, Gradio API without an account.",
   "plan": "free",

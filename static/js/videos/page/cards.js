@@ -71,8 +71,8 @@ const KIND_ICON = { layout: "▦", background: "🏞", character: "🧍", things
 const BLOCK_KINDS = [...TPL_SLOTS.slice(0, 2), "bg_element", ...TPL_SLOTS.slice(2)];   // Template blocks' tabs: Ambient motion beside Kinetics (not a slot)
 const needsText = (n) => !n ? "" : [n.characters ? `${n.characters} character${n.characters === 1 ? "" : "s"}` : "no characters", n.place === "required" ? "a place picture" : n.place === "optional" ? "a place picture (optional)" : "",
   n.text === "required" ? "on-screen text" : n.text === "optional" ? "on-screen text (optional)" : ""].filter(Boolean).join(" · ");
-const SAMPLE = { place: "/template-samples/place.svg", chars: ["/template-samples/character-a.svg", "/template-samples/character-b.svg"],
-  things: ["/template-samples/thing-bird.svg", "/template-samples/thing-lotus.svg", "/template-samples/thing-pot.svg"],
+const SAMPLE = { place: "/graphics/template-samples/place.svg", chars: ["/graphics/template-samples/character-a.svg", "/graphics/template-samples/character-b.svg"],
+  things: ["/graphics/template-samples/thing-bird.svg", "/graphics/template-samples/thing-lotus.svg", "/graphics/template-samples/thing-pot.svg"],
   text: "The flute that stopped time", narration: "When the flute played, all of Vrindavan stood still to listen." };
 const tpUsedBy = (id) => S.projects.filter((p) => p.template === id || (p.templates || []).includes(id));
 

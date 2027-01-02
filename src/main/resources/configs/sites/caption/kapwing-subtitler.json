@@ -1,6 +1,7 @@
 {
   "id": "kapwing-subtitler",
   "name": "Kapwing Subtitler",
+  "logo": "kapwing",
   "url": "https://www.kapwing.com/subtitles",
   "description": "Free: watermark bottom-right, 720p, up to 4 minutes, 250 MB uploads, a few auto-subtitle minutes.",
   "plan": "free + paid",

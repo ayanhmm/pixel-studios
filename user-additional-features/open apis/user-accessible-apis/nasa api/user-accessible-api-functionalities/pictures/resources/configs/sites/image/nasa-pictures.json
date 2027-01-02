@@ -1,6 +1,7 @@
 {
   "id": "nasa-pictures",
   "name": "NASA pictures",
+  "logo": "nasa-pictures",
   "url": "https://images.nasa.gov",
   "description": "Free pictures from NASA's Image and Video Library (planets, nebulae, rockets, astronauts, the Earth from space, old missions), no account or key. Search and save them in Catalog > Images > NASA, with the credit line kept.",
   "plan": "free",

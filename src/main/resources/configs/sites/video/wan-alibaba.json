@@ -1,6 +1,7 @@
 {
   "id": "wan-alibaba",
   "name": "Wan (Alibaba)",
+  "logo": "wan-alibaba",
   "url": "https://wan.video/",
   "freePlan": "Alibaba's own site for the Wan models; free credits (check the site).",
   "plan": "free + paid",

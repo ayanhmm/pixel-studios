@@ -1,6 +1,7 @@
 {
   "id": "birefnet",
   "name": "BiRefNet",
+  "logo": "hugging-face",
   "url": "https://huggingface.co/spaces/ZhengPeng7/BiRefNet_demo",
   "description": "The most accurate open model (MIT licence), as a free Hugging Face Space: its Gradio API answers without an account (the page's \"Use via API\"). Running when checked; free GPU time is limited.",
   "plan": "free",

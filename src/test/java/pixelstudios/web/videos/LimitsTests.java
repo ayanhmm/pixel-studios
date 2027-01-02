@@ -20,8 +20,8 @@ final class LimitsTests {
     /** Site limits (defaults, the owner's own), usage counted from what arrives, and site icons (logos kept with the app). */
     static void limits(TestContext ctx) {
         JsonValue k = VideoHelp.site("kling");
-        check(k.get("limit").get("count").is(6) && k.get("limit").get("per").is("day") && !k.get("limit_own").truthy() && k.get("icon").is("/site-logos/kling.png"), k);
-        eq(Http.call("GET", "/site-logos/kling.png").status(), 200);
+        check(k.get("limit").get("count").is(6) && k.get("limit").get("per").is("day") && !k.get("limit_own").truthy() && k.get("icon").is("/graphics/site-logos/kling.png"), k);
+        eq(Http.call("GET", "/graphics/site-logos/kling.png").status(), 200);
         for (JsonValue bad : List.of(JsonValue.obj("count", -1, "per", "day"), JsonValue.obj("count", 2, "per", "year"), JsonValue.obj("count", 1.5, "per", "day")))
             eq(VideoHelp.post("/api/sites/kling/limit", bad), 400, bad);
         JsonValue d = ok("/api/sites/kling/limit", JsonValue.obj("count", 2, "per", "hour"));
@@ -50,7 +50,7 @@ final class LimitsTests {
         check(up.status() == 200 && up.json().str("icon").startsWith("/user-data/connections/site-icons/"), up);
         eq(Http.call("GET", up.json().str("icon")).status(), 200);
         Api.delete("/api/sites/kling/icon");
-        eq(VideoHelp.site("kling").get("icon"), "/site-logos/kling.png");
+        eq(VideoHelp.site("kling").get("icon"), "/graphics/site-logos/kling.png");
         Api.delete("/api/reels/" + rid);
         Api.delete("/api/projects/" + p.str("id"));
     }

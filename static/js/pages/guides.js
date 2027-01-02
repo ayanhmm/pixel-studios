@@ -60,9 +60,9 @@ function mdToHtml(md) {
     if (h) { closeLists(); const html = inlineMd(h[2]); out.push(`<h${h[1].length} id="${headingId(html)}">${html}</h${h[1].length}>`); i++; continue; }
     if (/^---+\s*$/.test(line)) { closeLists(); out.push("<hr>"); i++; continue; }
     const img = line.match(/^!\[([^\]]*)\]\(([^)\s]+)\)\s*$/);
-    if (img) {   // (pictures are written ../../static/guide/<file> so GitHub shows them; the studio serves them at /guide/<file>) a picture, or a short screen recording (.mp4: plays only when you press play, like every video here)
+    if (img) {   // (pictures are written ../../static/graphics/guide/<file> so GitHub shows them; the studio serves them at /graphics/guide/<file>) a picture, or a short screen recording (.mp4: plays only when you press play, like every video here)
       closeLists();
-      const src = esc(img[2].replace(/^(\.\.\/)+static\/guide\//, "/guide/")), cap = img[1] ? `<figcaption>${inlineMd(img[1])}</figcaption>` : "";
+      const src = esc(img[2].replace(/^(\.\.\/)+static\/(graphics\/)?guide\//, "/graphics/guide/")), cap = img[1] ? `<figcaption>${inlineMd(img[1])}</figcaption>` : "";
       out.push(/\.mp4$/i.test(img[2])
         ? `<figure class="md-fig md-rec"><video src="${src}" poster="${src.replace(/\.mp4$/i, "-poster.jpg")}" controls muted playsinline preload="none"></video>${cap}</figure>`
         : `<figure class="md-fig"><a href="${src}" target="_blank" rel="noopener"><img src="${src}" alt="${esc(img[1])}" loading="lazy"></a>${cap}</figure>`);
@@ -112,7 +112,7 @@ function mdToHtml(md) {
 // one has a gradient) is drawn afresh wherever it shows: one kept answer drawn twice put the same id on the page twice.
 const guideIcon = (ic) => (typeof ic === "function" ? ic() : ic) || "";
 // The row of guides at the top of a guide's page.
-const guideTabs = (kind) => `<nav class="guide-tabs" aria-label="Guides"><a href="/home" class="guide-tab guide-home"><img src="/logo.svg" alt="" width="20" height="20"><span>Home</span></a>${guidesRow().map(([pg, k, label, ic]) =>
+const guideTabs = (kind) => `<nav class="guide-tabs" aria-label="Guides"><a href="/home" class="guide-tab guide-home"><img src="/graphics/brand/logo.svg" alt="" width="20" height="20"><span>Home</span></a>${guidesRow().map(([pg, k, label, ic]) =>
   `<a href="/${pg}" class="guide-tab ${k === kind ? "on" : ""}" ${k === kind ? 'aria-current="page"' : ""}>${guideIcon(ic)}<span>${esc(label)}</span></a>`).join("")}</nav>`;
 async function renderDocs(kind) {
   const page = docPage(kind);

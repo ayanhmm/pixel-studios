@@ -1,6 +1,7 @@
 {
   "id": "shotstack-api",
   "name": "Shotstack API",
+  "logo": "shotstack",
   "url": "https://shotstack.io/docs/api/",
   "description": "JSON timeline to video. The sandbox renders free with a watermark, at most 10 minutes each, and needs at least 1 credit. 10 signup credits for 30 days; no card.",
   "plan": "free + paid",

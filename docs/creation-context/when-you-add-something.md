@@ -102,6 +102,8 @@ Its name, description, order and values go in a config file, and the page only d
 | A kind of section or card | the lists in `static/styles/shell/section-shading.css`, so it is shaded like the rest; when it is a grid, `cards-keep-their-width.css` too, so nothing in it hangs over its edge (an add-on's card says `grid-template-columns: minmax(0, 1fr)` itself) |
 | A colour or shade | a variable in `themes-and-basics.css` (**a name that isn't there fails**; write `var(--warn)`, with no spare colour after a comma), in the dark **and both light blocks, which must be equal** |
 | A local or online model's logo | a 128 px PNG in the add-on's `logos/`, named by `"logo"` in `pixel-host.json` or `online-model.json` |
+| A connection's logo (2027-01-02) | a 128 px PNG in `static/graphics/site-logos/` (one connection's) or `company-logos/` (a company's that several show), or its add-on's `logos/`; `"logo"` in its config names it (a short name: small letters, numbers and dashes). Only from the company's own site or press page. `GraphicsTest` fails on a built-in connection with none |
+| A picture of the studio itself | the right folder of `static/graphics/` (see its README); never a new folder at the top of `static/`; an address that moves gets a line in `configs/lists/old-addresses.json` |
 | An icon | `static/js/ui/line-icons.js`; no emoji in names |
 | A script or style file of the studio | `static/index.html`, in the order it is needed; also `3d player/page/look.html` and the node tests, when a script they load on its own uses it; **no style sheet writes a rule for `[hidden]`** (case `hidden-things-stay-hidden`) |
 | A setting | Site Settings, its default, import and export of settings, the guide, a test case that turns it on and off |

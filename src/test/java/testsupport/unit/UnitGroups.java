@@ -93,6 +93,7 @@ public final class UnitGroups {
             pixelstudios.config.ConfigSourceTest.run();
             pixelstudios.config.SourceListTest.run();   // (2027-01-02) where a Catalog item came from: sources.json and each library's own
             pixelstudios.catalog.LibraryFiltersTest.run();   // (2027-01-02) the online libraries' search filters, each in its own folder
+            pixelstudios.connections.GraphicsTest.run();   // (2027-01-02) every picture named is in static/graphics/ or an add-on's logos/; every built-in connection names its logo
             pixelstudios.ai.IdeaStoreTest.run();   // (2027-01-02) the ideas' store: on files and in memory, the same rules   // (2027-01-02) the configs through one source: files and memory alike
             pixelstudios.connections.KeysFileTest.run();   // (2027-01-01) every connection's key in one file
             SiteValidatorsTest.run();

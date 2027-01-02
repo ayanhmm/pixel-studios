@@ -1,6 +1,7 @@
 {
   "id": "canva-background-remover",
   "name": "Canva background remover",
+  "logo": "canva-magic-media",
   "url": "https://www.canva.com/features/background-remover/",
   "description": "One click in Canva's editor; a Canva Pro feature.",
   "plan": "paid",

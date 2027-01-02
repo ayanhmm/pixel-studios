@@ -1,5 +1,5 @@
 // RULE: every entry in the left menu has a logo. Pass one: appIcon("<name>") for the app's own pages
-// (a file in static/icons/, part of the website, never user data), avatar(project) for projects
+// (a file in static/graphics/app-icons/, part of the website, never user data), avatar(project) for projects
 // (the only pictures the user sets), platformIcon(platform) for dashboards.
 // ---- Agent autopilot (2026-12-03, owner): the files an AI agent reads are an add-on; without it, what's for agents says so.
 const NO_AGENT = "Agent autopilot cannot connect. With it, an AI agent can write your scripts, build your videos and manage your library for you. Ask the administrator.";
@@ -34,9 +34,9 @@ function navItem(id, label, meta, active, logo) {   // meta is no longer shown (
   return `<a class="style-item ${active ? "active" : ""}" href="${esc(addr(id))}" data-nav="${esc(id)}" ${active ? 'aria-current="page"' : ""}>
     ${logo || avatar(null)}<div><div>${esc(label)}</div></div></a>`;   // the name only: no counts in the left menu. A real link (2026-12-17): ⌘-click opens it in a new tab; the plain click is the app's own link handler (core/dom.js)
 }
-// One of the app's built-in pictures, from static/icons/ (or the app logo).
+// One of the app's built-in pictures, from static/graphics/app-icons/ (or the app logo).
 const appIcon = (name, size = 26) =>
-  `<img class="avatar" src="${name === "logo" ? "/logo.svg" : name.startsWith("/addons/") ? esc(name) : `/icons/${esc(name)}.svg`}" alt="" style="width:${size}px;height:${size}px">`;   // (an add-on's own: its /addons/… address)
+  `<img class="avatar" src="${name === "logo" ? "/graphics/brand/logo.svg" : name.startsWith("/addons/") ? esc(name) : `/graphics/app-icons/${esc(name)}.svg`}" alt="" style="width:${size}px;height:${size}px">`;   // (an add-on's own: its /addons/… address)
 
 // A project's picture, or a coloured circle with its first letter when it has none.
 function avatar(p, size = 26) {

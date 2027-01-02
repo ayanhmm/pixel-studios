@@ -1,6 +1,7 @@
 {
   "id": "json2video",
   "name": "JSON2Video",
+  "logo": "json2video",
   "url": "https://json2video.com/docs/v2/",
   "description": "Renders a JSON timeline to video. Free: 600 credits (1 credit = 1 second, about 10 minutes) with a watermark; no card. Its page doesn't say if they renew monthly.",
   "plan": "free + paid",

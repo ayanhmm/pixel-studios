@@ -1,6 +1,7 @@
 {
   "id": "pixverse",
   "name": "PixVerse",
+  "logo": "pixverse",
   "url": "https://app.pixverse.ai/",
   "freePlan": "About 60 free credits a day plus a sign-up bonus, watermark, lower resolution. Native 9:16.",
   "plan": "free + paid",
