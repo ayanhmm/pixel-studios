@@ -14,6 +14,7 @@ import addontests.filmeditor.unit.FilmDaoTest;
 import addontests.filmeditor.unit.FilmServicesTest;
 import addontests.filmeditor.unit.FilmValidationTest;
 import addontests.localmodels.unit.ModelRunnerTest;
+import addontests.localmodels.unit.ModelRolesTest;
 import addontests.player3d.unit.ModelServiceTest;
 import addontests.player3d.unit.ModelValidatorTest;
 import addontests.publishing.instagram.unit.InstagramUnitTest;
@@ -111,6 +112,7 @@ public final class UnitGroups {
             BuildSignatureTest.run();
             FileServingTest.run();
             ModelRunnerTest.run();
+            ModelRolesTest.run();   // (2027-01-02) the locally hosted models' role names and pictures: one list, matching ModelRole
             ImageToolTest.run(ctx.tmp());
             NetTest.run();
             LogTest.run();

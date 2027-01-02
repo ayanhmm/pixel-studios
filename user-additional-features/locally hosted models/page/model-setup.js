@@ -8,7 +8,8 @@ let LM_SETUP_POP = "";   // the one whose page is open in the window ("" = the l
 let LM_OWN = false;   // your own model's form is open in the window
 let LM_SETUP_TIMER = 0;
 // The line icon of what a model does, for one with no logo of its own
-const LM_PIC = { voice: "mic", timing: "captions", render: "clip", image: "photo", music: "music", score: "target", cutout: "scissors", embedder: "compass", other: "chip" };
+const LM_PIC = Object.fromEntries(lmRoleList().filter((r) => r.picture).map((r) => [r.id, r.picture]));   // each role's picture (model-roles.json)
+if (!LM_PIC.other) LM_PIC.other = "chip";
 // On its page: a scorer or a remover only where it works on that kind of file (its pixel-host.json's "media"; pictures when it doesn't say)
 const setupHere = (m, kind) => m.show_in === kind && (!CONN_MEDIUM || !["score", "cutout"].includes(m.role) || (m.media?.length ? m.media : ["image"]).includes(CONN_MEDIUM));
 const setupsLeft = (kind) => (LM_SETUPS?.models || []).filter((m) => !m.added && setupHere(m, kind));
