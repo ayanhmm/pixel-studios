@@ -1,0 +1,8 @@
+{
+  "filters": {
+    "cv": [
+      {"id": "shape", "choices": [["any", "Any shape"], ["tall", "Tall (for 9:16)"], ["wide", "Wide"]], "tip": "Its shape: most are wide; a scene crops it to fill", "default": "any"},
+      {"id": "license", "choices": [["free", "Free to use (CC0, public domain, CC BY)"], ["nocredit", "No credit needed (CC0, public domain)"], ["all", "All free, with share-alike"]], "default": "free"}
+    ]
+  }
+}

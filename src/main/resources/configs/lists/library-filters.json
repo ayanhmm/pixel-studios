@@ -1,0 +1,7 @@
+{
+  "about": "The search filters of the online libraries (+ Add → Online libraries). filters: each search box's own, by its box (cm, ov…), in the order shown, each in the library's own folder (resources/configs/lists/library-filters.json): id (its place in the box's state, never change it), label (the words before it in More filters), choices ([what is sent, what is shown]; or the name of a shared list), tick (the words beside a tick box), default, tip. shared: the choices that several libraries offer exactly alike. What each choice sends and how the library is asked stay in code. Read by ui/library-search.js.",
+  "shared": {
+    "shapes": [["any", "Any shape"], ["tall", "Tall (for 9:16)"], ["wide", "Wide"], ["square", "Square-ish"]]
+  },
+  "filters": {}
+}

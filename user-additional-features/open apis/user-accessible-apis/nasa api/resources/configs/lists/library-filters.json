@@ -1,0 +1,8 @@
+{
+  "filters": {
+    "nasa": [
+      {"id": "shape", "choices": "shapes", "tip": "Its shape: a scene crops it to fill", "default": "any"},
+      {"id": "rights", "choices": [["nasa", "NASA's own"], ["all", "With other owners' too"]], "tip": "Whose: an item that names another owner is left out, or shown and marked", "default": "nasa"}
+    ]
+  }
+}

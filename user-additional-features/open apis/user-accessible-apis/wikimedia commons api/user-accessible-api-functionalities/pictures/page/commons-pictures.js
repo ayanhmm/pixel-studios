@@ -1,20 +1,20 @@
 // Wikimedia Commons pictures: the search box under ＋ Add → Online libraries (an open API of its own, 2026-12-03).
 // ---- Wikimedia Commons (Catalog → Images): free pictures and SVG drawings, saved
 // into your images with their licence and credit. Only free-to-use licences; SVGs are kept as code.
-const CM = { q: "", type: "svg", shape: "any", license: "free", logos: false, tags: "", offsets: [0], next: null, results: null, hidden: 0, busy: false, error: "",
-  quality: "", minw: "", minh: "", cat: "", deep: false, depicts: "", depictsName: "", depictsList: [], plain: true, not: "", note: "", searched: "", bare: false };
+const CM = { q: "", type: libDefault("cm", "type"), shape: libDefault("cm", "shape"), license: libDefault("cm", "license"), logos: libDefault("cm", "logos"), tags: "", offsets: [0], next: null, results: null, hidden: 0, busy: false, error: "",
+  quality: libDefault("cm", "quality"), minw: "", minh: "", cat: "", deep: libDefault("cm", "deep"), depicts: "", depictsName: "", depictsList: [], plain: true, not: "", note: "", searched: "", bare: libDefault("cm", "bare") };
 function commonsBox() {
-  return srcFrame("cm", { title: "🔎 Wikimedia Commons: free pictures &amp; SVG drawings", about: help("wikimedia-commons-pictures.search"), site: outLink(S.config?.commons_site), results: cmResults(), body: `${srcQuery("cm", CM.q, "e.g. moon, rocket, village house, cartoon cat", `${srcPick("cm-type", [["svg", "SVG drawings"], ["png", "PNG pictures"], ["photo", "Photos (JPEG)"], ["any", "Any picture"]], CM.type, "What kind of file")}
-      ${srcPick("cm-shape", [["any", "Any shape"], ["tall", "Tall (for 9:16)"], ["wide", "Wide"], ["square", "Square-ish"]], CM.shape, "Its shape: tall ones fit 9:16 backgrounds")}
-      ${srcPick("cm-lic", [["free", "Free to use (CC0, public domain, CC BY)"], ["nocredit", "No credit needed (CC0, public domain)"], ["cc0", "CC0 only"], ["pd", "Public domain only"], ["by", "CC BY only (credit kept)"], ["by-sa", "Share-alike only (CC BY-SA)"], ["all", "All free, with share-alike"]], CM.license, "Which licences to show. Only free-to-use ones are ever offered; share-alike is marked and asks before saving.")}
-      ${srcTick("cm-logos", CM.logos, "Logos too", "Also show files that look like a brand's logo: a logo can be a trademark even when the file is free. They're marked, and saving one asks first.")}`)}
+  return srcFrame("cm", { title: "🔎 Wikimedia Commons: free pictures &amp; SVG drawings", about: help("wikimedia-commons-pictures.search"), site: outLink(S.config?.commons_site), results: cmResults(), body: `${srcQuery("cm", CM.q, "e.g. moon, rocket, village house, cartoon cat", `${libPick("cm", "type", "cm-type", CM.type)}
+      ${libPick("cm", "shape", "cm-shape", CM.shape)}
+      ${libPick("cm", "license", "cm-lic", CM.license)}
+      ${libTickBox("cm", "logos", "cm-logos", CM.logos)}`)}
     ${srcMore([CM.quality, CM.minw, CM.minh, CM.cat, CM.depicts, CM.not, CM.bare], `
-        <label>For props</label>${srcTick("cm-bare", CM.bare, "Background-less only", "Only pictures without a background, to use as a scene's thing or character: SVG drawings, and PNGs whose edges are see-through (each is checked once; a slower search)")}
-        <label>Quality</label>${srcPick("cm-quality", [["", "Any"], ["quality", "Quality images"], ["featured", "Featured pictures (the very best)"]], CM.quality, "Pictures Commons' community has judged good")}
+        <label>${libLabel("cm", "bare")}</label>${libTickBox("cm", "bare", "cm-bare", CM.bare)}
+        <label>${libLabel("cm", "quality")}</label>${libPick("cm", "quality", "cm-quality", CM.quality)}
         <label>At least</label><span class="row" style="gap:6px"><input class="cm-minw" type="number" min="0" max="99999" placeholder="width" value="${esc(CM.minw)}" style="width:90px"> × <input class="cm-minh" type="number" min="0" max="99999" placeholder="height" value="${esc(CM.minh)}" style="width:90px"> px
           <button type="button" class="ghost small cm-bgpreset" data-tip="Big enough for a 9:16 background: at least 1900 px high, a photo, quality images">Background preset</button></span>
         <label>Category</label><span class="row" style="gap:6px;flex-wrap:wrap"><input class="cm-cat" placeholder="e.g. Moon drawings" value="${esc(CM.cat)}" style="flex:1;min-width:160px">
-          ${srcTick("cm-deep", CM.deep, "and its sub-categories", "Its sub-categories too (a very big tree falls back to the category alone)")}</span>
+          ${libTickBox("cm", "deep", "cm-deep", CM.deep)}</span>
         <label>Shows</label><span class="row" style="gap:6px;flex-wrap:wrap"><input class="cm-dep-q" placeholder="what the picture shows, e.g. cat" value="${esc(CM.depictsName)}" style="flex:1;min-width:160px">
           <button type="button" class="ghost small cm-dep-find" data-tip="Find it on Wikidata, then pick the right one">Find</button>
           <select class="cm-dep" style="width:auto"><option value="">Anything</option>${CM.depictsList.map((x) => `<option value="${esc(x.id)}" ${CM.depicts === x.id ? "selected" : ""}>${esc(x.label)}${x.description ? ` (${esc(short(x.description, 40))})` : ""}</option>`).join("")}${CM.depicts && !CM.depictsList.some((x) => x.id === CM.depicts) ? `<option value="${esc(CM.depicts)}" selected>${esc(CM.depicts)}</option>` : ""}</select></span>

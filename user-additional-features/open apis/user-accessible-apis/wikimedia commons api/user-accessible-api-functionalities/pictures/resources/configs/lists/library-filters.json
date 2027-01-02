@@ -1,0 +1,13 @@
+{
+  "filters": {
+    "cm": [
+      {"id": "type", "choices": [["svg", "SVG drawings"], ["png", "PNG pictures"], ["photo", "Photos (JPEG)"], ["any", "Any picture"]], "tip": "What kind of file", "default": "svg"},
+      {"id": "shape", "choices": "shapes", "tip": "Its shape: tall ones fit 9:16 backgrounds", "default": "any"},
+      {"id": "license", "choices": [["free", "Free to use (CC0, public domain, CC BY)"], ["nocredit", "No credit needed (CC0, public domain)"], ["cc0", "CC0 only"], ["pd", "Public domain only"], ["by", "CC BY only (credit kept)"], ["by-sa", "Share-alike only (CC BY-SA)"], ["all", "All free, with share-alike"]], "tip": "Which licences to show. Only free-to-use ones are ever offered; share-alike is marked and asks before saving.", "default": "free"},
+      {"id": "logos", "tick": "Logos too", "tip": "Also show files that look like a brand's logo: a logo can be a trademark even when the file is free. They're marked, and saving one asks first.", "default": false},
+      {"id": "bare", "label": "For props", "tick": "Background-less only", "tip": "Only pictures without a background, to use as a scene's thing or character: SVG drawings, and PNGs whose edges are see-through (each is checked once; a slower search)", "default": false},
+      {"id": "quality", "label": "Quality", "choices": [["", "Any"], ["quality", "Quality images"], ["featured", "Featured pictures (the very best)"]], "tip": "Pictures Commons' community has judged good", "default": ""},
+      {"id": "deep", "tick": "and its sub-categories", "tip": "Its sub-categories too (a very big tree falls back to the category alone)", "default": false}
+    ]
+  }
+}

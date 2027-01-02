@@ -2,14 +2,14 @@
 // The shared search box (sourceSearch and its pieces) is the studio's.
 // ---- LottieFiles: free animations made by animators (Catalog → Images). A saved one is a picture (its still) plus its
 // animation file, and plays as a scene's thing. Searched and saved by the studio (GET lottie/search, POST lottie/save).
-const LT = { q: "", sort: "best", ui: false, brands: false, tags: "", afters: [""], next: null, results: null, hidden: 0, busy: false, error: "", maxkb: "", minfps: "", creator: "" };
+const LT = { q: "", sort: libDefault("lt", "sort"), ui: libDefault("lt", "ui"), brands: libDefault("lt", "brands"), tags: "", afters: [""], next: null, results: null, hidden: 0, busy: false, error: "", maxkb: libDefault("lt", "maxkb"), minfps: libDefault("lt", "minfps"), creator: "" };
 function lottieBox() {
-  return srcFrame("lt", { title: "🎞 LottieFiles: free animations", about: help("lottiefiles-animations.search"), site: outLink(S.config?.lottie_site), results: ltResults(), body: `${srcQuery("lt", LT.q, "e.g. tiger, rocket, atom, octopus", `${srcPick("lt-sort", [["best", "Best match"], ["downloads", "Most downloaded"], ["likes", "Most liked"]], LT.sort, "The order of the results on this page")}
-      ${srcTick("lt-ui", LT.ui, "UI animations too", "Also show user-interface animations: loaders, spinners, buttons, ticks, progress bars.")}
-      ${srcTick("lt-brands", LT.brands, "Brands too", "Also show ones that look like a brand, logo or famous character. They're marked, and saving one asks first.")}`)}
+  return srcFrame("lt", { title: "🎞 LottieFiles: free animations", about: help("lottiefiles-animations.search"), site: outLink(S.config?.lottie_site), results: ltResults(), body: `${srcQuery("lt", LT.q, "e.g. tiger, rocket, atom, octopus", `${libPick("lt", "sort", "lt-sort", LT.sort)}
+      ${libTickBox("lt", "ui", "lt-ui", LT.ui)}
+      ${libTickBox("lt", "brands", "lt-brands", LT.brands)}`)}
     ${srcMore([LT.maxkb, LT.minfps, LT.creator], `
-        <label>File size</label>${srcPick("lt-max", [["", "Up to 3 MB"], ["1024", "Up to 1 MB"], ["300", "Up to 300 KB"], ["100", "Up to 100 KB"]], LT.maxkb, "Smaller files load and render faster")}
-        <label>Smoothness</label>${srcPick("lt-fps", [["", "Any"], ["24", "24 frames a second or more"], ["30", "30 or more"], ["60", "60 (very smooth)"]], LT.minfps)}
+        <label>${libLabel("lt", "maxkb")}</label>${libPick("lt", "maxkb", "lt-max", LT.maxkb)}
+        <label>${libLabel("lt", "minfps")}</label>${libPick("lt", "minfps", "lt-fps", LT.minfps)}
         <label>Animator</label><span class="row" style="gap:6px"><input class="lt-creator" placeholder="only this animator's (username), for one style" value="${esc(LT.creator)}" style="flex:1;min-width:180px"></span>`, `<div class="muted" style="font-size:var(--size-tiny);margin-top:4px">LottieFiles' search takes only words, so these are worked out by the studio from the results (fewer may be shown).</div>`)}
     ${srcTags("lt", LT.tags)}` });
 }

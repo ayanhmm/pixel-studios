@@ -1,9 +1,9 @@
 // Wikimedia Commons videos: the search box under ＋ Add → Online libraries (an open API of its own, 2026-12-03).
 // Wikimedia Commons videos (a pop-up from Catalog → Videos): search, then Save at the quality chosen.
-const VC = { q: "", license: "free", shape: "any", tags: "", offsets: [0], next: null, results: null, hidden: 0, busy: false, error: "" };
+const VC = { q: "", license: libDefault("cv", "license"), shape: libDefault("cv", "shape"), tags: "", offsets: [0], next: null, results: null, hidden: 0, busy: false, error: "" };
 function commonsVideoBox() {
-  return srcFrame("cv", { title: "🔎 Wikimedia Commons: free videos", about: help("wikimedia-commons-videos.search"), site: outLink(S.config?.commons_videos_site), results: cvResults(), body: `${srcQuery("cv", VC.q, "e.g. clouds timelapse, ocean waves, night sky, city traffic", `${srcPick("cv-shape", [["any", "Any shape"], ["tall", "Tall (for 9:16)"], ["wide", "Wide"]], VC.shape, "Its shape: most are wide; a scene crops it to fill")}
-      ${srcPick("cv-lic", [["free", "Free to use (CC0, public domain, CC BY)"], ["nocredit", "No credit needed (CC0, public domain)"], ["all", "All free, with share-alike"]], VC.license)}`)}
+  return srcFrame("cv", { title: "🔎 Wikimedia Commons: free videos", about: help("wikimedia-commons-videos.search"), site: outLink(S.config?.commons_videos_site), results: cvResults(), body: `${srcQuery("cv", VC.q, "e.g. clouds timelapse, ocean waves, night sky, city traffic", `${libPick("cv", "shape", "cv-shape", VC.shape)}
+      ${libPick("cv", "license", "cv-lic", VC.license)}`)}
     <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><span class="muted" style="font-size:var(--size-small)">Save at</span>${qualitySelect("cv-quality", VQ.quality, "Its short side at most this: 480 or 720 is plenty for a background")}${spanFields("cv")}</div>
     ${srcTags("cv", VC.tags)}` });
 }

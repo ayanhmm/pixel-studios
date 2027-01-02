@@ -9,6 +9,9 @@ Tests the Catalog's classes directly, with no running studio.
 - `MediaFindTest`: the words cases of `search-cases.json` and what a picture or sound says, read as the page reads them; the search's checks of its inputs (2026-12-28).
 - `ImageWarningsTest`: a picture's warnings (rigged with no eyes, one eye, no mouth or head, a variant missing parts, a missing file; 3D models skipped) and the Catalog search's Sort (2026-12-18).
 
+- `PageMenusTest`, `MenuGuidesTest`, `MenusTest`, `CardFoldersTest` (2027-01-02): the Filters, Sort and Contents menus, the guide pages, the Catalog's and the Workshop's side columns and the card folders are whole in their lists, and the code has an entry for each and no other.
+- `LibraryFiltersTest` (2027-01-02): each online library's search filters are whole in its own `library-filters.json`, and the page code names each one and no other.
+
 Sub-packages: `validation` (the Catalog's checks).
 
 ## Depends on
